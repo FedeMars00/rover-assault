@@ -1,0 +1,175 @@
+# REGOLA PERMANENTE: OTTIMIZZAZIONE (batteria, fluidita', caricamenti)
+Ogni modifica o aggiunta, d'ora in poi, deve tenere conto del consumo di batteria, della velocita' di caricamento e della fluidita' sui telefoni:
+- niente mesh separate inutili: parti statiche fuse (`optModel`/`mergeLeaves`), elementi ripetuti in `InstancedMesh`; ogni parte animata salvata nei riferimenti del rig;
+- niente allocazioni nei cicli per fotogramma (riusare vettori/colori), niente scritture DOM se il valore non cambia (`hs()`), niente lavoro per oggetti invisibili o fuori scena;
+- ombre solo sulle parti che si vedono, luci e passaggi di post-effetto solo se servono, texture piccole e create una volta;
+- rispettare `FPSCAP`/`SV.eco`; misurare con `__cg.perf()`/`__cg.perfTop()` prima e dopo, verificare con `__cg.mergeTest()`;
+- tempi di caricamento: niente risorse esterne pesanti, costruzione dei modelli pigra o in pool, shader compilati una volta.
+
+# Rover Assault: guida al progetto per Claude
+
+Gioco web mobile in three.js r128 (caricato da cdnjs), stile low-poly con retinatura. Interfaccia e testi in italiano.
+Rispondere all'utente in italiano, in modo conciso. Prima di testare, leggere solo i file necessari.
+
+## Pubblicazione
+
+Il gioco è pubblicato come artifact "Rover Assault":
+- slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`
+- link https://claude.ai/artifact/3fC4cCctfLUyYaTEaJioZ7
+
+Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `game.js` e `audio.js`. Prendi la `base_version` corrente da `get_artifact`. Non creare un artifact nuovo.
+
+## File
+
+| File | Contenuto |
+|---|---|
+| `index.html` | Markup e tutto il CSS (HUD, menu, negozio, pausa) |
+| `game.js` | Motore completo, racchiuso in un unico blocco `{ 'use strict'; ... }` |
+| `audio.js` | Espone `window.SND`: Web Audio, musica procedurale ed effetti |
+| `src/src_arsenal.js` | Armi aggiunte (dalla 7ª alla 20ª) |
+| `src/src_bestiary.js` | Mostri di Viridia, Pyros e Umbra |
+| `src/src_arena.js` | Scenografie delle arene, pericoli, boss e varianti dei boss |
+| `src/src_merchant.js` | Mercante Zarko |
+
+`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena) e `MK` (mercante). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
+
+**Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
+
+Dopo ogni modifica: `node --check game.js && node --check audio.js`.
+
+## Dove trovare le cose
+
+Per orientarsi basta cercare questi nomi con grep.
+
+**In `game.js`:**
+- Dati: `PLANETS` (hp, dmg, coin, cost e pal per pianeta), `WEAPONS`, `ARMORS`, `GADGETS`, `ENEMY`, `EVOTXT`, `ICON`.
+- Flusso di gioco: `update()` con le fasi `run`, `toArena`, `arena`, `exit`. Le funzioni principali sono `pattern()` (ondate della corsa), `arenaWave()`, `spawnE`, `updEntities`, `fire()`, `hitE`, `killE`, `hurt`, `openShop`, `renderShop`, `renderMenu`, `hud()`.
+- Grafica: `buildEnemy`, `weaponModel`, `mountWeapon`, `buildShop`, `rigLizard`, `walls`, `wallP`, `rigWalls`, `camGoal`. La pipeline di post-processing è `PP` (retinatura Bayer e palette a 16 colori).
+- Anteprime dei pianeti nel menu: `PVW`, `pvBuild`, `pvCard`. Rotazione del rover in home: `ROT`, `menuRot`.
+
+- Specie per pianeta: `SPEC`, `SPX` (pianeta → ruolo → specie), `spDef`, `buildSpecies`, `spOf`. I ruoli di gioco restano `scarabeo`, `sciame`, `corazzato`, `torretta`, `bombarda`; `e.sp` è la specie, `e.pk` la chiave del pool, `e.bid` l'id del bestiario.
+- Bestiario in home: `BXI` (schede di creature speciali e boss), `PLORE` (lore dei pianeti), `bxList`, `bxInfo`, `bxSeen`, `bxKill`, `renderBX`, `bxOpen`, anteprima 3D `BXV`/`bxvShow`/`bxvDraw`. Progressi in `SV.bx` (`{id:{k}}`), soglie in `info.k`.
+- Munizioni: il campo `cond` delle armi è la scorta di munizioni in % (non più usura). `wearW` la consuma, a zero l'arma non spara (`broken`, `breakWeapon` torna al blaster). Il blaster ha munizioni infinite. Al mercante la scheda MUNIZIONI ricarica (`renderRep`, `repCost`, `repairW`).
+- Drone: si lancia a comando (`toggleDrone`): ogni lancio costa `DRONE_COST` (25%) di munizioni e i droni volano per `droneDur(L)` secondi (14 s al livello 1, +2 s a livello, 32 s al 10), poi rientrano (`droneTick`, indicatore `#drT`). Non sostituisce l'arma; guadagna esperienza a ogni colpo a segno (`hitE`). Blaster: due canne alternate dal 5 (`R.bside`, `userData.barrels`), critici al 15% con danno doppio al 10.
+- Rover: dettagli di carattere e segni distintivi per armatura in `R.sig` (visibili solo con l'armatura indossata, gestiti in `applyLook`); battito del visore in `rigRobot`.
+- Modelli delle armi: `WDES` (base di ogni arma + trasformazioni ai livelli dei poteri), `wKit` (dettagli comuni per livello posizionati sui punti di aggancio restituiti da ogni arma: `B` gruppo canna verso -z, `bz`, `br`, `top`, `w`, `h`, `z0`/`z1`, `cy`, `ox`, `skip`), `wFill`/`WFB` (pezzo di riserva se un livello non aggiunge nulla). Ogni pezzo nuovo va marcato con il suo livello in `P(...,lv)`.
+- Musica (`audio.js`): ogni tema è una partitura di 32 battute (intro, A, B, ripresa, ponte; `SECB`) scritta con `CH` (accordi per sigla, es. `Dm7/16`), `MEL` (melodie per nome di nota con durata in step, es. `A4/2 D5/3`) e `cn`/`chT` (note dell'accordo). `play(a,b,s,at,sp,X,soft)`: `X` = arena, `soft` = menu. Umbra è in 12/8 (`div:3`, `spb:12`).
+- Sviluppo: `DEV_GOLD` (50.000 monete) e `DEV_KIT` (200.000 monete + tutte le armi al livello 5), in cima a game.js, una sola volta per dispositivo; vanno disattivati (`DEV_GOLD=0`, `DEV_KIT=false`) prima del rilascio.
+- Altro: varco `gate`/`rigGate`/`gateAt` (corsia casuale, si attraversa), tendina armi `armSet`/`armOpen` (mette in pausa), bordi pista `buildBorder`/`bdUpd`, impronte cingoli `tkUpd`/`TKS`, monete a rarità `COINT`/`rollCoin`, sfondo evoluzioni `EB`/`evoBgUpd` con palette `PALE`, testi evoluzione `evoText`, notifiche una alla volta in `toast`.
+
+**Nei sorgenti:**
+- Arsenale: `AXF` (fuoco), `AXB` (proiettili), `AXM` (modelli), `axZone`, `axStatus` (rallentamento, bruciatura, spinta).
+- Bestiario: `BXRUN` e `BXAR` (tabelle di comparsa per pianeta), `bxBuild`, `bxBeh`, `bxAnim`, `bxDie`.
+- Arena: `BOSS` (nomi, minion, colori), `bsBuild`, `bsBeh`, `bsPick`, `bsExec`, `BSMOD` (varianti dal ciclo 1), `arHazard`, `arPillar`.
+- Mercante: `ZK` (tutte le battute), `ZTIER` (fedeltà), `ZBD` (scorte), `zItems`, `zClick`, `zkRig` (animazioni).
+
+**In `audio.js`:**
+- Musica: `SONGS` (un brano per pianeta), `SHOP`.
+- Effetti: `SHX` (spari), `AXS`, `BXS`, `ARS`, `MKS`, `DIEX`, `IDLEX`.
+- Volumi: `GSHOT`, `GDIE`, `GAIN`.
+
+## Convenzioni
+
+- **Colori con significato fisso:** ciano per il giocatore, rosso per il pericolo, giallo per le monete. Mai usare il rosso per cose innocue.
+- Materiali: `M`, `MS`, `GL` (luminoso) e `ADDM` (additivo). Primitive: `P(geo, mat, sx, sy, sz, x, y, z, parent)`.
+- Il davanti dei nemici è `+z`; il giocatore sta a `z = 0`; i nemici arrivano da `z` negativo.
+- Salvataggio in `localStorage`, chiave `cingolo_save_v1`, da non cambiare.
+
+## Test
+
+- Hook di debug in `window.__cg`. Tra i più utili:
+  - `setPl(i)`, `giveAll(L)`, `sel`, `god`, `jump('arena'|'shop')`, `bossNow()`, `bossHp(f)`, `setCyc(n)`;
+  - `spawn(t, x, z)`, `dps(id, L, n, sec)`, `freeze(v)`.
+- Per i ritocchi numerici basta `node --check`. Fare screenshot (Playwright con Chrome swiftshader) solo per i cambi visivi, e solo sul pianeta interessato.
+
+## Varianti del mondo (zone per giro)
+- `WVAR[pianeta]`: 4 zone coerenti col bioma; `worldRoll(i)` ne sceglie una diversa dalla precedente, `worldApply(i)` ridisegna terreno (`drawGround`, motivi dunes/cracks/lava/icecrack/patches/veins/speck), sfondo (`buildProps` con `WV.mix`, `pk`, `ps`, `px`), bordi (`bdLayer` con tag: conteggi `WV.bd[tag]`, altezze `WV.h[tag]`; tag preceduto da `=` = conteggio già scalato per layer accoppiati), nebbia, luci, sole, astro/anello e tinta (casuali solo se `WV.rnd`).
+- Chiamata in `startCycle`: al primo giro dentro l'intro, poi a ogni giro con dissolvenza dal nero. Il banner mostra `Giro N · <zona>`. Menu e selezione pianeta usano `WV0` (zona base).
+- `WV.amb` e `WV.wx` scalano frequenza di particelle ambientali e meteo.
+- Debug: `__cg.zones()`, `__cg.nextCyc()`, `__cg.plan(i)`, `__cg.menu()`.
+
+## Mercante (chiosco-navicella)
+- `buildShop`: disco volante (Lathe) con luci di bordo a scorrimento (`r.bulbs`), ponte in legno, gondole motore con fiamme (`r.nf`) e luci di navigazione (`r.nav`), cabina con scaffale di bottiglie e barattoli luminosi (`r.jars`), bancone di bambu' con insegna al neon "DA ZARKO" (`r.signMat`), cassa, cocktail, sgabelli, palma aliena (`r.palm`, `r.leaves`), tetto di paglia con frange (`r.awn`) e lucine (`r.strl`). Le parti piccole non proiettano ombra.
+- `buildLizard`: camicia hawaiana, fez con nappa, catenella, asciugamano; braccia con gomito/mano (`r.arms`, `r.fore`, `r.hands`), creste laterali (`r.frills`), sopracciglia (`r.brows`), pupille che seguono il rover (`r.pup`), bicchiere e straccio (`r.glass`, `r.rag`).
+- `rigLizard`: quando non parla sceglie un'attivita' (`st.act`: idle, polish = lucida il bicchiere, lean = si appoggia al bancone, drum = tamburella). Gli umori di `zkRig` (src_merchant) hanno priorita'; "show" indica il piedistallo a destra col braccio destro.
+- Camera negozio: `gP(.2,5.75,-10.5)` → `gL(.2,-1.15,-20)`, misurata con `__cg.shopProbe()` (posizioni a schermo e occlusioni) perche' il mercante resti sopra il pannello e sotto la frangia.
+
+## Prestazioni e batteria
+- `mergeLeaves/optModel`: unisce le mesh foglia sorelle con lo stesso materiale (o, con `vc`, stesso tipo di superficie tramite colori per vertice: solo decorazioni statiche come sfondo e chiosco). Restano separate le parti citate in qualunque `userData`/riferimento (rig), quelle con userData proprio, nascoste, specchiate o istanziate. Applicato a rover (`refSet(R)`), nemici/specie/boss (`buildEnemy` avvolto), sfondo, chiosco, arma montata (`ignLv`). `pruneShadows`: i pezzi piccoli non proiettano ombra. Verifica: `__cg.mergeTest()` (stessi triangoli e stesso ingombro).
+- REGOLA: una parte animata singolarmente deve essere salvata in un riferimento del rig (`r.*`, `userData.*`), altrimenti puo' venire fusa.
+- Cingoli: tacchetti in `InstancedMesh` (`makeTread`). Monete: segnaposto `Object3D` + `COINI` (2 mesh istanziate). Lampi/anelli senza genitore: `IFX` istanziati (additivi, opacita' nel colore).
+- Pool: gli oggetti inattivi escono dalla scena (`put`) e rientrano con `get`.
+- `FPSCAP`: menu/mercante/fine 30 fps, pausa 20, gioco 60 (30 con opzione "BATTERIA RISPARMIO", `SV.eco`, con due sotto-passi di fisica). HUD: `hs()` scrive nel DOM solo se il valore cambia. Anteprime pianeti: solo schede visibili, non selezionate a meta' frequenza.
+- Misure: `__cg.perf()`, `__cg.perfTop()`, `__cg.perfRover()`.
+
+## Batcher (seconda passata di ottimizzazione)
+- `btReg(root)`: le mesh restano nella scena (logica, rig, visibilita' invariate) ma su `layer 31`; `btSync()` (nel loop, dopo `scene.updateMatrixWorld()`; `scene.autoUpdate=false`) copia matrice mondo, colore ed emissivo (x intensita') del materiale originale in `InstancedMesh` condivise per (geometria, classe di superficie). Classi: Standard opaco (`S`, emissivo per istanza via `iEm`), Basic opaco (`B`), Basic additivo senza depthWrite (`A`, opacita' moltiplicata nel colore). Restano normali: texture, colori per vertice, trasparenze non additive, parti specchiate (determinante <= 0), altri tipi di materiale.
+- Registrati: rover (+ arma montata), nemici/boss/colpi (tutto cio' che passa da `get`), sfondo (`btUnreg` al cambio zona), chiosco, varco, muri e pilastri d'arena, efx additivi. NON fondere (`mergeLeaves`) i modelli registrati: le geometrie condivise sono cio' che li raggruppa.
+- Nuovi modelli: costruirli con le primitive `GEO` e i materiali `M/MS/GL/ADDM`, poi `btReg`. Le parti che cambiano colore/emissivo/opacita' funzionano da sole (letti ogni fotogramma).
+- Verifica visiva numerica: `__cg.btCompare()` disegna con e senza batcher e conta i pixel diversi (atteso ~0). Draw call: menu ~60, corsa ~90-160, arena ~110, mercante ~85.
+- Anteprime pianeti: OffscreenCanvas + `transferToImageBitmap` verso contesti `bitmaprenderer` (niente copie GPU->CPU), con ripiego su canvas 2D.
+- Caricamento: preload di three.js/game.js/audio.js, preconnect, font Google non bloccanti.
+
+## Luce dietro l'arma (evoluzione)
+- Non e' una mesh: nel passaggio finale (`PP.mC`) le uniform `gw` (centro uv, raggio, forza), `gwc` (colore) aggiungono un bagliore gaussiano DOPO la palette, solo dove la profondita' e' lontana (sfondo, `ld>12..20`). Sullo sfondo scuro dell'evoluzione si usa anche il colore continuo pre-palette (`c0`), quindi niente gradini ne' retinatura; zone chiare (lampi) restano in palette. `evoBgUpd` imposta `PP.gw` ogni fotogramma; `draw()` lo azzera dopo l'uso. La cupola ha ora solo una sfumatura blu con un filo di colore.
+- Nello shader finale esiste una uniform di nome `exp`: usare `exp2` per le esponenziali.
+
+## Fulmini e particelle dell'evoluzione
+- `BOLT`: pool di 28 fulmini a nastro rivolto alla camera (anima chiara + alone colorato), percorso spezzato procedurale rifatto ogni 45 ms, rami automatici sui fulmini lunghi. API: `boltSpawn(A,B,jag,life,col,w,noBr,top)`, `boltUpd`, `boltReset` (in `startEvo`).
+- Fasi: carica = fulmini che convergono sul nucleo (frequenza crescente), implosione = raffica, esplosione = 7 fulmini radiali, riposo = scariche dal bordo dell'arma verso l'esterno (`boltOnWeapon`, nel piano perpendicolare alla vista) ogni 0,35-0,9 s + pulviscolo che sale lento (`EG`).
+
+## Armature (rifatte)
+- Una per pianeta, con storia (`lore`), motto (`tag`) e potere al livello 3 (`pas`, il nome e' la parte prima dei due punti):
+  - `rottame` Scocca Rottamaia (Ferrox, 500): elettrocalamita, attira le monete (`R.mag`, ex magnete).
+  - `brina` Guscio Brinato (Nivalis, 1400): gelo di risposta, `frostNova()` quando vieni colpito, rallenta i nemici entro 5 (ricarica 5 s, non i boss).
+  - `corteccia` Corteccia Viva (Viridia, 3000): linfa, rigenerazione lenta.
+  - `brace` Armatura di Brace (Pyros, 6000): esplosioni -60%.
+  - `velo` Velo del Vuoto (Umbra, 11000): 30% dei proiettili nemici rimbalza indietro.
+- Salvataggi vecchi convertiti per fascia di prezzo: magnete->rottame, linfa->brina, egida->corteccia, specchio->brace, bastione->velo.
+- `armorKit(id,{g,ch,hd},{B,A,G,D},live)`: pezzi per livello (`userData.alv` 0..3) e `anim(dt,lv)`. Sul rover tutti i kit sono costruiti all'avvio (`R.kits`) e `applyLook` mostra quello indossato fino al livello raggiunto; spallacci e antenna generici non si usano piu'. Il centro-fronte della scocca resta libero per l'arma. Il mercante mostra un rover in miniatura col kit del livello in vendita (`zModel`).
+- Colori scelti perche' leggano nella palette del pianeta d'origine (verificato con screenshot in corsa). Diagnostica: `window.__nopal=1` (colori senza palette), `window.__cam=[px,py,pz,lx,ly,lz,fov]`, `window.__yaw`, `__cg.armor(id,lv)`, `__cg.zpv(id,k)`.
+
+## Resa del protagonista (rover + arma montata)
+- `HERO`: mappa d'ambiente per pianeta/zona (`heroEnv`: PMREM di una cupola procedurale con cielo, orizzonte, suolo, riflesso del sole nella direzione reale del sole e striscia al neon delle corsie; lo shader della cupola deve finire con `linearToOutputTexel` perche' il bersaglio PMREM e' RGBE). Al primo avvio e' rimandata di 250 ms (`heroEnvSoon`) per non rallentare il caricamento.
+- `heroMat(m,ruolo)`: finiture per ruolo (`HERO_ROLE`: vernice satinata, accenti lucidi, metallo scuro riflettente), envMap e luce di contorno fresnel (`heroRim`, uniform condivise `HERO.U`). `heroize(root)` la applica a un modello clonando i materiali condivisi della cache `MC`.
+- Pianeti luminosi: riflessi (`HERO.k`) e contorno piu' tenui, carrozzeria scurita per pianeta (`HERO.bodyK`, scelto con screenshot per non finire sul rosa della palette di Ferrox).
+- Batcher: i materiali `hero` hanno una classe propria (`|H`+intensita' base) e i secchi copiano envMap e contorno; `heroEnv` aggiorna anche i secchi.
+- Costo: solo pixel del rover, nessuna luce o passaggio in piu'; draw call invariate (~86 in corsa).
+
+## Home a schermate
+- `#menu[data-v]` con viste `.mv`: `title` (logo + TOCCA PER INIZIARE, solo all'avvio), `hub` (base: logo piccolo, statistiche, rover girevole, GIOCA + 4 riquadri Hangar/Arsenale/Bestiario/Opzioni con stato in `renderHub`), `pl` (pianeti + PARTI), `ha`, `ar`, `bx`, `op` (opzioni). Barra `#mBar` con indietro (`#mBack` -> hub), titolo, monete; audio rapido solo sulla base.
+- `mNav(v,silent)` cambia vista (animazione `.mv.in`, suono tab), aggiorna barra e camera (`MVCAM[v]` = altezza del punto guardato e distanza; `MV.cy/MV.cd` smorzati). Dopo una corsa `toMenu` torna alla base.
+- Opzioni unificate: pulsanti `[data-o=mus|sfx|gfx|eco]` sia in pausa sia nella home, un solo gestore delegato, `renderOpts` aggiorna tutti.
+- Il volto disegnato del mercante e' stato rimosso: il fumetto e' a tutta larghezza con la punta verso Zarko.
+- Test: `#goB` e' dentro la vista pianeti (nascosta finche' non ci si entra): nei test usare `document.getElementById('goB').click()`; l'intro dura ~2 s prima del tocco di partenza.
+
+## Formato 9:16 verticale fisso
+- `appFit()` (inizio di game.js) calcola il riquadro 9:16 più grande che sta nello schermo: `APP.w/h/x/y` + variabili CSS `--aw --ah --vw --vh`. Tutto il DOM sta in `#app` (centrato, `transform` = containing block). Su desktop pillarbox, su telefoni lunghi letterbox.
+- Nel codice usare sempre `APP.w/APP.h` (mai `innerWidth/innerHeight`) e nel CSS `calc(var(--vh) * N)` al posto di `Nvh`.
+
+## Chiavi per pianeta
+- `SV.keys[pianeta]=1`; `hasKey()` vale solo sul pianeta corrente; `keyName()` = "Chiave di <Pianeta>". Il mercante la offre solo se manca. Migrazione: vecchia `SV.gadgets.chiave` → `SV.keys[0]`.
+- Nella diramazione (branchT>0) spawn ogni `rnd(1.6,2.3)` e all'ingresso del varco ~50% dei nemici davanti (non boss/casse) viene rimosso.
+
+## Opzioni
+- Niente scelta di qualità grafica, niente auto-downgrade: `PP.on=true` sempre.
+- MUSICA / SUONI (SV.mus/SV.sfx), FPS 60/30 (SV.eco), EFFETTI VISIVI (SV.fx). Con SV.fx=false: niente shake, aberrazione cromatica, fovKick, meteo e particelle ambientali; scintille/detriti dimezzati; flash schermo al 45%. Il feedback di gioco resta.
+
+## Progressione armi
+- XP per livello: `need(L)=16*L^1.7` (prima 10*L^1.55).
+- Lo scanner luminoso davanti al rover (R.scan) è sempre nascosto.
+
+## Tendina armi e livelli
+- Selezione nella lista (`#bar`) solo con tocco intenzionale: evento `click` con guardia (dito mosso >10 px, lista scorsa >4 px, pressione >700 ms, `pointercancel` = niente selezione).
+- `renderTab()` aggiorna la linguetta (`#armCur`: icona, `Lv.X`, barra munizioni `.cb`, barra esperienza `.xb`) toccando il DOM solo se un valore cambia (`TABC`). La lista completa (`renderBar`) si ricostruisce solo a tendina aperta (gioco in pausa).
+- A tendina aperta `#app.armO`: gli avvisi (`#toasts`) salgono sopra il pannello.
+- Opzione `side` (LISTA ARMI A SINISTRA/A DESTRA): `SV.armR`, `armSide()` mette la classe `.armR` su `#app` (CSS speculare per linguetta e pannello).
+- I livelli di armi, armature, robot ed evoluzioni si scrivono sempre `Lv.X`.
+
+## Meteo
+- `weather()`: su Ferrox (`PL.amb==='dust'`) nessun evento meteo (il mulinello di sabbia ai bordi strada e' stato rimosso).
+
+## Monete: centro per rarita'
+- `COINC` (oro, argento, verde, viola, magenta) = colore del disco interno per `COINT` (Comune..Ultra rara). `COINI.inn` usa `MeshBasicMaterial` opaco con `opacity:.5`: l'alfa 0.5 nel render target e' un marcatore. Nello shader finale (`PP.mC`), se l'alfa e' tra .4 e .6 la palette del pianeta viene estesa con `cp[5]` (= `COINC`), cosi' il colore di rarita' e' lo stesso su ogni pianeta. Non usare `opacity:.5` su altri materiali opachi.
+- Bug corretto: `setColorAt` con `count=0` crea un buffer colori vuoto (centro nero). Per le monete il buffer e' creato a piena capacita'. Lo stesso schema c'e' ancora in `TK` (impronte) e `IFX` (lampi/anelli).
+- Test: `__cg.coinT(t,x,z)` crea una moneta di rarita' `t`; `__cg.say(testo,tipo)` mostra un avviso.

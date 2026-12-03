@@ -1,0 +1,619 @@
+/* Rover Assault · motore audio procedurale (Web Audio): mixer, loop, musica adattiva, effetti */
+(function(){
+'use strict';
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
+let MG=1,mCrunch=null,VM=1,ctx=null,master,comp,busS,busM,busA,musLP,revIn,dlyIn,crunch,nBuf,ready=false;
+const prefs={mus:true,sfx:true};
+const lastT={};
+const mf=m=>440*Math.pow(2,(m-69)/12);
+const P=x=>clamp((x||0)/5,-1,1)*.75;
+const att=z=>z==null?1:clamp(1-(-z-6)/48,.22,1);
+function ok(k,ms){const t=performance.now();if(lastT[k]&&t-lastT[k]<ms)return false;lastT[k]=t;return true}
+function G(v,dest){const g=ctx.createGain();g.gain.value=v;if(dest)g.connect(dest);return g}
+
+function init(){
+ if(ctx){if(ctx.state==='suspended')ctx.resume().catch(()=>{});return true}
+ try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
+ comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.25;
+ master=G(.9);master.connect(comp);comp.connect(ctx.destination);
+ busS=G(prefs.sfx?1:0,master);busA=G(prefs.sfx?1:0,master);
+ musLP=ctx.createBiquadFilter();musLP.type='lowpass';musLP.frequency.value=20000;musLP.Q.value=.7;musLP.connect(master);
+ busM=G(prefs.mus?.34:0,musLP);
+ const conv=ctx.createConvolver();const l=ctx.sampleRate*2.6,b=ctx.createBuffer(2,l,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<l;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/l,2.6)*(i<ctx.sampleRate*.01?i/(ctx.sampleRate*.01):1)}
+ conv.buffer=b;revIn=G(1);revIn.connect(conv);conv.connect(G(.3,master));
+ const dly=ctx.createDelay(1.2);dly.delayTime.value=.33;const fb=G(.34),dlf=ctx.createBiquadFilter();dlf.type='lowpass';dlf.frequency.value=2600;
+ dlyIn=G(1);dlyIn.connect(dly);dly.connect(dlf);dlf.connect(fb);fb.connect(dly);dlf.connect(G(.55,busM));
+ crunch=ctx.createWaveShaper();const n=1025,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(x*3.2)}crunch.curve=cv;crunch.connect(busS);mCrunch=ctx.createWaveShaper();mCrunch.curve=cv;const mcg=G(.7,busM);mCrunch.connect(mcg);
+ const nl=ctx.sampleRate*2;nBuf=ctx.createBuffer(1,nl,ctx.sampleRate);const nd=nBuf.getChannelData(0);for(let i=0;i<nl;i++)nd[i]=Math.random()*2-1;
+ ready=true;return true;
+}
+function env(g,t,a,d,v,hold){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);if(hold)g.gain.setValueAtTime(v,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(d,a+(hold||0)+.01))}
+function route(g,o,t,d){
+ let out=g;
+ if(o.pan&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=clamp(o.pan,-1,1);g.connect(p);out=p}
+ if(o.dst)out.connect(o.bus==='m'?mCrunch:crunch);else out.connect(o.bus==='m'?busM:o.bus==='a'?busA:busS);
+ if(o.rev){const s=G(o.rev);out.connect(s);s.connect(revIn)}
+ if(o.dl){const s=G(o.dl);out.connect(s);s.connect(dlyIn)}
+}
+function filt(node,o,t,d){if(!o.q)return node;const f=ctx.createBiquadFilter();f.type=o.q[0];f.frequency.setValueAtTime(o.q[1],t);if(o.q[2])f.frequency.exponentialRampToValueAtTime(Math.max(30,o.q[2]),t+(o.qt||d));f.Q.value=o.q[3]||1;node.connect(f);return f}
+function T(o){
+ if(!ready)return;const t=o.at!=null?o.at:ctx.currentTime+(o.t||0),d=o.d||.2,os=ctx.createOscillator(),g=ctx.createGain();
+ os.type=o.type||'square';os.frequency.setValueAtTime(o.f,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2),t+(o.ft||d));if(o.det)os.detune.value=o.det;
+ if(o.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=o.vib[0];lg.gain.value=o.vib[1];l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+d+.05)}
+ const n=filt(os,o,t,d);env(g,t,o.a||.002,d,(o.v||.1)*(o.bus==='m'?MG:VM),o.hold);n.connect(g);route(g,o,t,d);os.start(t);os.stop(t+d+.06);
+}
+function N(o){
+ if(!ready)return;const t=o.at!=null?o.at:ctx.currentTime+(o.t||0),d=o.d||.2,s=ctx.createBufferSource(),g=ctx.createGain();
+ s.buffer=nBuf;s.loop=true;if(o.rate)s.playbackRate.value=o.rate;
+ const n=filt(s,o,t,d);env(g,t,o.a||.002,d,(o.v||.1)*(o.bus==='m'?MG:VM),o.hold);n.connect(g);route(g,o,t,d);s.start(t,Math.random()*1.5);s.stop(t+d+.06);
+}
+
+/* metallo: parziali inarmonici; fm: laser sci-fi */
+function MT(o){const f=o.f,rat=o.rat||[1,2.76,5.4,8.93],v=o.v||.03,d=o.d||.3;rat.forEach((r,i)=>T({at:o.at,t:o.t,type:'sine',f:f*r,d:d/(1+i*.6),v:v/(1+i*.8),pan:o.pan,rev:o.rev,bus:o.bus}))}
+function FM(o){if(!ready)return;const t=o.at!=null?o.at:ctx.currentTime+(o.t||0),d=o.d||.2,c=ctx.createOscillator(),m=ctx.createOscillator(),mg=ctx.createGain(),g=ctx.createGain();
+ c.type=o.type||'sine';c.frequency.setValueAtTime(o.f,t);if(o.f2)c.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2),t+d);
+ m.frequency.setValueAtTime(o.f*(o.ratio||2),t);if(o.f2)m.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2*(o.ratio||2)),t+d);
+ mg.gain.setValueAtTime(o.f*(o.idx||3),t);mg.gain.exponentialRampToValueAtTime(Math.max(1,o.f*(o.idx2||.2)),t+d);
+ m.connect(mg);mg.connect(c.frequency);const n=filt(c,o,t,d);env(g,t,o.a||.002,d,(o.v||.05)*(o.bus==='m'?MG:VM),o.hold);n.connect(g);route(g,o,t,d);c.start(t);m.start(t);c.stop(t+d+.06);m.stop(t+d+.06)}
+const rp=(k)=>1+rnd(-(k||.06),k||.06);
+function grains(n,span,o){for(let i=0;i<n;i++)N(Object.assign({},o,{t:(o.t||0)+Math.random()*span,d:o.d||.02,pan:(o.pan||0)+rnd(-.4,.4),q:o.q||['bandpass',rnd(1500,4500),0,4]}))}
+function tinkle(n,span,pan,v){for(let i=0;i<n;i++)MT({t:.08+Math.random()*span,f:rnd(1800,3600),d:.18,v:(v||.012)*rnd(.6,1),pan:(pan||0)+rnd(-.5,.5),rat:[1,2.4,4.1]})}
+
+/* ---------- loop continui: motore, ambiente, propulsori, carica nemica ---------- */
+const L={};
+function loopOsc(type,f){const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start();return o}
+function loopNoise(){const s=ctx.createBufferSource();s.buffer=nBuf;s.loop=true;s.start();return s}
+function bq(type,f,q){const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q||1;return b}
+function engineMake(){
+ if(L.eng||!ready)return;const e={};
+ e.o1=loopOsc('sawtooth',48);e.o2=loopOsc('square',72);e.o2.detune.value=9;e.lp=bq('lowpass',260,3);e.g=G(0,busS);
+ e.o1.connect(e.lp);e.o2.connect(e.lp);e.lp.connect(e.g);
+ e.n=loopNoise();e.bp=bq('bandpass',1500,.9);e.rg=G(0);e.am=G(0);e.lfo=loopOsc('square',10);e.lg=G(.5);
+ e.n.connect(e.bp);e.bp.connect(e.am);e.lfo.connect(e.lg);e.lg.connect(e.am.gain);e.am.connect(e.rg);e.rg.connect(busS);
+ e.wh=loopOsc('triangle',600);e.wg=G(0,busS);e.wh.connect(e.wg);
+ L.eng=e;
+}
+let surf=1500;
+function surface(k){surf={dust:1500,snow:2600,spore:900,ember:700,spark:2000}[k]||1500;if(L.eng)L.eng.bp.frequency.setTargetAtTime(surf,ctx.currentTime,.2)}
+function engine(speed,rev,on,lat){
+ if(!ready)return;engineMake();const e=L.eng,t=ctx.currentTime,k=on?1:0;
+ const f=40+speed*4.2+rev*38;e.o1.frequency.setTargetAtTime(f,t,.08);e.o2.frequency.setTargetAtTime(f*1.5,t,.08);
+ e.lp.frequency.setTargetAtTime(180+speed*55+rev*900,t,.08);e.g.gain.setTargetAtTime(k*(.035+rev*.05+speed*.0015),t,.1);
+ e.lfo.frequency.setTargetAtTime(3+speed*2.4+rev*22,t,.1);e.rg.gain.setTargetAtTime(k*(speed>.3||rev>0?.028+speed*.002+rev*.03:0),t,.1);
+ e.wh.frequency.setTargetAtTime(500+speed*70,t,.1);e.wg.gain.setTargetAtTime(k*Math.min(.012,lat*.0025),t,.05);
+}
+let snowT=0;
+const AMB={
+ dust:{n:['bandpass',480,.6],v:.05,lfo:[.09,300]},
+ snow:{n:['bandpass',1300,.8],v:.035,lfo:[.13,500]},
+ spore:{n:['highpass',3800,.7],v:.012,lfo:[7,1200]},
+ ember:{n:['lowpass',140,1.2],v:.12,lfo:[.3,40]},
+ spark:{n:['highpass',6000,.5],v:.008,lfo:[.2,800],drone:[55,82.6]}
+};
+function ambience(kind){
+ if(!ready)return;surface(kind);
+ if(L.amb){const a=L.amb,t=ctx.currentTime;a.g.gain.setTargetAtTime(0,t,.4);setTimeout(()=>{try{a.n.stop();a.lfo.stop();a.ds&&a.ds.forEach(d=>d.stop())}catch(e){}},2500);L.amb=null}
+ const p=AMB[kind];if(!p)return;const a={kind};
+ a.n=loopNoise();a.f=bq(p.n[0],p.n[1],p.n[2]);a.g=G(0,busA);a.n.connect(a.f);a.f.connect(a.g);
+ a.lfo=loopOsc('sine',p.lfo[0]);const lg=G(p.lfo[1]);a.lfo.connect(lg);lg.connect(a.f.frequency);
+ if(p.drone){a.ds=p.drone.map((f,i)=>{const o=loopOsc('sine',f);o.detune.value=i?-7:7;const og=G(.03,a.g);o.connect(og);return o})}
+ a.g.gain.setTargetAtTime(p.v,ctx.currentTime,1.2);L.amb=a;
+}
+let ambNext=0;
+function ambTick(){
+ if(!ready||!L.amb)return;const t=ctx.currentTime;if(t<ambNext)return;const k=L.amb.kind;
+ if(k==='snow'){ambNext=t+rnd(1.2,3.5);const m=[84,88,91,95,96][Math.floor(Math.random()*5)];T({type:'sine',f:mf(m),d:1.4,v:.012,bus:'a',rev:.7,pan:rnd(-.8,.8)})}
+ else if(k==='spore'){ambNext=t+rnd(.4,1.4);if(Math.random()<.6)for(let i=0;i<rint(3,6);i++)N({t:i*.07,d:.04,v:.012,q:['bandpass',rnd(4000,6500),0,8],bus:'a',pan:rnd(-1,1)});else T({type:'sine',f:rnd(180,260),f2:rnd(120,160),d:.12,v:.02,bus:'a',pan:rnd(-1,1)})}
+ else if(k==='ember'){ambNext=t+rnd(.3,1.2);N({d:.03,v:.03,q:['highpass',2500],bus:'a',pan:rnd(-1,1)});if(Math.random()<.2)T({type:'sine',f:70,f2:40,d:.6,v:.05,bus:'a'})}
+ else if(k==='dust'){ambNext=t+rnd(3,7);N({d:1.6,v:.025,a:.6,q:['bandpass',rnd(700,1400),300,2],bus:'a',pan:rnd(-1,1)})}
+ else{ambNext=t+rnd(2,5);T({type:'sine',f:mf(rnd(70,90)|0),d:2,v:.01,a:.4,bus:'a',rev:.8,pan:rnd(-1,1),vib:[3,8]})}
+}
+const rint=(a,b)=>Math.floor(rnd(a,b+1));
+function thruster(level){
+ if(!ready)return;if(!L.thr){const n=loopNoise(),f=bq('lowpass',300,1),g=G(0,busS),o=loopOsc('sawtooth',55),og=G(.25);o.connect(og);og.connect(f);n.connect(f);f.connect(g);L.thr={n,f,g,o}}
+ const t=ctx.currentTime;L.thr.f.frequency.setTargetAtTime(200+level*1400,t,.1);L.thr.g.gain.setTargetAtTime(level*.09,t,.1);L.thr.o.frequency.setTargetAtTime(45+level*30,t,.1);
+}
+function charge(level){
+ if(!ready)return;if(!L.chg){const o=loopOsc('triangle',400),o2=loopOsc('square',403),f=bq('lowpass',2000,2),g=G(0,busS);o.connect(f);const g2=G(.25);o2.connect(g2);g2.connect(f);f.connect(g);L.chg={o,o2,g}}
+ const t=ctx.currentTime;L.chg.o.frequency.setTargetAtTime(380+level*1500,t,.03);L.chg.o2.frequency.setTargetAtTime(383+level*1500,t,.03);L.chg.g.gain.setTargetAtTime(level>0?.004+level*level*.03:0,t,.03);
+}
+function silenceLoops(){if(!ready)return;engine(0,0,false,0);thruster(0);charge(0)}
+
+/* ---------- colonne sonore procedurali: un tema per pianeta (intro/corsa/arena) + bazar del mercante ---------- */
+const SCALES={dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],min:[0,2,3,5,7,8,10],phr:[0,1,3,5,7,8,10],mix:[0,2,4,5,7,9,10],hmin:[0,2,3,5,7,8,11],minp:[0,3,5,7,10]};
+const M={sec:'none',pend:null,planet:0,pendPlanet:null,step:0,bar:0,loop:0,next:0,tempo:120,cycle:0,swing:0,song:null,prev:null};
+const hit=(pat,s)=>pat[s]==='x'||pat[s]==='X';
+const acc=(pat,s)=>pat[s]==='X'?1:pat[s]==='x'?.75:pat[s]==='o'?.35:0;
+/* scala/tonica: la canzone corrente se le definisce, altrimenti quella del mercante (le canzoni dei pianeti usano la notazione ad accordi) */
+function deg(d,oct){const so=M.song&&SCALES[M.song.scale]?M.song:SHOPK,sc=SCALES[so.scale],n=sc.length,o=Math.floor(d/n),i=((d%n)+n)%n;return so.root+sc[i]+12*(o+(oct||0))}
+const SHOPK={scale:'dor',root:62};
+function chord(c,o){return[deg(c,o),deg(c+2,o),deg(c+4,o)]}
+const MI={
+ kick:(at,v)=>{T({at,type:'sine',f:150,f2:44,ft:.08,d:.32,v:.6*v,bus:'m'});N({at,d:.012,v:.12*v,q:['highpass',3000],bus:'m'})},
+ bkick:(at,v)=>{T({at,type:'sine',f:120,f2:38,ft:.12,d:.45,v:.7*v,bus:'m',dst:true})},
+ snare:(at,v)=>{N({at,d:.18,v:.24*v,q:['bandpass',1900,0,.7],bus:'m',rev:.16});T({at,type:'triangle',f:240,f2:150,d:.09,v:.13*v,bus:'m'})},
+ bsnare:(at,v)=>{N({at,d:.5,v:.22*v,q:['bandpass',1500,0,.6],bus:'m',rev:.45});T({at,type:'triangle',f:200,f2:120,d:.12,v:.14*v,bus:'m'})},
+ clap:(at,v)=>{for(let i=0;i<3;i++)N({at:at+i*.011,d:.07+i*.03,v:.13*v,q:['bandpass',1500,0,1.3],bus:'m',rev:.25})},
+ hat:(at,v,open)=>N({at,d:open?.22:.035,v:.06*v,q:['highpass',8200],bus:'m'}),
+ ride:(at,v)=>{MT({at,f:3200,d:.5,v:.012*v,bus:'m',rat:[1,1.47,2.09,2.56],rev:.2});N({at,d:.3,v:.02*v,q:['highpass',7000],bus:'m'})},
+ shaker:(at,v)=>N({at,d:.06,a:.02,v:.035*v,q:['highpass',6000],bus:'m'}),
+ rim:(at,v)=>T({at,type:'square',f:1750,d:.025,v:.05*v,q:['bandpass',2500,0,3],bus:'m'}),
+ conga:(at,hi,v)=>{T({at,type:'sine',f:hi?330:220,f2:hi?300:190,d:.22,v:.22*v,bus:'m'});N({at,d:.02,v:.06*v,q:['bandpass',hi?2200:1500,0,2],bus:'m'})},
+ tom:(at,m,v)=>T({at,type:'sine',f:mf(m),f2:mf(m)*.55,d:.32,v:.3*v,bus:'m',rev:.2}),
+ log:(at,m,v)=>{T({at,type:'sine',f:mf(m),f2:mf(m)*.92,d:.28,v:.16*v,bus:'m'});T({at,type:'triangle',f:mf(m)*3.01,d:.05,v:.03*v,bus:'m'})},
+ crash:(at,v)=>N({at,d:1.6,v:.08*v,q:['highpass',5000],bus:'m',rev:.45}),
+ ohit:(at,ms,v)=>{ms.forEach(m=>{T({at,type:'sawtooth',f:mf(m),d:.55,v:.03*v,q:['lowpass',4000,900],bus:'m',rev:.55});T({at,type:'sawtooth',f:mf(m+12),d:.4,v:.018*v,q:['lowpass',5000,1200],bus:'m',rev:.55,det:9})});N({at,d:.25,v:.12*v,q:['lowpass',3000,400],bus:'m',rev:.6});T({at,type:'sine',f:mf(ms[0]-12),f2:mf(ms[0]-24),d:.5,v:.25*v,bus:'m'})},
+ wah:(at,m,d,v)=>{T({at,type:'sawtooth',f:mf(m),d,v:.12*v,hold:d*.5,q:['bandpass',350,2200,5],qt:d*.6,bus:'m'});T({at,type:'sine',f:mf(m),d,v:.12*v,hold:d*.5,bus:'m'})},
+ sub:(at,m,d,v)=>T({at,type:'sine',f:mf(m),d,v:.22*v,a:.01,hold:d*.6,bus:'m'}),
+ reese:(at,m,d,v)=>{[-14,14].forEach(dt=>T({at,type:'sawtooth',f:mf(m),d,v:.07*v,a:.02,hold:d*.7,det:dt,q:['lowpass',900,300,3],qt:d,bus:'m',dst:true}));T({at,type:'sine',f:mf(m-12),d,v:.18*v,hold:d*.7,bus:'m'})},
+ bell:(at,m,d,v)=>FM({at,type:'sine',f:mf(m),d,v:.05*v,ratio:3.5,idx:2.5,idx2:.1,bus:'m',dl:.35,rev:.35}),
+ marimba:(at,m,v)=>{T({at,type:'sine',f:mf(m),d:.35,v:.1*v,bus:'m',rev:.12});T({at,type:'sine',f:mf(m)*4,d:.06,v:.025*v,bus:'m'})},
+ flute:(at,m,d,v)=>{T({at,type:'sine',f:mf(m),d,v:.07*v,a:.06,hold:d*.6,vib:[5,mf(m)*.015],bus:'m',rev:.35,dl:.2});N({at,d:d*.8,v:.02*v,a:.05,q:['bandpass',mf(m)*2,0,6],bus:'m'})},
+ theremin:(at,m,d,v,from)=>T({at,type:'sine',f:mf(from!=null?from:m),f2:mf(m),ft:.12,d,v:.06*v,a:.08,hold:d*.6,vib:[6,mf(m)*.03],bus:'m',rev:.5,dl:.3}),
+ chime:(at,m,v)=>MT({at,f:mf(m),d:1.4,v:.03*v,bus:'m',rev:.7,rat:[1,2.01,3.02,4.2]}),
+ pad:(at,ms,d,v,cut)=>ms.forEach(m=>{[-8,8].forEach(dt=>T({at,type:'sawtooth',f:mf(m),d,v:.011*v,a:d*.3,hold:d*.35,det:dt,q:['lowpass',cut||1400],bus:'m',rev:.45}))}),
+ stab:(at,ms,v,dst)=>ms.forEach(m=>T({at,type:'sawtooth',f:mf(m),d:.14,v:.026*v,q:['lowpass',3200,700],bus:'m',dst})),
+ lead:(at,m,d,v,type,dst)=>T({at,type:type||'square',f:mf(m),d,v:(type==='triangle'?.06:.038)*v,a:.008,hold:d*.55,vib:[5.5,mf(m)*.012],q:['lowpass',2800],bus:'m',dl:.32,rev:.14,dst}),
+ glitch:(at,v)=>N({at,d:rnd(.008,.03),v:.06*v,q:['bandpass',rnd(800,6000),0,6],bus:'m'}),
+ vibe:(at,ms,v)=>ms.forEach(m=>{T({at,type:'sine',f:mf(m),d:1.1,v:.035*v,vib:[5.5,1.5],bus:'m',rev:.3});T({at,type:'sine',f:mf(m+24),d:.2,v:.008*v,bus:'m'})}),
+ brush:(at,v)=>N({at,d:.12,a:.03,v:.03*v,q:['bandpass',3000,0,.8],bus:'m'}),
+ walk:(at,m,d,v)=>{T({at,type:'triangle',f:mf(m),d,v:.15*v,hold:d*.4,bus:'m'});T({at,type:'sine',f:mf(m),d,v:.1*v,hold:d*.4,bus:'m'})},
+};
+/* ---------- notazione per comporre: note per nome, accordi per sigla, melodie con durate in step ---------- */
+const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function nm(s){const m=/^([A-G])([#b]?)(-?\d)$/.exec(s);if(!m)throw new Error('nota '+s);return NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1)}
+const CQ={'':[0,4,7],m:[0,3,7],'5':[0,7,12],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],sus2:[0,2,7],sus4:[0,5,7],'7sus4':[0,5,7,10],dim:[0,3,6],aug:[0,4,8],
+ add9:[0,4,7,14],m9:[0,3,7,10,14],'9':[0,4,7,10,14],'6':[0,4,7,9],m6:[0,3,7,9],'7#9':[0,4,7,10,15],'7b9':[0,4,7,10,13],m7b5:[0,3,6,10],'maj7#11':[0,4,7,11,18]};
+/* "Dm7/16 Bb/8 C/8": ogni step sa in che accordo si trova */
+function CH(str){const out=[];let t=0;for(const tk of str.trim().split(/\s+/)){if(tk==='|')continue;const[n,dd]=tk.split('/'),m=/^([A-G])([#b]?)(.*)$/.exec(n),d=+dd;
+ const iv=CQ[m[3]];if(!iv)throw new Error('accordo '+n);const r=NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);for(let i=0;i<d;i++)out.push({r,iv,d,first:i===0,n});t+=d}return out}
+/* "A4/2 D5/3 r/2 C5+E5/4 ~/2": durata in step (r = pausa, ~ = prolunga la nota precedente, + = bicordo) */
+function MEL(str){const at={};let t=0,d=2,last=null;for(const tk of str.trim().split(/\s+/)){if(tk==='|')continue;const[p,q]=tk.split('/');if(q)d=+q;
+ if(p==='~'){if(last)last.d+=d}else if(p!=='r'){last={m:p.split('+').map(nm),d};(at[t]=at[t]||[]).push(last)}t+=d}return{at,len:t}}
+const cn=(c,i,o)=>{const n=c.iv.length,k=Math.floor(i/n),j=((i%n)+n)%n;return 12*(o+1)+c.r+c.iv[j]+12*k};
+const chT=(c,o)=>c.iv.slice(0,4).map((x,j)=>cn(c,j,o));
+function PM(mel,a,fn){const e=mel.at[a%mel.len];if(e)for(const x of e)x.m.forEach((m,j)=>fn(m,x.d,j))}
+/* forma di ogni brano (32 battute): intro 4, tema A 8, tema B 8, ripresa A' 8, ponte 4 */
+const SECB=b=>b<4?'I':b<12?'A':b<20?'B':b<28?'C':'R';
+const FILL=b=>b===3||b===11||b===19||b===27||b===31;
+/* strumenti in più per i temi */
+Object.assign(MI,{
+ fbass:(at,m,d,v)=>{T({at,type:'sawtooth',f:mf(m),d:Math.min(d,.5),v:.1*v,hold:d*.3,q:['lowpass',1800,260,7],qt:.16,bus:'m'});T({at,type:'sine',f:mf(m),d:Math.min(d,.6),v:.16*v,hold:d*.4,bus:'m'})},
+ pluck:(at,m,v,pan)=>{T({at,type:'sawtooth',f:mf(m),d:.45,v:.035*v,q:['lowpass',3400,500,2],qt:.3,bus:'m',rev:.22,pan});T({at,type:'triangle',f:mf(m+12),d:.12,v:.02*v,bus:'m',pan})},
+ whistle:(at,m,d,v)=>{T({at,type:'sine',f:mf(m),d:d+.08,v:.075*v,a:.03,hold:d*.7,vib:[6,mf(m)*.012],bus:'m',rev:.3,dl:.18});T({at,type:'triangle',f:mf(m),d:d+.05,v:.018*v,a:.03,hold:d*.6,q:['lowpass',2500],bus:'m'});N({at,d:.06,v:.012*v,q:['bandpass',mf(m)*2,0,4],bus:'m'})},
+ clar:(at,m,d,v)=>T({at,type:'square',f:mf(m),d:d+.05,v:.04*v,a:.025,hold:d*.75,vib:[5,mf(m)*.01],q:['lowpass',1500],bus:'m',rev:.18,dl:.12}),
+ harp:(at,m,v,pan)=>{T({at,type:'triangle',f:mf(m),d:1.1,v:.05*v,bus:'m',rev:.45,pan});T({at,type:'sine',f:mf(m+12),d:.25,v:.015*v,bus:'m',pan})},
+ ocar:(at,m,d,v,from)=>{T({at,type:'sine',f:mf(from!=null?from:m),f2:mf(m),ft:.09,d:d+.1,v:.07*v,a:.05,hold:d*.75,vib:[4.5,mf(m)*.018],bus:'m',rev:.55,dl:.25});T({at,type:'triangle',f:mf(m+12),d:d,v:.008*v,a:.05,hold:d*.6,bus:'m',rev:.5})},
+ choir:(at,ms,d,v)=>ms.forEach(m=>[-6,6].forEach(dt=>T({at,type:'sawtooth',f:mf(m),d,v:.012*v,a:Math.min(d*.25,.7),hold:d*.55,det:dt,vib:[4.8,mf(m)*.006],q:['bandpass',850,0,1.6],bus:'m',rev:.6}))),
+ gtr:(at,m,d,v,mute)=>{[0,7,12].forEach((iv,j)=>[-7,7].forEach(dt=>T({at,type:'sawtooth',f:mf(m+iv),d:mute?.11:d,v:(j===2?.02:.032)*v,hold:mute?0:d*.6,det:dt,q:['lowpass',mute?850:2600,mute?500:0,1.2],bus:'m',dst:true})));if(!mute)T({at,type:'sine',f:mf(m-12),d,v:.12*v,hold:d*.6,bus:'m'})},
+ synlead:(at,m,d,v,dst)=>{[-9,9].forEach(dt=>T({at,type:'sawtooth',f:mf(m),d:d+.05,v:.028*v,a:.01,hold:d*.7,det:dt,vib:[6,mf(m)*.01],q:['lowpass',3600],bus:'m',dst,rev:.15,dl:.18}))},
+ arp:(at,m,v)=>T({at,type:'square',f:mf(m),d:.09,v:.022*v,q:['lowpass',3200,900],bus:'m',dl:.25}),
+ anvil:(at,v)=>MT({at,f:rnd(620,700),d:.35,v:.035*v,bus:'m',rat:[1,2.76,4.1,5.4],rev:.25}),
+ tamb:(at,v)=>{N({at,d:.09,v:.05*v,q:['bandpass',7000,0,1.5],bus:'m'});MT({at,f:5200,d:.08,v:.006*v,bus:'m',rat:[1,1.5]})},
+ croak:(at,v)=>{T({at,type:'square',f:rnd(140,190),f2:rnd(90,120),d:.12,v:.04*v,q:['bandpass',600,0,4],bus:'m',pan:rnd(-.8,.8)});T({at:at+.13,type:'square',f:rnd(140,190),f2:rnd(90,120),d:.1,v:.03*v,q:['bandpass',600,0,4],bus:'m',pan:rnd(-.8,.8)})},
+ swell:(at,d,v)=>N({at,d,a:d*.9,v:.05*v,q:['bandpass',800,6000,1.2],qt:d,bus:'m',rev:.4}),
+});
+function drumFill(at,s,v){if(s>=12){MI.snare(at,(.35+(s-12)*.18)*v);if(s===14)MI.tom(at,50,.6*v);if(s===15)MI.tom(at,45,.7*v)}}
+
+/* =============== I CINQUE TEMI (composti per questo gioco, ispirati all'atmosfera dei riferimenti, nessuna melodia copiata) =============== */
+const SONGS=[
+/* FERROX — "Ruggine e vento": groove desertico in stile avventura spaziale anni 2000.
+   Breakbeat funky, basso synth sincopato, ottoni sintetici, liuto pizzicato e fischio solista; il ponte usa la scala "hijaz" (re frigio dominante). */
+ { g:1.15,name:'Ruggine e vento',tempo:104,arena:118,swing:.1,div:4,spb:16,bars:32,
+  ch:CH(`Dm/16 Dm/16 Eb/16 D7/16
+   Dm/16 Dm/16 Bb/16 C/16 Dm/16 Dm/16 Gm/16 A7/16
+   Gm/16 Gm/16 Dm/16 Dm/16 Eb/16 Eb/16 D/16 D/16
+   Dm/16 Dm/16 Bb/16 C/16 Dm/16 Bb/16 Gm/8 A7/8 Dm/16
+   Eb/16 D/16 Eb/16 A7/16`),
+  lead:MEL(`r/64
+   r/2 A4/2 D5/3 E5/1 F5/4 E5/2 D5/2 | C5/2 D5/2 A4/8 r/4 | r/2 F5/2 G5/2 A5/2 Bb5/4 A5/2 G5/2 | G5/3 F5/1 E5/2 C5/2 E5/8
+   r/2 A4/2 D5/3 E5/1 F5/4 A5/2 G5/2 | F5/2 E5/2 D5/4 r/2 D5/1 E5/1 F5/2 G5/2 | A5/3 Bb5/1 A5/2 G5/2 F5/2 G5/2 Bb5/4 | A5/4 G5/2 F5/2 E5/2 C#5/2 E5/4
+   D5/6 Eb5/2 D5/2 C5/2 Bb4/2 C5/2 | D5/12 r/4 | F5/6 G5/2 F5/2 Eb5/2 D5/2 C5/2 | D5/8 A4/4 r/4
+   G5/4 F#5/2 G5/2 Bb5/4 A5/2 G5/2 | F#5/2 G5/2 Eb5/4 D5/8 | F#5/3 Eb5/1 D5/2 C5/2 D5/2 Eb5/2 F#5/4 | A5/8 r/8
+   r/2 A4/2 D5/3 E5/1 F5/4 E5/2 D5/2 | C5/2 D5/2 A4/8 r/4 | r/2 F5/2 G5/2 A5/2 Bb5/4 A5/2 G5/2 | G5/3 F5/1 E5/2 C5/2 E5/8
+   r/2 A4/2 D5/3 E5/1 F5/4 A5/2 G5/2 | F5/2 G5/2 A5/4 Bb5/4 A5/2 G5/2 | A5/3 Bb5/1 A5/2 G5/2 E5/4 C#5/4 | D5/12 r/4
+   r/64`),
+  bp:[[0,0,2],[3,0,1],[6,12,1],[7,0,1],[10,7,2],[12,12,1],[14,10,1],[15,7,1]],
+  play(a,b,s,at,sp,X,soft){const c=this.ch[a],sec=SECB(b),f=FILL(b),hj=sec==='B'||sec==='R';
+   if(c.first){MI.pad(at,chT(c,3),sp*c.d*1.6,soft?1.5:.75,soft?1100:1000);if(soft)MI.sub(at,cn(c,0,2),sp*c.d,.7)}
+   if(!soft){
+    if(hit(b%2?'x.....x.x.....x.':'x.....x...x..x..',s))MI.kick(at,1);if(X&&s===8)MI.kick(at,.7);
+    if(s===4||s===12)MI.snare(at,1);if(hit('.......o..o....o',s))MI.snare(at,.22);if(f)drumFill(at,s,1);
+    if(s%2===0)MI.hat(at,s%4===2?.9:.5,s===14);MI.shaker(at,s%2?.65:.3);if(s===4||s===12)MI.tamb(at,.8);
+    if(s===0&&(b%8===0||b===4))MI.crash(at,.7);
+    if(sec==='I'||hj){if(s===0)MI.tom(at,38,.55);if(s===10)MI.tom(at,43,.4)}}
+   const bp=this.bp.find(x=>x[0]===s);if(bp&&(!soft||s%4===0))MI.fbass(at,cn(c,0,2)+(hj&&bp[1]===10?0:bp[1]),sp*bp[2],soft?.85:1);if(soft&&s%4===2)MI.shaker(at,.5);
+   if(c.first&&(sec==='A'||sec==='C')&&b%2===0&&!soft)MI.ohit(at,chT(c,4).slice(0,3),X?1:.75);
+   if(!soft&&(sec==='A'||sec==='C')&&(s===3||s===11))MI.stab(at,chT(c,4).slice(0,3),.55);
+   if(sec==='I'||sec==='R'||sec==='C'||soft){const pat=[0,2,1,3,2,1,4,2];if(s%2===0)MI.pluck(at,cn(c,pat[(s/2)%8],4),soft?1:.85,(s%4?.35:-.35))}
+   else if(sec==='B'&&s%4===2)MI.pluck(at,cn(c,s%8===2?2:1,4),.6,.3);
+   PM(this.lead,a,(m,d)=>{if(soft)MI.whistle(at,m,sp*d,.65);else{MI.whistle(at,m,sp*d,1);if(X)MI.lead(at,m-12,sp*d*.9,.45,'triangle')}})}},
+
+/* NIVALIS — "Distese di brina": landa ghiacciata notturna, misteriosa e scintillante.
+   Battito elettronico a metà tempo, celesta in arpeggio continuo, pad d'aria, fischio solista e colpi di ottone basso (gli yeti). Mi minore con colori lidi. */
+ { g:1.0,name:'Distese di brina',tempo:112,arena:126,swing:0,div:4,spb:16,bars:32,
+  ch:CH(`Em9/16 Cmaj7/16 Em9/16 D6/16
+   Em/16 Cmaj7/16 G/16 D/16 Em/16 Cmaj7/16 Am7/16 B7/16
+   Cmaj7/16 D/16 Bm7/16 Em/16 Cmaj7/16 D/16 Am7/16 B7/16
+   Em/16 Cmaj7/16 G/16 D/16 Am7/16 Cmaj7/16 B7/16 Em/16
+   Cmaj7/16 Cmaj7/16 Am7/16 B7/16`),
+  lead:MEL(`r/64
+   B4/4 E5/4 F#5/2 G5/6 | F#5/4 E5/2 B4/2 G5/8 | D5/4 G5/4 A5/2 B5/6 | A5/4 F#5/4 D5/8
+   B4/4 E5/4 F#5/2 G5/4 A5/2 | B5/8 G5/4 E5/4 | C6/4 B5/2 A5/2 G5/4 E5/4 | F#5/8 D#5/8
+   E5/2 G5/2 B5/2 G5/2 F#5/4 E5/4 | F#5/2 A5/2 D6/4 C#6/2 A5/2 F#5/4 | D6/6 B5/2 A5/4 F#5/4 | G5/8 E5/8
+   E5/2 G5/2 B5/2 C6/2 B5/4 G5/4 | A5/2 D6/2 F#6/4 E6/4 D6/4 | C6/4 A5/4 E5/4 G5/4 | F#5/6 E5/2 D#5/8
+   B4/4 E5/4 F#5/2 G5/6 | F#5/4 E5/2 B4/2 G5/8 | D5/4 G5/4 A5/2 B5/6 | A5/4 F#5/4 D5/8
+   C6/4 B5/2 A5/2 E5/8 | G5/4 F#5/4 E5/4 B4/4 | D#5/4 F#5/4 A5/4 B5/4 | E5/12 r/4
+   r/64`),
+  play(a,b,s,at,sp,X,soft){const c=this.ch[a],sec=SECB(b),f=FILL(b),dbl=X||sec==='B'||sec==='C';
+   if(c.first){MI.pad(at,chT(c,3),sp*c.d*1.6,soft?1.2:.85,1900);if(sec!=='I')MI.choir(at,[cn(c,0,4),cn(c,2,4)],sp*c.d*1.6,soft?.8:.6)}
+   if(!soft){
+    if(hit(dbl?'x...x...x...x.x.':'x.........x.....',s))MI.kick(at,dbl?.85:1);
+    if(dbl?(s===4||s===12):s===8)MI.clap(at,.95);if(f)drumFill(at,s,.8);
+    MI.hat(at,s%4===2?.85:s%2?.25:.45,s===14&&dbl);if(s%8===0)MI.ride(at,.6);
+    if(s===0&&b%8===4)MI.crash(at,.5)}
+   if(s===0)MI.sub(at,cn(c,0,1)+12,sp*(dbl?7:15),1);if(dbl&&s===8)MI.sub(at,cn(c,0,1)+(b%2?19:12),sp*7,.85);
+   if(!soft&&dbl&&hit('..x...x...x...x.',s))MI.fbass(at,cn(c,0,2),sp*1.5,.45);
+   const arp=[0,1,2,3,4,3,2,1],k=arp[s%8]+(s>=8?1:0);if(s%(soft?2:1)===0&&(sec!=='A'||s%2===0))MI.bell(at,cn(c,k,5),sp*3,(soft?.55:.7)*(s%4===0?1:.7));
+   if(c.first&&!soft&&(b===4||b===12||b===20||b===28))MI.ohit(at,[cn(c,0,2),cn(c,2,2),cn(c,0,3)],.8);
+   PM(this.lead,a,(m,d)=>{MI.whistle(at,m,sp*d,soft?.7:1);if(!soft&&sec==='B')MI.bell(at,m+12,sp*d,.35)})}},
+
+/* VIRIDIA — "Palude acida": giungla paludosa, giocosa e ondeggiante.
+   Groove swing di congas e shaker, basso funk sincopato, marimba in contrappunto, clarinetto sintetico solista, rane e bolle. La dorico. */
+ { g:1.05,name:'Palude acida',tempo:96,arena:110,swing:.2,div:4,spb:16,bars:32,
+  ch:CH(`Am7/16 D9/16 Am7/16 D9/16
+   Am7/16 D9/16 Am7/16 D9/16 Cmaj7/16 Bm7/8 E7/8 Am7/16 D9/16
+   Fmaj7/16 Fmaj7/16 E7/16 E7/16 Dm7/16 G7/16 Cmaj7/16 E7#9/16
+   Am7/16 D9/16 Am7/16 D9/16 Fmaj7/16 E7/16 Am7/16 Am7/16
+   Am7/16 Am7/16 Fmaj7/16 E7/16`),
+  lead:MEL(`r/64
+   E5/2 r/1 E5/1 G5/2 A5/2 r/2 C6/2 A5/2 G5/2 | F#5/3 E5/1 D5/2 E5/2 F#5/4 r/4 | E5/2 r/1 E5/1 G5/2 A5/2 C6/2 D6/2 E6/2 C6/2 | D6/3 C6/1 A5/2 F#5/2 A5/8
+   G5/2 E5/2 G5/2 B5/2 C6/3 B5/1 G5/4 | F#5/2 D5/2 A5/4 G#5/2 E5/2 B5/4 | C6/3 B5/1 A5/2 G5/2 E5/2 D5/2 E5/4 | F#5/2 E5/2 D5/2 C5/2 A4/8
+   A5/6 G5/2 F5/2 E5/2 C5/4 | E5/12 r/4 | G#5/6 F5/2 E5/2 D5/2 B4/4 | D5/12 r/4
+   F5/4 A5/4 C6/4 A5/4 | B5/6 A5/2 G5/2 F5/2 D5/4 | E5/4 G5/4 B5/4 G5/2 E5/2 | G5/2 G#5/2 B5/2 D6/2 G#5/8
+   E5/2 r/1 E5/1 G5/2 A5/2 r/2 C6/2 A5/2 G5/2 | F#5/3 E5/1 D5/2 E5/2 F#5/4 r/4 | E5/2 r/1 E5/1 G5/2 A5/2 C6/2 D6/2 E6/2 C6/2 | D6/3 C6/1 A5/2 F#5/2 A5/8
+   A5/2 C6/2 E6/4 D6/2 C6/2 A5/4 | G#5/3 A5/1 B5/2 D6/2 B5/2 G#5/2 E5/4 | A5/8 E5/4 G5/4 | A5/8 r/8
+   r/64`),
+  bp:[[0,0,2],[3,0,1],[4,12,1],[6,7,2],[9,10,1],[10,0,1],[12,12,2],[14,7,1],[15,10,1]],
+  play(a,b,s,at,sp,X,soft){const c=this.ch[a],sec=SECB(b),f=FILL(b);
+   if(c.first){MI.pad(at,[cn(c,1,3),cn(c,2,3),cn(c,3,3)],sp*c.d*1.6,soft?1.3:.55,soft?1100:800);if(soft)MI.sub(at,cn(c,0,2),sp*c.d,.7)}
+   if(!soft){
+    if(hit('x......x..x.....',s))MI.kick(at,1);if(X&&(s===4||s===12))MI.clap(at,.8);if(f)drumFill(at,s,.7);
+    if(hit('x.xx..x.x.x..x..',s))MI.conga(at,s%3===0,1);if(hit('....x.......x...',s))MI.conga(at,true,.6);
+    MI.shaker(at,s%2?.8:.4);if(hit('..x....x....x.x.',s))MI.rim(at,.8);if(s%4===2)MI.hat(at,.5)}
+   else{if(s%4===0)MI.conga(at,s%8===0,.45);MI.shaker(at,.2)}
+   const bp=this.bp.find(x=>x[0]===s);if(bp&&(!soft||s%4===0))MI.fbass(at,cn(c,0,2)+bp[1],sp*bp[2],soft?.55:.95);
+   const mp=[0,2,1,3,2,0,3,1];if(s%2===0&&(sec!=='A'||s%4===2||soft))MI.marimba(at,cn(c,mp[(s/2)%8],4),soft?.6:.8);
+   if(sec==='B'&&!soft&&s%8===4)MI.log(at,cn(c,0,3),.8);
+   if(!soft&&Math.random()<(sec==='I'||sec==='R'?.05:.02))MI.croak(at,.8);if(!soft&&Math.random()<.03)T({at,type:'sine',f:rnd(500,800),f2:rnd(1400,1900),d:.07,v:.018,bus:'m',pan:rnd(-1,1)});
+   PM(this.lead,a,(m,d)=>{if(soft)MI.flute(at,m,sp*d,.8);else{MI.clar(at,m,sp*d,1);if(sec==='C'||X)MI.marimba(at,m+12,.35)}})}},
+
+/* PYROS — "Arena di fuoco": arena gladiatoria industriale.
+   Chitarre distorte con stoppato a sedicesimi, cassa doppia, incudini metalliche, arpeggiatore e synth solista distorto. Do minore / frigio. */
+ { g:0.62,name:'Arena di fuoco',tempo:148,arena:156,swing:0,div:4,spb:16,bars:32,
+  ch:CH(`C5/16 C5/16 Ab5/8 Bb5/8 C5/16
+   C5/16 C5/16 Db5/16 C5/16 C5/16 C5/16 Ab5/16 Bb5/16
+   Fm/16 Ab/16 Eb/16 Bb/16 Fm/16 Ab/16 G/16 G/16
+   C5/16 C5/16 Db5/16 C5/16 Ab5/16 Bb5/16 G5/16 G5/16
+   Ab/16 Bb/16 Db/16 G/16`),
+  lead:MEL(`r/192
+   C5/4 F5/4 Ab5/4 G5/2 F5/2 | Eb5/6 F5/2 G5/4 Ab5/4 | G5/4 Bb5/4 Eb6/6 D6/2 | D6/4 C6/2 Bb5/2 F5/8
+   C6/4 Ab5/4 F5/4 Ab5/2 C6/2 | Eb6/6 Db6/2 C6/4 Ab5/4 | B5/4 D6/4 G6/4 F6/2 D6/2 | B5/12 r/4
+   r/8 G5/2 C6/2 Bb5/2 G5/2 | Ab5/4 G5/4 r/8 | r/8 Ab5/2 Db6/2 C6/2 Ab5/2 | G5/8 r/8
+   C6/4 Eb6/4 Db6/4 C6/4 | D6/4 F6/4 Eb6/4 D6/4 | G6/8 F6/4 D6/4 | B5/16
+   r/64`),
+  riff:'x.xxx.x.x.xxx.x.',
+  play(a,b,s,at,sp,X,soft){const c=this.ch[a],sec=SECB(b),f=FILL(b),R=c.r+36,pw=c.n.endsWith('5');
+   if(soft){if(c.first){MI.pad(at,chT(c,3),sp*c.d*1.6,1,600);MI.reese(at,R,sp*c.d,.5)}if(s%4===0)MI.anvil(at,.35);if(s%2===0)MI.arp(at,cn(c,[0,1,2,1][(s/2)%4],4),.5);PM(this.lead,a,(m,d)=>MI.synlead(at,m,sp*d,.55,false));return}
+   const dk=X||sec==='C'||sec==='R';
+   if(dk?s%2===0||hit('x.xx',s%4)&&s>=8:hit('x..x..x...x..x..',s))MI.bkick(at,s%4===0?1:.7);
+   if(s===4||s===12)MI.snare(at,1.15);if(f)drumFill(at,s,1.1);MI.hat(at,s%2?.5:.85,s===14&&!dk);
+   if(s===0&&(b%4===0||f&&s===0))MI.crash(at,.8);if(s%8===6)MI.anvil(at,.7);
+   if(sec==='B'){if(c.first)MI.gtr(at,R,sp*c.d*.9,.8,false);if(s%2===0)MI.arp(at,cn(c,[0,1,2,3,2,1,0,2][(s/2)%8],5),.8);if(s===0||s===8)MI.reese(at,R-12,sp*8,.6)}
+   else if(hit(this.riff,s)||sec==='I'&&s===0){MI.gtr(at,R+(s===10&&b%2?3:0),sp*2,s%4===0?1:.75,s%4!==0);if(s===0)MI.sub(at,R-12,sp*4,.8)}
+   if(sec==='R'&&c.first)MI.ohit(at,chT(c,4).slice(0,3),1);
+   PM(this.lead,a,(m,d)=>{MI.synlead(at,m,sp*d,1,true);if(X)MI.lead(at,m+12,sp*d,.3,'square')})}},
+
+/* UMBRA — "Stanza segreta": stanza nascosta tra le stelle, eterea e un po' strana.
+   12/8 cullante, arpa e celesta in arpeggio, accordi che scivolano per terze (re bemolle, la, mi, do), coro sommesso,
+   ocarina che plana tra le note, scale per toni interi e campanelli di vetro. */
+ { g:1.5,name:'Stanza segreta',tempo:64,arena:76,swing:0,div:3,spb:12,bars:32,
+  ch:CH(`Dbmaj7/12 Amaj7/12 Dbmaj7/12 Amaj7/12
+   Dbmaj7/12 Bbm7/12 Gbmaj7/12 F7/12 Dbmaj7/12 Amaj7/12 Gbmaj7/12 Ab7sus4/12
+   Emaj7/12 Emaj7/12 Cmaj7/12 Cmaj7/12 Abmaj7/12 Abmaj7/12 Gaug/12 Gaug/12
+   Dbmaj7/12 Bbm7/12 Gbmaj7/12 F7/12 Bbm7/12 Amaj7/12 Gbmaj7/12 Dbmaj7/12
+   Amaj7/12 Fmaj7/12 Dbmaj7/12 Caug/12`),
+  lead:MEL(`r/48
+   F5/6 Ab5/3 C6/3 | Db6/6 C6/2 Bb5/1 Ab5/3 | Bb5/6 F5/3 Db5/3 | Eb5/3 A5/3 C6/6
+   F5/6 Ab5/3 C6/3 | C#6/6 B5/2 G#5/1 E5/3 | F5/3 Gb5/3 Bb5/6 | Ab5/9 r/3
+   G#5/2 B5/1 D#6/3 C#6/2 B5/1 G#5/3 | E5/9 r/3 | E5/2 G5/1 B5/3 A5/2 F#5/1 E5/3 | C5/9 r/3
+   C6/2 Eb6/1 G6/3 F6/2 Eb6/1 C6/3 | Ab5/9 r/3 | G5/1 A5/1 B5/1 C#6/1 D#6/1 F6/1 G6/6 | F6/3 D#6/3 B5/6
+   F5/6 Ab5/3 C6/3 | Db6/6 C6/2 Bb5/1 Ab5/3 | Bb5/6 F5/3 Db5/3 | Eb5/3 A5/3 C6/6
+   Db6/6 F6/3 Db6/3 | E6/6 C#6/3 A5/3 | Bb5/3 Ab5/3 F5/6 | F5/12
+   r/48`),
+  play(a,b,s,at,sp,X,soft){const c=this.ch[a],sec=SECB(b);
+   if(c.first){MI.choir(at,chT(c,3),sp*c.d*1.6,soft?1.4:1.2);MI.pad(at,chT(c,3),sp*c.d*1.6,.6,1200);MI.sub(at,cn(c,0,1)+12,sp*c.d*1.1,.75)}
+   if(s===0||s===6)MI.harp(at,cn(c,s?2:0,2)+12,.8,-.2);
+   const up=[0,1,2,3,4,5,6,5,4,3,2,1],k=up[s];if(sec!=='B'||s%2===0)MI.harp(at,cn(c,k,4),soft?.55:.7,(s-6)/8);
+   if(sec==='B'&&s%3===0)MI.bell(at,cn(c,(s/3)+2,5),sp*3,.5);
+   if(!soft){if(s===3||s===9)MI.brush(at,.7);if(s===6)MI.rim(at,.45);if(s%2===1)MI.shaker(at,.25);
+    if(X&&(s===0||s===6))MI.bkick(at,s?.5:.8);if(X&&s===6)MI.bsnare(at,.5)}
+   if(s===9&&b%4===3)MI.swell(at,sp*3,.8);if(Math.random()<.04)MI.chime(at,cn(c,rint(0,3),6),.5);
+   PM(this.lead,a,(m,d)=>{MI.ocar(at,m,sp*d,soft?.8:1,M.prev);M.prev=m;if(sec==='B'&&!soft)MI.bell(at,m,sp*d,.3)})}},
+];
+
+const SHOP={tempo:96,swing:.33,
+ play(s,b,at,sp,L){const c=[0,5,3,4][b%4];
+  if(s===0||s===8)MI.kick(at,.45);if([0,3,6,10,12].includes(s))MI.rim(at,.9);MI.brush(at,s%2?.6:1);
+  const w=[0,null,null,2,null,null,4,null,7,null,null,4,null,null,2,null][s];if(w!=null)MI.walk(at,deg(c+w,-2),sp*2.5,.9);
+  if(s===2||s===10)MI.vibe(at,chord(c,0).concat([deg(c+6,0)]),.8);
+  const mo=[[4,null,null,2,null,4,5,null,null,null,4,null,2,null,null,null],[7,null,null,5,null,4,2,null,0,null,null,null,null,null,null,null]][b%2];
+  if(L>=1&&mo[s]!=null)MI.lead(at,deg(mo[s],1),sp*3,.6,'triangle')}};
+function playStep(at){
+ const s=M.step,b=M.bar,sec=M.sec,sp=60/M.tempo/(sec==='shop'?4:(M.song.div||4)),L=M.loop;
+ MG=sec==='shop'?1.25:(M.song.g||1)*(sec==='arena'?1.08:sec==='menu'?1.1:1);
+ if(sec==='shop')SHOP.play(s,b,at,sp,L);
+ else if(sec==='menu'||sec==='run'||sec==='arena')M.song.play(b*(M.song.spb||16)+s,b,s,at,sp,sec==='arena',sec==='menu');
+}
+function music(sec,opt){
+ if(opt&&opt.cycle!=null)M.cycle=opt.cycle;
+ const pl=opt&&opt.planet!=null?opt.planet:M.planet;
+ if(sec===M.sec&&pl===M.planet&&!M.pend)return;
+ if(!ready){M.sec=sec;M.planet=pl;M.song=SONGS[pl]||SONGS[0];return}
+ if(M.sec==='none'||sec==='none'||sec==='menu'||M.sec==='menu'&&pl!==M.planet){M.planet=pl;setSec(sec)}
+ else{M.pend=sec;M.pendPlanet=pl}
+}
+function setSec(sec){
+ if(M.pendPlanet!=null){M.planet=M.pendPlanet;M.pendPlanet=null}
+ M.song=SONGS[M.planet]||SONGS[0];M.sec=sec;M.pend=null;M.step=0;M.bar=0;M.loop=0;M.prev=null;
+ const c=Math.min(M.cycle,8);
+ M.tempo=sec==='shop'?SHOP.tempo:sec==='arena'?M.song.arena+c:sec==='run'?M.song.tempo+c:M.song.tempo*.9;
+ M.swing=sec==='shop'?SHOP.swing:M.song.swing;M.next=ctx?ctx.currentTime+.06:0;
+}
+M.song=SONGS[0];
+function musTick(){
+ if(!ready||M.sec==='none')return;
+ const shop=M.sec==='shop',sp=60/M.tempo/(shop?4:(M.song.div||4)),spb=shop?16:(M.song.spb||16),nb=shop?8:(M.song.bars||8);
+ while(M.next<ctx.currentTime+.14){
+  const sw=M.step%2===1?sp*M.swing:0;
+  playStep(M.next+sw);MG=1;M.next+=sp;M.step++;
+  if(M.step>=spb){M.step=0;M.bar++;if(M.bar>=nb){M.bar=0;M.loop++}if(M.pend&&(M.bar%2===0||M.pend==='none')){const p=M.pend;setSec(p);if(p==='none')return}}
+ }
+}
+function musFilter(f,v){if(!ready)return;const t=ctx.currentTime;musLP.frequency.setTargetAtTime(f,t,.25);busM.gain.setTargetAtTime(prefs.mus?(v==null?.34:v):0,t,.3)}
+
+
+/* ---------- armi estese, eventi e mostri dei pianeti ---------- */
+const SHX={
+ criogeno(p,k){if(!ok('scr',80))return;N({d:.09,v:.06,q:['highpass',4200,7000],pan:p});T({type:'sine',f:2600*k,f2:3400,d:.05,v:.014,pan:p});if(Math.random()<.4)MT({f:rnd(2800,3600),d:.12,v:.008,pan:p,rat:[1,2.4]})},
+ fulmine(p,k){N({d:.14,v:.14,q:['bandpass',3200,900,1.4],pan:p,dst:true});FM({type:'square',f:110*k,d:.26,v:.045,ratio:7.1,idx:14,idx2:2,pan:p,q:['lowpass',6000]});T({type:'sawtooth',f:2400,f2:180,d:.16,v:.03,pan:p});T({type:'sine',f:90,f2:40,d:.18,v:.12});grains(8,.22,{v:.04,pan:p,q:['highpass',5000]})},
+ acido(p,k){T({type:'sine',f:280*k,f2:720,d:.12,v:.07,pan:p});N({d:.1,v:.07,q:['bandpass',900,0,2],pan:p});[0,.05].forEach(t=>T({t,type:'sine',f:rnd(800,1100),f2:rnd(1300,1700),d:.05,v:.02,pan:p}))},
+ boomerang(p,k){N({d:.28,v:.08,a:.03,q:['bandpass',600,2400,2.5],pan:p});MT({f:1500*k,d:.16,v:.016,pan:p,rat:[1,2.3,3.9]});T({type:'sine',f:160,f2:70,d:.1,v:.08})},
+ aculei(p,k){if(!ok('sac',45))return;N({d:.016,v:.035,q:['highpass',6500],pan:p});T({type:'square',f:3200*k,f2:1100,d:.022,v:.011,pan:p,q:['lowpass',7000]})},
+ mine(p,k){T({type:'sine',f:190,f2:65,d:.16,v:.16});N({d:.08,v:.08,q:['lowpass',1200],pan:p});MT({t:.03,f:900,d:.1,v:.02,pan:p,rat:[1,2.2]})},
+ fiamma(p,k){if(!ok('sfl',85))return;N({d:.16,v:.07,a:.02,q:['bandpass',rnd(700,1100),0,.8],pan:p});N({d:.12,v:.05,q:['lowpass',500],pan:p});if(Math.random()<.3)grains(3,.15,{v:.02,pan:p,q:['highpass',4500]})},
+ meteora(p,k){T({type:'square',f:380,f2:1700,d:.32,v:.02,pan:p,q:['lowpass',4000]});N({d:.22,v:.06,q:['bandpass',2200,0,2],pan:p});T({type:'sine',f:70,f2:35,d:.3,v:.18});MT({t:.05,f:mf(84),d:.5,v:.02,rev:.4,rat:[1,2.01,3]})},
+ doppietta(p,k){N({d:.28,v:.32,q:['lowpass',3800,280],pan:p,dst:true});T({type:'sine',f:150,f2:38,d:.32,v:.32});T({type:'square',f:95,f2:45,d:.1,v:.06,dst:true});N({d:.03,v:.12,q:['highpass',3000],pan:p});MT({t:.28,f:700,d:.08,v:.025,rat:[1,2.1]});N({t:.3,d:.05,v:.05,q:['bandpass',1600,0,3]});MT({t:.4,f:560,d:.08,v:.02,rat:[1,2.3]})},
+ gatling(p,k,lv,sp){if(!ok('sga',38))return;const f=(850+(sp||0)*700)*k*rp(.04);T({type:'square',f,f2:f*.3,d:.035,v:.026,pan:p,q:['lowpass',5000]});N({d:.02,v:.04,q:['highpass',3500],pan:p});T({type:'sine',f:130,f2:60,d:.04,v:.05})},
+ buconero(p,k){FM({f:60,f2:28,d:.9,v:.08,ratio:1.5,idx:8,idx2:1,pan:p,rev:.3});T({type:'sine',f:1100,f2:60,d:.6,v:.03,pan:p});N({d:.6,v:.05,a:.2,q:['bandpass',2600,200,3],pan:p,rev:.3})},
+ prisma(p,k){if(!ok('spr',85))return;const f=mf(76+[0,4,7][Math.floor(Math.random()*3)])*k;T({type:'sawtooth',f,d:.09,v:.012,pan:p,q:['lowpass',3200]});T({type:'sine',f:f*2,d:.09,v:.009,pan:p});N({d:.04,v:.015,q:['highpass',6000],pan:p})},
+ sonico(p,k){T({type:'sine',f:95,f2:34,d:.48,v:.32});N({d:.42,v:.14,a:.01,q:['bandpass',900,180,1.2],pan:p,rev:.25});T({type:'triangle',f:320,f2:980,d:.18,v:.03,pan:p});N({d:.05,v:.1,q:['highpass',2500],pan:p})},
+ cristallo(p,k){MT({f:2200*k,d:.22,v:.022,pan:p,rat:[1,2.6,4.2]});T({type:'triangle',f:1700,f2:900,d:.07,v:.03,pan:p});N({d:.02,v:.04,q:['highpass',5000],pan:p})},
+};
+const AXS={
+ acid(p,v){N({d:.32,v:.09*v,q:['bandpass',1600,600,1.4],pan:p});grains(8,.4,{v:.025*v,pan:p,q:['highpass',4500]});T({type:'sine',f:620,f2:180,d:.15,v:.05*v,pan:p})},
+ mineSet(p,v){T({type:'square',f:mf(96),d:.05,v:.02*v,pan:p,q:['lowpass',6000]});MT({f:1200,d:.1,v:.015*v,pan:p,rat:[1,2.2]})},
+ boomTurn(p,v){N({d:.15,v:.03*v,q:['bandpass',1300,0,3],pan:p})},
+ boomCatch(p,v){MT({f:1800,d:.2,v:.02,pan:p,rat:[1,2.3]});T({type:'square',f:mf(88),d:.05,v:.016,q:['lowpass',5000]})},
+ meteorFall(p,v){T({type:'sine',f:2400,f2:500,d:.58,v:.025*v,pan:p});N({d:.58,v:.04*v,q:['bandpass',3200,700,3],pan:p,a:.1})},
+ shatter(p,v){tinkle(10,.4,p,.016*v);N({d:.15,v:.1*v,q:['highpass',5000],pan:p});MT({f:2600,d:.35,v:.02*v,pan:p,rat:[1,2.4,4.1],rev:.2})},
+ collapse(p,v){T({type:'sawtooth',f:2200,f2:60,d:.35,v:.03*v,pan:p});T({t:.3,type:'sine',f:48,f2:20,d:1.1,v:.24*v});N({t:.3,d:1,v:.17*v,q:['lowpass',900,60],pan:p,dst:true,rev:.5});tinkle(6,.8,p,.01*v)},
+ cancel(p,v){if(!ok('cnc',50))return;T({type:'square',f:1400,f2:300,d:.06,v:.016*v,pan:p,q:['lowpass',5000]})},
+ crystal(p,v){if(!ok('cry',40))return;MT({f:rnd(2600,3400),d:.25,v:.014*v,pan:p,rat:[1,2.4,4.1]})},
+};
+const BXS={
+ mantisJump(p,v){N({d:.1,v:.1*v,q:['bandpass',2600,0,3],pan:p});T({type:'square',f:300,f2:900,d:.08,v:.015*v,pan:p,q:['lowpass',4000]})},
+ mantisLand(p,v){T({type:'sine',f:150,f2:60,d:.1,v:.1*v});N({d:.06,v:.05*v,q:['lowpass',800],pan:p})},
+ sporePuff(p,v){if(!ok('spf',300))return;N({d:.3,v:.04*v,a:.05,q:['bandpass',700,0,2],pan:p});T({type:'sine',f:200,f2:120,d:.2,v:.02*v,pan:p})},
+ spit(p,v){T({type:'sine',f:260,f2:900,d:.1,v:.06*v,pan:p});N({d:.12,v:.06*v,q:['bandpass',1200,0,2],pan:p});T({type:'square',f:120,d:.15,v:.02*v,vib:[30,40],pan:p,q:['lowpass',900]})},
+ burrow(p,v){N({d:.5,v:.12*v,q:['lowpass',420],pan:p});T({type:'sawtooth',f:62,f2:30,d:.5,v:.04*v,dst:true})},
+ erupt(p,v){N({d:.4,v:.16*v,q:['lowpass',1600,200],pan:p});T({type:'sine',f:120,f2:40,d:.3,v:.2*v});grains(6,.35,{v:.03*v,pan:p,q:['highpass',4000]})},
+ step(p,v){if(!ok('stp',160))return;T({type:'sine',f:70,f2:34,d:.2,v:.2*v});N({d:.15,v:.08*v,q:['lowpass',300],pan:p})},
+ crack(p,v){MT({f:500,d:.5,v:.04*v,pan:p,rev:.3});N({d:.2,v:.15*v,q:['bandpass',2000,0,1.2],pan:p,dst:true});tinkle(6,.4,p,.014*v)},
+ eruption(p,v,x,z){S.boom(x,z,1.3,true);N({d:1.4,v:.1*v,a:.2,q:['lowpass',600],pan:p,rev:.4})},
+ phoenixCry(p,v){FM({type:'triangle',f:1400,f2:2300,d:.45,v:.03*v,ratio:1.5,idx:3,pan:p,rev:.3});T({type:'sawtooth',f:1800,f2:2700,d:.35,v:.012*v,pan:p,q:['bandpass',2400,0,2],vib:[22,60]})},
+ phoenixDive(p,v){N({d:.6,v:.1*v,a:.1,q:['bandpass',2200,600,2],pan:p});T({type:'sawtooth',f:1300,f2:300,d:.5,v:.02*v,pan:p,q:['lowpass',3000]})},
+ ghostOut(p,v){T({type:'sine',f:900,f2:200,d:.32,v:.03*v,rev:.4,vib:[7,40],pan:p});N({d:.2,v:.02*v,q:['highpass',3000],pan:p})},
+ ghostIn(p,v){T({type:'sine',f:200,f2:900,d:.3,v:.03*v,rev:.4,vib:[7,40],pan:p})},
+ crystalBreak(p,v){tinkle(12,.6,p,.018*v);MT({f:1800,d:.6,v:.03*v,pan:p,rev:.4,rat:[1,2.4,3.9]});N({d:.3,v:.1*v,q:['highpass',3500],pan:p})},
+ eyeCharge(p,v){T({type:'sawtooth',f:200,f2:1400,d:1.1,v:.022*v,a:.2,pan:p,q:['lowpass',600,4000]});FM({f:300,f2:900,d:1.1,v:.015*v,ratio:2.01,idx:3,a:.3,pan:p})},
+ eyeBeam(p,v){N({d:.45,v:.2*v,q:['bandpass',1300,0,1],pan:p,dst:true});T({type:'sawtooth',f:110,d:.45,v:.08*v,dst:true});T({type:'sine',f:62,d:.4,v:.25*v});T({type:'square',f:mf(93),f2:mf(81),d:.4,v:.02*v,pan:p,q:['lowpass',5000]})},
+};
+const DIEX={
+ mantide(p,v){N({d:.18,v:.12*v,q:['bandpass',1400,500,1.2],pan:p,dst:true});T({type:'square',f:900,f2:120,d:.2,v:.02*v,pan:p,q:['lowpass',3000]});grains(6,.25,{v:.03*v,pan:p,q:['highpass',4500]})},
+ sporangio(p,v){N({d:.25,v:.15*v,q:['lowpass',1500,300],pan:p});T({type:'sine',f:220,f2:80,d:.22,v:.12*v});N({t:.05,d:.6,v:.05*v,a:.1,q:['bandpass',800,0,2],pan:p,rev:.3})},
+ sporina(p,v){T({type:'sine',f:900,f2:300,d:.08,v:.04*v,pan:p});N({d:.04,v:.04*v,q:['highpass',3000],pan:p})},
+ carnivora(p,v){N({d:.25,v:.14*v,q:['bandpass',900,300,1],pan:p,dst:true});T({type:'square',f:160,f2:50,d:.3,v:.04*v,vib:[25,30],pan:p,q:['lowpass',1200]});grains(5,.3,{v:.03*v,pan:p,q:['bandpass',2500,0,3]})},
+ magmite(p,v,x,z){S.boom(x,z,.7,true);N({d:.5,v:.06*v,q:['highpass',3000,1200],pan:p});MT({f:420,d:.3,v:.025*v,pan:p})},
+ golem(p,v,x,z){S.boom(x,z,1.5,true);[0,.12].forEach(t=>MT({t,f:rnd(260,400),d:.6,v:.04*v,pan:p,rev:.3}))},
+ fenice(p,v,x,z){S.boom(x,z,.8,true);T({type:'sawtooth',f:2400,f2:500,d:.4,v:.02*v,pan:p,q:['bandpass',2000,0,2]});N({d:.5,v:.06*v,a:.03,q:['bandpass',900,300,1],pan:p})},
+ spettro(p,v){T({type:'sine',f:1100,f2:180,d:.6,v:.065*v,vib:[6,60],rev:.5,pan:p});N({d:.4,v:.05*v,q:['bandpass',2000,400,3],pan:p,rev:.4});tinkle(4,.3,p,.01*v)},
+ obelisco(p,v,x,z){S.boom(x,z,1,true)},
+ occhio(p,v,x,z){S.boom(x,z,.9,true);N({d:.2,v:.1*v,q:['lowpass',900],pan:p});T({type:'square',f:mf(93),f2:mf(57),d:.5,v:.025*v,pan:p,q:['lowpass',4000]})},
+};
+const IDLEX={
+ mantide(p,v){if(!ok('ix1',320))return;for(let i=0;i<3;i++)T({t:i*.04,type:'square',f:rnd(2200,2800),d:.02,v:.006*v,pan:p,q:['highpass',1500]})},
+ sporangio(p,v){if(!ok('ix2',420))return;T({type:'sine',f:rnd(140,200),f2:rnd(220,280),d:.18,v:.02*v,pan:p})},
+ carnivora(p,v){if(!ok('ix3',500))return;N({d:.05,v:.05*v,q:['bandpass',1800,0,3],pan:p});N({t:.07,d:.04,v:.04*v,q:['bandpass',1500,0,3],pan:p})},
+ magmite(p,v){if(!ok('ix4',380))return;N({d:.3,v:.04*v,q:['lowpass',220],pan:p});grains(2,.2,{v:.012*v,pan:p,q:['highpass',4000]})},
+ golem(p,v){if(!ok('ix5',500))return;N({d:.4,v:.12*v,q:['bandpass',180,0,3],pan:p});MT({f:rnd(180,240),d:.2,v:.012*v,pan:p,rat:[1,2.3]})},
+ fenice(p,v){if(!ok('ix6',300))return;grains(3,.2,{v:.02*v,pan:p,q:['bandpass',rnd(2500,4000),0,3]})},
+ spettro(p,v){if(!ok('ix7',600))return;N({d:.5,v:.02*v,a:.15,q:['bandpass',rnd(1800,2600),0,8],pan:p,rev:.3})},
+ obelisco(p,v){if(!ok('ix8',700))return;T({type:'sine',f:mf(69),d:.6,v:.003*v,a:.2,pan:p,vib:[5,6]});T({type:'sine',f:mf(76),d:.6,v:.002*v,a:.2,pan:p})},
+ occhio(p,v){if(!ok('ix9',500))return;N({d:.1,v:.03*v,q:['lowpass',600],pan:p});T({type:'sine',f:rnd(300,400),f2:rnd(150,200),d:.12,v:.012*v,pan:p})},
+};
+
+const ARS={
+ warn(p){if(!ok('arw',120))return;T({type:'square',f:mf(84),d:.07,v:.02,pan:p,q:['lowpass',4000]});T({t:.12,type:'square',f:mf(84),d:.07,v:.02,pan:p,q:['lowpass',4000]});T({t:.6,type:'square',f:mf(88),d:.06,v:.018,pan:p,q:['lowpass',4000]});T({t:.8,type:'square',f:mf(88),d:.06,v:.018,pan:p,q:['lowpass',4000]})},
+ column2(p){N({d:.6,v:.12,a:.02,q:['bandpass',900,2600,1],pan:p,rev:.3});T({type:'sine',f:180,f2:420,d:.3,v:.08,pan:p});grains(10,.5,{v:.03,pan:p,q:['highpass',4500]})},
+ column3(p){N({d:.7,v:.2,q:['lowpass',1800,240],pan:p,dst:true,rev:.3});T({type:'sine',f:110,f2:38,d:.5,v:.3});grains(12,.6,{v:.04,pan:p,q:['highpass',3500]})},
+ column4(p){FM({f:220,f2:1400,d:.5,v:.05,ratio:1.5,idx:5,pan:p,rev:.4});N({d:.45,v:.12,q:['bandpass',1500,0,1],pan:p,dst:true});T({type:'sine',f:70,d:.4,v:.25})},
+ bossAlarm(p){for(let i=0;i<4;i++){T({t:i*.32,type:'sawtooth',f:mf(57),f2:mf(64),d:.28,v:.05,q:['lowpass',2400],rev:.3});T({t:i*.32,type:'square',f:mf(45),d:.28,v:.04,q:['lowpass',900]})}},
+ bossRise(p){N({d:2.8,v:.18,a:1.2,q:['lowpass',200,900],rev:.4,dst:true});T({type:'sawtooth',f:35,f2:70,d:2.8,v:.08,a:1,q:['lowpass',300],dst:true});for(let i=0;i<8;i++)T({t:.3+i*.3,type:'sine',f:60,f2:30,d:.25,v:.18})},
+ bossRoar(p){N({d:1.2,v:.35,a:.05,q:['bandpass',380,140,.8],pan:p,dst:true,rev:.5});T({type:'sawtooth',f:140,f2:55,d:1.1,v:.12,vib:[9,18],dst:true,pan:p});T({type:'sine',f:55,f2:28,d:1.2,v:.4});[0,3,7].forEach(s=>T({t:.05,type:'square',f:mf(40+s),d:1.2,v:.03,q:['lowpass',1200],rev:.5}))},
+ bossPhase(p){[0,6,12].forEach((s,i)=>T({t:i*.1,type:'sawtooth',f:mf(52+s),d:.9,v:.05,q:['lowpass',2600],rev:.5,dst:true}));N({d:1,v:.2,q:['lowpass',900,100],rev:.5,dst:true});T({type:'sine',f:50,f2:25,d:1,v:.35})},
+ bossCharge(p,t){T({type:'sawtooth',f:120,f2:900,d:t||1,v:.03,a:.2,pan:p,q:['lowpass',500,3500]});N({d:t||1,v:.05,a:(t||1)*.7,q:['bandpass',500,4000,3],pan:p})},
+ bossShot(p){N({d:.2,v:.12,q:['bandpass',1200,400,1],pan:p,dst:true});T({type:'square',f:420,f2:110,d:.2,v:.05,pan:p,q:['lowpass',3000]});T({type:'sine',f:120,f2:50,d:.2,v:.15})},
+ bossCall(p){FM({f:mf(57),d:.7,v:.05,ratio:1.5,idx:4,rev:.5,pan:p});T({t:.1,type:'sawtooth',f:mf(64),f2:mf(52),d:.6,v:.03,q:['lowpass',2000],rev:.4})},
+ bossDie(p){N({d:2.6,v:.4,q:['lowpass',2600,60],rev:.6,dst:true});T({type:'sine',f:70,f2:18,d:2.4,v:.45});T({type:'sawtooth',f:300,f2:30,d:2,v:.08,dst:true,q:['lowpass',1500,100]});tinkle(20,2,0,.018)},
+ bossClear(p){[0,4,7,12,16,19,24].forEach((s,i)=>T({t:i*.09,type:'square',f:mf(67+s),d:.5,v:.035,q:['lowpass',5000],rev:.4,dl:.25}));[0,4,7].forEach(s=>T({t:.7,type:'triangle',f:mf(79+s),d:1.6,v:.03,rev:.6}))},
+};
+for(let k=0;k<5;k++)ARS['bossSlam'+k]=function(p){N({d:.6,v:.3,q:['lowpass',2200,120],pan:p,dst:true,rev:.4});T({type:'sine',f:90-k*6,f2:30,d:.5,v:.4});MT({f:[300,1400,600,240,800][k],d:.6,v:.03,pan:p,rev:.4,rat:[1,2.3,3.9]});if(k===1||k===4)tinkle(10,.6,p,.016);if(k===3)grains(10,.6,{v:.04,pan:p,q:['highpass',3500]})};
+
+const MKS={
+ cash(){[0,.07].forEach((t,i)=>MT({t,f:i?2600:2000,d:.4,v:.03,rat:[1,2.4,3.8],rev:.2}));N({d:.06,v:.08,q:['bandpass',3000,0,2]});T({t:.12,type:'square',f:mf(91),d:.12,v:.025,q:['lowpass',6000]})},
+ tier(){[0,4,7,12,16].forEach((s,i)=>T({t:i*.07,type:'square',f:mf(76+s),d:.3,v:.03,q:['lowpass',6000],rev:.4}));MT({t:.35,f:mf(100),d:1,v:.02,rev:.5,rat:[1,2,3.01]})},
+ reroll(){for(let i=0;i<6;i++)N({t:i*.05,d:.04,v:.06,q:['bandpass',rnd(600,1400),0,3]});T({type:'sawtooth',f:200,f2:500,d:.3,v:.015,q:['bandpass',900,0,3]});MT({t:.32,f:1500,d:.3,v:.02,rat:[1,2.3]})},
+ sold(){T({type:'square',f:mf(84),d:.06,v:.025,q:['lowpass',5000]});T({t:.06,type:'square',f:mf(91),d:.18,v:.025,q:['lowpass',5000],rev:.3})},
+ vac(){T({type:'sine',f:300,f2:1400,d:.6,v:.03,a:.1,vib:[12,30]});N({d:.6,v:.05,a:.2,q:['bandpass',800,3000,2]})},
+ show(){T({type:'triangle',f:mf(79),f2:mf(86),d:.12,v:.025,rev:.3});N({d:.12,v:.02,q:['highpass',5000]})},
+};
+/* ---------- effetti ---------- */
+const S={
+ init,engine,surface,ambience,ambTick,thruster,charge,silenceLoops,music,musTick,musFilter,
+ get ready(){return ready},
+ _ctx(){return ctx},
+ setPrefs(m,s){prefs.mus=m;prefs.sfx=s;if(!ready)return;const t=ctx.currentTime;busM.gain.setTargetAtTime(m?.34:0,t,.1);busS.gain.setTargetAtTime(s?1:0,t,.1);busA.gain.setTargetAtTime(s?1:0,t,.1)},
+ suspend(){if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{})},
+ shot(id,x,lv,ex){
+  if(!ready)return;const p=P(x),k=1+Math.min(lv||1,10)*.02;
+  if(SHX[id]){SHX[id](p,k,lv,ex);return}
+  if(id==='blaster'){if(!ok('sb',55))return;const r=rp(.05);FM({type:'square',f:1250*k*r,f2:260,d:.09,v:.032,ratio:1.5,idx:2,pan:p,q:['lowpass',5000,1200]});T({type:'sine',f:200*r,f2:65,d:.08,v:.075});N({d:.022,v:.04,q:['highpass',5500],pan:p});if(lv>=5)T({t:.012,type:'square',f:1700*r,f2:500,d:.06,v:.015,pan:-p})}
+  else if(id==='ventaglio'){if(!ok('sv',90))return;[0,4,7].forEach((s,i)=>T({type:'sawtooth',f:560*Math.pow(2,s/12)*k,f2:180,d:.15,v:.026,t:i*.01,q:['lowpass',3200,600],pan:p+(i-1)*.35}));N({d:.09,v:.07,q:['bandpass',2600,700,1.2],pan:p});T({type:'sine',f:150,f2:55,d:.12,v:.09})}
+  else if(id==='perforante'){T({type:'sawtooth',f:260,f2:2600,d:.07,v:.035,q:['lowpass',7000]});T({t:.055,type:'square',f:2300,f2:70,d:.38,v:.055,q:['lowpass',8000,400],rev:.25,pan:p});N({t:.055,d:.28,v:.12,q:['highpass',1800,250],rev:.3,pan:p});T({t:.055,type:'sine',f:95,f2:32,d:.45,v:.2})}
+  else if(id==='mortaio'){T({type:'sine',f:130,f2:38,d:.28,v:.28});N({d:.2,v:.14,q:['lowpass',1000,180],pan:p});T({t:.08,type:'sine',f:1900,f2:450,d:.7,v:.018,vib:[11,35],pan:p})}
+  else if(id==='ricerca'){N({d:.6,v:.09,q:['bandpass',450,3400,2.4],a:.03,pan:p,rev:.18});T({type:'triangle',f:520,f2:1040,d:.12,v:.03,pan:p});N({d:.05,v:.08,q:['lowpass',900],pan:p});T({t:.02,type:'sine',f:90,f2:50,d:.12,v:.08})}
+  else if(id==='drone'){if(!ok('sd',60))return;const r=rp(.08);FM({type:'triangle',f:2100*r,f2:900,d:.06,v:.022,ratio:3,idx:1.5,pan:p,q:['lowpass',6000]});N({d:.015,v:.015,q:['highpass',7000],pan:p})}
+  else if(id==='dmissile'){N({d:.45,v:.05,q:['bandpass',700,2600,1.6],a:.03,pan:p})}
+ },
+ casing(){if(!ok('cs',120))return;T({t:rnd(.12,.2),type:'sine',f:rnd(3800,4600),d:.05,v:.008});T({t:rnd(.25,.32),type:'sine',f:rnd(3400,4200),d:.04,v:.005})},
+ hit(x,z,metal,wid){if(!ok('hit',26))return;const v=att(z),p=P(x),r=rp(.1);
+  if(metal){MT({f:rnd(700,1100),d:.22,v:.03*v,pan:p,rev:.12});N({d:.03,v:.05*v,q:['highpass',3500],pan:p})}
+  else{N({d:.05,v:.05*v,q:['bandpass',1400*r,0,1.5],pan:p});T({type:'sine',f:300*r,f2:120,d:.05,v:.05*v,pan:p})}
+  if(wid==='perforante'){T({type:'sawtooth',f:3000,f2:1200,d:.12,v:.02*v,pan:p,q:['highpass',1500]});MT({f:2400,d:.25,v:.015*v,pan:p,rev:.2})}
+  else if(wid==='ventaglio'){N({d:.02,v:.04*v,q:['highpass',4000],pan:p})}
+  else if(wid==='blaster'||wid==='drone'){FM({f:900*r,f2:300,d:.05,v:.018*v,ratio:2.5,idx:2,pan:p})}
+  else if(wid==='criogeno'||wid==='cristallo'){MT({f:rnd(2800,3600),d:.1,v:.01*v,pan:p,rat:[1,2.4]})}
+  else if(wid==='fulmine'){grains(4,.12,{v:.03*v,pan:p,q:['highpass',5000]})}
+  else if(wid==='aculei'||wid==='gatling'){N({d:.015,v:.03*v,q:['highpass',5000],pan:p})}},
+ mk(n){if(!ready||!MKS[n])return;MKS[n]()},
+ ar(n,x,t){if(!ready||!ARS[n])return;ARS[n](P(x),t)},
+ ax(n,x,z){if(!ready||!AXS[n])return;AXS[n](P(x),att(z),x,z)},
+ bx(n,x,z){if(!ready||!BXS[n])return;BXS[n](P(x),att(z),x,z)},
+ edie(type,x,z,size){
+  if(!ready)return;const v=att(z),p=P(x);
+  if(type==='scarabeo'){N({d:.14,v:.12*v,q:['bandpass',1800,600,1.2],pan:p,dst:true});FM({f:600,f2:80,d:.25,v:.03*v,ratio:7,idx:4,pan:p});grains(6,.25,{v:.03*v,pan:p,q:['highpass',5000]})}
+  else if(type==='sciame'){MT({f:rnd(1400,1900),d:.35,v:.025*v,pan:p,rev:.3,rat:[1,2.1,3.9,6.2]});N({d:.08,v:.06*v,q:['highpass',3000],pan:p});tinkle(4,.3,p,.01*v)}
+  else if(type==='corazzato'){S.boom(x,z,1.3,true);[0,.12,.27].forEach(t=>MT({t,f:rnd(300,520),d:.5,v:.035*v,pan:p,rev:.25}));tinkle(8,.9,p,.014*v)}
+  else if(type==='torretta'){S.boom(x,z,.8,true);T({type:'sawtooth',f:900,f2:60,d:.6,v:.03*v,pan:p,q:['lowpass',2500,300]});tinkle(5,.6,p,.012*v)}
+  else if(type==='bombarda'){S.boom(x,z,1.1,true);S.boom(x,z,.7,true,.18);N({t:.1,d:.8,v:.06*v,q:['bandpass',300,1200,1],pan:p,a:.1,rev:.3})}
+  else if(DIEX[type])DIEX[type](p,v,x,z);
+  else S.boom(x,z,size);
+ },
+ boom(x,z,size,force,t0){
+  if(!force&&!ok('bm',35))return;const v=att(z),p=P(x),s=clamp(size,.2,2),r=rp(.1),o=t0||0;
+  N({t:o,d:.04,v:.2*v,q:['highpass',1200],pan:p});
+  N({t:o,d:.5+s*.6,v:.05*v,q:['bandpass',220*r,0,1],pan:p,a:.04});
+  grains(Math.round(3+s*6),.5+s*.5,{t:o+.1,v:.025*v,pan:p,q:['bandpass',rnd(500,1100),0,3],d:.03});
+  N({t:o,d:.3+s*.55,v:(.22+s*.22)*v,q:['lowpass',2600*r,110],pan:p,rev:.3+s*.1,dst:s>.7});
+  T({t:o,type:'sine',f:(120-s*20)*r,f2:28,d:.35+s*.45,v:(.28+s*.18)*v});
+  T({t:o,type:'square',f:80*r,f2:40,d:.12,v:.05*v,dst:true});
+  for(let i=0;i<3+s*5;i++)N({t:o+.05+Math.random()*(.25+s*.35),d:.025,v:.05*v,q:['highpass',2800],pan:p+rnd(-.35,.35)});
+ },
+ crate(x,z,rare){const v=att(z),p=P(x),r=rp(.1);N({d:.12,v:.16*v,q:['bandpass',900*r,0,1.5],pan:p});T({type:'triangle',f:260*r,f2:110,d:.1,v:.1*v,pan:p});for(let i=0;i<6;i++)N({t:.04+i*.035+Math.random()*.03,d:.03,v:.05*v,q:['bandpass',rnd(1200,2800),0,3],pan:p+rnd(-.3,.3)});grains(5,.5,{t:.2,v:.02*v,pan:p,q:['bandpass',rnd(600,1200),0,4]});if(rare){MT({f:1800,d:.8,v:.025,rev:.5,rat:[1,2,3.01,4.2]});tinkle(8,.6,p,.012)}if(rare){[0,4,7,12].forEach((s,i)=>T({t:i*.06,type:'square',f:mf(84+s),d:.18,v:.025,rev:.4,q:['lowpass',5000]}))}},
+ coin(n){const m=79+Math.min(n,14);MT({t:.01,f:mf(m+12)*rp(.02),d:.25,v:.008,rat:[1,2.7]});T({type:'square',f:mf(m),d:.06,v:.028,q:['lowpass',6000]});T({t:.055,type:'square',f:mf(m+7),d:.18,v:.028,q:['lowpass',6000],rev:.12})},
+ coinRare(t){const st=[[0],[0],[0,7,12],[0,4,7,12],[0,4,7,12,16,19,24]][t]||[0];st.forEach((s,i)=>T({t:i*.05,type:'square',f:mf(84+s),d:.16+.02*t,v:.026,q:['lowpass',6500],rev:.15+t*.04}));if(t>=3)MT({t:st.length*.05,f:mf(96+t),d:.6,v:.012,rat:[1,2.7,5.4],rev:.3})},
+ coinBig(){[0,4,7,12,16].forEach((s,i)=>T({t:i*.055,type:'square',f:mf(79+s),d:.2,v:.03,q:['lowpass',6000],rev:.2}))},
+ hurt(heavy){N({d:.22,v:.22,q:['lowpass',2000,260],dst:true});T({type:'sawtooth',f:170,f2:55,d:.22,v:.1,dst:true});MT({f:rnd(400,600),d:.3,v:.03,rev:.15});if(heavy){T({type:'sine',f:70,f2:30,d:.4,v:.25});tinkle(4,.4,0,.01)}},
+ shield(){T({type:'sine',f:1400,f2:700,d:.3,v:.05,vib:[28,60],rev:.35});N({d:.12,v:.04,q:['highpass',4000]})},
+ reflect(){T({type:'triangle',f:900,f2:2400,d:.12,v:.04,rev:.3})},
+ heartbeat(){T({type:'sine',f:65,f2:40,d:.16,v:.18});T({t:.2,type:'sine',f:60,f2:38,d:.14,v:.12})},
+ die(){tinkle(14,1.4,0,.016);N({t:.4,d:2,v:.04,a:.3,q:['bandpass',1500,0,1],rev:.3});N({d:1.8,v:.4,q:['lowpass',2000,60],rev:.5,dst:true});T({type:'sine',f:90,f2:22,d:1.6,v:.35});T({type:'sawtooth',f:400,f2:30,d:1.4,v:.06,q:['lowpass',1200,100],dst:true});for(let i=0;i<14;i++)N({t:.1+Math.random()*1.2,d:.03,v:.05,q:['highpass',2500],pan:rnd(-.8,.8)})},
+ eshot(x,z){if(!ok('es',60))return;const v=att(z);T({type:'square',f:950,f2:260,d:.11,v:.025*v,pan:P(x),q:['lowpass',3000]})},
+ shell(x,z){const v=att(z);T({type:'sine',f:110,f2:50,d:.2,v:.16*v});N({d:.15,v:.08*v,q:['lowpass',800],pan:P(x)})},
+ warp(x,z){if(!ok('wp',70))return;const v=att(z),p=P(x);T({type:'sine',f:240,f2:1600,d:.38,v:.03*v,pan:p,rev:.4,vib:[18,30]});N({d:.35,v:.03*v,q:['bandpass',400,4000,4],pan:p})},
+ land(x,z){const v=att(z);T({type:'sine',f:90,f2:32,d:.32,v:.25*v});N({d:.22,v:.12*v,q:['lowpass',700],pan:P(x)})},
+ jam(){T({type:'square',f:140,f2:90,d:.06,v:.05});N({d:.04,v:.08,q:['highpass',3000]});N({t:.07,d:.05,v:.05,q:['bandpass',1200,0,4]});MT({t:.02,f:900,d:.12,v:.02,rat:[1,2.2]});N({t:.1,d:.35,v:.03,a:.05,q:['highpass',2000,600]})},
+ breakW(){tinkle(10,.8,0,.015);N({d:.5,v:.25,q:['bandpass',1800,500,1.2],dst:true});T({type:'sawtooth',f:320,f2:55,d:.45,v:.1,dst:true});[0,.09,.21].forEach((t,i)=>T({t,type:'triangle',f:rnd(1200,2200),d:.25,v:.04,rev:.3}))},
+ tread(){if(!ok('tr',140))return;N({d:.12,v:.04,q:['bandpass',2600,0,5]})},
+ backfire(){T({type:'sine',f:140,f2:45,d:.12,v:.15});N({d:.06,v:.12,q:['lowpass',1500],dst:true})},
+ select(i){T({type:'square',f:mf(72+i*2),d:.04,v:.03,q:['lowpass',4000]});N({t:.03,d:.05,v:.06,q:['bandpass',1800,0,3]});T({t:.06,type:'triangle',f:mf(84+i*2),d:.08,v:.03})},
+ ui(){T({type:'square',f:1180,d:.03,v:.02,q:['lowpass',5000]})},
+ tab(){T({type:'triangle',f:700,f2:1050,d:.06,v:.035})},
+ buy(){for(let k=0;k<4;k++)MT({t:k*.04,f:rnd(2600,3400),d:.15,v:.01,rat:[1,2.7]});T({type:'square',f:mf(88),d:.06,v:.03});T({t:.06,type:'square',f:mf(95),d:.25,v:.03,rev:.2});N({d:.05,v:.05,q:['highpass',5000]})},
+ deny(){T({type:'square',f:150,d:.16,v:.05,q:['lowpass',1200]});T({type:'square',f:142,d:.16,v:.04,q:['lowpass',1200]})},
+ repair(i){for(let k=0;k<5;k++)N({t:i*.16+k*.07,d:.025,v:.06,q:['bandpass',rnd(2500,3500),0,6]});MT({t:i*.16+.32,f:rnd(600,800),d:.3,v:.025,rev:.2});T({t:i*.16+.38,type:'triangle',f:mf(88+i*2),d:.3,v:.035,rev:.3})},
+ toast(type){const m=type==='good'?[84,91]:type==='bad'?[76,69]:type==='warn'?[79,79]:[84,88];T({type:'square',f:mf(m[0]),d:.05,v:.018,q:['lowpass',5000]});T({t:.06,type:'square',f:mf(m[1]),d:.08,v:.018,q:['lowpass',5000]})},
+ blip(){if(!ok('bl',45))return;T({type:'square',f:rnd(380,760),d:.045,v:.04,q:['bandpass',rnd(900,2200),0,2]})},
+ count(n){T({type:'square',f:n?mf(72):mf(84),d:n?.14:.4,v:.05,q:['lowpass',4000],rev:.15});if(!n){T({type:'square',f:mf(88),d:.4,v:.035});T({type:'square',f:mf(91),d:.4,v:.03})}},
+ rev(){T({type:'sawtooth',f:60,f2:180,d:.45,v:.05,q:['lowpass',900,2500]})},
+ gate(){tinkle(6,.4,.6,.014);T({type:'sine',f:300,f2:1800,d:.4,v:.05,rev:.4});N({d:.3,v:.05,q:['bandpass',800,5000,3]});T({t:.1,type:'square',f:mf(84),d:.2,v:.02,rev:.3})},
+ branch(){N({d:.9,v:.1,a:.2,q:['bandpass',300,4000,1.5],rev:.4});[0,4,7,11].forEach((s,i)=>T({t:.1+i*.07,type:'triangle',f:mf(76+s),d:.5,v:.03,rev:.5}))},
+ arena(){T({type:'sawtooth',f:440,d:.9,v:.05,vib:[2.2,120],q:['lowpass',2500]});T({type:'sine',f:55,f2:40,d:1.6,v:.25,rev:.5});N({d:1.4,v:.07,q:['highpass',3000],rev:.5})},
+ wave(){T({type:'sawtooth',f:mf(57),d:.35,v:.04,q:['lowpass',1800]});T({t:.18,type:'sawtooth',f:mf(64),d:.5,v:.045,q:['lowpass',2200],rev:.3})},
+ arenaClear(){[0,4,7,12,7,12,16].forEach((s,i)=>T({t:i*.09,type:'square',f:mf(72+s),d:.25,v:.035,q:['lowpass',5000],rev:.25,dl:.2}))},
+ firework(x){const p=P(x);T({type:'sine',f:600,f2:1800,d:.5,v:.015,pan:p});N({t:.55,d:.35,v:.12,q:['lowpass',3000,300],pan:p,rev:.5});for(let i=0;i<10;i++)N({t:.6+Math.random()*.7,d:.02,v:.035,q:['highpass',4000],pan:p+rnd(-.3,.3)})},
+ lvup(){[0,4,7,11,14].forEach((s,i)=>T({t:i*.06,type:'triangle',f:mf(79+s),d:.3,v:.04,rev:.35}))},
+ armor(){T({type:'sawtooth',f:220,f2:880,d:.6,v:.03,q:['lowpass',800,6000],rev:.4});[0,7,12].forEach((s,i)=>T({t:.25+i*.08,type:'triangle',f:mf(84+s),d:.4,v:.03,rev:.4}))},
+ unlock(){[0,4,7,12,16,19,24].forEach((s,i)=>T({t:i*.07,type:'square',f:mf(67+s),d:.4,v:.03,q:['lowpass',5000],rev:.35,dl:.2}));T({type:'sine',f:55,d:1.5,v:.15,rev:.5})},
+ planet(){T({type:'sine',f:mf(64),f2:mf(76),d:.4,v:.04,rev:.4})},
+ shipLand(){S.hiss();[0,.1,.2,.3].forEach(t=>MT({t:t+.05,f:rnd(200,300),d:.25,v:.02,rat:[1,2.4]}));T({type:'sine',f:80,f2:28,d:.6,v:.3});N({d:.5,v:.18,q:['lowpass',900,150],rev:.3});T({t:.25,type:'triangle',f:mf(76),d:.2,v:.03});T({t:.35,type:'triangle',f:mf(83),d:.3,v:.03,rev:.3})},
+ mercHappy(){[0,7,12].forEach((s,i)=>T({t:i*.05,type:'square',f:mf(84+s),d:.1,v:.02,q:['bandpass',1800,0,1.5]}))},
+ intro(){T({type:'sawtooth',f:110,f2:440,d:.7,v:.04,q:['lowpass',600,4000],rev:.3});N({d:.6,v:.05,q:['bandpass',600,3000,2]})},
+ drone(i){T({type:'sine',f:500+i*80,f2:1400,d:.25,v:.03,rev:.2});N({d:.2,v:.04,q:['bandpass',1500,4000,3]})},
+ over(){[7,4,0,-5].forEach((s,i)=>T({t:i*.22,type:'triangle',f:mf(69+s),d:.5,v:.05,rev:.4,dl:.2}))},
+ record(){[0,4,7,12].forEach((s,i)=>T({t:.9+i*.1,type:'square',f:mf(79+s),d:.3,v:.03,rev:.3}))},
+ thunder(){N({d:2.2,v:.18,a:.05,q:['lowpass',500,80],rev:.6});T({type:'sine',f:50,f2:30,d:1.8,v:.15})},
+ walls(up){N({d:1.2,v:.1,a:.1,q:['lowpass',up?160:120,up?260:80,1.5],rev:.3});for(let i=0;i<6;i++)MT({t:.08+i*.09,f:rnd(160,260),d:.3,v:.02,pan:i%2?.7:-.7,rat:[1,2.2,3.7]})},
+ fall(x){T({type:'sine',f:2200,f2:500,d:.6,v:.018,pan:P(x)})},
+ coinBounce(){if(!ok('cb',70))return;MT({f:rnd(2600,3400),d:.1,v:.008,rat:[1,2.7]})},
+ droneBack(){T({type:'sine',f:1400,f2:500,d:.25,v:.025});N({d:.15,v:.03,q:['bandpass',3000,800,3]})},
+ shopBell(){[88,84].forEach((m,i)=>MT({t:i*.28,f:mf(m),d:1.1,v:.03,rev:.4,rat:[1,2.01,3.02,4.2]}))},
+ pause(on){N({d:.3,v:.05,a:.03,q:['bandpass',on?2000:400,on?400:2000,2]});T({type:'triangle',f:on?600:400,f2:on?400:600,d:.15,v:.03})},
+ danger(x){if(!ok('dg',400))return;const p=P(x);T({type:'square',f:mf(86),d:.06,v:.025,pan:p,q:['lowpass',4000]});T({t:.08,type:'square',f:mf(86),d:.06,v:.025,pan:p,q:['lowpass',4000]})},
+ whoosh(x,type){if(!ok('wh',90))return;const p=P(x),big=type==='corazzato'||type==='bombarda';N({d:.45,v:big?.07:.05,a:.12,q:['bandpass',big?500:1400,big?160:350,2],pan:p,rev:.1});if(type==='scarabeo')N({d:.35,v:.03,q:['bandpass',220,0,6],pan:p,a:.05})},
+ whizz(x,ex){if(!ok('wz',70))return;const p=P(x);if(ex)T({type:'sine',f:900,f2:300,d:.35,v:.03,pan:p});else{T({type:'sawtooth',f:2600,f2:700,d:.16,v:.032,pan:p,q:['bandpass',2000,0,2]});N({d:.12,v:.03,q:['bandpass',3500,1500,3],pan:p})}},
+ idle(type,x,z){const v=att(z)*.9,p=P(x);if(IDLEX[type]){IDLEX[type](p,v);return}
+  if(type==='scarabeo'){if(!ok('ib1',260))return;for(let i=0;i<5;i++)N({t:i*.03,d:.025,v:.12*v,q:['bandpass',rnd(180,260),0,3],pan:p})}
+  else if(type==='sciame'){if(!ok('ib2',300))return;T({type:'sine',f:rnd(2400,3200),f2:rnd(3400,4200),d:.07,v:.012*v,pan:p})}
+  else if(type==='corazzato'){if(!ok('ib3',380))return;for(let i=0;i<3;i++)MT({t:i*.08,f:rnd(220,320),d:.08,v:.015*v,pan:p,rat:[1,2.3]});N({d:.3,v:.03*v,q:['lowpass',180],pan:p})}
+  else if(type==='bombarda'){if(!ok('ib4',300))return;N({d:.3,v:.03*v,q:['bandpass',140,0,4],pan:p,a:.05})}
+  else if(type==='torretta'){if(!ok('ib5',500))return;T({type:'sawtooth',f:rnd(300,500),f2:rnd(500,700),d:.15,v:.008*v,pan:p,q:['lowpass',1500]})}},
+ magnet(){if(!ok('mg',160))return;T({type:'sine',f:rnd(1600,2200),f2:3200,d:.12,v:.016,rev:.3})},
+ hop(){T({type:'sine',f:180,f2:420,d:.12,v:.03});T({t:.24,type:'sine',f:120,f2:60,d:.1,v:.06});N({t:.24,d:.05,v:.04,q:['lowpass',800]})},
+ alarm(){T({type:'square',f:mf(81),d:.08,v:.012,q:['lowpass',3000]});T({t:.1,type:'square',f:mf(77),d:.08,v:.012,q:['lowpass',3000]})},
+ shipLift(){N({d:2.4,v:.14,a:.6,q:['lowpass',300,3000],rev:.3});T({type:'sawtooth',f:60,f2:260,d:2.2,v:.04,a:.5,q:['lowpass',500,2000]});N({d:.4,v:.08,q:['highpass',3000,800]})},
+ hiss(){N({d:.7,v:.07,a:.02,q:['highpass',3500,1200],rev:.2})},
+ servo(){if(!ok('sv2',300))return;T({type:'sawtooth',f:180,f2:420,d:.18,v:.01,q:['bandpass',900,0,3]})},
+ gateHum(level){},
+ shieldUp(){FM({f:300,f2:1200,d:.5,v:.035,ratio:1.5,idx:3,rev:.4});T({t:.3,type:'sine',f:mf(88),d:.6,v:.02,rev:.5})},
+ debris(x,n){tinkle(n||6,.7,P(x),.01)},
+ evo:{
+  start(){N({d:2.4,v:.08,a:1.8,q:['bandpass',300,4500,2],qt:2.3,rev:.4});T({type:'sawtooth',f:110,f2:440,ft:2.3,d:2.4,v:.025,a:1.5,q:['lowpass',800,3000],rev:.3})},
+  scan(){T({type:'sine',f:2200,d:.03,v:.015})},
+  clank(i){MT({f:rnd(380,700),d:.4,v:.035,rev:.35});N({d:.05,v:.05,q:['bandpass',2000,0,3]});T({type:'sawtooth',f:rnd(200,300),f2:rnd(500,800),d:.15,v:.01,q:['bandpass',900,0,3]})},
+  charge(){T({type:'sawtooth',f:80,f2:900,d:.9,v:.04,q:['lowpass',400,5000],a:.3});FM({f:120,f2:1200,d:.9,v:.025,ratio:1.5,idx:6,idx2:1,a:.4});N({d:.9,v:.04,a:.7,q:['bandpass',500,6000,4]})},
+  boom(){N({d:2,v:.35,q:['lowpass',4000,80],rev:.6});T({type:'sine',f:70,f2:25,d:1.6,v:.35});T({type:'square',f:mf(48),d:1.4,v:.03,rev:.6});T({type:'square',f:mf(55),d:1.4,v:.025,rev:.6})},
+  part(j){T({type:'square',f:mf(76+j*2),d:.08,v:.022,q:['lowpass',5000]});N({d:.03,v:.04,q:['highpass',4000]});MT({f:rnd(900,1300),d:.2,v:.015,rat:[1,2.3]});T({t:.04,type:'sine',f:120,f2:70,d:.06,v:.05})},
+  pop(j){T({type:'triangle',f:mf(88+j*2),d:.25,v:.04,rev:.4});tinkle(3,.15,0,.012);FM({f:mf(76+j*2),d:.2,v:.02,ratio:2,idx:4,rev:.3})},
+  done(){[0,4,7,12,16].forEach((s,i)=>T({t:i*.08,type:'square',f:mf(72+s),d:.5,v:.035,q:['lowpass',5000],rev:.35,dl:.25}));T({t:.4,type:'triangle',f:mf(96),d:1,v:.03,rev:.5})}
+ }
+};
+const GAIN={mk:1.8,ar:1.5,ax:1.6,bx:1.6,danger:1.6,hit:2.6,crate:2.2,coin:1.8,coinRare:1.8,eshot:4.5,whizz:5,whoosh:2.5,idle:5,ui:4,blip:5,magnet:4,casing:2,tread:3,count:3,buy:1.8,deny:2,gate:2,toast:3,select:2.5,tab:3,jam:1.5,servo:4,coinBounce:3,hop:2,alarm:3,droneBack:2,drone:2,reflect:2,shield:2,land:1.3,warp:2,shell:1.5,backfire:1.2,shopBell:1.6,mercHappy:2.5,fall:2.5,lvup:1.6,armor:1.5,planet:2,pause:2,heartbeat:1.4};
+const GSHOT={criogeno:3,fulmine:1.4,acido:3,boomerang:2.6,aculei:3.6,mine:1.6,fiamma:4,meteora:1.5,doppietta:1,gatling:2.8,buconero:1.4,prisma:5,sonico:1,cristallo:2.2,blaster:2.4,ventaglio:2.4,ricerca:2.2,drone:4,mortaio:1.5,perforante:.85,dmissile:2};
+const GDIE={mantide:2.2,sporangio:2,sporina:3,carnivora:2,magmite:1.6,golem:.8,fenice:1.6,spettro:2,obelisco:1.2,occhio:1.4,scarabeo:2.4,sciame:3.4,corazzato:.8,bombarda:.7};
+for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||k==='init'||k==='setPrefs'||k==='_ctx'||k==='suspend')continue;
+ S[k]=function(){VM=k==='shot'?(GSHOT[arguments[0]]||1):k==='edie'?(GDIE[arguments[0]]||1):(GAIN[k]||1);try{return f.apply(S,arguments)}finally{VM=1}}}
+window.SND=S;
+})();
