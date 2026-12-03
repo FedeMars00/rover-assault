@@ -2437,7 +2437,7 @@ function pvCard(p,i){const un=i<SV.planets,next=i===SV.planets,best=SV.best[i];
   ${un?`<span class="st">${best?'RECORD GIRO '+best:'MAI ESPLORATO'}</span>`:next?`<span class="ub"><i class="cn"></i>${p.cost.toLocaleString('it-IT')}<em>SBLOCCA</em></span>`:`<span class="st off">BLOCCATO</span>`}</button>`}
 function renderMenu(){
  ui('mC').textContent=SV.coins.toLocaleString('it-IT');shownCoins=SV.coins;
- ui('mStat').innerHTML=[['LIV',rLvl()],['PV',maxHP()],['DIF',Math.round(defense()*100)+'%'],['ARMI',Object.keys(SV.weapons).length+'/20']].map(s=>`<span class="st2 px"><small>${s[0]}</small>${s[1]}</span>`).join('');
+ ui('mStat').innerHTML=`<span class="st2 px lv"><small>Lv.</small>${rLvl()}</span>`+[['PV',maxHP()],['DIF',Math.round(defense()*100)+'%'],['ARMI',Object.keys(SV.weapons).length+'/20']].map(s=>`<span class="st2 px"><small>${s[0]}</small>${s[1]}</span>`).join('');
  ui('planets').innerHTML=PLANETS.map(pvCard).join('');pvBind();ui('rotH').classList.toggle('gone',!!SV.rotHint);
  ui('mArm').innerHTML=armCards();renderBX();renderHub();
  ui('mArs').innerHTML=WORDER.map(id=>{const W=WEAPONS[id],w=SV.weapons[id];
@@ -2530,13 +2530,13 @@ ui('goB').addEventListener('click',startRun);
 const MV={v:'title',cy:-.2,cd:8.3},MVT={pl:'PIANETI',ha:'HANGAR',ar:'ARSENALE',bx:'BESTIARIO',op:'OPZIONI'},MVCAM={title:[-.35,8.6],hub:[-.95,8.6],pl:[-1.6,8.3],ha:[-1.5,8.0],ar:[-1.5,8.0],bx:[-1.7,9],op:[-1.6,8.3]};
 function mNav(v,silent){MV.v=v;const mn=ui('menu');mn.dataset.v=v;
  mn.querySelectorAll('.mv').forEach(e=>{const on=e.dataset.v===v;e.hidden=!on;if(on&&!silent){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}});
- ui('mBar').hidden=v==='title';ui('mBack').hidden=v==='hub';ui('mTitle').textContent=MVT[v]||'';
+ ui('mBar').hidden=v==='title';ui('mBack').hidden=v==='hub';{const t=ui('mTitle');t.classList.toggle('lg',v==='hub');if(v==='hub')t.innerHTML='<span>ROVER</span><span>ASSAULT</span>';else t.textContent=MVT[v]||''}
  if(v==='bx'){bxPl=SV.planet;if(SV.bxNew){SV.bxNew=0;save()}renderBX();renderHub()}
  if(v==='op')renderOpts();
  if(v==='pl'){const c=document.querySelectorAll('#planets .pc')[SV.planet];if(c)c.scrollIntoView({inline:'center',block:'nearest'})}
  if(!silent){audio();SND.tab()}}
 function renderHub(){const P=PLANETS[SV.planet],A=ARMORS[SV.worn],nW=Object.keys(SV.weapons).length;let seen=0,tot=0;for(let i=0;i<SV.planets;i++)for(const id of bxList(i)){tot++;if(SV.bx[id])seen++}
- ui('hPl').textContent=`${P.name.toUpperCase()} · PIANETA ${SV.planet+1}`;ui('hHa').textContent=A.name+(SV.worn!=='telaio'?` · L${SV.armors[SV.worn]||0}`:'');ui('hAr').textContent=`${nW} su 20 armi`;ui('hBx').textContent=`${seen} su ${tot} specie`;
+ ui('hPl').textContent=`${P.name.toUpperCase()} · PIANETA ${SV.planet+1}`;ui('hHa').textContent=A.name+(SV.worn!=='telaio'?` · Lv.${SV.armors[SV.worn]||0}`:'');ui('hAr').textContent=`${nW} su 20 armi`;ui('hBx').textContent=`${seen} su ${tot} specie`;
  const bt=ui('bxTab');let dt=bt.querySelector('.dot');if(SV.bxNew&&!dt)bt.insertAdjacentHTML('beforeend','<i class="dot"></i>');else if(!SV.bxNew&&dt)dt.remove()}
 ui('menu').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&state==='menu'){mNav(g.dataset.go);return}});
 ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav('hub')});

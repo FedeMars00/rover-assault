@@ -139,6 +139,7 @@ Per orientarsi basta cercare questi nomi con grep.
 ## Home a schermate
 - `#menu[data-v]` con viste `.mv`: `title` (logo + TOCCA PER INIZIARE, solo all'avvio), `hub` (base: logo piccolo, statistiche, rover girevole, GIOCA + 4 riquadri Hangar/Arsenale/Bestiario/Opzioni con stato in `renderHub`), `pl` (pianeti + PARTI), `ha`, `ar`, `bx`, `op` (opzioni). Barra `#mBar` con indietro (`#mBack` -> hub), titolo, monete; audio rapido solo sulla base.
 - `mNav(v,silent)` cambia vista (animazione `.mv.in`, suono tab), aggiorna barra e camera (`MVCAM[v]` = altezza del punto guardato e distanza; `MV.cy/MV.cd` smorzati). Dopo una corsa `toMenu` torna alla base.
+- Base (`hub`): il logo compatto sta nella barra in alto (`#mTitle.lg`, impostato da `mNav`), i dati (`#mStat`: Lv., PV, DIF, ARMI) in una riga sottile sotto la barra, la scritta TRASCINA PER RUOTARE (`#rotH`) sotto la pedana appena sopra GIOCA: nessun elemento sopra il modello 3D.
 - Opzioni unificate: pulsanti `[data-o=mus|sfx|gfx|eco]` sia in pausa sia nella home, un solo gestore delegato, `renderOpts` aggiorna tutti.
 - Il volto disegnato del mercante e' stato rimosso: il fumetto e' a tutta larghezza con la punta verso Zarko.
 - Test: `#goB` e' dentro la vista pianeti (nascosta finche' non ci si entra): nei test usare `document.getElementById('goB').click()`; l'intro dura ~2 s prima del tocco di partenza.

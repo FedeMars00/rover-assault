@@ -321,6 +321,13 @@ svg{display:block}
 .hb:active{transform:translateY(3px);box-shadow:2px 2px 0 0 var(--dred)}
 .hb .dot{top:6px;right:6px}
 #menu[data-v=hub] .roth{margin-top:auto}
+/* base: logo compatto nella barra, dati in una riga sottile, scritta "trascina" sotto la pedana: il rover ha la fascia centrale libera */
+.mtl.lg{display:flex;flex-direction:column;justify-content:center;line-height:.9;overflow:visible}
+.mtl.lg span{font-size:26px;letter-spacing:.05em}.mtl.lg span+span{font-size:15px;letter-spacing:.2em;color:var(--amb);margin-top:3px;text-shadow:0 2px 0 var(--ext),0 4px 0 #000}
+#menu[data-v=hub] .mstat{margin-top:4px;gap:7px;flex-wrap:nowrap}
+#menu[data-v=hub] .st2{font-size:13px;padding:1px 7px 0;box-shadow:2px 2px 0 0 var(--dred)}#menu[data-v=hub] .st2 small{font-size:10px}
+.st2.lv{gap:1px}.st2.lv small{text-transform:none}
+#menu[data-v=hub] .hub{margin-top:0}
 .opts.mopts{margin-top:0;grid-template-columns:1fr 1fr}
 .opts.mopts .btn{font-size:14px;padding:16px 6px 14px}
 #menu:not([data-v=hub]) #muteB{display:none}
@@ -562,7 +569,6 @@ svg{display:block}
 
   <!-- 2. BASE -->
   <div class="mv" data-v="hub" hidden>
-    <div class="logo sm"><span>ROVER</span><span class="l2">ASSAULT</span></div>
     <div class="mstat" id="mStat"></div>
     <div class="roth" id="rotH"><i>‹</i>TRASCINA PER RUOTARE<i>›</i></div>
     <div class="hub">
@@ -571,7 +577,7 @@ svg{display:block}
         <button class="hb px" data-go="ha" style="--c:var(--amb)"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="1" width="8" height="2"/><rect x="1" y="3" width="10" height="4"/><rect x="2" y="7" width="8" height="2"/><rect x="4" y="9" width="4" height="2"/><rect x="5" y="4" width="2" height="2" fill="#000"/></svg><span><b>HANGAR</b><small id="hHa"></small></span></button>
         <button class="hb px" data-go="ar" style="--c:var(--cyan)"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="4" width="9" height="3"/><rect x="10" y="5" width="2" height="1"/><rect x="2" y="7" width="3" height="3"/><rect x="6" y="3" width="2" height="1"/></svg><span><b>ARSENALE</b><small id="hAr"></small></span></button>
         <button class="hb px" data-go="bx" id="bxTab" style="--c:#7dffb0"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="2" width="6" height="8"/><rect x="1" y="4" width="2" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="9" y="7" width="2" height="1"/><rect x="4" y="0" width="1" height="2"/><rect x="7" y="0" width="1" height="2"/><rect x="4" y="4" width="1" height="1" fill="#000"/><rect x="7" y="4" width="1" height="1" fill="#000"/></svg><span><b>BESTIARIO</b><small id="hBx"></small></span></button>
-        <button class="hb px" data-go="op" style="--c:#fff"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="2" width="10" height="1"/><rect x="7" y="1" width="2" height="3"/><rect x="1" y="6" width="10" height="1"/><rect x="2" y="5" width="2" height="3"/><rect x="1" y="10" width="10" height="1"/><rect x="5" y="9" width="2" height="3"/></svg><span><b>OPZIONI</b><small>Audio, grafica, batteria</small></span></button>
+        <button class="hb px" data-go="op" style="--c:#fff"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="2" width="10" height="1"/><rect x="7" y="1" width="2" height="3"/><rect x="1" y="6" width="10" height="1"/><rect x="2" y="5" width="2" height="3"/><rect x="1" y="10" width="10" height="1"/><rect x="5" y="9" width="2" height="3"/></svg><span><b>OPZIONI</b><small>Audio, FPS, effetti</small></span></button>
       </div>
     </div>
   </div>
