@@ -174,3 +174,8 @@ Per orientarsi basta cercare questi nomi con grep.
 - `COINC` (oro, argento, verde, viola, magenta) = colore del disco interno per `COINT` (Comune..Ultra rara). `COINI.inn` usa `MeshBasicMaterial` opaco con `opacity:.5`: l'alfa 0.5 nel render target e' un marcatore. Nello shader finale (`PP.mC`), se l'alfa e' tra .4 e .6 la palette del pianeta viene estesa con `cp[5]` (= `COINC`), cosi' il colore di rarita' e' lo stesso su ogni pianeta. Non usare `opacity:.5` su altri materiali opachi.
 - Bug corretto: `setColorAt` con `count=0` crea un buffer colori vuoto (centro nero). Per le monete il buffer e' creato a piena capacita'. Lo stesso schema c'e' ancora in `TK` (impronte) e `IFX` (lampi/anelli).
 - Test: `__cg.coinT(t,x,z)` crea una moneta di rarita' `t`; `__cg.say(testo,tipo)` mostra un avviso.
+
+## Scanner tattico (barre della vita dei nemici)
+- Accessorio unico del mercante: `GADGETS.scanner` (pl 2 = dal pianeta 3, prezzo 1400 x `PL.coin`). In `zItems` e' sempre in vetrina (lista fissa `L`, non estratto) finche' `!SV.scan`; acquisto `it.k==='scanner'` -> `SV.scan=1`, vale su tutti i pianeti. Niente livelli ne' evoluzioni, non e' un'arma. Modello sul piedistallo in `zModel`, icona `ICON.scan`.
+- `HPB`: 2 InstancedMesh (fondo nero, riempimento rosso = pericolo) da 64 istanze, piani rivolti alla camera, `depthTest:false`, aggiornati in `HPB.sync()` dopo `scene.updateMatrixWorld()`. Altezza del modello calcolata una volta per oggetto del pool (`m.userData.hbt`). Esclusi boss (barra nell'HUD), casse, nuclei, nemici invisibili o in arrivo. Senza scanner il costo e' nullo.
+- Test: `__cg.scan(v)`, `__cg.hpE(f)` (vita di tutti i nemici a frazione f), `__cg.zit()` (merce che proporrebbe il mercante), `__cg.shopNow()`.

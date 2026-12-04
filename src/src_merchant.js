@@ -27,11 +27,11 @@ const ZK={
  broken:['Hai un’arma a secco. Ti riempio il caricatore, se paghi.','Sento il clic a vuoto da qui. Passa dalle munizioni!'],
  rich:['Quante monete! Il mio cuore di rettile batte forte.','Con quel gruzzolo potresti comprarti mezzo negozio.'],
  poor:['Niente monete, niente merce. Le regole sono regole.','Il tuo portafoglio piange, cingolato.','Torna quando avrai qualche moneta in più.'],
- buy:{weapon:['Ottima scelta! Trattala bene e crescerà con te.','Montata e pronta a sparare. Niente rimborsi!'],armor:['Ti sta a pennello! Quasi quanto a me.','Corazza indossata. Ora sei anche elegante.'],evo:['Evoluzione completata. Senti che profumo di metallo nuovo?'],heal:['Ecco fatto: come appena uscito di fabbrica.'],gadget:['Con quella chiave nessun varco ti fermerà.'],boost:['Scorta caricata. Si attiva appena riparti.']},
+ buy:{weapon:['Ottima scelta! Trattala bene e crescerà con te.','Montata e pronta a sparare. Niente rimborsi!'],armor:['Ti sta a pennello! Quasi quanto a me.','Corazza indossata. Ora sei anche elegante.'],evo:['Evoluzione completata. Senti che profumo di metallo nuovo?'],scanner:['Ora li leggi come un libro aperto. Un libro che morde.'],heal:['Ecco fatto: come appena uscito di fabbrica.'],gadget:['Con quella chiave nessun varco ti fermerà.'],boost:['Scorta caricata. Si attiva appena riparti.']},
  pitch:{ventaglio:'Il Ventaglio copre tutte le corsie. Ideale contro gli sciami.',perforante:'Il Perforante trapassa intere colonne di nemici.',drone:'Un piccolo amico volante: da uno a quattro droni!',mortaio:'Granate ad arco, perfette contro chi si nasconde.',ricerca:'I missili Ricerca trovano il bersaglio anche se ti distrai.',
   criogeno:'Il Criogeno congela tutto. Anche le mie battute.',fulmine:'Una scarica, tanti bersagli. Il Fulmine non fa preferenze.',acido:'Le pozze d’Acido lavorano anche quando non spari.',boomerang:'Va, colpisce, torna. Il cliente più fedele che conosca.',aculei:'Gli Aculei sparano così veloci che non vedrai il grilletto.',mine:'Semina le Mine e lascia che i nemici ci passino sopra.',
   fiamma:'Il Lanciafiamme da vicino non perdona. Da lontano... avvicinati.',meteora:'Chiama la Meteora e il cielo farà il lavoro sporco.',doppietta:'La Doppietta respinge chiunque. Anche i creditori.',gatling:'Tieni premuto: la Gatling si scalda e non si ferma più.',buconero:'Un Buco nero in tasca. Non chiedermi dove l’ho trovato.',prisma:'Il Prisma divide il raggio e moltiplica i danni.',sonico:'L’Onda sonica spazza via nemici e proiettili. Rumorosa, eh?',cristallo:'Il Cristallo si frantuma all’impatto, in mille pezzi utili.',
-  armor:'Questa corazza ha visto tre supernove. Come nuova.',evo:'Ancora un ritocco e la tua corazza diventerà leggenda.',heal:'Bulloni nuovi e lamiere lisce: ti rimetto in sesto.',gadget:'La Chiave a impulsi apre i varchi verso le diramazioni ricche.',
+  armor:'Questa corazza ha visto tre supernove. Come nuova.',evo:'Ancora un ritocco e la tua corazza diventerà leggenda.',heal:'Bulloni nuovi e lamiere lisce: ti rimetto in sesto.',scanner:'Scanner tattico: vedi quanta vita resta a ogni bestia. Niente sorprese, niente sprechi.',gadget:'La Chiave a impulsi apre i varchi verso le diramazioni ricche.',
   scudo:'Uno scudo di riserva. Per quando le cose si mettono male.',oro:'Firma qui e ogni moneta varrà di più. Fidati di un rettile.',kit:'Il Kit ti salva una volta. Una sola, non abusarne.',over:'Overclock: i circuiti scottano, ma che cadenza!'},
  rep:['Caricatore pieno! Spara con giudizio.','Munizioni fresche, appena arrivate.'],repAll:['Tutto l’arsenale carico. Sconto incluso!'],
  reroll:['Vediamo cosa c’è in fondo alla stiva...','Merce nuova, appena scaricata!','Ho trovato altra roba sotto il bancone.'],
@@ -53,7 +53,8 @@ function zItems(){
  for(const id of WORDER){const W=WEAPONS[id];if(!SV.weapons[id]&&W.pl<=maxP)pool.push({k:'weapon',id,name:W.name,desc:W.desc,base:W.price,ic:id,col:W.col,tag:'Nuova arma',tc:''})}
  for(const id of AORDER){const A=ARMORS[id];if(A.pl<0)continue;const l=SV.armors[id];
   if(l==null&&A.pl<=maxP)pool.push({k:'armor',id,name:A.name,desc:`Difesa +${Math.round(A.def*100)}% · salute +${A.hp}`,base:A.price,ic:'armor',col:A.glow,tag:'Armatura',tc:'t2'});
-  else if(l!=null&&l<3)pool.push({k:'evo',id,name:`${A.name} → liv. ${l+1}`,desc:l<2?'Difesa +5% · salute +15':'Sblocca: '+A.pas,base:Math.round(A.price*[.6,1.2,2.2][l]),ic:'up',col:A.glow,tag:'Evoluzione',tc:'t3'})}
+  else if(l!=null&&l<3)pool.push({k:'evo',id,name:`${A.name} → Lv.${l+1}`,desc:l<2?'Difesa +5% · salute +15':'Sblocca: '+A.pas,base:Math.round(A.price*[.6,1.2,2.2][l]),ic:'up',col:A.glow,tag:'Evoluzione',tc:'t3'})}
+ if(!SV.scan&&SV.planet>=GADGETS.scanner.pl)L.push({k:'scanner',id:'scanner',name:GADGETS.scanner.name,desc:GADGETS.scanner.desc,base:Math.round(GADGETS.scanner.price*PL.coin),ic:'scan',col:0x37e0ff,tag:'Accessorio',tc:'t2'});
  if(!hasKey())pool.push({k:'gadget',id:'chiave',name:keyName(),desc:`Apre i varchi di ${PL.name}: vale solo su questo pianeta`,base:Math.round(GADGETS.chiave.price*PL.coin),ic:'key',col:0x37e0ff,tag:'Chiave',tc:'t2'});
  pool.sort(()=>Math.random()-.5);const pick4=pool.slice(0,4);
  if(pick4.length){const s=pick(pick4);s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
@@ -65,6 +66,7 @@ function zDet(it){
  if(it.k==='armor'){const A=ARMORS[it.id];return `<div class="st3"><span>DIFESA<b>+${Math.round(A.def*100)}%</b></span><span>SALUTE<b>+${A.hp}</b></span><span>LIVELLI<b>3</b></span></div><p><em>Lv.3</em>${A.pas}</p>`}
  if(it.k==='evo'){const A=ARMORS[it.id],l=SV.armors[it.id];return `<p><em>ORA</em>Lv.${l} di 3</p><p><em>DOPO</em>${l<2?'Difesa +5%, salute +15':A.pas}</p>`}
  if(it.k==='heal')return `<p><em>SALUTE</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} su ${maxHP()}</p>`;
+ if(it.k==='scanner')return `<p><em>EFFETTO</em>Barra della vita sopra ogni nemico (non i boss, che l'hanno già in alto)</p><p><em>VALE</em>Su tutti i pianeti, per sempre. Niente livelli</p>`;
  if(it.k==='boost')return `<p><em>DURATA</em>Tutto il prossimo giro, dalla partenza alla prossima sosta</p>`;
  return `<p>${it.desc}</p>`}
 function zItemsHTML(stagger){
@@ -84,6 +86,7 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
  else if(it.k==='armor'){SV.armors[it.id]=0;const r=hp/maxHP();SV.worn=it.id;hp=maxHP()*r;applyLook();armorFx();it.done=true;toast(`Indossi ${ARMORS[it.id].name}`,'good')}
  else if(it.k==='evo'){SV.armors[it.id]++;it.done=true;if(SV.worn===it.id){applyLook();armorFx()}if(SV.armors[it.id]===3)toast('Effetto passivo sbloccato','good')}
  else if(it.k==='gadget'){SV.keys[SV.planet]=1;it.done=true;toast(`${it.name}: ora puoi aprire i varchi di ${PL.name}`,'good')}
+ else if(it.k==='scanner'){SV.scan=1;it.done=true;toast('Scanner tattico: ora vedi la vita dei nemici','good')}
  else if(it.k==='boost'){ZB.pend[it.id]=1;it.done=true;toast(`${it.name}: attiva dal prossimo giro`,'good')}
  zSpend(pr);ZS.sel=i;zPreview(it,true);zSay(pick(ZK.buy[it.k]||ZK.buy.weapon),pr>2000?'laugh':'happy');SND.mercHappy();
  save();barDirty=true;renderShop(false);const nb=ui('items').querySelector(`.buy[data-i="${i}"]`);if(nb)retrig(nb,'ok');retrig(ui('sCw'),'pop')}
@@ -105,6 +108,7 @@ function zModel(it){const g=new THREE.Group();
  if(it.k==='armor'||it.k==='evo'){const A=ARMORS[it.id],c0=M(A.col[0]),c1=M(A.col[1]),gl=GL(A.glow);P('box',c0,.5,.42,.32,0,0,0,g);P('box',c1,.38,.14,.34,0,.1,.02,g);for(const s of[-1,1])P('box',c1,.2,.14,.36,s*.33,.17,0,g);P('box',gl,.3,.04,.05,0,-.08,.17,g);
   if(it.k==='evo'){P('cone',GL(0x7dffb0),.16,.22,.16,0,.4,0,g);P('box',GL(0x7dffb0),.06,.16,.06,0,.24,0,g)}return g}
  if(it.k==='heal'){P('box',MS(0x8b93a1),.1,.5,.1,0,0,0,g).rotation.z=.6;P('tor',MS(0x8b93a1),.26,.26,.6,.15,.2,0,g);P('box',GL(0x7dffb0),.3,.09,.09,-.1,-.05,.12,g);P('box',GL(0x7dffb0),.09,.3,.09,-.1,-.05,.12,g);return g}
+ if(it.k==='scanner'){P('box',MS(0x2b2f36),.5,.3,.22,0,0,0,g);P('box',MS(0x8b93a1),.56,.06,.26,0,.17,0,g);P('cyl',MS(0x8b93a1),.2,.08,.2,0,0,.13,g).rotation.x=Math.PI/2;P('cyl',GL(0x37e0ff),.13,.1,.13,0,0,.15,g).rotation.x=Math.PI/2;P('box',GL(0xffd76a),.3,.04,.03,0,-.1,.12,g);P('box',MS(0x8b93a1),.04,.22,.04,.2,.28,0,g);return g}
  if(it.k==='gadget'){P('tor',GL(0x37e0ff),.36,.36,1.2,-.14,0,0,g).rotation.y=Math.PI/2;P('box',MS(0x8b93a1),.42,.07,.07,.1,0,0,g);P('box',MS(0x8b93a1),.07,.12,.07,.22,-.06,0,g);return g}
  const col=ZBD[it.id].col;P('cyl',MS(0xdfe6f2),.3,.46,.3,0,0,0,g);P('cyl',GL(col),.32,.12,.32,0,.02,0,g);P('cyl',MS(0x2b2f36),.2,.08,.2,0,.27,0,g);P('sph',GL(col),.12,.12,.12,0,.34,0,g);return g}
 function zPreview(it,sold){if(!ZS.pv)return;while(ZS.pv.children.length)ZS.pv.remove(ZS.pv.children[0]);ZS.cur=it;if(!it){ZS.beam.visible=false;return}
