@@ -412,6 +412,52 @@ const AXS={
  cancel(p,v){if(!ok('cnc',50))return;T({type:'square',f:1400,f2:300,d:.06,v:.016*v,pan:p,q:['lowpass',5000]})},
  crystal(p,v){if(!ok('cry',40))return;MT({f:rnd(2600,3400),d:.25,v:.014*v,pan:p,rat:[1,2.4,4.1]})},
 };
+/* colpi nemici dedicati: partenza, impatto, stati sul rover */
+const ESX={
+ bullone(p,v){T({type:'sine',f:130,f2:55,d:.2,v:.16*v});N({d:.12,v:.08*v,q:['bandpass',900,300,1.2],pan:p});MT({f:420,d:.25,v:.02*v,pan:p,rat:[1,2.3,3.9]})},
+ lock(p,v){T({type:'square',f:1600,d:.05,v:.012*v,pan:p,q:['lowpass',5000]});T({t:.12,type:'square',f:1600,d:.05,v:.012*v,pan:p,q:['lowpass',5000]});T({t:.24,type:'square',f:2100,d:.18,v:.014*v,pan:p,q:['lowpass',6000]})},
+ tracciante(p,v){if(!ok('etr',40))return;T({type:'square',f:1800,f2:500,d:.06,v:.018*v,pan:p,q:['lowpass',4000]});N({d:.05,v:.05*v,q:['highpass',2500],pan:p})},
+ colata(p,v){T({type:'sine',f:180,f2:90,d:.25,v:.1*v});N({d:.4,v:.06*v,a:.04,q:['lowpass',900],pan:p})},
+ zanna(p,v){N({d:.16,v:.07*v,q:['bandpass',4200,1800,2],pan:p});MT({f:2200,d:.2,v:.016*v,pan:p,rat:[1,2.4,4.1]});T({type:'sine',f:1400,f2:500,d:.12,v:.02*v,pan:p})},
+ fiocco(p,v){MT({f:2800,d:.3,v:.014*v,pan:p,rat:[1,2.4,4.1],rev:.3});T({type:'sine',f:900,f2:1300,d:.2,v:.015*v,pan:p,rev:.2})},
+ split(p,v){tinkle(5,.15,p,.012*v);N({d:.08,v:.05*v,q:['highpass',5000],pan:p})},
+ aurora(p,v){FM({type:'sine',f:520,f2:780,d:.9,v:.025*v,ratio:1.5,idx:2,a:.15,pan:p,rev:.5});T({type:'triangle',f:1040,f2:1560,d:.8,v:.012*v,a:.2,pan:p,rev:.5,vib:[5,12]})},
+ seme(p,v){T({type:'sine',f:240,f2:120,d:.12,v:.08*v,pan:p});N({d:.1,v:.06*v,q:['bandpass',700,0,2],pan:p})},
+ bounce(p,v){if(!ok('ebn',90))return;T({type:'sine',f:300,f2:150,d:.07,v:.05*v,pan:p});N({d:.04,v:.03*v,q:['lowpass',900],pan:p})},
+ aculeo(p,v){if(!ok('eac',50))return;N({d:.05,v:.05*v,q:['bandpass',3000,0,3],pan:p});T({type:'square',f:1300,f2:2400,d:.04,v:.01*v,pan:p,q:['lowpass',5000]})},
+ bolla(p,v){T({type:'sine',f:300,f2:800,d:.14,v:.05*v,pan:p});T({t:.05,type:'sine',f:500,f2:1100,d:.1,v:.03*v,pan:p});N({d:.15,v:.03*v,q:['bandpass',1200,0,2],pan:p})},
+ masso(p,v){N({d:.6,v:.12*v,a:.05,q:['lowpass',380],pan:p});T({type:'sine',f:60,f2:40,d:.5,v:.15*v});grains(5,.5,{v:.02*v,pan:p,q:['bandpass',1200,0,3]})},
+ lapillo(p,v){N({d:.35,v:.12*v,q:['lowpass',1400,300],pan:p});T({type:'sine',f:160,f2:60,d:.25,v:.12*v});grains(6,.3,{v:.02*v,pan:p,q:['highpass',4000]})},
+ cenere(p,v){N({d:.45,v:.08*v,a:.05,q:['lowpass',700],pan:p});T({type:'sine',f:110,f2:70,d:.2,v:.06*v})},
+ meteora(p,v){T({type:'sine',f:90,f2:40,d:.35,v:.2*v});N({d:.4,v:.12*v,q:['lowpass',800,200],pan:p,dst:true})},
+ gravita(p,v){FM({type:'sine',f:90,f2:60,d:.8,v:.05*v,ratio:.5,idx:4,a:.1,pan:p,rev:.4});T({type:'sawtooth',f:180,f2:90,d:.6,v:.012*v,a:.1,pan:p,q:['lowpass',600]})},
+ rifrazione(p,v){MT({f:3200,d:.3,v:.016*v,pan:p,rat:[1,1.5,2.4]});T({type:'triangle',f:2400,f2:3600,d:.1,v:.015*v,pan:p})},
+ ricochet(p,v){MT({f:3600,d:.25,v:.018*v,pan:p,rat:[1,2.4,3.1]});T({type:'sine',f:4200,f2:2000,d:.12,v:.015*v,pan:p})},
+ ombra(p,v){T({type:'sine',f:400,f2:80,d:.5,v:.04*v,pan:p,rev:.4});N({d:.3,v:.03*v,a:.05,q:['lowpass',500],pan:p})},
+ lamento(p,v){T({type:'sine',f:700,f2:380,d:.5,v:.03*v,vib:[6,40],pan:p,rev:.5});T({type:'triangle',f:1050,f2:560,d:.45,v:.012*v,vib:[7,50],pan:p,rev:.5})},
+ knock(p,v){T({type:'sine',f:110,f2:55,d:.18,v:.14});N({d:.18,v:.06,q:['bandpass',600,0,1.5],pan:p})},
+ zone(p,v){if(!ok('ezn',500))return;N({d:.25,v:.06,q:['bandpass',1500,500,2],pan:p});T({type:'sine',f:240,f2:120,d:.15,v:.04,pan:p})},
+ h_metal(p,v){MT({f:520,d:.4,v:.04*v,pan:p,rat:[1,2.76,5.4]});N({d:.08,v:.1*v,q:['highpass',2500],pan:p})},
+ h_zap(p,v){if(!ok('ehz',60))return;N({d:.12,v:.06*v,q:['bandpass',3500,0,4],pan:p});T({type:'sawtooth',f:200,f2:900,d:.1,v:.02*v,pan:p,q:['lowpass',3000]})},
+ h_splash(p,v){N({d:.35,v:.12*v,q:['lowpass',1200,300],pan:p});T({type:'sine',f:140,f2:60,d:.25,v:.12*v});grains(6,.25,{v:.02*v,pan:p,q:['highpass',3500]})},
+ h_ice(p,v){tinkle(8,.3,p,.016*v);N({d:.1,v:.08*v,q:['highpass',4500],pan:p})},
+ h_glare(p,v){FM({type:'sine',f:1200,f2:2400,d:.5,v:.03*v,ratio:2,idx:2,pan:p,rev:.5});N({d:.3,v:.03*v,q:['highpass',5000],pan:p,rev:.4})},
+ h_spore(p,v){N({d:.3,v:.07*v,a:.02,q:['bandpass',800,0,2],pan:p});T({type:'sine',f:260,f2:120,d:.15,v:.05*v,pan:p})},
+ h_prick(p,v){if(!ok('ehp',50))return;N({d:.04,v:.06*v,q:['bandpass',4000,0,4],pan:p});T({type:'square',f:2600,d:.03,v:.01*v,pan:p,q:['lowpass',6000]})},
+ h_acid(p,v){N({d:.4,v:.07*v,q:['bandpass',1600,600,1.4],pan:p});grains(8,.4,{v:.02*v,pan:p,q:['highpass',4500]})},
+ h_goo(p,v){T({type:'sine',f:200,f2:90,d:.15,v:.08*v,pan:p});N({d:.15,v:.05*v,q:['lowpass',900],pan:p})},
+ h_lava(p,v){N({d:.4,v:.1*v,q:['lowpass',1100,200],pan:p});T({type:'sine',f:100,f2:45,d:.3,v:.12*v})},
+ h_ash(p,v){N({d:.6,v:.08*v,a:.05,q:['lowpass',600],pan:p})},
+ h_quake(p,v,x,z){S.boom(x,z,1.2,true);T({type:'sine',f:45,f2:25,d:.8,v:.2*v})},
+ h_void(p,v){T({type:'sine',f:220,f2:55,d:.5,v:.06*v,pan:p,rev:.5});N({d:.4,v:.04*v,q:['lowpass',400],pan:p,rev:.4})},
+ h_crystal(p,v){tinkle(6,.25,p,.016*v);MT({f:2600,d:.35,v:.02*v,pan:p,rat:[1,1.5,2.4]})},
+ h_ghost(p,v){T({type:'sine',f:900,f2:200,d:.4,v:.03*v,vib:[7,40],pan:p,rev:.5})},
+ st_steer(p){T({type:'sine',f:500,f2:220,d:.25,v:.03,pan:p});N({d:.2,v:.03,q:['lowpass',800],pan:p})},
+ st_dot(p){T({type:'square',f:300,f2:180,d:.12,v:.015,pan:p,q:['lowpass',2000]});T({t:.1,type:'square',f:260,f2:150,d:.12,v:.015,pan:p,q:['lowpass',2000]})},
+ st_ammo(p){N({d:.3,v:.05,q:['bandpass',2200,800,2],pan:p});T({type:'sine',f:900,f2:300,d:.25,v:.02,pan:p})},
+ st_jam(p){T({type:'square',f:160,d:.06,v:.03,pan:p,q:['lowpass',1500]});T({t:.08,type:'square',f:120,d:.08,v:.03,pan:p,q:['lowpass',1500]});N({d:.1,v:.04,q:['bandpass',3000,0,3],pan:p})},
+ st_eye(p){T({type:'sine',f:300,f2:120,d:.6,v:.03,pan:p,rev:.5});N({d:.5,v:.02,a:.1,q:['lowpass',600],pan:p,rev:.4})},
+};
 const BXS={
  mantisJump(p,v){N({d:.1,v:.1*v,q:['bandpass',2600,0,3],pan:p});T({type:'square',f:300,f2:900,d:.08,v:.015*v,pan:p,q:['lowpass',4000]})},
  mantisLand(p,v){T({type:'sine',f:150,f2:60,d:.1,v:.1*v});N({d:.06,v:.05*v,q:['lowpass',800],pan:p})},
@@ -511,6 +557,7 @@ const S={
  ar(n,x,t){if(!ready||!ARS[n])return;ARS[n](P(x),t)},
  ax(n,x,z){if(!ready||!AXS[n])return;AXS[n](P(x),att(z),x,z)},
  bx(n,x,z){if(!ready||!BXS[n])return;BXS[n](P(x),att(z),x,z)},
+ es(n,x,z){if(!ready||!ESX[n])return;ESX[n](P(x),att(z),x,z)},
  edie(type,x,z,size){
   if(!ready)return;const v=att(z),p=P(x);
   if(type==='scarabeo'){N({d:.14,v:.12*v,q:['bandpass',1800,600,1.2],pan:p,dst:true});FM({f:600,f2:80,d:.25,v:.03*v,ratio:7,idx:4,pan:p});grains(6,.25,{v:.03*v,pan:p,q:['highpass',5000]})}
@@ -610,7 +657,7 @@ const S={
   done(){[0,4,7,12,16].forEach((s,i)=>T({t:i*.08,type:'square',f:mf(72+s),d:.5,v:.035,q:['lowpass',5000],rev:.35,dl:.25}));T({t:.4,type:'triangle',f:mf(96),d:1,v:.03,rev:.5})}
  }
 };
-const GAIN={mk:1.8,ar:1.5,ax:1.6,bx:1.6,danger:1.6,hit:2.6,crate:2.2,coin:1.8,coinRare:1.8,eshot:4.5,whizz:5,whoosh:2.5,idle:5,ui:4,blip:5,magnet:4,casing:2,tread:3,count:3,buy:1.8,deny:2,gate:2,toast:3,select:2.5,tab:3,jam:1.5,servo:4,coinBounce:3,hop:2,alarm:3,droneBack:2,drone:2,reflect:2,shield:2,land:1.3,warp:2,shell:1.5,backfire:1.2,shopBell:1.6,mercHappy:2.5,fall:2.5,lvup:1.6,armor:1.5,planet:2,pause:2,heartbeat:1.4};
+const GAIN={es:2.6,mk:1.8,ar:1.5,ax:1.6,bx:1.6,danger:1.6,hit:2.6,crate:2.2,coin:1.8,coinRare:1.8,eshot:4.5,whizz:5,whoosh:2.5,idle:5,ui:4,blip:5,magnet:4,casing:2,tread:3,count:3,buy:1.8,deny:2,gate:2,toast:3,select:2.5,tab:3,jam:1.5,servo:4,coinBounce:3,hop:2,alarm:3,droneBack:2,drone:2,reflect:2,shield:2,land:1.3,warp:2,shell:1.5,backfire:1.2,shopBell:1.6,mercHappy:2.5,fall:2.5,lvup:1.6,armor:1.5,planet:2,pause:2,heartbeat:1.4};
 const GSHOT={criogeno:3,fulmine:1.4,acido:3,boomerang:2.6,aculei:3.6,mine:1.6,fiamma:4,meteora:1.5,doppietta:1,gatling:2.8,buconero:1.4,prisma:5,sonico:1,cristallo:2.2,blaster:2.4,ventaglio:2.4,ricerca:2.2,drone:4,mortaio:1.5,perforante:.85,dmissile:2};
 const GDIE={mantide:2.2,sporangio:2,sporina:3,carnivora:2,magmite:1.6,golem:.8,fenice:1.6,spettro:2,obelisco:1.2,occhio:1.4,scarabeo:2.4,sciame:3.4,corazzato:.8,bombarda:.7};
 for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||k==='init'||k==='setPrefs'||k==='_ctx'||k==='suspend')continue;

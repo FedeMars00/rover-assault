@@ -1,11 +1,11 @@
 //@@DATA
 Object.assign(ENEMY,{
- boss0:{hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x8a3a1a,acc:0xff6a00,cus:1,boss:1,boom:0xff6a00,ek:'eb',my:2},
- boss1:{hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x3a4a6a,acc:0x9ff3ff,cus:1,boss:1,boom:0x9ff3ff,ek:'ei',my:3.6},
- boss2:{hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0xff3cac,acc:0xd8ff3c,cus:1,boss:1,boom:0xd8ff3c,ek:'ea',my:3.4},
- boss3:{hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x4a3530,acc:0xff6a00,cus:1,boss:1,boom:0xff6a00,ek:'el',my:4.3},
+ boss0:{sk:'pungiglione',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x8a3a1a,acc:0xff6a00,cus:1,boss:1,boom:0xff6a00,ek:'eb',my:2},
+ boss1:{sk:'grandine',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x3a4a6a,acc:0x9ff3ff,cus:1,boss:1,boom:0x9ff3ff,ek:'ei',my:3.6},
+ boss2:{sk:'sporamadre',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0xff3cac,acc:0xd8ff3c,cus:1,boss:1,boom:0xd8ff3c,ek:'ea',my:3.4},
+ boss3:{sk:'fuocodrago',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x4a3530,acc:0xff6a00,cus:1,boss:1,boom:0xff6a00,ek:'el',my:4.3},
  nucleo:{hp:20,spd:0,r:.55,y:2.4,xp:2,coin:[1,2],dmg:0,col:0x2b2f36,acc:0x00e5ff,cus:1,nuc:1,boom:0x00e5ff},
- boss4:{hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x100620,acc:0xff00d8,cus:1,boss:1,boom:0xff00d8,ek:'ev',my:3.8},
+ boss4:{sk:'frammento',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x100620,acc:0xff00d8,cus:1,boss:1,boom:0xff00d8,ek:'ev',my:3.8},
 });
 //@@CODE
 /* ================= ARENE: scenografie, pericoli, boss ================= */
@@ -172,8 +172,8 @@ function bsPick(e){const b=e.bs,seq=['volley','lanes','rain','summon','lanes','v
  b.atk=a;b.st='tele';b.t0=b.tt=b.chg?.65:a==='lanes'?(b.ph>1?1:1.25):a==='volley'?.75:a==='summon'?.9:.45;SND.ar('bossCharge',e.x,b.t0);
  if(a==='lanes'&&!b.chg){if(bsHas(b,'martellante')){let safe=rint(0,4);if(safe===pli)safe=(safe+rint(1,4))%5;const ids=[0,1,2,3,4].filter(i=>i!==safe);if(Math.random()<.5)ids.reverse();b.lanes=ids.map(i=>LANES[i]);b.sweep=1}else{const n=b.ph>1?3:2,set=new Set([pli]);while(set.size<n)set.add(rint(0,4));b.lanes=[...set].map(i=>LANES[i]);b.sweep=0}}}
 function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],mx=e.x,my=e.y+(d.my||2),mz=e.z+1.6;b.st='rec';b.tt=.7;
- if(b.atk==='volley'&&bsHas(b,'vorticoso')){const n=b.ph>1?20:14,dir=Math.random()<.5?1:-1;for(let k=0;k<n;k++)b.q.push({t:k*.06,f:()=>{if(e.dead)return;const a=dir*Math.sin(k/n*Math.PI*2)*.9,sx=e.x+Math.sin(a)*1.2;if(d.ek==='el')eShot(sx,my,mz,Math.sin(a)*4,7,d.dmg*.6,1,'el');else eShot(sx,my,mz,Math.sin(a)*9,Math.cos(a)*9,d.dmg*.45,0,d.ek);if(k%3===0){fx.flash(sx,my,mz,B.lane[0],1.4,.12);SND.ar('bossShot',e.x)}}});e.pu=1;b.tt=n*.06+.5}
- else if(b.atk==='volley'){const burst=()=>{if(e.dead)return;const n=(b.ph>1?7:5)+(bsHas(b,'rabbioso')?2:0),base=Math.atan2(R.x-e.x,-mz);for(let k=0;k<n;k++){const a=base+(k/(n-1)-.5)*1.1;if(d.ek==='el')eShot(e.x+Math.sin(a)*1.2,my,mz,Math.sin(a)*4,7,d.dmg*.7,1,'el');else eShot(e.x+Math.sin(a)*.8,my,mz,Math.sin(a)*10,Math.cos(a)*10,d.dmg*.55,0,d.ek)}
+ if(b.atk==='volley'&&bsHas(b,'vorticoso')){const n=b.ph>1?20:14,dir=Math.random()<.5?1:-1;for(let k=0;k<n;k++)b.q.push({t:k*.06,f:()=>{if(e.dead)return;const a=dir*Math.sin(k/n*Math.PI*2)*.9,sx=e.x+Math.sin(a)*1.2;if(d.ek==='el')bsShot(d,sx,my,mz,Math.sin(a)*4,7,d.dmg*.6,1);else bsShot(d,sx,my,mz,Math.sin(a)*9,Math.cos(a)*9,d.dmg*.45,0);if(k%3===0){fx.flash(sx,my,mz,B.lane[0],1.4,.12);SND.ar('bossShot',e.x)}}});e.pu=1;b.tt=n*.06+.5}
+ else if(b.atk==='volley'){const burst=()=>{if(e.dead)return;const n=(b.ph>1?7:5)+(bsHas(b,'rabbioso')?2:0),base=Math.atan2(R.x-e.x,-mz);for(let k=0;k<n;k++){const a=base+(k/(n-1)-.5)*1.1;if(d.ek==='el')bsShot(d,e.x+Math.sin(a)*1.2,my,mz,Math.sin(a)*4,7,d.dmg*.7,1);else bsShot(d,e.x+Math.sin(a)*.8,my,mz,Math.sin(a)*10,Math.cos(a)*10,d.dmg*.55,0)}
    fx.flash(e.x,my,mz,B.lane[0],2.4,.2);fx.spark(e.x,my,mz,B.lane[0],10,6);SND.ar('bossShot',e.x);e.pu=1};burst();b.q.push({t:.45,f:burst});if(b.ph>1)b.q.push({t:.9,f:burst});b.tt=1.1}
  else if(b.atk==='lanes'&&b.sweep){b.lanes.forEach((x,i)=>{b.q.push({t:i*.2,f:()=>{const w=AR.warn[i];if(w)w.visible=false;fx.beam(x,.7,e.z+2,3,B.lane[0],1.5,.4);fx.beam(x,.7,e.z+2,3,B.lane[1],.5,.35);for(let k=0;k<4;k++){const z=lerp(e.z+2,1.5,k/3);fx.flash(x,.4,z,B.lane[0],1.6,.16);fx.debris(x,.3,z,B.deb,2,4,.12)}shake(.15);SND.ar('bossSlam'+b.pl,x);if(!dying&&Math.abs(R.x-x)<.85&&!b.hitS){b.hitS=1;hurt(d.dmg,true)}}})});b.hitS=0;e.pu=1.4;b.tt=b.lanes.length*.2+.5}
  else if(b.atk==='lanes'){arWarnHide();let hit=false;for(const x of b.lanes){fx.beam(x,.7,e.z+2,3,B.lane[0],1.5,.5);fx.beam(x,.7,e.z+2,3,B.lane[1],.5,.42);
