@@ -198,3 +198,6 @@ Per orientarsi basta cercare questi nomi con grep.
 - Disegni: colpito da proiettile = impatto secco + contraccolpo (`[a,24,a*.32]`, a = 13-38 ms secondo il danno sulla vita massima); esplosione o speronamento = botta, rimbalzo e coda; scudo = tocco da 7 ms; Velo che respinge = doppio tic; se il colpo porta sotto il 25% segue un battito (lub-dub); boss: colpo di grazia `bossBlow`, uno scoppio per esplosione della catena (`bossPop(k)`, durata secondo la dimensione), onda d'urto finale `bossFinal`; morte del rover `die`.
 - Priorita' (1 piccoli, 2 colpito, 3 boss, 4 morte): un disegno non viene interrotto da uno di priorita' minore finche' dura; colpi entro 70 ms non piu' forti vengono ignorati. Si ferma quando la pagina va in background.
 - Test: sostituire `navigator.vibrate` con un registratore (init script); `__cg.hurtT(d,ex)` infligge danno anche in god mode.
+
+## Ripresa dopo l'evoluzione
+- `resumeEvo()` chiude l'evoluzione (tocco o spazio). Se l'evoluzione e' partita col boss appena sconfitto (`evoCalm`, calcolato in `startEvo`: catena `AR.chain` in corso, `arena.bd===2` o fase `exit`) si torna subito in `play` senza 3-2-1 e lo stesso tocco guida e spara; altrimenti `beginCount()`.

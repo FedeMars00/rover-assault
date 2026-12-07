@@ -2204,6 +2204,7 @@ function weaponModel(id,L){
 const EVOTXT={blaster:{5:'Doppia canna: colpi alternati sinistra e destra',10:'Colpi critici: 15% di danno doppio'},ventaglio:{5:'Sette colpi per raffica',10:'Nove colpi per raffica'},perforante:{6:'Secondo raggio parallelo'},mortaio:{8:'Due granate per lancio'},ricerca:{5:'Due missili per lancio',10:'Tre missili per lancio'},drone:{5:'Sciame di due droni',10:'Quattro droni con missili esplosivi'}};
 const dirOf=p=>{const v=p.clone();if(v.length()<.15)v.set(rnd(-1,1),rnd(-.4,1),rnd(-1,1));return v.normalize()};
 function startEvo(q){
+ evoCalm=!!(AR.chain||(arena&&arena.bd===2)||phase==='exit');/* evoluzione dopo il boss: campo vuoto, si riprende senza 3-2-1 */
  for(const d of DN)d.el.remove();DN.length=0;PP.fade=1;state='evo';touching=false;dragId=null;show('evo');retrig(ui('evo'),'go');clearTimeout(bannerTO);ui('banner').className='';ui('hud').hidden=true;flashScreen('#fff',1,.45);
  const W=WEAPONS[q.id],col=W.col;
  for(const m of[rayMat,pedRim.material,grid.material,scanP.material,coreH.material,hRings[0].material,hRings[1].material])m.color.setHex(col);pedTicks.children.forEach(c=>c.material=ADDM(col));eRim.color.setHex(col);boltReset();evoBgCol(col);links.forEach(l=>{l.material.color.setHex(col);l.visible=false});shock.forEach(s=>s.visible=false);
@@ -2320,6 +2321,9 @@ function mountWeapon(big){
   if(big){fx.ring(R.x,.05,0,col,2.4,.5);R.hop=1;SND.lvup()}}
 }
 function endEvo(){flashScreen('#fff',.7,.4);evo=null;EG.clear();barDirty=true;mountWeapon(true);updateDrones()}
+let evoCalm=false;
+/* chiusura dell'evoluzione: col boss appena sconfitto si torna subito in gioco (lo stesso tocco guida e spara), altrimenti 3-2-1 */
+function resumeEvo(){endEvo();if(evoCalm){evoCalm=false;state='play';R.rev=0;show(null);ui('hud').hidden=false}else beginCount()}
 
 /* ================= MERCANTE ================= */
 function itemList(){
@@ -3408,7 +3412,7 @@ function bxDie(e){const t=e.type,x=e.x,y=e.y,z=e.z;if(e.d.boss)return bsDie(e);
 const sens=()=>XMAX*2/(Math.min(APP.w,700)*.75);
 canvas.addEventListener('pointerdown',e=>{
  audio();if(dragId!==null)return;
- if(state==='evo'){if(!evo||!evo.ready)return;endEvo();beginCount()}
+ if(state==='evo'){if(!evo||!evo.ready)return;resumeEvo()}
  else if(state==='wait')beginCount();
  if(state==='play'||state==='count'){dragId=e.pointerId;touching=true;sx=e.clientX;srx=R.tx;try{canvas.setPointerCapture(e.pointerId)}catch(_){}}
 });
@@ -3430,7 +3434,7 @@ function menuRot(dt){
  const end=e=>{if(e.pointerId!==ROT.drag)return;ROT.drag=null;ROT.idle=0;if(performance.now()-ROT.lt>90)ROT.v=0;ROT.v=clamp(ROT.v,-14,14)};
  mn.addEventListener('pointerup',end);mn.addEventListener('pointercancel',end)}
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();if(state==='wait')beginCount();else if(state==='evo'&&evo&&evo.ready){endEvo();beginCount()}}const n=+e.key;if(n>0){const o=WORDER.filter(i=>SV.weapons[i]);if(o[n-1])selectW(o[n-1])}});
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();if(state==='wait')beginCount();else if(state==='evo'&&evo&&evo.ready)resumeEvo()}const n=+e.key;if(n>0){const o=WORDER.filter(i=>SV.weapons[i]);if(o[n-1])selectW(o[n-1])}});
 addEventListener('keyup',e=>{keys[e.key]=false});
 
 /* ================= CICLO ================= */
