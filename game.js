@@ -154,6 +154,8 @@ const DEV_GOLD=0;if(DEV_GOLD&&!SV.devGold){SV.coins+=DEV_GOLD;SV.devGold=1;save(
 const DEV_KIT=false;if(DEV_KIT&&!SV.devKit){SV.coins+=200000;for(const id in WEAPONS){const w=SV.weapons[id];if(!w)SV.weapons[id]={lvl:5,xp:0,cond:100};else if(w.lvl<5){w.lvl=5;w.xp=0;w.cond=100}}SV.devKit=1;save()}
 /* SOLO SVILUPPO: blaster riportato al livello 1 (una tantum) per provare le evoluzioni. */
 if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp:0,cond:100};SV.devBl1=1;save()}
+/* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
+const DEV_MAX=false;if(DEV_MAX&&!SV.devMax){for(const id in ARMORS)if(id!=='telaio')SV.armors[id]=3;for(const id in WEAPONS)SV.weapons[id]={...(SV.weapons[id]||{}),lvl:10,xp:0,cond:100};SV.devMax=1;save()}
 
 /* ================= THREE ================= */
 const canvas=$('#c');
