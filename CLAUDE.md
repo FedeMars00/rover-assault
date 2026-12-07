@@ -160,12 +160,14 @@ Per orientarsi basta cercare questi nomi con grep.
 - XP per livello: `need(L)=16*L^1.7` (prima 10*L^1.55).
 - Lo scanner luminoso davanti al rover (R.scan) è sempre nascosto.
 
-## Tendina armi e livelli
-- Selezione nella lista (`#bar`) solo con tocco intenzionale: evento `click` con guardia (dito mosso >10 px, lista scorsa >4 px, pressione >700 ms, `pointercancel` = niente selezione).
-- `renderTab()` aggiorna la linguetta (`#armCur`: icona, `Lv.X`, barra munizioni `.cb`, barra esperienza `.xb`) toccando il DOM solo se un valore cambia (`TABC`). La lista completa (`renderBar`) si ricostruisce solo a tendina aperta (gioco in pausa).
-- A tendina aperta `#app.armO`: gli avvisi (`#toasts`) salgono sopra il pannello.
-- Opzione `side` (LISTA ARMI A SINISTRA/A DESTRA): `SV.armR`, `armSide()` mette la classe `.armR` su `#app` (CSS speculare per linguetta e pannello).
+## Arsenale da campo (tendina armi) e livelli
+- Chiuso: "caricatore" `#armTab` agganciato al bordo, DI SERIE A DESTRA (`armRight()` = `SV.armR!==false`; `.armR` su `#app`, il lato sinistro si scrive con `#app:not(.armR)`). Cornice del colore dell'arma con angolo marcato, icona su riquadro retinato, `Lv.X`, munizioni a tacche (`.sg`) ed esperienza, freccia ARMI. `.low` (munizioni <25%) fa lampeggiare la cornice di rosso, `.new` = indicatore giallo di livello nuovo. `renderTab()` tocca il DOM solo se un valore cambia (`TABC`). Modulo `#drT` (droni in volo) agganciato sotto.
+- Aperto (gioco in pausa, `#armDr`, `.armO` nasconde banner e monete in volo): intestazione ARSENALE con conteggio `#armCnt`, scheda dell'arma in uso `#armHero` (icona, nome, `Lv.X` con 10 tacche, descrizione, munizioni con ∞ per il blaster, esperienza con "→ Lv.N"/MAX), RASTRELLIERA `#bar` a 4 colonne con tutte le 20 armi in `WORDER`: `.slot` (`.on` in uso, `.empty` scarica + VUOTA, `.dr` drone `rdy`/`fly`/`emp`, `.lock` non posseduta col pianeta da cui la vende Zarko, `.lvup`). `renderBar()` gira solo a tendina aperta. Entrata a cascata (`#armDr.go`), `.pick`/`.no` come risposta al tocco, `HAPT.play([7])` sulla selezione.
+- Selezione solo con tocco intenzionale: `click` con guardia (dito mosso >10 px, griglia scorsa >4 px, pressione >700 ms, `pointercancel`).
+- Compattazione con container query su `#armDr` (altezza reale dell'area 9:16): <=720 e <=650 px.
+- Opzione `side` (ARMI: A DESTRA / A SINISTRA). A tendina aperta `#app.armO`: gli avvisi salgono sopra il pannello.
 - I livelli di armi, armature, robot ed evoluzioni si scrivono sempre `Lv.X`.
+- Test: `__cg.drop(id)` toglie un'arma, `__cg.drone()` lancia i droni.
 
 ## Meteo
 - `weather()`: su Ferrox (`PL.amb==='dust'`) nessun evento meteo (il mulinello di sabbia ai bordi strada e' stato rimosso).

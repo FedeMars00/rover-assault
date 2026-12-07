@@ -1429,37 +1429,66 @@ let bannerTO=0;
 function banner(t,sub,pl){const b=ui('banner');b.innerHTML='';const bb=document.createElement('div');bb.className='bb';const s=document.createElement('span');s.textContent=t.toUpperCase();bb.append(s);if(sub){const m=document.createElement('small');m.textContent=sub;bb.append(m)}b.append(bb);b.className='';void b.offsetWidth;const k=pl?' pl':'';b.className='in'+k;clearTimeout(bannerTO);bannerTO=setTimeout(()=>{b.className='out'+k},pl?2700:1700)}
 function flashScreen(col,a,dur){PP.flc.set(col||'#fff');PP.fl=(a==null?1:a)*(SV.fx?1:.45);PP.flD=1/(dur||.35)*(a==null?1:a);return;const f=ui('flashO');f.style.background=col||'#fff';f.style.transition='none';f.style.opacity=a==null?1:a;void f.offsetWidth;f.style.transition=`opacity ${dur||.35}s ease-out`;f.style.opacity=0}
 let lvupIds=new Set();
+/* ===== ARSENALE DA CAMPO (tendina armi) =====
+   chiusa: "caricatore" agganciato al bordo (di serie a destra) con arma in uso, Lv, munizioni a tacche ed esperienza;
+   aperta (gioco in pausa): scheda dell'arma in uso + rastrelliera a 4 colonne con tutte le 20 armi nell'ordine del gioco
+   (possedute, scariche, drone col suo stato, bloccate con il pianeta da cui si comprano). Si ricostruisce solo a tendina aperta. */
+const LOCKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const xpPct=w=>w.lvl>=10?100:Math.min(100,Math.round(w.xp/need(w.lvl)*100));
+const ammoOf=(id,w)=>id==='blaster'?100:Math.round(w.cond);
 function renderBar(){
- const owned=WORDER.filter(id=>SV.weapons[id]);
- ui('bar').innerHTML=owned.map(id=>{const w=SV.weapons[id],W=WEAPONS[id],pct=w.lvl>=10?100:Math.round(w.xp/need(w.lvl)*100),c=id==='blaster'?100:Math.round(w.cond),br=broken(id);
-  return `<button class="w px${SV.sel===id?' on':''}${id==='drone'?' dr'+(droneT>0?' act':broken(id)||w.cond<DRONE_COST?' emp':''):''}${br?' broken':''}${lvupIds.has(id)?' lvup':''}" data-w="${id}"${id==='drone'?` data-st="${droneT>0?'IN VOLO '+Math.ceil(droneT)+' s':w.cond<DRONE_COST?'SENZA MUNIZIONI':'TOCCA PER LANCIARE · '+droneDur(w.lvl)+' s'}"`:''} style="--wc:${hex(W.col)}"><span class="lv">Lv.${w.lvl}</span><span class="cd" style="color:${condCol(c)}">${id==='blaster'?'∞':c+'%'}</span><span class="wi">${ICON[id]}</span><b>${W.name}</b><span class="bars"><span class="cb"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span><span class="xb"><i style="width:${pct}%"></i></span></span></button>`}).join('');
+ const n=WORDER.filter(id=>SV.weapons[id]).length;ui('armCnt').textContent=n+'/'+WORDER.length;
+ /* scheda dell'arma in uso */
+ const id=SV.sel,w=SV.weapons[id]||{lvl:1,xp:0,cond:100},W=WEAPONS[id],c=ammoOf(id,w),xp=xpPct(w),inf=id==='blaster';
+ const hero=ui('armHero');hero.style.setProperty('--wc',hex(W.col));
+ hero.innerHTML=`<div class="hTop"><span class="hIc">${ICON[id]}</span><span class="hTx"><small>IN USO</small><b>${W.name}</b><span class="hLv"><em>Lv.${w.lvl}</em><span class="pips">${'<i></i>'.repeat(10)}</span></span></span></div>`+
+  `<p class="hD">${W.desc}</p>`+
+  `<div class="hM"><span class="ml">MUNIZIONI</span><span class="mb sg"><i style="transform:scaleX(${c/100});background:${inf?'var(--cyan)':condCol(c)}"></i></span><span class="mv" style="color:${inf?'var(--cyan)':condCol(c)}">${inf?'∞':c+'%'}</span></div>`+
+  `<div class="hM"><span class="ml">ESPERIENZA</span><span class="mb"><i style="transform:scaleX(${xp/100})"></i></span><span class="mv">${w.lvl>=10?'MAX':'→ Lv.'+(w.lvl+1)}</span></div>`;
+ hero.querySelectorAll('.pips i').forEach((p,k)=>p.classList.toggle('f',k<w.lvl));
+ /* rastrelliera */
+ ui('bar').innerHTML=WORDER.map((k,i)=>{const W=WEAPONS[k],w=SV.weapons[k],st=`--wc:${hex(W.col)};--i:${i}`;
+  if(!w)return `<button class="slot lock" data-w="${k}" style="${st}" aria-label="${W.name}: da sbloccare"><span class="sI">${ICON[k]}</span><span class="sK">${LOCKI}</span></button>`;
+  const c=ammoOf(k,w),br=broken(k),dr=k==='drone',on=SV.sel===k;
+  const dst=dr?(droneT>0?'fly':w.cond<DRONE_COST?'emp':'rdy'):'';
+  return `<button class="slot${on?' on':''}${br&&!dr?' empty hb':''}${dr?' dr hb '+dst:''}${lvupIds.has(k)?' lvup':''}" data-w="${k}" style="${st}" aria-label="${W.name} Lv.${w.lvl}">`+
+   `<span class="sL">Lv.${w.lvl}</span><span class="sI">${ICON[k]}</span>`+
+   (dr?`<span class="sB">${dst==='fly'?Math.ceil(droneT)+' s':dst==='emp'?'VUOTO':'LANCIA'}</span>`:br?'<span class="sB">VUOTA</span>':'')+
+   `<span class="sA"><i style="transform:scaleX(${c/100});background:${k==='blaster'?'var(--cyan)':condCol(c)}"></i></span></button>`}).join('');
  lvupIds.clear();
 }
-/* linguetta dell'arma selezionata: Lv, munizioni ed esperienza sempre visibili; il DOM si tocca solo se un valore cambia */
-const TABC={id:null,lv:-1,c:-1,x:-1,el:null};
-function renderTab(){const tab=ui('armTab'),cid=SV.sel,cw=SV.weapons[cid]||{lvl:1,cond:100,xp:0},cc=cid==='blaster'?100:Math.round(cw.cond),px=cw.lvl>=10?100:Math.min(100,Math.round(cw.xp/need(cw.lvl)*100));
- if(!TABC.el){ui('armCur').innerHTML='<span class="wi"></span><span class="lv"></span><span class="cb" title="Munizioni"><i></i></span><span class="xb" title="Esperienza"><i></i></span>';const r=ui('armCur');TABC.el={wi:r.querySelector('.wi'),lv:r.querySelector('.lv'),cb:r.querySelector('.cb i'),xb:r.querySelector('.xb i')}}
+/* caricatore (tendina chiusa): il DOM si tocca solo se un valore cambia */
+const TABC={id:null,lv:-1,c:-1,x:-1,low:null,el:null};
+function renderTab(){const tab=ui('armTab'),cid=SV.sel,cw=SV.weapons[cid]||{lvl:1,cond:100,xp:0},cc=ammoOf(cid,cw),px=xpPct(cw);
+ if(!TABC.el){ui('armCur').innerHTML='<span class="tIc"></span><span class="tLv"></span><span class="tM"><span class="cb sg" title="Munizioni"><i></i></span><span class="xb" title="Esperienza"><i></i></span></span>';const r=ui('armCur');TABC.el={wi:r.querySelector('.tIc'),lv:r.querySelector('.tLv'),cb:r.querySelector('.cb i'),xb:r.querySelector('.xb i')}}
  const E=TABC.el;
- if(TABC.id!==cid){TABC.id=cid;E.wi.innerHTML=ICON[cid];tab.style.setProperty('--wc',hex(WEAPONS[cid].col))}
- if(TABC.lv!==cw.lvl){TABC.lv=cw.lvl;E.lv.textContent='Lv.'+cw.lvl}
- if(TABC.c!==cc){TABC.c=cc;E.cb.style.transform=`scaleX(${cc/100})`;E.cb.style.background=condCol(cc)}
+ if(TABC.id!==cid){TABC.id=cid;E.wi.innerHTML=ICON[cid];tab.style.setProperty('--wc',hex(WEAPONS[cid].col));TABC.c=-1}
+ if(TABC.lv!==cw.lvl){TABC.lv=cw.lvl;E.lv.innerHTML='<small>Lv.</small>'+cw.lvl}
+ if(TABC.c!==cc){TABC.c=cc;E.cb.style.transform=`scaleX(${cc/100})`;E.cb.style.background=cid==='blaster'?'var(--cyan)':condCol(cc)}
  if(TABC.x!==px){TABC.x=px;E.xb.style.transform=`scaleX(${px/100})`}
+ const low=cid!=='blaster'&&cc<25;if(TABC.low!==low){TABC.low=low;tab.classList.toggle('low',low)}
  if(lvupIds.size&&!armOpen)tab.classList.add('new');
 }
-/* lato della tendina armi (opzione): classe su #app */
-function armSide(){document.getElementById('app').classList.toggle('armR',!!SV.armR);const t=ui('armTab').querySelector('.tl i');if(t)t.textContent=SV.armR?'‹':'›'}
+/* lato del caricatore: di serie a destra (SV.armR non impostato = destra), classe su #app */
+const armRight=()=>SV.armR!==false;
+function armSide(){document.getElementById('app').classList.toggle('armR',armRight())}
 let barDirty=true,armOpen=false;armSide();
 function armSet(o){if(o===armOpen||(o&&state!=='play'))return;armOpen=o;document.getElementById('app').classList.toggle('armO',o);ui('armDr').hidden=!o;ui('armTab').classList.toggle('open',o);touching=false;dragId=null;if(SND.ready)SND.tab();
- if(o){ui('armTab').classList.remove('new');renderBar();requestAnimationFrame(()=>{const on=ui('bar').querySelector('.w.on');if(on)on.scrollIntoView({block:'nearest'})})}}
+ if(o){ui('armTab').classList.remove('new');renderBar();retrig(ui('armDr'),'go')}}
 ui('armTab').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();armSet(!armOpen)});
 ui('armDr').addEventListener('pointerdown',e=>{if(e.target.closest('.drPan')&&!e.target.closest('#armX'))return;e.stopPropagation();e.preventDefault();armSet(false)});
-/* tendina armi: si seleziona solo con un tocco intenzionale (non durante lo scorrimento) */
+/* rastrelliera: si seleziona solo con un tocco intenzionale (dito fermo, niente scorrimento, niente pressione lunga) */
 {const bar=ui('bar');let bx=0,by=0,bs=0,bt=0,bw=null;
-bar.addEventListener('pointerdown',e=>{e.stopPropagation();bw=e.target.closest('.w');bx=e.clientX;by=e.clientY;bs=bar.scrollTop;bt=performance.now()});
+bar.addEventListener('pointerdown',e=>{e.stopPropagation();bw=e.target.closest('.slot');bx=e.clientX;by=e.clientY;bs=bar.scrollTop;bt=performance.now()});
 bar.addEventListener('pointercancel',()=>{bw=null});
-bar.addEventListener('click',e=>{const b=e.target.closest('.w');if(!b)return;e.stopPropagation();
+bar.addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;e.stopPropagation();
  if(e.detail&&(b!==bw||Math.hypot(e.clientX-bx,e.clientY-by)>10||Math.abs(bar.scrollTop-bs)>4||performance.now()-bt>700)){bw=null;return}
- bw=null;const id=b.dataset.w,ok=id==='drone'?droneT<=0&&SV.weapons.drone.cond>=DRONE_COST:!broken(id);selectW(id);if(ok&&armOpen)setTimeout(()=>armSet(false),170)})}
+ bw=null;const id=b.dataset.w,W=WEAPONS[id];
+ if(b.classList.contains('lock')){retrig(b,'no');SND.deny();toast(`${W.name}: la vende Zarko${W.pl>0?' da '+PLANETS[W.pl].name+' in poi':''}`,null);return}
+ const ok=id==='drone'?droneT<=0&&SV.weapons.drone.cond>=DRONE_COST:!broken(id);
+ if(!ok){retrig(b,'no');selectW(id);return}
+ HAPT.play([7],1);selectW(id);if(id!=='drone')renderBar();const t=ui('bar').querySelector(`.slot[data-w="${id}"]`);if(t)retrig(t,'pick');
+ if(armOpen)setTimeout(()=>armSet(false),id==='drone'?260:200)})}
 function toggleDrone(){const w=SV.weapons.drone;if(!w)return;
  if(droneT>0){toast(`Droni già in volo: ancora ${Math.ceil(droneT)} s`,null);return}
  if(state!=='play'){toast('I droni si lanciano durante la corsa',null);return}
@@ -3532,7 +3561,7 @@ function fxTick(rdt,dt,play){
  PP.tint.copy(PP.tb);if(branchT>0&&play)PP.tint.multiply(CC(0xf2e6ff));
 }
 /* opzioni: stessi pulsanti (data-o) in pausa e nella schermata Opzioni della home */
-const OPTL={mus:()=>'MUSICA '+(SV.mus?'SÌ':'NO'),sfx:()=>'SUONI '+(SV.sfx?'SÌ':'NO'),fx:()=>'EFFETTI VISIVI '+(SV.fx?'SÌ':'NO'),eco:()=>'FPS '+(SV.eco?'30':'60'),side:()=>'LISTA ARMI: '+(SV.armR?'DESTRA':'SINISTRA'),vib:()=>'VIBRAZIONE '+(SV.vib===0?'NO':'SÌ')};
+const OPTL={mus:()=>'MUSICA '+(SV.mus?'SÌ':'NO'),sfx:()=>'SUONI '+(SV.sfx?'SÌ':'NO'),fx:()=>'EFFETTI VISIVI '+(SV.fx?'SÌ':'NO'),eco:()=>'FPS '+(SV.eco?'30':'60'),side:()=>'ARMI: '+(armRight()?'A DESTRA':'A SINISTRA'),vib:()=>'VIBRAZIONE '+(SV.vib===0?'NO':'SÌ')};
 function renderOpts(){for(const b of document.querySelectorAll('[data-o=vib]'))b.hidden=!HAPT.ok;ui('oVis').textContent='VISTA '+(SV.vis==='nitida'?'NITIDA':'RETINO');document.querySelectorAll('[data-o]').forEach(b=>{b.textContent=OPTL[b.dataset.o]();});
  const h=ui('opHint');if(h)h.textContent=(SV.eco?'30 FPS: consuma meno batteria. ':'60 FPS: massima fluidità. ')+(SV.fx?'Effetti visivi completi.':'Effetti visivi ridotti: niente scossoni, meteo e particelle decorative.')}
 ui('oVis').addEventListener('click',()=>{SV.vis=SV.vis==='nitida'?'retino':'nitida';ppSize();save();renderOpts();SND.ui()});
@@ -3541,7 +3570,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b
  if(o==='mus'){SV.mus=!SV.mus;SND.setPrefs(SV.mus,SV.sfx)}
  else if(o==='sfx'){SV.sfx=!SV.sfx;SND.setPrefs(SV.mus,SV.sfx)}
  else if(o==='eco'){SV.eco=!SV.eco;toast(SV.eco?'30 FPS: meno consumo di batteria':'60 FPS: massima fluidità','good')}
- else if(o==='side'){SV.armR=!SV.armR;armSide()}
+ else if(o==='side'){SV.armR=!armRight();armSide()}
  else if(o==='vib'){SV.vib=SV.vib===0?1:0;if(SV.vib)HAPT.play([22,40,9])}
  else if(o==='fx'){SV.fx=!SV.fx;if(!SV.fx){trauma=0;fovKick=0}toast(SV.fx?'Effetti visivi attivi':'Effetti visivi ridotti: restano quelli utili per giocare','good')}
  save();renderOpts();if(state==='menu')renderMenu();SND.ui()});
@@ -3570,7 +3599,7 @@ window.__cg={heroDbg(k){if(k==='noenv'){for(const m of HERO.mats){m.envMap=null;
  for(const [k,v,hh] of [['bancone',[0,1.42,1.4]],['frangia',[0,3.4,2.0]],['cimaTetto',[0,4.75,0]],['ponte',[0,1.15,1.95]],['fez',[0,.66,0],L.head],['frangia2',[0,3.86,1.98]]]){const w=(hh||r.body).localToWorld(new V3(...v)).project(camera);out[k]=[+(1-(w.y+1)/2).toFixed(3),+((w.x+1)/2).toFixed(3)]}
  const b=new THREE.Box3().setFromObject(shopM),ys=[];for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const n=new V3(x,y,z).project(camera);ys.push(1-(n.y+1)/2)}out.navicella=[+Math.min(...ys).toFixed(3),+Math.max(...ys).toFixed(3)];out.att=L.st.act;let nm=0;shopM.traverse(m=>{if(m.isMesh)nm++});out.mesh=nm;out.bracci=L.arms.map(a=>[a.rotation.x,a.rotation.z].map(v=>+v.toFixed(2)));out.cam=[camera.position.x,camera.position.y,camera.position.z].map(v=>+v.toFixed(2));out.sheetTop=+((document.querySelector("#shop .sheet").getBoundingClientRect().top-APP.y)/APP.h).toFixed(3);return out},zones(){const o=[];for(let i=0;i<5;i++){applyPlanet(i);for(let k=0;k<4;k++){worldRoll(i);worldApply(i);o.push(i+' '+WV.n+' props:'+props.length+' bordo:'+BD.reduce((a,L)=>a+L.it.length,0))}}WV=WV0;applyPlanet(SV.planet);return o},nextCyc(){cycle++;startCycle(false);return WV.n},plan(i){SV.planets=5;SV.planet=i;WV=WV0;applyPlanet(i);renderMenu()},menu(){toMenu()},fire(v){touching=v},wTest(){const o={};for(const id of WORDER){if(id==='drone')continue;const r=[];let s1=0;for(let L=1;L<=10;L++){const m=weaponModel(id,L);let n=0;m.traverse(x=>{if(x.userData.lv===L)n++});const h=m.userData.halo;if(h)m.remove(h);const sz=new THREE.Box3().setFromObject(m).getSize(new V3());const mx=Math.max(sz.x,sz.y,sz.z);if(L===1)s1=mx;r.push(L>1?n:'-');r.push(+(mx/s1).toFixed(2))}o[id]=r.join(' ')}return o},bxSizes(){const o={};for(let p=0;p<5;p++)for(const id of bxList(p)){const s=SPEC[id];let m=BXV.cache[id];if(!m){m=s?buildSpecies(s):buildEnemy(id);BXV.cache[id]=m}const f=bxFit(m,false),a=new THREE.Box3().setFromObject(m).getSize(new V3());o[id]=[f.sz.x,f.sz.y,f.sz.z,a.x,a.y,a.z,f.k].map(v=>+v.toFixed(2))}return o},get ens(){return enemies.map(e=>e.pk).join(' ')},bxSet(id,k){SV.bx[id]={k:k||0};renderMenu()},bxAll(k){for(let p=0;p<5;p++)for(const id of bxList(p))SV.bx[id]={k:k||0};renderMenu()},key(v){SV.keys[SV.planet]=v?1:0},get dbg(){return JSON.stringify({keys:SV.keys,fx:SV.fx,eco:SV.eco,gfx:SV.gfx,state,nem:enemies.filter(e=>!e.dead&&!e.d.crate).length,spawnT:+spawnT.toFixed(2)})},gateNow(){gateAt=0},get gate(){return gate.visible?gate.position.x.toFixed(1)+'/'+gate.position.z.toFixed(1)+' on:'+gateOn+' br:'+branchT.toFixed(1):'-'},unlock(n){SV.planets=n;renderMenu()},freeze(v){timeScale=v},setCyc(n){cycle=n},bossInfo(){const e=AR.boss;return e?(e.bs.vt||'-')+' | '+e.bs.st+' inv:'+e.inv+' nuclei:'+enemies.filter(n=>n.type==='nucleo'&&!n.dead).length:'none'},get ncoins(){return coins.length},bossNow(){if(phase!=='arena'||!arena)return 0;arena.wave=arena.waves;arena.q=[];arena.pause=0;for(const e of enemies)e.dead=true;return 1},bossHp(f){const e=AR.boss;if(e)e.hp=e.hp0*f;return e?e.bs.st+'/'+e.bs.ph:'none'},get ph(){return phase+(arena?':'+arena.bd:'')},get hp(){return Math.round(hp)},sim(sec){for(let i=0;i<sec*60;i++){update(1/60);if(state!=='play')break}return state},dps(id,L,n,sec,typ){window.__still=1;phase='run';phaseT=0;arena=null;evoQ=[];for(const e of enemies)e.dead=true;for(const s of shots)s.life=0;for(let i=0;i<90;i++)update(1/60);SV.weapons[id]={lvl:L,xp:0,cond:100};SV.sel=id;mountWeapon();R.x=R.tx=0;
   const xs=n===1?[0]:n===3?[-1.6,0,1.6]:[-3.2,-1.6,0,1.6,3.2],ds=[];for(const x of xs)for(let k=0;k<(n>5?2:1);k++)ds.push(spawnE(typ||'torretta',x,-12-k*3,{w:1,hp:1e6}));
-  touching=true;fireT=0;let st0=state,ii=0;for(;ii<sec*60;ii++){update(1/60);if(state!=='play')break}touching=false;let t=0;for(const e of ds)t+=1e6-e.hp;window.__dbg=st0+'>'+state+':'+ii+' ds'+ds.length+' dead'+ds.filter(e=>e.dead).length+' z'+ds.map(e=>e.z.toFixed(1)).join(',');for(const e of enemies)e.dead=true;update(1/60);return Math.round(t/sec)},hpOf(t){const e=enemies.find(e=>e.type===t&&!e.dead);return e?e.hp:-1},setPl(i){SV.planets=5;SV.planet=i;applyPlanet(i);renderMenu()},spawn(t,x,z,o){window.__lastSp=spawnE(t,x,z,o||{});return enemies.length},en(){return enemies.map(e=>e.type+(e.inv?'*':'')+':'+Math.round(e.hp)).join(' ')},giveAll(L){for(const id of WORDER){SV.weapons[id]={lvl:L||1,xp:0,cond:100}}barDirty=true},get nshots(){return shots.length+'/'+eshots.length+'/'+AX.zones.length},rot(){return ROT.yaw.toFixed(2)+'/'+ROT.pitch.toFixed(2)},get pp(){return PP.on+'/'+PP.ok+'/'+PP.ldr},get s(){return state},set coins(v){SV.coins=v;shownCoins=v},jump(p){if(p==='arena'){phaseT=runLen+4}else if(p==='shop'){if(phase!=='arena'||!arena)return;arena.wave=arena.waves;arena.q=[];arena.pause=0;for(const e of enemies)e.dead=true}},wear(id,c){SV.weapons[id].cond=c;barDirty=true},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},get ship(){return ship.st}};
+  touching=true;fireT=0;let st0=state,ii=0;for(;ii<sec*60;ii++){update(1/60);if(state!=='play')break}touching=false;let t=0;for(const e of ds)t+=1e6-e.hp;window.__dbg=st0+'>'+state+':'+ii+' ds'+ds.length+' dead'+ds.filter(e=>e.dead).length+' z'+ds.map(e=>e.z.toFixed(1)).join(',');for(const e of enemies)e.dead=true;update(1/60);return Math.round(t/sec)},hpOf(t){const e=enemies.find(e=>e.type===t&&!e.dead);return e?e.hp:-1},setPl(i){SV.planets=5;SV.planet=i;applyPlanet(i);renderMenu()},spawn(t,x,z,o){window.__lastSp=spawnE(t,x,z,o||{});return enemies.length},en(){return enemies.map(e=>e.type+(e.inv?'*':'')+':'+Math.round(e.hp)).join(' ')},giveAll(L){for(const id of WORDER){SV.weapons[id]={lvl:L||1,xp:0,cond:100}}barDirty=true},get nshots(){return shots.length+'/'+eshots.length+'/'+AX.zones.length},rot(){return ROT.yaw.toFixed(2)+'/'+ROT.pitch.toFixed(2)},get pp(){return PP.on+'/'+PP.ok+'/'+PP.ldr},get s(){return state},set coins(v){SV.coins=v;shownCoins=v},jump(p){if(p==='arena'){phaseT=runLen+4}else if(p==='shop'){if(phase!=='arena'||!arena)return;arena.wave=arena.waves;arena.q=[];arena.pause=0;for(const e of enemies)e.dead=true}},wear(id,c){SV.weapons[id].cond=c;barDirty=true},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},get ship(){return ship.st}};
 
 resize();applyPlanet(SV.planet);applyLook();mountWeapon();renderMenu();mNav('title',true);show('menu');ui('hud').hidden=true;ui('load').remove();window.__ready=performance.now();
 requestAnimationFrame(loop);
