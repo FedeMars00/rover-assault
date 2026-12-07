@@ -608,6 +608,39 @@ svg{display:block}
 @media(max-height:700px){#route{top:calc(var(--pt) + 66px)}#sub{top:calc(var(--pt) + 112px)}#bossH{top:calc(var(--pt) + 110px)}#toasts{top:calc(var(--pt) + 146px)}.sheet{max-height:calc(var(--vh) * 66)}#shop .sheet{height:calc(var(--vh) * 64);max-height:calc(var(--vh) * 64)}.logo span{font-size:42px}.pc{width:276px;display:grid;grid-template-columns:120px minmax(0,1fr);grid-auto-rows:min-content;column-gap:10px;row-gap:2px;padding:0 10px 0 0;align-items:start}.pvw{grid-row:1/span 6;margin:0;border-bottom:0;border-right:2px solid var(--b);align-self:stretch}.pvw canvas{aspect-ratio:auto;width:100%;height:100%;min-height:124px;object-fit:contain}.pc b{margin-top:9px;font-size:17px}.pc small{font-size:12px}.pst{margin-top:2px}.pc .st,.pc .ub{margin:4px 0 9px}.pc .st{justify-self:start}.pvw .sgl{white-space:normal;width:86%;text-align:center;font-size:9px;line-height:1.1}.pc.sel .pvw::before{left:12%;top:14%}.pc.sel .pvw::after{right:12%;bottom:14%}.pc .lk{right:auto;left:96px}}
 @media(min-width:700px){#top,#route{max-width:620px;margin:0 auto;left:0;right:0}#route{left:14px;right:14px}}
 @media(prefers-reduced-motion:reduce){.prompt,.prompt::before,.finger svg,.finger .rip,.nd.cur b,#crit,.hp.low,#gBtn{animation:none!important}}
+
+/* ===== mercante: bar tiki in legno, ottone e crema (colori fissi, uguali su ogni pianeta) ===== */
+#shop{--wd:#1d110b;--wd2:#26160e;--wd3:#3a2214;--brs:#c8843a;--gld:#ffc83d;--crm:#fff0d6;--crd:#e9d2ad;--cor:#ff6a3d;--shd:#0c0604;--dim:#e3c9a3;padding-top:calc(var(--pt) + 10px)}
+#shop .ztop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#shop .zsg{display:flex;align-items:center;gap:7px;padding:5px 10px 4px;background:var(--wd);color:var(--crm);border:2px solid var(--brs);box-shadow:3px 3px 0 0 var(--shd);font-size:12px;font-weight:800;letter-spacing:.1em}
+#shop .zsg i{width:8px;height:8px;background:var(--gld);box-shadow:0 0 0 2px #7a4416;animation:zbl 1.6s steps(2) infinite}@keyframes zbl{50%{background:#7a4416}}
+#shop .coinbox{--b:var(--gld);background:var(--wd);box-shadow:3px 3px 0 0 var(--shd);text-shadow:2px 2px 0 #5a2a0a}
+#shop .merch{margin:12px 0 0;display:flex;justify-content:center;pointer-events:none}
+#shop .bub{pointer-events:auto;position:relative;width:min(100%,356px);padding:13px 14px 10px;background:var(--crm);color:#2a170e;border:2px solid #2a170e;box-shadow:4px 4px 0 0 rgba(12,6,4,.85);cursor:pointer;animation:bubIn .35s steps(5) backwards .2s}
+#shop .bub::before{content:"";position:absolute;left:calc(50% - 9px);bottom:-14px;top:auto;width:18px;height:14px;background:#2a170e;clip-path:polygon(0 0,100% 0,30% 100%)}
+#shop .bub::after{content:"";position:absolute;left:calc(50% - 6px);bottom:-9px;width:12px;height:9px;background:var(--crm);clip-path:polygon(0 0,100% 0,30% 100%)}
+#shop .bub b{position:absolute;left:10px;top:-10px;padding:2px 7px 1px;background:var(--cor);color:var(--crm);border:2px solid #2a170e;font-size:10px;letter-spacing:.16em;line-height:1.2}
+#shop .bub p{margin:0;font-size:14.5px;font-weight:700;line-height:1.32;min-height:2.64em;color:#2a170e}
+#shop .bub p.l2{font-size:13.2px}#shop .bub p.l3{font-size:12.4px;line-height:1.36}
+#shop .bub:active{transform:translate(1px,1px)}#shop .bub:focus-visible{outline:2px solid var(--gld);outline-offset:3px}
+@keyframes bubIn{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+#shop .sheet{--b:var(--brs);height:calc(var(--vh) * 52);max-height:calc(var(--vh) * 52);padding:14px 14px 14px;background:repeating-linear-gradient(180deg,var(--wd) 0 9px,#211309 9px 10px);box-shadow:0 0 0 2px var(--shd),6px 6px 0 2px var(--shd)}
+#shop .sheet::before{left:-2px;right:-2px;top:-14px;height:12px;background:linear-gradient(#ffd27a,var(--brs) 55%,#6a3a18);-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
+#shop .sheet::after{content:"";position:absolute;left:10px;right:10px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--gld) 0 4px,transparent 4px 8px);opacity:.55}
+#shop .tabs button{background:var(--wd2);color:var(--crd);border-color:var(--wd3)}
+#shop .tabs button.on{background:var(--crm);color:#2a170e;border-color:var(--gld);box-shadow:3px 3px 0 0 var(--cor)}
+#shop .tabs .dot{border-color:var(--wd)}
+#shop .tp{scrollbar-color:var(--brs) var(--wd)}
+#shop .px{--b:var(--wd3);background:var(--wd2);box-shadow:4px 4px 0 0 var(--shd)}
+#shop .it{--b:var(--wd3)}#shop .it.sel{--b:var(--gld);box-shadow:4px 4px 0 0 #8a4f28,inset 0 0 0 2px rgba(255,200,61,.18)}#shop .it.sale{--b:var(--pink)}#shop .it.sale.sel{--b:var(--gld)}
+#shop .it .ic{background:repeating-conic-gradient(#2e1a10 0 25%,var(--wd) 0 50%) 0 0/4px 4px}
+#shop .it small,#shop .loy small{color:var(--dim)}
+#shop .det{border-top-color:var(--wd3)}#shop .det p{color:var(--crm)}#shop .det p em{background:var(--gld);color:#2a170e}#shop .det p.org{color:var(--dim)}
+#shop .st3 span{background:#140b06;color:var(--dim)}#shop .st3 b{color:var(--crm)}
+#shop .loy .lt{background:#140b06}
+#shop .ar,#shop .wr,#shop .repall{--b:var(--wd3)}
+#shop .empty{color:var(--dim)}
+@media(max-height:700px){#shop .sheet{height:calc(var(--vh) * 53);max-height:calc(var(--vh) * 53)}#shop .bub p{font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -712,9 +745,9 @@ svg{display:block}
 <div id="bxD" hidden><div class="bk"></div><div class="pn px"><button class="ib px" id="bxX" aria-label="Chiudi">✕</button><div id="bxStage"><canvas id="bxC" width="200" height="150" tabindex="0" role="img"></canvas><div id="bxSz" aria-hidden="false"><span>TAGLIA</span><span class="br"><i></i><i></i><i></i><i></i><i></i></span><b>M</b></div><div id="bxHint" aria-hidden="true"><svg viewBox="0 0 16 8" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/><rect x="12" y="1" width="1" height="6"/><rect x="13" y="2" width="1" height="4"/><rect x="14" y="3" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/></svg>TRASCINA PER RUOTARE</div></div><div id="bxT"></div></div></div>
 
 <div id="shop" class="scr" hidden>
-  <section class="sheet px">
-    <div class="merch"><div class="bub px"><b>ZARKO · MERCANTE STELLARE</b><p id="say"></p></div></div>
-    <div class="row"><span class="tagp">SOSTA · GIRO <span id="sCyc">1</span></span><div class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></div></div>
+  <div class="ztop"><span class="zsg"><i></i>SOSTA · GIRO <span id="sCyc">1</span></span><div class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></div></div>
+  <div class="merch"><div class="bub" role="button" tabindex="0" aria-label="Parla con Zarko"><b>ZARKO</b><p id="say" aria-live="polite"></p></div></div>
+  <section class="sheet px zsh">
     <nav class="tabs"><button data-t="me" class="on">MERCE</button><button data-t="of">MUNIZIONI<i class="dot" id="ofDot" hidden></i></button><button data-t="am">ARMATURE</button></nav>
     <div class="tp" data-p="me"><div class="zbar" id="zbar"></div><div class="items" id="items"></div></div>
     <div class="tp" data-p="of" hidden><div id="rep"></div></div>
