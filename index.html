@@ -451,6 +451,13 @@ svg{display:block}
 .wr.lk{opacity:.45}
 .wr .btn{padding:9px 10px 7px;font-size:14px;white-space:nowrap;min-height:40px}
 .wr.fix{animation:fixf .4s steps(2) 2}@keyframes fixf{50%{--b:var(--green)}}
+/* arsenale della home: righe da toccare per montare l'arma */
+.wr.pk{cursor:pointer;-webkit-tap-highlight-color:transparent}.wr.pk:active{transform:translate(2px,2px);box-shadow:2px 2px 0 0 #000}.wr.pk:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.wr.on{--b:var(--ic);background:linear-gradient(90deg,color-mix(in srgb,var(--ic) 16%,#000),#000 70%)}
+.wr.dry .ic{opacity:.5}.wr.sup{--b:#3a3a3a}
+.ach{align-self:center;font-size:10px;font-weight:800;letter-spacing:.12em;padding:4px 6px 3px;border:2px solid #4a4a4a;color:#bdbdbd;white-space:nowrap}
+.ach.on{background:var(--ic);border-color:var(--ic);color:#000}.ach.dr{border-color:#ff4d5e;color:#ff4d5e}.ach.sp{border-style:dashed;color:#8a8a8a}
+.wr.no{animation:shk .28s steps(4)}.wr.pick{animation:wPk .3s steps(3)}@keyframes wPk{40%{transform:scale(1.025)}}
 .repall{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:16px;--b:var(--green)}
 .repall p{margin:0;font-size:13px;color:var(--dim)}
 .repall p b{display:block;font-size:16px;color:#fff;text-transform:uppercase}
@@ -642,7 +649,7 @@ svg{display:block}
   </div>
   <!-- 5. ARSENALE -->
   <div class="mv" data-v="ar" hidden>
-    <section class="sheet px"><p class="mhint">Le armi salgono di livello combattendo</p><div class="tp"><div class="rows" id="mArs"></div></div></section>
+    <section class="sheet px"><p class="mhint">Tocca un’arma per montarla: parti con quella. Salgono di livello combattendo</p><div class="tp"><div class="rows" id="mArs"></div></div></section>
   </div>
   <!-- 6. BESTIARIO -->
   <div class="mv" data-v="bx" hidden>

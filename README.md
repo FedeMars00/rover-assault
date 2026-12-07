@@ -23,7 +23,7 @@ Si gioca meglio da telefono. Serve la connessione: three.js viene caricato da cd
 ## Contenuti
 
 - **5 pianeti:** Ferrox, Nivalis, Viridia, Pyros e Umbra, ognuno con nemici, colonna sonora e 4 zone che cambiano a ogni giro.
-- **Armi che evolvono:** salgono di livello combattendo, con animazione di evoluzione e nuovi poteri ai livelli 5 e 10. Le munizioni si comprano dal mercante (il blaster è infinito).
+- **Armi che evolvono:** salgono di livello combattendo, con animazione di evoluzione e nuovi poteri ai livelli 5 e 10. Le munizioni si comprano dal mercante, anche quelle del blaster. L'arma con cui partire si sceglie nell'Arsenale della home.
 - **Armature:** 5 armature, una per pianeta, ognuna con la sua storia: crescono in 3 livelli aggiungendo pezzi al rover e al livello 3 sbloccano un potere (elettrocalamita, gelo di risposta, linfa, cuore di fornace, sfasamento).
 - **Arene e boss:** un boss per pianeta, con varianti casuali dal secondo giro.
 - **Bestiario:** schede dei nemici con modello 3D, che si completano sconfiggendoli.

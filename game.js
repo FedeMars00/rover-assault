@@ -1385,17 +1385,23 @@ const defense=()=>{const a=ARMORS[SV.worn],l=SV.armors[SV.worn]||0;return a.def+
 const passive=id=>SV.worn===id&&(SV.armors[id]||0)>=3;
 /* esperienza per livello: circa il doppio di prima, e cresce piu' in fretta verso il 10 (L1 16, L5 248, L9 672) */
 const need=L=>Math.round(16*Math.pow(L,1.7));
-/* la barra e' la scorta di munizioni (0-100%); il blaster ha munizioni infinite */
-const broken=id=>id!=='blaster'&&!!SV.weapons[id]&&SV.weapons[id].cond<=0;
+/* la barra e' la scorta di munizioni (0-100%) per tutte le armi, blaster compreso (si ricarica da Zarko) */
+const broken=id=>!!SV.weapons[id]&&SV.weapons[id].cond<=0;
+/* arma di ripiego quando quella in uso e' scarica: il blaster se ha colpi, altrimenti la piu' carica (mai il drone) */
+const wBackup=()=>broken('blaster')||!SV.weapons.blaster?WORDER.filter(k=>k!=='drone'&&SV.weapons[k]&&!broken(k)).sort((a,b)=>SV.weapons[b].cond-SV.weapons[a].cond)[0]||null:'blaster';
 const condMul=c=>1;
 const condCol=c=>c>=50?'#7dffb0':c>=25?'#ffc23d':'#ff4d5e';
 const repCost=id=>{const w=SV.weapons[id];return Math.ceil((100-w.cond)*WEAPONS[id].rep*(1+.12*(w.lvl-1))*PL.coin*(1-zDisc()))};
-function wearW(id,v){if(id==='blaster')return;const w=SV.weapons[id];if(!w)return;const o=w.cond;w.cond=Math.max(0,w.cond-v);if(Math.floor(o)!==Math.floor(w.cond))barDirty=true;
+function wearW(id,v){const w=SV.weapons[id];if(!w)return;const o=w.cond;w.cond=Math.max(0,w.cond-v);if(Math.floor(o)!==Math.floor(w.cond))barDirty=true;
  if(o>=25&&w.cond<25&&w.cond>0)toast(`${WEAPONS[id].name}: munizioni in esaurimento`,'warn')}
 function breakWeapon(id){
  const p=new V3(0,0,R.muzZ*.5).applyMatrix4(R.bar.matrixWorld);fx.smoke(p.x,p.y,p.z,0x3d3f46,3,.35,{scroll:0});
  SND.deny();
- toast(`${WEAPONS[id].name}: munizioni finite, ricaricale dal mercante`,'bad');SV.sel='blaster';barDirty=true;mountWeapon();updateDrones()}
+ const nx=wBackup();barDirty=true;
+ /* tutto scarico: il rover resta senza colpi finche' non trova una cassa o arriva da Zarko (avviso al massimo ogni 6 s) */
+ if(!nx){if(T-dryT>6){dryT=T;toast('Tutte le armi sono scariche: cerca le casse o ricarica da Zarko','bad')}return .6}
+ toast(`${WEAPONS[id].name}: munizioni finite${nx!=='blaster'?', passo a '+WEAPONS[nx].name:''}`,'bad');SV.sel=nx;mountWeapon();updateDrones();return .2}
+let dryT=-99;
 
 const wst=id=>{const L=(SV.weapons[id]||{lvl:1}).lvl,W=WEAPONS[id];return{L,dmg:W.dmg*(1+.16*(L-1)),rate:W.rate/(1+.06*(L-1))}};
 let D={hp:1,dmg:1,fire:1,rate:1};
@@ -1435,15 +1441,15 @@ let lvupIds=new Set();
    (possedute, scariche, drone col suo stato, bloccate con il pianeta da cui si comprano). Si ricostruisce solo a tendina aperta. */
 const LOCKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const xpPct=w=>w.lvl>=10?100:Math.min(100,Math.round(w.xp/need(w.lvl)*100));
-const ammoOf=(id,w)=>id==='blaster'?100:Math.round(w.cond);
+const ammoOf=(id,w)=>Math.round(w.cond);
 function renderBar(){
  const n=WORDER.filter(id=>SV.weapons[id]).length;ui('armCnt').textContent=n+'/'+WORDER.length;
  /* scheda dell'arma in uso */
- const id=SV.sel,w=SV.weapons[id]||{lvl:1,xp:0,cond:100},W=WEAPONS[id],c=ammoOf(id,w),xp=xpPct(w),inf=id==='blaster';
+ const id=SV.sel,w=SV.weapons[id]||{lvl:1,xp:0,cond:100},W=WEAPONS[id],c=ammoOf(id,w),xp=xpPct(w);
  const hero=ui('armHero');hero.style.setProperty('--wc',hex(W.col));
  hero.innerHTML=`<div class="hTop"><span class="hIc">${ICON[id]}</span><span class="hTx"><small>IN USO</small><b>${W.name}</b><span class="hLv"><em>Lv.${w.lvl}</em><span class="pips">${'<i></i>'.repeat(10)}</span></span></span></div>`+
   `<p class="hD">${W.desc}</p>`+
-  `<div class="hM"><span class="ml">MUNIZIONI</span><span class="mb sg"><i style="transform:scaleX(${c/100});background:${inf?'var(--cyan)':condCol(c)}"></i></span><span class="mv" style="color:${inf?'var(--cyan)':condCol(c)}">${inf?'∞':c+'%'}</span></div>`+
+  `<div class="hM"><span class="ml">MUNIZIONI</span><span class="mb sg"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span><span class="mv" style="color:${condCol(c)}">${c}%</span></div>`+
   `<div class="hM"><span class="ml">ESPERIENZA</span><span class="mb"><i style="transform:scaleX(${xp/100})"></i></span><span class="mv">${w.lvl>=10?'MAX':'→ Lv.'+(w.lvl+1)}</span></div>`;
  hero.querySelectorAll('.pips i').forEach((p,k)=>p.classList.toggle('f',k<w.lvl));
  /* rastrelliera */
@@ -1454,7 +1460,7 @@ function renderBar(){
   return `<button class="slot${on?' on':''}${br&&!dr?' empty hb':''}${dr?' dr hb '+dst:''}${lvupIds.has(k)?' lvup':''}" data-w="${k}" style="${st}" aria-label="${W.name} Lv.${w.lvl}">`+
    `<span class="sL">Lv.${w.lvl}</span><span class="sI">${ICON[k]}</span>`+
    (dr?`<span class="sB">${dst==='fly'?Math.ceil(droneT)+' s':dst==='emp'?'VUOTO':'LANCIA'}</span>`:br?'<span class="sB">VUOTA</span>':'')+
-   `<span class="sA"><i style="transform:scaleX(${c/100});background:${k==='blaster'?'var(--cyan)':condCol(c)}"></i></span></button>`}).join('');
+   `<span class="sA"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span></button>`}).join('');
  lvupIds.clear();
 }
 /* caricatore (tendina chiusa): il DOM si tocca solo se un valore cambia */
@@ -1464,9 +1470,9 @@ function renderTab(){const tab=ui('armTab'),cid=SV.sel,cw=SV.weapons[cid]||{lvl:
  const E=TABC.el;
  if(TABC.id!==cid){TABC.id=cid;E.wi.innerHTML=ICON[cid];tab.style.setProperty('--wc',hex(WEAPONS[cid].col));TABC.c=-1}
  if(TABC.lv!==cw.lvl){TABC.lv=cw.lvl;E.lv.innerHTML='<small>Lv.</small>'+cw.lvl}
- if(TABC.c!==cc){TABC.c=cc;E.cb.style.transform=`scaleX(${cc/100})`;E.cb.style.background=cid==='blaster'?'var(--cyan)':condCol(cc)}
+ if(TABC.c!==cc){TABC.c=cc;E.cb.style.transform=`scaleX(${cc/100})`;E.cb.style.background=condCol(cc)}
  if(TABC.x!==px){TABC.x=px;E.xb.style.transform=`scaleX(${px/100})`}
- const low=cid!=='blaster'&&cc<25;if(TABC.low!==low){TABC.low=low;tab.classList.toggle('low',low)}
+ const low=cc<25;if(TABC.low!==low){TABC.low=low;tab.classList.toggle('low',low)}
  if(lvupIds.size&&!armOpen)tab.classList.add('new');
 }
 /* lato del caricatore: di serie a destra (SV.armR non impostato = destra), classe su #app */
@@ -1537,7 +1543,7 @@ function flyCoin(x,y,z){
 /* ================= CAMERA ================= */
 const camP=new V3(0,3.3,6.8),camL=new V3(0,-1.5,0),gP=new V3(),gL=new V3();
 let camK=8,camMode='menu';
-const ROT={yaw:Math.PI,v:0,pitch:0,drag:null,idle:9,lx:0,ly:0,lt:0,spun:0};
+const ROT={yaw:Math.PI,v:0,pitch:0,drag:null,idle:9,lx:0,ly:0,lt:0,spun:0,foc:null};
 function camGoal(){
  const a=APP.w/APP.h,fov=a<.8?58:48,d=clamp(4.7/(Math.tan(fov*Math.PI/360)*a),9,24);
  if(window.__cam){const c=window.__cam;gP.set(c[0],c[1],c[2]);gL.set(c[3],c[4],c[5]);return c[6]}
@@ -1569,7 +1575,11 @@ function clearWorld(){
 function startRun(){
  audio();clearWorld();applyPlanet(SV.planet);applyLook();
  cycle=0;hp=maxHP();lastHp=hp;shield=0;ZB.active={};ZB.pend={};zBst();R.x=R.tx=0;run={coins:0,kills:0,t:0};evoQ=[];dying=0;timeScale=1;
- if(!SV.weapons[SV.sel]||broken(SV.sel))SV.sel='blaster';R.g.visible=true;mountWeapon();
+ /* si parte con l'arma scelta nella home; se e' scarica col ripiego. Tutto scarico: riserva d'emergenza del blaster
+    (25%), cosi' una partita non comincia mai senza colpi */
+ if(!SV.weapons.blaster)SV.weapons.blaster={lvl:1,xp:0,cond:0};
+ if(!wBackup()){SV.weapons.blaster.cond=25;setTimeout(()=>toast('Armi scariche: riserva d’emergenza del blaster al 25%','warn'),2600)}
+ if(!SV.weapons[SV.sel]||SV.sel==='drone'||broken(SV.sel))SV.sel=wBackup();R.g.visible=true;mountWeapon();
  startCycle(true);S=0;barDirty=true;droneStop();
  state='intro';introT=0;PP.fade=1;PP.fadeG=0;show(null);ui('hud').hidden=true;camMode='game';camK=2.6;
  flashScreen(hex(PL.lane),.35,.5);SND.rev();
@@ -1692,7 +1702,7 @@ function addShot(k,col,x,y,z,vx,vz,dmg,wid,o){
 function nearest(x,z,maxZ){let b=null,bd=1e9;for(const e of enemies){if(e.dead||e.inv||e.d.crate||e.z>maxZ||e.z<-40)continue;const d=Math.abs(e.x-x)*2+Math.abs(e.z-z)*.5;if(d<bd){bd=d;b=e}}return b}
 function fire(){
  const id=SV.sel,w=SV.weapons[id],W=WEAPONS[id],st=wst(id),x=R.x,z=-1.05,y=.72;
- if(broken(id)){breakWeapon(id);return .2}
+ if(broken(id))return breakWeapon(id);
  const now=performance.now(),snd=now-lastShot>70;if(snd)lastShot=now;
  const wid=id==='drone'?'blaster':id,ww=SV.weapons[wid],cm=condMul(ww.cond);
 
@@ -1705,6 +1715,7 @@ function fire(){
    const sh=addShot('b',cr?0xffffff:WEAPONS.blaster.col,x+sd*.14,y,z,0,-30,bs.dmg*cm*(cr?2:1),'blaster',cr?{onHit:(s,e)=>{dmgNum(e.x,1.5,e.z,'CRITICO',0xfff2b0,true);fx.flash(s.x,s.y,e.z,0xffffff,1.6,.16);fx.ring(s.x,s.y,e.z,0xfff2b0,1.1,.25);SND.blip()}}:null);
    if(cr){sh.m.scale.setScalar(1.5);fx.flash(x+sd*.14,y,z,0xffffff,1,.1)}
    if(bars&&bars.length>1)bars[sd<0?0:1].userData.k=1;
+   wearW('blaster',WEAPONS.blaster.wear*.7);/* doppia canna: ogni colpo consuma un po' meno */
    fx.muzzle(R.bar,sd*.15*(R.wk||.5),0,R.muzZ,WEAPONS.blaster.col,.4);SND.shot('blaster',x+sd*.3,bs.L);casing();return rt/2}
   addShot('b',WEAPONS.blaster.col,x,y,z,0,-28,bs.dmg*cm,'blaster');wearW('blaster',WEAPONS.blaster.wear);
   fx.muzzle(R.bar,0,0,R.muzZ,WEAPONS.blaster.col,.45);
@@ -1746,7 +1757,7 @@ function killE(e,wid){
   if(sz>=.7){shake(.18);hitstop=Math.max(hitstop,.045);emit(1.2,(dt,u)=>{if(Math.random()<dt*14)fx.smoke(e.x+rnd(-.3,.3),.3,e.z,0x26282d,1,.6*(1-u)+.2,{vy:rnd(1.5,2.5)})})}else shake(.05)}
  if(d.cus)bxDie(e);
  const nc=rint(d.coin[0],d.coin[1]);for(let i=0;i<nc;i++)spawnCoin(e.x+rnd(-.3,.3),e.z+rnd(-.3,.3),coinVal(),true);
- if(e.type==='rare'){const ids=WORDER.filter(i=>i!=='blaster'&&SV.weapons[i]&&SV.weapons[i].cond<100);if(ids.length&&Math.random()<.6){const i=ids.sort((a,b)=>SV.weapons[a].cond-SV.weapons[b].cond)[0];SV.weapons[i].cond=Math.min(100,SV.weapons[i].cond+30);barDirty=true;toast(`Cassa rara: munizioni ${WEAPONS[i].name} +30%`,'good');fx.ring(R.x,.05,0,0x7dffb0,2,.5)}}
+ if(e.type==='rare'){const ids=WORDER.filter(i=>SV.weapons[i]&&SV.weapons[i].cond<100);if(ids.length&&Math.random()<.6){const i=ids.sort((a,b)=>SV.weapons[a].cond-SV.weapons[b].cond)[0];SV.weapons[i].cond=Math.min(100,SV.weapons[i].cond+30);barDirty=true;toast(`Cassa rara: munizioni ${WEAPONS[i].name} +30%`,'good');fx.ring(R.x,.05,0,0x7dffb0,2,.5)}}
  if(!d.crate&&!d.nuc)bxKill(e.bid);
  if(!d.crate){run.kills++;SV.kills++;const lv=rLvl();if(wid&&WEAPONS[wid]&&wid!=='drone')addXP(wid,d.xp*(e.ar?2:1));if(rLvl()>lv){hp+=8;R.hop=1;fx.ring(R.x,.05,0,0x7dffb0,2,.5);toast(`Robot Lv.${rLvl()}: salute massima aumentata`,'good')}if(arena&&e.ar)arena.killed++}
 }
@@ -2379,15 +2390,15 @@ function renderShop(stagger){
  ui('sArm').innerHTML=armCards();renderRep(stagger);
 }
 function renderRep(stagger){
- const ids=WORDER.filter(id=>id!=='blaster'&&SV.weapons[id]),need=ids.filter(id=>SV.weapons[id].cond<100),tot=need.reduce((a,id)=>a+repCost(id),0),all=Math.ceil(tot*.9);
+ const ids=WORDER.filter(id=>SV.weapons[id]),need=ids.filter(id=>SV.weapons[id].cond<100),tot=need.reduce((a,id)=>a+repCost(id),0),all=Math.ceil(tot*.9);
  ui('ofDot').hidden=!need.length;
- ui('rep').innerHTML=`<div class="repall px"><p><b>${need.length?`${need.length} ${need.length>1?'armi da ricaricare':'arma da ricaricare'}`:ids.length?'Tutto carico':'Nessuna arma da ricaricare'}</b>${need.length>1?`Ricarica tutto in un colpo <span class="disc">-10%</span>`:'Le munizioni si consumano sparando. Il blaster non si scarica mai'}</p><button class="btn${need.length&&SV.coins<all?' poor':''}" id="repAll" ${need.length?'':'disabled'}>${need.length?`<i class="cn"></i>${need.length>1?all:tot}`:'OK'}</button></div><div class="rows">`+ids.map((id,i)=>{const w=SV.weapons[id],W=WEAPONS[id],c=Math.round(w.cond),cost=repCost(id);
+ ui('rep').innerHTML=`<div class="repall px"><p><b>${need.length?`${need.length} ${need.length>1?'armi da ricaricare':'arma da ricaricare'}`:ids.length?'Tutto carico':'Nessuna arma da ricaricare'}</b>${need.length>1?`Ricarica tutto in un colpo <span class="disc">-10%</span>`:'Le munizioni si consumano sparando, blaster compreso'}</p><button class="btn${need.length&&SV.coins<all?' poor':''}" id="repAll" ${need.length?'':'disabled'}>${need.length?`<i class="cn"></i>${need.length>1?all:tot}`:'OK'}</button></div><div class="rows">`+ids.map((id,i)=>{const w=SV.weapons[id],W=WEAPONS[id],c=Math.round(w.cond),cost=repCost(id);
   return `<div class="wr px" data-r="${id}" style="--ic:${hex(W.col)};${stagger?`animation:iup .3s ${.05+i*.05}s steps(5) backwards`:''}"><span class="ic">${ICON[id]}</span><div><b>${W.name}<em>Lv.${w.lvl}</em></b><div class="m2"><span>MUNIZ.</span><span class="tr"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span><span style="color:${condCol(c)}">${c}%</span></div><small>${broken(id)?'Scarica: non può sparare':c<25?'Quasi scarica':c<100?'Da ricaricare':'Carica'}</small></div><button class="btn gold rp${c<100&&SV.coins<cost?' poor':''}" data-id="${id}" ${c>=100?'disabled':''}>${c>=100?'PIENA':`<i class="cn"></i>${cost}`}</button></div>`}).join('')+`</div>`;
 }
 function repairW(id){const w=SV.weapons[id];w.cond=100;barDirty=true}
 ui('rep').addEventListener('click',e=>{
  const all=e.target.closest('#repAll'),one=e.target.closest('.rp');if(!all&&!one)return;audio();
- const need=WORDER.filter(id=>id!=='blaster'&&SV.weapons[id]&&SV.weapons[id].cond<100);
+ const need=WORDER.filter(id=>SV.weapons[id]&&SV.weapons[id].cond<100);
  const ids=all?need:[one.dataset.id];const tot=ids.reduce((a,id)=>a+repCost(id),0),cost=all&&ids.length>1?Math.ceil(tot*.9):tot;
  const btn=all||one;if(!ids.length||btn.disabled)return;
  if(SV.coins<cost){retrig(btn,'no');SND.deny();zSay(pick(ZK.poor),'sad');toast('Monete insufficienti','warn');return}
@@ -2571,6 +2582,20 @@ function pvCard(p,i){const un=i<SV.planets,next=i===SV.planets,best=SV.best[i];
   <span class="pst"><span class="dz"><em>PERICOLO</em>${pips}</span><span class="cm"><i class="cn"></i>×${String(p.coin).replace('.',',')}</span></span>
   <span class="sg"><i class="nt"></i>${PV_SONG[i]}</span>
   ${un?`<span class="st">${best?'RECORD GIRO '+best:'MAI ESPLORATO'}</span>`:next?`<span class="ub"><i class="cn"></i>${p.cost.toLocaleString('it-IT')}<em>SBLOCCA</em></span>`:`<span class="st off">BLOCCATO</span>`}</button>`}
+/* stato a destra di ogni riga dell'arsenale */
+function arsChip(id){if(id==='drone')return '<span class="ach sp">IN CORSA</span>';if(SV.sel===id)return '<span class="ach on">IN USO</span>';if(broken(id))return '<span class="ach dr">SCARICA</span>';return '<span class="ach">MONTA</span>'}
+/* scelta dell'arma dalla home: si monta subito sul rover in vista e la partita parte con quella */
+function arsPick(id,row){const W=WEAPONS[id],w=SV.weapons[id];if(!w)return;audio();
+ if(id==='drone'){retrig(row,'no');SND.deny();toast('Il drone si lancia durante la corsa, dalla tendina delle armi',null);return}
+ if(broken(id)){retrig(row,'no');SND.deny();toast(`${W.name} è scarica: la ricarichi da Zarko durante la corsa`,'bad');return}
+ ROT.foc=Math.PI-.55;ROT.v=0;ROT.idle=0;
+ if(SV.sel===id){R.hop=1;SND.ui();return}
+ SV.sel=id;save();mountWeapon();updateDrones();R.rc.v-=4;R.hop=1;SND.select(WORDER.indexOf(id));HAPT.play([7],1);
+ fx.ring(0,.08,0,W.col,2.2,.4);fx.flash(0,1.1,0,W.col,1.3,.18);
+ ui('mArs').querySelectorAll('.wr[data-w]').forEach(r=>{const k=r.dataset.w,on=k===id;r.classList.toggle('on',on);if(r.classList.contains('pk')){r.setAttribute('aria-pressed',on);r.lastElementChild.outerHTML=arsChip(k)}});
+ retrig(row,'pick');renderHub()}
+{const ma=ui('mArs');ma.addEventListener('click',e=>{const r=e.target.closest('.wr[data-w]');if(r&&state==='menu')arsPick(r.dataset.w,r)});
+ ma.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('.wr.pk');if(r){e.preventDefault();arsPick(r.dataset.w,r)}})}
 function renderMenu(){
  ui('mC').textContent=SV.coins.toLocaleString('it-IT');shownCoins=SV.coins;
  ui('mStat').innerHTML=`<span class="st2 px lv"><small>Lv.</small>${rLvl()}</span>`+[['PV',maxHP()],['DIF',Math.round(defense()*100)+'%'],['ARMI',Object.keys(SV.weapons).length+'/20']].map(s=>`<span class="st2 px"><small>${s[0]}</small>${s[1]}</span>`).join('');
@@ -2578,8 +2603,9 @@ function renderMenu(){
  ui('mArm').innerHTML=armCards();renderBX();renderHub();
  ui('mArs').innerHTML=WORDER.map(id=>{const W=WEAPONS[id],w=SV.weapons[id];
   if(!w)return `<div class="wr px lk" style="--ic:${hex(W.col)}"><span class="ic">${ICON[id]}</span><div><b>${W.name}</b><small>${W.pl<SV.planets?'Si compra dal mercante':'Arriva con '+PLANETS[W.pl].name}</small></div><span></span></div>`;
-  const c=Math.round(w.cond),pct=w.lvl>=10?100:Math.round(w.xp/need(w.lvl)*100);
-  return `<div class="wr px" style="--ic:${hex(W.col)}"><span class="ic">${ICON[id]}</span><div><b>${W.name}<em>Lv.${w.lvl}</em></b><div class="m2"><span>ESP</span><span class="tr"><i style="transform:scaleX(${pct/100});background:${hex(W.col)}"></i></span><span>${w.lvl>=10?'MAX':pct+'%'}</span></div><div class="m2"><span>MUNIZ.</span><span class="tr"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span><span style="color:${condCol(c)}">${id==='blaster'?'∞':c+'%'}</span></div></div><span></span></div>`}).join('');
+  const c=Math.round(w.cond),pct=w.lvl>=10?100:Math.round(w.xp/need(w.lvl)*100),dr=id==='drone',on=SV.sel===id,br=broken(id);
+  /* righe possedute: si toccano per montare l'arma sul rover (il drone e' un supporto: si lancia in corsa) */
+  return `<div class="wr px${dr?' sup':' pk'}${on?' on':''}${br&&!dr?' dry':''}" data-w="${id}" style="--ic:${hex(W.col)}"${dr?'':` role="button" tabindex="0" aria-pressed="${on}" aria-label="${W.name} Lv.${w.lvl}${on?', in uso':''}"`}><span class="ic">${ICON[id]}</span><div><b>${W.name}<em>Lv.${w.lvl}</em></b><div class="m2"><span>ESP</span><span class="tr"><i style="transform:scaleX(${pct/100});background:${hex(W.col)}"></i></span><span>${w.lvl>=10?'MAX':pct+'%'}</span></div><div class="m2"><span>MUNIZ.</span><span class="tr"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span><span style="color:${condCol(c)}">${c}%</span></div></div>${arsChip(id)}</div>`}).join('');
  ui('muteB').classList.toggle('off',!SV.sfx);ui('visB').classList.toggle('on',SV.vis==='nitida');ui('muteB').classList.toggle('half',SV.sfx&&!SV.mus);
 }
 /* ================= BESTIARIO (home) =================
@@ -2744,7 +2770,7 @@ ui('goB').addEventListener('click',startRun);
 /* ================= HOME A SCHERMATE =================
  title (tocca per iniziare) -> hub (base: rover, statistiche, GIOCA e 4 sezioni) -> pianeti / hangar / arsenale / bestiario / opzioni.
  Ogni sezione ha la barra con indietro, titolo e monete; la camera inquadra il rover in modo diverso per schermata (MV.cy). */
-const MV={v:'title',cy:1.15,cd:8.6},MVT={pl:'PIANETI',ha:'HANGAR',ar:'ARSENALE',bx:'BESTIARIO',op:'OPZIONI'},MVCAM={title:[1.15,8.6],hub:[-.95,8.6],pl:[-1.6,8.3],ha:[-1.5,8.0],ar:[-1.5,8.0],bx:[-1.7,9],op:[-1.6,8.3]};
+const MV={v:'title',cy:1.15,cd:8.6},MVT={pl:'PIANETI',ha:'HANGAR',ar:'ARSENALE',bx:'BESTIARIO',op:'OPZIONI'},MVCAM={title:[1.15,8.6],hub:[-.95,8.6],pl:[-1.6,8.3],ha:[-1.5,8.0],ar:[-1.85,9.6],bx:[-1.7,9],op:[-1.6,8.3]};
 function mNav(v,silent){MV.v=v;const mn=ui('menu');mn.dataset.v=v;
  mn.querySelectorAll('.mv').forEach(e=>{const on=e.dataset.v===v;e.hidden=!on;if(on&&!silent){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}});
  ui('mBar').hidden=v==='title';ui('mBack').hidden=v==='hub';{const t=ui('mTitle');t.classList.toggle('lg',v==='hub');if(v==='hub')t.innerHTML='<span>ROVER</span><span>ASSAULT</span>';else t.textContent=MVT[v]||''}
@@ -2753,7 +2779,7 @@ function mNav(v,silent){MV.v=v;const mn=ui('menu');mn.dataset.v=v;
  if(v==='pl'){const c=document.querySelectorAll('#planets .pc')[SV.planet];if(c)c.scrollIntoView({inline:'center',block:'nearest'})}
  if(!silent){audio();SND.tab()}}
 function renderHub(){const P=PLANETS[SV.planet],A=ARMORS[SV.worn],nW=Object.keys(SV.weapons).length;let seen=0,tot=0;for(let i=0;i<SV.planets;i++)for(const id of bxList(i)){tot++;if(SV.bx[id])seen++}
- ui('hPl').textContent=`${P.name.toUpperCase()} · PIANETA ${SV.planet+1}`;ui('hHa').textContent=A.name+(SV.worn!=='telaio'?` · Lv.${SV.armors[SV.worn]||0}`:'');ui('hAr').textContent=`${nW} su 20 armi`;ui('hBx').textContent=`${seen} su ${tot} specie`;
+ ui('hPl').textContent=`${P.name.toUpperCase()} · PIANETA ${SV.planet+1}`;ui('hHa').textContent=A.name+(SV.worn!=='telaio'?` · Lv.${SV.armors[SV.worn]||0}`:'');ui('hAr').textContent=`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} in uso · ${nW}/20`;ui('hBx').textContent=`${seen} su ${tot} specie`;
  const bt=ui('bxTab');let dt=bt.querySelector('.dot');if(SV.bxNew&&!dt)bt.insertAdjacentHTML('beforeend','<i class="dot"></i>');else if(!SV.bxNew&&dt)dt.remove()}
 ui('menu').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&state==='menu'){mNav(g.dataset.go);return}});
 ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav('hub')});
@@ -3530,6 +3556,8 @@ canvas.addEventListener('pointermove',e=>{if(e.pointerId!==dragId)return;R.tx=cl
 const up=e=>{if(e.pointerId!==dragId)return;dragId=null;touching=false};
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 function menuRot(dt){
+ /* arma appena montata dall'arsenale: il rover si gira di tre quarti per mostrarla, poi riprende il giro lento */
+ if(ROT.foc!=null&&ROT.drag==null){const d=Math.atan2(Math.sin(ROT.foc-ROT.yaw),Math.cos(ROT.foc-ROT.yaw));ROT.yaw+=d*Math.min(1,dt*5);ROT.idle=Math.min(ROT.idle,1.6);if(Math.abs(d)<.01)ROT.foc=null}
  if(ROT.drag==null){ROT.idle+=dt;ROT.yaw+=ROT.v*dt;ROT.v*=Math.exp(-2.4*dt);
   if(ROT.idle>3.2){const tg=Math.PI+Math.sin(T*.35)*1.1,d=Math.atan2(Math.sin(tg-ROT.yaw),Math.cos(tg-ROT.yaw));ROT.yaw+=d*Math.min(1,dt*Math.min(1.8,(ROT.idle-3.2)*.9));ROT.pitch=damp(ROT.pitch,0,1.4,dt)}}
  if(window.__yaw!=null)ROT.yaw=window.__yaw;R.g.rotation.y=ROT.yaw;
@@ -3537,7 +3565,7 @@ function menuRot(dt){
 }
 {const mn=ui('menu');
  mn.addEventListener('pointerdown',e=>{if(state!=='menu'||ROT.drag!=null||e.target.closest('.sheet,button,.coinbox,.st2,#bxD,.mbar,.hub,#mvTitle'))return;audio();
-  ROT.drag=e.pointerId;ROT.lx=e.clientX;ROT.ly=e.clientY;ROT.lt=performance.now();ROT.v=0;ROT.idle=0;try{mn.setPointerCapture(e.pointerId)}catch(_){}
+  ROT.foc=null;ROT.drag=e.pointerId;ROT.lx=e.clientX;ROT.ly=e.clientY;ROT.lt=performance.now();ROT.v=0;ROT.idle=0;try{mn.setPointerCapture(e.pointerId)}catch(_){}
   if(!SV.rotHint){SV.rotHint=1;save();ui('rotH').classList.add('gone')}});
  mn.addEventListener('pointermove',e=>{if(e.pointerId!==ROT.drag)return;const now=performance.now(),dx=e.clientX-ROT.lx,dy=e.clientY-ROT.ly,dts=Math.max(8,now-ROT.lt)/1000,k=6.2/Math.min(APP.w,520);
   ROT.yaw+=dx*k;ROT.pitch=clamp(ROT.pitch+dy*.0045,-.34,.5);ROT.v=lerp(ROT.v,dx*k/dts,.5);ROT.lx=e.clientX;ROT.ly=e.clientY;ROT.lt=now;ROT.spun+=Math.abs(dx*k);if(ROT.spun>.5){ROT.spun=0;if(SND.ready)SND.servo()}});
@@ -3681,7 +3709,7 @@ window.__cg={heroDbg(k){if(k==='noenv'){for(const m of HERO.mats){m.envMap=null;
  shopM.updateMatrixWorld(true);camera.updateMatrixWorld();
  for(const k in pts){const o=pts[k];if(!o)continue;const w=new V3();o.getWorldPosition(w);const n=w.clone().project(camera);const dir=w.clone().sub(camera.position),d=dir.length();rc.set(camera.position,dir.normalize());rc.far=d-.06;const h=rc.intersectObjects(tgt,false);out[k]=[+(1-(n.y+1)/2).toFixed(3),+((n.x+1)/2).toFixed(3),h.length?'COPERTO':'ok']}
  for(const [k,v,hh] of [['bancone',[0,1.42,1.4]],['frangia',[0,3.4,2.0]],['cimaTetto',[0,4.75,0]],['ponte',[0,1.15,1.95]],['fez',[0,.66,0],L.head],['frangia2',[0,3.86,1.98]]]){const w=(hh||r.body).localToWorld(new V3(...v)).project(camera);out[k]=[+(1-(w.y+1)/2).toFixed(3),+((w.x+1)/2).toFixed(3)]}
- const b=new THREE.Box3().setFromObject(shopM),ys=[];for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const n=new V3(x,y,z).project(camera);ys.push(1-(n.y+1)/2)}out.navicella=[+Math.min(...ys).toFixed(3),+Math.max(...ys).toFixed(3)];out.att=L.st.act;let nm=0;shopM.traverse(m=>{if(m.isMesh)nm++});out.mesh=nm;out.bracci=L.arms.map(a=>[a.rotation.x,a.rotation.z].map(v=>+v.toFixed(2)));out.cam=[camera.position.x,camera.position.y,camera.position.z].map(v=>+v.toFixed(2));out.sheetTop=+((document.querySelector("#shop .sheet").getBoundingClientRect().top-APP.y)/APP.h).toFixed(3);return out},zones(){const o=[];for(let i=0;i<5;i++){applyPlanet(i);for(let k=0;k<4;k++){worldRoll(i);worldApply(i);o.push(i+' '+WV.n+' props:'+props.length+' bordo:'+BD.reduce((a,L)=>a+L.it.length,0))}}WV=WV0;applyPlanet(SV.planet);return o},nextCyc(){cycle++;startCycle(false);return WV.n},plan(i){SV.planets=5;SV.planet=i;WV=WV0;applyPlanet(i);renderMenu()},menu(){toMenu()},fire(v){touching=v},wTest(){const o={};for(const id of WORDER){if(id==='drone')continue;const r=[];let s1=0;for(let L=1;L<=10;L++){const m=weaponModel(id,L);let n=0;m.traverse(x=>{if(x.userData.lv===L)n++});const h=m.userData.halo;if(h)m.remove(h);const sz=new THREE.Box3().setFromObject(m).getSize(new V3());const mx=Math.max(sz.x,sz.y,sz.z);if(L===1)s1=mx;r.push(L>1?n:'-');r.push(+(mx/s1).toFixed(2))}o[id]=r.join(' ')}return o},bxSizes(){const o={};for(let p=0;p<5;p++)for(const id of bxList(p)){const s=SPEC[id];let m=BXV.cache[id];if(!m){m=s?buildSpecies(s):buildEnemy(id);BXV.cache[id]=m}bxvInit();const f=bxFit(m,false),b=m.userData.bxm;o[id]=[b.rh,b.h,b.A,b.mr,f.want,f.k].map(v=>+v.toFixed(2))}return o},bxIds(p){return bxList(p)},get bxv(){return{yaw:+BXV.yaw.toFixed(3),pitch:+BXV.pitch.toFixed(3),vy:+BXV.vy.toFixed(3),raf:!!BXV.raf,drag:BXV.drag,rst:BXV.rst,drawn:BXV.drawn,idle:+BXV.idle.toFixed(2),hint:ui('bxHint').className}},bxOpen(id,y,p){bxOpen(id);if(y!=null&&BXV.ok){BXV.frz={y,p:p==null?BXV.P0:p};bxvStep(0)}else BXV.frz=0},bxFit(id){bxOpen(id);const f=BXV.f,b=BXV.m.userData.bxm;return{k:+f.k.toFixed(3),want:+f.want.toFixed(3),bind:f.k<f.want-1e-3,mr:+b.mr.toFixed(2),A:+b.A.toFixed(2),E:+b.E.toFixed(2),rh:+b.rh.toFixed(2),h:+b.h.toFixed(2),cls:BXSZ.cls[f.cls][1]}},get ens(){return enemies.map(e=>e.pk).join(' ')},bxSet(id,k){SV.bx[id]={k:k||0};renderMenu()},bxAll(k){for(let p=0;p<5;p++)for(const id of bxList(p))SV.bx[id]={k:k||0};renderMenu()},key(v){SV.keys[SV.planet]=v?1:0},get dbg(){return JSON.stringify({keys:SV.keys,fx:SV.fx,eco:SV.eco,gfx:SV.gfx,state,nem:enemies.filter(e=>!e.dead&&!e.d.crate).length,spawnT:+spawnT.toFixed(2)})},gateNow(){gateAt=0},get gate(){return gate.visible?gate.position.x.toFixed(1)+'/'+gate.position.z.toFixed(1)+' on:'+gateOn+' br:'+branchT.toFixed(1):'-'},unlock(n){SV.planets=n;renderMenu()},freeze(v){timeScale=v},setCyc(n){cycle=n},bossInfo(){const e=AR.boss;return e?(e.bs.vt||'-')+' | '+e.bs.st+' inv:'+e.inv+' nuclei:'+enemies.filter(n=>n.type==='nucleo'&&!n.dead).length:'none'},get ncoins(){return coins.length},bossNow(){if(phase!=='arena'||!arena)return 0;arena.wave=arena.waves;arena.q=[];arena.pause=0;for(const e of enemies)e.dead=true;return 1},bossHp(f){const e=AR.boss;if(e)e.hp=e.hp0*f;return e?e.bs.st+'/'+e.bs.ph:'none'},get ph(){return phase+(arena?':'+arena.bd:'')},get hp(){return Math.round(hp)},sim(sec){for(let i=0;i<sec*60;i++){update(1/60);if(state!=='play')break}return state},dps(id,L,n,sec,typ){window.__still=1;phase='run';phaseT=0;arena=null;evoQ=[];for(const e of enemies)e.dead=true;for(const s of shots)s.life=0;for(let i=0;i<90;i++)update(1/60);SV.weapons[id]={lvl:L,xp:0,cond:100};SV.sel=id;mountWeapon();R.x=R.tx=0;
+ const b=new THREE.Box3().setFromObject(shopM),ys=[];for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const n=new V3(x,y,z).project(camera);ys.push(1-(n.y+1)/2)}out.navicella=[+Math.min(...ys).toFixed(3),+Math.max(...ys).toFixed(3)];out.att=L.st.act;let nm=0;shopM.traverse(m=>{if(m.isMesh)nm++});out.mesh=nm;out.bracci=L.arms.map(a=>[a.rotation.x,a.rotation.z].map(v=>+v.toFixed(2)));out.cam=[camera.position.x,camera.position.y,camera.position.z].map(v=>+v.toFixed(2));out.sheetTop=+((document.querySelector("#shop .sheet").getBoundingClientRect().top-APP.y)/APP.h).toFixed(3);return out},zones(){const o=[];for(let i=0;i<5;i++){applyPlanet(i);for(let k=0;k<4;k++){worldRoll(i);worldApply(i);o.push(i+' '+WV.n+' props:'+props.length+' bordo:'+BD.reduce((a,L)=>a+L.it.length,0))}}WV=WV0;applyPlanet(SV.planet);return o},nextCyc(){cycle++;startCycle(false);return WV.n},plan(i){SV.planets=5;SV.planet=i;WV=WV0;applyPlanet(i);renderMenu()},menu(){toMenu()},fire(v){touching=v},wTest(){const o={};for(const id of WORDER){if(id==='drone')continue;const r=[];let s1=0;for(let L=1;L<=10;L++){const m=weaponModel(id,L);let n=0;m.traverse(x=>{if(x.userData.lv===L)n++});const h=m.userData.halo;if(h)m.remove(h);const sz=new THREE.Box3().setFromObject(m).getSize(new V3());const mx=Math.max(sz.x,sz.y,sz.z);if(L===1)s1=mx;r.push(L>1?n:'-');r.push(+(mx/s1).toFixed(2))}o[id]=r.join(' ')}return o},bxSizes(){const o={};for(let p=0;p<5;p++)for(const id of bxList(p)){const s=SPEC[id];let m=BXV.cache[id];if(!m){m=s?buildSpecies(s):buildEnemy(id);BXV.cache[id]=m}bxvInit();const f=bxFit(m,false),b=m.userData.bxm;o[id]=[b.rh,b.h,b.A,b.mr,f.want,f.k].map(v=>+v.toFixed(2))}return o},bxIds(p){return bxList(p)},wcond(id,v){const w=SV.weapons[id];if(!w)return null;if(v!=null){w.cond=v;barDirty=true}return +w.cond.toFixed(2)},get curW(){return SV.sel},get bxv(){return{yaw:+BXV.yaw.toFixed(3),pitch:+BXV.pitch.toFixed(3),vy:+BXV.vy.toFixed(3),raf:!!BXV.raf,drag:BXV.drag,rst:BXV.rst,drawn:BXV.drawn,idle:+BXV.idle.toFixed(2),hint:ui('bxHint').className}},bxOpen(id,y,p){bxOpen(id);if(y!=null&&BXV.ok){BXV.frz={y,p:p==null?BXV.P0:p};bxvStep(0)}else BXV.frz=0},bxFit(id){bxOpen(id);const f=BXV.f,b=BXV.m.userData.bxm;return{k:+f.k.toFixed(3),want:+f.want.toFixed(3),bind:f.k<f.want-1e-3,mr:+b.mr.toFixed(2),A:+b.A.toFixed(2),E:+b.E.toFixed(2),rh:+b.rh.toFixed(2),h:+b.h.toFixed(2),cls:BXSZ.cls[f.cls][1]}},get ens(){return enemies.map(e=>e.pk).join(' ')},bxSet(id,k){SV.bx[id]={k:k||0};renderMenu()},bxAll(k){for(let p=0;p<5;p++)for(const id of bxList(p))SV.bx[id]={k:k||0};renderMenu()},key(v){SV.keys[SV.planet]=v?1:0},get dbg(){return JSON.stringify({keys:SV.keys,fx:SV.fx,eco:SV.eco,gfx:SV.gfx,state,nem:enemies.filter(e=>!e.dead&&!e.d.crate).length,spawnT:+spawnT.toFixed(2)})},gateNow(){gateAt=0},get gate(){return gate.visible?gate.position.x.toFixed(1)+'/'+gate.position.z.toFixed(1)+' on:'+gateOn+' br:'+branchT.toFixed(1):'-'},unlock(n){SV.planets=n;renderMenu()},freeze(v){timeScale=v},setCyc(n){cycle=n},bossInfo(){const e=AR.boss;return e?(e.bs.vt||'-')+' | '+e.bs.st+' inv:'+e.inv+' nuclei:'+enemies.filter(n=>n.type==='nucleo'&&!n.dead).length:'none'},get ncoins(){return coins.length},bossNow(){if(phase!=='arena'||!arena)return 0;arena.wave=arena.waves;arena.q=[];arena.pause=0;for(const e of enemies)e.dead=true;return 1},bossHp(f){const e=AR.boss;if(e)e.hp=e.hp0*f;return e?e.bs.st+'/'+e.bs.ph:'none'},get ph(){return phase+(arena?':'+arena.bd:'')},get hp(){return Math.round(hp)},sim(sec){for(let i=0;i<sec*60;i++){update(1/60);if(state!=='play')break}return state},dps(id,L,n,sec,typ){window.__still=1;phase='run';phaseT=0;arena=null;evoQ=[];for(const e of enemies)e.dead=true;for(const s of shots)s.life=0;for(let i=0;i<90;i++)update(1/60);SV.weapons[id]={lvl:L,xp:0,cond:100};SV.sel=id;mountWeapon();R.x=R.tx=0;
   const xs=n===1?[0]:n===3?[-1.6,0,1.6]:[-3.2,-1.6,0,1.6,3.2],ds=[];for(const x of xs)for(let k=0;k<(n>5?2:1);k++)ds.push(spawnE(typ||'torretta',x,-12-k*3,{w:1,hp:1e6}));
   touching=true;fireT=0;let st0=state,ii=0;for(;ii<sec*60;ii++){update(1/60);if(state!=='play')break}touching=false;let t=0;for(const e of ds)t+=1e6-e.hp;window.__dbg=st0+'>'+state+':'+ii+' ds'+ds.length+' dead'+ds.filter(e=>e.dead).length+' z'+ds.map(e=>e.z.toFixed(1)).join(',');for(const e of enemies)e.dead=true;update(1/60);return Math.round(t/sec)},hpOf(t){const e=enemies.find(e=>e.type===t&&!e.dead);return e?e.hp:-1},setPl(i){SV.planets=5;SV.planet=i;applyPlanet(i);renderMenu()},spawn(t,x,z,o){window.__lastSp=spawnE(t,x,z,o||{});return enemies.length},en(){return enemies.map(e=>e.type+(e.inv?'*':'')+':'+Math.round(e.hp)).join(' ')},giveAll(L){for(const id of WORDER){SV.weapons[id]={lvl:L||1,xp:0,cond:100}}barDirty=true},get nshots(){return shots.length+'/'+eshots.length+'/'+AX.zones.length},rot(){return ROT.yaw.toFixed(2)+'/'+ROT.pitch.toFixed(2)},get pp(){return PP.on+'/'+PP.ok+'/'+PP.ldr},get s(){return state},set coins(v){SV.coins=v;shownCoins=v},jump(p){if(p==='arena'){phaseT=runLen+4}else if(p==='shop'){if(phase!=='arena'||!arena)return;arena.wave=arena.waves;arena.q=[];arena.pause=0;for(const e of enemies)e.dead=true}},wear(id,c){SV.weapons[id].cond=c;barDirty=true},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},get ship(){return ship.st}};
 
