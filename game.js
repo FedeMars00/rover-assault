@@ -3175,7 +3175,12 @@ function gameOver(){
 }
 ui('againB').addEventListener('click',startRun);
 ui('menuB').addEventListener('click',toMenu);
-ui('pauseB').addEventListener('click',()=>{if(state==='play'){renderOpts();SND.pause(true);state='pause';touching=false;dragId=null;show('pause');ui('hud').hidden=true}});
+/* pausa: si apre al primo contatto (pointerdown), anche mentre l'altro dito tiene premuto per sparare:
+   con due dita il browser non genera il click, per questo prima il tasto in alto a destra non rispondeva */
+function pauseGame(){if(state!=='play'&&state!=='count')return;if(armOpen)armSet(false);
+ if(dragId!=null){try{canvas.releasePointerCapture(dragId)}catch(_){}}renderOpts();SND.pause(true);state='pause';touching=false;dragId=null;keys[' ']=false;show('pause');ui('hud').hidden=true}
+ui('pauseB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();pauseGame()});
+ui('pauseB').addEventListener('click',pauseGame);
 ui('resB').addEventListener('click',()=>{SND.pause(false);toWait('Appoggia il dito per riprendere')});
 ui('quitB').addEventListener('click',()=>{save();toMenu()});
 ui('gBtn').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!gateOn){gateOn=true;GT.open=.001;ui('gBtn').hidden=true;const z=gate.position.z;fx.flash(6,1.6,z,0x7dffb0,3,.3);fx.spark(6,1.6,z,0xff4d5e,16,6);fx.ring(6,.05,z,0x7dffb0,3,.5);shake(.12);SND.gate();lightX(6,1.5,z,0x7dffb0,3);toast('Varco aperto','good')}});
@@ -3947,7 +3952,7 @@ function menuRot(dt){
  const end=e=>{if(e.pointerId!==ROT.drag)return;ROT.drag=null;ROT.idle=0;if(performance.now()-ROT.lt>90)ROT.v=0;ROT.v=clamp(ROT.v,-14,14)};
  mn.addEventListener('pointerup',end);mn.addEventListener('pointercancel',end)}
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();if(state==='wait')beginCount();else if(state==='evo'&&evo&&evo.ready)resumeEvo()}const n=+e.key;if(n>0){const o=WORDER.filter(i=>SV.weapons[i]);if(o[n-1])selectW(o[n-1])}});
+addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='p'||e.key==='P')&&(state==='play'||state==='count')){e.preventDefault();pauseGame();return}keys[e.key]=true;if(e.key===' '){e.preventDefault();if(state==='wait')beginCount();else if(state==='evo'&&evo&&evo.ready)resumeEvo()}const n=+e.key;if(n>0){const o=WORDER.filter(i=>SV.weapons[i]);if(o[n-1])selectW(o[n-1])}});
 addEventListener('keyup',e=>{keys[e.key]=false});
 
 /* ================= CICLO ================= */
