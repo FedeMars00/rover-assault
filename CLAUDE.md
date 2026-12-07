@@ -61,7 +61,7 @@ Per orientarsi basta cercare questi nomi con grep.
 - Arsenale: `AXF` (fuoco), `AXB` (proiettili), `AXM` (modelli), `axZone`, `axStatus` (rallentamento, bruciatura, spinta).
 - Bestiario: `BXRUN` e `BXAR` (tabelle di comparsa per pianeta), `bxBuild`, `bxBeh`, `bxAnim`, `bxDie`.
 - Arena: `BOSS` (nomi, minion, colori), `bsBuild`, `bsBeh`, `bsPick`, `bsExec`, `BSMOD` (varianti dal ciclo 1), `arHazard`, `arPillar`.
-- Mercante: `ZK` (tutte le battute), `ZTIER` (fedeltà), `ZBD` (scorte), `zItems`, `zClick`, `zkRig` (animazioni).
+- Mercante: `ZK` (tutte le battute, ~300), `ZTIER` (fedeltà), `ZBD` (scorte), `zItems`, `zClick`, `zkRig` (animazioni).
 
 **In `audio.js`:**
 - Musica: `SONGS` (un brano per pianeta), `SHOP`.
@@ -231,3 +231,11 @@ Per orientarsi basta cercare questi nomi con grep.
 - Suoni (audio.js `ESX`, `SND.es(nome,x,z)`): partenza per colpo, impatti `h_*`, stati `st_*`, `knock`, `zone`, `lock`, `split`, `bounce`, `ricochet`.
 - Attenzione ai nomi di classe CSS gia' usati globalmente (`.go`, `.st`): hanno rotto i riquadri durante lo sviluppo.
 - Test: `__cg.efire(tipo|specie)` fa sparare subito, `__cg.es` (colpi, stati, zone, laser, sterzo, inceppo), `__cg.stA(k,t)`, `__cg.bsT('bossN')` (raffica del boss), `__cg.esGal(lista,z,y)`/`esGalClear()` (modelli in fila per i ritratti con `window.__cam`), `window.__stLog`.
+
+## Dialoghi di Zarko (src_merchant)
+- `ZK`: ~300 battute. Saluto `zGreet()` per priorita': prima sosta in assoluto (`first`, poi 2 battute in coda), prima sosta su un pianeta (`plFirst` + un consiglio, `SV.zpl`), boss appena battuto (`boss[pianeta]`), tutte le armi a secco (`dry`), salute critica/bassa (`crit`/`lowhp`), arma in uso scarica o in riserva (`dryCur`/`lowAmmo`), stati ancora attivi dei colpi nemici (`status[k]`); altrimenti scelta pesata tra saluto del pianeta (`hello`), battuta della zona del giro (`zone[WV.n]`), giro avanzato (`vet`), ricco/al verde (`rich`/`broke`), senza armatura (`noArmor`), armatura del pianeta (`homeArmor`), arma al Lv.10 (`maxW`), solo blaster (`onlyBlaster`), chiave mancante (`noKey`), fedelta' (`tierHi`).
+- `zPick` evita le ultime 40 frasi (`ZH`); `zFmt` riempie `{arma} {armatura} {pianeta} {giro} {monete} {manca} {boss} {zona}`; `zSay(t,umore,{manca})`.
+- Senza interazioni (`zIdle`, chiamata da `zkRig`; `zAct()` azzera l'attesa): prima le battute in coda `ZS.q`, poi fino a 3 per sosta (dopo 8 s, poi ogni 13 s) tra consigli del pianeta sui colpi nemici (`tip[pianeta]`), consigli generali (`tipGen`) e chiacchiere (`chat`).
+- Oggetti: `zPitch` (piu' frasi per oggetto in `pitch`, coda `pitchSale` se in offerta o `pitchHome` se viene dal pianeta); acquisti `buy[k]`, `buy.evo3` (potere sbloccato), `big`, `lastCoins`; `poor` con `{manca}`; `reroll`/`rerollMany` (dal 3°); munizioni `rep`/`repBl`/`repAll`; prima apertura delle schede MUNIZIONI/ARMATURE per sosta (`tab`); colpetti sul fumetto `poke` → `pokeMore` (dal 4°) → `pokeMax` (dal 7°); congedo `bye`/`byeLow`/`byeDry`/`byeBoost`.
+- Fumetto: `sayText` scrive a macchina con il resto della frase gia' presente ma invisibile (`.gh`): altezza finale subito, niente parole che saltano di riga.
+- Test: `__cg.shopNow()` (ora fa anche atterrare la navicella, necessario perche' `zkRig` giri), `__cg.zs` (parlato, attesa, coda, battute in attesa).

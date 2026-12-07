@@ -14,39 +14,205 @@ Object.assign(ICON,{
  over:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 13 4-5"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/></svg>',
  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>',
 });
+/* Battute di Zarko. Segnaposto: {boss} {zona} {pianeta} {arma} {armatura} {giro} {monete} {manca} {nemici} {oggetto}.
+   Ogni elenco e' una scelta casuale che evita le ultime frasi dette (zPick). */
 const ZK={
- first:['Benvenuto! Sono Zarko, mercante stellare. Tocca un oggetto per vederlo sul bancone.'],
+ first:['Benvenuto a bordo! Sono Zarko, mercante stellare. Tocca un oggetto e te lo metto sul bancone.',
+  'Le scorte, come lo scudo, valgono per tutto il giro dopo. Le munizioni te le ricarico nella scheda accanto.',
+  'Più spendi, più sconto ti faccio. Lo so: sono troppo buono per questo mestiere.'],
+ /* prima sosta su ogni pianeta: cosa aspettarsi dai nemici del posto */
+ plFirst:['Ferrox, la vecchia miniera Halvar. Le macchine lavorano ancora: solo che adesso lavorano contro di te.',
+  'Nivalis! Qui tutto quello che ti colpisce ti gela qualcosa: i cingoli, l’arma, l’umore.',
+  'Viridia: ogni pianta vuole morderti o scioglierti. Occhio alle munizioni, l’acido le divora.',
+  'Pyros scotta. Guarda i cerchi rossi a terra: lì cadrà qualcosa di incandescente, e presto.',
+  'Umbra. Qui il vuoto ti ruba la vista e l’energia. Io resto dietro al bancone, grazie.'],
  hello:[
-  ['Ferrox! Ruggine ovunque, ma i miei prezzi brillano.','Polvere rossa negli ingranaggi? Ho proprio quello che ti serve.','Il deserto ti ha messo sete di armi nuove, vero?'],
-  ['Brrr! Su Nivalis la merce si conserva benissimo. Anche i clienti.','Scaglie congelate, prezzi caldi. Dai un’occhiata!','Il ghiaccio rallenta tutto, tranne i miei affari.'],
-  ['Attento alle spore, cingolato. Qui si respirano solo affari.','Viridia: qui tutto morde, tranne i miei sconti.','Le piante carnivore odiano i mercanti. Io odio i saldi.'],
-  ['Fa caldo, eh? Il bancone è ignifugo. Il tuo portafoglio no.','Su Pyros si fonde tutto, tranne la mia reputazione.','Lava fuori, affari dentro. Entra, entra!'],
-  ['Nel vuoto nessuno ti sente contrattare. Meglio così.','Umbra mi fa venire i brividi alla coda. Compra in fretta!','Qui persino le ombre hanno debiti con me.']],
- boss:['Hai battuto {boss}? Ho visto tutto dal radar. Che spettacolo!','{boss} in pezzi! Quei rottami valgono oro... per me.','Dopo {boss} ti meriti un premio. L’offerta del giro, per esempio.'],
- lowhp:['Sei ridotto a un colabrodo. La riparazione della scocca ti salverebbe la pelle.','Scintille e fumo... Curati prima di ripartire, cingolato.'],
- broken:['Hai un’arma a secco. Ti riempio il caricatore, se paghi.','Sento il clic a vuoto da qui. Passa dalle munizioni!'],
- rich:['Quante monete! Il mio cuore di rettile batte forte.','Con quel gruzzolo potresti comprarti mezzo negozio.'],
- poor:['Niente monete, niente merce. Le regole sono regole.','Il tuo portafoglio piange, cingolato.','Torna quando avrai qualche moneta in più.'],
- buy:{weapon:['Ottima scelta! Trattala bene e crescerà con te.','Montata e pronta a sparare. Niente rimborsi!'],armor:['Ti sta a pennello! Quasi quanto a me.','Corazza indossata. Ora sei anche elegante.'],evo:['Evoluzione completata. Senti che profumo di metallo nuovo?'],scanner:['Ora li leggi come un libro aperto. Un libro che morde.'],heal:['Ecco fatto: come appena uscito di fabbrica.'],gadget:['Con quella chiave nessun varco ti fermerà.'],boost:['Scorta caricata. Si attiva appena riparti.']},
- pitch:{ventaglio:'Il Ventaglio copre tutte le corsie. Ideale contro gli sciami.',perforante:'Il Perforante trapassa intere colonne di nemici.',drone:'Un piccolo amico volante: da uno a quattro droni!',mortaio:'Granate ad arco, perfette contro chi si nasconde.',ricerca:'I missili Ricerca trovano il bersaglio anche se ti distrai.',
-  criogeno:'Il Criogeno congela tutto. Anche le mie battute.',fulmine:'Una scarica, tanti bersagli. Il Fulmine non fa preferenze.',acido:'Le pozze d’Acido lavorano anche quando non spari.',boomerang:'Va, colpisce, torna. Il cliente più fedele che conosca.',aculei:'Gli Aculei sparano così veloci che non vedrai il grilletto.',mine:'Semina le Mine e lascia che i nemici ci passino sopra.',
-  fiamma:'Il Lanciafiamme da vicino non perdona. Da lontano... avvicinati.',meteora:'Chiama la Meteora e il cielo farà il lavoro sporco.',doppietta:'La Doppietta respinge chiunque. Anche i creditori.',gatling:'Tieni premuto: la Gatling si scalda e non si ferma più.',buconero:'Un Buco nero in tasca. Non chiedermi dove l’ho trovato.',prisma:'Il Prisma divide il raggio e moltiplica i danni.',sonico:'L’Onda sonica spazza via nemici e proiettili. Rumorosa, eh?',cristallo:'Il Cristallo si frantuma all’impatto, in mille pezzi utili.',
-  armor:'Questa corazza ha visto tre supernove. Come nuova.',evo:'Ancora un ritocco e la tua corazza diventerà leggenda.',heal:'Bulloni nuovi e lamiere lisce: ti rimetto in sesto.',scanner:'Scanner tattico: vedi quanta vita resta a ogni bestia. Niente sorprese, niente sprechi.',gadget:'La Chiave a impulsi apre i varchi verso le diramazioni ricche.',
-  scudo:'Uno scudo di riserva. Per quando le cose si mettono male.',oro:'Firma qui e ogni moneta varrà di più. Fidati di un rettile.',kit:'Il Kit ti salva una volta. Una sola, non abusarne.',over:'Overclock: i circuiti scottano, ma che cadenza!'},
- rep:['Caricatore pieno! Spara con giudizio.','Munizioni fresche, appena arrivate.'],repAll:['Tutto l’arsenale carico. Sconto incluso!'],
- reroll:['Vediamo cosa c’è in fondo alla stiva...','Merce nuova, appena scaricata!','Ho trovato altra roba sotto il bancone.'],
- bye:['Buona caccia, cingolato!','Torna vivo: i clienti morti non pagano.','Ci vediamo alla prossima sosta!'],
- poke:['Ehi, non toccare la merce! Ah, sei tu.','Uno sconto? No. Ma grazie per aver chiesto.','La coda? Ricresce, grazie.','Mi fai il solletico alle scaglie!'],
- loyal:['', 'Cliente Bronzo! Da oggi ti faccio il 5% di sconto.','Cliente Argento! Il 10% di sconto, solo per te.','Cliente Oro! Il 15%... non dirlo agli altri clienti.'],
+  ['Ferrox! Ruggine ovunque, ma i miei prezzi brillano.','Polvere rossa negli ingranaggi? Ho proprio quello che ti serve.','Il deserto ti ha messo sete di armi nuove, vero?',
+   'Le macchine di Halvar non vanno mai in pensione. Tu però puoi andare in vantaggio.','La sabbia di Ferrox entra dappertutto. Nei miei prezzi no: quelli sono sigillati.',
+   'Ho un debole per Ferrox: qui la ruggine fa tendenza.','Un rover tutto intero su Ferrox? Raro come un mio sconto.','Le trivelle qui sotto non dormono mai. Neanche io, se c’è da vendere.'],
+  ['Brrr! Su Nivalis la merce si conserva benissimo. Anche i clienti.','Scaglie congelate, prezzi caldi. Dai un’occhiata!','Il ghiaccio rallenta tutto, tranne i miei affari.',
+   'Tieni il motore acceso: qui il freddo morde più delle bestie.','Il ghiaccio fa scivolare tutto. Soprattutto le monete verso di me.',
+   'Ho lasciato le bibite fuori dal frigo. Su Nivalis bastano trenta secondi.','Hai la brina sui fari. Ti dona, ma ci vedi meglio senza.','Sono un rettile: sotto zero divento lento. Per i resti, intendo.'],
+  ['Attento alle spore, cingolato. Qui si respirano solo affari.','Viridia: qui tutto morde, tranne i miei sconti.','Le piante carnivore odiano i mercanti. Io odio i saldi.',
+   'Non accarezzare niente: qui tutto ha i denti. Anche i fiori. Soprattutto i fiori.','Stamattina ho dovuto potare il bancone tre volte.',
+   'L’aria di Viridia fa bene ai polmoni. Ai cingoli un po’ meno.','Se senti un fruscio, non è il vento. Comunque: cosa ti serve?','Ho spruzzato il diserbante sul ponte. Le piante si sono offese a morte.'],
+  ['Fa caldo, eh? Il bancone è ignifugo. Il tuo portafoglio no.','Su Pyros si fonde tutto, tranne la mia reputazione.','Lava fuori, affari dentro. Entra, entra!',
+   'Ho cotto un uovo sul bancone. Vuoi assaggiare? Costa poco.','Qui la lava scorre come il denaro: veloce e sempre verso il basso.',
+   'Il mio cocktail bolle da solo. Vantaggi del posto.','Su Pyros ogni goccia di sudore costa cara. Le mie armi un po’ meno.','Se il fez prende fuoco, fai finta di niente. Succede.'],
+  ['Nel vuoto nessuno ti sente contrattare. Meglio così.','Umbra mi fa venire i brividi alla coda. Compra in fretta!','Qui persino le ombre hanno debiti con me.',
+   'Parla piano: su Umbra anche il silenzio ascolta.','Ho acceso tutte le lucine. Il buio di Umbra le odia, io le adoro.',
+   'Qualcosa mi ha fatto l’occhiolino dal vuoto. Spero fosse un cliente.','Su Umbra i conti tornano sempre. Anche quando non dovrebbero.','Le ombre qui hanno fame. Io ho merce. Coincidenze.']],
+ /* una battuta per zona: il mondo cambia a ogni giro, Zarko se ne accorge */
+ zone:{'Dune di ruggine':'Le dune di ruggine cantano col vento. Stonate, ma cantano.','Canyon rosso':'Nel canyon rosso l’eco ripete i prezzi. Due volte. Comodo, no?',
+  'Cimitero di rottami':'Il cimitero di rottami: metà della mia merce viene da qui. L’altra metà ci finirà.','Tempesta di sabbia':'Con questa tempesta non vedi a due corsie. Tieni gli occhi sui cerchi rossi.',
+  'Distese di brina':'Le distese di brina sembrano tranquille. Sembrano.','Bufera':'Bufera! Ho legato il bancone al ponte. E me al bancone.',
+  'Ghiacciaio':'Il ghiacciaio scricchiola. Non è un buon segno, ma fa atmosfera.','Bosco di ghiaccioli':'Nel bosco di ghiaccioli ogni ramo è una lancia. Guida dritto.',
+  'Sottobosco':'Nel sottobosco le spore si attaccano a tutto. Pure alle battute.','Fungaia':'La fungaia: non mangiare niente che brilli. Regola generale, a dire il vero.',
+  'Palude acida':'Palude acida: qui le munizioni si sciolgono a guardarle. Ricarica, ricarica!','Foresta fitta':'Foresta fitta: le cose ti arrivano addosso dai lati. Tieni le corsie libere.',
+  'Campi di basalto':'Campi di basalto: i massi qui rotolano da soli. A volte verso di te.','Fiumi di lava':'Fiumi di lava, panorama splendido. Non sporgerti per la foto.',
+  'Bocche vulcaniche':'Le bocche vulcaniche sputano lapilli. Dove vedi il cerchio rosso, non restare.','Colonnato nero':'Il colonnato nero: pietra antica, fuoco nuovo. Io vendo entrambi.',
+  'Cristalli del vuoto':'I cristalli del vuoto riflettono tutto. Anche i colpi. Anche le cattive idee.','Rovine antiche':'Queste rovine erano un mercato, una volta. Concorrenza estinta. Bene così.',
+  'Squarci':'Negli squarci il vuoto ti tira per i cingoli. Non farti risucchiare prima di pagare.','Arcipelago sospeso':'Arcipelago sospeso: isole che galleggiano nel nulla. Come i miei margini di guadagno.'},
+ /* boss appena battuto */
+ boss:[['Lo Scorpione delle Dune in pezzi! Quel pungiglione lo rivendo come apriscatole.','Hai battuto lo Scorpione? L’ho visto dal radar e ho rovesciato il cocktail.','Niente più Scorpione. Le dune di Ferrox ringraziano. Io pure: ottimo rottame.'],
+  ['Il Colosso di Brina si è sciolto davanti a te! Ho i brividi, e non per il freddo.','Hai abbattuto il Colosso? Raccogli pure i cubetti: li metto nei cocktail.','Il Colosso di Brina è caduto. Nivalis stanotte dormirà più tranquilla. Io no: troppo entusiasmo.'],
+  ['La Madre Spora è stata potata! Che giardiniere che sei.','Hai abbattuto la Madre Spora? Finalmente si respira. Più o meno.','Madre Spora sconfitta: le piantine adesso cercano un’altra mamma. Non guardare me.'],
+  ['Il Drago di Magma è spento! Dovevo vederlo da vicino, ma mi sono scottato già col radar.','Hai battuto il Drago? Le scaglie le prendo io, so a chi venderle.','Drago di Magma sconfitto. Pyros adesso è solo caldissimo, invece che infernale.'],
+  ['Il Vuoto Sovrano si è ritirato! Ho sentito il buio fare un passo indietro.','Hai ricacciato il Vuoto Sovrano nel nulla? Stasera offro io. Il primo giro. Mezzo.','Vuoto Sovrano sconfitto. Umbra è ancora buia, ma un po’ più educata.']],
+ /* situazioni */
+ dry:['Tutte le armi a secco! Così non vai da nessuna parte: scheda MUNIZIONI, subito.','Clic, clic, clic. Il suono più triste dell’universo. Ricarica, cingolato!'],
+ dryCur:['La tua {arma} è scarica. O la ricarichi o la cambi, ma così non spara.','Hai la {arma} vuota. Bel ferro da guardare, poco utile da usare.'],
+ lowAmmo:['La {arma} è quasi a secco. Un pieno adesso costa meno di un funerale dopo.','Munizioni della {arma} in riserva. Te lo dico da amico. Da amico che vende munizioni.'],
+ lowhp:['Sei ridotto a un colabrodo. La riparazione della scocca ti salverebbe la pelle.','Scintille e fumo... Curati prima di ripartire, cingolato.',
+  'Ti si vedono i cavi. Una riparazione e torni presentabile.','Con quella salute anche un moscerino ti spaventa. Ripara, dai.'],
+ crit:['Sei quasi a pezzi! Prima la riparazione, poi gli acquisti. Fidati.','Quella spia rossa lampeggia per te. Riparazione della scocca, adesso.'],
+ status:{gelo:'Hai ancora il ghiaccio nei cingoli: sterzerai tardi per un po’.',torpore:'Sei ancora intorpidito. Uscirai lento dalle curve, attento.',visco:'Hai la linfa sui cingoli. Che schifo. Si stacca da sola, tranquillo.',
+  fuoco:'Stai ancora fumando! Spegniti prima di toccare la merce.',veleno:'Il veleno è ancora in circolo. Durerà poco, ma ti farà male.',spine:'Hai degli aculei piantati nella scocca. Te li togli tu o te li faccio pagare?',
+  acido:'L’acido ti sta ancora mangiando le munizioni. Ricaricale dopo, non prima.',risucchio:'Il vuoto ti succhia ancora energia. Le munizioni scendono da sole, per ora.',
+  emp:'L’EMP ti ha inceppato l’arma. Passa presto, ma intanto spari piano.',gelarma:'Hai l’arma gelata. Spara lenta finché non si scongela.',
+  buio:'Hai ancora il buio negli occhi? Strizza i fari, passa.',cenere:'Sei coperto di cenere. Ti presto uno straccio? No, si vende anche quello.',abbaglio:'Sei ancora abbagliato. Guardami bene: sono io, Zarko. Il bello.'},
+ rich:['Quante monete! Il mio cuore di rettile batte forte.','Con quel gruzzolo potresti comprarti mezzo negozio. Comincia dalla metà migliore.','{monete} monete? Ti stendo il tappeto rosso. Si paga a parte.'],
+ broke:['Hai le tasche vuote. Guardare è gratis, almeno per oggi.','Con {monete} monete non ti vendo nemmeno il bicchiere vuoto. Ma puoi guardare.'],
+ vet:['Giro {giro} e sei ancora tutto intero. Comincio a credere in te.','Al giro {giro} i clienti di solito sono rottami. Tu no. Interessante.','Giro {giro}! Sei diventato un cliente abituale. I nemici pure, a quanto pare.'],
+ noArmor:['Giri ancora col telaio nudo? Hai delle armature nell’hangar, mettine una!','Senza armatura sei una lattina con i cingoli. Indossane una dalla scheda ARMATURE.'],
+ homeArmor:['La {armatura} è nata per questo pianeta. Hai gusto.','Con la {armatura} qui sei di casa. Io invece sono di passaggio.'],
+ maxW:['La tua {arma} è al massimo. Più di così ti serve un’arma nuova.','{arma} al Lv.10: un’opera d’arte. La mia, visto che te l’ho venduta.'],
+ onlyBlaster:['Ancora col blaster? Ti voglio bene, ma ti serve qualcosa di più cattivo.','Il blaster è un classico. Anche le fionde lo erano.'],
+ noKey:['Hai visto i varchi verdi? Con la chiave di {pianeta} li apri e trovi le diramazioni ricche.'],
+ /* oggetti: piu' frasi per oggetto */
+ pitch:{ventaglio:['Il Ventaglio copre tutte le corsie. Ideale contro gli sciami.','Cinque colpi a ventaglio: nessuno sciame scappa.'],
+  perforante:['Il Perforante trapassa intere colonne di nemici.','Mettili in fila e il Perforante fa il resto. È il suo hobby.'],
+  drone:['Un piccolo amico volante: da uno a quattro droni!','I droni si lanciano dalla tendina armi e sparano da soli. Costano munizioni, ma che compagnia!'],
+  mortaio:['Granate ad arco, perfette contro chi si nasconde.','Il Mortaio colpisce dall’alto. I corazzati odiano le sorprese.'],
+  ricerca:['I missili Ricerca trovano il bersaglio anche se ti distrai.','Spara e pensa ad altro: i Ricerca hanno più mira di te. Senza offesa.'],
+  criogeno:['Il Criogeno congela tutto. Anche le mie battute.','Rallenta i nemici e li fa fragili. Freddo ma efficace, come me di mattina.'],
+  fulmine:['Una scarica, tanti bersagli. Il Fulmine non fa preferenze.','Il Fulmine salta da un nemico all’altro. Gli sciami non hanno scampo.'],
+  acido:['Le pozze d’Acido lavorano anche quando non spari.','Pozze d’acido sulla corsia: i nemici ci passano sopra e si sciolgono. Rilassante.'],
+  boomerang:['Va, colpisce, torna. Il cliente più fedele che conosca.','Il Boomerang colpisce due volte: all’andata e al ritorno. Economia circolare.'],
+  aculei:['Gli Aculei sparano così veloci che non vedrai il grilletto.','Raffica di aculei: perfetta per chi non ha pazienza. Tipo te.'],
+  mine:['Semina le Mine e lascia che i nemici ci passino sopra.','Le Mine aspettano al posto tuo. Le più pazienti del negozio.'],
+  fiamma:['Il Lanciafiamme da vicino non perdona. Da lontano... avvicinati.','Bruciature garantite. Su Nivalis poi è anche riscaldamento.'],
+  meteora:['Chiama la Meteora e il cielo farà il lavoro sporco.','La Meteora cade dove serve. Il cielo è dalla tua parte, per una volta.'],
+  doppietta:['La Doppietta respinge chiunque. Anche i creditori.','Da vicino la Doppietta è una porta che si chiude in faccia al nemico.'],
+  gatling:['Tieni premuto: la Gatling si scalda e non si ferma più.','La Gatling parte piano e finisce in tempesta. Occhio alle munizioni.'],
+  buconero:['Un Buco nero in tasca. Non chiedermi dove l’ho trovato.','Risucchia i nemici in un punto solo. Poi pensaci tu.'],
+  prisma:['Il Prisma divide il raggio e moltiplica i danni.','Un raggio entra, tre ne escono. Matematica che mi piace.'],
+  sonico:['L’Onda sonica spazza via nemici e proiettili. Rumorosa, eh?','Cancella anche i colpi nemici dalla corsia. La pace, a modo suo.'],
+  cristallo:['Il Cristallo si frantuma all’impatto, in mille pezzi utili.','Ogni scheggia del Cristallo cerca un bersaglio. Bello e cattivo.'],
+  armor:['Questa corazza ha visto tre supernove. Come nuova.','Corazza nuova: più difesa, più salute, e al Lv.3 un potere tutto suo.'],
+  evo:['Ancora un ritocco e la tua corazza diventerà leggenda.','Ogni livello aggiunge difesa e salute. Al terzo si sveglia il potere.'],
+  heal:['Bulloni nuovi e lamiere lisce: ti rimetto in sesto.','Metà della salute in un colpo solo. Più veloce di un pit stop.'],
+  scanner:['Scanner tattico: vedi quanta vita resta a ogni bestia. Niente sorprese, niente sprechi.','Con lo Scanner sai chi è quasi morto. Smetti di sprecare colpi.'],
+  gadget:['La chiave apre i varchi verso le diramazioni ricche.','Più monete e più rischi oltre il varco. Una chiave, un pianeta.'],
+  scudo:['Uno scudo di riserva. Per quando le cose si mettono male.','Riparti già protetto. I primi colpi rimbalzano, tu sorridi.'],
+  oro:['Firma qui e ogni moneta varrà di più. Fidati di un rettile.','Contratto d’oro: monete ×1,5 per tutto il giro. Il contratto più onesto che firmerai oggi.'],
+  kit:['Il Kit ti salva una volta. Una sola, non abusarne.','Sotto il 20% di salute ti rimette in piedi. Come un amico, ma automatico.'],
+  over:['Overclock: i circuiti scottano, ma che cadenza!','Cadenza +25% per un giro intero. I tuoi grilletti mi ringrazieranno.']},
+ pitchSale:['E oggi è in offerta, solo per te. Più o meno.','Questo è scontato del 30%. Mia madre piangerebbe.','In offerta! Prendilo prima che cambi idea.'],
+ pitchHome:['Viene proprio da {pianeta}: qui funziona alla grande.','Merce del posto: su {pianeta} gioca in casa.'],
+ /* acquisti */
+ buy:{weapon:['Ottima scelta! Trattala bene e crescerà con te.','Montata e pronta a sparare. Niente rimborsi!','Ti sta bene. Ricordati: si sceglie anche dall’Arsenale della base.','Arma nuova, nemici nuovi da sorprendere.'],
+  armor:['Ti sta a pennello! Quasi quanto a me.','Corazza indossata. Ora sei anche elegante.','Guardati: sembri un’altra lattina. Meglio, intendo.'],
+  evo:['Evoluzione completata. Senti che profumo di metallo nuovo?','Un livello in più. La tua corazza cresce più in fretta dei miei nipoti.'],
+  evo3:['Il potere si è svegliato! Leggi la scheda dell’armatura per sapere cosa fa.','Livello 3: adesso la tua corazza ha un carattere. E che carattere.'],
+  scanner:['Ora li leggi come un libro aperto. Un libro che morde.'],
+  heal:['Ecco fatto: come appena uscito di fabbrica.','Ti ho rimesso in piedi. Sui cingoli, per essere precisi.','Lamiere lisce e bulloni stretti. Non rovinarle subito.'],
+  gadget:['Con quella chiave nessun varco ti fermerà.','Chiave in tasca: quando vedi il varco verde, entraci.'],
+  boost:['Scorta caricata. Si attiva appena riparti.','Pronta per il prossimo giro. Te ne accorgerai.']},
+ big:['Che acquisto! Stasera il mio cocktail avrà l’ombrellino.','Grazie! Con questo ci pago la manutenzione dell’astronave. E un fez nuovo.'],
+ lastCoins:['Ti restano {monete} monete. Coraggioso. O incosciente.','Hai speso quasi tutto. Mi piaci, cingolato.'],
+ poor:['Niente monete, niente merce. Le regole sono regole.','Il tuo portafoglio piange, cingolato.','Ti mancano {manca} monete. Vai a raccoglierle, ti aspetto.',
+  'Mancano {manca} monete. Non faccio credito: l’ultimo cliente a credito è nel cimitero di rottami.','Sono un mercante, non un ente benefico. Mancano {manca} monete.'],
+ reroll:['Vediamo cosa c’è in fondo alla stiva...','Merce nuova, appena scaricata!','Ho trovato altra roba sotto il bancone.','Rimescolo tutto. Anche le offerte.'],
+ rerollMany:['Ancora? La stiva non è infinita. Il tuo portafoglio nemmeno.','Stai cercando qualcosa di preciso, eh? Lo vedo dagli occhi. Dai fari.','A questo ritmo mi svuoti la nave. Continua pure.'],
+ rep:['Caricatore pieno! Spara con giudizio.','Munizioni fresche, appena arrivate.','Pieno fatto. Il primo nemico che vedi lo ringrazierà. Si fa per dire.'],
+ repBl:['Blaster ricaricato. Anche i classici hanno fame.'],
+ repAll:['Tutto l’arsenale carico. Sconto incluso!','Tutte piene. Sei un deposito di munizioni ambulante.'],
+ tab:{of:['Qui ricarichi le munizioni. Anche il blaster: niente è gratis, nemmeno il vecchio fedele.','Un’arma scarica è solo un soprammobile. Ricarica qui.'],
+  am:['Le tue armature. Tocca la i per leggere il potere di ognuna.','Cambia corazza quando vuoi: al Lv.3 ognuna ha un potere diverso.']},
+ /* consigli quando il cliente non tocca niente per un po': prima quelli del pianeta, poi quelli generali */
+ tip:[
+  ['La Vedetta prima ti punta col laser rosso: quando lo vedi sulla tua corsia, cambiala.','I bulloni del Frantumatore ti spingono di lato: occhio a dove finisci.',
+   'Dove cade il minerale della Benna resta una pozza di lava. Spostati prima che ti arrivi addosso.','I Frullini arrivano a sciami: un’arma che copre più corsie fa miracoli.'],
+  ['La Zanna di ghiaccio ti gela i cingoli: sterzi tardi, quindi anticipa le curve.','Il fiocco della Guglia si spezza a metà strada in tre schegge. Non restare nel mezzo.',
+   'La tenda d’aurora copre due corsie: la terza è sempre libera. Trovala in fretta.','L’arma gelata spara più lenta per un po’. Se puoi, schiva invece di sparare.'],
+  ['Il seme della Testuggine arriva a balzi. Guarda il cerchio rosso, non il seme.','Gli aculei della Spinarola restano piantati e pungono per un po’. Meglio schivarli tutti.',
+   'La pozza della Vescicola corrode le munizioni dell’arma in uso. Non passarci sopra.','La linfa della Carnivora ti incolla i cingoli: muoviti presto e di poco.'],
+  ['Il masso del Basaltoide rotola sulla corsia e ti butta fuori. Cambia corsia prima che arrivi.','Il lapillo della Fumarola cade dove eri: il cerchio rosso ti dice dove.',
+   'La nube di cenere del Cenerario ti toglie la vista. Esci dal cerchio, non aspettare.','La meteora del Golem fa un’onda larga quasi tre corsie. Vai sul bordo opposto.'],
+  ['La sfera del Monolite ti attira verso di sé. Allontanati presto, che più è vicina più tira.','Il cristallo del Prisma rimbalza sul bordo e torna sulla tua corsia. Non fidarti dell’angolo.',
+   'La crepa dell’Ombra ti risucchia le munizioni. Girale intorno.','Lo Spettro serpeggia e sparisce a tratti: segui il cerchio rosso, lui non mente.']],
+ tipGen:['I cerchi rossi a terra dicono dove arriva il colpo. Sono i tuoi migliori amici. Dopo di me.','Puoi scegliere l’arma con cui partire dall’Arsenale della base.',
+  'La tendina delle armi mette in pausa: cambiare arma non costa tempo.','Le armi crescono sparando: più colpi a segno, più livelli.',
+  'Al Lv.5 e al Lv.10 ogni arma si evolve. Vale la pena insistere.','Ogni armatura al Lv.3 ha un potere: lo leggi nell’hangar, col tasto i.',
+  'Se tutte le armi sono a secco resti a fumo. Tieni sempre un’arma carica.','Lo scudo d’emergenza si ricarica solo qui. Pensaci prima del boss.',
+  'Le monete rare hanno il centro colorato. Valgono di più: inseguile.','Il varco verde porta alle diramazioni: più nemici, più monete.',
+  'Più spendi da me, più sconto ottieni. È la mia unica debolezza.','Se ti colpisce qualcosa di strano, guarda in basso a sinistra: c’è scritto cosa ti ha fatto.'],
+ chat:['Mio nipote voleva fare il mercante. Ora fa il pilota. Gli ho venduto io la nave, ovviamente.','Il fez? Regalo di un sultano di Pyros. Ha pagato in lava. Rifiuto i pagamenti in lava, da allora.',
+  'Sai perché ho la camicia a fiori? Perché le macchie di olio non si vedono.','Una volta ho venduto un buco nero a un buco nero. Non ha più pagato.',
+  'Il segreto del mio successo? Sorridere, annuire e mai fare credito.','Questa palma viene da un pianeta che non esiste più. Le piante sopravvivono a tutto. Anche ai clienti.',
+  'Ho un concorrente su Umbra. Vende le stesse cose al doppio. Lui però è un’ombra: non lo vede nessuno.','Lucido questo bicchiere da tre anni. Un giorno ci verserò qualcosa.',
+  'Il mio motto: chi spende sorride, chi risparmia… risparmia. Anche quello va bene.','Lo sai che le mie scaglie cambiano colore quando faccio un affare? Guarda bene. Visto? No? Compra qualcosa.',
+  'Questa nave ha quattro motori, una cassa e un mercante. In ordine di importanza: la cassa.','Non dormo mai. Dormire costa ore, e le ore costano monete.'],
+ bye:['Buona caccia, cingolato!','Torna vivo: i clienti morti non pagano.','Ci vediamo alla prossima sosta!','Vai e fai rumore. Io conto le monete.','Accendi i motori. E ricordati di me quando trovi le monete rare.'],
+ byeLow:['Riparti così malconcio? Coraggioso. Io avrei comprato la riparazione.','Vai pure, ma la salute è bassa. Non dire che non te l’avevo detto.'],
+ byeDry:['Riparti con un’arma scarica? Fidati: torna indietro e ricarica.'],
+ byeBoost:['Scorte caricate: il prossimo giro parti avvantaggiato.','Con quello che hai preso, il prossimo giro sarà una passeggiata. Quasi.'],
+ poke:['Ehi, non toccare la merce! Ah, sei tu.','Uno sconto? No. Ma grazie per aver chiesto.','La coda? Ricresce, grazie.','Mi fai il solletico alle scaglie!',
+  'Sì? Hai bisogno? Il bancone è da quella parte.','Sto lucidando il bicchiere. Il cliente può aspettare. Scherzo: il cliente ha sempre ragione. Quasi.'],
+ pokeMore:['Tocca ancora e ti faccio pagare il contatto.','Ok, ho capito: sono affascinante. Adesso compra qualcosa.','Hai finito? Il fez costa più di tutta la tua scocca.'],
+ pokeMax:['Basta! Mi hai fatto cadere il fez. Ora la prossima ricarica costa uguale. Ma sono offeso.'],
+ loyal:['','Cliente Bronzo! Da oggi ti faccio il 5% di sconto.','Cliente Argento! Il 10% di sconto, solo per te.','Cliente Oro! Il 15%... non dirlo agli altri clienti.'],
+ tierHi:['','Il mio cliente Bronzo! Ti tengo da parte la merce migliore. La seconda migliore.','Cliente Argento, che piacere. Ti ho lucidato il bancone.','Cliente Oro! Ti stendo il tappeto rosso. Questa volta gratis.'],
 };
+/* scelta senza ripetere le ultime 40 frasi, segnaposti e coda di battute */
+const ZH=[];
+function zPick(a){if(!a||!a.length)return '';const ok=a.filter(t=>!ZH.includes(t)),t=pick(ok.length?ok:a);ZH.push(t);if(ZH.length>40)ZH.shift();return t}
+function zFmt(t,o){o=o||{};const w=WEAPONS[SV.sel]||WEAPONS.blaster,A=ARMORS[SV.worn];
+ return t.replace(/\{(\w+)\}/g,(m,k)=>k==='boss'?BOSS[SV.planet].name:k==='zona'?WV.n:k==='pianeta'?PL.name:k==='arma'?w.name:k==='armatura'?(A?A.name:'corazza'):k==='giro'?String(cycle+1):k==='monete'?Math.floor(SV.coins).toLocaleString('it-IT'):k==='manca'?Math.ceil(o.manca||0).toLocaleString('it-IT'):m)}
+/* saluto: cio' che e' appena successo conta piu' del pianeta (boss, armi a secco, salute, stati), poi una scelta pesata */
+function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>k!=='drone'&&SV.weapons[k]);SV.zpl=SV.zpl||{};
+ if(!SV.met){SV.met=1;SV.zpl[P]=1;return[ZK.first[0],'wave',[ZK.first[1],ZK.first[2]]]}
+ if(!SV.zpl[P]){SV.zpl[P]=1;return[ZK.plFirst[P],'wave',[zPick(ZK.tip[P])]]}
+ if(arena&&arena.bd===2&&Math.random()<.85)return[zPick(ZK.boss[P]),'laugh']
+ if(own.length&&own.every(k=>broken(k)))return[zPick(ZK.dry),'sad']
+ if(hp<maxHP()*.18)return[zPick(ZK.crit),'sad']
+ if(cur&&SV.sel!=='drone'&&broken(SV.sel))return[zPick(ZK.dryCur),'think']
+ if(hp<maxHP()*.35)return[zPick(ZK.lowhp),'sad']
+ const sk=Object.keys(ST).filter(k=>ZK.status[k]);if(sk.length&&Math.random()<.7)return[ZK.status[pick(sk)],'laugh']
+ if(cur&&SV.sel!=='drone'&&cur.cond<25)return[zPick(ZK.lowAmmo),'think']
+ const o=[[zPick(ZK.hello[P]),'wave',3]];
+ if(ZK.zone[WV.n]&&!ZH.includes(ZK.zone[WV.n]))o.push([ZK.zone[WV.n],'wave',2.2]);
+ if(cycle>=2)o.push([zPick(ZK.vet),'happy',1.4]);
+ if(SV.coins>8000*PL.coin)o.push([zPick(ZK.rich),'laugh',1.2]);
+ if(shopItems.length&&SV.coins<Math.min(...shopItems.map(zPrice)))o.push([zPick(ZK.broke),'sad',2]);
+ if(SV.worn==='telaio'&&Object.keys(SV.armors).length>1)o.push([zPick(ZK.noArmor),'think',2.2]);
+ const A=ARMORS[SV.worn];if(A&&A.pl===P)o.push([zPick(ZK.homeArmor),'happy',.8]);
+ if(cur&&cur.lvl>=10&&SV.sel!=='drone')o.push([zPick(ZK.maxW),'happy',.8]);
+ if(SV.sel==='blaster'&&own.length<=1&&cycle>=1)o.push([zPick(ZK.onlyBlaster),'laugh',1.2]);
+ if(!hasKey()&&shopItems.some(x=>x.k==='gadget'))o.push([ZK.noKey[0],'show',.7]);
+ const t=zTier();if(t>0)o.push([ZK.tierHi[t],'happy',.5]);
+ let w=Math.random()*o.reduce((a,b)=>a+b[2],0);for(const x of o){w-=x[2];if(w<=0)return x}return o[0]}
+/* battute quando il cliente non tocca niente: prima la coda (presentazioni), poi consigli del pianeta, consigli generali e chiacchiere; al massimo 3 per sosta */
+function zIdle(dt){if(state!=='shop'||ZS.talk>0)return;ZS.idle+=dt;
+ if(ZS.q.length&&ZS.idle>2.2){ZS.idle=0;zSay(ZS.q.shift(),'think');return}
+ if(ZS.nIdle>=3||ZS.idle<(ZS.nIdle?13:8))return;ZS.idle=0;ZS.nIdle++;
+ const r=Math.random(),P=SV.planet;zSay(r<.45?zPick(ZK.tip[P]):r<.75?zPick(ZK.tipGen):zPick(ZK.chat),r<.75?'think':'laugh')}
+function zAct(){ZS.idle=0}
+/* presentazione di un oggetto: frase dell'oggetto, piu' una coda se e' in offerta o viene da questo pianeta */
+function zPitch(it){const key=it.k==='weapon'||it.k==='boost'?it.id:it.k,a=ZK.pitch[key];let t=a?zPick(a):it.desc;
+ if(it.sale&&Math.random()<.6)t+=' '+zPick(ZK.pitchSale);
+ else if(it.k==='weapon'&&WEAPONS[it.id].pl===SV.planet&&Math.random()<.5)t+=' '+zPick(ZK.pitchHome);
+ else if(it.k==='armor'&&ARMORS[it.id].pl===SV.planet&&Math.random()<.5)t+=' '+zPick(ZK.pitchHome);
+ return t}
 const ZTIER=[[0,'Nuovo cliente',0],[1500,'Bronzo',.05],[6000,'Argento',.1],[20000,'Oro',.15]];
-const ZS={sel:-1,rr:0,mood:'',mt:0,talk:0,ped:null,pv:null,pvT:0,sold:0};
+const ZS={sel:-1,rr:0,mood:'',mt:0,talk:0,ped:null,pv:null,pvT:0,sold:0,idle:0,nIdle:0,q:[],poke:0,tabs:{}};
 const ZB={pend:{},active:{}};
 function zTier(){const s=SV.spent||0;let t=0;for(let i=0;i<ZTIER.length;i++)if(s>=ZTIER[i][0])t=i;return t}
 function zDisc(){return ZTIER[zTier()][2]}
 function zPrice(it){return Math.max(1,Math.ceil(it.base*(1-zDisc())))}
-function zSpend(n){const t0=zTier();SV.spent=(SV.spent||0)+n;const t1=zTier();if(t1>t0){setTimeout(()=>{toast(`Fedeltà: cliente ${ZTIER[t1][1]}, sconto ${Math.round(ZTIER[t1][2]*100)}%`,'good');zSay(ZK.loyal[t1],'laugh');SND.mk('tier');zConfetti()},500)}}
-function zSay(t,mood){if(!t)return;t=t.replace('{boss}',BOSS[SV.planet].name);sayText(t);ZS.talk=t.length*.024+.1;if(mood){ZS.mood=mood;ZS.mt=mood==='laugh'?1.3:mood==='sad'?1.8:2.2}const lz=shopM.userData.r.lz.userData.r.st;if(mood==='happy'||mood==='laugh')lz.happy=.7}
+function zSpend(n){const t0=zTier();SV.spent=(SV.spent||0)+n;const t1=zTier();if(t1>t0){setTimeout(()=>{toast(`Fedeltà: cliente ${ZTIER[t1][1]}, sconto ${Math.round(ZTIER[t1][2]*100)}%`,'good');zSay(ZK.loyal[t1],'laugh');ZS.idle=0;SND.mk('tier');zConfetti()},500)}}
+function zSay(t,mood,o){if(!t)return;t=zFmt(t,o);sayText(t);ZS.talk=t.length*.024+.1;if(mood){ZS.mood=mood;ZS.mt=mood==='laugh'?1.3:mood==='sad'?1.8:2.2}const lz=shopM.userData.r.lz.userData.r.st;if(mood==='happy'||mood==='laugh')lz.happy=.7}
 function zItems(){
  const maxP=SV.planets-1,L=[],pool=[],m=maxHP(),k=PL.coin*(1+.12*cycle);
  if(hp<m)L.push({k:'heal',name:'Riparazione scocca',desc:'Ripristina metà della salute',base:Math.round(50*PL.coin),ic:'heal',col:0x7dffb0,tag:'Salute',tc:'t4'});
@@ -62,7 +228,7 @@ function zItems(){
  return L.concat(pick4,bs)}
 function zDet(it){
  if(it.k==='weapon'){const W=WEAPONS[it.id],ev=EVOTXT[it.id]||{},wr=W.wear<.1?'bassa':W.wear<.3?'media':'alta';
-  return `<div class="st3"><span>DANNO<b>${W.dmg}</b></span><span>CADENZA<b>${(1/W.rate).toFixed(1).replace('.',',')}/s</b></span><span>USURA<b>${wr}</b></span></div>${ev[5]?`<p><em>Lv.5</em>${ev[5]}</p>`:''}${ev[10]?`<p><em>Lv.10</em>${ev[10]}</p>`:''}<p class="org">Da ${PLANETS[Math.max(0,W.pl)].name}</p>`}
+  return `<div class="st3"><span>DANNO<b>${W.dmg}</b></span><span>CADENZA<b>${(1/W.rate).toFixed(1).replace('.',',')}/s</b></span><span>CONSUMO<b>${wr}</b></span></div>${ev[5]?`<p><em>Lv.5</em>${ev[5]}</p>`:''}${ev[10]?`<p><em>Lv.10</em>${ev[10]}</p>`:''}<p class="org">Da ${PLANETS[Math.max(0,W.pl)].name}</p>`}
  if(it.k==='armor'){const A=ARMORS[it.id];return `<div class="st3"><span>DIFESA<b>+${Math.round(A.def*100)}%</b></span><span>SALUTE<b>+${A.hp}</b></span><span>LIVELLI<b>3</b></span></div><p><em>Lv.3</em>${A.pas}</p>`}
  if(it.k==='evo'){const A=ARMORS[it.id],l=SV.armors[it.id];return `<p><em>ORA</em>Lv.${l} di 3</p><p><em>DOPO</em>${l<2?'Difesa +5%, salute +15':A.pas}</p>`}
  if(it.k==='heal')return `<p><em>SALUTE</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} su ${maxHP()}</p>`;
@@ -77,9 +243,9 @@ function zBarHTML(){const t=zTier(),nx=ZTIER[t+1],s=SV.spent||0,f=nx?clamp((s-ZT
  return `<div class="loy px t${t}"><span class="sti">${ICON.star}</span><div><b>${t?'CLIENTE '+ZTIER[t][1].toUpperCase():'NUOVO CLIENTE'}${t?` <em>−${Math.round(ZTIER[t][2]*100)}%</em>`:''}</b><span class="lt"><i style="transform:scaleX(${f})"></i></span><small>${nx?`Spendi ancora ${(nx[0]-s).toLocaleString('it-IT')} per ${nx[1]}`:'Sconto massimo raggiunto'}</small></div></div><button class="btn rr${SV.coins<rc?' poor':''}" id="rrB"><span>RIFORNISCI</span><span><i class="cn"></i>${rc}</span></button>`}
 function zRerollCost(){return Math.max(1,Math.ceil((40+35*ZS.rr)*PL.coin*(1-zDisc())))}
 function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it');if(!card)return;audio();const i=+card.dataset.i,it=shopItems[i];if(!it)return;
- if(!b){if(ZS.sel!==i){ZS.sel=i;SND.tab();zPreview(it);zSay(ZK.pitch[it.k==='weapon'||it.k==='boost'?it.id:it.k]||it.desc,'show');renderShop(false);const c=ui('items').querySelector(`.it[data-i="${i}"]`);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
+ if(!b){if(ZS.sel!==i){ZS.sel=i;SND.tab();zPreview(it);zAct();zSay(zPitch(it),'show');renderShop(false);const c=ui('items').querySelector(`.it[data-i="${i}"]`);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
  if(it.done)return;const pr=zPrice(it);
- if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(pick(ZK.poor),'sad');toast('Monete insufficienti','warn');return}
+ zAct();if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:pr-SV.coins});toast('Monete insufficienti','warn');return}
  SV.coins-=pr;shownCoins=SV.coins;SND.buy();SND.mk('cash');
  if(it.k==='heal'){hp=Math.min(maxHP(),hp+maxHP()*.5);it.done=true}
  else if(it.k==='weapon'){SV.weapons[it.id]={lvl:1,xp:0,cond:100};it.done=true;toast(`${it.name} aggiunta alla barra armi`,'good');lvupIds.add(it.id)}
@@ -88,15 +254,19 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
  else if(it.k==='gadget'){SV.keys[SV.planet]=1;it.done=true;toast(`${it.name}: ora puoi aprire i varchi di ${PL.name}`,'good')}
  else if(it.k==='scanner'){SV.scan=1;it.done=true;toast('Scanner tattico: ora vedi la vita dei nemici','good')}
  else if(it.k==='boost'){ZB.pend[it.id]=1;it.done=true;toast(`${it.name}: attiva dal prossimo giro`,'good')}
- zSpend(pr);ZS.sel=i;zPreview(it,true);zSay(pick(ZK.buy[it.k]||ZK.buy.weapon),pr>2000?'laugh':'happy');SND.mercHappy();
+ zSpend(pr);ZS.sel=i;zPreview(it,true);{/* reazione all'acquisto: potere sbloccato, colpo grosso, ultime monete, altrimenti per tipo */
+  const t=it.k==='evo'&&SV.armors[it.id]===3?zPick(ZK.buy.evo3):pr>2000*PL.coin&&Math.random()<.5?zPick(ZK.big):SV.coins<pr*.15&&SV.coins<150*PL.coin&&Math.random()<.6?zPick(ZK.lastCoins):zPick(ZK.buy[it.k]||ZK.buy.weapon);
+  zSay(t,pr>2000?'laugh':'happy')}SND.mercHappy();
  save();barDirty=true;renderShop(false);const nb=ui('items').querySelector(`.buy[data-i="${i}"]`);if(nb)retrig(nb,'ok');retrig(ui('sCw'),'pop')}
-function zReroll(){audio();const c=zRerollCost(),btn=ui('rrB');if(SV.coins<c){retrig(btn,'no');SND.deny();zSay(pick(ZK.poor),'sad');return}
+function zReroll(){audio();zAct();const c=zRerollCost(),btn=ui('rrB');if(SV.coins<c){retrig(btn,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:c-SV.coins});return}
  SV.coins-=c;shownCoins=SV.coins;zSpend(c);ZS.rr++;const heal=shopItems.find(x=>x.k==='heal'&&!x.done);shopItems=zItems();if(!heal)shopItems=shopItems.filter(x=>x.k!=='heal');ZS.sel=-1;zPreview(null);
- zSay(pick(ZK.reroll),'think');SND.mk('reroll');renderShop(true);retrig(ui('sCw'),'pop')}
-function zOpen(){ZB.active={};zBst();ZS.sel=-1;ZS.rr=0;zInit();zPreview(null);let t;
- if(!SV.met){SV.met=1;t=ZK.first[0]}else if(arena&&arena.bd===2&&Math.random()<.75)t=pick(ZK.boss);else if(WORDER.some(id=>broken(id)))t=pick(ZK.broken);else if(hp<maxHP()*.35)t=pick(ZK.lowhp);else if(SV.coins>8000*PL.coin&&Math.random()<.4)t=pick(ZK.rich);else t=pick(ZK.hello[SV.planet]);
- setTimeout(()=>{if(state==='shop')zSay(t,'wave')},350)}
-function zLeave(){ZB.active=ZB.pend;ZB.pend={};if(ZB.active.scudo){shield=Math.max(shield,Math.round(maxHP()*.45));SND.shieldUp();fx.ring(R.x,.05,0,0xffd76a,2.5,.6)}zBst();zPreview(null);toast('Zarko: «'+pick(ZK.bye)+'»')}
+ zSay(zPick(ZS.rr>=3?ZK.rerollMany:ZK.reroll),ZS.rr>=3?'laugh':'think');SND.mk('reroll');renderShop(true);retrig(ui('sCw'),'pop')}
+function zOpen(){ZB.active={};zBst();ZS.sel=-1;ZS.rr=0;ZS.idle=0;ZS.nIdle=0;ZS.poke=0;ZS.tabs={};zInit();zPreview(null);const g=zGreet();ZS.q=Array.isArray(g[2])?g[2].slice():[];
+ setTimeout(()=>{if(state==='shop')zSay(g[0],g[1])},350)}
+function zLeave(){ZB.active=ZB.pend;ZB.pend={};if(ZB.active.scudo){shield=Math.max(shield,Math.round(maxHP()*.45));SND.shieldUp();fx.ring(R.x,.05,0,0xffd76a,2.5,.6)}zBst();zPreview(null);
+ /* congedo: avvisa se riparti malconcio o con l'arma in uso scarica, altrimenti saluta (o commenta le scorte prese) */
+ const bl=hp<maxHP()*.35&&shopItems.some(x=>x.k==='heal'&&!x.done)?ZK.byeLow:SV.sel!=='drone'&&broken(SV.sel)?ZK.byeDry:Object.keys(ZB.active).some(k=>ZB.active[k])&&Math.random()<.6?ZK.byeBoost:ZK.bye;
+ toast('Zarko: «'+zFmt(zPick(bl))+'»')}
 function zBst(){const el=ui('bst');if(!el)return;const ks=Object.keys(ZB.active).filter(k=>ZB.active[k]);el.innerHTML=ks.map(k=>`<span class="bc" style="--bc:${hex(ZBD[k].col)}" title="${ZBD[k].name}">${ICON[k]}</span>`).join('');el.hidden=!ks.length}
 /* --- bancone: piedistallo con anteprima 3D --- */
 function zInit(){if(ZS.ped)return;const r=shopM.userData.r,p=new THREE.Group();p.position.set(1.12,1.77,1.08);r.body.add(p);
@@ -115,7 +285,7 @@ function zPreview(it,sold){if(!ZS.pv)return;while(ZS.pv.children.length)ZS.pv.re
  const m=castAll(zModel(it));ZS.pv.add(m);ZS.pvT=0;ZS.sold=sold?1:0;ZS.beam.visible=true;ZS.beam.material.color.setHex(it.col);ZS.rim.material.color.setHex(it.col).multiplyScalar(HG);
  const p=new V3();ZS.pv.getWorldPosition(p);fx.flash(p.x,p.y,p.z,sold?0xffffff:it.col,sold?2.2:1.2,.25);fx.spark(p.x,p.y,p.z,sold?0xffe23a:it.col,sold?16:8,sold?5:3,{scroll:0});if(sold){fx.ring(p.x,p.y-.55,p.z,0xffe23a,1.4,.4)}SND.mk(sold?'sold':'show')}
 function zConfetti(){if(!ZS.ped)return;const p=new V3();ZS.ped.getWorldPosition(p);for(let i=0;i<40;i++)FXG.add({x:p.x-1+rnd(-1,1),y:p.y+1.5,z:p.z,vx:rnd(-3,3),vy:rnd(2,6),vz:rnd(-1,2),g:9,drag:1,life:rnd(.8,1.4),s0:.1,s1:.06,c:CC(pick([0xffe23a,0xff6ec7,0x37e0ff,0x7dffb0])),scroll:0})}
-function zkRig(dt){const lz=shopM.userData.r.lz,r=lz.userData.r;
+function zkRig(dt){const lz=shopM.userData.r.lz,r=lz.userData.r;zIdle(dt);
  if(ZS.pv&&ZS.pv.children[0]){ZS.pvT+=dt;const m=ZS.pv.children[0],u=Math.min(1,ZS.pvT/.4);ZS.pv.scale.setScalar(Math.max(.001,E.outB(u)));ZS.pv.rotation.y+=dt*1.1;ZS.pv.position.y=.62+Math.sin(T*2.4)*.04;if(ZS.sold&&ZS.pvT<.6)ZS.pv.scale.multiplyScalar(1+.25*Math.sin(ZS.pvT*30)*(1-ZS.pvT/.6))}
  if(ZS.beam&&ZS.beam.visible)ZS.beam.material.opacity=.12+.08*Math.sin(T*6);
  if(ZS.talk>0){ZS.talk-=dt;r.jaw.position.y=.03-.05*Math.abs(Math.sin(T*22));}else{}
