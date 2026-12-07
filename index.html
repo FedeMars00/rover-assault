@@ -223,7 +223,16 @@ svg{display:block}
 #armDr{container-type:size}
 @container (max-height:720px){#bar{grid-auto-rows:56px;gap:7px}#armHero{padding:8px;gap:6px}#armHero .hIc{width:50px;height:50px}#armHero .hTop{grid-template-columns:50px minmax(0,1fr)}#armHero .hD{-webkit-line-clamp:1}#armDr .drPan{gap:8px;top:calc(var(--pt) + 64px)}}
 @container (max-height:650px){#bar{grid-auto-rows:50px;gap:6px}#armHero .hD{display:none}#armHero .hIc{width:44px;height:44px}#armHero .hIc svg{width:28px;height:28px}#armHero .hTop{grid-template-columns:44px minmax(0,1fr);gap:9px}#armHero .hTx b{font-size:19px}#armDr .drPan{top:calc(var(--pt) + 60px);padding-top:10px}.slot .sL{font-size:9px}.slot .sI svg{width:24px;height:24px}.slot .sB{bottom:9px}}
-.opts [data-o=side],.opts [data-o=lang]{grid-column:1/-1}.opts [data-o=vib]{grid-column:span 2}.mopts [data-o=vib]{grid-column:1/-1}
+.opts [data-o=side]{grid-column:1/-1}
+/* lingua: selettore a due scelte, etichetta in entrambe le lingue perche' la trovi chiunque */
+.lsel{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:stretch}
+.lsel .lsl{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:7px;align-items:center;padding:0 4px 0 2px;color:#fff}
+.lsel .lsl svg{grid-row:1/3;width:18px;height:18px;color:var(--cyan)}
+.lsel .lsl b{font-size:12px;font-weight:800;letter-spacing:.12em;line-height:1}
+.lsel .lsl small{font-size:10px;font-weight:800;letter-spacing:.12em;color:#9aa6b2;line-height:1.2}
+.lsel .btn{font-size:13px;padding:11px 4px 9px}
+.lsel .btn[aria-checked=false]{--fg:#9a9a9a;--bd:#4a4a4a}
+.lsel .btn[aria-checked=true]{--bg:var(--cyan);--bg2:var(--teal);--fg:#000;--bd:#fff}.opts [data-o=vib]{grid-column:span 2}.mopts [data-o=vib]{grid-column:1/-1}
 #vig{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(var(--red) 0 25%,transparent 0 100%) 0 0/4px 4px;-webkit-mask:radial-gradient(ellipse at center,transparent 55%,#000 100%);mask:radial-gradient(ellipse at center,transparent 55%,#000 100%)}
 #vig.hit{animation:vh .4s steps(4)}@keyframes vh{0%{opacity:1}100%{opacity:0}}
 #lowV{display:none}
@@ -758,10 +767,11 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
   <!-- 7. OPZIONI -->
   <div class="mv" data-v="op" hidden>
     <section class="sheet px"><div class="opts mopts">
+      <div class="lsel" role="radiogroup" aria-label="Lingua / Language"><span class="lsl"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="4" y="0" width="4" height="1"/><rect x="2" y="1" width="2" height="1"/><rect x="8" y="1" width="2" height="1"/><rect x="1" y="2" width="1" height="2"/><rect x="10" y="2" width="1" height="2"/><rect x="0" y="4" width="1" height="4"/><rect x="11" y="4" width="1" height="4"/><rect x="1" y="8" width="1" height="2"/><rect x="10" y="8" width="1" height="2"/><rect x="2" y="10" width="2" height="1"/><rect x="8" y="10" width="2" height="1"/><rect x="4" y="11" width="4" height="1"/><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/><rect x="3" y="2" width="1" height="8"/><rect x="8" y="2" width="1" height="8"/></svg><b>LINGUA</b><small>LANGUAGE</small></span><button class="btn alt" data-lang="it" role="radio" lang="it">ITALIANO</button><button class="btn alt" data-lang="en" role="radio" lang="en">ENGLISH</button></div>
       <button class="btn alt" data-o="mus">MUSICA</button><button class="btn alt" data-o="sfx">SUONI</button>
       <button class="btn alt" data-o="eco">FPS</button><button class="btn alt" data-o="fx">EFFETTI VISIVI</button>
       <button class="btn alt" data-o="vib">VIBRAZIONE</button>
-      <button class="btn alt" data-o="side">LISTA ARMI</button><button class="btn alt" data-o="lang">LINGUA</button></div>
+      <button class="btn alt" data-o="side">LISTA ARMI</button></div>
       <p class="mhint" id="opHint" style="margin-top:14px"></p><button class="ib px" id="visB" hidden aria-label="Vista nitida" data-en-aria="Sharp view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button></section>
   </div>
 </div>
@@ -792,7 +802,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
   <section class="sheet px mid">
     <div class="otitle"><span data-en="PAUSE">PAUSA</span><small data-en="The run is on hold">La corsa è ferma</small></div>
     <button class="btn go" id="resB" data-en="RESUME ▶">RIPRENDI ▶</button>
-    <div class="opts"><button class="btn alt" id="oVis" hidden>VISTA</button><button class="btn alt" id="oMus" data-o="mus">MUSICA</button><button class="btn alt" id="oSfx" data-o="sfx">SUONI</button><button class="btn alt" id="oEco" data-o="eco">FPS</button><button class="btn alt" id="oFx" data-o="fx">EFFETTI VISIVI</button><button class="btn alt" data-o="vib">VIBRAZIONE</button><button class="btn alt" data-o="side">LISTA ARMI</button><button class="btn alt" data-o="lang">LINGUA</button></div>
+    <div class="opts"><button class="btn alt" id="oVis" hidden>VISTA</button><button class="btn alt" id="oMus" data-o="mus">MUSICA</button><button class="btn alt" id="oSfx" data-o="sfx">SUONI</button><button class="btn alt" id="oEco" data-o="eco">FPS</button><button class="btn alt" id="oFx" data-o="fx">EFFETTI VISIVI</button><button class="btn alt" data-o="vib">VIBRAZIONE</button><button class="btn alt" data-o="side">LISTA ARMI</button><div class="lsel" role="radiogroup" aria-label="Lingua / Language"><span class="lsl"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="4" y="0" width="4" height="1"/><rect x="2" y="1" width="2" height="1"/><rect x="8" y="1" width="2" height="1"/><rect x="1" y="2" width="1" height="2"/><rect x="10" y="2" width="1" height="2"/><rect x="0" y="4" width="1" height="4"/><rect x="11" y="4" width="1" height="4"/><rect x="1" y="8" width="1" height="2"/><rect x="10" y="8" width="1" height="2"/><rect x="2" y="10" width="2" height="1"/><rect x="8" y="10" width="2" height="1"/><rect x="4" y="11" width="4" height="1"/><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/><rect x="3" y="2" width="1" height="8"/><rect x="8" y="2" width="1" height="8"/></svg><b>LINGUA</b><small>LANGUAGE</small></span><button class="btn alt" data-lang="it" role="radio" lang="it">ITALIANO</button><button class="btn alt" data-lang="en" role="radio" lang="en">ENGLISH</button></div></div>
     <button class="btn alt go" id="quitB" style="font-size:15px" data-en="Quit the run (you keep the coins)">Abbandona la corsa (le monete restano)</button>
   </section>
 </div>
