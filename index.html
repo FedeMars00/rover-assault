@@ -298,7 +298,13 @@ svg{display:block}
 #bxD .pn{position:relative;width:min(520px,100%);max-height:calc(var(--vh) * 90);overflow-y:auto;padding:14px 16px calc(var(--pb) + 20px);--b:var(--c,#fff);scrollbar-width:none}
 #bxD .pn.in{animation:sup .3s steps(5)}
 #bxX{position:absolute;top:22px;right:24px;z-index:2;width:40px;height:40px;font-size:16px;--b:#fff}
-#bxC{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;background:#05070b;border:2px solid #2a2a2a}
+#bxC{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;background:#05070b;border:2px solid #2a2a2a;touch-action:none;cursor:grab;outline:none}
+#bxStage{position:relative}#bxC:active{cursor:grabbing}#bxC:focus-visible{border-color:var(--c)}
+#bxSz{position:absolute;left:10px;top:10px;display:flex;align-items:flex-end;gap:6px;padding:5px 7px 4px;background:rgba(0,0,0,.72);border:2px solid #2a2a2a;pointer-events:none;font-size:10px;font-weight:800;letter-spacing:.12em;color:#9a9a9a;line-height:1}
+#bxSz .br{display:flex;align-items:flex-end;gap:2px;height:12px}#bxSz i{width:4px;background:#2a2a2a}#bxSz i:nth-child(1){height:4px}#bxSz i:nth-child(2){height:6px}#bxSz i:nth-child(3){height:8px}#bxSz i:nth-child(4){height:10px}#bxSz i:nth-child(5){height:12px}#bxSz i.on{background:var(--c)}
+#bxSz b{min-width:18px;font-family:var(--disp);font-size:14px;letter-spacing:.04em;color:var(--c)}
+#bxHint{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:4px 8px 3px;background:rgba(0,0,0,.72);font-size:10px;font-weight:800;letter-spacing:.14em;color:#fff;white-space:nowrap;pointer-events:none;transition:opacity .4s steps(4)}
+#bxHint svg{width:16px;height:8px;color:var(--c)}#bxHint.off{opacity:0}
 .bxH{margin-top:12px}.bxTag{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--c);text-transform:uppercase}
 .bxH h3{margin:3px 0 0;font-family:var(--disp);font-size:clamp(24px,calc(var(--vw) * 8),32px);line-height:1;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 3px 0 var(--ext),0 5px 0 #000}
 .bxS{font-size:15px;line-height:1.45;margin:10px 0 4px}
@@ -649,7 +655,7 @@ svg{display:block}
   </div>
 </div>
 
-<div id="bxD" hidden><div class="bk"></div><div class="pn px"><button class="ib px" id="bxX" aria-label="Chiudi">✕</button><canvas id="bxC" width="200" height="150"></canvas><div id="bxT"></div></div></div>
+<div id="bxD" hidden><div class="bk"></div><div class="pn px"><button class="ib px" id="bxX" aria-label="Chiudi">✕</button><div id="bxStage"><canvas id="bxC" width="200" height="150" tabindex="0" role="img"></canvas><div id="bxSz" aria-hidden="false"><span>TAGLIA</span><span class="br"><i></i><i></i><i></i><i></i><i></i></span><b>M</b></div><div id="bxHint" aria-hidden="true"><svg viewBox="0 0 16 8" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/><rect x="12" y="1" width="1" height="6"/><rect x="13" y="2" width="1" height="4"/><rect x="14" y="3" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/></svg>TRASCINA PER RUOTARE</div></div><div id="bxT"></div></div></div>
 
 <div id="shop" class="scr" hidden>
   <section class="sheet px">
