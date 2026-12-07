@@ -87,19 +87,25 @@ function axTick(dt){
 function axClear(sh){if(sh)for(const s of sh)if(s.mk){s.mk.parent&&s.mk.parent.remove(s.mk);(efxPool.ring||(efxPool.ring=[])).push(s.mk);s.mk=null}for(const q of AX.zones){q.m.visible=false;AX.zpool.push(q.m)}AX.zones.length=0;AX.spin=0;AX.spinT=0}
 /* proiettili: forme */
 const AXB={
- i(g,col){P('oct',GL(0xdff6ff),.13,.13,.55,0,0,0,g);P('box',ADDM(col),.26,.26,.8,0,0,0,g)},
- g(g,col){P('sph',GL(col),.34,.34,.34,0,0,0,g);P('sph',ADDM(col),.62,.62,.62,0,0,0,g);P('sph',GL(0xffffff),.1,.1,.1,.08,.1,-.08,g)},
+ /* scheggia di ghiaccio: punta centrale + due schegge laterali, guaina e scia */
+ i(g,col){P('oct',SHOT.hot(0xdff6ff),.12,.12,.62,0,0,0,g);for(const s of[-1,1])P('oct',GL(0xdff6ff),.06,.06,.3,s*.08,0,.12,g).rotation.y=s*.4;P('oct',ADDM(col),.3,.3,.86,0,0,0,g);SHOT.tail(g,col,.18,.7,.35)},
+ /* globo acido: gelatina con riflesso e tre gocce che gli orbitano attorno */
+ g(g,col){P('sph',GL(col),.34,.34,.34,0,0,0,g);P('sph',ADDM(col),.62,.62,.62,0,0,0,g);P('sph',GL(0xffffff),.1,.1,.1,.08,.1,-.08,g);const o=new THREE.Group();g.add(o);for(let i=0;i<3;i++){const a=i*2.094;P('sph',GL(col),.1,.1,.1,Math.cos(a)*.3,Math.sin(a)*.3,0,o)}g.userData.rz=o;g.userData.rzs=9},
  r(g,col){const b=new THREE.Group();g.add(b);for(let i=0;i<3;i++){const a=i*2.094,p=P('box',M(col,{emissive:new THREE.Color(col).multiplyScalar(.35).getHex()}),.18,.06,.76,Math.sin(a)*.32,0,Math.cos(a)*.32,b);p.rotation.y=a+.5;P('box',GL(0xffffff),.03,.07,.6,Math.sin(a)*.32+Math.cos(a)*.08,0,Math.cos(a)*.32-Math.sin(a)*.08,b).rotation.y=a+.5}P('cyl6',MS(0x2b2f36),.26,.1,.26,0,0,0,b);P('cyl6',GL(col),.1,.12,.1,0,0,0,b);g.userData.spin=b},
- n(g,col){P('box',GL(0xffffff),.04,.04,.55,0,0,0,g);P('box',ADDM(col),.11,.11,.7,0,0,0,g)},
+ /* aculeo: stelo e punta conica, guaina sottile, scia */
+ n(g,col){P('box',SHOT.hot(col),.04,.04,.5,0,0,0,g);P('cone',SHOT.hot(col),.07,.22,.07,0,0,-.36,g).rotation.x=-Math.PI/2;P('box',ADDM(col),.11,.11,.7,0,0,0,g);SHOT.tail(g,col,.09,.6,.3)},
  mn(g,col){P('cyl6',MS(0x23262d),.62,.16,.62,0,0,0,g);P('cyl6',M(col),.5,.06,.5,0,.1,0,g);g.userData.light=P('sph',ADDM(0xff2a2a),.18,.18,.18,0,.18,0,g);for(let i=0;i<4;i++){const a=i*1.571;P('box',MS(0x5a5d66),.06,.12,.06,Math.cos(a)*.3,.12,Math.sin(a)*.3,g)}},
- fl(g,col){P('ico',ADDM(0xff6a00),.55,.55,.55,0,0,0,g);P('ico',ADDM(0xffb000),.32,.32,.32,0,0,0,g)},
+ /* fiamma: nucleo bianco caldo dentro due lingue additive */
+ fl(g,col){P('ico',ADDM(0xff6a00),.55,.55,.55,0,0,0,g);P('ico',ADDM(0xffb000),.32,.32,.32,0,0,0,g);P('sph',GL(0xfff2b0),.13,.13,.13,0,0,0,g)},
  mt(g,col){P('dode',MS(0x2a1a17),.62,.62,.62,0,0,0,g);P('ico',ADDM(0xff6a00),.86,.86,.86,0,0,.05,g);P('ico',ADDM(0xffb000),.5,.5,.5,0,0,0,g)},
- k(g,col){P('sph',GL(col),.13,.13,.13,0,0,0,g);P('box',ADDM(col),.2,.2,.42,0,0,0,g)},
+ /* pallettone: sfera incandescente con scia corta */
+ k(g,col){P('sph',SHOT.hot(col),.14,.14,.14,0,0,0,g);P('sph',ADDM(col),.3,.3,.3,0,0,0,g);SHOT.tail(g,col,.12,.55,.08)},
  h(g,col){P('sph',new THREE.MeshBasicMaterial({color:0x000000}),1.1,1.1,1.1,0,0,0,g);const r=new THREE.Group();g.add(r);const a=P('tor',new THREE.MeshBasicMaterial({color:col}),2.1,2.1,.6,0,0,0,r);a.rotation.x=Math.PI/2.4;P('tor',new THREE.MeshBasicMaterial({color:0xff7ae0}),1.5,1.5,.6,0,0,0,r).rotation.x=Math.PI/2.4;P('tor',GL(0xff00d8),2.6,2.6,.4,0,0,0,r).rotation.set(Math.PI/2,0,.6);g.userData.spin=r},
  w(g,col){if(!GEO.arc){GEO.arc=new THREE.TorusGeometry(1,.07,4,28,Math.PI*.62);GEO.arc.rotateZ(Math.PI/2-Math.PI*.31);GEO.arc.rotateX(-Math.PI/2);GEO.arc.translate(0,0,1)}
   const a=new THREE.Mesh(GEO.arc,ADDM(col));g.add(a);const b=new THREE.Mesh(GEO.arc,ADDM(0xffffff));b.scale.set(.96,.5,.96);b.position.z=.12;g.add(b);const c=new THREE.Mesh(GEO.arc,ADDM(col));c.scale.set(1.04,1.6,1.04);c.position.z=-.25;g.add(c)},
- c(g,col){P('oct',GL(col),.24,.24,.7,0,0,0,g);P('oct',ADDM(col),.42,.42,1,0,0,0,g)},
- c2(g,col){P('oct',GL(col),.13,.13,.38,0,0,0,g);P('box',ADDM(col),.2,.2,.5,0,0,0,g)},
+ /* cristallo: prisma con cuore bianco, tre frammenti che gli girano attorno, scia */
+ c(g,col){P('oct',GL(col),.24,.24,.72,0,0,0,g);P('oct',SHOT.hot(col),.1,.1,.5,0,0,-.05,g);P('oct',ADDM(col),.46,.46,1.05,0,0,0,g);const o=new THREE.Group();g.add(o);for(let i=0;i<3;i++){const a=i*2.094;P('oct',GL(0xffffff),.05,.05,.16,Math.cos(a)*.24,Math.sin(a)*.24,.1,o)}g.userData.rz=o;g.userData.rzs=6;SHOT.tail(g,col,.26,.9,.4)},
+ c2(g,col){P('oct',GL(col),.13,.13,.38,0,0,0,g);P('box',ADDM(col),.2,.2,.5,0,0,0,g);SHOT.tail(g,col,.12,.45,.2)},
 };
 /* traiettoria a parabola condivisa (acido, mine) */
 function axLob(s,dt){s.u+=dt/s.dur;const u=Math.min(1,s.u);s.x=lerp(s.sx,s.tx,u);s.z=lerp(s.sz,s.tz,u);s.y=lerp(s.y0||.8,.15,u)+s.h*Math.sin(Math.PI*u);s.m.rotation.x+=dt*9;s.m.rotation.z+=dt*5;

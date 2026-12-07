@@ -186,3 +186,15 @@ Per orientarsi basta cercare questi nomi con grep.
 - Lore del pianeta (`PLORE[0]`) aggiornata: le macchine restano in servizio, i batteri mangia-ferro sono nelle dune profonde (aggancio col boss).
 - Bestiario: `bxFit` misura il modello staccato dal perno (prima scala/rotazione del modello precedente falsavano l'inquadratura).
 - Test: `__cg.lastE()` (posizione dell'ultimo nemico creato con `__cg.spawn`), `__cg.killAll()`; ritratti con `window.__cam`.
+
+## Colpi: linguaggio visivo
+- Rover: forme affilate che puntano avanti (-z): nucleo bianco caldo (`SHOT.hot`), guaina additiva del colore dell'arma, scia conica che sfuma all'indietro (`SHOT.tail`, nel modello: i dardi non generano piu' particelle di scia). `buildShot`: `b` dardo al plasma, `p` lancia con anelli d'urto che scorrono (`ud.sl`, `SHOT.slide`), `s` granata con fascia, alette e spoletta lampeggiante (`ud.bl`), missile con ogiva, alette e scarico che tremola (`ud.fl`). Arsenale (`AXB`): scheggia di ghiaccio, globo acido con gocce in orbita (`ud.rz`), aculeo, pallettone, cristallo con frammenti rotanti, fiamma con nucleo caldo, schegge con scia. Restano attenuati da `dimShot`.
+- Nemici: forme tonde e spinose (`eModel`): [0] nucleo, [1] alone pulsato nel ciclo, anello scuro di contorno (`GEO.erim`, `BLKM`) che si legge su ogni suolo, 3 punte che girano col colpo. `es` = ordigno scuro con fascia gialla, luce rossa lampeggiante e alette. Tipi `EKC` (ghiaccio, acido, lava, vuoto) con la stessa struttura.
+- Animazioni generiche nel ciclo dei colpi del rover tramite `userData`: `rz`/`rzs` (rotazione attorno all'asse del colpo), `sl` (anelli che scorrono), `fl`/`fl0` (tremolio), `bl` (lampeggio).
+- Test: `__cg.shotKinds()`, `__cg.eshot(k,x,z)`; il fuoco si simula tenendo premuto il puntatore (non aprire la tendina armi: mette in pausa).
+
+## Vibrazione (HAPT)
+- Vibration API (Android/Chrome; su iPhone Safari non esiste e il pulsante si nasconde). Opzione VIBRAZIONE (`SV.vib`, `[data-o=vib]`), all'accensione un impulso di prova.
+- Disegni: colpito da proiettile = impatto secco + contraccolpo (`[a,24,a*.32]`, a = 13-38 ms secondo il danno sulla vita massima); esplosione o speronamento = botta, rimbalzo e coda; scudo = tocco da 7 ms; Velo che respinge = doppio tic; se il colpo porta sotto il 25% segue un battito (lub-dub); boss: colpo di grazia `bossBlow`, uno scoppio per esplosione della catena (`bossPop(k)`, durata secondo la dimensione), onda d'urto finale `bossFinal`; morte del rover `die`.
+- Priorita' (1 piccoli, 2 colpito, 3 boss, 4 morte): un disegno non viene interrotto da uno di priorita' minore finche' dura; colpi entro 70 ms non piu' forti vengono ignorati. Si ferma quando la pagina va in background.
+- Test: sostituire `navigator.vibrate` con un registratore (init script); `__cg.hurtT(d,ex)` infligge danno anche in god mode.

@@ -128,7 +128,7 @@ svg{display:block}
 #armTab.open{opacity:0;pointer-events:none}
 #armCur{display:grid;justify-items:center;gap:5px;width:100%}#armTab .xb{display:block;width:100%;height:3px;background:#2e2e2e;margin-top:-2px}#armTab .xb i{display:block;height:100%;transform-origin:left;background:var(--wc)}
 /* opzione LISTA ARMI A DESTRA */
-.opts [data-o=side]{grid-column:span 2}.mopts [data-o=side]{grid-column:1/-1}
+.opts [data-o=side]{grid-column:1/-1}.opts [data-o=vib]{grid-column:span 2}.mopts [data-o=vib]{grid-column:1/-1}
 .armR #armTab{left:auto;right:0;border-left:2px solid var(--b);border-right:0;box-shadow:-4px 4px 0 0 #000}
 .armR #armTab:active{transform:translateY(-50%) translateX(-3px)}
 .armR #armTab .tl{flex-direction:row-reverse}.armR #armTab .tl i{animation-name:chvR}@keyframes chvR{50%{transform:translateX(-3px)}}
@@ -604,6 +604,7 @@ svg{display:block}
     <section class="sheet px"><div class="opts mopts">
       <button class="btn alt" data-o="mus">MUSICA</button><button class="btn alt" data-o="sfx">SUONI</button>
       <button class="btn alt" data-o="eco">FPS</button><button class="btn alt" data-o="fx">EFFETTI VISIVI</button>
+      <button class="btn alt" data-o="vib">VIBRAZIONE</button>
       <button class="btn alt" data-o="side">LISTA ARMI</button></div>
       <p class="mhint" id="opHint" style="margin-top:14px"></p><button class="ib px" id="visB" hidden aria-label="Vista nitida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button></section>
   </div>
@@ -634,7 +635,7 @@ svg{display:block}
   <section class="sheet px mid">
     <div class="otitle"><span>PAUSA</span><small>La corsa è ferma</small></div>
     <button class="btn go" id="resB">RIPRENDI ▶</button>
-    <div class="opts"><button class="btn alt" id="oVis" hidden>VISTA</button><button class="btn alt" id="oMus" data-o="mus">MUSICA</button><button class="btn alt" id="oSfx" data-o="sfx">SUONI</button><button class="btn alt" id="oEco" data-o="eco">FPS</button><button class="btn alt" id="oFx" data-o="fx">EFFETTI VISIVI</button><button class="btn alt" data-o="side">LISTA ARMI</button></div>
+    <div class="opts"><button class="btn alt" id="oVis" hidden>VISTA</button><button class="btn alt" id="oMus" data-o="mus">MUSICA</button><button class="btn alt" id="oSfx" data-o="sfx">SUONI</button><button class="btn alt" id="oEco" data-o="eco">FPS</button><button class="btn alt" id="oFx" data-o="fx">EFFETTI VISIVI</button><button class="btn alt" data-o="vib">VIBRAZIONE</button><button class="btn alt" data-o="side">LISTA ARMI</button></div>
     <button class="btn alt go" id="quitB" style="font-size:15px">Abbandona la corsa (le monete restano)</button>
   </section>
 </div>
