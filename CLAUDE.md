@@ -155,6 +155,7 @@ Per orientarsi basta cercare questi nomi con grep.
 - Pausa (`pauseGame`): il tasto `#pauseB` risponde a `pointerdown` (con un dito che tiene premuto per sparare, il secondo tocco non genera `click`), chiude la tendina armi e rilascia il dito della pista; anche Esc/P da tastiera. Test multitocco con `Input.dispatchTouchEvent` via CDP.
 - Opzioni unificate: pulsanti `[data-o=mus|sfx|gfx|eco]` sia in pausa sia nella home, un solo gestore delegato, `renderOpts` aggiorna tutti.
 - Il volto disegnato del mercante e' stato rimosso: il fumetto e' a tutta larghezza con la punta verso Zarko.
+- Schermata d'attesa (`#wait`): sotto la manina animata la riga `.hints` con due comandi a icona (`.hn`: riquadro `.hi` + verbo `em` + azione `b`): TIENI PREMUTO / SPARA (stessa mano in piccolo che preme, anello `.rg` che si apre e colpi `.sb` che salgono, ritmo 1,2 s come la manina) e TRASCINA / STERZA (mano che scorre tra due frecce `.ar`). Ciano = giocatore (non piu' il quadratino rosso). Le animazioni CSS stanno su un `<g class="fg">` ESTERNO: la scala e la posizione della mano sono su un `<g>` interno, altrimenti l'animazione le sostituisce. Spente con `prefers-reduced-motion`.
 - Test: `#goB` e' dentro la vista pianeti (nascosta finche' non ci si entra): nei test usare `document.getElementById('goB').click()`; l'intro dura ~2 s prima del tocco di partenza.
 
 ## Formato 9:16 verticale fisso

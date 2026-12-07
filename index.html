@@ -273,11 +273,31 @@ svg{display:block}
 .finger .rip{position:absolute;left:5px;top:0;width:14px;height:14px;border:2px solid var(--cyan);border-radius:50%;opacity:0;animation:rip 1.2s ease-out infinite}
 @keyframes tap{0%,100%{transform:translateY(-2px)}18%,30%{transform:translateY(3px)}}
 @keyframes rip{0%,16%{opacity:0;transform:scale(.3)}24%{opacity:1}70%,100%{opacity:0;transform:scale(1.9)}}
-.hints{display:flex;gap:16px;font-size:14px;font-weight:700;color:#fff;padding:7px 12px 6px;--b:#555;box-shadow:none}
-.hints span{display:flex;gap:6px;align-items:center}
-.hints em{font-style:normal}
-.hints i{width:10px;height:10px;background:var(--red)}
-.hints i.m{background:transparent;box-shadow:inset 0 0 0 2px var(--cyan);width:16px}
+/* comandi sotto la manina: due icone pixel animate (dito che preme e spara, dito che scorre tra le frecce), ciano = giocatore */
+.hints{display:grid;grid-template-columns:1fr 1fr;padding:0;--b:#4a4a4a;box-shadow:4px 4px 0 0 rgba(0,0,0,.6);background:rgba(0,0,0,.82);animation:pin .3s .12s steps(4) backwards}
+.hints .hn{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px}
+.hints .hn+.hn{border-left:2px dashed #3a3a3a}
+.hints .hi{width:38px;height:38px;flex:none;display:grid;place-items:center;background:repeating-conic-gradient(#161b22 0 25%,#000 0 50%) 0 0/4px 4px;box-shadow:inset 0 0 0 2px var(--cyan)}
+.hints .hk{width:32px;height:32px;overflow:visible}
+.hk .hd{fill:#fff;stroke:#000;stroke-width:1.8;stroke-linejoin:round}
+.hk .sb,.hk .ar{fill:var(--cyan)}
+.hk .rg{fill:none;stroke:var(--cyan);stroke-width:2;transform-box:fill-box;transform-origin:center}
+.hints .ht{display:grid;gap:3px;line-height:1;text-align:left}
+.hints .ht em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.14em;color:#9aa6b2}
+.hints .ht b{font-family:var(--disp);font-size:16px;font-weight:700;letter-spacing:.06em;color:#fff}
+/* preme: la mano scende di poco, l'anello si apre, i colpi salgono dal polpastrello (stesso ritmo della manina sopra, 1,2 s) */
+.hf .fg{animation:hkF 1.2s ease-in-out infinite}
+.hf .rg{animation:hkR 1.2s ease-out infinite}
+.hf .sb{animation:hkB .6s linear infinite}
+/* scorre: la mano va da una freccia all'altra */
+.hs .fg{animation:hkS 1.8s ease-in-out infinite}
+.hs .ar{animation:hkA 1.8s ease-in-out infinite}
+@keyframes hkF{0%,100%{transform:none}35%,55%{transform:translateY(1.2px)}}
+@keyframes hkR{0%,30%{transform:scale(.4);opacity:0}40%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes hkB{0%{transform:translateY(4px);opacity:0}30%{opacity:1}100%{transform:translateY(-3px);opacity:0}}
+@keyframes hkS{0%,100%{transform:translateX(-3.5px)}50%{transform:translateX(3.5px)}}
+@keyframes hkA{0%,100%{opacity:1}25%,75%{opacity:.55}}
+@media(max-width:360px){.hints .hn{gap:8px;padding:7px 10px 7px 8px}.hints .ht b{font-size:14px}}
 .big{font-family:var(--disp);font-size:min(calc(var(--vw) * 42),180px);font-weight:700;line-height:1;color:#fff;text-shadow:0 6px 0 var(--ext),0 12px 0 #000}
 .big.pop{animation:cd .4s steps(5)}
 /* VIA!: entra come i numeri, resta un attimo, poi sfuma salendo */
@@ -611,7 +631,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 @media(max-width:360px){.logo span{font-size:42px}.hpw{max-width:none}}
 @media(max-height:700px){#route{top:calc(var(--pt) + 66px)}#sub{top:calc(var(--pt) + 112px)}#bossH{top:calc(var(--pt) + 110px)}#toasts{top:calc(var(--pt) + 146px)}.sheet{max-height:calc(var(--vh) * 66)}#shop .sheet{height:calc(var(--vh) * 64);max-height:calc(var(--vh) * 64)}.logo span{font-size:42px}.pc{width:276px;display:grid;grid-template-columns:120px minmax(0,1fr);grid-auto-rows:min-content;column-gap:10px;row-gap:2px;padding:0 10px 0 0;align-items:start}.pvw{grid-row:1/span 6;margin:0;border-bottom:0;border-right:2px solid var(--b);align-self:stretch}.pvw canvas{aspect-ratio:auto;width:100%;height:100%;min-height:124px;object-fit:contain}.pc b{margin-top:9px;font-size:17px}.pc small{font-size:12px}.pst{margin-top:2px}.pc .st,.pc .ub{margin:4px 0 9px}.pc .st{justify-self:start}.pvw .sgl{white-space:normal;width:86%;text-align:center;font-size:9px;line-height:1.1}.pc.sel .pvw::before{left:12%;top:14%}.pc.sel .pvw::after{right:12%;bottom:14%}.pc .lk{right:auto;left:96px}}
 @media(min-width:700px){#top,#route{max-width:620px;margin:0 auto;left:0;right:0}#route{left:14px;right:14px}}
-@media(prefers-reduced-motion:reduce){.prompt,.prompt::before,.finger svg,.finger .rip,.nd.cur b,#crit,.hp.low,#gBtn{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.prompt,.prompt::before,.finger svg,.finger .rip,.hints,.hk g,.nd.cur b,#crit,.hp.low,#gBtn{animation:none!important}}
 
 /* ===== mercante: bar tiki in legno, ottone e crema (colori fissi, uguali su ogni pianeta) ===== */
 #shop{--wd:#1d110b;--wd2:#26160e;--wd3:#3a2214;--brs:#c8843a;--gld:#ffc83d;--crm:#fff0d6;--crd:#e9d2ad;--cor:#ff6a3d;--shd:#0c0604;--dim:#e3c9a3;padding-top:calc(var(--pt) + 10px)}
@@ -765,7 +785,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
   <div class="evotop"><small id="evoPh">ANALISI ARMA</small><div class="evsteps" id="evoSteps"><i></i><i></i><i></i><i></i></div><h2 id="evoN"></h2><div id="evoLv"></div></div>
   <div class="evobot"><p id="evoInfo"></p><div class="evst px" id="evoSt"></div><p class="prompt px" id="evoGo" hidden><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b data-en="Touch and hold">Appoggia il dito</b><small data-en="to resume">per riprendere</small></span></p></div>
 </div>
-<div id="wait" class="scr nop center" hidden><p class="prompt px"><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b data-en="Touch and hold">Appoggia il dito</b><small id="waitP">per partire</small></span></p><div class="hints px"><span><i></i><em data-en="Hold: fire">Tieni premuto: spara</em></span><span><i class="m"></i><em data-en="Drag: steer">Trascina: sposta</em></span></div></div>
+<div id="wait" class="scr nop center" hidden><p class="prompt px"><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b data-en="Touch and hold">Appoggia il dito</b><small id="waitP">per partire</small></span></p><div class="hints px"><span class="hn"><span class="hi"><svg class="hk hf" viewBox="0 0 24 24" aria-hidden="true"><g class="sb"><rect x="10.3" y="0" width="3" height="4" rx=".8"/><rect x="10.3" y="5.2" width="3" height="2.2" rx=".8"/></g><circle class="rg" cx="11.8" cy="10.9" r="4.6"/><g class="fg"><g transform="translate(4.4 8.6) scale(.7)"><path class="hd" d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></g></g></svg></span><span class="ht"><em data-en="HOLD">TIENI PREMUTO</em><b data-en="FIRE">SPARA</b></span></span><span class="hn"><span class="hi"><svg class="hk hs" viewBox="0 0 24 24" aria-hidden="true"><g class="ar"><path d="M0 10.5 5.4 5.6v3.3h2.8v3.2H5.4v3.3z"/><path d="M24 10.5 18.6 5.6v3.3h-2.8v3.2h2.8v3.3z"/></g><g class="fg"><g transform="translate(4.4 8.6) scale(.7)"><path class="hd" d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></g></g></svg></span><span class="ht"><em data-en="DRAG">TRASCINA</em><b data-en="STEER">STERZA</b></span></span></div></div>
 <div id="count" class="scr nop center" hidden><b class="big" id="cN">3</b></div>
 
 <div id="pause" class="scr" hidden>
