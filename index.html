@@ -223,7 +223,7 @@ svg{display:block}
 #armDr{container-type:size}
 @container (max-height:720px){#bar{grid-auto-rows:56px;gap:7px}#armHero{padding:8px;gap:6px}#armHero .hIc{width:50px;height:50px}#armHero .hTop{grid-template-columns:50px minmax(0,1fr)}#armHero .hD{-webkit-line-clamp:1}#armDr .drPan{gap:8px;top:calc(var(--pt) + 64px)}}
 @container (max-height:650px){#bar{grid-auto-rows:50px;gap:6px}#armHero .hD{display:none}#armHero .hIc{width:44px;height:44px}#armHero .hIc svg{width:28px;height:28px}#armHero .hTop{grid-template-columns:44px minmax(0,1fr);gap:9px}#armHero .hTx b{font-size:19px}#armDr .drPan{top:calc(var(--pt) + 60px);padding-top:10px}.slot .sL{font-size:9px}.slot .sI svg{width:24px;height:24px}.slot .sB{bottom:9px}}
-.opts [data-o=side]{grid-column:1/-1}.opts [data-o=vib]{grid-column:span 2}.mopts [data-o=vib]{grid-column:1/-1}
+.opts [data-o=side],.opts [data-o=lang]{grid-column:1/-1}.opts [data-o=vib]{grid-column:span 2}.mopts [data-o=vib]{grid-column:1/-1}
 #vig{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(var(--red) 0 25%,transparent 0 100%) 0 0/4px 4px;-webkit-mask:radial-gradient(ellipse at center,transparent 55%,#000 100%);mask:radial-gradient(ellipse at center,transparent 55%,#000 100%)}
 #vig.hit{animation:vh .4s steps(4)}@keyframes vh{0%{opacity:1}100%{opacity:0}}
 #lowV{display:none}
@@ -275,6 +275,7 @@ svg{display:block}
 @keyframes rip{0%,16%{opacity:0;transform:scale(.3)}24%{opacity:1}70%,100%{opacity:0;transform:scale(1.9)}}
 .hints{display:flex;gap:16px;font-size:14px;font-weight:700;color:#fff;padding:7px 12px 6px;--b:#555;box-shadow:none}
 .hints span{display:flex;gap:6px;align-items:center}
+.hints em{font-style:normal}
 .hints i{width:10px;height:10px;background:var(--red)}
 .hints i.m{background:transparent;box-shadow:inset 0 0 0 2px var(--cyan);width:16px}
 .big{font-family:var(--disp);font-size:min(calc(var(--vw) * 42),180px);font-weight:700;line-height:1;color:#fff;text-shadow:0 6px 0 var(--ext),0 12px 0 #000}
@@ -410,6 +411,7 @@ svg{display:block}
 .planets::-webkit-scrollbar{display:none}
 .pc{flex:none;width:184px;scroll-snap-align:start;padding:0 10px 10px;text-align:left;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:3px;--b:#4a4a4a;color:#fff!important;box-shadow:4px 4px 0 0 var(--dred)}
 .pc.sel{--b:var(--cyan);box-shadow:4px 4px 0 0 var(--teal)}
+html[lang=en] .pc.sel::after{content:"SELECTED"}
 .pc.sel::after{content:"SCELTO";position:absolute;top:0;right:0;z-index:2;font-size:10px;font-weight:800;padding:2px 5px 1px;background:var(--cyan);color:#000}
 .pvw{position:relative;display:block;margin:0 -10px 6px;border-bottom:2px solid var(--b);background:#000}
 .pvw canvas{display:block;width:100%;aspect-ratio:3/2;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -448,6 +450,7 @@ svg{display:block}
 .armors{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding:3px}
 .ar{padding:9px 10px 8px;text-align:left;display:flex;flex-direction:column;gap:5px;--b:#4a4a4a;position:relative;box-shadow:4px 4px 0 0 #000}
 .ar.on{--b:var(--ag,var(--cyan));background-image:repeating-conic-gradient(color-mix(in srgb,var(--ag) 35%,#000) 0 25%,#000 0 100%);background-size:4px 4px;box-shadow:4px 4px 0 0 var(--dred)}
+html[lang=en] .ar.on::after{content:"EQUIPPED"}
 .ar.on::after{content:"INDOSSATA";position:absolute;top:-10px;right:6px;font-size:10px;font-weight:800;padding:1px 4px 0;background:#fff;color:#000}
 .ar .sw{display:flex;gap:3px}.ar .sw i{width:14px;height:14px;border:2px solid #000;outline:1px solid #555}
 .ar b{font-size:14px;line-height:1.1}
@@ -574,6 +577,7 @@ svg{display:block}
 .evobot{margin-top:auto;display:grid;gap:14px;justify-items:center;text-align:center}
 #evoInfo{margin:0;font-size:15px;font-weight:800;max-width:340px;color:#000;background:var(--yel);padding:3px 8px 2px;opacity:0}
 #evoInfo.on{animation:infIn .3s steps(5) forwards}@keyframes infIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+html[lang=en] #evoInfo.new::before{content:"NEW"}
 #evoInfo.new::before{content:"NUOVO";display:inline-block;margin-right:8px;padding:1px 5px 0;background:#000;color:var(--yel);font-size:11px;letter-spacing:.14em;vertical-align:2px}
 #evoInfo.new.on{animation:stamp .42s steps(6) forwards}@keyframes stamp{0%{opacity:0;transform:scale(1.7) rotate(-5deg)}55%{opacity:1;transform:scale(.93) rotate(-1.5deg)}100%{opacity:1;transform:rotate(-1.5deg)}}
 .evst{display:grid;gap:8px;width:min(330px,calc(var(--vw) * 88));padding:10px 12px;opacity:0;transform:translateY(16px);transition:opacity .22s steps(4),transform .22s steps(4);--b:#fff}
@@ -647,36 +651,37 @@ svg{display:block}
 <div id="app">
 <canvas id="c"></canvas>
 <div id="load">ROVER ASSAULT · CARICAMENTO…</div>
+<script>/* lingua gia' dal primo fotogramma: salvataggio, poi lingua del browser (stessa regola di game.js) */try{var s=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}'),l=s.lang||((s.earned||s.kills||s.coins)?'it':(/^it\b/i.test(navigator.language||'')?'it':'en'));if(l==='en'){document.documentElement.lang='en';document.getElementById('load').textContent='ROVER ASSAULT · LOADING…'}}catch(e){}</script>
 
 <div id="stV" aria-hidden="true"></div>
 <div id="hud" hidden>
   <div class="sts" id="sts" aria-live="polite"></div>
   <div id="top">
     <div class="hpw px">
-      <div class="hpl"><span class="tagp">PV</span><span id="hpT">100/100</span></div>
+      <div class="hpl"><span class="tagp" data-en="HP">PV</span><span id="hpT">100/100</span></div>
       <div class="hp" id="hpBox"><b id="hpTr"></b><i id="hpI"></i><em id="shI"></em><span class="seg"></span></div>
       <div class="bst" id="bst" hidden></div>
     </div>
     <div id="topR">
       <div class="coinbox px" id="hCw"><i class="cn" id="hCi"></i><span id="hC">0</span></div>
-      <button class="ib px" id="pauseB" aria-label="Pausa"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="2" width="2" height="6"/><rect x="6" y="2" width="2" height="6"/></svg></button>
+      <button class="ib px" id="pauseB" aria-label="Pausa" data-en-aria="Pause"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="2" width="2" height="6"/><rect x="6" y="2" width="2" height="6"/></svg></button>
     </div>
   </div>
   <div id="route" class="px">
     <span class="rg" id="rGiro">GIRO 1</span>
     <div class="rt"><i class="rf" id="progI"></i>
-      <span class="nd" data-n="0"><b></b><small>CORSA</small></span>
+      <span class="nd" data-n="0"><b></b><small data-en="RUN">CORSA</small></span>
       <span class="nd" data-n="1"><b></b><small>ARENA</small></span>
-      <span class="nd" data-n="2"><b></b><small>SOSTA</small></span>
+      <span class="nd" data-n="2"><b></b><small data-en="SHOP">SOSTA</small></span>
     </div>
   </div>
   <div id="sub" class="px" hidden></div>
   <div id="bossH" hidden><div class="bn"><b id="bossN"></b><small id="bossS"></small></div><div class="bb px"><i id="bossTr"></i><i id="bossI"></i><span class="half"></span></div></div>
-  <div id="crit" hidden>SALUTE CRITICA</div>
-  <button id="gBtn" class="btn" hidden><span class="gt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v4M20 12v3"/></svg>APRI VARCO</span><span class="gm"><i id="gMeter"></i></span></button>
-  <div id="drT" hidden><span>DRONI</span><b>0 s</b><i></i></div>
-  <button id="armTab" aria-label="Apri l'arsenale"><span id="armCur"></span><span class="tCh">ARMI</span></button>
-  <div id="armDr" hidden><div class="drBack"></div><div class="drPan"><div class="drHd"><span class="dT"><b>ARSENALE</b><small><em id="armCnt">0/20</em> · GIOCO IN PAUSA</small></span><button class="ib" id="armX" aria-label="Chiudi">✕</button></div><div id="armHero"></div><div class="dSec">RASTRELLIERA<span>tocca per equipaggiare</span></div><div id="bar"></div></div></div>
+  <div id="crit" hidden data-en="CRITICAL HEALTH">SALUTE CRITICA</div>
+  <button id="gBtn" class="btn" hidden><span class="gt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v4M20 12v3"/></svg><span data-en="OPEN GATE">APRI VARCO</span></span><span class="gm"><i id="gMeter"></i></span></button>
+  <div id="drT" hidden><span data-en="DRONES">DRONI</span><b>0 s</b><i></i></div>
+  <button id="armTab" aria-label="Apri l'arsenale" data-en-aria="Open the arsenal"><span id="armCur"></span><span class="tCh" data-en="GUNS">ARMI</span></button>
+  <div id="armDr" hidden><div class="drBack"></div><div class="drPan"><div class="drHd"><span class="dT"><b data-en="ARSENAL">ARSENALE</b><small><em id="armCnt">0/20</em> · <span data-en="GAME PAUSED">GIOCO IN PAUSA</span></small></span><button class="ib" id="armX" aria-label="Chiudi" data-en-aria="Close">✕</button></div><div id="armHero"></div><div class="dSec"><span data-en="WEAPON RACK">RASTRELLIERA</span><span data-en="tap to equip">tocca per equipaggiare</span></div><div id="bar"></div></div></div>
 </div>
 <div id="vig"></div><div id="lowV"></div><div id="fly"></div><div id="flashO"></div>
 <div id="banner"></div>
@@ -685,7 +690,7 @@ svg{display:block}
 <div id="menu" class="scr" hidden data-v="title">
   <!-- barra comune delle schermate: indietro, titolo, monete, audio -->
   <div class="mbar" id="mBar" hidden>
-    <button class="ib px back" id="mBack" aria-label="Indietro"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg></button>
+    <button class="ib px back" id="mBack" aria-label="Indietro" data-en-aria="Back"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg></button>
     <div class="mtl" id="mTitle"></div>
     <div class="coinbox px"><i class="cn"></i><span id="mC">0</span></div>
     <button class="ib px" id="muteB" aria-label="Audio"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="4" width="3" height="4"/><rect x="4" y="3" width="1" height="6"/><rect x="5" y="2" width="1" height="8"/><rect x="6" y="1" width="1" height="10"/><rect x="8" y="4" width="1" height="4"/><rect x="10" y="3" width="1" height="6"/></svg></button>
@@ -695,36 +700,36 @@ svg{display:block}
   <div class="mv" data-v="title" id="mvTitle">
     <div class="logo big"><span>ROVER</span><span class="l2">ASSAULT</span></div>
     <div class="ttag" lang="en">YOU CAN <span class="nt">(NOT)</span> BE SAFE</div>
-    <div class="tstart">TOCCA PER INIZIARE</div>
+    <div class="tstart" data-en="TAP TO START">TOCCA PER INIZIARE</div>
   </div>
 
   <!-- 2. BASE -->
   <div class="mv" data-v="hub" hidden>
     <div class="mstat" id="mStat"></div>
-    <div class="roth" id="rotH"><i>‹</i>TRASCINA PER RUOTARE<i>›</i></div>
+    <div class="roth" id="rotH"><i>‹</i><span data-en="DRAG TO ROTATE">TRASCINA PER RUOTARE</span><i>›</i></div>
     <div class="hub">
-      <button class="btn go hplay" data-go="pl"><span>GIOCA ▶</span><small id="hPl"></small></button>
+      <button class="btn go hplay" data-go="pl"><span data-en="PLAY ▶">GIOCA ▶</span><small id="hPl"></small></button>
       <div class="hgrid">
         <button class="hb px" data-go="ha" style="--c:var(--amb)"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="1" width="8" height="2"/><rect x="1" y="3" width="10" height="4"/><rect x="2" y="7" width="8" height="2"/><rect x="4" y="9" width="4" height="2"/><rect x="5" y="4" width="2" height="2" fill="#000"/></svg><span><b>HANGAR</b><small id="hHa"></small></span></button>
-        <button class="hb px" data-go="ar" style="--c:var(--cyan)"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="4" width="9" height="3"/><rect x="10" y="5" width="2" height="1"/><rect x="2" y="7" width="3" height="3"/><rect x="6" y="3" width="2" height="1"/></svg><span><b>ARSENALE</b><small id="hAr"></small></span></button>
-        <button class="hb px" data-go="bx" id="bxTab" style="--c:#7dffb0"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="2" width="6" height="8"/><rect x="1" y="4" width="2" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="9" y="7" width="2" height="1"/><rect x="4" y="0" width="1" height="2"/><rect x="7" y="0" width="1" height="2"/><rect x="4" y="4" width="1" height="1" fill="#000"/><rect x="7" y="4" width="1" height="1" fill="#000"/></svg><span><b>BESTIARIO</b><small id="hBx"></small></span></button>
-        <button class="hb px" data-go="op" style="--c:#fff"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="2" width="10" height="1"/><rect x="7" y="1" width="2" height="3"/><rect x="1" y="6" width="10" height="1"/><rect x="2" y="5" width="2" height="3"/><rect x="1" y="10" width="10" height="1"/><rect x="5" y="9" width="2" height="3"/></svg><span><b>OPZIONI</b><small>Audio, FPS, effetti</small></span></button>
+        <button class="hb px" data-go="ar" style="--c:var(--cyan)"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="4" width="9" height="3"/><rect x="10" y="5" width="2" height="1"/><rect x="2" y="7" width="3" height="3"/><rect x="6" y="3" width="2" height="1"/></svg><span><b data-en="ARSENAL">ARSENALE</b><small id="hAr"></small></span></button>
+        <button class="hb px" data-go="bx" id="bxTab" style="--c:#7dffb0"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="2" width="6" height="8"/><rect x="1" y="4" width="2" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="9" y="7" width="2" height="1"/><rect x="4" y="0" width="1" height="2"/><rect x="7" y="0" width="1" height="2"/><rect x="4" y="4" width="1" height="1" fill="#000"/><rect x="7" y="4" width="1" height="1" fill="#000"/></svg><span><b data-en="BESTIARY">BESTIARIO</b><small id="hBx"></small></span></button>
+        <button class="hb px" data-go="op" style="--c:#fff"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="2" width="10" height="1"/><rect x="7" y="1" width="2" height="3"/><rect x="1" y="6" width="10" height="1"/><rect x="2" y="5" width="2" height="3"/><rect x="1" y="10" width="10" height="1"/><rect x="5" y="9" width="2" height="3"/></svg><span><b data-en="OPTIONS">OPZIONI</b><small data-en="Audio, FPS, language">Audio, FPS, lingua</small></span></button>
       </div>
     </div>
   </div>
 
   <!-- 3. PIANETI -->
   <div class="mv" data-v="pl" hidden>
-    <section class="sheet px"><p class="mhint">Scegli dove atterrare</p><div class="tp"><div class="planets" id="planets"></div></div>
-      <div class="srow"><button class="btn go" id="goB">PARTI ▶</button></div></section>
+    <section class="sheet px"><p class="mhint" data-en="Choose where to land">Scegli dove atterrare</p><div class="tp"><div class="planets" id="planets"></div></div>
+      <div class="srow"><button class="btn go" id="goB" data-en="LAUNCH ▶">PARTI ▶</button></div></section>
   </div>
   <!-- 4. HANGAR -->
   <div class="mv" data-v="ha" hidden>
-    <section class="sheet px"><p class="mhint">Tocca un’armatura per indossarla, <span class="ih">i</span> per leggere il suo potere. Si comprano da Zarko</p><div class="tp"><div class="armors" id="mArm"></div></div></section>
+    <section class="sheet px"><p class="mhint" data-enh="Tap an armor to wear it, <span class=&quot;ih&quot;>i</span> to read its power. Zarko sells them">Tocca un’armatura per indossarla, <span class="ih">i</span> per leggere il suo potere. Si comprano da Zarko</p><div class="tp"><div class="armors" id="mArm"></div></div></section>
   </div>
   <!-- 5. ARSENALE -->
   <div class="mv" data-v="ar" hidden>
-    <section class="sheet px"><p class="mhint">Tocca un’arma per montarla: parti con quella. Salgono di livello combattendo</p><div class="tp"><div class="rows" id="mArs"></div></div></section>
+    <section class="sheet px"><p class="mhint" data-en="Tap a weapon to mount it: you start the run with it. Weapons level up in combat">Tocca un’arma per montarla: parti con quella. Salgono di livello combattendo</p><div class="tp"><div class="rows" id="mArs"></div></div></section>
   </div>
   <!-- 6. BESTIARIO -->
   <div class="mv" data-v="bx" hidden>
@@ -736,49 +741,49 @@ svg{display:block}
       <button class="btn alt" data-o="mus">MUSICA</button><button class="btn alt" data-o="sfx">SUONI</button>
       <button class="btn alt" data-o="eco">FPS</button><button class="btn alt" data-o="fx">EFFETTI VISIVI</button>
       <button class="btn alt" data-o="vib">VIBRAZIONE</button>
-      <button class="btn alt" data-o="side">LISTA ARMI</button></div>
-      <p class="mhint" id="opHint" style="margin-top:14px"></p><button class="ib px" id="visB" hidden aria-label="Vista nitida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button></section>
+      <button class="btn alt" data-o="side">LISTA ARMI</button><button class="btn alt" data-o="lang">LINGUA</button></div>
+      <p class="mhint" id="opHint" style="margin-top:14px"></p><button class="ib px" id="visB" hidden aria-label="Vista nitida" data-en-aria="Sharp view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button></section>
   </div>
 </div>
 
-<div id="arD" hidden><div class="bk"></div><div class="pn px"><button class="ib px" id="arX" aria-label="Chiudi">✕</button><div id="arT"></div></div></div>
-<div id="bxD" hidden><div class="bk"></div><div class="pn px"><button class="ib px" id="bxX" aria-label="Chiudi">✕</button><div id="bxStage"><canvas id="bxC" width="200" height="150" tabindex="0" role="img"></canvas><div id="bxSz" aria-hidden="false"><span>TAGLIA</span><span class="br"><i></i><i></i><i></i><i></i><i></i></span><b>M</b></div><div id="bxHint" aria-hidden="true"><svg viewBox="0 0 16 8" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/><rect x="12" y="1" width="1" height="6"/><rect x="13" y="2" width="1" height="4"/><rect x="14" y="3" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/></svg>TRASCINA PER RUOTARE</div></div><div id="bxT"></div></div></div>
+<div id="arD" hidden><div class="bk"></div><div class="pn px"><button class="ib px" id="arX" aria-label="Chiudi" data-en-aria="Close">✕</button><div id="arT"></div></div></div>
+<div id="bxD" hidden><div class="bk"></div><div class="pn px"><button class="ib px" id="bxX" aria-label="Chiudi" data-en-aria="Close">✕</button><div id="bxStage"><canvas id="bxC" width="200" height="150" tabindex="0" role="img"></canvas><div id="bxSz" aria-hidden="false"><span data-en="SIZE">TAGLIA</span><span class="br"><i></i><i></i><i></i><i></i><i></i></span><b>M</b></div><div id="bxHint" aria-hidden="true"><svg viewBox="0 0 16 8" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/><rect x="12" y="1" width="1" height="6"/><rect x="13" y="2" width="1" height="4"/><rect x="14" y="3" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/></svg><span data-en="DRAG TO ROTATE">TRASCINA PER RUOTARE</span></div></div><div id="bxT"></div></div></div>
 
 <div id="shop" class="scr" hidden>
-  <div class="ztop"><span class="zsg"><i></i>SOSTA · GIRO <span id="sCyc">1</span></span><div class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></div></div>
-  <div class="merch"><div class="bub" role="button" tabindex="0" aria-label="Parla con Zarko"><b>ZARKO</b><p id="say" aria-live="polite"></p></div></div>
+  <div class="ztop"><span class="zsg"><i></i><span data-en="PIT STOP · LOOP">SOSTA · GIRO</span>&nbsp;<span id="sCyc">1</span></span><div class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></div></div>
+  <div class="merch"><div class="bub" role="button" tabindex="0" aria-label="Parla con Zarko" data-en-aria="Talk to Zarko"><b>ZARKO</b><p id="say" aria-live="polite"></p></div></div>
   <section class="sheet px zsh">
-    <nav class="tabs"><button data-t="me" class="on">MERCE</button><button data-t="of">MUNIZIONI<i class="dot" id="ofDot" hidden></i></button><button data-t="am">ARMATURE</button></nav>
+    <nav class="tabs"><button data-t="me" class="on" data-en="GOODS">MERCE</button><button data-t="of"><span data-en="AMMO">MUNIZIONI</span><i class="dot" id="ofDot" hidden></i></button><button data-t="am" data-en="ARMOR">ARMATURE</button></nav>
     <div class="tp" data-p="me"><div class="zbar" id="zbar"></div><div class="items" id="items"></div></div>
     <div class="tp" data-p="of" hidden><div id="rep"></div></div>
     <div class="tp" data-p="am" hidden><div class="armors" id="sArm"></div></div>
-    <button class="btn go" id="leaveB">RIPARTI ▶</button>
+    <button class="btn go" id="leaveB" data-en="HIT THE ROAD ▶">RIPARTI ▶</button>
   </section>
 </div>
 
 <div id="evo" class="scr nop" hidden>
   <div class="evotop"><small id="evoPh">ANALISI ARMA</small><div class="evsteps" id="evoSteps"><i></i><i></i><i></i><i></i></div><h2 id="evoN"></h2><div id="evoLv"></div></div>
-  <div class="evobot"><p id="evoInfo"></p><div class="evst px" id="evoSt"></div><p class="prompt px" id="evoGo" hidden><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b>Appoggia il dito</b><small>per riprendere</small></span></p></div>
+  <div class="evobot"><p id="evoInfo"></p><div class="evst px" id="evoSt"></div><p class="prompt px" id="evoGo" hidden><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b data-en="Touch and hold">Appoggia il dito</b><small data-en="to resume">per riprendere</small></span></p></div>
 </div>
-<div id="wait" class="scr nop center" hidden><p class="prompt px"><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b>Appoggia il dito</b><small id="waitP">per partire</small></span></p><div class="hints px"><span><i></i>Tieni premuto: spara</span><span><i class="m"></i>Trascina: sposta</span></div></div>
+<div id="wait" class="scr nop center" hidden><p class="prompt px"><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b data-en="Touch and hold">Appoggia il dito</b><small id="waitP">per partire</small></span></p><div class="hints px"><span><i></i><em data-en="Hold: fire">Tieni premuto: spara</em></span><span><i class="m"></i><em data-en="Drag: steer">Trascina: sposta</em></span></div></div>
 <div id="count" class="scr nop center" hidden><b class="big" id="cN">3</b></div>
 
 <div id="pause" class="scr" hidden>
   <section class="sheet px mid">
-    <div class="otitle"><span>PAUSA</span><small>La corsa è ferma</small></div>
-    <button class="btn go" id="resB">RIPRENDI ▶</button>
-    <div class="opts"><button class="btn alt" id="oVis" hidden>VISTA</button><button class="btn alt" id="oMus" data-o="mus">MUSICA</button><button class="btn alt" id="oSfx" data-o="sfx">SUONI</button><button class="btn alt" id="oEco" data-o="eco">FPS</button><button class="btn alt" id="oFx" data-o="fx">EFFETTI VISIVI</button><button class="btn alt" data-o="vib">VIBRAZIONE</button><button class="btn alt" data-o="side">LISTA ARMI</button></div>
-    <button class="btn alt go" id="quitB" style="font-size:15px">Abbandona la corsa (le monete restano)</button>
+    <div class="otitle"><span data-en="PAUSE">PAUSA</span><small data-en="The run is on hold">La corsa è ferma</small></div>
+    <button class="btn go" id="resB" data-en="RESUME ▶">RIPRENDI ▶</button>
+    <div class="opts"><button class="btn alt" id="oVis" hidden>VISTA</button><button class="btn alt" id="oMus" data-o="mus">MUSICA</button><button class="btn alt" id="oSfx" data-o="sfx">SUONI</button><button class="btn alt" id="oEco" data-o="eco">FPS</button><button class="btn alt" id="oFx" data-o="fx">EFFETTI VISIVI</button><button class="btn alt" data-o="vib">VIBRAZIONE</button><button class="btn alt" data-o="side">LISTA ARMI</button><button class="btn alt" data-o="lang">LINGUA</button></div>
+    <button class="btn alt go" id="quitB" style="font-size:15px" data-en="Quit the run (you keep the coins)">Abbandona la corsa (le monete restano)</button>
   </section>
 </div>
 
 <div id="over" class="scr" hidden>
   <section class="sheet px mid">
-    <div class="otitle"><span>CORSA FINITA</span><small id="oSub"></small></div>
+    <div class="otitle"><span data-en="RUN OVER">CORSA FINITA</span><small id="oSub"></small></div>
     <div class="stats" id="oStats"></div>
     <div class="nextp px" id="oNext"></div>
-    <button class="btn go" id="againB">RIPARTI ▶</button>
-    <button class="btn alt go" id="menuB" style="font-size:16px">TORNA ALL'HANGAR</button>
+    <button class="btn go" id="againB" data-en="PLAY AGAIN ▶">RIPARTI ▶</button>
+    <button class="btn alt go" id="menuB" style="font-size:16px" data-en="BACK TO THE HANGAR">TORNA ALL'HANGAR</button>
   </section>
 </div>
 

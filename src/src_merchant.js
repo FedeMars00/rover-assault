@@ -169,7 +169,7 @@ const ZK={
 const ZH=[];
 function zPick(a){if(!a||!a.length)return '';const ok=a.filter(t=>!ZH.includes(t)),t=pick(ok.length?ok:a);ZH.push(t);if(ZH.length>40)ZH.shift();return t}
 function zFmt(t,o){o=o||{};const w=WEAPONS[SV.sel]||WEAPONS.blaster,A=ARMORS[SV.worn];
- return t.replace(/\{(\w+)\}/g,(m,k)=>k==='boss'?BOSS[SV.planet].name:k==='zona'?WV.n:k==='pianeta'?PL.name:k==='arma'?w.name:k==='armatura'?(A?A.name:'corazza'):k==='giro'?String(cycle+1):k==='monete'?Math.floor(SV.coins).toLocaleString('it-IT'):k==='manca'?Math.ceil(o.manca||0).toLocaleString('it-IT'):m)}
+ return t.replace(/\{(\w+)\}/g,(m,k)=>k==='boss'?BOSS[SV.planet].name:k==='zona'?wvName():k==='pianeta'?PL.name:k==='arma'?w.name:k==='armatura'?(A?A.name:$t('corazza','plating')):k==='giro'?String(cycle+1):k==='monete'?NF(Math.floor(SV.coins)):k==='manca'?NF(Math.ceil(o.manca||0)):m)}
 /* saluto: cio' che e' appena successo conta piu' del pianeta (boss, armi a secco, salute, stati), poi una scelta pesata */
 function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>k!=='drone'&&SV.weapons[k]);SV.zpl=SV.zpl||{};
  if(!SV.met){SV.met=1;SV.zpl[P]=1;return[ZK.first[0],'wave',[ZK.first[1],ZK.first[2]]]}
@@ -182,7 +182,7 @@ function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>
  const sk=Object.keys(ST).filter(k=>ZK.status[k]);if(sk.length&&Math.random()<.7)return[ZK.status[pick(sk)],'laugh']
  if(cur&&SV.sel!=='drone'&&cur.cond<25)return[zPick(ZK.lowAmmo),'think']
  const o=[[zPick(ZK.hello[P]),'wave',3]];
- if(ZK.zone[WV.n]&&!ZH.includes(ZK.zone[WV.n]))o.push([ZK.zone[WV.n],'wave',2.2]);
+ {const zl=ZK.zone[wvKey()];if(zl&&!ZH.includes(zl))o.push([zl,'wave',2.2])}
  if(cycle>=2)o.push([zPick(ZK.vet),'happy',1.4]);
  if(SV.coins>8000*PL.coin)o.push([zPick(ZK.rich),'laugh',1.2]);
  if(shopItems.length&&SV.coins<Math.min(...shopItems.map(zPrice)))o.push([zPick(ZK.broke),'sad',2]);
@@ -211,50 +211,50 @@ const ZB={pend:{},active:{}};
 function zTier(){const s=SV.spent||0;let t=0;for(let i=0;i<ZTIER.length;i++)if(s>=ZTIER[i][0])t=i;return t}
 function zDisc(){return ZTIER[zTier()][2]}
 function zPrice(it){return Math.max(1,Math.ceil(it.base*(1-zDisc())))}
-function zSpend(n){const t0=zTier();SV.spent=(SV.spent||0)+n;const t1=zTier();if(t1>t0){setTimeout(()=>{toast(`Fedeltà: cliente ${ZTIER[t1][1]}, sconto ${Math.round(ZTIER[t1][2]*100)}%`,'good');zSay(ZK.loyal[t1],'laugh');ZS.idle=0;SND.mk('tier');zConfetti()},500)}}
+function zSpend(n){const t0=zTier();SV.spent=(SV.spent||0)+n;const t1=zTier();if(t1>t0){setTimeout(()=>{toast($t(`Fedeltà: cliente ${ZTIER[t1][1]}, sconto ${Math.round(ZTIER[t1][2]*100)}%`,`Loyalty: ${ZTIER[t1][1]} customer, ${Math.round(ZTIER[t1][2]*100)}% off`),'good');zSay(ZK.loyal[t1],'laugh');ZS.idle=0;SND.mk('tier');zConfetti()},500)}}
 function zSay(t,mood,o){if(!t)return;t=zFmt(t,o);sayText(t);ZS.talk=t.length*.024+.1;if(mood){ZS.mood=mood;ZS.mt=mood==='laugh'?1.3:mood==='sad'?1.8:2.2}const lz=shopM.userData.r.lz.userData.r.st;if(mood==='happy'||mood==='laugh')lz.happy=.7}
 function zItems(){
  const maxP=SV.planets-1,L=[],pool=[],m=maxHP(),k=PL.coin*(1+.12*cycle);
- if(hp<m)L.push({k:'heal',name:'Riparazione scocca',desc:'Ripristina metà della salute',base:Math.round(50*PL.coin),ic:'heal',col:0x7dffb0,tag:'Salute',tc:'t4'});
- for(const id of WORDER){const W=WEAPONS[id];if(!SV.weapons[id]&&W.pl<=maxP)pool.push({k:'weapon',id,name:W.name,desc:W.desc,base:W.price,ic:id,col:W.col,tag:'Nuova arma',tc:''})}
+ if(hp<m)L.push({k:'heal',name:$t('Riparazione scocca','Hull repair'),desc:$t('Ripristina metà della salute','Restores half your health'),base:Math.round(50*PL.coin),ic:'heal',col:0x7dffb0,tag:$t('Salute','Health'),tc:'t4'});
+ for(const id of WORDER){const W=WEAPONS[id];if(!SV.weapons[id]&&W.pl<=maxP)pool.push({k:'weapon',id,name:W.name,desc:W.desc,base:W.price,ic:id,col:W.col,tag:$t('Nuova arma','New weapon'),tc:''})}
  for(const id of AORDER){const A=ARMORS[id];if(A.pl<0)continue;const l=SV.armors[id];
-  if(l==null&&A.pl<=maxP)pool.push({k:'armor',id,name:A.name,desc:`Difesa +${Math.round(A.def*100)}% · salute +${A.hp}`,base:A.price,ic:'armor',col:A.glow,tag:'Armatura',tc:'t2'});
-  else if(l!=null&&l<3)pool.push({k:'evo',id,name:`${A.name} → Lv.${l+1}`,desc:l<2?'Difesa +5% · salute +15':'Sblocca: '+A.pas,base:Math.round(A.price*[.6,1.2,2.2][l]),ic:'up',col:A.glow,tag:'Evoluzione',tc:'t3'})}
- if(!SV.scan&&SV.planet>=GADGETS.scanner.pl)L.push({k:'scanner',id:'scanner',name:GADGETS.scanner.name,desc:GADGETS.scanner.desc,base:Math.round(GADGETS.scanner.price*PL.coin),ic:'scan',col:0x37e0ff,tag:'Accessorio',tc:'t2'});
- if(!hasKey())pool.push({k:'gadget',id:'chiave',name:keyName(),desc:`Apre i varchi di ${PL.name}: vale solo su questo pianeta`,base:Math.round(GADGETS.chiave.price*PL.coin),ic:'key',col:0x37e0ff,tag:'Chiave',tc:'t2'});
+  if(l==null&&A.pl<=maxP)pool.push({k:'armor',id,name:A.name,desc:$t(`Difesa +${Math.round(A.def*100)}% · salute +${A.hp}`,`Defense +${Math.round(A.def*100)}% · health +${A.hp}`),base:A.price,ic:'armor',col:A.glow,tag:$t('Armatura','Armor'),tc:'t2'});
+  else if(l!=null&&l<3)pool.push({k:'evo',id,name:`${A.name} → Lv.${l+1}`,desc:l<2?$t('Difesa +5% · salute +15','Defense +5% · health +15'):$t('Sblocca: ','Unlocks: ')+A.pas,base:Math.round(A.price*[.6,1.2,2.2][l]),ic:'up',col:A.glow,tag:$t('Evoluzione','Upgrade'),tc:'t3'})}
+ if(!SV.scan&&SV.planet>=GADGETS.scanner.pl)L.push({k:'scanner',id:'scanner',name:GADGETS.scanner.name,desc:GADGETS.scanner.desc,base:Math.round(GADGETS.scanner.price*PL.coin),ic:'scan',col:0x37e0ff,tag:$t('Accessorio','Gadget'),tc:'t2'});
+ if(!hasKey())pool.push({k:'gadget',id:'chiave',name:keyName(),desc:$t(`Apre i varchi di ${PL.name}: vale solo su questo pianeta`,`Opens the gates on ${PL.name}: works on this planet only`),base:Math.round(GADGETS.chiave.price*PL.coin),ic:'key',col:0x37e0ff,tag:$t('Chiave','Key'),tc:'t2'});
  pool.sort(()=>Math.random()-.5);const pick4=pool.slice(0,4);
  if(pick4.length){const s=pick(pick4);s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
- const bs=Object.keys(ZBD).filter(id=>!ZB.pend[id]).sort(()=>Math.random()-.5).slice(0,cycle>=1?2:1).map(id=>({k:'boost',id,name:ZBD[id].name,desc:ZBD[id].desc,base:Math.round(ZBD[id].price*k),ic:id,col:ZBD[id].col,tag:'Scorta',tc:'t5'}));
+ const bs=Object.keys(ZBD).filter(id=>!ZB.pend[id]).sort(()=>Math.random()-.5).slice(0,cycle>=1?2:1).map(id=>({k:'boost',id,name:ZBD[id].name,desc:ZBD[id].desc,base:Math.round(ZBD[id].price*k),ic:id,col:ZBD[id].col,tag:$t('Scorta','Supply'),tc:'t5'}));
  return L.concat(pick4,bs)}
 function zDet(it){
- if(it.k==='weapon'){const W=WEAPONS[it.id],ev=EVOTXT[it.id]||{},wr=W.wear<.1?'bassa':W.wear<.3?'media':'alta';
-  return `<div class="st3"><span>DANNO<b>${W.dmg}</b></span><span>CADENZA<b>${(1/W.rate).toFixed(1).replace('.',',')}/s</b></span><span>CONSUMO<b>${wr}</b></span></div>${ev[5]?`<p><em>Lv.5</em>${ev[5]}</p>`:''}${ev[10]?`<p><em>Lv.10</em>${ev[10]}</p>`:''}<p class="org">Da ${PLANETS[Math.max(0,W.pl)].name}</p>`}
- if(it.k==='armor'){const A=ARMORS[it.id];return `<div class="st3"><span>DIFESA<b>+${Math.round(A.def*100)}%</b></span><span>SALUTE<b>+${A.hp}</b></span><span>LIVELLI<b>3</b></span></div><p><em>Lv.3</em>${A.pas}</p>`}
- if(it.k==='evo'){const A=ARMORS[it.id],l=SV.armors[it.id];return `<p><em>ORA</em>Lv.${l} di 3</p><p><em>DOPO</em>${l<2?'Difesa +5%, salute +15':A.pas}</p>`}
- if(it.k==='heal')return `<p><em>SALUTE</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} su ${maxHP()}</p>`;
- if(it.k==='scanner')return `<p><em>EFFETTO</em>Barra della vita sopra ogni nemico (non i boss, che l'hanno già in alto)</p><p><em>VALE</em>Su tutti i pianeti, per sempre. Niente livelli</p>`;
- if(it.k==='gadget')return `<p><em>USO</em>Attraversa il varco della diramazione: si apre e porta alla strada con più monete e più rischi</p><p><em>VALE</em>Solo su ${PL.name}, per sempre</p>`;
- if(it.k==='boost')return `<p><em>DURATA</em>Tutto il prossimo giro, dalla partenza alla prossima sosta</p>`;
+ if(it.k==='weapon'){const W=WEAPONS[it.id],ev=EVOTXT[it.id]||{},wr=W.wear<.1?$t('bassa','low'):W.wear<.3?$t('media','medium'):$t('alta','high');
+  return `<div class="st3"><span>${$t('DANNO','DAMAGE')}<b>${W.dmg}</b></span><span>${$t('CADENZA','RATE')}<b>${EN?(1/W.rate).toFixed(1):(1/W.rate).toFixed(1).replace('.',',')}/s</b></span><span>${$t('CONSUMO','AMMO USE')}<b>${wr}</b></span></div>${ev[5]?`<p><em>Lv.5</em>${ev[5]}</p>`:''}${ev[10]?`<p><em>Lv.10</em>${ev[10]}</p>`:''}<p class="org">${$t('Da','From')} ${PLANETS[Math.max(0,W.pl)].name}</p>`}
+ if(it.k==='armor'){const A=ARMORS[it.id];return `<div class="st3"><span>${$t('DIFESA','DEFENSE')}<b>+${Math.round(A.def*100)}%</b></span><span>${$t('SALUTE','HEALTH')}<b>+${A.hp}</b></span><span>${$t('LIVELLI','LEVELS')}<b>3</b></span></div><p><em>Lv.3</em>${A.pas}</p>`}
+ if(it.k==='evo'){const A=ARMORS[it.id],l=SV.armors[it.id];return `<p><em>${$t('ORA','NOW')}</em>Lv.${l} ${$t('di','of')} 3</p><p><em>${$t('DOPO','NEXT')}</em>${l<2?$t('Difesa +5%, salute +15','Defense +5%, health +15'):A.pas}</p>`}
+ if(it.k==='heal')return `<p><em>${$t('SALUTE','HEALTH')}</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} ${$t('su','of')} ${maxHP()}</p>`;
+ if(it.k==='scanner')return $t(`<p><em>EFFETTO</em>Barra della vita sopra ogni nemico (non i boss, che l'hanno già in alto)</p><p><em>VALE</em>Su tutti i pianeti, per sempre. Niente livelli</p>`,`<p><em>EFFECT</em>A health bar above every enemy (not bosses: theirs is already at the top)</p><p><em>WORKS</em>On every planet, forever. No levels</p>`);
+ if(it.k==='gadget')return $t(`<p><em>USO</em>Attraversa il varco della diramazione: si apre e porta alla strada con più monete e più rischi</p><p><em>VALE</em>Solo su ${PL.name}, per sempre</p>`,`<p><em>USE</em>Drive through the detour gate: it opens onto a road with more coins and more danger</p><p><em>WORKS</em>On ${PL.name} only, forever</p>`);
+ if(it.k==='boost')return $t(`<p><em>DURATA</em>Tutto il prossimo giro, dalla partenza alla prossima sosta</p>`,`<p><em>LASTS</em>The whole next loop, from the start to the next pit stop</p>`);
  return `<p>${it.desc}</p>`}
 function zItemsHTML(stagger){
- if(!shopItems.length)return '<p class="empty">Oggi il carico è vuoto.</p>';
+ if(!shopItems.length)return `<p class="empty">${$t('Oggi il carico è vuoto.','The hold is empty today.')}</p>`;
  return shopItems.map((it,i)=>{const pr=zPrice(it),full=it.sale?it.base0:it.base,disc=pr<full;
-  return `<div class="it px${it.done?' done':''}${ZS.sel===i?' sel':''}${it.sale?' sale':''}" data-i="${i}" style="${stagger?`animation-delay:${.06+i*.05}s`:'animation:none'}"><span class="ic" style="--ic:${hex(it.col)}">${ICON[it.ic]}</span><div>${it.tag?`<span class="tag ${it.tc||''}">${it.tag.toUpperCase()}</span>`:''}${it.sale?'<span class="tag sl">OFFERTA −30%</span>':''}<b>${it.name}</b><small>${it.desc}</small>${ZS.sel===i?`<div class="det">${zDet(it)}</div>`:''}</div><button class="btn gold buy${!it.done&&SV.coins<pr?' poor':''}" data-i="${i}" ${it.done?'disabled':''}>${it.done?'PRESO':`${disc?`<s>${full}</s>`:''}<span><i class="cn"></i>${pr}</span>`}</button></div>`}).join('')}
+  return `<div class="it px${it.done?' done':''}${ZS.sel===i?' sel':''}${it.sale?' sale':''}" data-i="${i}" style="${stagger?`animation-delay:${.06+i*.05}s`:'animation:none'}"><span class="ic" style="--ic:${hex(it.col)}">${ICON[it.ic]}</span><div>${it.tag?`<span class="tag ${it.tc||''}">${it.tag.toUpperCase()}</span>`:''}${it.sale?`<span class="tag sl">${$t('OFFERTA −30%','DEAL −30%')}</span>`:''}<b>${it.name}</b><small>${it.desc}</small>${ZS.sel===i?`<div class="det">${zDet(it)}</div>`:''}</div><button class="btn gold buy${!it.done&&SV.coins<pr?' poor':''}" data-i="${i}" ${it.done?'disabled':''}>${it.done?$t('PRESO','BOUGHT'):`${disc?`<s>${full}</s>`:''}<span><i class="cn"></i>${pr}</span>`}</button></div>`}).join('')}
 function zBarHTML(){const t=zTier(),nx=ZTIER[t+1],s=SV.spent||0,f=nx?clamp((s-ZTIER[t][0])/(nx[0]-ZTIER[t][0]),0,1):1,rc=zRerollCost();
- return `<div class="loy px t${t}"><span class="sti">${ICON.star}</span><div><b>${t?'CLIENTE '+ZTIER[t][1].toUpperCase():'NUOVO CLIENTE'}${t?` <em>−${Math.round(ZTIER[t][2]*100)}%</em>`:''}</b><span class="lt"><i style="transform:scaleX(${f})"></i></span><small>${nx?`Spendi ancora ${(nx[0]-s).toLocaleString('it-IT')} per ${nx[1]}`:'Sconto massimo raggiunto'}</small></div></div><button class="btn rr${SV.coins<rc?' poor':''}" id="rrB"><span>RIFORNISCI</span><span><i class="cn"></i>${rc}</span></button>`}
+ return `<div class="loy px t${t}"><span class="sti">${ICON.star}</span><div><b>${t?$t('CLIENTE '+ZTIER[t][1].toUpperCase(),ZTIER[t][1].toUpperCase()+' CUSTOMER'):$t('NUOVO CLIENTE','NEW CUSTOMER')}${t?` <em>−${Math.round(ZTIER[t][2]*100)}%</em>`:''}</b><span class="lt"><i style="transform:scaleX(${f})"></i></span><small>${nx?$t(`Spendi ancora ${NF(nx[0]-s)} per ${nx[1]}`,`Spend ${NF(nx[0]-s)} more for ${nx[1]}`):$t('Sconto massimo raggiunto','Top discount reached')}</small></div></div><button class="btn rr${SV.coins<rc?' poor':''}" id="rrB"><span>${$t('RIFORNISCI','RESTOCK')}</span><span><i class="cn"></i>${rc}</span></button>`}
 function zRerollCost(){return Math.max(1,Math.ceil((40+35*ZS.rr)*PL.coin*(1-zDisc())))}
 function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it');if(!card)return;audio();const i=+card.dataset.i,it=shopItems[i];if(!it)return;
  if(!b){if(ZS.sel!==i){ZS.sel=i;SND.tab();zPreview(it);zAct();zSay(zPitch(it),'show');renderShop(false);const c=ui('items').querySelector(`.it[data-i="${i}"]`);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
  if(it.done)return;const pr=zPrice(it);
- zAct();if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:pr-SV.coins});toast('Monete insufficienti','warn');return}
+ zAct();if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:pr-SV.coins});toast($t('Monete insufficienti','Not enough coins'),'warn');return}
  SV.coins-=pr;shownCoins=SV.coins;SND.buy();SND.mk('cash');
  if(it.k==='heal'){hp=Math.min(maxHP(),hp+maxHP()*.5);it.done=true}
- else if(it.k==='weapon'){SV.weapons[it.id]={lvl:1,xp:0,cond:100};it.done=true;toast(`${it.name} aggiunta alla barra armi`,'good');lvupIds.add(it.id)}
- else if(it.k==='armor'){SV.armors[it.id]=0;const r=hp/maxHP();SV.worn=it.id;hp=maxHP()*r;applyLook();armorFx();it.done=true;toast(`Indossi ${ARMORS[it.id].name}`,'good')}
- else if(it.k==='evo'){SV.armors[it.id]++;it.done=true;if(SV.worn===it.id){applyLook();armorFx()}if(SV.armors[it.id]===3)toast('Effetto passivo sbloccato','good')}
- else if(it.k==='gadget'){SV.keys[SV.planet]=1;it.done=true;toast(`${it.name}: ora puoi aprire i varchi di ${PL.name}`,'good')}
- else if(it.k==='scanner'){SV.scan=1;it.done=true;toast('Scanner tattico: ora vedi la vita dei nemici','good')}
- else if(it.k==='boost'){ZB.pend[it.id]=1;it.done=true;toast(`${it.name}: attiva dal prossimo giro`,'good')}
+ else if(it.k==='weapon'){SV.weapons[it.id]={lvl:1,xp:0,cond:100};it.done=true;toast($t(`${it.name} aggiunta alla barra armi`,`${it.name} added to your weapons`),'good');lvupIds.add(it.id)}
+ else if(it.k==='armor'){SV.armors[it.id]=0;const r=hp/maxHP();SV.worn=it.id;hp=maxHP()*r;applyLook();armorFx();it.done=true;toast($t(`Indossi ${ARMORS[it.id].name}`,`Now wearing ${ARMORS[it.id].name}`),'good')}
+ else if(it.k==='evo'){SV.armors[it.id]++;it.done=true;if(SV.worn===it.id){applyLook();armorFx()}if(SV.armors[it.id]===3)toast($t('Effetto passivo sbloccato','Passive power unlocked'),'good')}
+ else if(it.k==='gadget'){SV.keys[SV.planet]=1;it.done=true;toast($t(`${it.name}: ora puoi aprire i varchi di ${PL.name}`,`${it.name}: you can now open the gates on ${PL.name}`),'good')}
+ else if(it.k==='scanner'){SV.scan=1;it.done=true;toast($t('Scanner tattico: ora vedi la vita dei nemici','Tactical scanner: you can now see enemy health'),'good')}
+ else if(it.k==='boost'){ZB.pend[it.id]=1;it.done=true;toast($t(`${it.name}: attiva dal prossimo giro`,`${it.name}: active from the next loop`),'good')}
  zSpend(pr);ZS.sel=i;zPreview(it,true);{/* reazione all'acquisto: potere sbloccato, colpo grosso, ultime monete, altrimenti per tipo */
   const t=it.k==='evo'&&SV.armors[it.id]===3?zPick(ZK.buy.evo3):pr>2000*PL.coin&&Math.random()<.5?zPick(ZK.big):SV.coins<pr*.15&&SV.coins<150*PL.coin&&Math.random()<.6?zPick(ZK.lastCoins):zPick(ZK.buy[it.k]||ZK.buy.weapon);
   zSay(t,pr>2000?'laugh':'happy')}SND.mercHappy();
@@ -267,7 +267,7 @@ function zOpen(){ZB.active={};zBst();ZS.sel=-1;ZS.rr=0;ZS.idle=0;ZS.nIdle=0;ZS.p
 function zLeave(){ZB.active=ZB.pend;ZB.pend={};if(ZB.active.scudo){shield=Math.max(shield,Math.round(maxHP()*.45));SND.shieldUp();fx.ring(R.x,.05,0,0xffd76a,2.5,.6)}zBst();zPreview(null);
  /* congedo: avvisa se riparti malconcio o con l'arma in uso scarica, altrimenti saluta (o commenta le scorte prese) */
  const bl=hp<maxHP()*.35&&shopItems.some(x=>x.k==='heal'&&!x.done)?ZK.byeLow:SV.sel!=='drone'&&broken(SV.sel)?ZK.byeDry:Object.keys(ZB.active).some(k=>ZB.active[k])&&Math.random()<.6?ZK.byeBoost:ZK.bye;
- toast('Zarko: «'+zFmt(zPick(bl))+'»')}
+ toast('Zarko: '+$t('«','“')+zFmt(zPick(bl))+$t('»','”'))}
 function zBst(){const el=ui('bst');if(!el)return;const ks=Object.keys(ZB.active).filter(k=>ZB.active[k]);el.innerHTML=ks.map(k=>`<span class="bc" style="--bc:${hex(ZBD[k].col)}" title="${ZBD[k].name}">${ICON[k]}</span>`).join('');el.hidden=!ks.length}
 /* --- bancone: piedistallo con anteprima 3D --- */
 function zInit(){if(ZS.ped)return;const r=shopM.userData.r,p=new THREE.Group();p.position.set(1.12,1.77,1.08);r.body.add(p);

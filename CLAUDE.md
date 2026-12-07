@@ -8,7 +8,7 @@ Ogni modifica o aggiunta, d'ora in poi, deve tenere conto del consumo di batteri
 
 # Rover Assault: guida al progetto per Claude
 
-Gioco web mobile in three.js r128 (caricato da cdnjs), stile low-poly con retinatura. Interfaccia e testi in italiano.
+Gioco web mobile in three.js r128 (caricato da cdnjs), stile low-poly con retinatura. Interfaccia e testi in italiano e inglese (opzione LINGUA, vedi "Lingue").
 Rispondere all'utente in italiano, in modo conciso. Prima di testare, leggere solo i file necessari.
 
 ## Pubblicazione
@@ -30,8 +30,9 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_bestiary.js` | Mostri di Viridia, Pyros e Umbra |
 | `src/src_arena.js` | Scenografie delle arene, pericoli, boss e varianti dei boss |
 | `src/src_merchant.js` | Mercante Zarko |
+| `src/src_lang.js` | Versione inglese di tutti i dati e delle battute di Zarko (`LGEN`), `applyLang`, `setLang` |
 
-`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena) e `MK` (mercante). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
+`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) e `LG` (lingua, vicino alla fine del file). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
 
 **Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
 
@@ -247,3 +248,11 @@ Per orientarsi basta cercare questi nomi con grep.
 - Oggetti: `zPitch` (piu' frasi per oggetto in `pitch`, coda `pitchSale` se in offerta o `pitchHome` se viene dal pianeta); acquisti `buy[k]`, `buy.evo3` (potere sbloccato), `big`, `lastCoins`; `poor` con `{manca}`; `reroll`/`rerollMany` (dal 3°); munizioni `rep`/`repBl`/`repAll`; prima apertura delle schede MUNIZIONI/ARMATURE per sosta (`tab`); colpetti sul fumetto `poke` → `pokeMore` (dal 4°) → `pokeMax` (dal 7°); congedo `bye`/`byeLow`/`byeDry`/`byeBoost`.
 - Fumetto: `sayText` scrive a macchina con il resto della frase gia' presente ma invisibile (`.gh`): altezza finale subito, niente parole che saltano di riga.
 - Test: `__cg.shopNow()` (ora fa anche atterrare la navicella, necessario perche' `zkRig` giri), `__cg.zs` (parlato, attesa, coda, battute in attesa).
+
+## Lingue (italiano / inglese)
+- REGOLA: ogni testo nuovo visibile al giocatore si scrive in entrambe le lingue. Nel codice `$t('italiano','english')` (anche dentro i template HTML: `${$t(..)}`); numeri con `NF(n)` (separatori della lingua); i decimali in italiano con la virgola, in inglese col punto.
+- Dati (armi, armature, accessori, evoluzioni, zone, specie, bestiario, lore, monete, stati, colpi nemici, boss e varianti, scorte, fedelta', battute di Zarko): la versione inglese sta in `LGEN` (src/src_lang.js) con la STESSA struttura degli oggetti italiani. `applyLang()` scambia i campi con `lsw` (gli originali in una proprieta' nascosta `__it`); un campo nuovo nei dati va aggiunto anche in `LGEN`. Gli id e i ruoli restano chiavi italiane: a schermo i ruoli passano da `roleT`, le zone da `wvName()` (`wvKey()` = nome italiano, chiave di `ZK.zone`).
+- `LGEN.ZK` deve avere gli stessi elenchi, le stesse lunghezze e gli stessi segnaposto di `ZK`: verifica con `__cg.langCheck()` (risponde `ok`). Le battute sono adattate, non tradotte alla lettera; termini fissi: Giro=Loop, Sosta=Pit stop (nella barra del percorso: SHOP), Corsa=Run, Varco=Gate, Diramazione=Detour, Mercante=merchant, "cingolato"="tread-head", PV=HP, DIF=DEF, ARMI=GUNS.
+- HTML statico: `data-en` (testo), `data-enh` (con markup), `data-en-aria` (etichetta accessibile); `applyLang` salva l'italiano in `data-it`. Testi in CSS (`content:`) con la regola `html[lang=en]`. Uno script in testa a index.html sceglie la lingua gia' per la scritta di caricamento.
+- Lingua: `SV.lang`; al primo avvio quella del browser, chi aveva gia' un salvataggio resta in italiano. Opzione LINGUA (`[data-o=lang]`) in Opzioni e in pausa; `setLang(l)` riscrive menu, opzioni, HUD, insegna 3D del chiosco (`r.signDraw`, "DA ZARKO" / "ZARKO’S").
+- Test: `__cg.lang('en'|'it')`, `window.__txtLog=[]` registra avvisi (`T:`), banner (`B:`) e battute (`Z:`); script `tools/enscan.py` (raccoglie tutto il testo visibile in inglese e segnala parole italiane).
