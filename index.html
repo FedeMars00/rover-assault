@@ -350,6 +350,10 @@ svg{display:block}
 .logo.big span{font-size:66px}
 .logo.big .l2{font-size:43px;margin-top:8px}
 .ttag{margin-top:16px;font-size:11px;font-weight:800;letter-spacing:.16em;color:#000;background:var(--amb);padding:3px 8px 2px}
+/* "(NOT)": timbro rosso scuro (pericolo) con un breve sfarfallio ogni pochi secondi; solo nella schermata del titolo */
+.ttag .nt{color:var(--amb);background:#7a0000;padding:1px 2px 0 4px;margin:0 1px;animation:ntf 3.6s steps(1) infinite}
+@keyframes ntf{0%,86%,100%{opacity:1}88%{opacity:.15}90%{opacity:1}92%{opacity:.15}94%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ttag .nt{animation:none}}
 .tstart{margin-top:auto;margin-bottom:calc(var(--vh) * 5);font-family:var(--disp);font-size:21px;font-weight:700;letter-spacing:.16em;color:#fff;background:#000;border:2px solid #fff;padding:7px 14px 5px;box-shadow:4px 4px 0 0 var(--dred);animation:tsb 1.2s steps(2) infinite}
 @keyframes tsb{50%{opacity:.35}}
 /* base */
@@ -608,7 +612,7 @@ svg{display:block}
   <!-- 1. TITOLO -->
   <div class="mv" data-v="title" id="mvTitle">
     <div class="logo big"><span>ROVER</span><span class="l2">ASSAULT</span></div>
-    <div class="ttag">SPARATUTTO A CINGOLI · 5 PIANETI</div>
+    <div class="ttag" lang="en">YOU CAN <span class="nt">(NOT)</span> BE SAFE</div>
     <div class="tstart">TOCCA PER INIZIARE</div>
   </div>
 
