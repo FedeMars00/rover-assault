@@ -196,51 +196,52 @@ function bsBuild(t,g0,b,dk,mid,r,d){const pl=+t.slice(4),acc=GL(d.acc).clone(),g
   r.mand=[-1,1].map(sd=>{const m=new THREE.Group();m.position.x=sd*.15;r.jaw.add(m);P('box',bdk,.12,.1,1.15,0,0,.55,m);for(let t=0;t<5;t++)P('cone',pale,.04,.24,.04,-sd*.03,.14,.2+t*.2,m);return m});
   r.face=new THREE.Group();r.face.position.set(0,-.06,.5);r.head.add(r.face);P('sph',MS(0xd8d0c8),.34,.42,.12,0,0,0,r.face);for(const sd of[-1,1])P('sph',blk,.07,.09,.04,sd*.08,.06,.07,r.face);P('box',blk,.14,.025,.04,0,-.1,.07,r.face);P('box',blk,.03,.03,.04,-.075,-.085,.07,r.face);P('box',blk,.03,.03,.04,.075,-.085,.07,r.face);r.face.scale.setScalar(.01)}
  else{
-  /* Vespera, la stella che ricade (boss finale di Umbra). Design originale: un angelo di porcellana rotto e ricucito con la luce (crepe d'oro, kintsugi),
-     appeso alla stella del cielo di Umbra. r.star stella a quattro punte + r.starH alone SG; r.fil 10 filamenti che ricadono dalla stella come ali
-     ({root,segs,sd,a0,bend,ph}); r.head maschera in due meta' r.mask ({h,se,sd}: si separano in furia e scoprono la stella interna r.inner),
-     occhi chiusi r.lids, occhi-stella r.mask[i].se, bocca r.mouth (canta); r.body veste a goccia con crepe e buchi pieni di stelle; braccia: r.armU
-     benedicono, r.armM pregano, r.hug quelle di sotto (S spalla, up/fo segmenti riposizionati ogni fotogramma con vsSeg, h mano, qR/qC posa a riposo/applauso)
-     che si allungano sul mare fino al rover; r.cord cordone di luce che scende nel mare, r.rip increspature, r.veil velo dietro la testa */
-  const V=THREE.Vector3,pr=b,kin=acc,blk=MS(0x0a0605),wh=GL(0xfff4e0),fc=GLE(0xff9a6a),fh=ADDM(0xff3a12),mint=GL(0x7fffd0);g0.userData.em0=new THREE.Color(.6,.58,.54);const G=new THREE.Group();G.scale.setScalar(.86);G.position.y=-.55;g.add(G);r.vg=G;/* tutto un po' piu' piccolo e basso: la stella resta sotto la barra del boss *//* porcellana che risplende appena da sola: resta pallida anche sotto la luce cremisi (axTint) */
-  const sgm=(a2,c2,rr,m,par,geo)=>{const d2=new V(c2[0]-a2[0],c2[1]-a2[1],c2[2]-a2[2]),L=d2.length(),o=P(geo||'cyl6',m,rr,L,rr,(a2[0]+c2[0])/2,(a2[1]+c2[1])/2,(a2[2]+c2[2])/2,par);o.quaternion.setFromUnitVectors(new V(0,1,0),d2.normalize());return o};
-  const crk=(pts,par,m)=>{for(let i=1;i<pts.length;i++)sgm(pts[i-1],pts[i],.035,m||kin,par,'box').scale.z=.02};
-  /* superficie della veste (cono rovesciato + petto) e della maschera, per appoggiarci crepe e buchi */
-  const bz=(x,y)=>{const t=Math.max(0,(y-1)/2.1),rx=.575*t,rz=.41*t,c1=rx>.01?rz*Math.sqrt(Math.max(0,1-(x/rx)**2)):0,q=1-(x/.56)**2-((y-3.05)/.375)**2,c2=q>0?.4*Math.sqrt(q):0;return Math.max(c1,c2)+.012};
-  const hz=(x,y)=>{let z=0;for(const c of[-.06,.06]){const q=1-((x-c)/.31)**2-(y/.5)**2;if(q>0)z=Math.max(z,.25*Math.sqrt(q))}return z+.012};
-  const on=(pts,f)=>pts.map(([x,y])=>[x,y,f(x,y)]);
+  /* Vespera, la stella che ricade (boss finale di Umbra), dal concept dell'utente: tre anelli a mandorla di pietra pallida che salgono da un punto comune
+     (r.pet, petali con tagli a sfaccettature) e un grande anello orizzontale (r.ring) che gira piano, tutti pieni di occhi (r.weyes {lid,ph,sp}: si chiudono
+     schiacciandosi); grande occhio a rombo sul davanti dell'anello (r.ceF/r.ce, pupilla r.pup, stella interna r.inner in furia); in alto la stella del cielo
+     (r.star + alone r.starH) da cui si aprono a ventaglio sedici lame di fuoco con venature gialle (r.fil {root,sd,a0,ph}); due lunghe zampe a lancia
+     (r.hug) piantate nel mare ai lati, che si alzano e chiudono come una tenaglia sull'attacco "artiglio"; r.rip increspature sul mare */
+  const V=THREE.Vector3,pr=b,kin=acc,blk=MS(0x0a0605),wh=GL(0xfff4e0),scl=GLE(0xfff0d8),rim=MS(0x3a0a08),iri=GLE(0xff5a1a),bod=GLE(0xff6a14),vein=GL(0xffd24a);
+  g0.userData.em0=new THREE.Color(.56,.48,.42);/* pietra pallida che risplende appena da sola: resta leggibile sotto la luce cremisi (axTint) */
+  if(!GEO.tri3)GEO.tri3=new THREE.ConeGeometry(.5,1,3);
+  const G=new THREE.Group();G.scale.setScalar(.86);G.position.y=-.55;g.add(G);r.vg=G;
   r.rip=[0,1,2].map(k=>{const m=P('tor',ADDM(0xffb08a).clone(),2,2,1,0,.06,0,g);m.rotation.x=Math.PI/2;return m});
-  r.cord=[];{let cp=G;for(let k=0;k<5;k++){const sg=new THREE.Group();sg.position.y=k?.26:.1;cp.add(sg);P('cyl6',fc,.05,.26,.05,0,.13,0,sg);P('box',fh,.18,.26,.01,0,.13,0,sg);r.cord.push(sg);cp=sg}}
-  r.body=new THREE.Group();G.add(r.body);const bd=r.body;
-  P('cone',pr,1.15,2.1,.82,0,2.05,0,bd).rotation.x=Math.PI;P('sph',pr,1.12,.75,.8,0,3.05,0,bd);P('cyl6',pr,.2,.36,.2,0,3.42,0,bd);
-  crk(on([[.04,3.32],[.05,3.05],[-.08,2.62],[.06,2.25],[-.05,1.9],[.02,1.5],[0,1.15]],bz),bd);crk(on([[-.08,2.62],[-.26,2.38],[-.3,2.05]],bz),bd);crk(on([[.06,2.25],[.24,2]],bz),bd);crk(on([[-.42,3.12],[-.17,2.98],[.1,3.12],[.36,2.94]],bz),bd);
-  for(const [x,y,w,h] of[[.2,2.5,.22,.28],[-.27,3.12,.18,.2]]){const z=bz(x,y);P('sph',blk,w,h,.06,x,y,z-.01,bd);for(let k=0;k<3;k++)P('sph',wh,.03,.03,.02,x+rnd(-w,w)*.3,y+rnd(-h,h)*.3,z+.02,bd)}
-  r.veil=new THREE.Group();r.veil.position.set(0,3.95,-.18);G.add(r.veil);for(let k=0;k<7;k++){const x=(k-3)*.12,sg=new THREE.Group();sg.position.x=x;sg.rotation.z=x*.5;r.veil.add(sg);P('box',pr,.05,1.1+(k%2)*.25,.02,0,-.55-(k%2)*.12,0,sg);P('box',kin,.012,.8,.022,0,-.5,0,sg).visible=k%3===0}
-  r.head=new THREE.Group();r.head.position.set(0,3.8,.06);r.head.rotation.z=.2;G.add(r.head);
-  r.inner=new THREE.Group();r.inner.position.z=.04;r.head.add(r.inner);P('sph',wh,.18,.18,.18,0,0,0,r.inner);P('box',wh,.6,.035,.03,0,0,0,r.inner);P('box',wh,.035,.75,.03,0,0,0,r.inner);r.inner.scale.setScalar(.01);
-  r.lids=[];r.mask=[-1,1].map(sd=>{const h=new THREE.Group();r.head.add(h);P('sph',pr,.62,1,.5,sd*.06,0,0,h);
-   const ez=hz(sd*.2,.06);for(const k of[-1,1]){const l=P('box',blk,.1,.024,.02,sd*.2+k*.045,.05,ez,h);l.rotation.z=k*.32;r.lids.push(l)}
-   crk(on([[sd*.2,-.03],[sd*.215,-.14],[sd*.205,-.26]],hz),h,mint);
-   const se=new THREE.Group();se.position.set(sd*.2,.06,ez+.02);h.add(se);P('box',wh,.3,.035,.02,0,0,0,se);P('box',wh,.035,.36,.02,0,0,0,se);P('sph',wh,.07,.07,.04,0,0,0,se);se.scale.setScalar(.01);
-   return {h,se,sd}});
-  crk(on([[0,.47],[.025,.24],[-.02,0],[.02,-.24],[0,-.46]],hz),r.mask[1].h);crk(on([[.13,-.04],[.22,-.15],[.3,-.1]],hz),r.mask[1].h);
-  P('sph',blk,.08,.1,.03,-.25,-.14,hz(-.25,-.14)-.008,r.mask[0].h);
-  r.mouth=P('sph',blk,.13,.025,.04,0,-.27,hz(0,-.27),r.head);
-  r.star=new THREE.Group();r.star.position.set(0,4.62,-.32);G.add(r.star);P('sph',wh,.22,.22,.22,0,0,0,r.star);P('box',wh,.06,1.5,.03,0,0,0,r.star);P('box',wh,1.5,.06,.03,0,0,0,r.star);
-  for(const z of[.785,-.785])P('box',wh,.04,.7,.02,0,0,0,r.star).rotation.z=z;
-  r.starH=esHalo(r.star,0xffd8b0,.7,1.7,1.7,1.7,0,0,0,0);delete r.star.userData.sgl;r.starH.userData.i=.35;SG.ext.push(r.starH);
-  r.fil=[];for(let i=0;i<10;i++){const sd=i%2?1:-1,j=i>>1,a0=.55+j*.27+rnd(-.06,.06),root=new THREE.Group();root.rotation.z=-sd*a0;r.star.add(root);const segs=[],bend=[];let par=root,pl0=0;
-   for(let k=0;k<7;k++){const L=(.6-j*.02)*Math.pow(.94,k)*rnd(.92,1.08),sg=new THREE.Group();sg.position.y=pl0;par.add(sg);P('box',fc,.03,L,.02,0,L/2,0,sg);P('box',fh,.11,L,.01,0,L/2,0,sg);
-    if((k===3||k===5)&&(i+k)%3===0){const tw=new THREE.Group();tw.position.y=L*.5;tw.rotation.z=sd*.7;sg.add(tw);P('box',fc,.022,.34,.02,0,.17,0,tw);P('box',fh,.08,.34,.01,0,.17,0,tw)}
-    bend.push((2.75-a0)/7*(.7+.1*k));sg.rotation.z=-sd*bend[k];segs.push(sg);par=sg;pl0=L}
-   r.fil.push({root,segs,sd,a0,bend,ph:rnd(0,6.28)})}
-  const hand=(par,sd,big)=>{const h=new THREE.Group();par.add(h);P('box',pr,.17,.2,.05,0,.1,0,h);for(let f=0;f<4;f++){const fg=P('cyl6',pr,.03,big?.4:.34,.03,(f-1.5)*.042,.2+(big?.2:.17),0,h);fg.rotation.z=(f-1.5)*.06}P('cyl6',pr,.03,.2,.03,-sd*.1,.12,.02,h).rotation.z=sd*.7;return h};
-  const arm=(sd,sh,a1,l1,a2,l2)=>{const s2=new THREE.Group();s2.position.set(...sh);s2.rotation.z=a1;bd.add(s2);P('sph',pr,.15,.15,.15,0,0,0,s2);P('cyl6',pr,.1,l1,.1,0,l1/2,0,s2);const f=new THREE.Group();f.position.y=l1;f.rotation.z=a2;s2.add(f);P('cyl6',pr,.08,l2,.08,0,l2/2,0,f);const h=hand(f,sd,0);h.position.y=l2;return {s:s2,f,h,a1,a2,sd}};
-  r.armU=[-1,1].map(sd=>arm(sd,[sd*.52,3.15,0],-sd*.55,.7,sd*.3,.6));
-  r.armM=[-1,1].map(sd=>arm(sd,[sd*.5,3.02,.36],-sd*2.8,.55,sd*3.73,.5));
-  r.hug=[-1,1].map(sd=>{const up=P('cyl6',pr,.12,1,.12,0,0,0,G),fo=P('cyl6',pr,.09,1,.09,0,0,0,G),hp=new THREE.Group();G.add(hp);const h=hand(hp,sd,1);h.position.y=-.02;
-   const qR=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,Math.PI+sd*.15)),qC=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,sd*(Math.PI/2-.65),-sd*.12));hp.quaternion.copy(qR);
-   const a2={sd,S:new V(sd*.5,2.85,.1),H:new V(sd*1.05,1.5,.45),up,fo,h:hp,qR,qC};vsArm(a2,0);return a2})}
+  r.cord=[];r.weyes=[];
+  const C=new THREE.Group();G.add(C);r.cen=C;
+  /* occhio a mandorla appoggiato su una fascia: guarda verso +z del suo gruppo */
+  const eye=(par,x,y,z,sz,rz)=>{const e2=new THREE.Group();e2.position.set(x,y,z);e2.rotation.z=rz||0;par.add(e2);P('tor',rim,.8*sz,.42*sz,.4,0,0,0,e2);P('sph',scl,.36*sz,.19*sz,.05,0,0,0,e2);P('cyl',iri,.15*sz,.02,.15*sz,0,0,.025,e2).rotation.x=Math.PI/2;P('sph',blk,.05*sz,.08*sz,.03,0,0,.035,e2);
+   r.weyes.push({lid:e2,ph:rnd(0,9),sp:rnd(.15,.4)});return e2};
+  /* fascia piatta lungo un percorso chiuso nel piano XY del gruppo (larghezza nel piano, spessore verso z): sfaccettata come nel concept */
+  const band=(par,pts,w)=>{for(let i=0;i<pts.length;i++){const p0=pts[i],p1=pts[(i+1)%pts.length],dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy);const o=P('box',pr,w,L*1.06,.07,(p0[0]+p1[0])/2,(p0[1]+p1[1])/2,0,par);o.rotation.z=Math.atan2(dy,dx)-Math.PI/2}};
+  /* mandorla (vesica): punte in (0,0) e (0,H), mezza larghezza a; due archi di cerchio */
+  const vesica=(H,a,n)=>{const b2=H/2,R2=(a*a+b2*b2)/(2*a),cx=R2-a,ph=Math.asin(b2/R2),pts=[];for(const sd of[1,-1])for(let i=0;i<n;i++){const t=sd>0?-ph+2*ph*i/n:ph-2*ph*i/n,aa=sd>0?t:Math.PI-t;pts.push([Math.cos(aa)*R2-sd*cx,b2+Math.sin(aa)*R2])}
+   return pts};
+  const yb=.85;r.pet=[];
+  [[0,0,3.65,.78,4],[.6,.32,3.05,.66,3],[-.6,-.32,3.05,.66,3]].forEach(([rz,ry,H,aw,ne],j)=>{const pg=new THREE.Group();pg.position.set(0,yb,0);pg.rotation.set(0,ry,rz);C.add(pg);
+   const pts=vesica(H,aw,10);band(pg,pts,.3);
+   /* occhi sulla fascia: meta' sui due archi */
+   for(let i=0;i<ne;i++){const k=Math.round((i+.5)/ne*pts.length)%pts.length,q=pts[k],q2=pts[(k+1)%pts.length];eye(pg,q[0],q[1],.05,1,Math.atan2(q2[1]-q[1],q2[0]-q[0]))}
+   r.pet.push(pg)});
+  /* anello orizzontale */
+  r.ring=new THREE.Group();r.ring.position.set(0,2.15,0);r.ring.rotation.x=Math.PI/2-.28;C.add(r.ring);{const n=28,R2=1.95,pts=[];for(let i=0;i<n;i++){const a2=i/n*Math.PI*2;pts.push([Math.cos(a2)*R2,Math.sin(a2)*R2])}band(r.ring,pts,.34);
+   for(let i=0;i<8;i++){const a2=(i+.5)/8*Math.PI*2,e2=eye(r.ring,Math.cos(a2)*R2,Math.sin(a2)*R2,-.05,.95,a2+Math.PI/2);e2.rotation.x=Math.PI}}
+  /* grande occhio a rombo sul davanti dell'anello */
+  r.ceF=new THREE.Group();r.ceF.position.set(0,2.15+Math.sin(.28)*0,1.95*Math.cos(.28)+.12);C.add(r.ceF);P('oct',rim,1.25,.62,.16,0,0,0,r.ceF);
+  r.ce=new THREE.Group();r.ce.position.z=.05;r.ceF.add(r.ce);P('oct',scl,1.0,.46,.12,0,0,0,r.ce);P('cyl',iri,.3,.02,.3,0,0,.07,r.ce).rotation.x=Math.PI/2;P('tor',rim,.42,.42,.5,0,0,.08,r.ce);r.pup=P('sph',blk,.07,.2,.04,0,0,.09,r.ce);
+  r.inner=new THREE.Group();r.inner.position.z=.1;r.ce.add(r.inner);P('sph',wh,.08,.08,.04,0,0,0,r.inner);P('box',wh,.34,.02,.02,0,0,0,r.inner);P('box',wh,.02,.4,.02,0,0,0,r.inner);r.inner.scale.setScalar(.01);
+  /* stella e ali di fuoco */
+  r.star=new THREE.Group();r.star.position.set(0,3.25,.25);C.add(r.star);const sr=GLE(0xfff4e0);P('sph',wh,.16,.16,.16,0,0,0,r.star);P('tri3',sr,.12,.7,.02,0,.35,0,r.star);P('tri3',sr,.12,.7,.02,0,-.35,0,r.star).rotation.z=Math.PI;P('tri3',sr,.12,.7,.02,.35,0,0,r.star).rotation.z=-Math.PI/2;P('tri3',sr,.12,.7,.02,-.35,0,0,r.star).rotation.z=Math.PI/2;
+  r.starH=esHalo(r.star,0xffd8b0,.45,1.3,1.3,1.3,0,0,0,0);delete r.star.userData.sgl;r.starH.userData.i=.3;SG.ext.push(r.starH);
+  r.fil=[];for(let j=0;j<8;j++)for(const sd of[-1,1]){const a0=.72+j*.2+rnd(-.03,.03),Lb=5.2-Math.abs(j-2.5)*.2+rnd(-.25,.25),root=new THREE.Group();root.rotation.set(rnd(-.12,.12),0,-sd*a0);r.star.add(root);
+   /* lama in due pezzi leggermente piegati: base larga verso la stella, punta sottile */
+   const L1=Lb*.42,L2=Lb*.62,w=.72-j*.03;P('tri3',bod,w,L1,.05,0,L1/2,0,root).rotation.set(0,Math.PI/6,Math.PI);P('tri3',vein,w*.3,L1*.9,.03,0,L1*.5,.03,root).rotation.set(0,Math.PI/6,Math.PI);/* base stretta sulla stella, larga a meta' lama: penna di fuoco */
+   const t2=new THREE.Group();t2.position.y=L1*.55;t2.rotation.z=sd*.1;root.add(t2);P('tri3',bod,w*.75,L2,.05,0,L2/2,0,t2).rotation.y=Math.PI/6;P('tri3',vein,w*.22,L2*.85,.03,sd*.02,L2*.45,.03,t2).rotation.y=Math.PI/6;
+   r.fil.push({root,sd,a0,ph:rnd(0,6.28)})}
+  /* due zampe a lancia piantate nel mare (stesso sistema dell'artiglio: vsArm) */
+  const seg=(tip)=>{const s2=new THREE.Group();G.add(s2);if(tip){P('cone',bod,.2,1,.2,0,0,0,s2);P('cone',vein,.08,.95,.08,0,0,.02,s2)}else{P('box',bod,.18,1,.08,0,0,0,s2);P('box',vein,.06,1,.09,0,0,0,s2)}return s2};
+  r.hug=[-1,1].map(sd=>{const up=seg(0),fo=seg(1),hp=new THREE.Group();G.add(hp);P('sph',wh,.1,.1,.1,0,0,0,hp);for(const k of[-1,1]){P('cone',vein,.05,.32,.05,k*.06,-.14,0,hp).rotation.z=Math.PI+k*.35}
+   const qR=new THREE.Quaternion(),qC=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-sd*Math.PI/2));
+   const a2={sd,S:new V(sd*.22,3.05,.1),H:new V(sd*3.7,.75,.6),up,fo,h:hp,qR,qC};vsArm(a2,0);return a2})}
 }
 
 /* --- varianti procedurali dal secondo ciclo --- */
@@ -376,7 +377,7 @@ function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],mx=e.x,my=e.y+(d.my||2),mz=e.
   const n=(b.ph>1?7:5)+(bsHas(b,'tempestoso')?2:0),W=b.ph>1?.62:.75,gp=b.ph>1?.2:.26,sd0=Math.random()<.5?1:-1,xs=[R.x],ls=LANES.slice().sort((p,q)=>sd0*(p-q));
   for(const x of ls)if(xs.length<n&&Math.abs(x-R.x)>.5)xs.push(x+rnd(-.3,.3));while(xs.length<n)xs.push(rnd(-XMAX,XMAX));
   xs.forEach((x,k)=>{x=clamp(x,-XMAX,XMAX);VF.push({x,z:rnd(-.4,.3),t:-k*gp,W,dmg:d.dmg*.7,sd:x<e.x?-1:1,si:0,hit:0,e})});SND.ar('bossCall',e.x);b.tt=n*gp+W}
- else if(b.atk==='lull'){/* Vespera canta: archi di note che ondeggiano tutti insieme, il varco (una corsia) si sposta con l'arco */const A=b.ph>1?4:3,hy=e.r.head.matrixWorld.elements[13]-.5;let last=-1;
+ else if(b.atk==='lull'){/* Vespera canta: archi di note che ondeggiano tutti insieme, il varco (una corsia) si sposta con l'arco */const A=b.ph>1?4:3,hy=e.r.ce.matrixWorld.elements[13]-.5;let last=-1;
   for(let k=0;k<A;k++)b.q.push({t:k*.85,f:()=>{if(e.dead)return;let gi;do gi=rint(0,4);while(gi===last);last=gi;const gx=LANES[gi],ph=rnd(0,6.28),sw=b.ph>1?1:.75,n=15;
    for(let i=0;i<n;i++){const x=lerp(-XMAX-.6,XMAX+.6,i/(n-1));if(Math.abs(x-gx)<1.05)continue;const s2=esFire(b.imp?'abisso':'nota',x,hy,e.z+1.6,{vx:0,vz:5.4,dmg:d.dmg*.4});s2.bx=x;s2.ph=ph;s2.sw=sw}
    SND.ar('vsLull',e.x);fx.ring(e.x,hy,e.z+1,0xd8fff0,3.5,.6)}});b.tt=A*.85+.6}
@@ -457,32 +458,35 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(r.xOrb.visi
   const op=gz&&(tl||rc&&b.tt>.3);r.neyes.forEach((o,k)=>{const bl=((e.t*o.sp+o.ph)%1)<.06,open=op?1:bl?0:.9-.4*Math.sin(e.t*.5+o.ph);o.lid.scale.set(1,1-open*.85,1);o.lid.position.y=.02+open*.1;o.pu.scale.set(op?.6:1,op?1.3:1,1);o.gl.userData.i=open*(op?.5:.16)});
   if(gz&&tl){b.gzT=(b.gzT||0)-dt;if(b.gzT<=0){b.gzT=.05;const lock=c>.75;if(!lock)b.gzX=damp(b.gzX==null?R.x:b.gzX,R.x,10,.05);for(const o of r.neyes){const w=o.ey.matrixWorld.elements;SG.beam(w[12],w[13],w[14],b.gzX,.4,.4,0xff2a2a,lock?.1:.04,.07,lock?1.2:.7)}}}
   if(Math.random()<dt*(SV.fx?7:3)){const a=rnd(0,6.28),q=rnd(.5,2.3);SG.add({x:e.x+Math.cos(a)*q,y:.3,z:e.z+Math.sin(a)*q,vx:rnd(-.3,.3),vy:rnd(1.2,2.6),vz:rnd(-.2,.2),g:-.4,life:rnd(1,1.8),s0:rnd(.05,.09),s1:0,c:CC(0xff9a2f),k:1,scroll:0})}}
- else{/* Vespera: fluttua sopra il mare, la maschera segue sempre il rover (anche quando il corpo ondeggia), occhi chiusi che si aprono in stelle,
-     bocca che canta, filamenti che si alzano prima di ricadere, braccia di sotto che si allungano fino al rover per l'applauso */
-  const tl=b.st==='tele',rc=b.st==='rec',at=b.atk,d=e.d;
+ else{/* Vespera: fluttua sopra il mare; l'anello gira piano, i petali respirano, gli occhi sbattono fuori tempo, il grande occhio segue il rover,
+     le lame si alzano prima che i filamenti ricadano, le zampe restano piantate nel mare e si chiudono a tenaglia sull'artiglio */
+  const tl=b.st==='tele',rc=b.st==='rec',at=b.atk,d=e.d,p2=b.ph>1;
   if(b.st==='enter'){const u=Math.min(1,b.t/2.8);yy+=Math.pow(1-u,2)*11;r.skyK=1-u*.9}else r.skyK=damp(r.skyK==null?1:r.skyK,0,1.5,dt);
   if(Math.abs(r.skyK-(r.skyL==null?-1:r.skyL))>.004){r.skyL=r.skyK;vsSky(r.skyK)}
-  yy+=.35+Math.sin(e.t*.9)*.18;r.body.rotation.z=Math.sin(e.t*.6)*.04;r.body.rotation.x=Math.sin(e.t*.45)*.03;
-  b.vtT=(b.vtT||0)-dt;if(b.vtT<=0){b.vtT=rnd(2.5,6);b.vtz=(Math.random()<.5?-1:1)*rnd(.15,.32)}
-  r.head.rotation.y=damp(r.head.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z)*.9,-.55,.55)-r.body.rotation.z,2.5,dt);
-  r.head.rotation.z=damp(r.head.rotation.z,(b.vtz||.2)+Math.sin(e.t*.37)*.06+(at==='lull'&&(tl||rc)?.18:0),3.5,dt);
-  const p2=b.ph>1,opn=p2||((at==='stars'||at==='fall')&&(tl||rc&&b.tt>.3));r.eo=damp(r.eo||0,opn?1:0,opn?7:3,dt);
-  if(r.eo>.5&&!r.eoL){r.eoL=1;SND.ar('vsOpen',e.x);for(const m of r.mask){const w=m.se.matrixWorld.elements;SG.cross(w[12],w[13],w[14],0xfff4e0,1.6,.1,.4,1)}}else if(r.eo<.3)r.eoL=0;
-  for(const m of r.mask){m.se.scale.setScalar(.01+r.eo*(1+.12*Math.sin(e.t*7)));m.se.rotation.z+=dt*.6}for(const l of r.lids)l.visible=r.eo<.4;
-  const part=(p2?.09:0)+(at==='stars'&&tl?c*.04:0);r.part=damp(r.part||0,part,4,dt);for(const m of r.mask){m.h.position.x=m.sd*r.part;m.h.rotation.y=m.sd*r.part*1.6}r.inner.scale.setScalar(.01+r.part*8.5);r.inner.rotation.z-=dt*.8;
-  const sing=at==='lull'&&(tl||rc&&b.tt>.4);r.mouth.scale.y=damp(r.mouth.scale.y,sing?.13+.03*Math.sin(e.t*9):.025,8,dt);r.mouth.scale.x=damp(r.mouth.scale.x,sing?.1:.13,8,dt);
-  const fl=(at==='stars'&&tl?c:0)+(at==='fall'&&tl?c*.5:0)+(p2?.25:0);r.star.rotation.z+=dt*(.25+fl);r.star.scale.setScalar(1+.08*Math.sin(e.t*3)+fl*.4);r.starH.userData.i=.3+.12*Math.sin(e.t*3)+fl*.7;
+  yy+=.35+Math.sin(e.t*.9)*.15;r.cen.rotation.z=Math.sin(e.t*.45)*.03;
+  const sing=at==='lull'&&(tl||rc&&b.tt>.4),fast=at==='stars'&&tl?1+c*3:1;r.spin=damp(r.spin||1,(sing?.3:1)*(p2?1.8:1)*fast,3,dt);
+  r.ring.rotation.z+=dt*.25*r.spin;r.pet.forEach((pg,i)=>{const q=1+.025*Math.sin(e.t*1.3+i*2)+(sing?.03*Math.sin(e.t*20+i):0);pg.scale.set(q,1/q,1)});
+  /* grande occhio */
+  r.ceF.rotation.y=damp(r.ceF.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z)*1.1,-.5,.5),3,dt);
+  const opn=p2||((at==='stars'||at==='fall'||at==='volley')&&(tl||rc&&b.tt>.3)),cls=sing;r.eo=damp(r.eo||0,opn?1:cls?0:.6,opn?7:3,dt);
+  if(r.eo>.85&&!r.eoL){r.eoL=1;SND.ar('vsOpen',e.x);const w=r.ce.matrixWorld.elements;SG.cross(w[12],w[13],w[14]+.3,0xfff4e0,2.2,.1,.45,1)}else if(r.eo<.4)r.eoL=0;
+  r.ceBl=(r.ceBl||0)-dt;if(r.ceBl<=0&&!opn&&!cls)r.ceBl=rnd(2.5,5);const bk=r.ceBl>0&&r.ceBl<.12?.1:1;r.ce.scale.y=damp(r.ce.scale.y,Math.max(.06,(.1+r.eo*.9)*bk),12,dt);
+  r.pup.scale.set(.07*(1+r.eo*.5),.2*(1-.3*r.eo),.04);r.part=damp(r.part||0,p2?1:0,3,dt);r.inner.scale.setScalar(.01+r.part*(1+.1*Math.sin(e.t*6)));r.inner.rotation.z-=dt*.8;
+  for(const o of r.weyes){const bl=((e.t*o.sp+o.ph)%1)<.07,op=sing?0:opn?1:bl?0:.85;o.lid.scale.y=damp(o.lid.scale.y,.08+op*.92,14,dt)}
+  const fl=(at==='stars'&&tl?c:0)+(at==='fall'&&tl?c*.5:0)+(p2?.25:0);r.star.rotation.z=Math.sin(e.t*.3)*.08;r.star.scale.setScalar(1+.06*Math.sin(e.t*3)+fl*.18);r.starH.userData.i=.26+.1*Math.sin(e.t*3)+fl*.28;
+  /* lame di fuoco: ventaglio che respira; si alzano prima della ricaduta */
   const lift=at==='fall'&&tl?c:at==='fall'&&rc&&b.tt>.3?1:0;r.lift=damp(r.lift||0,lift,lift>r.lift?3:1.5,dt);
-  for(const f of r.fil){f.root.rotation.z=-f.sd*(f.a0-r.lift*.3);for(let k=0;k<7;k++)f.segs[k].rotation.z=-f.sd*f.bend[k]*(1-r.lift*.5)+Math.sin(e.t*1.15-k*.55+f.ph)*.05*(1+k*.25)}
-  r.veil.children.forEach((v,k)=>v.rotation.x=Math.sin(e.t*1.1+k*.7)*.08);r.cord.forEach((sg,i)=>{sg.rotation.z=Math.sin(e.t*1.4-i*.7)*.12;sg.rotation.x=Math.cos(e.t*1.1-i*.6)*.08});
+  for(const f of r.fil)f.root.rotation.z=-f.sd*(f.a0-r.lift*.35*(f.a0/1.5)+Math.sin(e.t*1.1+f.ph)*.04+(sing?Math.sin(e.t*9+f.ph)*.03:0));
   r.rip.forEach((m,k)=>{const q=(e.t*.32+k/3)%1,sc=1.2+q*3.4;m.scale.set(sc,sc,1);m.material.opacity=(1-q)*.45;m.position.y=.04-yy/r.g.scale.y});/* increspature ferme sul pelo del mare mentre lei fluttua */
-  for(const a of r.armU)a.s.rotation.z=a.a1+Math.sin(e.t*.8+a.sd)*.06-(at==='summon'&&tl?a.sd*c*.45:0);for(const a of r.armM)a.s.rotation.x=Math.sin(e.t*.7)*.05;
-  /* abbraccio: le mani si aprono ai lati del punto fissato e applaudono */
+  /* zampe: a riposo le punte restano sul pelo del mare; nell'artiglio si alzano ai lati del punto fissato e si chiudono */
   b.hgTr=Math.max(0,(b.hgTr||0)-dt);if(at==='hug'&&(tl&&c<.72||b.hgTr>0))b.hgX=damp(b.hgX==null?R.x:b.hgX,R.x,6,dt);
   const hw=at==='hug'&&(tl||rc)?b.hw||0:0;r.hwC=damp(r.hwC||0,hw,hw>r.hwC?4.5:3,dt);r.hcC=damp(r.hcC||0,at==='hug'&&b.hc?1:0,b.hc?22:6,dt);if(r.hwC>.002)VSM.copy(r.vg.matrixWorld).invert();
-  for(const a of r.hug){const sd=a.sd;VSA.set(sd*1.05+Math.sin(e.t*.9+sd)*.06,1.5+Math.sin(e.t*1.1+sd*2)*.06,.45);
-   if(r.hwC>.002){const X=b.hgX||0,ox=lerp(2.3,.26,r.hcC);VSB.set(X+sd*ox,lerp(1.55,1.1,r.hcC),-1).applyMatrix4(VSM);VSA.lerp(VSB,r.hwC)}
-   a.H.copy(VSA);vsArm(a,r.hwC);a.h.quaternion.copy(a.qR).slerp(a.qC,Math.min(1,r.hwC*1.4));a.h.scale.setScalar(1+r.hwC*2.4)}
+  const sea=(.55-yy/r.g.scale.y)/.86+.02;r.tipT=(r.tipT||0)-dt;
+  for(const a of r.hug){const sd=a.sd;VSA.set(sd*3.7,sea,.6);
+   if(r.hwC>.002){const X=b.hgX||0,ox=lerp(2.1,.2,r.hcC);VSB.set(X+sd*ox,lerp(1.4,.75,r.hcC),-.9).applyMatrix4(VSM);VSA.lerp(VSB,r.hwC)}
+   a.H.copy(VSA);vsArm(a,r.hwC);a.h.quaternion.copy(a.qR).slerp(a.qC,Math.min(1,r.hwC*1.4));a.h.scale.setScalar(1+r.hwC*1.6);
+   if(r.tipT<=0&&r.hwC<.05){const w=a.h.matrixWorld.elements;SG.cross(w[12],.15,w[14],0xffe0b0,1.1,.06,.5,.8);fx.ring(w[12],.06,w[14],0xffb08a,1,.5)}}
+  if(r.tipT<=0)r.tipT=rnd(1,2.2);
   /* costellazione: linee sottili di preavviso, poi si accendono */
   if(b.cs){const cs=b.cs;cs.t+=dt;cs.et-=dt;
    if(!cs.f){if(cs.et<=0){cs.et=.07;for(const q of cs.segs)SG.beam(q[0],.12,q[1],q[2],.12,q[3],0xff2a2a,.05,.1,.7);for(const q of cs.pts)SG.add({x:q[0],y:.35,z:q[1],vx:0,vy:0,vz:0,life:.1,s0:.2+.1*Math.random(),s1:.1,c:CC(0xfff4e0),k:1.1,scroll:0})}
