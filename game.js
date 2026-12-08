@@ -97,7 +97,7 @@ const ENEMY={
 Object.assign(ENEMY,{
  boss0:{sk:'ferraglia',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x7a3416,acc:0xff6a00,cus:1,boss:1,boom:0xff6a00,ek:'eb',my:2.6},
  boss1:{sk:'gemma',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x6fa8e0,acc:0x9ff3ff,cus:1,boss:1,boom:0x9ff3ff,ek:'ei',my:3.6},
- boss2:{sk:'sporamadre',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0xff3cac,acc:0xd8ff3c,cus:1,boss:1,boom:0xd8ff3c,ek:'ea',my:3.4},
+ boss2:{sk:'baccello',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x3c9a2a,acc:0xd8ff3c,cus:1,boss:1,boom:0xd8ff3c,ek:'ea',my:2.4},
  boss3:{sk:'fuocodrago',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x4a3530,acc:0xff6a00,cus:1,boss:1,boom:0xff6a00,ek:'el',my:4.3},
  nucleo:{hp:20,spd:0,r:.55,y:2.4,xp:2,coin:[1,2],dmg:0,col:0x2b2f36,acc:0x00e5ff,cus:1,nuc:1,boom:0x00e5ff},
  boss4:{sk:'frammento',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x100620,acc:0xff00d8,cus:1,boss:1,boom:0xff00d8,ek:'ev',my:3.8},
@@ -1171,7 +1171,7 @@ const BXI={
  occhio:{pl:4,name:'Occhio del vuoto',role:'Cecchino',k:8,short:'Occhio gigante che spara un raggio.',lore:'Ciò che resta dello sguardo della mente di Umbra. Fissa una corsia e la incendia di luce.',tip:'La corsia illuminata è il bersaglio: spostati subito.'},
  boss0:{pl:0,role:'Boss',k:1,short:'La vecchia talpa della miniera Halvar, diventata un verme di ferraglia.',lore:'Era la talpa meccanica che scavava le gallerie piu’ profonde di Halvar. Quando la miniera chiuse rimase sepolta sotto le dune, e i batteri mangia-ferro la colonizzarono: oggi si allunga inghiottendo rottami, nuota nella sabbia e torna in superficie solo per macinare cio’ che trova. La trivella sulla testa non si e’ mai fermata.',tip:'Quando si inabissa, segui la gobba di sabbia: esplode dove arriva, cambia corsia prima. Quando aspira, resisti al risucchio e schiva la ferraglia. Mentre e’ sotto terra non puoi colpirlo.'},
  boss1:{pl:1,role:'Boss',k:1,short:'Il cristallo vivente che veglia sui ghiacci di Nivalis.',lore:'Un cristallo grande come una torre, cresciuto per secoli nel silenzio del polo. Resta chiuso, sospeso a mezz’aria, e richiama a sé le creature del ghiaccio. Quando si apre, i suoi petali rivelano un nucleo che piega la luce in raggi capaci di tagliare la banchisa.',tip:'Quando si apre, guarda le corsie segnate e spostati: i raggi colpiscono solo lì. Quando ruota, cerca i varchi tra le spirali di gemme. Da chiuso evoca rinforzi: è il momento di colpirlo.'},
- boss2:{pl:2,role:'Boss',k:1,short:'Il cuore pulsante della rete di spore.',lore:'Ogni spora di Viridia nasce da lei. Sente ogni ramo che si spezza e manda la foresta intera a difenderla.',tip:'Libera le corsie dai suoi figli prima di concentrarti su di lei.'},
+ boss2:{pl:2,role:'Boss',k:1,short:'Un polpo vegetale fatto di liane, foglie e linfa.',lore:'Nella palude piu’ profonda di Viridia una pianta strangolatrice ha imparato a muoversi come un animale. Il mantello e’ un bulbo di foglie gonfio di linfa, l’occhio a fessura spunta tra le foglie e otto fruste di liana tastano il terreno. Afferra, frusta, sputa inchiostro: tutto cio’ che cattura diventa concime.',tip:'Quando alza le fruste, guarda le corsie segnate: la liana si abbatte su tutta la corsia. Se il terreno sotto di te si muove, spostati subito: le radici si chiudono. Gonfia il mantello prima di sputare inchiostro.'},
  boss3:{pl:3,role:'Boss',k:1,short:'Il signore delle colate di Pyros.',lore:'Dorme nel cuore del vulcano più grande e si sveglia a ogni eruzione. Le sue ali sono croste di lava.',tip:'Le colonne di fuoco vengono segnalate: non restare dove il terreno si accende.'},
  boss4:{pl:4,role:'Boss',k:1,short:'La mente di Umbra che cerca di ricomporsi.',lore:'Il frammento più grande, quasi intero. Vuole l’energia del tuo rover per tornare completo.',tip:'Quando alza lo scudo, distruggi i nuclei che lo alimentano.'},
 };
@@ -2500,6 +2500,20 @@ const ES={
   an(s,dt){const u=s.m.userData,p=.5+.5*Math.sin(s.t*11+s.ph);u.bk.scale.setScalar(.2+.26*(1-p));u.bk.visible=p<.85;u.h.userData.i=.2+1.05*p*p;u.rg.rotation.z+=dt*7;u.rg.scale.setScalar(.72*(1+.12*p))},
   tr(s,dt){if(Math.random()<dt*esRate(14))SG.add({x:s.x+rnd(-.08,.08),y:s.y+rnd(-.08,.08),z:s.z-.25,vx:0,vy:.2,vz:-.4,life:.4,s0:.07,s1:0,c:CC(0xb0001a),k:.9,scroll:0});if(Math.random()<dt*esRate(7))fx.smoke(s.x,s.y,s.z-.2,0x140006,1,.22,{vy:.3,life:.45,scroll:0})},
   hit(s,ok){eFlash(s.x,.8,0,0xb0001a,1.6,.16);sgSpark(s.x,.8,0,0xb0001a,7,4);fx.smoke(s.x,.8,0,0x140006,2,.4,{scroll:0});SND.es('h_void',s.x,0);if(ok)stApply('buio',1.2)}},
+ /* Strangoliana: baccello spinoso lanciato dalle fruste, gira su se stesso; chi viene colpito si ritrova le spine nella scocca */
+ baccello:{sc:1.05,n:'Baccello spinoso',d:'Baccelli irti di spine scagliati dalle fruste: si piantano nella scocca e continuano a far male.',c:0xff3cac,
+  mk(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);P('sph',GLE(0x8ad62a),.3,.42,.3,0,0,0,c);P('sph',MS(0x2a3a20),.34,.18,.34,0,-.06,0,c);for(let i=0;i<6;i++){const a=i*1.047;P('cone',GLE(0xff3cac),.07,.22,.07,Math.cos(a)*.17,.05,Math.sin(a)*.17,c).rotation.set(Math.sin(a)*1.3,0,-Math.cos(a)*1.3)}
+   esRim(g,.5);g.userData.c=c;g.userData.h=esHalo(g,0xff3cac,.3,.5,.5,.5,0,0,0,.8);return g},
+  init(s){s.rs=rnd(6,10)},mv(s,dt){if(s.y>1)s.y=damp(s.y,.85,1.2,dt)},
+  an(s,dt){s.m.userData.c.rotation.y+=dt*s.rs;s.m.userData.c.rotation.x=Math.sin(s.t*9)*.4},
+  tr(s,dt){if(Math.random()<dt*esRate(8))SG.add({x:s.x,y:s.y,z:s.z-.2,vx:0,vy:-.3,vz:0,life:.35,s0:.05,s1:0,c:CC(Math.random()<.5?0xff3cac:0x8ad62a),k:.9,scroll:0})},
+  hit(s,ok){eFlash(s.x,.8,0,0xff3cac,1.2,.12);sgSpark(s.x,.8,0,0x8ad62a,7,4);SND.es('h_prick',s.x,0);if(ok)stApply('spine',2.4,{dps:s.dmg*.05})}},
+ /* Strangoliana: grumo d'inchiostro di linfa sputato dal sifone ad arco; dove cade lascia una pozza corrosiva */
+ inchiostro:{n:'Inchiostro di linfa',d:'La Strangoliana gonfia il mantello e spruzza dal sifone grumi di linfa scura: dove cadono resta una pozza che corrode le munizioni.',c:0x8ad62a,lobT:1,ex:1,
+  mk(){const g=new THREE.Group();P('sph',MS(0x1a2a12),.4,.36,.4,0,0,0,g);P('sph',GLE(0x8ad62a),.2,.2,.2,.08,.08,.12,g);esRim(g,.6);g.userData.h=esHalo(g,0x8ad62a,.35,.6,.6,.6,0,0,0);return g},
+  an(s,dt){const k=1+.15*Math.sin(s.t*16);s.m.scale.set(k,1/k,k)},
+  tr(s,dt){if(Math.random()<dt*esRate(12))fx.smoke(s.x,s.y,s.z,0x1a2a12,1,.35,{vy:-.2,life:.5,scroll:0})},
+  land(s,hit){eFlash(s.x,.3,s.z,0x8ad62a,2,.2);for(let i=0;i<10;i++)fx.smoke(s.x+rnd(-.6,.6),.25,s.z+rnd(-.6,.6),0x1a2a12,1,.7,{vy:rnd(.5,1.5),life:.8,scroll:1});SND.es('h_acid',s.x,s.z);if(hit)stApply('acido',1.6,{ammo:5});esZone('acido',s.x,s.z,1,3.4,s.dmg)}},
  /* Divoraferro: rottami sputati dalla trivella, ruotano su se stessi con i bordi ancora roventi; spingono un po' il rover */
  ferraglia:{sc:1.1,n:'Ferraglia rovente',d:'Pezzi di lamiera e bulloni tritati dalla trivella e sputati ancora roventi: colpiscono duro e ti spostano di lato.',c:0xff6a00,
   mk(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);P('box',MS(0x5a2a12),.42,.07,.3,0,0,0,c).rotation.z=.3;P('box',MS(0x2b2f36),.16,.16,.16,.08,.05,.05,c);P('box',GLE(0xff6a00),.44,.04,.06,0,.02,.15,c);P('cyl6',MS(0x2b2f36),.07,.3,.07,-.1,.06,-.05,c).rotation.x=1.2;
@@ -3260,7 +3274,7 @@ function bxOpen(id){const i=bxInfo(id),rec=SV.bx[id];if(!i||!rec)return;const fu
    :`<div class="bxLk"><b>${$t('Dossier incompleto','Incomplete dossier')}</b>${$t(`Abbatti ancora ${i.k-rec.k} ${i.k-rec.k===1?'esemplare':'esemplari'} per scoprire origine, statistiche e come affrontarlo.`,`Take down ${i.k-rec.k} more to unlock its origin, stats and how to beat it.`)}<span class="pg"><i style="width:${Math.round(rec.k/i.k*100)}%"></i></span><small>${rec.k} / ${i.k}</small></div>`);
  ui('bxD').hidden=false;retrig(pane,'in');bxvShow(id)}
 /* dossier: il colpo dedicato del nemico e il suo effetto sul rover */
-const ESEF={ferraglia:'spinta',abisso:'buio',gemma:'gelo',bullone:'spinta',tracciante:'emp',colata:'fuoco',zanna:'gelo',fiocco:'gelarma',aurora:'abbaglio',seme:'veleno',aculeo:'spine',bolla:'acido',linfa:'visco',masso:'spinta',lapillo:'fuoco',cenere:'cenere',meteora:'fuoco',gravita:'buio',rifrazione:'abbaglio',ombra:'risucchio',lamento:'torpore',pungiglione:'veleno',grandine:'gelo',sporamadre:'acido',fuocodrago:'fuoco',frammento:'buio'};
+const ESEF={baccello:'spine',inchiostro:'acido',ferraglia:'spinta',abisso:'buio',gemma:'gelo',bullone:'spinta',tracciante:'emp',colata:'fuoco',zanna:'gelo',fiocco:'gelarma',aurora:'abbaglio',seme:'veleno',aculeo:'spine',bolla:'acido',linfa:'visco',masso:'spinta',lapillo:'fuoco',cenere:'cenere',meteora:'fuoco',gravita:'buio',rifrazione:'abbaglio',ombra:'risucchio',lamento:'torpore',pungiglione:'veleno',grandine:'gelo',sporamadre:'acido',fuocodrago:'fuoco',frammento:'buio'};
 function bxAtk(d){const f=d&&d.sk&&ES[d.sk];if(!f)return '';const k=ESEF[d.sk],st=STX[k];
  const chip=st?`<span class="bxEf" style="--e:${hex(st.c)}"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="currentColor">${STIC[st.ic]}</svg>${st.n}</span>`:k==='spinta'?`<span class="bxEf" style="--e:#ffb000">${$t('SPINTA','KNOCKBACK')}</span>`:'';
  return `<div class="bxSec"><h4>${$t('Attacco','Attack')} · ${f.n}</h4><p>${f.d}</p>${chip}</div>`}
@@ -3676,7 +3690,7 @@ const AXM={
 const BOSS=[
  {name:'Divoraferro',sub:'Tiranno di Ferrox',minion:['scarabeo','sciame'],lane:[0xff6a00,0xffe23a],deb:[0x8a3a1a,0x5a2a12,0x2b2f36]},
  {name:'Serafino di Cristallo',sub:'Custode di Nivalis',minion:['sciame','scarabeo'],lane:[0x9ff3ff,0xffffff],deb:[0xdff6ff,0x9fd0f0,0x3f7ae0]},
- {name:'Madre Spora',sub:'Cuore di Viridia',minion:['mantide','sporina'],lane:[0xd8ff3c,0xff3cac],deb:[0xff3cac,0x2a3a20,0xd8ff3c]},
+ {name:'Strangoliana',sub:'Cuore di Viridia',minion:['mantide','sporina'],lane:[0xd8ff3c,0xff3cac],deb:[0xff3cac,0x2a3a20,0xd8ff3c]},
  {name:'Drago di Magma',sub:'Signore di Pyros',minion:['magmite','fenice'],lane:[0xff6a00,0xffee55],deb:[0x2a1a17,0xff6a00,0x4a3a3a]},
  {name:'Vuoto Sovrano',sub:'Occhio di Umbra',minion:['spettro','scarabeo'],lane:[0xff00d8,0xffffff],deb:[0x100620,0xa020ff,0xff7ae0]},
 ];
@@ -3779,12 +3793,23 @@ function bsBuild(t,g0,b,dk,mid,r,d){const pl=+t.slice(4),acc=GL(d.acc).clone(),g
   for(let k=0;k<6;k++){const a=k*Math.PI/3;P('oct',k%2?MS(0x9fd0f0):MS(0xe6f6ff),.3,.8,.3,Math.cos(a)*1.7,0,Math.sin(a)*1.7,r.base).rotation.z=.25}
   r.coreH=esHalo(r.body,0x9ff3ff,.6,1.9,1.9,1.9,0,0,0,0);r.coreH.userData.i=.05;delete r.body.userData.sgl;SG.ext.push(r.coreH)}
  else if(pl===2){
-  for(let k=0;k<8;k++){const a=k*.785,l=P('box',MS(0x2a3a20),.6,.08,1.6,Math.cos(a)*1.3,.08,Math.sin(a)*1.3,g);l.rotation.y=-a+Math.PI/2}
-  r.stem=new THREE.Group();g.add(r.stem);for(let k=0;k<4;k++)P('cyl',MS(k%2?0x7a4a1a:0x2a3a20),.5-k*.04,.75,.5-k*.04,Math.sin(k)*.12,.4+k*.7,0,r.stem);
-  r.head=new THREE.Group();r.head.position.y=3;r.stem.add(r.head);P('sph',b,1.6,1.1,1.6,0,0,0,r.head);r.core=P('sph',acc,.9,.5,.9,0,.1,.55,r.head);P('sph',MS(0x2a3a20),.5,.3,.5,0,.12,.72,r.head);
-  r.pet=[];for(let k=0;k<8;k++){const a=k*.785,p=new THREE.Group();p.position.set(Math.cos(a)*.75,0,Math.sin(a)*.75);p.rotation.y=-a+Math.PI/2;r.head.add(p);P('box',k%2?b:MS(0xff8800),.7,.08,1.3,0,0,.6,p);r.pet.push(p)}
-  r.sacs=[-1,1].map(s=>P('sph',acc,.5,.6,.5,s*.95,1.5,.2,r.stem));
-  r.ten=[];for(let k=0;k<4;k++){const a=k*1.571+.785,tg=new THREE.Group();tg.position.set(Math.cos(a)*1.1,.2,Math.sin(a)*1.1);g.add(tg);let par=tg;const segs=[];for(let j=0;j<4;j++){const s=new THREE.Group();s.position.y=j?.5:0;P('box',MS(0x2a3a20),.2-j*.03,.55,.2-j*.03,0,.25,0,s);par.add(s);segs.push(s);par=s}P('sph',GL(0xff3cac),.18,.18,.18,0,.55,0,par);r.ten.push(segs)}}
+  /* Strangoliana: polpo vegetale nella palude. r.mant mantello a bulbo di foglie (respira, si gonfia), r.eye occhio a fessura con palpebre di foglia
+     (r.lids), r.siph sifone, r.ten 8 fruste di liana (catene di 7 segmenti con foglie e ventose rosa), r.core occhio luminoso */
+  const vine=MS(0x6a8a2a),vdk=MS(0x3a5a1a),leaf=M(0x3c9a2a),lf2=M(0x1f5a18),pink=MS(0xff3cac);
+  P('cyl',M(0x2a4a14),5.4,.03,5.4,0,.015,0,g);P('cyl',MS(0x1a2a12),4.2,.04,4.2,0,.02,0,g);for(let k=0;k<6;k++){const a=k*1.05+.4;P('cyl',leaf,.7,.03,.7,Math.cos(a)*2.4,.04,Math.sin(a)*2.2,g)}
+  r.mant=new THREE.Group();r.mant.position.y=1.15;g.add(r.mant);
+  P('sph',b,2.3,2.5,2.2,0,1.1,-.15,r.mant);P('sph',vdk,2.4,1.1,2.3,0,.2,-.1,r.mant);
+  for(let k=0;k<10;k++){const a=k*.628,y=.5+(k%2)*.75;const l=P('oct',k%3?leaf:lf2,.9,.08,1.7,Math.cos(a)*1.02,y,Math.sin(a)*.98,r.mant);l.rotation.set(0,-a+Math.PI/2,0);l.rotateX(-1.05)}
+  for(let k=0;k<5;k++){const a=k*1.257;const l=P('oct',k%2?leaf:pink,.45,.06,1.1,Math.cos(a)*.35,2.35,Math.sin(a)*.35-.15,r.mant);l.rotation.set(0,-a+Math.PI/2,0);l.rotateX(-.5)}
+  for(let k=0;k<4;k++){const a=k*1.57+.8;P('box',MS(0xff3cac),.05,1.3,.05,Math.cos(a)*1.13,1.3,Math.sin(a)*1.08-.15,r.mant).rotation.z=Math.cos(a)*.35}
+  r.eye=new THREE.Group();r.eye.position.set(0,1.05,.95);r.mant.add(r.eye);P('sph',MS(0xb8c870),.95,.7,.5,0,0,0,r.eye);r.core=P('sph',MS(0xd8ff3c),.62,.5,.32,0,0,.1,r.eye);P('box',MS(0x0a0605),.5,.13,.1,0,0,.26,r.eye);P('sph',MS(0x0a0605),.12,.12,.08,0,0,.27,r.eye);
+  r.lids=[1,-1].map(sd=>{const l=P('oct',lf2,1.15,.12,.75,0,sd*.3,.05,r.eye);l.rotation.x=sd*.2;return l});
+  r.siph=P('cyl6',vdk,.32,.7,.32,.85,.75,.55,r.mant);r.siph.rotation.set(1.1,0,-.5);P('cyl6',pink,.22,.08,.22,1.03,.98,.82,r.mant).rotation.set(1.1,0,-.5);
+  r.ten=[];for(let k=0;k<8;k++){const a=k*.785+.39,tg=new THREE.Group();tg.position.set(Math.sin(a)*1.05,.3,Math.cos(a)*1.0);tg.rotation.y=a;g.add(tg);let par=tg;const segs=[];
+   for(let j=0;j<7;j++){const sg=new THREE.Group();sg.position.z=j?.56:0;sg.userData.b0=j?(j>4?-.38:.1):-.4;/* stese sulla palude, punta arricciata */sg.rotation.x=sg.userData.b0;par.add(sg);const w=.46-j*.05;
+    P('cyl6',j%2?vine:vdk,w,.6,w,0,0,.28,sg).rotation.x=Math.PI/2;if(j%2===0&&j<6)P('sph',pink,w*.45,w*.3,w*.45,0,-w*.42,.22,sg);
+    if(j%2===1){const l=P('oct',j%4===1?leaf:lf2,.42,.05,.7,(k%2?.22:-.22),.06,.24,sg);l.rotation.set(0,k%2?.5:-.5,k%2?-.6:.6)}segs.push(sg);par=sg}
+   P('cone',pink,.12,.36,.12,0,0,.56,par).rotation.x=Math.PI/2;r.ten.push({segs,a,front:Math.abs(Math.sin(a))<.6&&Math.cos(a)>0})}}
  else if(pl===3){
   P('cyl6',ADDM(0xff6a00),3.6,.06,3.6,0,.04,0,g);P('cyl6',MS(0x2a1a17),4,.2,4,0,.02,0,g);for(let k=0;k<6;k++){const a=k*1.047;P('dode',MS(0x4a3a3a),.6,.4,.6,Math.cos(a)*1.9,.15,Math.sin(a)*1.9,g)}
   r.neck=[];let par=g;for(let k=0;k<6;k++){const s=new THREE.Group();s.position.y=k?.5:.2;P('dode',b,.95-k*.06,.7,.95-k*.06,0,.3,0,s);P('box',GL(0xff6a00),.08,.36,.06,0,.3,.42-k*.03,s);for(const q of[-1,1])P('box',GL(0xffb000),.05,.2,.05,q*.38,.3,.2,s);par.add(s);r.neck.push(s);par=s}
@@ -3800,7 +3825,7 @@ function bsBuild(t,g0,b,dk,mid,r,d){const pl=+t.slice(4),acc=GL(d.acc).clone(),g
 }
 
 /* --- varianti procedurali dal secondo ciclo --- */
-const BSAN=[{y:1.7,w:1.15,d:1.1,top:3.4},{y:2.6,w:1.35,d:.8,top:4.35},{y:3,w:1.1,d:1,top:3.75},{y:3.3,w:.75,d:.8,top:4.6},{y:2.8,w:1.4,d:1.3,top:4.7}];
+const BSAN=[{y:1.7,w:1.15,d:1.1,top:3.4},{y:2.6,w:1.35,d:.8,top:4.35},{y:2.2,w:1.3,d:1.1,top:3.6},{y:3.3,w:.75,d:.8,top:4.6},{y:2.8,w:1.4,d:1.3,top:4.7}];
 const BSCOL=[[0x5a2a12,0x2b2f36,0xc45a1a,0x7a5a3a],[0x5f98d8,0x8a7cf0,0x4fb8c8,0x7fb0e8],[0xff8800,0x7a4a1a,0xd8ff3c,0xc0308a],[0x2a1a17,0x7a2a10,0x4a3a3a,0x5a1a10],[0x2a0a5a,0x5a10b0,0x1a1040,0x0a3a3a]];
 const BSACC=[[0xffe23a,0x00e5ff,0xff2a2a],[0xff6ec7,0xffffff,0x7dffb0],[0xff3cac,0xffe23a,0x00e5ff],[0xffee55,0xff2a2a,0x00e5ff],[0x00ff9a,0x00e5ff,0xffe23a]];
 const BSMOD={
@@ -3858,11 +3883,35 @@ function bsBeh(e,dt,vz){const b=e.bs,d=e.d,B=BOSS[b.pl];b.t+=dt;
  if(b.sub&&b.st==='idle'){b.sub=0;e.inv=false}/* sicurezza: mai restare sotto la sabbia fuori dall'attacco */
  if(b.st==='idle'){b.cd-=dt;if(b.cd<=0&&!dying)bsPick(e)}
  else if(b.st==='tele'){b.tt-=dt;const u=1-b.tt/b.t0;e.tchg=u;
-  if(b.atk==='lanes'||b.atk==='beam')b.lanes.forEach((x,i)=>{const w=arWarn(i),l=Math.max(.1,3-(e.z+2));w.visible=true;w.position.set(x,.05,(e.z+2+3)/2);w.scale.set(1.3,.02,l);w.userData.mat.opacity=(.18+.42*Math.abs(Math.sin(u*u*Math.PI*7)))*(.5+.5*u)});
+  if(b.atk==='lanes'||b.atk==='beam'||b.atk==='whip')b.lanes.forEach((x,i)=>{const w=arWarn(i),l=Math.max(.1,3-(e.z+2));w.visible=true;w.position.set(x,.05,(e.z+2+3)/2);w.scale.set(1.3,.02,l);w.userData.mat.opacity=(.18+.42*Math.abs(Math.sin(u*u*Math.PI*7)))*(.5+.5*u)});
   if(Math.random()<dt*20){const c=pick(B.lane);FXG.add({x:e.x+rnd(-1.5,1.5),y:rnd(.5,3.5),z:e.z+rnd(-1,1),vx:0,vy:rnd(.5,2),vz:0,life:.4,s0:.14,s1:0,c:CC(c),scroll:0})}
   if(b.tt<=0){e.tchg=0;bsExec(e)}}
  else if(b.st==='rec'){b.tt-=dt;if(b.tt<=0){b.st='idle';b.dash=0;b.cd=(b.ph>1?rnd(.7,1.2):rnd(1.3,2))*(bsHas(b,'rabbioso')?.75:1)*(b.imp?.7:1)}}
  return 0}
+/* --- Strangoliana: fruste di liana che si abbattono sulle corsie e radici che si chiudono sotto il rover --- */
+const VL=[];
+function vlMk(){const g=new THREE.Group(),v=MS(0x4a5a1a),dk=MS(0x2a3a20),lf=M(0x3c9a2a),pk=MS(0xff3cac),seg=[];for(let i=0;i<16;i++){const sg=new THREE.Group();g.add(sg);const w=.42-i*.017;
+  P('cyl6',i%2?v:dk,w,1.12,w,0,0,0,sg).rotation.x=Math.PI/2;if(i%3===1){const l=P('oct',lf,.42,.05,.75,.25,.08,0,sg);l.rotation.set(0,.4,-.6)}if(i%2===0)P('sph',pk,w*.5,w*.3,w*.5,0,-w*.4,0,sg);seg.push(sg)}
+ P('cone',pk,.14,.4,.14,0,0,.7,seg[15]).rotation.x=Math.PI/2;g.userData.seg=seg;return g}
+function vineLash(x,e,d,delay){VL.push({x,z0:e.z+1.6,t:-delay,d,m:null,hit:0,e})}
+function vgMk(){const g=new THREE.Group(),c=[];P('cyl',MS(0x2a3a20),1.9,.04,1.9,0,.02,0,g);for(let i=0;i<7;i++){const a=i*.9,t=new THREE.Group();t.position.set(Math.cos(a)*.95,0,Math.sin(a)*.95);t.rotation.y=-a;g.add(t);
+  P('cone',MS(0x4a5a1a),.22,1.4,.22,0,.7,0,t);P('cone',MS(0xff3cac),.08,.3,.08,0,1.45,0,t);P('oct',M(0x3c9a2a),.3,.04,.5,0,.5,.1,t).rotation.x=.6;c.push(t)}g.userData.c=c;return g}
+const VG=[];function vineGrab(x,d,delay){VG.push({x,z:-.4,t:-delay,d,m:null,hit:0,w:null})}
+function vineTick(dt){
+ for(let i=VL.length-1;i>=0;i--){const o=VL[i];o.t+=dt;if(o.t<0)continue;if(!o.m){o.m=get('vlash',vlMk);o.m.position.set(0,0,0)}
+  const seg=o.m.userData.seg,L=o.z0-(-.6)>0?0:0,len=2.2-o.z0,dz=(Math.abs(o.z0)+1.2)/16,t=o.t,sl=Math.min(1,t/.32),ret=t>.9?Math.min(1,(t-.9)/.5):0;
+  for(let j=0;j<16;j++){const u=j/15,z=o.z0+u*(-o.z0+1.2)*(1-ret*.95),lag=clamp(sl*1.6-u*.6,0,1),y=(1-lag)*(3.2*Math.sin(u*Math.PI*.9)+1.2*(1-u))+.18+ret*u*.3;seg[j].position.set(o.x+Math.sin(u*9+t*6)*.06*(1-lag),y,z);seg[j].rotation.set(-(1-lag)*1.1*(1-u),0,Math.sin(u*7)*.1);seg[j].scale.set(1,1,dz*16/(1.12*16)*1.05)}
+  if(!o.hit&&sl>=1){o.hit=1;shake(.32);fovKick=2;SND.boom(o.x,-1,.8,false);HAPT.play([18,30,12]);for(let k=0;k<10;k++){const z=lerp(o.z0,1,k/9);fx.smoke(o.x+rnd(-.5,.5),.2,z,0x2a3a20,1,.6,{vy:rnd(.5,1.5),life:.6,scroll:0});if(k%3===0)SG.add({x:o.x,y:.3,z,vx:rnd(-2,2),vy:rnd(1,3),vz:0,g:9,life:.5,s0:.08,s1:0,c:CC(0x8ad62a),k:1,scroll:0})}
+   if(!dying&&Math.abs(R.x-o.x)<.95){if(hurt(o.d.dmg*.9,false)>0)esKnock(o.x,.9)}}
+  if(t>1.45){put('vlash',o.m);VL.splice(i,1)}}
+ for(let i=VG.length-1;i>=0;i--){const o=VG[i];o.t+=dt;if(o.t<0)continue;if(!o.m){o.m=get('vgrab',vgMk);o.m.position.set(o.x,0,o.z);o.w=get('vgring',()=>{const r=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false}));r.rotation.x=Math.PI/2;return r});o.w.position.set(o.x,.06,o.z);o.w.scale.set(2.2,2.2,.5);SND.es('lock',o.x,o.z)}
+  const t=o.t,c=o.m.userData.c,pre=.8;o.w.visible=t<pre+.1;o.w.material.opacity=.35+.4*Math.abs(Math.sin(t*14));
+  const up=t<pre?t/pre*.25:t<pre+.12?.25+(t-pre)/.12*.75:t<pre+.8?1:Math.max(0,1-(t-pre-.8)/.4),cl=t<pre?0:Math.min(1,(t-pre)/.18);
+  c.forEach((q,k)=>{q.scale.set(1,up,1);q.rotation.z=-cl*.85;q.position.y=-.2+up*.2});
+  if(t<pre&&Math.random()<dt*25)fx.smoke(o.x+rnd(-.9,.9),.1,o.z+rnd(-.9,.9),0x2a3a20,1,.35,{vy:.8,life:.4,scroll:0});
+  if(!o.hit&&t>=pre+.1){o.hit=1;shake(.2);SND.es('h_goo',o.x,o.z);if(!dying&&Math.abs(R.x-o.x)<1.05){if(hurt(o.d.dmg*.6,false)>0)stApply('visco',2.4)}}
+  if(t>pre+1.25){put('vgrab',o.m);put('vgring',o.w);VG.splice(i,1)}}}
+function vineClear(){for(const o of VL)if(o.m)put('vlash',o.m);for(const o of VG){if(o.m)put('vgrab',o.m);if(o.w)put('vgring',o.w)}VL.length=VG.length=0}
 /* --- Divoraferro: gobbe di sabbia che corrono lungo una corsia e trivella che erutta alla fine --- */
 const WM=[];
 function wmMk(){const g=new THREE.Group(),sand=MS(0xc47a40);P('sph',sand,1.7,.6,2.3,0,0,0,g);P('sph',MS(0xa8662f),1.1,.42,1.5,0,.12,-.35,g);
@@ -3885,9 +3934,10 @@ function wormTick(dt){for(let i=WM.length-1;i>=0;i--){const o=WM[i];o.t+=dt;if(o
   if(u>1.2){put('wjaw',o.j);WM.splice(i,1)}}}}
 function wormClear(){for(const o of WM){if(o.m)put('wmnd',o.m);if(o.j)put('wjaw',o.j);const w=AR.warn[o.wi];if(w)w.visible=false}WM.length=0}
 function bsMinions(){return enemies.filter(e=>!e.dead&&!e.d.boss&&!e.d.crate).length}
-function bsPick(e){const b=e.bs,seq=b.pl===0?(b.imp?['grind','nova','burrow','volley','nova','burrow','summon','grind']:['grind','burrow','volley','summon','burrow','lanes','rain','grind']):b.pl===1?(b.imp?['beam','nova','spin','summon','beam','nova','spin','beam']:['beam','summon','spin','beam','rain','spin','summon','beam']):b.imp?['volley','nova','lanes','rain','volley','nova','summon','lanes']:['volley','lanes','rain','summon','lanes','volley','rain','lanes'];if(bsHas(b,'impetuoso')&&b.pl!==1){seq[2]='charge';seq[6]='charge'}if(bsHas(b,'evocatore'))seq[5]='summon';let a=b.forced||seq[b.seq++%seq.length];b.forced=0;if(a==='summon'&&bsMinions()>=(bsHas(b,'evocatore')?6:4))a='volley';
+function bsPick(e){const b=e.bs,seq=b.pl===2?(b.imp?['whip','nova','grab','whip','nova','summon','grab','whip']:['whip','grab','ink','summon','whip','volley','grab','whip']):b.pl===0?(b.imp?['grind','nova','burrow','volley','nova','burrow','summon','grind']:['grind','burrow','volley','summon','burrow','lanes','rain','grind']):b.pl===1?(b.imp?['beam','nova','spin','summon','beam','nova','spin','beam']:['beam','summon','spin','beam','rain','spin','summon','beam']):b.imp?['volley','nova','lanes','rain','volley','nova','summon','lanes']:['volley','lanes','rain','summon','lanes','volley','rain','lanes'];if(bsHas(b,'impetuoso')&&b.pl!==1){seq[2]='charge';seq[6]='charge'}if(bsHas(b,'evocatore'))seq[5]='summon';let a=b.forced||seq[b.seq++%seq.length];b.forced=0;if(a==='summon'&&bsMinions()>=(bsHas(b,'evocatore')?6:4))a='volley';
  const pli=LANES.reduce((bi,v,i)=>Math.abs(v-R.x)<Math.abs(LANES[bi]-R.x)?i:bi,0);if(a==='charge'){a='lanes';b.dash=clamp(R.x,-XMAX+1,XMAX-1);b.lanes=[LANES[pli]];b.chg=1}else b.chg=0;
- b.atk=a;b.st='tele';b.t0=b.tt=(b.chg?.65:a==='lanes'?(b.ph>1?1:1.25):a==='beam'?(b.ph>1?1.05:1.3):a==='spin'?.7:a==='grind'?.85:a==='burrow'?.95:a==='volley'?.75:a==='summon'?.9:a==='nova'?.85:.45)*(b.imp?.82:1);
+ b.atk=a;b.st='tele';b.t0=b.tt=(b.chg?.65:a==='lanes'?(b.ph>1?1:1.25):a==='beam'?(b.ph>1?1.05:1.3):a==='spin'?.7:a==='whip'?(b.ph>1?.95:1.15):a==='grab'?.7:a==='ink'?.9:a==='grind'?.85:a==='burrow'?.95:a==='volley'?.75:a==='summon'?.9:a==='nova'?.85:.45)*(b.imp?.82:1);
+ if(a==='whip'){const n=b.ph>1?3:2,set=new Set([pli]);while(set.size<n)set.add(rint(0,4));b.lanes=[...set].map(i=>LANES[i])}
  if(a==='burrow'){const n=b.ph>1?2:1,set=new Set([pli]);while(set.size<n)set.add(rint(0,4));b.lanes=[...set].map(i=>LANES[i])}
  if(a==='beam'){const n=b.ph>1?3:2,set=new Set([pli]);while(set.size<n)set.add(rint(0,4));b.lanes=[...set].map(i=>LANES[i]);b.sweep=0}SND.ar('bossCharge',e.x,b.t0);
  if(a==='lanes'&&!b.chg){if(bsHas(b,'martellante')){let safe=rint(0,4);if(safe===pli)safe=(safe+rint(1,4))%5;const ids=[0,1,2,3,4].filter(i=>i!==safe);if(Math.random()<.5)ids.reverse();b.lanes=ids.map(i=>LANES[i]);b.sweep=1}else{const n=b.ph>1?3:2,set=new Set([pli]);while(set.size<n)set.add(rint(0,4));b.lanes=[...set].map(i=>LANES[i]);b.sweep=0}}}
@@ -3901,6 +3951,9 @@ function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],mx=e.x,my=e.y+(d.my||2),mz=e.
    if(!dying&&!hit&&Math.abs(R.x-x)<.85){hit=true;b.q.push({t:.2,f:()=>hurt(d.dmg,true)})}}
   shake(.3);fovKick=2.5;lightX(0,1,-6,B.lane[0],4);PP.ca=Math.max(PP.ca,.6);SND.ar('bossSlam'+b.pl,e.x);e.pu=1.6;b.tt=.9}
  else if(b.atk==='rain'){const pl=LANES.reduce((v,l)=>Math.abs(l-R.x)<Math.abs(v-R.x)?l:v),xs=[R.x,...LANES.filter(l=>l!==pl).sort(()=>Math.random()-.5).slice(0,(b.ph>1?3:2)+(bsHas(b,'tempestoso')?2:0))];if(bsHas(b,'tempestoso'))xs.push(R.x+rnd(-.4,.4));xs.forEach((x,k)=>arHazard(x,k*(bsHas(b,'tempestoso')?.16:.25),e.type));SND.ar('bossCall',e.x);b.tt=1.4}
+ else if(b.atk==='whip'){/* Strangoliana: una frusta di liana si abbatte su ogni corsia segnata, dal boss fino al rover */arWarnHide();b.lanes.forEach((x,i)=>vineLash(x,e,d,i*.12));e.pu=1.2;b.tt=1.1;SND.ar('bossSlam2',e.x)}
+ else if(b.atk==='grab'){/* radici che spuntano sotto il rover e si chiudono: INVISCHIATO; in furia una seconda trappola sulla corsia vicina */vineGrab(R.x,d,0);if(b.ph>1)vineGrab(clamp(R.x+(Math.random()<.5?-1.7:1.7),-XMAX,XMAX),d,.45);b.tt=1.3}
+ else if(b.atk==='ink'){/* mantello gonfio: il sifone spruzza grumi d'inchiostro ad arco sulle corsie */const n=b.ph>1?5:4,w=e.r.siph.matrixWorld.elements;for(let k=0;k<n;k++)b.q.push({t:k*.12,f:()=>{if(e.dead)return;const s2=esFire('inchiostro',w[12],w[13],w[14]+.3,{dmg:d.dmg*.55});esLob(s2,k===0?R.x:rnd(-XMAX,XMAX),rnd(-2.5,.5),1.05,3.2);eFlash(w[12],w[13],w[14],0x8ad62a,1,.12);fx.smoke(w[12],w[13],w[14],0x1a2a12,2,.5,{vy:1,life:.6,scroll:0})}});SND.ar('bossShot',e.x);b.tt=1.2}
  else if(b.atk==='grind'){/* Divoraferro: aspira (il rover viene tirato verso la sua corsia) e sputa ferraglia tritata, vedi bsBeh */b.grind=b.ph>1?2.6:2.1;b.gT=.25;e.pu=1;SND.ar('bossCharge',e.x,b.grind);b.tt=b.grind+.4}
  else if(b.atk==='burrow'){/* Divoraferro: si inabissa, una gobba di sabbia corre lungo la corsia e alla fine erutta la trivella (wormTick) */const T=b.ph>1?1.05:1.3,gap=.35;b.sub=1;e.inv=true;
   b.lanes.forEach((x,i)=>wormMound(x,e.z+2.5,T,i*gap,d));const end=T+(b.lanes.length-1)*gap+1;b.q.push({t:end,f:()=>{b.sub=0;e.inv=false;shake(.25);fovKick=2;SND.ar('bossRise',e.x);for(let k=0;k<10;k++)fx.smoke(e.x+rnd(-2.5,2.5),.3,e.z+rnd(-1.5,1.5),PL.dust,1,1.4,{scroll:0})}});b.tt=end+.5;SND.ar('bossSlam0',e.x)}
@@ -3940,8 +3993,13 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(r.xOrb.visi
   r.coreH.userData.i=.04+o*.8+(tele&&bm?c*.5:0)+(b.spin>0?.25:0);
   if(tele&&bm&&Math.random()<dt*40){const w=r.body.matrixWorld.elements,a=rnd(0,6.28),rr=rnd(2.4,3.4),dx=Math.cos(a)*rr,dy=rnd(-1.4,1.4),dz=Math.sin(a)*rr*.6;
    SG.add({x:w[12]+dx,y:w[13]+dy,z:w[14]+dz,vx:-dx/.32,vy:-dy/.32,vz:-dz/.32,life:.32,s0:.06,s1:.02,c:CC(0xdff6ff),k:1.2,scroll:0})}}
- else if(b.pl===2){const open=b.st==='tele'?c:(b.st==='rec'?.5:.15+.1*Math.sin(e.t*2));r.pet.forEach((p,i)=>p.rotation.x=-.2-open*1.1+Math.sin(e.t*3+i)*.05);r.stem.rotation.z=Math.sin(e.t*1.1)*.06;r.stem.rotation.x=Math.sin(e.t*.9)*.05;
-  r.head.rotation.x=-.25-c*.2;r.sacs.forEach((s,i)=>s.scale.setScalar(.5*(1+.2*Math.sin(e.t*4+i*2))));r.ten.forEach((segs,k)=>segs.forEach((s,j)=>{s.rotation.x=Math.sin(e.t*2+k+j*.6)*.35;s.rotation.z=Math.cos(e.t*1.7+k*2+j*.5)*.3}))}
+ else if(b.pl===2){/* Strangoliana: fruste che ondeggiano come tentacoli, quelle davanti si alzano per la frustata, mantello che respira e si gonfia per l'inchiostro */
+  const tl=b.st==='tele',wh=b.atk==='whip',gb=b.atk==='grab',ik=b.atk==='ink';const inf=tl&&ik?c:b.st==='rec'&&ik?Math.max(0,b.tt-.4):0;
+  r.mant.scale.set(1+.04*Math.sin(e.t*2)+inf*.22,1+.05*Math.sin(e.t*2+1)+inf*.12,1+.04*Math.sin(e.t*2)+inf*.22);r.mant.rotation.y=Math.sin(e.t*.6)*.08;
+  r.eye.rotation.y=damp(r.eye.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z),-.5,.5),4,dt);const bl=(e.t%3.4)<.14||tl&&gb?1:0,op=.32*(1-bl);r.lids[0].position.y=op;r.lids[1].position.y=-op;
+  const rise=tl&&wh?c:b.st==='rec'&&wh?-Math.max(0,(b.tt-.5)*1.4):0;
+  r.ten.forEach((t,k)=>{const fr=t.front;t.segs.forEach((sg,j)=>{let x=sg.userData.b0+Math.sin(e.t*2.2-j*.8+k)*.12*(j?1:.3);if(gb&&tl)x+=j?.18:.25;if(fr&&j>0)x+=-rise*.32;if(fr&&j===0)x-=rise*.9;sg.rotation.x=x;sg.rotation.y=Math.sin(e.t*1.6-j*.6+k*1.7)*.16})});
+  if(tl&&gb&&Math.random()<dt*20)fx.smoke(R.x+rnd(-.6,.6),.15,rnd(-1.2,0),0x2a3a20,1,.4,{vy:rnd(.6,1.4),life:.5,scroll:0})}
  else if(b.pl===3){r.neck.forEach((s,i)=>{s.rotation.x=Math.sin(e.t*1.4-i*.5)*.12+(i>3?-.08:0)-(b.st==='tele'?c*.06:0);s.rotation.z=Math.sin(e.t*1.1-i*.6)*.1});r.head.rotation.y=damp(r.head.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z),-.6,.6),3,dt);
   r.jaw.rotation.x=b.st==='tele'?c*.9:b.st==='rec'?.4:.08+.05*Math.sin(e.t*4);if(Math.random()<dt*10)FXG.add({x:e.x+rnd(-1.7,1.7),y:.1,z:e.z+rnd(-1.7,1.7),vx:0,vy:rnd(1.5,3),vz:0,g:4,life:.6,s0:.12,s1:0,c:CC(pick([0xff6a00,0xffb000])),scroll:0})}
  else{const dx=R.x-e.x;r.eye.rotation.y=damp(r.eye.rotation.y,clamp(Math.atan2(dx,-e.z),-.6,.6),5,dt);r.eye.rotation.x=damp(r.eye.rotation.x,.2,3,dt);const op=b.st==='tele'?1:.55+.1*Math.sin(e.t*2);r.lidT.position.y=3.75+op*.3;r.lidB.position.y=1.8-op*.25;
@@ -3953,7 +4011,7 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(r.xOrb.visi
   if(pu>.96&&!b.ipk){b.ipk=1;const w=r.xImp.matrixWorld.elements;fx.ring(w[12],w[13],w[14],0x8a0010,4.6,.9);SG.cross(w[12],w[13],w[14],0xb0001a,ph2?4.2:3,.22,.45,.55)}else if(pu<.5)b.ipk=0}
  if(ph2&&Math.random()<dt*12)FXG.add({x:e.x+rnd(-1.6,1.6),y:rnd(.5,3.5),z:e.z+rnd(-1,1),vx:0,vy:rnd(1,2),vz:0,life:.5,s0:.12,s1:0,c:CC(ARACC[b.pl]),scroll:0});
  return yy}
-function bsDie(e){const b=e.bs,B=BOSS[b.pl];AR.boss=null;arWarnHide();wormClear();b.grind=0;ui('bossH').hidden=true;b.q.length=0;
+function bsDie(e){const b=e.bs,B=BOSS[b.pl];AR.boss=null;arWarnHide();wormClear();vineClear();b.grind=0;ui('bossH').hidden=true;b.q.length=0;
  AR.chain={x:e.x,z:e.z,n:12,t:0,pl:b.pl,imp:b.imp};AR.slowT=performance.now()+1100;timeScale=.3;SND.ar('bossDie',e.x);flashScreen('#ffffff',.8,.6);shake(.5);hitstop=.12;HAPT.bossBlow();
  for(const o of enemies)if(!o.dead&&!o.d.boss&&!o.d.crate)killE(o,null);for(const q of eshots)put(q.k,q.m);eshots.length=0;
  SV.bossK=(SV.bossK||0)+1;run.boss=(run.boss||0)+1}
@@ -3962,12 +4020,12 @@ function arTick(dt){
  if(AR.slowT&&performance.now()>AR.slowT){AR.slowT=0;if(!dying)timeScale=1}
  if(phase==='arena'&&arena&&!dying&&state==='play'){
   if(!AR.boss&&!arena.bd&&arena.pause<=0&&arena.wave>0){AR.hzT-=dt;if(AR.hzT<=0){AR.hzT=rnd(3.4,5.6)/(1+.1*cycle);arHazard(Math.random()<.6?R.x:LANES[rint(0,4)],0)}}}
- arHzUpd(dt);wormTick(dt);arBossUI();
+ arHzUpd(dt);wormTick(dt);vineTick(dt);arBossUI();
  const c=AR.chain;if(c){c.t+=dt;if(c.t>=.11){c.t=0;c.n--;const x=c.x+rnd(-2,2),y=rnd(.5,3.5),z=c.z+rnd(-1.2,1.2),k=rnd(.6,1.2);explode(x,y,z,pick(BOSS[c.pl].lane),k,{debris:BOSS[c.pl].deb});SND.boom(x,z,1,true);shake(.12);if(c.n>0)HAPT.bossPop((k-.6)/.6);
    if(c.n<=0){AR.chain=null;explode(c.x,1.5,c.z,ARACC[c.pl],2,{debris:BOSS[c.pl].deb});fx.ring(c.x,.06,c.z,0xffffff,9,.7);fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
     for(let i=0;i<24;i++)spawnCoin(c.x+rnd(-2,2),c.z+rnd(-1,1)+6,coinVal()*2,true);banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.imp){impUnlock();/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4);flashScreen('#3a0004',.55,1);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
 }
-function arClear(){wormClear();for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
+function arClear(){wormClear();vineClear();for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
 function arRings(){for(const h of AR.hz){if(h.t<0)continue;const u=h.u||0,bl=Math.abs(Math.sin(u*u*Math.PI*7))>.35;ring(h.x,h.z,1.1*(1.25-.25*u),0xff2a2a);if(bl||u>.8)ring(h.x,h.z,1.32*(1.25-.25*u),0xff2a2a);ring(h.x,h.z,Math.max(.08,1.05*u),0xff2a2a);warnAt(h.x,1.35+Math.sin(T*9)*.1,h.z)}}
 /*AR_CODE_END*/
 /*MK_CODE*/
@@ -4027,7 +4085,7 @@ const ZK={
  /* boss appena battuto */
  boss:[['Il Divoraferro in pezzi! Quella punta di trivella la rivendo come cavatappi. Molto grande.','Hai battuto il Divoraferro? Ho sentito tremare le dune fin qui e ho rovesciato il cocktail.','Niente più verme sotto la sabbia. Le dune di Ferrox ringraziano. Io pure: tonnellate di rottame di prima scelta.'],
   ['Il Serafino di Cristallo è andato in frantumi davanti a te! Ho i brividi, e non per il freddo.','Hai abbattuto il Serafino? Raccogli pure le schegge: le uso come ghiaccio nei cocktail.','Il Serafino di Cristallo si è chiuso per sempre. Nivalis stanotte dormirà più tranquilla. Io no: troppo entusiasmo.'],
-  ['La Madre Spora è stata potata! Che giardiniere che sei.','Hai abbattuto la Madre Spora? Finalmente si respira. Più o meno.','Madre Spora sconfitta: le piantine adesso cercano un’altra mamma. Non guardare me.'],
+  ['La Strangoliana è stata potata! Che giardiniere che sei.','Hai sbrogliato la Strangoliana? Con le foglie ci faccio un’insalata. Enorme.','Niente più fruste nella palude. Viridia respira. Anche i miei polmoni, più o meno.'],
   ['Il Drago di Magma è spento! Dovevo vederlo da vicino, ma mi sono scottato già col radar.','Hai battuto il Drago? Le scaglie le prendo io, so a chi venderle.','Drago di Magma sconfitto. Pyros adesso è solo caldissimo, invece che infernale.'],
   ['Il Vuoto Sovrano si è ritirato! Ho sentito il buio fare un passo indietro.','Hai ricacciato il Vuoto Sovrano nel nulla? Stasera offro io. Il primo giro. Mezzo.','Vuoto Sovrano sconfitto. Umbra è ancora buia, ma un po’ più educata.']],
  /* situazioni */
@@ -4694,7 +4752,7 @@ const LGEN={
   occhio:{name:'Void Eye',short:'A giant eye that fires a beam.',lore:'What remains of the gaze of Umbra’s mind. It stares at a lane and sets it ablaze with light.',tip:'The lit lane is the target: get out of it right away.'},
   boss0:{short:'The old Halvar mine mole, turned into a scrap-metal worm.',lore:'It was the mechanical mole that dug Halvar’s deepest tunnels. When the mine shut down it was left buried under the dunes, and the iron-eating bacteria moved in: now it grows by swallowing scrap, swims through the sand and only surfaces to grind whatever it finds. The drill on its head has never stopped.',tip:'When it dives, follow the sand hump: it erupts where it ends, so switch lanes before it gets there. When it inhales, fight the pull and dodge the scrap. While it’s underground you can’t hit it.'},
   boss1:{short:'The living crystal that watches over Nivalis’ ice.',lore:'A crystal as tall as a tower, grown for centuries in the silence of the pole. It stays closed, hanging in mid-air, and calls the creatures of the ice to its side. When it opens, its petals reveal a core that bends light into beams sharp enough to slice the pack ice.',tip:'When it opens, watch the marked lanes and move: the beams only strike there. When it spins, look for the gaps between the gem spirals. While closed it summons help: that’s your moment to hit it.'},
-  boss2:{short:'The beating heart of the spore network.',lore:'Every spore on Viridia is born from her. She feels every branch that snaps and sends the whole forest to defend her.',tip:'Clear her children from the lanes before you focus on her.'},
+  boss2:{short:'A plant octopus made of vines, leaves and sap.',lore:'In Viridia’s deepest swamp a strangler plant has learned to move like an animal. Its mantle is a bulb of leaves swollen with sap, its slit eye peers out between the leaves and eight vine whips feel the ground. It grabs, it lashes, it spits ink: everything it catches becomes fertiliser.',tip:'When it raises its whips, watch the marked lanes: the vine slams down along the whole lane. If the ground under you starts moving, get out: the roots snap shut. It swells its mantle before it spits ink.'},
   boss3:{short:'The lord of Pyros’ lava flows.',lore:'It sleeps in the heart of the largest volcano and wakes with every eruption. Its wings are crusts of lava.',tip:'The fire columns are marked: don’t stay where the ground lights up.'},
   boss4:{short:'Umbra’s mind, trying to piece itself back together.',lore:'The largest fragment, almost whole. It wants your rover’s energy to become complete again.',tip:'When it raises its shield, destroy the cores that power it.'},
  },
@@ -4731,11 +4789,13 @@ const LGEN={
   sporamadre:{n:'Mother Spore',d:'Volleys of acid spores that corrode your ammo.'},
   fuocodrago:{n:'Fireball',d:'Volleys of fireballs that explode and set things ablaze.'},
   frammento:{n:'Void Fragment',d:'Volleys of void shards that chase the rover and put out your sight.'},
+  baccello:{n:'Thorn Pod',d:'Thorn-covered pods flung by the whips: they stick in your hull and keep hurting.'},
+  inchiostro:{n:'Sap Ink',d:'Stranglevine swells its mantle and sprays dark sap from its siphon: where it lands it leaves a puddle that corrodes your ammo.'},
   ferraglia:{n:'Red-hot Scrap',d:'Chunks of sheet metal and bolts chewed up by the drill and spat out still glowing: they hit hard and shove you sideways.'},
   gemma:{n:'Frost Gem',d:'The Seraph spins and sows ice gems in spirals in every direction: they drift down slowly, but there are lots of them. A hit freezes your treads.'},
   abisso:{n:'Abyss Orb',d:'Dark-red orbs that throb between red and black, hurled by an ascended boss: they black out your sight for a moment.'},
  },
- BOSS:[{name:'Ironmaw',sub:'Tyrant of Ferrox'},{name:'Crystal Seraph',sub:'Warden of Nivalis'},{name:'Spore Mother',sub:'Heart of Viridia'},{name:'Magma Dragon',sub:'Lord of Pyros'},{name:'Sovereign Void',sub:'Eye of Umbra'}],
+ BOSS:[{name:'Ironmaw',sub:'Tyrant of Ferrox'},{name:'Crystal Seraph',sub:'Warden of Nivalis'},{name:'Stranglevine',sub:'Heart of Viridia'},{name:'Magma Dragon',sub:'Lord of Pyros'},{name:'Sovereign Void',sub:'Eye of Umbra'}],
  BSMOD:{blindato:{adj:'Armored',txt:'core shields'},vorticoso:{adj:'Whirling',txt:'spiral volleys'},evocatore:{adj:'Summoner',txt:'elite reinforcements'},tempestoso:{adj:'Stormy',txt:'double rain'},martellante:{adj:'Hammering',txt:'wave shots'},impetuoso:{adj:'Reckless',txt:'side charges'},rabbioso:{adj:'Rabid',txt:'early rage'}},
  ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'},oro:{name:'Golden Contract',desc:'Coins collected ×1.5 for the whole next loop'},kit:{name:'Rescue Kit',desc:'Below 20% health it repairs you by 40%, once'},over:{name:'Overclock',desc:'Fire rate +25% for the whole next loop'}},
  ZTIER:['New customer','Bronze','Silver','Gold'],
@@ -4778,7 +4838,7 @@ LGEN.ZK={
   'Cielo spezzato':'Hear the sky crackle? Those threads of fire have been falling for days. I folded the beach umbrella, just in case.','Arcipelago sospeso':'Floating archipelago: islands drifting in nothing. Like my profit margins.'},
  boss:[['Ironmaw in pieces! I’ll resell that drill bit as a corkscrew. A big one.','You beat Ironmaw? I felt the dunes shake from here and spilled my cocktail.','No more worm under the sand. Ferrox’s dunes thank you. So do I: tons of top-quality scrap.'],
   ['The Crystal Seraph shattered right in front of you! I’ve got chills, and not from the cold.','You brought down the Seraph? Pick up the shards: I’ll use them as ice in the cocktails.','The Crystal Seraph has closed for good. Nivalis will sleep easier tonight. I won’t: too excited.'],
-  ['The Spore Mother got pruned! What a gardener you are.','You took down the Spore Mother? Finally you can breathe. Sort of.','Spore Mother defeated: the seedlings are looking for a new mom now. Don’t look at me.'],
+  ['Stranglevine got pruned! What a gardener you are.','You untangled Stranglevine? I’ll make a salad out of the leaves. A huge one.','No more whips in the swamp. Viridia can breathe. So can my lungs, more or less.'],
   ['The Magma Dragon is out cold! I wanted a closer look, but I already got burned on the radar.','You beat the Dragon? I’ll take the scales, I know who’ll buy them.','Magma Dragon defeated. Pyros is now merely scorching, instead of infernal.'],
   ['The Sovereign Void has retreated! I felt the darkness take a step back.','You sent the Sovereign Void back into nothing? Tonight the drinks are on me. The first round. Half of it.','Sovereign Void defeated. Umbra is still dark, but a little more polite.']],
  dry:['Every weapon bone-dry! You won’t get anywhere like this: AMMO tab, right now.','Click, click, click. The saddest sound in the universe. Reload, tread-head!'],

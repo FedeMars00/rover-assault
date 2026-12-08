@@ -56,7 +56,7 @@ const ZK={
  /* boss appena battuto */
  boss:[['Il Divoraferro in pezzi! Quella punta di trivella la rivendo come cavatappi. Molto grande.','Hai battuto il Divoraferro? Ho sentito tremare le dune fin qui e ho rovesciato il cocktail.','Niente più verme sotto la sabbia. Le dune di Ferrox ringraziano. Io pure: tonnellate di rottame di prima scelta.'],
   ['Il Serafino di Cristallo è andato in frantumi davanti a te! Ho i brividi, e non per il freddo.','Hai abbattuto il Serafino? Raccogli pure le schegge: le uso come ghiaccio nei cocktail.','Il Serafino di Cristallo si è chiuso per sempre. Nivalis stanotte dormirà più tranquilla. Io no: troppo entusiasmo.'],
-  ['La Madre Spora è stata potata! Che giardiniere che sei.','Hai abbattuto la Madre Spora? Finalmente si respira. Più o meno.','Madre Spora sconfitta: le piantine adesso cercano un’altra mamma. Non guardare me.'],
+  ['La Strangoliana è stata potata! Che giardiniere che sei.','Hai sbrogliato la Strangoliana? Con le foglie ci faccio un’insalata. Enorme.','Niente più fruste nella palude. Viridia respira. Anche i miei polmoni, più o meno.'],
   ['Il Drago di Magma è spento! Dovevo vederlo da vicino, ma mi sono scottato già col radar.','Hai battuto il Drago? Le scaglie le prendo io, so a chi venderle.','Drago di Magma sconfitto. Pyros adesso è solo caldissimo, invece che infernale.'],
   ['Il Vuoto Sovrano si è ritirato! Ho sentito il buio fare un passo indietro.','Hai ricacciato il Vuoto Sovrano nel nulla? Stasera offro io. Il primo giro. Mezzo.','Vuoto Sovrano sconfitto. Umbra è ancora buia, ma un po’ più educata.']],
  /* situazioni */
