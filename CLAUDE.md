@@ -172,6 +172,12 @@ Per orientarsi basta cercare questi nomi con grep.
 - Zarko: `imp`/`impRoute` (prima del giro dell'Ascesa), `impWin`/`impNew` (dopo il boss asceso).
 - Test: `__cg.setCyc(4)` + `__cg.jump('arena')` + `__cg.bossNow()`, `__cg.bossKill()`, `__cg.pls` (pianeti, `SV.imp`, giro, Ascesa); script `tools/imp2.py out.png pianeta [kill]`.
 
+## Boss di Nivalis: Serafino di Cristallo (sostituisce il Colosso di Brina)
+- Design originale (NON copiare angeli di Evangelion: niente ottaedro blu ne' apertura a stella). Bipiramide esagonale di ghiaccio sospesa (`r.body` a y 2.6) fatta di 12 petali (`r.pet=[{p,s}]`, geometrie condivise `GEO.serO/serOl` facce esterne e `GEO.serI/serIl` facce interne viola `inn`), nucleo `r.core` + luce SG `r.coreH` (in `SG.ext`), aureola di schegge `r.orb`, schegge che girano a terra `r.base`. Facce alternate chiare/azzurre sopra, blu sotto (sul suolo chiaro di Nivalis serve contrasto). `ENEMY.boss1.col` 0x6fa8e0, varianti `BSCOL[1]` azzurre/viola.
+- Comportamento (`bsPick` con `b.pl===1`): `beam` (si apre a loto: `r.op` 0..1, petali in fuori e inclinati, particelle che convergono sul nucleo; corsie segnate come `lanes` e poi `SG.beam` dal nucleo a ogni corsia, GELO a chi resta sopra), `spin` (ruota e spara bracci di `ES.gemma` a spirale in ogni direzione, 4 bracci/5 in furia con verso invertito a meta'; le gemme scendono a .85 e quelle che vanno indietro spariscono a z<-34), `summon` (resta chiuso ed evoca), `rain`. Impetuoso non sostituisce la rotazione. Con l'Ascesa: `nova` al posto di `rain` e i colpi diventano `abisso` (che ora scende anche lui).
+- `SG.beam(ax,ay,az,bx,by,bz,col,w,life,k)`: raggio morbido A->B (modo dello shader con `aR` negativo: alone laterale + anima chiara, estremi sfumati).
+- Test: `__cg.bossAtk('beam'|'spin'|'summon'|...)` forza il prossimo attacco, `__cg.sgB` (raggi attivi); script `tools/ser.py out.png` (3 fotogrammi) e `tools/ser2.py [giro]` (controllo numerico).
+
 ## Chiavi per pianeta
 - `SV.keys[pianeta]=1`; `hasKey()` vale solo sul pianeta corrente; `keyName()` = "Chiave di <Pianeta>". Il mercante la offre solo se manca. Migrazione: vecchia `SV.gadgets.chiave` → `SV.keys[0]`.
 - Nella diramazione (branchT>0) spawn ogni `rnd(1.6,2.3)` e all'ingresso del varco ~50% dei nemici davanti (non boss/casse) viene rimosso.

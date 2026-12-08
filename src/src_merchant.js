@@ -55,7 +55,7 @@ const ZK={
   'Squarci':'Negli squarci il vuoto ti tira per i cingoli. Non farti risucchiare prima di pagare.','Arcipelago sospeso':'Arcipelago sospeso: isole che galleggiano nel nulla. Come i miei margini di guadagno.'},
  /* boss appena battuto */
  boss:[['Lo Scorpione delle Dune in pezzi! Quel pungiglione lo rivendo come apriscatole.','Hai battuto lo Scorpione? L’ho visto dal radar e ho rovesciato il cocktail.','Niente più Scorpione. Le dune di Ferrox ringraziano. Io pure: ottimo rottame.'],
-  ['Il Colosso di Brina si è sciolto davanti a te! Ho i brividi, e non per il freddo.','Hai abbattuto il Colosso? Raccogli pure i cubetti: li metto nei cocktail.','Il Colosso di Brina è caduto. Nivalis stanotte dormirà più tranquilla. Io no: troppo entusiasmo.'],
+  ['Il Serafino di Cristallo è andato in frantumi davanti a te! Ho i brividi, e non per il freddo.','Hai abbattuto il Serafino? Raccogli pure le schegge: le uso come ghiaccio nei cocktail.','Il Serafino di Cristallo si è chiuso per sempre. Nivalis stanotte dormirà più tranquilla. Io no: troppo entusiasmo.'],
   ['La Madre Spora è stata potata! Che giardiniere che sei.','Hai abbattuto la Madre Spora? Finalmente si respira. Più o meno.','Madre Spora sconfitta: le piantine adesso cercano un’altra mamma. Non guardare me.'],
   ['Il Drago di Magma è spento! Dovevo vederlo da vicino, ma mi sono scottato già col radar.','Hai battuto il Drago? Le scaglie le prendo io, so a chi venderle.','Drago di Magma sconfitto. Pyros adesso è solo caldissimo, invece che infernale.'],
   ['Il Vuoto Sovrano si è ritirato! Ho sentito il buio fare un passo indietro.','Hai ricacciato il Vuoto Sovrano nel nulla? Stasera offro io. Il primo giro. Mezzo.','Vuoto Sovrano sconfitto. Umbra è ancora buia, ma un po’ più educata.']],

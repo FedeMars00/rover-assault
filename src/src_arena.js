@@ -1,7 +1,7 @@
 //@@DATA
 Object.assign(ENEMY,{
  boss0:{sk:'pungiglione',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x8a3a1a,acc:0xff6a00,cus:1,boss:1,boom:0xff6a00,ek:'eb',my:2},
- boss1:{sk:'grandine',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x3a4a6a,acc:0x9ff3ff,cus:1,boss:1,boom:0x9ff3ff,ek:'ei',my:3.6},
+ boss1:{sk:'gemma',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x6fa8e0,acc:0x9ff3ff,cus:1,boss:1,boom:0x9ff3ff,ek:'ei',my:3.6},
  boss2:{sk:'sporamadre',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0xff3cac,acc:0xd8ff3c,cus:1,boss:1,boom:0xd8ff3c,ek:'ea',my:3.4},
  boss3:{sk:'fuocodrago',hp:1700,spd:0,r:2.5,y:0,xp:40,coin:[26,34],dmg:24,col:0x4a3530,acc:0xff6a00,cus:1,boss:1,boom:0xff6a00,ek:'el',my:4.3},
  nucleo:{hp:20,spd:0,r:.55,y:2.4,xp:2,coin:[1,2],dmg:0,col:0x2b2f36,acc:0x00e5ff,cus:1,nuc:1,boom:0x00e5ff},
@@ -11,7 +11,7 @@ Object.assign(ENEMY,{
 /* ================= ARENE: scenografie, pericoli, boss ================= */
 const BOSS=[
  {name:'Scorpione delle Dune',sub:'Tiranno di Ferrox',minion:['scarabeo','sciame'],lane:[0xff6a00,0xffe23a],deb:[0x8a3a1a,0x5a2a12,0x2b2f36]},
- {name:'Colosso di Brina',sub:'Custode di Nivalis',minion:['sciame','scarabeo'],lane:[0x9ff3ff,0xffffff],deb:[0xdff6ff,0x9fd0f0,0x3f7ae0]},
+ {name:'Serafino di Cristallo',sub:'Custode di Nivalis',minion:['sciame','scarabeo'],lane:[0x9ff3ff,0xffffff],deb:[0xdff6ff,0x9fd0f0,0x3f7ae0]},
  {name:'Madre Spora',sub:'Cuore di Viridia',minion:['mantide','sporina'],lane:[0xd8ff3c,0xff3cac],deb:[0xff3cac,0x2a3a20,0xd8ff3c]},
  {name:'Drago di Magma',sub:'Signore di Pyros',minion:['magmite','fenice'],lane:[0xff6a00,0xffee55],deb:[0x2a1a17,0xff6a00,0x4a3a3a]},
  {name:'Vuoto Sovrano',sub:'Occhio di Umbra',minion:['spettro','scarabeo'],lane:[0xff00d8,0xffffff],deb:[0x100620,0xa020ff,0xff7ae0]},
@@ -91,11 +91,24 @@ function bsBuild(t,g0,b,dk,mid,r,d){const pl=+t.slice(4),acc=GL(d.acc).clone(),g
   r.sting=new THREE.Group();r.sting.position.z=-.55;par.add(r.sting);P('sph',b,.52,.46,.62,0,0,-.22,r.sting);r.stg=P('sph',acc,.32,.32,.32,0,-.05,-.22,r.sting);
   P('cone',dk,.17,.75,.17,0,-.2,-.72,r.sting).rotation.x=-Math.PI/2-.7}
  else if(pl===1){
-  P('cone',MS(0x6a8ab0),3.4,1.2,3.4,0,.6,0,g);for(let k=0;k<6;k++){const a=k*1.047;P('oct',MS(0x3f7ae0),.4,1.2,.4,Math.cos(a)*1.4,.6,Math.sin(a)*1.1,g).rotation.z=Math.cos(a)*.5}
-  r.tor=new THREE.Group();r.tor.position.y=2.2;g.add(r.tor);P('box',b,2.1,1.6,1.3,0,0,0,r.tor);P('box',MS(0x1f4a8a),1.6,.5,1.2,0,-.9,0,r.tor);P('box',MS(0xdff6ff),2.15,.12,1.35,0,.55,0,r.tor);r.core=P('oct',acc,.5,.7,.3,0,.1,.66,r.tor);
-  r.head=new THREE.Group();r.head.position.set(0,1.15,.1);r.tor.add(r.head);P('box',b,.9,.7,.8,0,0,0,r.head);r.vis=P('box',acc,.7,.12,.06,0,.05,.42,r.head);for(let k=0;k<3;k++)P('oct',MS(0x9ff3ff),.18,.6,.18,(k-1)*.3,.55,0,r.head);
-  for(const s of[-1,1]){for(let k=0;k<3;k++)P('oct',k?MS(0x6a8ab0):GL(0x9ff3ff),.3,.9-k*.2,.3,s*(1.1+k*.15),.95+k*.1,(k-1)*.25,r.tor).rotation.z=-s*(.3+k*.2)}
-  r.arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*1.3,.5,0);r.tor.add(a);P('box',b,.6,1.3,.6,0,-.6,0,a);const f=P('box',MS(0x6a8ab0),.85,.75,.85,0,-1.45,.1,a);P('box',MS(0xdff6ff),.9,.12,.9,0,-1.1,.1,a);P('oct',GL(0x9ff3ff),.2,.4,.2,s*.3,-1.2,.45,a);a.userData.f=f;return a})}
+  /* Serafino di Cristallo: bipiramide esagonale di ghiaccio sospesa, fatta di 12 petali (6 sopra, 6 sotto) che si aprono come un loto
+     scoprendo le facce interne luminose e il nucleo. r.pet = [{p,s}] petali, r.op apertura 0..1, r.body corpo (gira), r.orb aureola di schegge,
+     r.base schegge che girano a terra, r.coreH luce SG del nucleo (in SG.ext) */
+  const H=1.6,R=1.25,c=Math.cos(Math.PI/6)*R,sn=Math.sin(Math.PI/6)*R;
+  if(!GEO.serO){const T=[0,H,0],C=[0,0,0],P0=[c,0,-sn],P1=[c,0,sn],mk=(tris,low)=>{const a=[];for(const t of tris){const q=low?[t[0],t[2],t[1]]:t;for(const v of q)a.push(v[0],low&&v===T?-H:v[1],v[2])}
+    const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g2.computeVertexNormals();return g2};
+   GEO.serO=mk([[T,P1,P0]],0);GEO.serOl=mk([[T,P1,P0]],1);GEO.serI=mk([[T,P0,C],[T,C,P1],[C,P0,P1]],0);GEO.serIl=mk([[T,P0,C],[T,C,P1],[C,P0,P1]],1)}
+  r.body=new THREE.Group();r.body.position.y=2.6;g.add(r.body);r.op=0;r.spin=0;
+  const pale=MS(0xe6f6ff),deep=MS(0x2f62c0),inn=GL(0x7a5cff);
+  r.pet=[];for(let i=0;i<6;i++)for(const sd of[1,-1]){const pv=new THREE.Group();pv.rotation.y=i*Math.PI/3;r.body.add(pv);const p=new THREE.Group();pv.add(p);
+   const om=sd>0?(i%2?pale:b):(i%2?b:deep),o=new THREE.Mesh(sd>0?GEO.serO:GEO.serOl,om),n2=new THREE.Mesh(sd>0?GEO.serI:GEO.serIl,inn);o.castShadow=true;p.add(o);p.add(n2);r.pet.push({p,s:sd})}
+  r.core=P('ico',acc,.62,.62,.62,0,0,0,r.body);P('ico',GL(0xffffff),.3,.3,.3,0,0,0,r.body);
+  for(const sd of[1,-1])P('oct',GL(0xdff6ff),.12,.5,.12,0,sd*(H+.35),0,r.body);
+  r.orb=new THREE.Group();r.orb.position.y=H+.95;r.body.add(r.orb);P('tor',MS(0xdff6ff),2.1,2.1,1.2,0,0,0,r.orb).rotation.x=Math.PI/2;
+  for(let k=0;k<8;k++){const a=k*Math.PI/4;P('oct',k%2?GL(0x9ff3ff):MS(0xe6f6ff),.16,.42,.16,Math.cos(a)*1.05,0,Math.sin(a)*1.05,r.orb)}
+  r.base=new THREE.Group();r.base.position.y=.35;g.add(r.base);P('cyl6',ADDM(0x2a5a8a),3.2,.03,3.2,0,-.3,0,r.base);
+  for(let k=0;k<6;k++){const a=k*Math.PI/3;P('oct',k%2?MS(0x9fd0f0):MS(0xe6f6ff),.3,.8,.3,Math.cos(a)*1.7,0,Math.sin(a)*1.7,r.base).rotation.z=.25}
+  r.coreH=esHalo(r.body,0x9ff3ff,.6,1.9,1.9,1.9,0,0,0,0);r.coreH.userData.i=.05;delete r.body.userData.sgl;SG.ext.push(r.coreH)}
  else if(pl===2){
   for(let k=0;k<8;k++){const a=k*.785,l=P('box',MS(0x2a3a20),.6,.08,1.6,Math.cos(a)*1.3,.08,Math.sin(a)*1.3,g);l.rotation.y=-a+Math.PI/2}
   r.stem=new THREE.Group();g.add(r.stem);for(let k=0;k<4;k++)P('cyl',MS(k%2?0x7a4a1a:0x2a3a20),.5-k*.04,.75,.5-k*.04,Math.sin(k)*.12,.4+k*.7,0,r.stem);
@@ -119,7 +132,7 @@ function bsBuild(t,g0,b,dk,mid,r,d){const pl=+t.slice(4),acc=GL(d.acc).clone(),g
 
 /* --- varianti procedurali dal secondo ciclo --- */
 const BSAN=[{y:1.6,w:1.25,d:1.3,top:2.05},{y:2.6,w:1.35,d:.8,top:4.35},{y:3,w:1.1,d:1,top:3.75},{y:3.3,w:.75,d:.8,top:4.6},{y:2.8,w:1.4,d:1.3,top:4.7}];
-const BSCOL=[[0x5a2a12,0x2b2f36,0xc45a1a,0x7a5a3a],[0x1f4a8a,0x7a5cff,0x0a3a5a,0x6a8ab0],[0xff8800,0x7a4a1a,0xd8ff3c,0xc0308a],[0x2a1a17,0x7a2a10,0x4a3a3a,0x5a1a10],[0x2a0a5a,0x5a10b0,0x1a1040,0x0a3a3a]];
+const BSCOL=[[0x5a2a12,0x2b2f36,0xc45a1a,0x7a5a3a],[0x5f98d8,0x8a7cf0,0x4fb8c8,0x7fb0e8],[0xff8800,0x7a4a1a,0xd8ff3c,0xc0308a],[0x2a1a17,0x7a2a10,0x4a3a3a,0x5a1a10],[0x2a0a5a,0x5a10b0,0x1a1040,0x0a3a3a]];
 const BSACC=[[0xffe23a,0x00e5ff,0xff2a2a],[0xff6ec7,0xffffff,0x7dffb0],[0xff3cac,0xffe23a,0x00e5ff],[0xffee55,0xff2a2a,0x00e5ff],[0x00ff9a,0x00e5ff,0xffe23a]];
 const BSMOD={
  blindato:{adj:'Blindato',look:'xPl',txt:'scudi a nuclei'},vorticoso:{adj:'Vorticoso',look:'xOrb',txt:'raffiche a spirale'},evocatore:{adj:'Evocatore',look:'xHorn',txt:'rinforzi d’élite'},
@@ -172,15 +185,16 @@ function bsBeh(e,dt,vz){const b=e.bs,d=e.d,B=BOSS[b.pl];b.t+=dt;
   fx.ring(e.x,.06,e.z,0xffffff,8,.6);for(let k=0;k<3;k++)fx.fire(e.x+rnd(-1.5,1.5),rnd(1,3),e.z+rnd(-1,1),1.2);bsSummon(e,2)}
  if(b.st==='idle'){b.cd-=dt;if(b.cd<=0&&!dying)bsPick(e)}
  else if(b.st==='tele'){b.tt-=dt;const u=1-b.tt/b.t0;e.tchg=u;
-  if(b.atk==='lanes')b.lanes.forEach((x,i)=>{const w=arWarn(i),l=Math.max(.1,3-(e.z+2));w.visible=true;w.position.set(x,.05,(e.z+2+3)/2);w.scale.set(1.3,.02,l);w.userData.mat.opacity=(.18+.42*Math.abs(Math.sin(u*u*Math.PI*7)))*(.5+.5*u)});
+  if(b.atk==='lanes'||b.atk==='beam')b.lanes.forEach((x,i)=>{const w=arWarn(i),l=Math.max(.1,3-(e.z+2));w.visible=true;w.position.set(x,.05,(e.z+2+3)/2);w.scale.set(1.3,.02,l);w.userData.mat.opacity=(.18+.42*Math.abs(Math.sin(u*u*Math.PI*7)))*(.5+.5*u)});
   if(Math.random()<dt*20){const c=pick(B.lane);FXG.add({x:e.x+rnd(-1.5,1.5),y:rnd(.5,3.5),z:e.z+rnd(-1,1),vx:0,vy:rnd(.5,2),vz:0,life:.4,s0:.14,s1:0,c:CC(c),scroll:0})}
   if(b.tt<=0){e.tchg=0;bsExec(e)}}
  else if(b.st==='rec'){b.tt-=dt;if(b.tt<=0){b.st='idle';b.dash=0;b.cd=(b.ph>1?rnd(.7,1.2):rnd(1.3,2))*(bsHas(b,'rabbioso')?.75:1)*(b.imp?.7:1)}}
  return 0}
 function bsMinions(){return enemies.filter(e=>!e.dead&&!e.d.boss&&!e.d.crate).length}
-function bsPick(e){const b=e.bs,seq=b.imp?['volley','nova','lanes','rain','volley','nova','summon','lanes']:['volley','lanes','rain','summon','lanes','volley','rain','lanes'];if(bsHas(b,'impetuoso')){seq[2]='charge';seq[6]='charge'}if(bsHas(b,'evocatore'))seq[5]='summon';let a=seq[b.seq++%seq.length];if(a==='summon'&&bsMinions()>=(bsHas(b,'evocatore')?6:4))a='volley';
+function bsPick(e){const b=e.bs,seq=b.pl===1?(b.imp?['beam','nova','spin','summon','beam','nova','spin','beam']:['beam','summon','spin','beam','rain','spin','summon','beam']):b.imp?['volley','nova','lanes','rain','volley','nova','summon','lanes']:['volley','lanes','rain','summon','lanes','volley','rain','lanes'];if(bsHas(b,'impetuoso')&&b.pl!==1){seq[2]='charge';seq[6]='charge'}if(bsHas(b,'evocatore'))seq[5]='summon';let a=b.forced||seq[b.seq++%seq.length];b.forced=0;if(a==='summon'&&bsMinions()>=(bsHas(b,'evocatore')?6:4))a='volley';
  const pli=LANES.reduce((bi,v,i)=>Math.abs(v-R.x)<Math.abs(LANES[bi]-R.x)?i:bi,0);if(a==='charge'){a='lanes';b.dash=clamp(R.x,-XMAX+1,XMAX-1);b.lanes=[LANES[pli]];b.chg=1}else b.chg=0;
- b.atk=a;b.st='tele';b.t0=b.tt=(b.chg?.65:a==='lanes'?(b.ph>1?1:1.25):a==='volley'?.75:a==='summon'?.9:a==='nova'?.85:.45)*(b.imp?.82:1);SND.ar('bossCharge',e.x,b.t0);
+ b.atk=a;b.st='tele';b.t0=b.tt=(b.chg?.65:a==='lanes'?(b.ph>1?1:1.25):a==='beam'?(b.ph>1?1.05:1.3):a==='spin'?.7:a==='volley'?.75:a==='summon'?.9:a==='nova'?.85:.45)*(b.imp?.82:1);
+ if(a==='beam'){const n=b.ph>1?3:2,set=new Set([pli]);while(set.size<n)set.add(rint(0,4));b.lanes=[...set].map(i=>LANES[i]);b.sweep=0}SND.ar('bossCharge',e.x,b.t0);
  if(a==='lanes'&&!b.chg){if(bsHas(b,'martellante')){let safe=rint(0,4);if(safe===pli)safe=(safe+rint(1,4))%5;const ids=[0,1,2,3,4].filter(i=>i!==safe);if(Math.random()<.5)ids.reverse();b.lanes=ids.map(i=>LANES[i]);b.sweep=1}else{const n=b.ph>1?3:2,set=new Set([pli]);while(set.size<n)set.add(rint(0,4));b.lanes=[...set].map(i=>LANES[i]);b.sweep=0}}}
 function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],mx=e.x,my=e.y+(d.my||2),mz=e.z+1.6;b.st='rec';b.tt=.7;
  if(b.atk==='volley'&&bsHas(b,'vorticoso')){const n=b.ph>1?20:14,dir=Math.random()<.5?1:-1;for(let k=0;k<n;k++)b.q.push({t:k*.06,f:()=>{if(e.dead)return;const a=dir*Math.sin(k/n*Math.PI*2)*.9,sx=e.x+Math.sin(a)*1.2;if(d.ek==='el')bsShot(d,sx,my,mz,Math.sin(a)*4,7,d.dmg*.6,1);else bsShot(d,sx,my,mz,Math.sin(a)*9,Math.cos(a)*9,d.dmg*.45,0);if(k%3===0){eFlash(sx,my,mz,B.lane[0],1.4,.12);SND.ar('bossShot',e.x)}}});e.pu=1;b.tt=n*.06+.5}
@@ -192,6 +206,15 @@ function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],mx=e.x,my=e.y+(d.my||2),mz=e.
    if(!dying&&!hit&&Math.abs(R.x-x)<.85){hit=true;b.q.push({t:.2,f:()=>hurt(d.dmg,true)})}}
   shake(.3);fovKick=2.5;lightX(0,1,-6,B.lane[0],4);PP.ca=Math.max(PP.ca,.6);SND.ar('bossSlam'+b.pl,e.x);e.pu=1.6;b.tt=.9}
  else if(b.atk==='rain'){const pl=LANES.reduce((v,l)=>Math.abs(l-R.x)<Math.abs(v-R.x)?l:v),xs=[R.x,...LANES.filter(l=>l!==pl).sort(()=>Math.random()-.5).slice(0,(b.ph>1?3:2)+(bsHas(b,'tempestoso')?2:0))];if(bsHas(b,'tempestoso'))xs.push(R.x+rnd(-.4,.4));xs.forEach((x,k)=>arHazard(x,k*(bsHas(b,'tempestoso')?.16:.25),e.type));SND.ar('bossCall',e.x);b.tt=1.4}
+ else if(b.atk==='beam'){/* Serafino aperto: un raggio dal nucleo a ogni corsia segnata, colpisce chi ci resta sopra (GELO) */arWarnHide();const w=e.r.body.matrixWorld.elements,cx=w[12],cy=w[13],cz=w[14];let hit=false;
+  b.lanes.forEach((x,i)=>{b.q.push({t:i*.07,f:()=>{if(e.dead)return;SG.beam(cx,cy,cz,x,.45,3.5,B.lane[0],1.2,.6,1);SG.beam(cx,cy,cz,x,.45,3.5,0xffffff,.34,.42,1.1);SG.flash(cx,cy,cz,0xdff6ff,2.6,.25);
+   for(let k=0;k<6;k++){const z=lerp(e.z+2,1.5,k/5);b.q.push({t:k*.03,f:()=>{eFlash(x,.4,z,B.lane[0],1.5,.18);fx.debris(x,.3,z,B.deb,2,4,.12)}})}
+   if(!dying&&!hit&&Math.abs(R.x-x)<.85){hit=true;if(hurt(d.dmg,false)>0)stApply('gelo',1.4)}}})});
+  shake(.3);fovKick=2.5;PP.ca=Math.max(PP.ca,.5);lightX(0,1,-6,B.lane[0],4);SND.ar('bossSlam1',e.x);e.pu=1.4;b.tt=1.05}
+ else if(b.atk==='spin'){/* Serafino che ruota: bracci di gemme a spirale in ogni direzione (bullet hell), in furia piu' bracci e verso invertito a meta' */
+  const D=b.ph>1?3:2.4,arms=b.ph>1?5:4,stp=b.ph>1?.1:.09,n=Math.round(D/stp),o0=rnd(0,6.28);b.spin=D;
+  for(let k=0;k<n;k++)b.q.push({t:k*stp,f:()=>{if(e.dead)return;const w=e.r.body.matrixWorld.elements,dir=b.ph>1&&k>n/2?-1:1,base=o0+(dir>0?k:n-k)*.22*dir;
+   for(let j=0;j<arms;j++){const a=base+j*Math.PI*2/arms,ca=Math.cos(a),sa=Math.sin(a);bsShot(d,w[12]+sa*1.9,w[13]-.3,w[14]+ca*1.9,sa*6.2,ca*6.2,d.dmg*.3,0)}if(k%4===0)SND.ar('bossShot',e.x)}});e.pu=1;b.tt=D+.5}
  else if(b.atk==='nova'){/* Ascesa: onde di sfere dell'abisso a ventaglio largo, sfalsate di mezzo passo tra un'onda e l'altra */const W=b.ph>1?3:2;
   for(let w=0;w<W;w++)b.q.push({t:w*.5,f:()=>{if(e.dead)return;const n=15,off=(w%2)*.5;for(let k=0;k<n;k++){const a=((k+off)/(n-.5)-.5)*2.5;bsShot(d,e.x+Math.sin(a)*1.4,my,mz+Math.cos(a)*.4,Math.sin(a)*8.5,Math.cos(a)*8.5,d.dmg*.5,0)}
    eFlash(e.x,my,mz,0xb0001a,3,.25);fx.ring(e.x,my,e.z,0x8a0010,6,.6);SND.ar('bossShot',e.x);shake(.15)}});e.pu=1.4;b.tt=W*.5+.6}
@@ -201,8 +224,14 @@ function bsSummon(e,n){const B=BOSS[e.bs.pl];for(let k=0;k<n;k++){const x=clamp(
 function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(r.xOrb.visible){r.xOrb.rotation.y+=dt*(ph2?2.6:1.4);r.xOrb.children.forEach((o,i)=>o.rotation.y+=dt*3)}if(r.xHorn.visible)r.xHorn.children.forEach((h,i)=>{if(h.geometry===GEO.sph)h.scale.setScalar(.12*(1+.4*Math.sin(T*6+i)+c))});if(r.core)r.core.scale.setScalar((1+.15*Math.sin(e.t*(ph2?10:5))+c*.6)*(r.core===r.iris?1:1));
  if(b.pl===0){const w=e.t*7;r.legs.forEach((l,i)=>{l.rotation.y=Math.sin(w+i*1.3)*.25;l.userData.f.rotation.z=Math.sin(w+i*1.3+1)*.25});r.claws.forEach((cl,i)=>{const o=(b.atk==='lanes'&&b.st==='tele')?.7*c:.15+.1*Math.sin(e.t*3+i);cl.userData.u.rotation.y=(i?-1:1)*o*.9;cl.userData.lo.rotation.y=(i?1:-1)*o*.25;cl.rotation.x=(b.atk==='lanes'&&b.st==='tele')?-c*.6:(b.st==='rec'&&b.atk==='lanes'?.3:0);cl.rotation.y=(i?-1:1)*(.15+Math.sin(e.t*1.4+i)*.1)});
   r.tail.forEach((s,i)=>{s.rotation.x=(i?.5:.45)+(b.atk==='volley'&&b.st==='tele'?c*.12:0)+Math.sin(e.t*2.2-i*.6)*.04;s.rotation.y=Math.sin(e.t*2-i*.5)*.12});r.stg.scale.setScalar(.32*(1+c));r.body.rotation.z=Math.sin(e.t*1.5)*.03;yy+=Math.abs(Math.sin(w))*.04}
- else if(b.pl===1){r.tor.rotation.y=Math.sin(e.t*.8)*.15;r.tor.position.y=2.2+Math.sin(e.t*1.6)*.08;const sl=b.atk==='lanes';r.arms.forEach((a,i)=>{a.rotation.x=sl&&b.st==='tele'?-2.4*c:sl&&b.st==='rec'?damp(a.rotation.x,.3,10,dt):Math.sin(e.t*1.3+i*3)*.15;a.rotation.z=(i?-1:1)*.15});
-  r.head.rotation.y=damp(r.head.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z),-.5,.5),3,dt);r.vis.scale.x=1+c*.5}
+ else if(b.pl===1){/* Serafino: si apre a loto per i raggi (petali in fuori e inclinati), ruota per il bullet hell, resta chiuso per evocare */
+  const tele=b.st==='tele',bm=b.atk==='beam',tgt=bm&&(tele||(b.st==='rec'&&b.tt>.35))?1:b.spin>0?.22:b.atk==='summon'&&tele?.1:0;
+  r.op=damp(r.op,tgt,tgt>r.op?(tele?3:6):4.5,dt);const o=r.op;for(const q of r.pet){q.p.position.set(o*1.4,q.s*o*.3,0);q.p.rotation.set(q.s*o*.25,0,-q.s*o*1.15)}r.core.scale.setScalar((.45+o*.75)*(1+.15*Math.sin(e.t*8)));
+  if(b.spin>0){b.spin-=dt;r.spin=damp(r.spin,ph2?9:6.5,4,dt)}else r.spin=damp(r.spin,.45,2,dt);r.body.rotation.y+=dt*r.spin;
+  r.body.position.y=2.6+Math.sin(e.t*1.3)*.12;r.body.rotation.z=Math.sin(e.t*.7)*.05;r.orb.rotation.y-=dt*(1.1+r.spin*.35);r.base.rotation.y+=dt*(.35+r.spin*.08);
+  r.coreH.userData.i=.04+o*.8+(tele&&bm?c*.5:0)+(b.spin>0?.25:0);
+  if(tele&&bm&&Math.random()<dt*40){const w=r.body.matrixWorld.elements,a=rnd(0,6.28),rr=rnd(2.4,3.4),dx=Math.cos(a)*rr,dy=rnd(-1.4,1.4),dz=Math.sin(a)*rr*.6;
+   SG.add({x:w[12]+dx,y:w[13]+dy,z:w[14]+dz,vx:-dx/.32,vy:-dy/.32,vz:-dz/.32,life:.32,s0:.06,s1:.02,c:CC(0xdff6ff),k:1.2,scroll:0})}}
  else if(b.pl===2){const open=b.st==='tele'?c:(b.st==='rec'?.5:.15+.1*Math.sin(e.t*2));r.pet.forEach((p,i)=>p.rotation.x=-.2-open*1.1+Math.sin(e.t*3+i)*.05);r.stem.rotation.z=Math.sin(e.t*1.1)*.06;r.stem.rotation.x=Math.sin(e.t*.9)*.05;
   r.head.rotation.x=-.25-c*.2;r.sacs.forEach((s,i)=>s.scale.setScalar(.5*(1+.2*Math.sin(e.t*4+i*2))));r.ten.forEach((segs,k)=>segs.forEach((s,j)=>{s.rotation.x=Math.sin(e.t*2+k+j*.6)*.35;s.rotation.z=Math.cos(e.t*1.7+k*2+j*.5)*.3}))}
  else if(b.pl===3){r.neck.forEach((s,i)=>{s.rotation.x=Math.sin(e.t*1.4-i*.5)*.12+(i>3?-.08:0)-(b.st==='tele'?c*.06:0);s.rotation.z=Math.sin(e.t*1.1-i*.6)*.1});r.head.rotation.y=damp(r.head.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z),-.6,.6),3,dt);
