@@ -535,7 +535,8 @@ const HM={v:'title',mix:.82,target:.82};
 const HMV={title:.78,hub:.95,pl:.84,ha:.76,ar:.8,bx:.7,op:.65};
 function homeMix(view){HM.v=view||'title';HM.target=HMV[HM.v]||.82}
 function homeSound(k,arg){
- if(!ready||!prefs.sv||ctx.state!=='running')return;
+ if(!ready||!prefs.sv)return;
+ if(ctx.state!=='running'){if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().then(()=>{if(ctx.state==='running'&&prefs.sv&&!document.hidden)homeSound(k,arg)}).catch(()=>{});return}
  if(!ok('home:'+k,k==='rotate'?240:k==='slider'?90:k==='tick'?65:105))return;
  const at=ctx.currentTime+.008,tones=(notes,spacing=.055,d=.21,v=.035,pan=.15)=>notes.forEach((m,i)=>{
   T({at:at+i*spacing,type:'sine',f:mf(m),d,a:.006,v,pan:i%2?pan:-pan,rev:.16});
