@@ -162,6 +162,8 @@ const DEV_KIT=false;if(DEV_KIT&&!SV.devKit){SV.coins+=200000;for(const id in WEA
 /* SOLO SVILUPPO: blaster riportato al livello 1 (una tantum) per provare le evoluzioni. */
 if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp:0,cond:100};SV.devBl1=1;save()}
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
+/* SOLO SVILUPPO: sul pianeta 1 (Ferrox) la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa). Mettere DEV_CYC=0 prima del rilascio. */
+const DEV_CYC=0;
 const DEV_MAX=false;if(DEV_MAX&&!SV.devMax){for(const id in ARMORS)if(id!=='telaio')SV.armors[id]=3;for(const id in WEAPONS)SV.weapons[id]={...(SV.weapons[id]||{}),lvl:10,xp:0,cond:100};SV.devMax=1;save()}
 
 /* ================= THREE ================= */
@@ -1692,7 +1694,7 @@ function clearWorld(){
 }
 function startRun(){
  audio();clearWorld();applyPlanet(SV.planet);applyLook();
- cycle=0;hp=maxHP();lastHp=hp;shield=0;ZB.active={};ZB.pend={};zBst();R.x=R.tx=0;run={coins:0,kills:0,t:0};evoQ=[];dying=0;timeScale=1;
+ cycle=SV.planet===0?DEV_CYC:0;hp=maxHP();lastHp=hp;shield=0;ZB.active={};ZB.pend={};zBst();R.x=R.tx=0;run={coins:0,kills:0,t:0};evoQ=[];dying=0;timeScale=1;
  /* si parte con l'arma scelta nella home; se e' scarica col ripiego. Tutto scarico: riserva d'emergenza del blaster
     (25%), cosi' una partita non comincia mai senza colpi */
  if(!SV.weapons.blaster)SV.weapons.blaster={lvl:1,xp:0,cond:0};
