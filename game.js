@@ -2305,63 +2305,131 @@ function esHalo(g,c,k,sx,sy,sz,x,y,z,tl){const h=new THREE.Object3D();h.position
 /* parti luminose dei colpi: piu' tenui di GL, cosi' il bagliore resta un contorno e la forma si legge */
 const GLE=c=>MC['e'+c]||(MC['e'+c]=new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(HG>1?.95:1)}));/* parti luminose dei colpi nemici: niente sovraesposizione, sotto la soglia del bloom */
 function esRim(g,sc){if(!GEO.erim){GEO.erim=new THREE.TorusGeometry(.5,.13,4,14);GEO.erim.rotateX(Math.PI/2)}const r=new THREE.Mesh(GEO.erim,BLKM());r.scale.setScalar(sc);g.add(r);return r}
+/* Arte dei colpi standard: mesh condivise, aloni SG e scie a budget limitato. */
+const ESART={
+ bullone:["core",16738076,16766570,0.51,1.05,15],
+ tracciante:["dart",16758059,16774845,0.22,1.05,0],
+ colata:["orb",16735512,16766044,0.72,1,5],
+ zanna:["lance",5818879,15334911,0.32,1.12,3],
+ fiocco:["sigil",8578303,16121855,0.82,0.4,4],
+ scheggia:["dart",6737151,15990783,0.25,0.58,12],
+ aurora:["curtain",5894091,14811135,1,1,0],
+ seme:["petal",9098794,15269762,0.62,1,9],
+ aculeo:["lance",16727212,16770728,0.18,0.62,0],
+ bolla:["vesicle",10348591,15400851,0.68,1,5],
+ linfa:["vesicle",12255026,16774053,0.51,1,7],
+ masso:["vortex",16733720,16764498,1,1,12],
+ lapillo:["orb",16737562,16773272,0.62,1,6],
+ cenere:["eclipse",16747077,16768941,0.71,1,4],
+ meteora:["core",16730140,16772481,1.22,1.25,5],
+ gravita:["singularity",10494207,16753903,0.9,1,4],
+ rifrazione:["prism",16743136,15925247,0.4,0.85,10],
+ ombra:["eclipse",10494207,16747237,0.76,1,5],
+ lamento:["wisp",16731355,16768250,0.57,0.95,0]
+};
+function esEnergyModel(k){
+ const [style,col,hot,w,len]=ESART[k],g=new THREE.Group(),a=new THREE.Group(),b=new THREE.Group();g.add(a,b);
+ const mesh=(geo,c,sx,sy,sz,x=0,y=0,z=0,p=a)=>P(geo,GLE(c),sx,sy,sz,x,y,z,p);
+ const arc=(c,r,rx,ry,p=b)=>{const m=mesh('tor',c,r,r,r,0,0,0,p);m.rotation.set(rx,ry,0);return m};
+ const dot=(c,s,x,y,z,p=a)=>mesh('ico',c,s,s,s,x,y,z,p);
+ if(style==='curtain'){
+  for(let i=0;i<5;i++){const x=(i-2)*.6,p=new THREE.Group();p.position.x=x;a.add(p);
+   mesh('oct',i%2?0x35e08a:0x9e70ff,.63,1.76,.18,0,0,0,p);mesh('oct',hot,.22,1.55,.2,0,.02,.025,p);
+   esHalo(g,i%2?0x35e08a:0x9e70ff,.25,.42,.55,.42,x,0,0,.3)}
+  g.userData.h=new THREE.Object3D();g.add(g.userData.h);return g;
+ }
+ if(style==='dart'||style==='lance'||style==='prism'){
+  mesh('oct',col,w,w,len,0,0,0);mesh('oct',hot,w*.45,w*.45,len*.92,0,0,.12*len);
+  for(const s of[-1,1]){const m=mesh('oct',style==='prism'?(s>0?0x6eeaff:0xb26aff):col,w*.36,w*.3,len*.52,s*w*.62,0,-len*.2);m.rotation.y=s*.23}
+  if(style==='lance')arc(hot,w*1.35,0,0);if(style==='prism')arc(0x9ff3ff,w*1.48,.65,.6);
+ }else if(style==='sigil'){
+  dot(hot,w*.32,0,0,0);arc(col,w*.8,0,0);
+  for(let i=0;i<6;i++){const t=i*Math.PI/3,p=mesh('oct',i%2?col:hot,w*.23,w*.56,.12,Math.sin(t)*w*.36,Math.cos(t)*w*.36,0);p.rotation.z=-t}
+ }else if(style==='wisp'){
+  mesh('oct',hot,w*.52,w*.65,len*.58,0,.05,.08);
+  for(const s of[-1,1]){const m=mesh('oct',col,w*.26,w*.48,len*.72,s*w*.28,-.04,-.15);m.rotation.y=s*.35}arc(col,w*1.05,.5,.75);
+ }else{
+  if(style==='singularity'||style==='eclipse'){P('ico',BLKM(),w*.67,w*.67,w*.67,0,0,0,a);dot(hot,w*.18,0,w*.16,w*.31)}
+  else{dot(col,w*.78,0,0,0);dot(hot,w*.49,0,0,w*.18)}
+  if(style==='core'||style==='vortex'||style==='singularity'||style==='eclipse'){
+   arc(col,w*1.12,Math.PI*.42,.36);arc(hot,w*.92,-Math.PI*.31,.75);
+   for(let i=0;i<3;i++){const t=i*Math.PI*2/3,p=mesh('oct',col,w*.19,w*.19,w*.43,Math.cos(t)*w*.48,Math.sin(t)*w*.48,0,b);p.rotation.z=t}
+  }else if(style==='petal'||style==='vesicle'){
+   for(let i=0;i<4;i++){const t=i*Math.PI/2,p=mesh('oct',i%2?hot:col,w*.26,w*.52,w*.23,Math.cos(t)*w*.35,Math.sin(t)*w*.35,0,b);p.rotation.z=t-Math.PI/2}
+   arc(col,w*.97,.3,.45);
+  }else{for(let i=0;i<3;i++){const t=i*Math.PI*2/3;dot(i===0?hot:col,w*.25,Math.cos(t)*w*.36,Math.sin(t)*w*.36,0,b)}arc(col,w*1.04,.7,.3)}
+ }
+ g.userData.a=a;g.userData.b=b;g.userData.h=esHalo(g,col,.32,Math.max(w,.24),Math.max(w,.24),Math.max(len,w),0,0,0,style==='dart'||style==='lance'?1.25:.75);
+ return g;
+}
+function esEnergyAnim(k,s,dt){
+ const [style,,,w,,speed]=ESART[k],u=s.m.userData;
+ if(style==='curtain'){s.m.children[0].children.forEach((p,i)=>{p.scale.y=.8+.2*Math.sin(s.t*5+i*1.1);p.position.z=Math.sin(s.t*3+i*.9)*.13;p.position.y=Math.sin(s.t*4+i)*.06});return}
+ u.a.rotation.z=s.t*speed*.42;u.b.rotation.z=-s.t*speed;u.b.rotation.y=Math.sin(s.t*3)*.65;
+ u.a.scale.setScalar(1+.09*Math.sin(s.t*13));u.b.scale.setScalar(1+.1*Math.cos(s.t*11));
+ if(style==='vortex'){u.a.rotation.x=s.t*8;u.b.rotation.x=-s.t*5}
+ if(style==='wisp'){u.a.visible=Math.sin(s.t*9)>-.55;u.b.visible=u.a.visible;u.h.userData.vis=u.a;s.m.rotation.y=Math.cos(s.t*4.2+s.ph)*.6}
+ if(k==='linfa'){const q=1+.18*Math.sin(s.t*18);s.m.scale.set(1/q,1/q,q);s.y=s.y0+Math.sin(s.t*7)*.12}
+}
+function esEnergyTrail(k,s,dt){
+ const [style,col,hot,w]=ESART[k],heavy=style==='core'||style==='orb'||style==='vortex'||style==='eclipse'||style==='singularity';
+ if(Math.random()>=dt*esRate(heavy?17:12))return;
+ const ph=s.t*13,side=Math.sin(ph)*Math.min(.35,w*.38);
+ SG.add({x:s.x+side,y:s.y+Math.cos(ph)*Math.min(.25,w*.28),z:s.z-.14,vx:-side*1.3,vy:style==='vortex'?.6:0,vz:-.7,life:heavy?.38:.23,s0:heavy?.1:.065,s1:0,c:CC(Math.sin(ph)>0?col:hot),scroll:0});
+}
+function esEnergyImpact(s){
+ const art=ESART[s.type];if(!art)return;const [style,col,hot,w]=art,y=s.lob?.24:.8,z=s.lob?s.z:0;
+ fx.ring(s.x,s.lob?.06:.12,z,col,Math.max(.55,w*1.35),.25);sgSpark(s.x,y,z,hot,style==='core'||style==='vortex'?9:5,3.8);
+}
 const ES={
  /* FERROX ------------------------------------------------------------------ */
- bullone:{sc:1.35,n:'Bullone rovente',d:'Bullone d’acciaio arroventato: colpisce forte e spinge il rover fuori corsia.',c:0xff6a00,
-  mk(){const g=new THREE.Group(),sh=new THREE.Group();g.add(sh);
-   P('cyl6',MS(0x2b2522),.2,.55,.2,0,0,0,sh).rotation.x=Math.PI/2;P('cyl6',MS(0x1c1714),.42,.16,.42,0,0,-.3,sh).rotation.x=Math.PI/2;
-   P('cyl6',GLE(0xff6a00),.22,.18,.22,0,0,.25,sh).rotation.x=Math.PI/2;P('cyl',GLE(0xffe23a),.25,.06,.25,0,0,0,sh).rotation.x=Math.PI/2;
-   g.userData.h=esHalo(g,0xff6a00,.4,.42,.42,.7,0,0,.1);g.userData.sp=sh;return g},
+ bullone:{sc:1.35,n:'Nucleo a induzione',d:'Plasma compresso da anelli magnetici: colpisce forte e spinge il rover fuori corsia.',c:0xff6a00,
+  mk(){return esEnergyModel('bullone')},
   init(s){s.m.rotation.y=Math.atan2(s.vx,s.vz)},
-  an(s,dt){s.m.userData.sp.rotation.z+=dt*18},
-  tr(s,dt){if(Math.random()<dt*esRate(26))SG.add({x:s.x+rnd(-.1,.1),y:s.y,z:s.z-.3,vx:rnd(-1,1),vy:rnd(.5,2),vz:rnd(-2,-.5),g:12,life:.35,s0:.06,s1:0,c:CC(Math.random()<.5?0xffb000:0xff6a00),scroll:0});
-   if(Math.random()<dt*esRate(8))fx.smoke(s.x,s.y,s.z-.4,0x4a4038,1,.25,{vy:.4,life:.5,scroll:0})},
+  an(s,dt){esEnergyAnim('bullone',s,dt)},
+  tr(s,dt){esEnergyTrail('bullone',s,dt)},
   fire(e,mx,my,mz,d){const[vx,vz]=esAim(mx,mz,esPick(),11.5);esFire('bullone',mx,my,mz,{vx,vz,dmg:d.dmg*.8});eFlash(mx,my,mz,0xff9a2f,1,.12);fx.smoke(mx,my,mz,0x4a4d55,3,.5);sgSpark(mx,my,mz,0xffb000,6,4);SND.es('bullone',mx,mz)},
   hit(s,ok){eFlash(s.x,.8,0,0xffb000,1.5,.14);sgSpark(s.x,.8,0,0xffe23a,12,6);fx.debris(s.x,.8,0,[0x2b2522,0x3b302b],5,4,.1);SND.es('h_metal',s.x,0);if(ok)esKnock(s.x,1.1)}},
- tracciante:{sc:1.2,n:'Raffica tracciante',d:'Il radar aggancia la corsia con un laser, poi spara tre traccianti. L’impulso EMP inceppa l’arma.',c:0xffe23a,
-  mk(){const g=new THREE.Group();P('box',GLE(0xffe8a0),.08,.08,.5,0,0,.05,g);P('box',MS(0x2b2522),.13,.13,.2,0,0,-.3,g);g.userData.h=esHalo(g,0xffb000,.35,.15,.15,.95,0,0,-.1);return g},
+ tracciante:{sc:1.2,n:'Impulso ionico',d:'Il radar aggancia la corsia, poi spara tre impulsi ionici. L’EMP inceppa l’arma.',c:0xffe23a,
+  mk(){return esEnergyModel('tracciante')},
+  an(s,dt){esEnergyAnim('tracciante',s,dt)},
   init(s){s.m.rotation.y=Math.atan2(s.vx,s.vz)},
-  tr(s,dt){if(Math.random()<dt*esRate(14))sgGlow(s.x,s.y,s.z-.5,0xffb000,.09,.12,{scroll:0})},
+  tr(s,dt){esEnergyTrail('tracciante',s,dt)},
   fire(e,mx,my,mz,d){esLaser(e,mx,my,mz,.5,0xff2a2a,tx=>{for(let i=0;i<3;i++)esQ(i*.085,()=>{if(e.dead)return;const ox=e.x+Math.sin(e.yaw)*(e.r.mz||.6),oz=e.z+Math.cos(e.yaw)*(e.r.mz||.6),[vx,vz]=esAim(ox,oz,tx,19);
     esFire('tracciante',ox,my,oz,{vx,vz,dmg:d.dmg*.3});eFlash(ox,my,oz,0xffe23a,.6,.06);e.rc.v+=4;SND.es('tracciante',ox,oz)})});SND.es('lock',mx,mz)},
   hit(s,ok){eFlash(s.x,.8,0,0xffe23a,1.2,.1);sgSpark(s.x,.8,0,0xffffff,6,5);if(ok)stApply('emp',1.5);SND.es('h_zap',s.x,0)}},
- colata:{n:'Colata di minerale',d:'Un blocco di minerale fuso lanciato ad arco: dove cade lascia una pozza di lava che brucia.',c:0xff6a00,lobT:1,ex:1,
-  mk(){const g=new THREE.Group();P('dode',MS(0x2a1a17),.55,.47,.55,0,0,0,g);P('ico',GLE(0xff6a00),.4,.4,.4,.07,.09,.06,g);P('ico',GLE(0xffb000),.22,.22,.22,-.11,-.05,.13,g);esRim(g,.72);g.userData.h=esHalo(g,0xff6a00,.35,.75,.75,.75,0,0,0);return g},
-  an(s,dt){s.m.rotation.x+=dt*5;s.m.rotation.z+=dt*3},
-  tr(s,dt){if(Math.random()<dt*esRate(18))SG.add({x:s.x+rnd(-.15,.15),y:s.y-.15,z:s.z,vx:0,vy:-1,vz:0,g:14,life:.5,s0:.09,s1:.02,c:CC(Math.random()<.6?0xff6a00:0xffb000),scroll:0});if(Math.random()<dt*esRate(10))fx.smoke(s.x,s.y+.2,s.z,0x3a3030,1,.3,{vy:.6,life:.6,scroll:0})},
+ colata:{n:'Sole di forgia',d:'Una sfera di plasma lanciata ad arco: all’impatto lascia una pozza di lava.',c:0xff6a00,lobT:1,ex:1,
+  mk(){return esEnergyModel('colata')},
+  an(s,dt){esEnergyAnim('colata',s,dt)},
+  tr(s,dt){esEnergyTrail('colata',s,dt)},
   fire(e,mx,my,mz,d){const s=esFire('colata',e.x,my,e.z+.3,{dmg:d.dmg});esLob(s,esPick(),esLand(),1.15,2.2);eFlash(e.x,my,e.z+.3,0xff6a00,.9,.12);sgSpark(e.x,my,e.z+.3,0xffb000,8,4);SND.es('colata',e.x,e.z)},
   land(s,hit){explode(s.x,.4,s.z,0xff6a00,.55);fx.debris(s.x,.3,s.z,[0x2a1a17,0xff6a00],8,5,.12);SND.es('h_splash',s.x,s.z);if(hit)stApply('fuoco',2,{dps:s.dmg*.22});esZone('lava',s.x,s.z,.9,2.8,s.dmg)}},
  /* NIVALIS ----------------------------------------------------------------- */
- zanna:{sc:1.25,n:'Zanna di ghiaccio',d:'Una zanna affilata e velocissima: chi viene colpito si ritrova i cingoli gelati e sterza a fatica.',c:0x9ff3ff,
-  mk(){const g=new THREE.Group();const c=P('cone',GLE(0xffffff),.22,.8,.22,0,0,.2,g);c.rotation.x=Math.PI/2;const c2=P('cone',MS(0x2a4a7a),.3,.5,.3,0,0,-.42,g);c2.rotation.x=-Math.PI/2;
-   P('cyl',GLE(0x9ff3ff),.3,.06,.3,0,0,-.18,g).rotation.x=Math.PI/2;g.userData.h=esHalo(g,0x9ff3ff,.3,.3,.3,1,0,0,0);return g},
+ zanna:{sc:1.25,n:'Lancia crioplasmatica',d:'Una lama di luce gelida velocissima: congela i cingoli e ostacola lo sterzo.',c:0x9ff3ff,
+  mk(){return esEnergyModel('zanna')},
   init(s){s.m.rotation.y=Math.atan2(s.vx,s.vz)},
-  an(s,dt){s.m.rotation.z+=dt*3},
-  tr(s,dt){if(Math.random()<dt*esRate(20))SG.add({x:s.x+rnd(-.1,.1),y:s.y+rnd(-.1,.1),z:s.z-.5,vx:0,vy:-.2,vz:-1,life:.4,s0:.07,s1:0,c:CC(Math.random()<.5?0xffffff:0x9ff3ff),scroll:0});if(Math.random()<dt*esRate(6))fx.smoke(s.x,s.y,s.z-.6,0xdff6ff,1,.22,{vy:0,life:.45,scroll:0})},
+  an(s,dt){esEnergyAnim('zanna',s,dt)},
+  tr(s,dt){esEnergyTrail('zanna',s,dt)},
   fire(e,mx,my,mz,d){const[vx,vz]=esAim(mx,mz,esPick(),14.5);esFire('zanna',mx,my,mz,{vx,vz,dmg:d.dmg*.75});eFlash(mx,my,mz,0x9ff3ff,.8,.1);sgSpark(mx,my,mz,0xffffff,6,3);SND.es('zanna',mx,mz)},
   hit(s,ok){eFlash(s.x,.8,0,0xdff6ff,1.6,.15);fx.debris(s.x,.8,0,[0xdff6ff,0x9ff3ff,0xffffff],9,5,.1);SND.es('h_ice',s.x,0);if(ok)stApply('gelo',1.6)}},
- fiocco:{n:'Fiocco frattale',d:'Un fiocco di brina che a metà strada si spezza in tre schegge: congela l’arma, che spara più lenta.',c:0xdff6ff,
-  mk(){const g=new THREE.Group(),f=new THREE.Group();g.add(f);for(let i=0;i<3;i++){P('box',MS(0x1e3a66),.15,.78,.05,0,0,-.04,f).rotation.z=i*Math.PI/3;P('box',GLE(0xffffff),.08,.7,.07,0,0,0,f).rotation.z=i*Math.PI/3}
-   for(let i=0;i<6;i++){const a=i*Math.PI/3;P('oct',GLE(0x9ff3ff),.14,.14,.1,Math.sin(a)*.35,Math.cos(a)*.35,.02,f)}P('ico',MS(0x2a4a7a),.26,.26,.16,0,0,.02,f);P('ico',GLE(0xdff6ff),.12,.12,.1,0,0,.08,f);
-   g.userData.h=esHalo(g,0x9ff3ff,.3,.7,.7,.2,0,0,0);g.userData.f=f;return g},
-  an(s,dt){s.m.userData.f.rotation.z+=dt*4},
-  tr(s,dt){if(Math.random()<dt*esRate(14))SG.add({x:s.x+rnd(-.3,.3),y:s.y+rnd(-.3,.3),z:s.z-.2,vx:0,vy:-.3,vz:-.5,life:.5,s0:.06,s1:0,c:CC(0xffffff),scroll:0})},
+ fiocco:{n:'Sigillo frattale',d:'Un sigillo di brina si divide in tre schegge: congela l’arma e ne rallenta il fuoco.',c:0xdff6ff,
+  mk(){return esEnergyModel('fiocco')},
+  an(s,dt){esEnergyAnim('fiocco',s,dt)},
+  tr(s,dt){esEnergyTrail('fiocco',s,dt)},
   mv(s,dt){if(!s.sp&&s.z>-12.5){s.sp=1;s.dead=1;const b=Math.atan2(R.x-s.x,-s.z);for(const k of[-1,0,1]){const a=b+k*.3;esFire('scheggia',s.x,s.y,s.z,{vx:Math.sin(a)*12,vz:Math.cos(a)*12,dmg:s.dmg})}
     eFlash(s.x,s.y,s.z,0xffffff,1.1,.12);sgSpark(s.x,s.y,s.z,0x9ff3ff,10,5,{scroll:0});SND.es('split',s.x,s.z)}},
   fire(e,mx,my,mz,d){const[vx,vz]=esAim(mx,mz,esPick(),8.5);esFire('fiocco',mx,my,mz,{vx,vz,dmg:d.dmg*.42});eFlash(mx,my,mz,0xdff6ff,.8,.1);SND.es('fiocco',mx,mz)},
   hit(s,ok){eFlash(s.x,.8,0,0xffffff,1.4,.12);fx.debris(s.x,.8,0,[0xffffff,0x9ff3ff],6,4,.08);SND.es('h_ice',s.x,0);if(ok)stApply('gelarma',1.8)}},
- scheggia:{sc:1.2,n:'Scheggia di brina',c:0x9ff3ff,child:1,
-  mk(){const g=new THREE.Group();P('oct',GLE(0xdff6ff),.18,.18,.36,0,0,.05,g);P('oct',MS(0x2a4a7a),.22,.22,.2,0,0,-.14,g);g.userData.h=esHalo(g,0x9ff3ff,.3,.3,.3,.55,0,0,0);return g},
+ scheggia:{sc:1.2,n:'Frammento crioplasmatico',c:0x9ff3ff,child:1,
+  mk(){return esEnergyModel('scheggia')},
   init(s){s.m.rotation.y=Math.atan2(s.vx,s.vz)},
-  an(s,dt){s.m.rotation.z+=dt*12},
-  tr(s,dt){if(Math.random()<dt*esRate(10))sgGlow(s.x,s.y,s.z-.3,0x9ff3ff,.07,.15,{scroll:0})},
+  an(s,dt){esEnergyAnim('scheggia',s,dt)},
+  tr(s,dt){esEnergyTrail('scheggia',s,dt)},
   hit(s,ok){ES.fiocco.hit(s,ok)}},
  aurora:{n:'Cortina d’aurora',d:'Una tenda di luce larga due corsie che avanza ondeggiando: chi la attraversa resta abbagliato.',c:0x9ff3ff,hw:1.3,
-  mk(){const g=new THREE.Group(),r=[];for(let i=0;i<5;i++){const x=(i-2)*.6,b=new THREE.Group();b.position.x=x;g.add(b);
-    P('box',GLm(i%2?0x35e08a:0x8a5cff),.46,1.5,.05,0,0,0,b);P('box',GLE(0xffffff),.1,1.5,.07,.12,0,0,b);P('box',GLE(0xdff6ff),.52,.1,.08,0,.8,0,b);r.push(b)}
-   P('box',MS(0x1e3a66),3.1,.1,.12,0,-.8,0,g);g.userData.r=r;g.userData.h=new THREE.Object3D();g.add(g.userData.h);for(let i=0;i<5;i++)esHalo(g,0x7dffb0,.26,.5,.5,.5,(i-2)*.6,-.72,0,0);return g},
-  an(s,dt){s.m.userData.r.forEach((b,i)=>{b.scale.y=.75+.25*Math.sin(s.t*5+i*1.1);b.position.z=Math.sin(s.t*3+i*.9)*.12;b.position.y=Math.sin(s.t*4+i)*.06})},
-  tr(s,dt){if(Math.random()<dt*esRate(22))SG.add({x:s.x+rnd(-1.4,1.4),y:s.y+rnd(-.7,.7),z:s.z,vx:0,vy:rnd(.3,.8),vz:0,life:.6,s0:.07,s1:0,c:CC(Math.random()<.5?0x7dffb0:0xffffff),scroll:0})},
+  mk(){return esEnergyModel('aurora')},
+  an(s,dt){esEnergyAnim('aurora',s,dt)},
+  tr(s,dt){esEnergyTrail('aurora',s,dt)},
   rg(s){for(const o of[-.85,0,.85])ring(s.x+o,s.z,.36*(1+.12*Math.sin(T*16)),0xff2a2a)},
   fire(e,mx,my,mz,d){/* centrata sul confine tra la corsia del rover e una vicina: una delle due corsie libere e' sempre a portata */
    const li=LANES.reduce((b,v,i)=>Math.abs(v-R.x)<Math.abs(LANES[b]-R.x)?i:b,0),o=li===0?1:li===4?-1:Math.random()<.5?1:-1,x=(LANES[li]+LANES[li+o])/2;
@@ -2369,97 +2437,91 @@ const ES={
   mv(s){if(Math.abs(s.x-s.lx)<.08){s.x=s.lx;s.vx=0}},
   hit(s,ok){eFlash(R.x,.9,0,0xffffff,1.5,.18);sgSpark(R.x,.9,0,0x7dffb0,10,4);SND.es('h_glare',R.x,0);if(ok)stApply('abbaglio',1.3)}},
  /* VIRIDIA ----------------------------------------------------------------- */
- seme:{n:'Seme rimbalzante',d:'Un seme corazzato che arriva a balzi e scoppia in spore velenose.',c:0x8ad62a,hy:1.3,
-  mk(){const g=new THREE.Group();P('sph',MS(0x7a4a1a),.46,.38,.54,0,0,0,g);for(let i=0;i<3;i++){P('box',GLE(0xd8ff3c),.48,.05,.08,0,.02,(i-1)*.16,g)}
-   P('cone',MS(0x4a6a30),.16,.2,.16,0,.2,-.18,g).rotation.x=-.6;esRim(g,.62);g.userData.h=esHalo(g,0x8ad62a,.35,.58,.58,.58,0,0,0);return g},
+ seme:{n:'Spora pulsante',d:'Una spora di bioenergia avanza a balzi e libera veleno all’impatto.',c:0x8ad62a,hy:1.3,
+  mk(){return esEnergyModel('seme')},
   init(s){s.vy=4.5;s.y=.8},
   mv(s,dt){s.vy-=19*dt;s.y+=s.vy*dt;if(s.y<.24&&s.vy<0){s.y=.24;s.vy=Math.max(2.6,-s.vy*.66);fx.smoke(s.x,.1,s.z,PL.dust,2,.3,{scroll:1});SG.add({x:s.x,y:.1,z:s.z,vx:0,vy:0,vz:0,life:.2,s0:.3,s1:0,c:CC(0x8ad62a),scroll:1});SND.es('bounce',s.x,s.z)}},
-  an(s,dt){s.m.rotation.x+=dt*9},
-  tr(s,dt){if(Math.random()<dt*esRate(8))SG.add({x:s.x,y:s.y,z:s.z-.2,vx:0,vy:.3,vz:0,life:.45,s0:.04,s1:.1,ease:E.bell,c:CC(0xd8ff3c),scroll:0})},
+  an(s,dt){esEnergyAnim('seme',s,dt)},
+  tr(s,dt){esEnergyTrail('seme',s,dt)},
   fire(e,mx,my,mz,d){const[vx,vz]=esAim(mx,mz,esPick(),8.5);esFire('seme',mx,my,mz,{vx,vz,dmg:d.dmg*.7});eFlash(mx,my,mz,0x8ad62a,.8,.12);fx.smoke(mx,my,mz,0x4a6a30,2,.4);SND.es('seme',mx,mz)},
   hit(s,ok){for(let i=0;i<14;i++)SG.add({x:s.x,y:s.y,z:0,vx:rnd(-3,3),vy:rnd(.5,3),vz:rnd(-3,3),drag:2,life:rnd(.5,.9),s0:.05,s1:.14,ease:E.bell,c:CC(Math.random()<.5?0x8ad62a:0xd8ff3c),scroll:0});eFlash(s.x,s.y,0,0x8ad62a,1.5,.16);SND.es('h_spore',s.x,0);if(ok)stApply('veleno',3,{dps:s.dmg*.17})}},
- aculeo:{sc:1.2,n:'Pioggia di aculei',d:'Cinque spine sparate a ventaglio stretto: quelle che si piantano nella carrozzeria continuano a pungere.',c:0xff3cac,hw:.5,
-  mk(){const g=new THREE.Group();P('oct',GLE(0xff3cac),.08,.08,.5,0,0,0,g);P('cone',GLE(0xffffff),.08,.16,.08,0,0,.3,g).rotation.x=Math.PI/2;P('oct',MS(0x2a3a20),.11,.11,.16,0,0,-.22,g);g.userData.h=esHalo(g,0xff3cac,.35,.14,.14,.6,0,0,0);return g},
+ aculeo:{sc:1.2,n:'Dardi di bioluce',d:'Cinque dardi di bioluce a ventaglio stretto lasciano spine energetiche che continuano a pungere.',c:0xff3cac,hw:.5,
+  mk(){return esEnergyModel('aculeo')},
+  an(s,dt){esEnergyAnim('aculeo',s,dt)},
   init(s){s.m.rotation.y=Math.atan2(s.vx,s.vz)},
-  tr(s,dt){if(Math.random()<dt*esRate(8))sgGlow(s.x,s.y,s.z-.3,0xff3cac,.06,.12,{scroll:0})},
+  tr(s,dt){esEnergyTrail('aculeo',s,dt)},
   fire(e,mx,my,mz,d){const tx=esPick();for(let i=0;i<5;i++)esQ(i*.07,()=>{if(e.dead)return;const ox=e.x+Math.sin(e.yaw)*.5,oz=e.z+Math.cos(e.yaw)*.5,[vx,vz]=esAim(ox,oz,tx+rnd(-.55,.55),15.5);esFire('aculeo',ox,my,oz,{vx,vz,dmg:d.dmg*.2});e.rc.v+=2;sgSpark(ox,my,oz,0xff3cac,2,3);if(i%2===0)SND.es('aculeo',ox,oz)})},
   hit(s,ok){sgSpark(s.x,.8,0,0xff3cac,5,4);eFlash(s.x,.8,0,0xff3cac,.8,.08);SND.es('h_prick',s.x,0);if(ok)stApply('spine',2.2,{dps:s.dmg*.12})}},
- bolla:{n:'Bolla acida',d:'Una vescica gonfia di acido lanciata ad arco: la pozza che lascia corrode le munizioni dell’arma in uso.',c:0xd8ff3c,lobT:1,ex:1,
-  mk(){const g=new THREE.Group();P('sph',GLE(0xd8ff3c),.32,.32,.32,0,0,0,g);esRim(g,.56);g.userData.h=esHalo(g,0x8ad62a,.45,.62,.62,.62,0,0,0);
-   const b=g.userData.b=[];for(let i=0;i<3;i++)b.push(P('sph',GLE(0xffffff),.08,.08,.08,0,0,0,g));return g},
-  an(s,dt){const k=1+.12*Math.sin(s.t*14);s.m.userData.h.scale.set(k,1/k,k);s.m.userData.b.forEach((b,i)=>{const a=s.t*5+i*2.1;b.position.set(Math.cos(a)*.2,Math.sin(a*1.3)*.15,Math.sin(a)*.2)})},
-  tr(s,dt){if(Math.random()<dt*esRate(16))SG.add({x:s.x+rnd(-.12,.12),y:s.y-.2,z:s.z,vx:0,vy:-.5,vz:0,g:10,life:.45,s0:.07,s1:.02,c:CC(0xd8ff3c),scroll:0})},
+ bolla:{n:'Vescica di bioenergia',d:'Una vescica di energia corrosiva lanciata ad arco lascia una pozza che corrode le munizioni.',c:0xd8ff3c,lobT:1,ex:1,
+  mk(){return esEnergyModel('bolla')},
+  an(s,dt){esEnergyAnim('bolla',s,dt)},
+  tr(s,dt){esEnergyTrail('bolla',s,dt)},
   fire(e,mx,my,mz,d){const s=esFire('bolla',e.x,my,e.z+.3,{dmg:d.dmg*.8});esLob(s,esPick(),esLand(),1.2,2);eFlash(e.x,my,e.z+.3,0xd8ff3c,.8,.12);SND.es('bolla',e.x,e.z)},
   land(s,hit){eFlash(s.x,.3,s.z,0xd8ff3c,2.2,.2);for(let i=0;i<16;i++)SG.add({x:s.x,y:.3,z:s.z,vx:rnd(-3.5,3.5),vy:rnd(1,4),vz:rnd(-3,3),g:12,life:rnd(.4,.7),s0:.1,s1:.03,c:CC(Math.random()<.6?0xd8ff3c:0x8ad62a),scroll:1});SND.es('h_acid',s.x,s.z);if(hit)stApply('acido',1.6,{ammo:6});esZone('acido',s.x,s.z,.9,3,s.dmg)}},
- linfa:{n:'Linfa collosa',d:'Tre spruzzi di linfa digestiva a ventaglio: incollano i cingoli e il rover sterza a fatica.',c:0xd8ff3c,
-  mk(){const g=new THREE.Group();P('sph',GLE(0xd8ff3c),.32,.32,.38,0,0,0,g);P('sph',MS(0x5a6a10),.3,.2,.34,0,-.08,0,g);P('sph',GLE(0xffffff),.1,.1,.1,.07,.09,.1,g);esRim(g,.5);g.userData.h=esHalo(g,0xff3cac,.3,.5,.5,.58,0,0,0);return g},
-  an(s,dt){const k=1+.18*Math.sin(s.t*18);s.m.scale.set(1/k,1/k,k);s.y=s.y0+Math.sin(s.t*7)*.12},
+ linfa:{n:'Impulsi di linfa',d:'Tre impulsi di linfa bioenergetica a ventaglio incollano i cingoli e ostacolano lo sterzo.',c:0xd8ff3c,
+  mk(){return esEnergyModel('linfa')},
+  an(s,dt){esEnergyAnim('linfa',s,dt)},
   init(s){s.y0=s.y;s.m.rotation.y=Math.atan2(s.vx,s.vz)},
-  tr(s,dt){if(Math.random()<dt*esRate(14))SG.add({x:s.x,y:s.y-.15,z:s.z,vx:0,vy:0,vz:0,g:11,life:.4,s0:.07,s1:.02,c:CC(Math.random()<.6?0xd8ff3c:0xffe23a),scroll:0})},
+  tr(s,dt){esEnergyTrail('linfa',s,dt)},
   fire(e,mx,my,mz,d){for(const k of[-1,0,1]){const a=Math.atan2(esPick()-mx,-mz)+k*.2;esFire('linfa',mx,my,mz,{vx:Math.sin(a)*9,vz:Math.cos(a)*9,dmg:d.dmg*.7})}eFlash(mx,my,mz,0xd8ff3c,.8,.12);sgSpark(mx,my,mz,0xd8ff3c,6,4);SND.bx('spit',mx,mz)},
   hit(s,ok){eFlash(s.x,.8,0,0xd8ff3c,1.4,.14);for(let i=0;i<10;i++)SG.add({x:s.x,y:.8,z:0,vx:rnd(-2.5,2.5),vy:rnd(1,3),vz:rnd(-2,2),g:12,life:.5,s0:.09,s1:.03,c:CC(0xd8ff3c),scroll:0});SND.es('h_goo',s.x,0);if(ok)stApply('visco',1.5)}},
  /* PYROS ------------------------------------------------------------------- */
- masso:{n:'Masso di basalto',d:'Un masso rovente che rotola sulla corsia: travolge e spinge via il rover.',c:0xff6a00,hy:1.6,
-  mk(){const g=new THREE.Group(),r=new THREE.Group();g.add(r);P('dode',MS(0x2a1a17),.9,.86,.9,0,0,0,r);P('box',GLE(0xff6a00),.94,.06,.08,0,0,0,r);P('box',GLE(0xff6a00),.08,.06,.94,0,.1,0,r).rotation.y=.6;P('ico',GLE(0xffb000),.2,.2,.2,.3,.25,.2,r);
-   g.userData.h=esHalo(g,0xff6a00,.3,1,1,1,0,0,0,.35);g.userData.r=r;return g},
+ masso:{n:'Vortice magmatico',d:'Un vortice di plasma ardente avanza al suolo: travolge e spinge il rover.',c:0xff6a00,hy:1.6,
+  mk(){return esEnergyModel('masso')},
   init(s){s.y=.45},
-  an(s,dt){s.m.userData.r.rotation.x+=dt*Math.hypot(s.vx,s.vz)/.45},
-  tr(s,dt){if(Math.random()<dt*esRate(16))SG.add({x:s.x+rnd(-.3,.3),y:.08,z:s.z-.3,vx:0,vy:rnd(.5,1.5),vz:0,life:.5,s0:.08,s1:0,c:CC(Math.random()<.5?0xffb000:0xff6a00),scroll:1});if(Math.random()<dt*esRate(10))fx.smoke(s.x,.1,s.z-.3,PL.dust,1,.35,{scroll:1})},
+  an(s,dt){esEnergyAnim('masso',s,dt)},
+  tr(s,dt){esEnergyTrail('masso',s,dt)},
   fire(e,mx,my,mz,d){const[vx,vz]=esAim(e.x,e.z+.6,esPick(),7.6);esFire('masso',e.x,.45,e.z+.6,{vx,vz,dmg:d.dmg*.85});fx.smoke(e.x,.2,e.z+.6,0x4a3a3a,4,.6);shake(.04);SND.es('masso',e.x,e.z)},
   hit(s,ok){explode(s.x,.5,0,0xff6a00,.5);fx.debris(s.x,.5,0,[0x2a1a17,0x4a3a3a,0xff6a00],10,6,.16);shake(.18);if(ok)esKnock(s.x,1.5)}},
- lapillo:{n:'Lapillo',d:'Un getto di lava sparato in alto che ricade sulla corsia del rover: chi resta sotto prende fuoco.',c:0xff6a00,lobT:1,
-  mk(){const g=new THREE.Group();P('dode',GLE(0xff6a00),.38,.38,.38,0,0,0,g);P('ico',GLE(0xfff07a),.2,.2,.2,0,0,.05,g);P('dode',MS(0x2a1a17),.26,.26,.26,-.12,.1,-.1,g);esRim(g,.56);g.userData.h=esHalo(g,0xff6a00,.35,.68,.68,.68,0,0,0);return g},
-  an(s,dt){s.m.rotation.y+=dt*6},
-  tr(s,dt){if(Math.random()<dt*esRate(26))SG.add({x:s.x+rnd(-.1,.1),y:s.y,z:s.z,vx:rnd(-.3,.3),vy:-.5,vz:0,life:.35,s0:.12,s1:0,c:CC(Math.random()<.5?0xff6a00:0xffb000),scroll:0});if(Math.random()<dt*esRate(8))fx.smoke(s.x,s.y,s.z,0x3a3030,1,.3,{vy:.3,life:.6,scroll:0})},
+ lapillo:{n:'Goccia solare',d:'Una goccia di plasma incandescente ricade sulla corsia del rover e incendia chi resta sotto.',c:0xff6a00,lobT:1,
+  mk(){return esEnergyModel('lapillo')},
+  an(s,dt){esEnergyAnim('lapillo',s,dt)},
+  tr(s,dt){esEnergyTrail('lapillo',s,dt)},
   fire(e,mx,my,mz,d){const s=esFire('lapillo',mx,my,mz,{dmg:d.dmg*.65});esLob(s,esPick(),0,1.15,4.6);eFlash(mx,my,mz,0xff6a00,1.1,.15);for(let i=0;i<8;i++)SG.add({x:mx,y:my,z:mz,vx:rnd(-1,1),vy:rnd(4,7),vz:rnd(-1,1),g:12,life:.6,s0:.1,s1:0,c:CC(0xffb000),scroll:1});fx.smoke(mx,my,mz,0x3a3030,3,.6);SND.es('lapillo',mx,mz)},
   land(s,hit){fx.fire(s.x,.3,s.z,.7);eFlash(s.x,.3,s.z,0xff6a00,2,.2);sgSpark(s.x,.3,s.z,0xffb000,10,5);fx.decal(s.x,s.z,.7,2.5);SND.es('h_lava',s.x,s.z);if(hit)stApply('fuoco',2.2,{dps:s.dmg*.16})}},
- cenere:{n:'Bomba di cenere',d:'Una sacca di cenere ardente lanciata ad arco: la nube toglie la vista e scotta.',c:0xc8b8a8,lobT:1,ex:1,
-  mk(){const g=new THREE.Group();P('dode',MS(0x4a3a3a),.52,.52,.52,0,0,0,g);P('ico',GLE(0xff6a00),.13,.13,.13,.19,.1,.13,g);P('ico',GLE(0xffb000),.11,.11,.11,-.16,-.12,.15,g);esRim(g,.66);g.userData.h=esHalo(g,0xff6a00,.25,.55,.55,.55,0,0,0);return g},
-  an(s,dt){s.m.rotation.x+=dt*4},
-  tr(s,dt){if(Math.random()<dt*esRate(20))fx.smoke(s.x,s.y,s.z,0x6a5a50,1,.35,{vy:.2,life:.8,scroll:0})},
+ cenere:{n:'Eclissi di cenere',d:'Un vortice di cenere ardente lanciato ad arco: la nube toglie la vista e scotta.',c:0xc8b8a8,lobT:1,ex:1,
+  mk(){return esEnergyModel('cenere')},
+  an(s,dt){esEnergyAnim('cenere',s,dt)},
+  tr(s,dt){esEnergyTrail('cenere',s,dt)},
   fire(e,mx,my,mz,d){const s=esFire('cenere',e.x,my,e.z+.3,{dmg:d.dmg*.55});esLob(s,esPick(),esLand(),1.2,2);fx.smoke(e.x,my,e.z+.3,0x6a5a50,3,.5);SND.es('cenere',e.x,e.z)},
   land(s,hit){eFlash(s.x,.4,s.z,0xff6a00,1.6,.16);fx.smoke(s.x,.4,s.z,0x5a4a40,8,1.2,{scroll:1});SND.es('h_ash',s.x,s.z);if(hit)stApply('cenere',1.8);esZone('cenere',s.x,s.z,1.1,3,s.dmg)}},
- meteora:{n:'Meteora di magma',d:'Il golem scaglia un macigno di magma: all’impatto un’onda d’urto larga quasi tre corsie e fuoco a terra.',c:0xff6a00,lobT:1,ex:1,
-  mk(){const g=new THREE.Group();P('dode',MS(0x2a1a17),1,.95,1,0,0,0,g);P('box',GLE(0xff6a00),1.04,.08,.1,0,0,0,g);P('box',GLE(0xff6a00),.1,.08,1.04,0,.12,0,g).rotation.y=.8;P('ico',GLE(0xfff07a),.3,.3,.3,.25,.3,.25,g);esRim(g,1.25);
-   g.userData.h=esHalo(g,0xff6a00,.3,1.35,1.35,1.35,0,0,0);return g},
-  an(s,dt){s.m.rotation.x+=dt*3;s.m.rotation.y+=dt*2},
-  tr(s,dt){if(Math.random()<dt*esRate(10))fx.fire(s.x+rnd(-.2,.2),s.y,s.z,.5);if(Math.random()<dt*esRate(12))fx.smoke(s.x,s.y+.3,s.z,0x2a2020,1,.5,{vy:.5,life:.8,scroll:0})},
+ meteora:{n:'Supernova magmatica',d:'Il golem scaglia un nucleo solare instabile: all’impatto genera un’onda d’urto larga quasi tre corsie e fuoco a terra.',c:0xff6a00,lobT:1,ex:1,
+  mk(){return esEnergyModel('meteora')},
+  an(s,dt){esEnergyAnim('meteora',s,dt)},
+  tr(s,dt){esEnergyTrail('meteora',s,dt)},
   fire(e,mx,my,mz,d){const s=esFire('meteora',e.x,my,e.z+.7,{dmg:d.dmg});esLob(s,esPick(),0,1.35,3.4);eFlash(e.x,my,e.z+.7,0xff9a2f,1.2,.15);fx.smoke(e.x,my,e.z+.7,0x4a4d55,4,.6);SND.es('meteora',e.x,e.z)},
   hw:1.35,
   land(s,hit){explode(s.x,.5,s.z,0xff6a00,1.1);fx.ring(s.x,.08,s.z,0xff6a00,2.8,.4);fx.ring(s.x,.08,s.z,0xffb000,1.8,.3);fx.debris(s.x,.4,s.z,[0x2a1a17,0x4a3a3a,0xff6a00],14,7,.18);fx.decal(s.x,s.z,1.5,4);shake(.4);SND.es('h_quake',s.x,s.z);if(hit)stApply('fuoco',2.2,{dps:s.dmg*.18});esZone('lava',s.x,s.z,.75,1.9,s.dmg*.7)}},
  /* UMBRA ------------------------------------------------------------------- */
- gravita:{n:'Sfera gravitazionale',d:'Una sfera di vuoto lenta che segue il rover e lo attira verso di sé: se tocca, cala il buio.',c:0xa020ff,hw:.75,
-  mk(){const g=new THREE.Group();P('sph',MS(0x100620),.52,.52,.52,0,0,0,g);P('ico',GLE(0xff7ae0),.14,.14,.14,0,0,.2,g);const a=P('tor',GLE(0xa020ff),1.05,1.05,1.05,0,0,0,g),b=P('tor',GLE(0xff7ae0),.8,.8,.8,0,0,0,g);a.rotation.x=1.2;b.rotation.y=1.1;
-   g.userData.a=a;g.userData.b=b;g.userData.h=esHalo(g,0xa020ff,.35,.85,.85,.85,0,0,0);return g},
-  an(s,dt){const u=s.m.userData;u.a.rotation.z+=dt*3;u.b.rotation.x+=dt*4},
+ gravita:{n:'Singolarità gravitazionale',d:'Una sfera di vuoto lenta che segue il rover e lo attira verso di sé: se tocca, cala il buio.',c:0xa020ff,hw:.75,
+  mk(){return esEnergyModel('gravita')},
+  an(s,dt){esEnergyAnim('gravita',s,dt)},
   mv(s,dt){s.vx=damp(s.vx,clamp((R.x-s.x)*1.4,-1.3,1.3),3,dt);
    if(!dying&&s.z>-8.5&&s.z<.5){const dx=s.x-R.x;if(Math.abs(dx)>.15&&Math.abs(dx)<3.6){const p=Math.sign(dx)*1.5*dt*(1-Math.abs(dx)/4);R.tx=clamp(R.tx+p,-XMAX,XMAX);if(dragId!=null)srx+=p}}},
-  tr(s,dt){if(Math.random()<dt*esRate(16)){const a=rnd(0,6.28),r=rnd(.8,1.2);SG.add({x:s.x+Math.cos(a)*r,y:s.y+rnd(-.4,.4),z:s.z+Math.sin(a)*r,vx:-Math.cos(a)*3,vy:0,vz:-Math.sin(a)*3+s.vz,life:.3,s0:.06,s1:0,c:CC(Math.random()<.5?0xa020ff:0xff7ae0),scroll:0})}},
+  tr(s,dt){esEnergyTrail('gravita',s,dt)},
   fire(e,mx,my,mz,d){esFire('gravita',mx,my,mz,{vx:0,vz:5.6,dmg:d.dmg*.75});fx.portal(mx,my,mz,0xa020ff,.4);SND.es('gravita',mx,mz)},
   hit(s,ok){eFlash(s.x,.8,0,0xa020ff,1.4,.18);fx.portal(s.x,.9,0,0xa020ff,.35);SND.es('h_void',s.x,0);if(ok)stApply('buio',1.8)}},
- rifrazione:{sc:1.2,n:'Raggio rifratto',d:'Un cristallo che rimbalza sul bordo della pista e torna sul rover da un’angolazione inattesa.',c:0xff7ae0,
-  mk(){const g=new THREE.Group();P('oct',GLE(0xff7ae0),.22,.22,.5,0,0,.04,g);P('oct',GLE(0xffffff),.09,.09,.32,0,0,.1,g);P('oct',MS(0x2a0a5a),.24,.24,.18,0,0,-.2,g);g.userData.h=esHalo(g,0xff7ae0,.32,.36,.36,.8,0,0,0);return g},
+ rifrazione:{sc:1.2,n:'Impulso prismatico',d:'Un impulso di luce rifratta rimbalza sul bordo della pista e torna verso il rover da un’angolazione inattesa.',c:0xff7ae0,
+  mk(){return esEnergyModel('rifrazione')},
   init(s){s.m.rotation.y=Math.atan2(s.vx,s.vz)},
-  an(s,dt){s.m.rotation.z+=dt*10},
+  an(s,dt){esEnergyAnim('rifrazione',s,dt)},
   mv(s){const W=XMAX+.35;if(s.b<2&&Math.abs(s.x)>W){s.x=Math.sign(s.x)*W*2-s.x;s.vx=-s.vx;s.b=(s.b||0)+1;s.m.rotation.y=Math.atan2(s.vx,s.vz);eFlash(s.x,s.y,s.z,0xffffff,.9,.1);sgSpark(s.x,s.y,s.z,0xff7ae0,6,4,{scroll:0});SND.es('ricochet',s.x,s.z)}},
-  tr(s,dt){if(Math.random()<dt*esRate(24))sgGlow(s.x,s.y,s.z,[0xff7ae0,0x9ff3ff,0xffffff][(s.t*20|0)%3],.09,.22,{scroll:0})},
+  tr(s,dt){esEnergyTrail('rifrazione',s,dt)},
   fire(e,mx,my,mz,d){/* mira al riflesso del rover nel bordo piu' vicino: dopo il rimbalzo arriva sulla sua corsia */
    const W=XMAX+.35,sd=R.x===0?(Math.random()<.5?-1:1):Math.sign(R.x),xm=sd*W*2-esPick(),[vx,vz]=esAim(mx,mz,xm,12);esFire('rifrazione',mx,my,mz,{vx,vz,dmg:d.dmg*.65,b:0});eFlash(mx,my,mz,0xff7ae0,.8,.12);SND.es('rifrazione',mx,mz)},
   hit(s,ok){eFlash(s.x,.8,0,0xffffff,1.6,.14);fx.debris(s.x,.8,0,[0xff7ae0,0xffffff,0x9ff3ff],7,5,.08);SND.es('h_crystal',s.x,0);if(ok)stApply('abbaglio',1.1)}},
- ombra:{n:'Bomba d’ombra',d:'Un nodo d’ombra sganciato dall’alto: apre una crepa nel vuoto che risucchia energia dalle armi.',c:0xa020ff,lobT:1,ex:1,
-  mk(){const g=new THREE.Group();P('sph',MS(0x100620),.48,.48,.48,0,0,0,g);for(let i=0;i<4;i++){const a=i*1.57;P('cone',GLE(0xa020ff),.13,.34,.13,Math.sin(a)*.25,0,Math.cos(a)*.25,g).rotation.set(Math.cos(a)*1.57,0,-Math.sin(a)*1.57)}
-   const r=P('tor',GLE(0xff7ae0),.8,.8,.8,0,0,0,g);r.rotation.x=Math.PI/2;g.userData.h=esHalo(g,0xa020ff,.35,.72,.72,.72,0,0,0);return g},
-  an(s,dt){s.m.rotation.y+=dt*5},
-  tr(s,dt){if(Math.random()<dt*esRate(14))FXS.add({x:s.x,y:s.y,z:s.z,vx:0,vy:.3,vz:0,drag:1,life:.6,s0:.08,s1:.25,ease:E.bell,vr:2,c:CC(0x3a1060),scroll:0})},
+ ombra:{n:'Nodo del vuoto',d:'Un nodo di energia oscura sganciato dall’alto apre una crepa nel vuoto che risucchia energia dalle armi.',c:0xa020ff,lobT:1,ex:1,
+  mk(){return esEnergyModel('ombra')},
+  an(s,dt){esEnergyAnim('ombra',s,dt)},
+  tr(s,dt){esEnergyTrail('ombra',s,dt)},
   fire(e,mx,my,mz,d){const s=esFire('ombra',e.x,my,e.z+.3,{dmg:d.dmg*.7});esLob(s,esPick(),esLand(),1.2,1.8);fx.portal(e.x,my,e.z+.3,0xa020ff,.3);SND.es('ombra',e.x,e.z)},
   land(s,hit){eFlash(s.x,.3,s.z,0xa020ff,2,.2);fx.portal(s.x,.4,s.z,0xa020ff,.5);SND.es('h_void',s.x,s.z);if(hit)stApply('risucchio',1.6,{ammo:5});esZone('vuoto',s.x,s.z,.95,2.8,s.dmg)}},
  lamento:{n:'Lamento spettrale',d:'Un’anima che avanza serpeggiando e svanisce a tratti: chi viene toccato si intorpidisce.',c:0xff7ae0,
-  mk(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);P('sph',GLE(0xffd0f4),.36,.36,.36,0,.04,0,c);P('sph',BLKM(),.09,.11,.06,-.075,.08,.16,c);P('sph',BLKM(),.09,.11,.06,.075,.08,.16,c);
-   g.userData.h=esHalo(g,0xff00d8,.34,.52,.52,.9,0,0,0,1.4);g.userData.h.userData.vis=c;g.userData.c=c;return g},
+  mk(){return esEnergyModel('lamento')},
   init(s){s.x0=s.x;s.ph=rnd(0,6.28)},
   mv(s,dt){s.x0+=s.vx*dt;s.x=s.x0+Math.sin(s.t*4.2+s.ph)*.95;s.y=s.y0+Math.sin(s.t*6)*.1},
-  an(s,dt){s.m.userData.c.visible=Math.sin(s.t*9)>-.55;s.m.rotation.y=Math.cos(s.t*4.2+s.ph)*.6},
-  tr(s,dt){if(Math.random()<dt*esRate(14))FXS.add({x:s.x,y:s.y,z:s.z-.3,vx:0,vy:.2,vz:-.3,drag:1,life:.5,s0:.12,s1:0,ease:E.late,vr:2,c:CC(0xff7ae0),scroll:0})},
+  an(s,dt){esEnergyAnim('lamento',s,dt)},
+  tr(s,dt){esEnergyTrail('lamento',s,dt)},
   fire(e,mx,my,mz,d){const[vx,vz]=esAim(mx,mz,esPick(),8.8);esFire('lamento',mx,my,mz,{vx,vz,dmg:d.dmg*.7,y0:my});fx.portal(mx,my,mz,0xff00d8,.3);SND.es('lamento',mx,mz)},
   hit(s,ok){eFlash(s.x,.8,0,0xff7ae0,1.8,.18);fx.portal(s.x,.9,0,0xff00d8,.3);SND.es('h_ghost',s.x,0);if(ok)stApply('torpore',1.6)}},
  /* BOSS (raffiche: vel. e danno li decide l'attacco) ------------------------- */
@@ -2580,14 +2642,14 @@ function esStep(s,dt){const f=s.def;s.t+=dt;
  if(s.lob){const u=Math.min(1,s.t/s.T);s.x=lerp(s.x0,s.tx,u);s.z=lerp(s.z0,s.tz,u);s.y=lerp(s.y0,.3,u)+s.h*4*u*(1-u);
   s.m.position.set(s.x,s.y,s.z);s.m.userData.h.scale.setScalar(1+.18*Math.sin(T*24));if(f.an)f.an(s,dt);if(f.tr)f.tr(s,dt);
   if(u>=1){const hit=!dying&&Math.abs(s.x-R.x)<(f.hw||.9)&&Math.abs(s.z)<.9;let ok=false;
-   if(hit){if(passive('velo')&&Math.random()<.3)esReflect(s);else ok=hurt(s.dmg,!!s.ex)>0}f.land(s,ok);return true}
+   if(hit){if(passive('velo')&&Math.random()<.3)esReflect(s);else ok=hurt(s.dmg,!!s.ex)>0}if(ESART[s.type])esEnergyImpact(s);f.land(s,ok);return true}
   return false}
  if(f.mv)f.mv(s,dt);if(s.dead)return true;const pz=s.z;s.x+=s.vx*dt;s.z+=s.vz*dt;
  s.m.position.set(s.x,s.y,s.z);s.m.userData.h.scale.setScalar(1+.2*Math.sin(T*28+s.x));if(f.an)f.an(s,dt);if(f.tr)f.tr(s,dt);
  if(pz<.6&&s.z>=.6&&!dying&&Math.abs(s.x-R.x)>=.6&&Math.abs(s.x-R.x)<2)SND.whizz(s.x,s.ex);
  if(!dying&&Math.abs(s.z)<.6&&Math.abs(s.x-R.x)<(f.hw||.6)&&(f.hy==null||s.y<f.hy)){
   if(passive('velo')&&Math.random()<.3)esReflect(s);
-  else{const ok=hurt(s.dmg,!!s.ex)>0;if(s.ex)explode(s.x,.6,0,f.c,.6);f.hit(s,ok)}return true}
+  else{const ok=hurt(s.dmg,!!s.ex)>0;if(s.ex)explode(s.x,.6,0,f.c,.6);if(ESART[s.type])esEnergyImpact(s);f.hit(s,ok)}return true}
  return s.z>6||s.z<-70||Math.abs(s.x)>9}
 function esReflect(s){addShot('b',0xc6a8ff,s.x,.7,-1,0,-26,s.dmg*2,null);fx.flash(s.x,.7,-.3,0xc6a8ff,1.3,.2);fx.spark(s.x,.7,-.3,0xc6a8ff,8,5);SND.reflect();HAPT.parry()}
 function shadowsPass(){
@@ -4765,24 +4827,24 @@ const LGEN={
  COINT:[{n:'Common'},{n:'Uncommon'},{n:'Rare'},{n:'Super rare'},{n:'Ultra rare'}],
  STX:{gelo:{n:'FROST'},torpore:{n:'TORPOR'},visco:{n:'STUCK'},fuoco:{n:'BURNING'},veleno:{n:'POISON'},spine:{n:'SPINES'},acido:{n:'ACID'},risucchio:{n:'DRAIN'},emp:{n:'EMP'},gelarma:{n:'FROZEN GUN'},buio:{n:'DARKNESS'},cenere:{n:'ASH'},abbaglio:{n:'GLARE'}},
  ES:{
-  bullone:{n:'Red-hot Bolt',d:'A red-hot steel bolt: it hits hard and shoves the rover out of its lane.'},
-  tracciante:{n:'Tracer Burst',d:'The radar locks onto the lane with a laser, then fires three tracers. The EMP pulse jams your weapon.'},
-  colata:{n:'Ore Slag',d:'A block of molten ore lobbed in an arc: where it lands it leaves a burning lava pool.'},
-  zanna:{n:'Ice Fang',d:'A sharp, blazing-fast fang: whoever it hits ends up with frozen treads and sluggish steering.'},
-  fiocco:{n:'Fractal Flake',d:'A frost flake that splits into three shards halfway: it freezes your weapon, which then fires slower.'},
-  scheggia:{n:'Frost Shard'},
+  bullone:{n:'Induction Core',d:'Plasma compressed by magnetic rings: hits hard and shoves the rover out of its lane.'},
+  tracciante:{n:'Ion Pulse',d:'The radar locks onto a lane, then fires three ion pulses. The EMP jams your gun.'},
+  colata:{n:'Forge Sun',d:'An arcing sphere of plasma leaves a burning lava pool on impact.'},
+  zanna:{n:'Cryoplasma Lance',d:'A swift blade of frozen light freezes the treads and impairs steering.'},
+  fiocco:{n:'Fractal Sigil',d:'A frost sigil splits into three shards: freezes the gun and slows its fire.'},
+  scheggia:{n:'Cryoplasma Fragment'},
   aurora:{n:'Aurora Curtain',d:'A curtain of light two lanes wide that sways toward you: whoever drives through it is dazzled.'},
-  seme:{n:'Bouncing Seed',d:'An armored seed that bounces in and bursts into poisonous spores.'},
-  aculeo:{n:'Spine Shower',d:'Five spines fired in a tight fan: the ones that stick in your hull keep stinging.'},
-  bolla:{n:'Acid Bubble',d:'A bladder full of acid lobbed in an arc: the puddle it leaves corrodes your current weapon’s ammo.'},
-  linfa:{n:'Sticky Sap',d:'Three sprays of digestive sap in a fan: they glue your treads and the rover steers sluggishly.'},
-  masso:{n:'Basalt Boulder',d:'A red-hot boulder rolling down the lane: it runs you over and knocks the rover away.'},
-  lapillo:{n:'Lapillus',d:'A jet of lava fired high that comes down on the rover’s lane: whoever stays under it catches fire.'},
-  cenere:{n:'Ash Bomb',d:'A sack of burning ash lobbed in an arc: the cloud blinds you and scorches.'},
-  meteora:{n:'Magma Meteor',d:'The golem hurls a boulder of magma: on impact, a shockwave almost three lanes wide and fire on the ground.'},
-  gravita:{n:'Gravity Sphere',d:'A slow void sphere that follows the rover and pulls it in: if it touches you, darkness falls.'},
-  rifrazione:{n:'Refracted Ray',d:'A crystal that bounces off the edge of the track and comes back at the rover from an unexpected angle.'},
-  ombra:{n:'Shadow Bomb',d:'A knot of shadow dropped from above: it opens a rift in the void that drains energy from your weapons.'},
+  seme:{n:'Pulsing Spore',d:'A bouncing bioenergy spore releases poison on impact.'},
+  aculeo:{n:'Biolight Darts',d:'Five biolight darts in a tight fan leave energy barbs that keep stinging.'},
+  bolla:{n:'Bioenergy Vesicle',d:'An arcing vesicle of corrosive energy leaves a pool that corrodes ammunition.'},
+  linfa:{n:'Sap Pulses',d:'Three bioenergetic sap pulses in a fan stick to the treads and impair steering.'},
+  masso:{n:'Magma Vortex',d:'A vortex of searing plasma advances along the ground and knocks the rover away.'},
+  lapillo:{n:'Solar Droplet',d:'A droplet of incandescent plasma falls onto the lane and burns anyone beneath it.'},
+  cenere:{n:'Ash Eclipse',d:'An arcing vortex of burning ash: its cloud blinds and scorches.'},
+  meteora:{n:'Magma Supernova',d:'The golem hurls an unstable solar core: impact creates a shockwave almost three lanes wide and fire on the ground.'},
+  gravita:{n:'Gravitational Singularity',d:'A slow void sphere that follows the rover and pulls it in: if it touches you, darkness falls.'},
+  rifrazione:{n:'Prismatic Pulse',d:'A refracted light pulse bounces off the track edge and returns from an unexpected angle.'},
+  ombra:{n:'Void Knot',d:'A knot of dark energy dropped from above opens a void fissure that drains weapon energy.'},
   lamento:{n:'Spectral Wail',d:'A soul that weaves toward you and fades in and out: whoever it touches goes numb.'},
   pungiglione:{n:'Stinger',d:'Volleys of poisoned stingers.'},
   grandine:{n:'Hail',d:'Volleys of hailstones as big as fists.'},
