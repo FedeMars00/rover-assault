@@ -2,8 +2,10 @@
 (function(){
 'use strict';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
-let MG=1,mCrunch=null,VM=1,ctx=null,master,comp,busS,busM,busA,musLP,revIn,dlyIn,crunch,nBuf,ready=false;
-const prefs={mus:true,sfx:true};
+let MG=1,mCrunch=null,VM=1,ctx=null,master,comp,busS,busM,busA,musLP,revIn,dlyIn,revS,revM,dlyS,dlyM,crunch,nBuf,ready=false;
+/* volumi 0..1 (musica, effetti). Curva percettiva v^2. Effetti e ambiente: busS/busA; musica: busM. Anche le mandate di riverbero e delay
+   passano da un guadagno per bus (revS/revM, dlyS/dlyM): con un volume a zero niente di quel bus arriva all'uscita. Entrambi a zero = contesto sospeso. */
+const prefs={mv:1,sv:1},vc=v=>v*v,MUSL=.34;let musK=1;
 const lastT={};
 const mf=m=>440*Math.pow(2,(m-69)/12);
 const P=x=>clamp((x||0)/5,-1,1)*.75;
@@ -12,18 +14,18 @@ function ok(k,ms){const t=performance.now();if(lastT[k]&&t-lastT[k]<ms)return fa
 function G(v,dest){const g=ctx.createGain();g.gain.value=v;if(dest)g.connect(dest);return g}
 
 function init(){
- if(ctx){if(ctx.state==='suspended')ctx.resume().catch(()=>{});return true}
+ if(ctx){if(ctx.state==='suspended'&&(prefs.mv>0||prefs.sv>0))ctx.resume().catch(()=>{});return true}
  try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
  comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.25;
  master=G(.9);master.connect(comp);comp.connect(ctx.destination);
- busS=G(prefs.sfx?1:0,master);busA=G(prefs.sfx?1:0,master);
+ busS=G(vc(prefs.sv),master);busA=G(vc(prefs.sv),master);
  musLP=ctx.createBiquadFilter();musLP.type='lowpass';musLP.frequency.value=20000;musLP.Q.value=.7;musLP.connect(master);
- busM=G(prefs.mus?.34:0,musLP);
+ busM=G(MUSL*vc(prefs.mv),musLP);
  const conv=ctx.createConvolver();const l=ctx.sampleRate*2.6,b=ctx.createBuffer(2,l,ctx.sampleRate);
  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<l;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/l,2.6)*(i<ctx.sampleRate*.01?i/(ctx.sampleRate*.01):1)}
- conv.buffer=b;revIn=G(1);revIn.connect(conv);conv.connect(G(.3,master));
+ conv.buffer=b;revIn=G(1);revIn.connect(conv);conv.connect(G(.3,master));revS=G(vc(prefs.sv),revIn);revM=G(vc(prefs.mv),revIn);
  const dly=ctx.createDelay(1.2);dly.delayTime.value=.33;const fb=G(.34),dlf=ctx.createBiquadFilter();dlf.type='lowpass';dlf.frequency.value=2600;
- dlyIn=G(1);dlyIn.connect(dly);dly.connect(dlf);dlf.connect(fb);fb.connect(dly);dlf.connect(G(.55,busM));
+ dlyIn=G(1);dlyIn.connect(dly);dly.connect(dlf);dlf.connect(fb);fb.connect(dly);dlf.connect(G(.55*MUSL,master));dlyS=G(vc(prefs.sv),dlyIn);dlyM=G(vc(prefs.mv),dlyIn);
  crunch=ctx.createWaveShaper();const n=1025,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(x*3.2)}crunch.curve=cv;crunch.connect(busS);mCrunch=ctx.createWaveShaper();mCrunch.curve=cv;const mcg=G(.7,busM);mCrunch.connect(mcg);
  const nl=ctx.sampleRate*2;nBuf=ctx.createBuffer(1,nl,ctx.sampleRate);const nd=nBuf.getChannelData(0);for(let i=0;i<nl;i++)nd[i]=Math.random()*2-1;
  ready=true;return true;
@@ -33,8 +35,8 @@ function route(g,o,t,d){
  let out=g;
  if(o.pan&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=clamp(o.pan,-1,1);g.connect(p);out=p}
  if(o.dst)out.connect(o.bus==='m'?mCrunch:crunch);else out.connect(o.bus==='m'?busM:o.bus==='a'?busA:busS);
- if(o.rev){const s=G(o.rev);out.connect(s);s.connect(revIn)}
- if(o.dl){const s=G(o.dl);out.connect(s);s.connect(dlyIn)}
+ if(o.rev){const s=G(o.rev);out.connect(s);s.connect(o.bus==='m'?revM:revS)}
+ if(o.dl){const s=G(o.dl);out.connect(s);s.connect(o.bus==='m'?dlyM:dlyS)}
 }
 function filt(node,o,t,d){if(!o.q)return node;const f=ctx.createBiquadFilter();f.type=o.q[0];f.frequency.setValueAtTime(o.q[1],t);if(o.q[2])f.frequency.exponentialRampToValueAtTime(Math.max(30,o.q[2]),t+(o.qt||d));f.Q.value=o.q[3]||1;node.connect(f);return f}
 function T(o){
@@ -381,7 +383,7 @@ function musTick(){
   if(M.step>=spb){M.step=0;M.bar++;if(M.bar>=nb){M.bar=0;M.loop++}if(M.pend&&(M.bar%2===0||M.pend==='none')){const p=M.pend;setSec(p);if(p==='none')return}}
  }
 }
-function musFilter(f,v){if(!ready)return;const t=ctx.currentTime;musLP.frequency.setTargetAtTime(f,t,.25);busM.gain.setTargetAtTime(prefs.mus?(v==null?.34:v):0,t,.3)}
+function musFilter(f,v){if(!ready)return;const t=ctx.currentTime;musLP.frequency.setTargetAtTime(f,t,.25);musK=v==null?1:v/MUSL;busM.gain.setTargetAtTime(MUSL*musK*vc(prefs.mv),t,.3)}
 
 
 /* ---------- armi estese, eventi e mostri dei pianeti ---------- */
@@ -530,8 +532,13 @@ const S={
  init,engine,surface,ambience,ambTick,thruster,charge,silenceLoops,music,musTick,musFilter,
  get ready(){return ready},
  _ctx(){return ctx},
- setPrefs(m,s){prefs.mus=m;prefs.sfx=s;if(!ready)return;const t=ctx.currentTime;busM.gain.setTargetAtTime(m?.34:0,t,.1);busS.gain.setTargetAtTime(s?1:0,t,.1);busA.gain.setTargetAtTime(s?1:0,t,.1)},
+ /* m,s: volumi 0..1 (true/false valgono 1/0) */
+ setPrefs(m,s){prefs.mv=clamp(+m,0,1);prefs.sv=clamp(+s,0,1);if(!ready)return;const t=ctx.currentTime,M=vc(prefs.mv),X=vc(prefs.sv);
+  busM.gain.setTargetAtTime(MUSL*musK*M,t,.05);revM.gain.setTargetAtTime(M,t,.05);dlyM.gain.setTargetAtTime(M,t,.05);
+  for(const g of[busS,busA,revS,dlyS])g.gain.setTargetAtTime(X,t,.05);
+  if(!M&&!X){if(ctx.state==='running')setTimeout(()=>{if(!prefs.mv&&!prefs.sv&&ctx.state==='running')ctx.suspend().catch(()=>{})},250)}else if(ctx.state==='suspended')ctx.resume().catch(()=>{})},
  suspend(){if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{})},
+ _g(){return ready?{st:ctx.state,m:+busM.gain.value.toFixed(3),s:+busS.gain.value.toFixed(3),a:+busA.gain.value.toFixed(3),rm:+revM.gain.value.toFixed(3),rs:+revS.gain.value.toFixed(3),dm:+dlyM.gain.value.toFixed(3),ds:+dlyS.gain.value.toFixed(3)}:null},
  shot(id,x,lv,ex){
   if(!ready)return;const p=P(x),k=1+Math.min(lv||1,10)*.02;
   if(SHX[id]){SHX[id](p,k,lv,ex);return}
@@ -660,7 +667,7 @@ const S={
 const GAIN={es:2.6,mk:1.8,ar:1.5,ax:1.6,bx:1.6,danger:1.6,hit:2.6,crate:2.2,coin:1.8,coinRare:1.8,eshot:4.5,whizz:5,whoosh:2.5,idle:5,ui:4,blip:5,magnet:4,casing:2,tread:3,count:3,buy:1.8,deny:2,gate:2,toast:3,select:2.5,tab:3,jam:1.5,servo:4,coinBounce:3,hop:2,alarm:3,droneBack:2,drone:2,reflect:2,shield:2,land:1.3,warp:2,shell:1.5,backfire:1.2,shopBell:1.6,mercHappy:2.5,fall:2.5,lvup:1.6,armor:1.5,planet:2,pause:2,heartbeat:1.4};
 const GSHOT={criogeno:3,fulmine:1.4,acido:3,boomerang:2.6,aculei:3.6,mine:1.6,fiamma:4,meteora:1.5,doppietta:1,gatling:2.8,buconero:1.4,prisma:5,sonico:1,cristallo:2.2,blaster:2.4,ventaglio:2.4,ricerca:2.2,drone:4,mortaio:1.5,perforante:.85,dmissile:2};
 const GDIE={mantide:2.2,sporangio:2,sporina:3,carnivora:2,magmite:1.6,golem:.8,fenice:1.6,spettro:2,obelisco:1.2,occhio:1.4,scarabeo:2.4,sciame:3.4,corazzato:.8,bombarda:.7};
-for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||k==='init'||k==='setPrefs'||k==='_ctx'||k==='suspend')continue;
+for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||k==='init'||k==='setPrefs'||k==='_ctx'||k==='suspend'||k==='_g')continue;
  S[k]=function(){VM=k==='shot'?(GSHOT[arguments[0]]||1):k==='edie'?(GDIE[arguments[0]]||1):(GAIN[k]||1);try{return f.apply(S,arguments)}finally{VM=1}}}
 window.SND=S;
 })();

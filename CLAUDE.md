@@ -190,7 +190,8 @@ Per orientarsi basta cercare questi nomi con grep.
 
 ## Opzioni
 - Niente scelta di qualità grafica, niente auto-downgrade: `PP.on=true` sempre.
-- MUSICA / SUONI (SV.mus/SV.sfx), FPS 60/30 (SV.eco), EFFETTI VISIVI (SV.fx). Con SV.fx=false: niente shake, aberrazione cromatica, fovKick, meteo e particelle ambientali; scintille/detriti dimezzati; flash schermo al 45%. Il feedback di gioco resta.
+- Volumi: cursori `.vol[data-vol=mus|sfx]` (0-100 a passi di 5) nella home e in pausa, `SV.mvol`/`SV.svol` (migrati dai vecchi interruttori; `SV.mus`/`SV.sfx` ora derivati: volume > 0), `volSync()` -> `SND.setPrefs(m,s)` con valori 0..1 e curva v^2. In audio.js OGNI suono passa da un bus: effetti `busS`, ambiente `busA`, musica `busM` (x`MUSL` .34 e `musK` del filtro di pausa), e anche le mandate di riverbero/delay hanno un guadagno per bus (`revS/revM`, `dlyS/dlyM`): niente arriva all'uscita da un bus a zero. Entrambi a zero = `AudioContext` sospeso (niente CPU/batteria), `init` non lo riprende finche' un volume resta a 0. Pulsante audio rapido della base: tutto muto / ripristina `SV.lastVol`. Test: `SND._g()` (guadagni e stato), `tools/vol.py`.
+- FPS 60/30 (SV.eco), EFFETTI VISIVI (SV.fx). Con SV.fx=false: niente shake, aberrazione cromatica, fovKick, meteo e particelle ambientali; scintille/detriti dimezzati; flash schermo al 45%. Il feedback di gioco resta.
 
 ## Progressione armi
 - XP per livello: `need(L)=16*L^1.7` (prima 10*L^1.55).
