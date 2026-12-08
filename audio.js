@@ -354,7 +354,8 @@ const SHOP={tempo:96,swing:.33,
   if(L>=1&&mo[s]!=null)MI.lead(at,deg(mo[s],1),sp*3,.6,'triangle')}};
 function playStep(at){
  const s=M.step,b=M.bar,sec=M.sec,sp=60/M.tempo/(sec==='shop'?4:(M.song.div||4)),L=M.loop;
- MG=sec==='shop'?1.25:(M.song.g||1)*(sec==='arena'?1.08:sec==='menu'?1.1:1);
+ if(sec==='menu')HM.mix+=(HM.target-HM.mix)*.18;
+ MG=sec==='shop'?1.25:(M.song.g||1)*(sec==='arena'?1.08:sec==='menu'?HM.mix:1);
  if(sec==='shop')SHOP.play(s,b,at,sp,L);
  else if(sec==='menu'||sec==='run'||sec==='arena')M.song.play(b*(M.song.spb||16)+s,b,s,at,sp,sec==='arena',sec==='menu');
 }
@@ -527,9 +528,53 @@ const MKS={
  vac(){T({type:'sine',f:300,f2:1400,d:.6,v:.03,a:.1,vib:[12,30]});N({d:.6,v:.05,a:.2,q:['bandpass',800,3000,2]})},
  show(){T({type:'triangle',f:mf(79),f2:mf(86),d:.12,v:.025,rev:.3});N({d:.12,v:.02,q:['highpass',5000]})},
 };
+/* ---------- HOME: linguaggio sonoro originale del terminale Rover ---------- 
+   Tutte le voci sono one-shot, sui bus esistenti: nessun asset, timer o loop audio extra.
+   Le sequenze hanno una firma comune (quinta, seconda, ottava) ma materiali diversi. */
+const HM={v:'title',mix:.82,target:.82};
+const HMV={title:.78,hub:.95,pl:.84,ha:.76,ar:.8,bx:.7,op:.65};
+function homeMix(view){HM.v=view||'title';HM.target=HMV[HM.v]||.82}
+function homeSound(k,arg){
+ if(!ready||!prefs.sv||ctx.state!=='running')return;
+ if(!ok('home:'+k,k==='rotate'?240:k==='slider'?90:k==='tick'?65:105))return;
+ const at=ctx.currentTime+.008,tones=(notes,spacing=.055,d=.21,v=.035,pan=.15)=>notes.forEach((m,i)=>{
+  T({at:at+i*spacing,type:'sine',f:mf(m),d,a:.006,v,pan:i%2?pan:-pan,rev:.16});
+  T({at:at+i*spacing+.006,type:'triangle',f:mf(m+12),d:d*.43,a:.004,v:v*.23,q:['lowpass',3100],pan:i%2?pan:-pan})});
+ const air=(f,f2,d=.12,v=.035)=>N({at,d,a:.012,v,q:['bandpass',f,f2,2.1],rev:.08});
+ const motor=(f,f2,d=.16,v=.05)=>T({at,type:'triangle',f,f2,d,a:.006,v,q:['lowpass',1400],rev:.06});
+ const latch=(t=0,v=.055)=>{T({at:at+t,type:'sine',f:175,f2:68,d:.1,v});N({at:at+t,d:.028,v:v*.62,q:['bandpass',1650,650,2.6]})};
+ switch(k){
+ case 'boot':
+  motor(55,110,.48,.075);air(550,2100,.34,.038);tones([57,64,69,76],.09,.43,.045,.21);break;
+ case 'hub': air(1650,550,.12,.028);tones([69,64],.065,.19,.031);break;
+ case 'pl': air(500,1800,.17,.028);tones([64,71,76],.065,.23,.034);break;
+ case 'ha': motor(125,270,.18,.046);latch(.09,.045);tones([57,64],.075,.2,.031);break;
+ case 'ar': latch(0,.039);FM({at:at+.04,f:530,f2:880,d:.12,v:.018,ratio:1.5,idx:1.2,idx2:.15});tones([64,69],.075,.18,.03);break;
+ case 'bx': air(1800,850,.13,.021);tones([72,76,79],.05,.23,.028);break;
+ case 'op': tones([67,69],.045,.13,.026);break;
+ case 'dossier': air(900,2400,.14,.026);tones([72,74,79],.05,.2,.031);break;
+ case 'close': tones([74,67],.045,.14,.027);air(1500,500,.08,.019);break;
+ case 'planet':{
+  const p=clamp(arg|0,0,4),root=[57,62,60,55,59][p];
+  air([800,2300,1400,450,1900][p],[1800,3800,600,1100,700][p],.24,.029);
+  motor([110,220,170,75,92][p],[220,330,240,150,55][p],.28,.045);
+  tones([root,root+7,root+12,root+14],.065,.33,.035,.23);break}
+ case 'armor': motor(100,300,.24,.055);latch(.12,.06);latch(.21,.045);tones([57,64,69],.08,.24,.034);break;
+ case 'weapon': latch(0,.055);motor(220,380,.1,.036);latch(.11,.04);tones([64,71],.08,.18,.034);break;
+ case 'launch': motor(52,135,.4,.078);air(440,2200,.31,.043);tones([57,64,69,81],.065,.31,.037);break;
+ case 'deny': motor(185,110,.16,.046);tones([58,55],.065,.13,.022);break;
+ case 'good': tones([69,76],.055,.2,.03);break;
+ case 'warn': tones([67,62],.065,.16,.028);break;
+ case 'toggle': tones(arg?[67,74]:[74,67],.045,.13,.027);break;
+ case 'slider': tones([60+Math.round(clamp(+arg||0,0,100)/100*12)],0,.1,.029);break;
+ case 'rotate': motor(180,240,.12,.019);air(1200,750,.09,.013);break;
+ default: tones([72],0,.09,.027);air(2100,1400,.04,.013);
+ }
+}
+
 /* ---------- effetti ---------- */
 const S={
- init,engine,surface,ambience,ambTick,thruster,charge,silenceLoops,music,musTick,musFilter,
+ init,engine,surface,ambience,ambTick,thruster,charge,silenceLoops,music,musTick,musFilter,home:homeSound,homeMix,
  get ready(){return ready},
  _ctx(){return ctx},
  /* m,s: volumi 0..1 (true/false valgono 1/0) */

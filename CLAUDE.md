@@ -292,3 +292,7 @@ Per orientarsi basta cercare questi nomi con grep.
 
 ## Ferrox — bordi narrativi Halvar
 - `fhBorder` sostituisce solo il ramo `rock` di `buildBorder`: 14 famiglie di diorami low-poly, geometrie statiche con colori per vertice generate da `fhGeometry` e memorizzate in `FHB.geo`. Un InstancedMesh per famiglia, un materiale opaco condiviso, nessuna nuova luce/texture/particella; si riciclano lungo i 170 m di `bdUpd`. Rotaie, segnalatori, barriere, tubi, relitti, carrelli, sfiati, trasportatori, derrick, tramogge, stratificazioni e dune. Densità specifica delle quattro zone, con fasce laterali a partire da 4,75 m; props preesistenti spostati oltre 18 m e limitati a 28. Gli altri pianeti e le meccaniche non cambiano. Il rosso vivo resta riservato al pericolo.
+
+
+## Sound design della home
+- `SND.home(k,arg)` usa sintesi Web Audio one-shot sui bus esistenti, con firma melodica comune e feedback differenziati per boot/hub/pianeti/hangar/arsenale/bestiario/opzioni, dossier, equip, lancio, toggle, volume e rotazione. `SND.homeMix(v)` smussa il gain della musica originale in base alla vista, senza riavviare la partitura. `mNav` suona solo per transizioni reali; click generico escluso dai controlli con cue dedicato. Nessun file audio, loop o timer nuovo. Rispetta mute e volumi, le chiamate durante le partite rimangono invariate.

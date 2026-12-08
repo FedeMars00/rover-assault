@@ -1622,7 +1622,7 @@ function retrig(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.ad
 /* un solo toast alla volta: stesso testo = si rinnova quello visibile, testo nuovo = sostituisce il precedente */
 let toastEl=null,toastTO=0,toastSnd=0;
 function toast(t,type){if(window.__txtLog)window.__txtLog.push('T:'+t);const box=ui('toasts'),cls='toast px'+(type?' '+type:''),now=performance.now();
- if(SND.ready&&now-toastSnd>350){toastSnd=now;SND.toast(type)}
+ if(SND.ready&&now-toastSnd>350){toastSnd=now;if(state==='menu'){if(type!=='bad'&&type!=='warn')SND.home(type==='good'?'good':'tick')}else SND.toast(type)}
  clearTimeout(toastTO);
  if(toastEl&&toastEl.isConnected&&toastEl.textContent===t&&!toastEl.classList.contains('out')){toastEl.className=cls;retrig(toastEl,'bump')}
  else{box.innerHTML='';const el=document.createElement('div');el.className=cls;el.textContent=t;box.appendChild(el);toastEl=el}
@@ -3150,7 +3150,7 @@ function arOpen(id){const A=ARMORS[id],l=SV.armors[id];if(!A||l==null)return;arD
   `<button class="btn${worn?' off':''}" id="arW" ${worn?'disabled':''}>${worn?$t('INDOSSATA','EQUIPPED'):$t('INDOSSA','EQUIP')}</button>`;
  ui('arD').hidden=false;retrig(pane,'in');pane.scrollTop=0}
 function arClose(){ui('arD').hidden=true;arDid=null}
-ui('arD').addEventListener('click',e=>{if(e.target.closest('#arX')||e.target.classList.contains('bk')){audio();SND.tab();arClose();return}
+ui('arD').addEventListener('click',e=>{if(e.target.closest('#arX')||e.target.classList.contains('bk')){audio();if(state==='menu')SND.home('close');else SND.tab();arClose();return}
  if(e.target.closest('#arW')&&arDid){const id=arDid;arClose();wearId(id)}});
 function setTab(root,t){root.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));root.querySelectorAll('.tp').forEach(p=>p.hidden=p.dataset.p!==t)}
 document.querySelectorAll('.tabs').forEach(nav=>nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();SND.tab();setTab(nav.closest('.sheet'),b.dataset.t);
@@ -3160,10 +3160,10 @@ function armorFx(){
  R.hop=1;const g=R.g.visible?R.x:0;const m=efxNew('ring',ARMORS[SV.worn].glow);m.position.set(g,.05,0);m.rotation.x=-Math.PI/2;
  efxAdd(m,.9,(m,u)=>{m.position.y=.05+E.ioC(u)*1.7;m.scale.setScalar(1.05-u*.25);m.material.opacity=E.bell(u)});
  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;FXG.add({x:g+Math.cos(a)*.9,y:rnd(.1,1.6),z:Math.sin(a)*.9,vx:Math.cos(a)*.5,vy:rnd(.5,1.5),vz:Math.sin(a)*.5,life:rnd(.4,.8),s0:.07,s1:0,c:CC(ARMORS[SV.worn].glow)})}
- SND.armor();
+ if(state==='menu')SND.home('armor');else SND.armor();
 }
-function wearId(id){if(SV.worn===id||SV.armors[id]==null)return;const r=state==='shop'?hp/maxHP():1;SV.worn=id;applyLook();armorFx();if(state==='shop'){hp=maxHP()*r;renderShop(false)}else renderMenu();save()}
-function wear(e){const i=e.target.closest('.ai');if(i){e.stopPropagation();audio();SND.tab();arOpen(i.dataset.i);return}const b=e.target.closest('.ar');if(b)wearId(b.dataset.a)}
+function wearId(id){if(state==='menu'){audio();if(SV.worn===id||SV.armors[id]==null){SND.home(SV.worn===id?'tick':'deny');return}}if(SV.worn===id||SV.armors[id]==null)return;const r=state==='shop'?hp/maxHP():1;SV.worn=id;applyLook();armorFx();if(state==='shop'){hp=maxHP()*r;renderShop(false)}else renderMenu();save()}
+function wear(e){const i=e.target.closest('.ai');if(i){e.stopPropagation();audio();if(state==='menu')SND.home('dossier');else SND.tab();arOpen(i.dataset.i);return}const b=e.target.closest('.ar');if(b)wearId(b.dataset.a)}
 function wearKey(e){if(e.target.classList.contains('ar')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wearId(e.target.dataset.a)}}
 for(const k of['sArm','mArm']){ui(k).addEventListener('click',wear);ui(k).addEventListener('keydown',wearKey)}
 ui('leaveB').addEventListener('click',()=>{audio();zLeave();cycle++;startCycle();S=0;ship.st='lift';ship.v=1;ship.t=0;camMode='game';camK=2.5;SND.shipLift();toWait('per ripartire','to restart');barDirty=true});
@@ -3330,11 +3330,11 @@ function pvCard(p,i){const un=i<SV.planets,next=i===SV.planets,best=SV.best[i];
 function arsChip(id){if(id==='drone')return `<span class="ach sp">${$t('IN CORSA','IN RUNS')}</span>`;if(SV.sel===id)return `<span class="ach on">${$t('IN USO','EQUIPPED')}</span>`;if(broken(id))return `<span class="ach dr">${$t('SCARICA','EMPTY')}</span>`;return `<span class="ach">${$t('MONTA','EQUIP')}</span>`}
 /* scelta dell'arma dalla home: si monta subito sul rover in vista e la partita parte con quella */
 function arsPick(id,row){const W=WEAPONS[id],w=SV.weapons[id];if(!w)return;audio();
- if(id==='drone'){retrig(row,'no');SND.deny();toast($t('Il drone si lancia durante la corsa, dalla tendina delle armi','The drone launches during a run, from the weapons drawer'),null);return}
- if(broken(id)){retrig(row,'no');SND.deny();toast($t(`${W.name} è scarica: la ricarichi da Zarko durante la corsa`,`${W.name} is empty: reload it at Zarko’s during a run`),'bad');return}
+ if(id==='drone'){retrig(row,'no');SND.home('deny');toast($t('Il drone si lancia durante la corsa, dalla tendina delle armi','The drone launches during a run, from the weapons drawer'),null);return}
+ if(broken(id)){retrig(row,'no');SND.home('deny');toast($t(`${W.name} è scarica: la ricarichi da Zarko durante la corsa`,`${W.name} is empty: reload it at Zarko’s during a run`),'bad');return}
  ROT.foc=Math.PI-.55;ROT.v=0;ROT.idle=0;
- if(SV.sel===id){R.hop=1;SND.ui();return}
- SV.sel=id;save();mountWeapon();updateDrones();R.rc.v-=4;R.hop=1;SND.select(WORDER.indexOf(id));HAPT.play([7],1);
+ if(SV.sel===id){R.hop=1;SND.home('tick');return}
+ SV.sel=id;save();mountWeapon();updateDrones();R.rc.v-=4;R.hop=1;SND.home('weapon');HAPT.play([7],1);
  fx.ring(0,.08,0,W.col,2.2,.4);fx.flash(0,1.1,0,W.col,1.3,.18);
  ui('mArs').querySelectorAll('.wr[data-w]').forEach(r=>{const k=r.dataset.w,on=k===id;r.classList.toggle('on',on);if(r.classList.contains('pk')){r.setAttribute('aria-pressed',on);r.lastElementChild.outerHTML=arsChip(k)}});
  retrig(row,'pick');renderHub()}
@@ -3373,8 +3373,8 @@ function renderBX(){
   return `<button class="bc${full?' ok':''}${boss?' boss':''}" data-id="${id}" style="--c:${c}"><span class="ic">${bxIcon(i.role)}</span><b>${i.name}</b><small>${roleT(i.role)}</small><span class="pg"><i style="width:${pct}%"></i></span></button>`}).join('');
  ui('bxV').innerHTML=`<div class="bxPl">${chips}</div><div class="bxLore"><b>${P0.name} · ${$t('come si vive','life here')}</b>${PLORE[pl]}<span class="bxCnt">${seen} / ${list.length} ${$t('specie avvistate','species sighted')}</span></div><div class="bxG">${cards}</div>`;
 }
-ui('bxV').addEventListener('click',e=>{const c=e.target.closest('.bxc');if(c&&!c.disabled){audio();SND.tab();bxPl=+c.dataset.pl;renderBX();return}
- const b=e.target.closest('.bc');if(b&&b.dataset.id){audio();SND.tab();bxOpen(b.dataset.id)}});
+ui('bxV').addEventListener('click',e=>{const c=e.target.closest('.bxc');if(c&&!c.disabled){audio();SND.home('planet',+c.dataset.pl);bxPl=+c.dataset.pl;renderBX();return}
+ const b=e.target.closest('.bc');if(b&&b.dataset.id){audio();SND.home('dossier');bxOpen(b.dataset.id)}});
 function bxOpen(id){const i=bxInfo(id),rec=SV.bx[id];if(!i||!rec)return;const full=rec.k>=i.k,c=hex(i.d.acc),boss=id.startsWith('boss');
  const d=i.d,st=[[$t('Resistenza','Toughness'),boss?5:bxPips(d.hp,[12,30,70,150])],[$t('Danno','Damage'),bxPips(d.dmg,[10,16,22,28])],[$t('Velocità','Speed'),boss?2:bxPips(d.spd+(d.zig?3:0),[.5,2.5,4,6])]];
  const pane=ui('bxD').querySelector('.pn');pane.style.setProperty('--c',c);
@@ -3387,7 +3387,7 @@ const ESEF={baccello:'spine',inchiostro:'acido',ferraglia:'spinta',abisso:'buio'
 function bxAtk(d){const f=d&&d.sk&&ES[d.sk];if(!f)return '';const k=ESEF[d.sk],st=STX[k];
  const chip=st?`<span class="bxEf" style="--e:${hex(st.c)}"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="currentColor">${STIC[st.ic]}</svg>${st.n}</span>`:k==='spinta'?`<span class="bxEf" style="--e:#ffb000">${$t('SPINTA','KNOCKBACK')}</span>`:'';
  return `<div class="bxSec"><h4>${$t('Attacco','Attack')} · ${f.n}</h4><p>${f.d}</p>${chip}</div>`}
-function bxClose(){ui('bxD').hidden=true;audio();SND.tab()}
+function bxClose(){ui('bxD').hidden=true;audio();SND.home('close')}
 ui('bxD').addEventListener('click',e=>{if(e.target.closest('#bxX')||e.target.classList.contains('bk'))bxClose()});
 
 /* anteprima 3D della creatura (giradischi): retinatura e tavolozza del suo pianeta, si ruota col dito.
@@ -3511,22 +3511,22 @@ function bxvStep(d){if(!BXV.ok||!BXV.m)return;BXV.t+=d;
  else BXV.r.render(BXV.sc,BXV.cam);BXV.drawn=(BXV.drawn||0)+1}
 
 ui('planets').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;const i=+b.dataset.p;audio();
- if(i<SV.planets){if(SV.planet!==i){SV.planet=i;WV=WV0;flashScreen(hex(PLANETS[i].sky),.9,.6);applyPlanet(i);save();renderMenu();SND.planet()}return}
- if(i===SV.planets){const q=PLANETS[i-1],bs=SV.best[i-1]||0;retrig(b,'no');SND.deny();toast($t(`Per raggiungere ${PLANETS[i].name} batti il boss asceso del giro 5 su ${q.name} (record: giro ${bs})`,`To reach ${PLANETS[i].name}, beat the ascended loop 5 boss on ${q.name} (best: loop ${bs})`),'warn')}
- else{retrig(b,'no');toast($t('Sblocca prima il pianeta precedente','Unlock the previous planet first'))}});
-ui('muteB').addEventListener('click',()=>{audio();/* audio rapido: tutto muto / ripristina gli ultimi volumi */if(SV.mvol||SV.svol){SV.lastVol=[SV.mvol,SV.svol];SV.mvol=SV.svol=0}else{const l=SV.lastVol||[80,100];SV.mvol=l[0]||80;SV.svol=l[1]||100}volSync();save();renderMenu();renderOpts();SND.ui();toast(SV.svol||SV.mvol?$t(`Audio attivo · musica ${SV.mvol} · effetti ${SV.svol}`,`Audio on · music ${SV.mvol} · effects ${SV.svol}`):$t('Audio spento','Audio off'))});
-ui('goB').addEventListener('click',startRun);
+ if(i<SV.planets){if(SV.planet!==i){SV.planet=i;WV=WV0;flashScreen(hex(PLANETS[i].sky),.9,.6);applyPlanet(i);save();renderMenu();SND.home('planet',i)}else SND.home('tick');return}
+ if(i===SV.planets){const q=PLANETS[i-1],bs=SV.best[i-1]||0;retrig(b,'no');SND.home('deny');toast($t(`Per raggiungere ${PLANETS[i].name} batti il boss asceso del giro 5 su ${q.name} (record: giro ${bs})`,`To reach ${PLANETS[i].name}, beat the ascended loop 5 boss on ${q.name} (best: loop ${bs})`),'warn')}
+ else{retrig(b,'no');SND.home('deny');toast($t('Sblocca prima il pianeta precedente','Unlock the previous planet first'))}});
+ui('muteB').addEventListener('click',()=>{audio();/* audio rapido: tutto muto / ripristina gli ultimi volumi */if(SV.mvol||SV.svol){SV.lastVol=[SV.mvol,SV.svol];SV.mvol=SV.svol=0}else{const l=SV.lastVol||[80,100];SV.mvol=l[0]||80;SV.svol=l[1]||100}volSync();save();renderMenu();renderOpts();if(SV.svol)SND.home('toggle',1);toast(SV.svol||SV.mvol?$t(`Audio attivo · musica ${SV.mvol} · effetti ${SV.svol}`,`Audio on · music ${SV.mvol} · effects ${SV.svol}`):$t('Audio spento','Audio off'))});
+ui('goB').addEventListener('click',()=>{audio();SND.home('launch');startRun()});
 /* ================= HOME A SCHERMATE =================
  title (tocca per iniziare) -> hub (base: rover, statistiche, GIOCA e 4 sezioni) -> pianeti / hangar / arsenale / bestiario / opzioni.
  Ogni sezione ha la barra con indietro, titolo e monete; la camera inquadra il rover in modo diverso per schermata (MV.cy). */
 const MV={v:'title',cy:1.15,cd:8.6},MVT={pl:'PIANETI',ha:'HANGAR',ar:'ARSENALE',bx:'BESTIARIO',op:'OPZIONI'},MVT_EN={pl:'PLANETS',ha:'HANGAR',ar:'ARSENAL',bx:'BESTIARY',op:'OPTIONS'},MVCAM={title:[1.15,8.6],hub:[-.95,8.6],pl:[-1.6,8.3],ha:[-1.85,9.6],ar:[-1.85,9.6],bx:[-1.7,9],op:[-1.6,8.3]};
-function mNav(v,silent){MV.v=v;const mn=ui('menu');mn.dataset.v=v;
+function mNav(v,silent){const prev=MV.v;MV.v=v;SND.homeMix(v);const mn=ui('menu');mn.dataset.v=v;
  mn.querySelectorAll('.mv').forEach(e=>{const on=e.dataset.v===v;e.hidden=!on;if(on&&!silent){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}});
  ui('mBar').hidden=v==='title';ui('mBack').hidden=v==='hub';{const t=ui('mTitle');t.classList.toggle('lg',v==='hub');if(v==='hub')t.innerHTML='<span>ROVER</span><span>ASSAULT</span>';else t.textContent=(EN?MVT_EN[v]:MVT[v])||''}
  if(v==='bx'){bxPl=SV.planet;if(SV.bxNew){SV.bxNew=0;save()}renderBX();renderHub()}
  if(v==='op')renderOpts();
  if(v==='pl'){const c=document.querySelectorAll('#planets .pc')[SV.planet];if(c)c.scrollIntoView({inline:'center',block:'nearest'})}
- if(!silent){audio();SND.tab()}}
+ if(!silent&&prev!==v){audio();SND.home(prev==='title'&&v==='hub'?'boot':v)}}
 function renderHub(){const P=PLANETS[SV.planet],A=ARMORS[SV.worn],nW=Object.keys(SV.weapons).length;let seen=0,tot=0;for(let i=0;i<SV.planets;i++)for(const id of bxList(i)){tot++;if(SV.bx[id])seen++}
  ui('hPl').textContent=`${P.name.toUpperCase()} · ${$t('PIANETA','PLANET')} ${SV.planet+1}`;ui('hHa').textContent=A.name+(SV.worn!=='telaio'?` · Lv.${SV.armors[SV.worn]||0}`:'');ui('hAr').textContent=$t(`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} in uso · ${nW}/20`,`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} equipped · ${nW}/20`);ui('hBx').textContent=$t(`${seen} su ${tot} specie`,`${seen} of ${tot} species`);
  const bt=ui('bxTab');let dt=bt.querySelector('.dot');if(SV.bxNew&&!dt)bt.insertAdjacentHTML('beforeend','<i class="dot"></i>');else if(!SV.bxNew&&dt)dt.remove()}
@@ -4640,14 +4640,14 @@ function menuRot(dt){
  if(ROT.drag==null){ROT.idle+=dt;ROT.yaw+=ROT.v*dt;ROT.v*=Math.exp(-2.4*dt);
   if(ROT.idle>3.2){const tg=Math.PI+Math.sin(T*.35)*1.1,d=Math.atan2(Math.sin(tg-ROT.yaw),Math.cos(tg-ROT.yaw));ROT.yaw+=d*Math.min(1,dt*Math.min(1.8,(ROT.idle-3.2)*.9));ROT.pitch=damp(ROT.pitch,0,1.4,dt)}}
  if(window.__yaw!=null)ROT.yaw=window.__yaw;R.g.rotation.y=ROT.yaw;
- const sp=Math.abs(ROT.v);if(sp>2.5&&Math.random()<dt*sp*2)SND.tread();
+ const sp=Math.abs(ROT.v);if(sp>2.5&&ROT.drag!=null)SND.home('rotate');
 }
 {const mn=ui('menu');
  mn.addEventListener('pointerdown',e=>{if(state!=='menu'||ROT.drag!=null||e.target.closest('.sheet,button,.coinbox,.st2,#bxD,.mbar,.hub,#mvTitle'))return;audio();
   ROT.foc=null;ROT.drag=e.pointerId;ROT.lx=e.clientX;ROT.ly=e.clientY;ROT.lt=performance.now();ROT.v=0;ROT.idle=0;try{mn.setPointerCapture(e.pointerId)}catch(_){}
   if(!SV.rotHint){SV.rotHint=1;save();ui('rotH').classList.add('gone')}});
  mn.addEventListener('pointermove',e=>{if(e.pointerId!==ROT.drag)return;const now=performance.now(),dx=e.clientX-ROT.lx,dy=e.clientY-ROT.ly,dts=Math.max(8,now-ROT.lt)/1000,k=6.2/Math.min(APP.w,520);
-  ROT.yaw+=dx*k;ROT.pitch=clamp(ROT.pitch+dy*.0045,-.34,.5);ROT.v=lerp(ROT.v,dx*k/dts,.5);ROT.lx=e.clientX;ROT.ly=e.clientY;ROT.lt=now;ROT.spun+=Math.abs(dx*k);if(ROT.spun>.5){ROT.spun=0;if(SND.ready)SND.servo()}});
+  ROT.yaw+=dx*k;ROT.pitch=clamp(ROT.pitch+dy*.0045,-.34,.5);ROT.v=lerp(ROT.v,dx*k/dts,.5);ROT.lx=e.clientX;ROT.ly=e.clientY;ROT.lt=now;ROT.spun+=Math.abs(dx*k);if(ROT.spun>.5){ROT.spun=0;if(SND.ready)SND.home('rotate')}});
  const end=e=>{if(e.pointerId!==ROT.drag)return;ROT.drag=null;ROT.idle=0;if(performance.now()-ROT.lt>90)ROT.v=0;ROT.v=clamp(ROT.v,-14,14)};
  mn.addEventListener('pointerup',end);mn.addEventListener('pointercancel',end)}
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -4758,18 +4758,18 @@ function renderOpts(){for(const v of document.querySelectorAll('.vol')){const k=
  for(const b of document.querySelectorAll('[data-o=vib]'))b.hidden=!HAPT.ok;for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-checked',String(b.dataset.lang===SV.lang));ui('oVis').textContent=$t('VISTA ','VIEW ')+(SV.vis==='nitida'?$t('NITIDA','SHARP'):$t('RETINO','DITHER'));document.querySelectorAll('[data-o]').forEach(b=>{const f=OPTL[b.dataset.o];if(f)b.textContent=f()});
  const h=ui('opHint');if(h)h.textContent=(SV.eco?$t('30 FPS: consuma meno batteria. ','30 FPS: saves battery. '):$t('60 FPS: massima fluidità. ','60 FPS: maximum smoothness. '))+(SV.fx?$t('Effetti visivi completi.','Full visual effects.'):$t('Effetti visivi ridotti: niente scossoni, meteo e particelle decorative.','Reduced visual effects: no screen shake, weather or decorative particles.'))}
 ui('oVis').addEventListener('click',()=>{SV.vis=SV.vis==='nitida'?'retino':'nitida';ppSize();save();renderOpts();SND.ui()});
-ui('visB').addEventListener('click',()=>{audio();SV.vis=SV.vis==='nitida'?'retino':'nitida';ppSize();save();renderMenu();SND.ui();toast(SV.vis==='nitida'?$t('Vista nitida: meno retinatura, più dettaglio','Sharp view: less dither, more detail'):$t('Vista Retino: stile pieno','Dither view: full style'))});
+ui('visB').addEventListener('click',()=>{audio();SV.vis=SV.vis==='nitida'?'retino':'nitida';ppSize();save();renderMenu();SND.home('toggle',SV.vis==='nitida');toast(SV.vis==='nitida'?$t('Vista nitida: meno retinatura, più dettaglio','Sharp view: less dither, more detail'):$t('Vista Retino: stile pieno','Dither view: full style'))});
 /* cursori del volume: si applica mentre trascini, si salva al rilascio; un suono di prova breve per gli effetti */
 document.addEventListener('input',e=>{const v=e.target.closest('.vol');if(!v)return;audio();const n=Math.round(+e.target.value/5)*5;if(v.dataset.vol==='mus')SV.mvol=n;else SV.svol=n;volSync();renderOpts()});
-document.addEventListener('change',e=>{const v=e.target.closest('.vol');if(!v)return;save();if(v.dataset.vol==='sfx'&&SV.svol)SND.ui();if(state==='menu')renderMenu()});
-document.addEventListener('click',e=>{const lb=e.target.closest('[data-lang]');if(lb){audio();if(lb.dataset.lang!==SV.lang){setLang(lb.dataset.lang);retrig(lb,'ok')}return}});
+document.addEventListener('change',e=>{const v=e.target.closest('.vol');if(!v)return;save();if(v.dataset.vol==='sfx'&&SV.svol){if(state==='menu')SND.home('slider',SV.svol);else SND.ui()}if(state==='menu')renderMenu()});
+document.addEventListener('click',e=>{const lb=e.target.closest('[data-lang]');if(lb){audio();if(lb.dataset.lang!==SV.lang){setLang(lb.dataset.lang);if(state==='menu')SND.home('good');retrig(lb,'ok')}return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;audio();const o=b.dataset.o;
  if(o==='eco'){SV.eco=!SV.eco;toast(SV.eco?$t('30 FPS: meno consumo di batteria','30 FPS: lower battery use'):$t('60 FPS: massima fluidità','60 FPS: maximum smoothness'),'good')}
  else if(o==='side'){SV.armR=!armRight();armSide()}
  else if(o==='vib'){SV.vib=SV.vib===0?1:0;if(SV.vib)HAPT.play([22,40,9])}
  else if(o==='fx'){SV.fx=!SV.fx;if(!SV.fx){trauma=0;fovKick=0}toast(SV.fx?$t('Effetti visivi attivi','Visual effects on'):$t('Effetti visivi ridotti: restano quelli utili per giocare','Visual effects reduced: only the ones you need to play remain'),'good')}
- save();renderOpts();if(state==='menu')renderMenu();SND.ui()});
-document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(b&&!b.classList.contains('buy')&&!b.classList.contains('rp')&&b.id!=='repAll'){audio();SND.ui()}},true);
+ save();renderOpts();if(state==='menu'){renderMenu();SND.home('toggle',o==='eco'?SV.eco:o==='fx'?SV.fx:o==='vib'?SV.vib:armRight())}else SND.ui()});
+document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(b&&!b.classList.contains('buy')&&!b.classList.contains('rp')&&b.id!=='repAll'){if(state==='menu'){if(!b.closest('[data-go],#goB,[data-o],[data-lang],#muteB,#visB')){audio();SND.home('tick')}}else{audio();SND.ui()}}},true);
 
 /*LG_DATA*/
 /* ================= LINGUA INGLESE: dati =================
