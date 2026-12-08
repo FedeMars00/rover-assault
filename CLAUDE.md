@@ -305,3 +305,7 @@ Per orientarsi basta cercare questi nomi con grep.
 
 ## Bilanciamento armi Lv.10
 - `WMAXDMG` contiene i bonus di maestria per tutte le 20 armi (+25%..+50% rispetto al precedente Lv.10). `wDmgScale(id,L)` è la fonte comune per danno base e schermata evoluzione. Livelli 1–9, cadenza, consumo, XP, prezzi, quantità di proiettili ed effetti speciali restano invariati. Bonus applicato una sola volta alla fonte del danno; si propaga ai proiettili, danni ad area e derivati che usano `wst`. Nessun reset dei salvataggi.
+
+
+## Umbra — L’eco del Divino
+- Tema originale `SONGS[4]` (audio.js): 32 battute in 12/8, 72 BPM corsa / 84 arena prima del bonus di ciclo; re minore, apertura in fa maggiore e Bbmaj7#11, sospensione su A7b9 verso la ripresa. Motivo A-D-F-E, contromelodia, sezioni I/A/B/C/R. `UMI` sintetizza archi, coro senza parole, organo, ottoni, campane e tamburi, sul bus musicale esistente. Versione menu più soffusa, arena più ritmica; altri temi e SFX invariati. Titolo aggiornato nella scheda pianeta IT/EN. Nessun asset audio esterno.

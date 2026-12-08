@@ -198,6 +198,21 @@ Object.assign(MI,{
 });
 function drumFill(at,s,v){if(s>=12){MI.snare(at,(.35+(s-12)*.18)*v);if(s===14)MI.tom(at,50,.6*v);if(s===15)MI.tom(at,45,.7*v)}}
 
+/* Umbra only: synthetic orchestral voices, limited layers and slow releases. */
+const UMI={
+ strings(at,notes,d,v,bright){for(let i=0;i<notes.length;i++){const m=notes[i],pan=(i-1.5)*.24;
+  T({at,type:'sawtooth',f:mf(m),d,a:Math.min(.48,d*.18),hold:d*.55,v:.021*v,det:i%2?7:-7,q:['lowpass',bright?1900:1000],bus:'m',rev:.33,pan});
+  T({at,type:'triangle',f:mf(m),d,a:Math.min(.34,d*.14),hold:d*.6,v:.016*v,det:i%2?-5:5,bus:'m',rev:.26,pan:-pan})}},
+ choir(at,notes,d,v){notes.forEach((m,i)=>{
+  T({at,type:'sawtooth',f:mf(m),d,a:Math.min(.56,d*.22),hold:d*.53,v:.022*v,q:['bandpass',820,0,1.3],bus:'m',rev:.48,pan:i%2?.28:-.28});
+  T({at,type:'triangle',f:mf(m+12),d,a:Math.min(.65,d*.25),hold:d*.48,v:.009*v,q:['lowpass',2400],bus:'m',rev:.42})})},
+ organ(at,m,d,v){[0,12,19].forEach((iv,i)=>T({at,type:'sine',f:mf(m+iv),d,a:.18,hold:d*.62,v:[.10,.044,.014][i]*v,bus:'m',rev:.28}))},
+ horn(at,m,d,v){const f=mf(m);T({at,type:'sawtooth',f,d:d+.12,a:.075,hold:d*.60,v:.053*v,q:['lowpass',1700,1050],qt:d,bus:'m',rev:.27});T({at,type:'triangle',f,d:d+.10,a:.045,hold:d*.65,v:.045*v,det:5,bus:'m',rev:.24});T({at,type:'sine',f:mf(m-12),d:d+.08,a:.08,hold:d*.5,v:.022*v,bus:'m',rev:.18})},
+ voice(at,m,d,v){T({at,type:'sine',f:mf(m),d:d+.18,a:.095,hold:d*.65,v:.054*v,vib:[4.1,mf(m)*.009],bus:'m',rev:.56,dl:.12});T({at,type:'triangle',f:mf(m),d:d+.12,a:.11,hold:d*.6,v:.021*v,q:['bandpass',1350,0,.8],bus:'m',rev:.44})},
+ drum(at,v){T({at,type:'sine',f:125,f2:53,ft:.17,d:.64,v:.29*v,bus:'m',rev:.19});N({at,d:.21,v:.068*v,q:['lowpass',1200,220],bus:'m',rev:.32})},
+ bell(at,m,v){MT({at,f:mf(m),d:1.75,v:.025*v,rat:[1,2.01,3.02,4.2],bus:'m',rev:.5})}
+};
+
 /* =============== I CINQUE TEMI (composti per questo gioco, ispirati all'atmosfera dei riferimenti, nessuna melodia copiata) =============== */
 const SONGS=[
 /* FERROX — "Ruggine e vento": groove desertico in stile avventura spaziale anni 2000.
@@ -317,32 +332,58 @@ const SONGS=[
    if(sec==='R'&&c.first)MI.ohit(at,chT(c,4).slice(0,3),1);
    PM(this.lead,a,(m,d)=>{MI.synlead(at,m,sp*d,1,true);if(X)MI.lead(at,m+12,sp*d,.3,'square')})}},
 
-/* UMBRA — "Stanza segreta": stanza nascosta tra le stelle, eterea e un po' strana.
-   12/8 cullante, arpa e celesta in arpeggio, accordi che scivolano per terze (re bemolle, la, mi, do), coro sommesso,
-   ocarina che plana tra le note, scale per toni interi e campanelli di vetro. */
- { g:1.5,name:'Stanza segreta',tempo:64,arena:76,swing:0,div:3,spb:12,bars:32,
-  ch:CH(`Dbmaj7/12 Amaj7/12 Dbmaj7/12 Amaj7/12
-   Dbmaj7/12 Bbm7/12 Gbmaj7/12 F7/12 Dbmaj7/12 Amaj7/12 Gbmaj7/12 Ab7sus4/12
-   Emaj7/12 Emaj7/12 Cmaj7/12 Cmaj7/12 Abmaj7/12 Abmaj7/12 Gaug/12 Gaug/12
-   Dbmaj7/12 Bbm7/12 Gbmaj7/12 F7/12 Bbm7/12 Amaj7/12 Gbmaj7/12 Dbmaj7/12
-   Amaj7/12 Fmaj7/12 Dbmaj7/12 Caug/12`),
-  lead:MEL(`r/48
-   F5/6 Ab5/3 C6/3 | Db6/6 C6/2 Bb5/1 Ab5/3 | Bb5/6 F5/3 Db5/3 | Eb5/3 A5/3 C6/6
-   F5/6 Ab5/3 C6/3 | C#6/6 B5/2 G#5/1 E5/3 | F5/3 Gb5/3 Bb5/6 | Ab5/9 r/3
-   G#5/2 B5/1 D#6/3 C#6/2 B5/1 G#5/3 | E5/9 r/3 | E5/2 G5/1 B5/3 A5/2 F#5/1 E5/3 | C5/9 r/3
-   C6/2 Eb6/1 G6/3 F6/2 Eb6/1 C6/3 | Ab5/9 r/3 | G5/1 A5/1 B5/1 C#6/1 D#6/1 F6/1 G6/6 | F6/3 D#6/3 B5/6
-   F5/6 Ab5/3 C6/3 | Db6/6 C6/2 Bb5/1 Ab5/3 | Bb5/6 F5/3 Db5/3 | Eb5/3 A5/3 C6/6
-   Db6/6 F6/3 Db6/3 | E6/6 C#6/3 A5/3 | Bb5/3 Ab5/3 F5/6 | F5/12
-   r/48`),
-  play(a,b,s,at,sp,X,soft){const c=this.ch[a],sec=SECB(b);
-   if(c.first){MI.choir(at,chT(c,3),sp*c.d*1.6,soft?1.4:1.2);MI.pad(at,chT(c,3),sp*c.d*1.6,.6,1200);MI.sub(at,cn(c,0,1)+12,sp*c.d*1.1,.75)}
-   if(s===0||s===6)MI.harp(at,cn(c,s?2:0,2)+12,.8,-.2);
-   const up=[0,1,2,3,4,5,6,5,4,3,2,1],k=up[s];if(sec!=='B'||s%2===0)MI.harp(at,cn(c,k,4),soft?.55:.7,(s-6)/8);
-   if(sec==='B'&&s%3===0)MI.bell(at,cn(c,(s/3)+2,5),sp*3,.5);
-   if(!soft){if(s===3||s===9)MI.brush(at,.7);if(s===6)MI.rim(at,.45);if(s%2===1)MI.shaker(at,.25);
-    if(X&&(s===0||s===6))MI.bkick(at,s?.5:.8);if(X&&s===6)MI.bsnare(at,.5)}
-   if(s===9&&b%4===3)MI.swell(at,sp*3,.8);if(Math.random()<.04)MI.chime(at,cn(c,rint(0,3),6),.5);
-   PM(this.lead,a,(m,d)=>{MI.ocar(at,m,sp*d,soft?.8:1,M.prev);M.prev=m;if(sec==='B'&&!soft)MI.bell(at,m,sp*d,.3)})}},
+/* UMBRA — "L'eco del Divino": deriva cosmica, attesa, apparizione.
+   12/8 solenne; re minore, apertura in fa maggiore e luce lidia, ritorno sospeso sulla dominante.
+   Motivo A-D-F-E, chiamata di corni, coro sintetico senza parole e campane lontane. */
+  { g:1.25,name:"L'eco del Divino",tempo:72,arena:84,swing:0,div:3,spb:12,bars:32,
+   ch:CH(`Dm9/12 Bbmaj7/12 Gm9/12 A7sus4/12 Dm9/12 Bbmaj7/12 Fadd9/12 Cadd9/12 Gm9/12 Bbmaj7/12 Dm9/12 A7/12 Fadd9/12 Cadd9/12 Dm9/12 Bbmaj7#11/12 Fadd9/12 Gm9/12 Bbmaj7/12 A7sus4/12 Dm9/12 Bbmaj7/12 Fadd9/12 Cadd9/12 Gm9/12 Bbmaj7#11/12 A7/12 Dm9/12 Bbmaj7/12 Gm9/12 A7sus4/12 A7b9/12`),
+   lead:MEL(`A4/3 D5/6 r/3 | F5/6 E5/3 D5/3 | Bb4/3 D5/6 r/3 | E5/6 A4/3 r/3
+| A4/3 D5/3 F5/4 E5/2 | D5/6 C5/3 Bb4/3 | C5/3 F5/3 A5/4 G5/2 | E5/6 D5/3 C5/3
+| D5/3 G5/3 Bb5/4 A5/2 | F5/6 E5/3 D5/3 | A4/3 D5/3 F5/3 A5/3 | E5/6 C#5/3 A4/3
+| C5/3 F5/3 A5/4 C6/2 | G5/6 E5/3 G5/3 | A5/3 F5/3 E5/3 D5/3 | F5/6 G5/3 A5/3
+| A5/3 C6/3 F6/4 E6/2 | D6/6 C6/3 Bb5/3 | A5/3 F5/3 G5/3 D6/3 | E6/6 D6/3 A5/3
+| A4/3 D5/3 F5/4 E5/2 | D5/6 F5/3 Bb5/3 | C6/3 A5/3 G5/3 F5/3 | E5/6 G5/3 C6/3
+| Bb5/3 G5/3 D6/4 C6/2 | F6/6 E6/3 D6/3 | C#6/3 E6/3 A5/3 G5/3 | D6/9 A5/3
+| F5/6 D5/3 r/3 | Bb4/3 D5/6 r/3 | E5/6 A4/3 r/3 | Bb4/3 C#5/6 r/3`),
+   answer:MEL(`r/12 | r/12 | r/12 | r/12
+| r/6 A4/6 | F4/6 Bb4/6 | A4/6 C5/6 | G4/6 E4/6
+| Bb4/6 D5/6 | D5/6 Bb4/6 | F4/6 A4/6 | G4/6 E4/6
+| A4/6 C5/6 | E4/6 G4/6 | F4/6 A4/6 | D4/6 F4/6
+| F5/6 C5/6 | G4/6 Bb4/6 | D5/6 F5/6 | A4/6 E5/6
+| F4/6 A4/6 | Bb4/6 D5/6 | A4/6 C5/6 | G4/6 E5/6
+| G4/6 Bb4/6 | D5/6 A4/6 | E5/6 C#5/6 | F5/6 D5/6
+| r/12 | r/12 | r/12 | r/12`),
+   play(a,b,s,at,sp,X,soft){
+    const c=this.ch[a],sec=SECB(b),intro=sec==='I',bridge=sec==='R',rise=sec==='B',climax=sec==='C',full=rise||climax,
+     intensity=soft?.64:X?1.12:1,root=cn(c,0,2),dur=sp*12;
+    if(c.first){
+     const vo=chT(c,3);UMI.strings(at,vo,dur*1.14,intensity*(intro||bridge?.68:full?1.05:.86),full);
+     UMI.organ(at,root,dur*1.03,intensity*(intro||bridge?.58:.76));
+     if(!intro||b>=2)UMI.choir(at,[cn(c,0,3),cn(c,2,4),cn(c,1,4)],dur*1.12,intensity*(full?1.2:.69));
+     if(full&&!soft)MI.pad(at,[cn(c,0,4),cn(c,2,4)],dur*1.05,.48,2200);
+     if(b%4===0)UMI.bell(at,cn(c,0,4),intensity*(full?1.2:.72));
+    }
+    const ar=[0,2,1,3],pulse=(s/3)|0;
+    if(s%3===0)MI.harp(at,cn(c,ar[pulse],4),intensity*(full?.62:.5),(pulse-1.5)*.28);
+    if(full&&s%3===2)MI.harp(at,cn(c,ar[pulse]+1,5),intensity*.36,.32);
+    if((s===0||s===6)&&!intro&&!bridge)MI.sub(at,root,sp*5.7,intensity*.46);
+    if(!soft){
+     if(s===0||full&&s===6||X&&s===9)UMI.drum(at,(intro||bridge?.31:full?.9:.62)*(X?1.07:1));
+     if(full&&(s===3||s===9))MI.tom(at,s===3?45:50,X?.55:.4);
+     if(X&&s===6)MI.bsnare(at,.38);
+     if((b===12||b===20||b===24)&&s===0)MI.crash(at,.48);
+     if(s===9&&FILL(b))MI.swell(at,sp*3,.65);
+    }
+    PM(this.lead,a,(m,d)=>{
+     const time=sp*d;
+     if(soft||intro||bridge)UMI.voice(at,m,time,intensity*(bridge?.82:1));
+     else{UMI.horn(at,m,time,intensity*(full?1.05:.86));if(full)UMI.voice(at,m,time,intensity*.56)}
+    });
+    if(!intro&&!bridge)PM(this.answer,a,(m,d)=>{
+     if(full&&!soft)UMI.horn(at,m,sp*d,intensity*.39);
+     else UMI.voice(at,m,sp*d,intensity*.37);
+    });
+   }},
 ];
 
 const SHOP={tempo:96,swing:.33,
