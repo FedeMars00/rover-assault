@@ -138,7 +138,7 @@ const ICON={
 
 /* ================= SALVATAGGIO ================= */
 const KEY='cingolo_save_v1';
-const defSave=()=>({coins:0,earned:0,weapons:{blaster:{lvl:1,xp:0,cond:100}},sel:'blaster',armors:{telaio:0},worn:'telaio',gadgets:{},bx:{},planets:1,planet:0,kills:0,best:{},muted:false,mus:true,musV:1,sfx:true,fx:true,eco:false,keys:{},vis:'retino'});
+const defSave=()=>({coins:0,earned:0,weapons:{blaster:{lvl:1,xp:0,cond:100}},sel:'blaster',armors:{telaio:0},worn:'telaio',gadgets:{},bx:{},planets:1,planet:0,kills:0,best:{},runSpeeds:{},muted:false,mus:true,musV:1,sfx:true,fx:true,eco:false,keys:{},vis:'retino'});
 let SV;
 try{const r=localStorage.getItem(KEY);SV=r?Object.assign(defSave(),JSON.parse(r)):defSave()}catch(e){SV=defSave()}
 if(SV.musV!==1){SV.mus=true;SV.musV=1}
@@ -151,6 +151,7 @@ if(SV.sel==='drone')SV.sel='blaster';delete SV.droneOn;
 SV.keys=SV.keys||{};if(SV.fx==null)SV.fx=true;delete SV.gfx;if(SV.gadgets&&SV.gadgets.chiave){SV.keys[0]=1;delete SV.gadgets.chiave}
 {const AM={magnete:'rottame',linfa:'brina',egida:'corteccia',specchio:'brace',bastione:'velo'};for(const k in AM)if(SV.armors[k]!=null){const n=AM[k];SV.armors[n]=Math.max(SV.armors[n]??-1,SV.armors[k]);delete SV.armors[k]}if(AM[SV.worn])SV.worn=AM[SV.worn]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
+if(!SV.runSpeeds||typeof SV.runSpeeds!=='object'||Array.isArray(SV.runSpeeds))SV.runSpeeds={};
 /* ================= LINGUA (italiano / inglese) =================
  Ogni testo scritto nel codice passa da $t('italiano','english'). I dati (armi, armature, bestiario, zone, colpi nemici,
  battute di Zarko...) hanno la versione inglese in src/src_lang.js, applicata da applyLang(). L'HTML statico usa data-en.
@@ -170,6 +171,22 @@ const DEV_CYC=0;
 const DEV_PL=false;if((DEV_PL||DEV_CYC)&&SV.planets<PLANETS.length){SV.planets=PLANETS.length;save()}
 /* SOLO SVILUPPO: munizioni piene per tutte le armi possedute a ogni nuova partita. Mettere DEV_AMMO=false prima del rilascio. */
 const DEV_AMMO=false;
+/* Velocità rigiocabilità: conta il pianeta successivo sbloccato, non il semplice record giro 5.
+   Compatibilità con i vecchi salvataggi (che non registravano sempre SV.imp). Umbra non ha un successore. */
+const fastEligible=(p,unlocked,debug,ascended)=>Number.isInteger(p)&&p>=0&&p<PLANETS.length-1&&unlocked>p+1&&(!debug||!!ascended);
+const canFast=p=>fastEligible(p,SV.planets,DEV_PL||DEV_CYC,SV.imp&&SV.imp[p]);
+const selectedSpeed=p=>canFast(p)&&SV.runSpeeds[p]===1.5?1.5:1;
+let runSpeed=1;
+function renderRunSpeed(){
+ const p=SV.planet,eligible=canFast(p),speed=selectedSpeed(p);
+ for(const b of ui('runSpeed').querySelectorAll('[data-speed]')){
+  const v=+b.dataset.speed;b.disabled=v===1.5&&!eligible;b.setAttribute('aria-pressed',String(v===speed));
+ }
+ ui('speedHint').textContent=eligible?$t('Pianeta completato · scegli il ritmo della prossima corsa.','Planet cleared · choose the pace of your next run.'):p===PLANETS.length-1?$t('Ultimo pianeta · velocità standard.','Final planet · standard speed.'):$t('1,5× si sblocca battendo il boss del giro 5 e aprendo il pianeta successivo.','1.5× unlocks after beating the loop 5 boss and opening the next planet.');
+ ui('runSpeed').classList.toggle('ready',eligible);
+}
+function syncRunSpeedHUD(){const el=ui('fastHUD');el.hidden=runSpeed!==1.5;el.setAttribute('aria-label',$t('Velocità corsa 1,5 volte','Run speed 1.5 times'));el.title=$t('Velocità corsa 1,5×','Run speed 1.5×')}
+
 const DEV_MAX=false;if(DEV_MAX&&!SV.devMax){for(const id in ARMORS)if(id!=='telaio')SV.armors[id]=3;for(const id in WEAPONS)SV.weapons[id]={...(SV.weapons[id]||{}),lvl:10,xp:0,cond:100};SV.devMax=1;save()}
 
 /* ================= THREE ================= */
@@ -1779,7 +1796,7 @@ function clearWorld(){
 function startRun(){
  audio();clearWorld();applyPlanet(SV.planet);applyLook();
  if(DEV_AMMO)for(const id in SV.weapons)SV.weapons[id].cond=100;
- cycle=DEV_CYC;hp=maxHP();lastHp=hp;shield=0;ZB.active={};ZB.pend={};zBst();R.x=R.tx=0;run={coins:0,kills:0,t:0};evoQ=[];dying=0;timeScale=1;
+ cycle=DEV_CYC;hp=maxHP();lastHp=hp;shield=0;ZB.active={};ZB.pend={};zBst();R.x=R.tx=0;run={coins:0,kills:0,t:0};evoQ=[];dying=0;timeScale=1;runSpeed=selectedSpeed(SV.planet);syncRunSpeedHUD();
  /* si parte con l'arma scelta nella home; se e' scarica col ripiego. Tutto scarico: riserva d'emergenza del blaster
     (25%), cosi' una partita non comincia mai senza colpi */
  if(!SV.weapons.blaster)SV.weapons.blaster={lvl:1,xp:0,cond:0};
@@ -1796,7 +1813,7 @@ function impUnlock(){const pl=SV.planet;SV.imp=SV.imp||{};SV.imp[pl]=1;ZS.newP=-
  if(pl===PLANETS.length-1&&!SV.fin){SV.fin=1;ZS.fin=1;save();setTimeout(()=>{banner($t('Il cielo tace','The sky falls silent'),$t('Vespera è tornata tra le stelle','Vespera has returned to the stars'),1);flashScreen('#ffe8d8',.7,1);SND.unlock();
   setTimeout(()=>toast($t('Hai completato Rover Assault. Il viaggio continua: ogni giro è più duro del precedente.','You’ve beaten Rover Assault. The journey goes on: every loop is harder than the last.'),'good'),1800)},2200);return}
  if(pl===SV.planets-1&&SV.planets<PLANETS.length){SV.planets++;ZS.newP=pl;const p=PLANETS[SV.planets-1];save();
-  setTimeout(()=>{banner($t('Nuovo pianeta','New planet'),$t(`${p.name} sbloccato`,`${p.name} unlocked`),1);toast($t(`Rotta per ${p.name} aperta: nuove armi e armature dal mercante`,`Route to ${p.name} open: new weapons and armor at the merchant`),'good');SND.unlock();flashScreen(hex(p.lane),.7,.7)},2200)}
+  setTimeout(()=>{banner($t('Nuovo pianeta','New planet'),$t(`${p.name} sbloccato`,`${p.name} unlocked`),1);toast($t(`Rotta per ${p.name} aperta · velocità 1,5× sbloccata su ${PLANETS[pl].name}`,`Route to ${p.name} open · 1.5× speed unlocked on ${PLANETS[pl].name}`),'good');SND.unlock();flashScreen(hex(p.lane),.7,.7)},2200)}
  else save()}
 function startCycle(first){
  phase='run';phaseT=0;runLen=32+3*Math.min(cycle,6);calcDiff();gateAt=rnd(.25,.62);gateDone=false;gateOn=false;branchT=0;spawnT=1.2;arena=null;gateWarn=false;
@@ -2316,10 +2333,10 @@ function stTick(dt){let steer=14,jam=1,eye=null,ea=0;
  for(const k in ST){const s=ST[k],def=STX[k];s.t-=dt;if(s.t<=0){delete ST[k];stChip(k,0);continue}
   if(def.m==='steer')steer=Math.min(steer,def.v);else if(def.m==='jam')jam=Math.max(jam,def.v);
   else if(def.m==='eye'){const a=Math.min(1,s.t/.4);if(a>ea){ea=a;eye=def.ov}}
-  if(s.dps)hurtDot(s.dps*dt,def.c);if(s.amm)ammoDrain(s.amm*dt);stFx(def,dt,s)}
+  if(s.dps)hurtDot(s.dps*dt,def.c);if(s.amm)ammoDrain(s.amm*dt);stFx(def,dt,s);if(runSpeed===1.5){const b=ui('sts').querySelector('[data-s="'+k+'"] .tf');if(b){const f=Math.round(clamp(s.t/(s.hudDur||s.t),0,1)*100)/100,v='scaleX('+f+')';if(b.style.transform!==v)b.style.transform=v}}}
  STM.steer=steer;STM.jam=jam;stView(eye,ea);
  /* HUD tornato visibile (pausa, evoluzione): le animazioni CSS ripartono da capo, quindi si riallineano al tempo rimasto */
- const hh=ui('hud').hidden;if(stHudH&&!hh)for(const k in ST)stChip(k,ST[k].t);stHudH=hh;
+ const hh=ui('hud').hidden;if(stHudH&&!hh&&runSpeed!==1.5)for(const k in ST)stChip(k,ST[k].t);stHudH=hh;
  dotT-=dt;if(dotT<=0&&dotAcc>=.5){dotT=.5;dmgNum(R.x,1.3,0,'-'+Math.round(dotAcc),dotC);dotAcc=0}
  if(R.spines){const on=!!ST.spine;for(const sp of R.spines)if(sp.visible!==on)sp.visible=on}}
 function stReset(){for(const k in ST){delete ST[k];stChip(k,0)}STM.steer=14;STM.jam=1;stView(null,0);dotAcc=0;ammoAcc=0;if(R.spines)R.spines.forEach(s=>s.visible=false)}
@@ -2341,7 +2358,7 @@ function stFx(def,dt,s){const k=SV.fx?1:.5,x=R.x,rr=()=>rnd(-.55,.55);
 function stChip(k,t){const box=ui('sts');let el=box.querySelector(`[data-s="${k}"]`);
  if(t<=0){if(el)el.remove();return}const def=STX[k];
  if(!el){box.insertAdjacentHTML('beforeend',`<span class="sx" data-s="${k}" style="--c:${hex(def.c)}"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="currentColor">${STIC[def.ic]}</svg><b>${def.n}</b><span class="tb"><span class="tf"></span></span></span>`);el=box.lastElementChild}
- const b=el.querySelector('.tf');b.style.animationDuration=t.toFixed(2)+'s';retrig(b,'sxr')}
+ const b=el.querySelector('.tf');if(runSpeed===1.5){if(ST[k])ST[k].hudDur=t;b.classList.remove('sxr');b.style.animationDuration='';b.style.transform='scaleX(1)'}else{b.style.transform='';b.style.animationDuration=t.toFixed(2)+'s';retrig(b,'sxr')}}
 /* vista ridotta (BUIO, CENERE, ABBAGLIO): un solo velo a tutto schermo, opacita' scritta solo quando cambia */
 function stView(ov,a){const v=ui('stV'),q=ov?Math.round(a*20)/20:0;if(ov&&v.dataset.ov!==ov){v.dataset.ov=ov;v.className=ov}hs(v,'opacity',String(q))}
 
@@ -3376,7 +3393,7 @@ function arsPick(id,row){const W=WEAPONS[id],w=SV.weapons[id];if(!w)return;audio
 {const ma=ui('mArs');ma.addEventListener('click',e=>{const r=e.target.closest('.wr[data-w]');if(r&&state==='menu')arsPick(r.dataset.w,r)});
  ma.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('.wr.pk');if(r){e.preventDefault();arsPick(r.dataset.w,r)}})}
 function renderMenu(){
- ui('mC').textContent=NF(SV.coins);shownCoins=SV.coins;
+ renderRunSpeed();ui('mC').textContent=NF(SV.coins);shownCoins=SV.coins;
  ui('mStat').innerHTML=`<span class="st2 px lv"><small>Lv.</small>${rLvl()}</span>`+[[$t('PV','HP'),maxHP()],[$t('DIF','DEF'),Math.round(defense()*100)+'%'],[$t('ARMI','GUNS'),Object.keys(SV.weapons).length+'/20']].map(s=>`<span class="st2 px"><small>${s[0]}</small>${s[1]}</span>`).join('');
  ui('planets').innerHTML=PLANETS.map(pvCard).join('');pvBind();ui('rotH').classList.toggle('gone',!!SV.rotHint);
  ui('mArm').innerHTML=armCards();renderBX();renderHub();
@@ -3550,6 +3567,7 @@ ui('planets').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b
  if(i===SV.planets){const q=PLANETS[i-1],bs=SV.best[i-1]||0;retrig(b,'no');SND.home('deny');toast($t(`Per raggiungere ${PLANETS[i].name} batti il boss asceso del giro 5 su ${q.name} (record: giro ${bs})`,`To reach ${PLANETS[i].name}, beat the ascended loop 5 boss on ${q.name} (best: loop ${bs})`),'warn')}
  else{retrig(b,'no');SND.home('deny');toast($t('Sblocca prima il pianeta precedente','Unlock the previous planet first'))}});
 ui('muteB').addEventListener('click',()=>{audio();/* audio rapido: tutto muto / ripristina gli ultimi volumi */if(SV.mvol||SV.svol){SV.lastVol=[SV.mvol,SV.svol];SV.mvol=SV.svol=0}else{const l=SV.lastVol||[80,100];SV.mvol=l[0]||80;SV.svol=l[1]||100}volSync();save();renderMenu();renderOpts();if(SV.svol)SND.home('toggle',1);toast(SV.svol||SV.mvol?$t(`Audio attivo · musica ${SV.mvol} · effetti ${SV.svol}`,`Audio on · music ${SV.mvol} · effects ${SV.svol}`):$t('Audio spento','Audio off'))});
+ui('runSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(!b||state!=='menu'||b.disabled)return;const v=+b.dataset.speed;if(v!==1&&v!==1.5||v===1.5&&!canFast(SV.planet)||v===selectedSpeed(SV.planet))return;audio();SV.runSpeeds[SV.planet]=v;save();renderRunSpeed();SND.home('toggle',v===1.5)});
 ui('goB').addEventListener('click',()=>{audio();SND.home('launch');startRun()});
 /* ================= HOME A SCHERMATE =================
  title (tocca per iniziare) -> hub (base: rover, statistiche, GIOCA e 4 sezioni) -> pianeti / hangar / arsenale / bestiario / opzioni.
@@ -3560,7 +3578,7 @@ function mNav(v,silent){const prev=MV.v;MV.v=v;SND.homeMix(v);const mn=ui('menu'
  ui('mBar').hidden=v==='title';ui('mBack').hidden=v==='hub';{const t=ui('mTitle');t.classList.toggle('lg',v==='hub');if(v==='hub')t.innerHTML='<span>ROVER</span><span>ASSAULT</span>';else t.textContent=(EN?MVT_EN[v]:MVT[v])||''}
  if(v==='bx'){bxPl=SV.planet;if(SV.bxNew){SV.bxNew=0;save()}renderBX();renderHub()}
  if(v==='op')renderOpts();
- if(v==='pl'){const c=document.querySelectorAll('#planets .pc')[SV.planet];if(c)c.scrollIntoView({inline:'center',block:'nearest'})}
+ if(v==='pl'){renderRunSpeed();const c=document.querySelectorAll('#planets .pc')[SV.planet];if(c)c.scrollIntoView({inline:'center',block:'nearest'})}
  if(!silent&&prev!==v){audio();SND.home(prev==='title'&&v==='hub'?'boot':v)}}
 function renderHub(){const P=PLANETS[SV.planet],A=ARMORS[SV.worn],nW=Object.keys(SV.weapons).length;let seen=0,tot=0;for(let i=0;i<SV.planets;i++)for(const id of bxList(i)){tot++;if(SV.bx[id])seen++}
  ui('hPl').textContent=`${P.name.toUpperCase()} · ${$t('PIANETA','PLANET')} ${SV.planet+1}`;ui('hHa').textContent=A.name+(SV.worn!=='telaio'?` · Lv.${SV.armors[SV.worn]||0}`:'');ui('hAr').textContent=$t(`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} in uso · ${nW}/20`,`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} equipped · ${nW}/20`);ui('hBx').textContent=$t(`${seen} su ${tot} specie`,`${seen} of ${tot} species`);
@@ -3569,10 +3587,10 @@ ui('menu').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if
 ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav('hub')});
 {let tx=0,ty=0;const t=ui('mvTitle');t.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY});t.addEventListener('click',e=>{if(state!=='menu'||Math.hypot(e.clientX-tx,e.clientY-ty)>12)return;MV.seen=true;mNav('hub')})}
 
-function toMenu(){PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
+function toMenu(){PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
 function countUp(el,to,pre){const t0=performance.now();const f=now=>{const u=Math.min(1,(now-t0)/700);el.textContent=(pre||'')+NF(to*E.outC(u));if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function gameOver(){
- state='over';timeScale=1;PP.fadeG=.55;const c=cycle+1;const rec=c>(SV.best[SV.planet]||0);SV.best[SV.planet]=Math.max(SV.best[SV.planet]||0,c);save();
+ state='over';timeScale=1;runSpeed=1;syncRunSpeedHUD();PP.fadeG=.55;const c=cycle+1;const rec=c>(SV.best[SV.planet]||0);SV.best[SV.planet]=Math.max(SV.best[SV.planet]||0,c);save();
  ui('oSub').textContent=$t(`${PL.name} · arrivato al giro ${c}${rec?' · NUOVO RECORD':''}`,`${PL.name} · reached loop ${c}${rec?' · NEW RECORD':''}`);
  const st=[[$t('MONETE RACCOLTE','COINS COLLECTED'),run.coins,1],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),run.kills],[$t('GIRI COMPLETATI','LOOPS COMPLETED'),cycle],[$t('RECORD PIANETA','PLANET RECORD'),SV.best[SV.planet],0,$t('giro ','loop ')]];
  ui('oStats').innerHTML=st.map((s,i)=>`<div class="px" style="animation-delay:${.15+i*.08}s"><small>${s[0]}</small>${s[2]?'<i class="cn"></i>':''}<b>0</b></div>`).join('');
@@ -4867,10 +4885,10 @@ function loop(now){
  if(state==='evo'&&evo){if(curPal!==PALE){setPal(PALE);curPal=PALE}updEvo(rdt);updDN(rdt,0);PP.bs=1.3;PP.th=PP.ldr?.9:2.2;PP.ca=damp(PP.ca,0,4,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);PP.fade=damp(PP.fade,0,7,rdt);PP.sat=1.18;PP.tint.setRGB(1,1,1);PP.low=0;draw(evoScene,evoCam);return}
  if(curPal!==PL.pal){setPal(PL.pal);curPal=PL.pal}
  if(armOpen&&state!=='play')armSet(false);
- let dt=armOpen?0:rdt*timeScale;if(hitstop>0&&!armOpen){hitstop-=rdt;dt=0}
+ let dt=armOpen?0:rdt*timeScale*(state==='play'&&!dying&&timeScale===1?runSpeed:1);if(hitstop>0&&!armOpen){hitstop-=rdt;dt=0}
  shN=0;
  const play=state==='play';
- if(play){if(dt>.021){update(dt/2);if(state==='play')update(dt/2)}else update(dt)}/* a 30 fps due sotto-passi: collisioni e fisica restano precise */
+ if(play){if(runSpeed===1.5&&!dying&&timeScale===1){const n=Math.max(1,Math.ceil(dt/.021)),step=dt/n;for(let i=0;i<n&&state==='play';i++){update(step);if(dying||hitstop>0||timeScale!==1)break}}else if(dt>.021){update(dt/2);if(state==='play')update(dt/2)}else update(dt)}/* a 1,5× sotto-passi <=21 ms anche a 30 fps: collisioni e fisica restano precise */
  else if(state==='intro'){introT+=rdt;R.g.rotation.y=damp(R.g.rotation.y,0,4,rdt);if(introT>.4&&introT-rdt<=.4){R.hop=1;SND.intro()}if(introT>1.3){R.g.rotation.y=0;toWait('per partire','to start');camK=8}}
  else if(state==='count'){countT-=rdt;const n=Math.ceil(countT/.5);if(n!==lastN&&n>0){lastN=n;const c=ui('cN');c.classList.remove('via');c.textContent=n;retrig(c,'pop');SND.count(n)}
   R.x=damp(R.x,R.tx,14,rdt);R.rev=1;
@@ -5284,7 +5302,7 @@ function setLang(l){if(l===SV.lang)return;SV.lang=l;EN=l==='en';save();applyLang
  const r=shopM.userData.r;if(r.signDraw)r.signDraw();
  renderOpts();renderMenu();if(MV.v)mNav(MV.v,true);
  if(AR.boss){ui('bossN').textContent=BOSS[AR.boss.bs.pl].name}
- if(state==='pause'||state==='wait'||state==='count'||state==='play')hud();
+ syncRunSpeedHUD();if(state==='pause'||state==='wait'||state==='count'||state==='play')hud();
  toast(EN?'Language: English':'Lingua: italiano','good')}
 /*LG_CODE_END*/
 

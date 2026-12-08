@@ -8,7 +8,7 @@
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=3c5e680060d6" as="script">
+<link rel="preload" href="game.js?v=30bd79ad1bc8" as="script">
 <link rel="preload" href="audio.js?v=77b7ffc8f423" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -58,6 +58,24 @@ svg{display:block}
 @keyframes cpop{40%{transform:scale(1.25);color:#fff}}
 .ib{width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;color:#fff}
 .ib svg{width:20px;height:20px}
+
+/* Velocità rigiocabilità: stesso linguaggio a pixel e verde positivo dell'HUD. */
+.rmeta{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;flex:none;min-width:0}
+#fastHUD{display:inline-flex;align-items:center;gap:4px;color:#7dffb0;font-size:10px;font-weight:800;line-height:1;letter-spacing:.04em;white-space:nowrap;text-shadow:1px 1px 0 #000}
+#fastHUD svg{width:15px;height:10px;flex:none}
+.runSpeed{flex:none;margin-top:12px;padding:8px 9px;background:#000;border:2px solid #554b42;box-shadow:2px 2px 0 #000;display:grid;gap:5px}
+.runSpeed.ready{border-color:#7dffb0}
+.rsHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rsHead>b{font-size:11px;letter-spacing:.09em;color:var(--dim);line-height:1.2}
+.rsSwitch{display:flex;gap:5px;flex:none}
+.rsBtn{min-width:57px;min-height:44px;padding:4px 8px;display:flex;align-items:center;justify-content:center;gap:5px;background:#171717;color:#fff;border:2px solid #666;font:800 15px inherit;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation}
+.rsBtn[aria-pressed=true]{color:#000;background:var(--cyan);border-color:#fff;box-shadow:2px 2px 0 var(--teal)}
+.rsBtn.fast{color:#7dffb0;border-color:#7dffb0}.rsBtn.fast[aria-pressed=true]{color:#000;background:#7dffb0;border-color:#fff;box-shadow:2px 2px 0 #1f9e4a}
+.rsBtn.fast svg{width:16px;height:10px;flex:none}.rsBtn:disabled{opacity:.42;cursor:default;border-color:#666;color:#aaa;box-shadow:none}
+.rsBtn:focus-visible{outline:2px solid #fff;outline-offset:2px}.rsBtn:active:not(:disabled){transform:translateY(1px)}
+.runSpeed small{font-size:11px;line-height:1.25;color:var(--dim);display:block}.runSpeed.ready small{color:#7dffb0}
+#runSpeed+.srow .go{margin-top:10px}
+@media(max-height:700px){.runSpeed{margin-top:7px;padding:5px 7px;gap:3px}.runSpeed small{font-size:10px}.rsBtn{min-height:40px}}
 
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -718,7 +736,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
     </div>
   </div>
   <div id="route" class="px">
-    <span class="rg" id="rGiro">GIRO 1</span>
+    <div class="rmeta"><span class="rg" id="rGiro">GIRO 1</span><span id="fastHUD" hidden aria-label="Velocità corsa 1,5 volte"><svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 0h3v2h2v2h2v2H6v2H4v2H1V8h2V6h2V4H3V2H1zM9 0h3v2h2v2h2v2h-2v2h-2v2H9V8h2V6h2V4h-2V2H9z"/></svg><b>1.5×</b></span></div>
     <div class="rt"><i class="rf" id="progI"></i>
       <span class="nd" data-n="0"><b></b><small data-en="RUN">CORSA</small></span>
       <span class="nd" data-n="1"><b></b><small>ARENA</small></span>
@@ -771,6 +789,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
   <!-- 3. PIANETI -->
   <div class="mv" data-v="pl" hidden>
     <section class="sheet px"><p class="mhint" data-en="Choose where to land">Scegli dove atterrare</p><div class="tp"><div class="planets" id="planets"></div></div>
+      <div id="runSpeed" class="runSpeed" role="group" aria-label="Velocità della corsa" data-en-aria="Run speed"><div class="rsHead"><b data-en="RUN SPEED">VELOCITÀ CORSA</b><div class="rsSwitch"><button type="button" class="rsBtn" data-speed="1" aria-pressed="true" aria-label="Velocità normale" data-en-aria="Normal speed">1×</button><button type="button" class="rsBtn fast" data-speed="1.5" aria-pressed="false" aria-label="Velocità 1,5 volte" data-en-aria="1.5 times speed" disabled><svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 0h3v2h2v2h2v2H6v2H4v2H1V8h2V6h2V4H3V2H1zM9 0h3v2h2v2h2v2h-2v2h-2v2H9V8h2V6h2V4h-2V2H9z"/></svg><span>1.5×</span></button></div></div><small id="speedHint"></small></div>
       <div class="srow"><button class="btn go" id="goB" data-en="LAUNCH ▶">PARTI ▶</button></div></section>
   </div>
   <!-- 4. HANGAR -->
@@ -842,6 +861,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="audio.js?v=77b7ffc8f423"></script>
-<script src="game.js?v=3c5e680060d6"></script>
+<script src="game.js?v=30bd79ad1bc8"></script>
 </body>
 </html>

@@ -321,3 +321,7 @@ Per orientarsi basta cercare questi nomi con grep.
 
 ## Cache degli asset su GitHub Pages
 - `index.html` usa `?v=<12 caratteri SHA del blob Git>` per `game.js` e `audio.js`, sia nei preload sia negli script. `build.py` rigenera le versioni dagli effettivi file. Quando si modifica direttamente un JS via GitHub API, aggiornare contestualmente entrambe le occorrenze del suo URL usando lo SHA del nuovo blob. Non cambiare origine o chiave localStorage: i salvataggi restano intatti. Un commit su main non garantisce da solo che Pages abbia terminato il deployment.
+
+
+## Velocità rigiocabilità 1,5×
+- `SV.runSpeeds` salva la scelta per pianeta (default 1×). `canFast(p)` richiede il pianeta successivo già sbloccato, non soltanto un record giro 5; Umbra resta 1× perché non ha un successore. Con flag DEV serve anche `SV.imp[p]`. Il selettore nella schermata Pianeti è bloccato finché non è disponibile. `runSpeed` è acquisito a ogni `startRun`, mantenuto durante la corsa e azzerato al ritorno al menu/game over. HUD sotto GIRO: doppia freccia verde e 1.5×, solo quando attivo. Il moltiplicatore si applica al dt di simulazione in play, non a menu, conto alla rovescia, mercante, evoluzione, musica o slow-motion. A 1,5× i sottopassi sono <=21 ms, il rendering resta al cap corrente; gli indicatori degli stati seguono il tempo simulato. Salvataggi esistenti compatibili. Nessun bonus a danni, XP o monete per evento.
