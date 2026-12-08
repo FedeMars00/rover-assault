@@ -1599,7 +1599,10 @@ function breakWeapon(id){
  toast($t(`${WEAPONS[id].name}: munizioni finite${nx!=='blaster'?', passo a '+WEAPONS[nx].name:''}`,`${WEAPONS[id].name}: out of ammo${nx!=='blaster'?', switching to '+WEAPONS[nx].name:''}`),'bad');SV.sel=nx;mountWeapon();updateDrones();return .2}
 let dryT=-99;
 
-const wst=id=>{const L=(SV.weapons[id]||{lvl:1}).lvl,W=WEAPONS[id];return{L,dmg:W.dmg*(1+.16*(L-1)),rate:W.rate/(1+.06*(L-1))}};
+/* Bonus di maestria Lv.10: calibrato sul ruolo e sul moltiplicatore di danno già presente nelle evoluzioni. */
+const WMAXDMG=Object.freeze({"blaster":1.4,"ventaglio":1.35,"perforante":1.45,"drone":1.25,"mortaio":1.4,"ricerca":1.35,"criogeno":1.35,"fulmine":1.45,"acido":1.35,"boomerang":1.5,"aculei":1.3,"mine":1.4,"fiamma":1.3,"meteora":1.25,"doppietta":1.4,"gatling":1.3,"buconero":1.25,"prisma":1.25,"sonico":1.35,"cristallo":1.4});
+const wDmgScale=(id,L)=>(1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
+const wst=id=>{const L=(SV.weapons[id]||{lvl:1}).lvl,W=WEAPONS[id];return{L,dmg:W.dmg*wDmgScale(id,L),rate:W.rate/(1+.06*(L-1))}};
 let D={hp:1,dmg:1,fire:1,rate:1};
 function calcDiff(){D={hp:PL.hp*(1+.35*cycle),dmg:PL.dmg*(1+.12*cycle),fire:1+.15*cycle,rate:1+.22*cycle}}
 /* monete a 5 rarita': il valore medio resta quello di prima (economia invariata), cambia solo come e' distribuito */
@@ -3000,9 +3003,9 @@ function startEvo(q){
  evo={q,a,b,aP,bP,nw,split,t:0,ready:false,boom:false,lab:-1,spin:.35,phi:EVF-.3,trauma:0,col,doneT};
  const nEl=ui('evoN');nEl.textContent='';[...W.name.toUpperCase()].forEach((ch,i)=>{const s=document.createElement('span');s.style.setProperty('--i',i);s.textContent=ch===' '?'\u00a0':ch;nEl.append(s)});
  ui('evoLv').innerHTML=`<span class="lo">Lv.${q.from}</span><span class="la">→</span><span class="ln">Lv.${q.to}</span>`;ui('evoLv').classList.remove('up');
- const sp=(EVOTXT[q.id]||{})[q.to];ui('evoInfo').textContent=sp||'';ui('evoInfo').classList.toggle('new',!!sp);ui('evoInfo').hidden=!sp;
- const isD=q.id==='drone',dm=L=>1+.16*(L-1),rm=L=>1+.06*(L-1),dn=L=>L>=10?4:L>=5?2:1;
- const rows=[['Danno',dm(q.from)/2.44,dm(q.to)/2.44,`+${Math.round((dm(q.to)/dm(q.from)-1)*100)}%`],['Cadenza',rm(q.from)/1.54,rm(q.to)/1.54,`+${Math.round((rm(q.to)/rm(q.from)-1)*100)}%`]];
+ let sp=(EVOTXT[q.id]||{})[q.to];if(q.to===10){const boost=Math.round((wDmgScale(q.id,10)/wDmgScale(q.id,q.from)-1)*100);const mastery=$t('Potenza massima: +'+boost+'% danno base','Max power: +'+boost+'% base damage');sp=sp?sp+' · '+mastery:mastery}ui('evoInfo').textContent=sp||'';ui('evoInfo').classList.toggle('new',!!sp);ui('evoInfo').hidden=!sp;
+ const isD=q.id==='drone',dm=L=>wDmgScale(q.id,L),rm=L=>1+.06*(L-1),dn=L=>L>=10?4:L>=5?2:1;
+ const rows=[['Danno',dm(q.from)/dm(10),dm(q.to)/dm(10),`+${Math.round((dm(q.to)/dm(q.from)-1)*100)}%`],['Cadenza',rm(q.from)/1.54,rm(q.to)/1.54,`+${Math.round((rm(q.to)/rm(q.from)-1)*100)}%`]];
  if(isD)rows.push(['Droni',dn(q.from)/4,dn(q.to)/4,`${dn(q.to)}`]);
  ui('evoSt').innerHTML=rows.map((r,i)=>`<div style="--i:${i}"><span>${$t(r[0],{Danno:'Damage',Cadenza:'Fire rate',Droni:'Drones'}[r[0]])}</span><span class="tr"><i style="transform:scaleX(${r[1]})"></i><em style="transform:scaleX(${r[1]});transition-delay:${(.15+i*.12).toFixed(2)}s" data-to="${r[2]}"></em></span><b>${r[0]==='Droni'?dn(q.from):'+0%'}</b></div>`).join('');
  const bs=ui('evoSt').querySelectorAll('b');evo.rows=rows.map((r,i)=>r[0]==='Droni'?{el:bs[i],a:dn(q.from),b:dn(q.to),f:v=>''+Math.round(v)}:{el:bs[i],a:0,b:parseInt(r[3].slice(1)),f:v=>'+'+Math.round(v)+'%'});

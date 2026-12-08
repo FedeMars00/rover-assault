@@ -301,3 +301,7 @@ Per orientarsi basta cercare questi nomi con grep.
 
 ## Sound design della home
 - `SND.home(k,arg)` usa sintesi Web Audio one-shot sui bus esistenti, con firma melodica comune e feedback differenziati per boot/hub/pianeti/hangar/arsenale/bestiario/opzioni, dossier, equip, lancio, toggle, volume e rotazione. `SND.homeMix(v)` smussa il gain della musica originale in base alla vista, senza riavviare la partitura. `mNav` suona solo per transizioni reali; click generico escluso dai controlli con cue dedicato. Nessun file audio, loop o timer nuovo. Rispetta mute e volumi, le chiamate durante le partite rimangono invariate.
+
+
+## Bilanciamento armi Lv.10
+- `WMAXDMG` contiene i bonus di maestria per tutte le 20 armi (+25%..+50% rispetto al precedente Lv.10). `wDmgScale(id,L)` è la fonte comune per danno base e schermata evoluzione. Livelli 1–9, cadenza, consumo, XP, prezzi, quantità di proiettili ed effetti speciali restano invariati. Bonus applicato una sola volta alla fonte del danno; si propaga ai proiettili, danni ad area e derivati che usano `wst`. Nessun reset dei salvataggi.
