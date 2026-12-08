@@ -162,6 +162,16 @@ Per orientarsi basta cercare questi nomi con grep.
 - `appFit()` (inizio di game.js) calcola il riquadro 9:16 più grande che sta nello schermo: `APP.w/h/x/y` + variabili CSS `--aw --ah --vw --vh`. Tutto il DOM sta in `#app` (centrato, `transform` = containing block). Su desktop pillarbox, su telefoni lunghi letterbox.
 - Nel codice usare sempre `APP.w/APP.h` (mai `innerWidth/innerHeight`) e nel CSS `calc(var(--vh) * N)` al posto di `Nvh`.
 
+## Sblocco dei pianeti e boss dell'Ascesa
+- I pianeti NON si comprano (il campo `cost` di `PLANETS` non si usa piu'): il pianeta successivo si sblocca battendo il boss asceso del giro 5 sul pianeta piu' avanzato (`impUnlock`, chiamata a fine catena di esplosioni in `arTick` se `AR.chain.imp`; `SV.imp[pianeta]=1`, `SV.planets++`, banner + avviso dopo 2,2 s, `ZS.newP` per la battuta di Zarko). I salvataggi vecchi tengono i pianeti gia' comprati.
+- Ascesa = ogni 5 giri (`IMPG`, `impCyc()` = `(cycle+1)%5===0`: giri 5, 10, 15...); lo sblocco avviene solo la prima volta e solo dal pianeta piu' avanzato. Avviso a inizio giro, banner ASCESA all'arrivo del boss con lampo rosso scuro.
+- Boss asceso (`b.imp`, in `bsVariant`/`bsSpawn` di src_arena): vita x1.7, sempre Rabbioso, ricarica x.7, preavvisi x.82, corpo scurito e accenti rosso scuro, nuovo attacco `nova` (2-3 onde di 15 sfere a ventaglio largo, sfalsate di mezzo passo), tutte le raffiche diventano `ES.abisso` (`bsShot`: sfera rosso scuro con guscio nero che si apre e si chiude, anello orizzontale, luce SG che pulsa, BUIO 1,2 s).
+- Aureola (`bsExtras`: `r.xImp` contenitore orizzontale, `r.impT` aureola inclinata con anello `r.impM` che pulsa da nero a rosso scuro tra due bordi neri + sfera nera d'eclisse + luce SG `r.impH` spinta dietro l'eclisse con `userData.off` negativo e registrata in `SG.ext`; `r.impK` 3 anelli cinetici a tratti orizzontali con velocita' proprie). Boss bassi: sopra la testa (inclinazione .3); boss alti (testa oltre ~5 m, coperta dalla barra del boss): nimbo inclinato 1.05 dietro la parte alta del corpo, scala 1.3 (`tall` in `bsVariant`). A ogni picco: onda orizzontale `fx.ring` e piccola croce di luce `SG.cross`; in carica pulsa piu' forte e gli anelli accelerano. Alla morte: croce di luce grande rosso scuro + bianca, tre anelli che si allargano, velo rosso scuro.
+- `SG.cross(x,y,z,col,len,w,life,k)`: 4 raggi morbidi (testa al centro, coda verso l'esterno nel piano dello schermo), particelle con `L/dx/dy`.
+- HUD: `#bossH.imp` (barra rosso scuro e nera che pulsa, sottotitolo rosso). Schede pianeta: il prossimo pianeta mostra `.ub.imp` BOSS GIRO 5 (tocco = avviso con il record del pianeta precedente); fine partita `#oNext` = progresso record/5.
+- Zarko: `imp`/`impRoute` (prima del giro dell'Ascesa), `impWin`/`impNew` (dopo il boss asceso).
+- Test: `__cg.setCyc(4)` + `__cg.jump('arena')` + `__cg.bossNow()`, `__cg.bossKill()`, `__cg.pls` (pianeti, `SV.imp`, giro, Ascesa); script `tools/imp2.py out.png pianeta [kill]`.
+
 ## Chiavi per pianeta
 - `SV.keys[pianeta]=1`; `hasKey()` vale solo sul pianeta corrente; `keyName()` = "Chiave di <Pianeta>". Il mercante la offre solo se manca. Migrazione: vecchia `SV.gadgets.chiave` → `SV.keys[0]`.
 - Nella diramazione (branchT>0) spawn ogni `rnd(1.6,2.3)` e all'ingresso del varco ~50% dei nemici davanti (non boss/casse) viene rimosso.

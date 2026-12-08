@@ -78,6 +78,10 @@ const ZK={
  homeArmor:['La {armatura} è nata per questo pianeta. Hai gusto.','Con la {armatura} qui sei di casa. Io invece sono di passaggio.'],
  maxW:['La tua {arma} è al massimo. Più di così ti serve un’arma nuova.','{arma} al Lv.10: un’opera d’arte. La mia, visto che te l’ho venduta.'],
  onlyBlaster:['Ancora col blaster? Ti voglio bene, ma ti serve qualcosa di più cattivo.','Il blaster è un classico. Anche le fionde lo erano.'],
+ imp:['Senti quel ronzio? Al prossimo giro {boss} si mette l’aureola. Rossa. Non è mai un buon segno.','Giro dell’Ascesa in arrivo: il boss torna più cattivo, più grosso e con un anello che pulsa sulla testa. Ricarica tutto.'],
+ impRoute:['Batti il boss asceso e ti si apre la rotta per il prossimo pianeta. Ma prima ricarica: i rottami non comprano niente.'],
+ impWin:['L’hai fatto. L’aureola si è spenta e il cielo è tornato del suo colore. Quasi.','Boss asceso a terra! Ho sentito l’onda d’urto fin qui: mi sono caduti tre bicchieri.'],
+ impNew:['Nuova rotta aperta! Ti seguo col chiosco, come sempre: dove vai tu, si vende.'],
  noKey:['Hai visto i varchi verdi? Con la chiave di {pianeta} li apri e trovi le diramazioni ricche.'],
  /* oggetti: piu' frasi per oggetto */
  pitch:{ventaglio:['Il Ventaglio copre tutte le corsie. Ideale contro gli sciami.','Cinque colpi a ventaglio: nessuno sciame scappa.'],
@@ -174,7 +178,9 @@ function zFmt(t,o){o=o||{};const w=WEAPONS[SV.sel]||WEAPONS.blaster,A=ARMORS[SV.
 function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>k!=='drone'&&SV.weapons[k]);SV.zpl=SV.zpl||{};
  if(!SV.met){SV.met=1;SV.zpl[P]=1;return[ZK.first[0],'wave',[ZK.first[1],ZK.first[2]]]}
  if(!SV.zpl[P]){SV.zpl[P]=1;return[ZK.plFirst[P],'wave',[zPick(ZK.tip[P])]]}
+ if(arena&&arena.bd===2&&impCyc())return[zPick(ZS.newP===P?ZK.impNew:ZK.impWin),'laugh']
  if(arena&&arena.bd===2&&Math.random()<.85)return[zPick(ZK.boss[P]),'laugh']
+ if((cycle+2)%IMPG===0&&Math.random()<.8)return[zPick(P===SV.planets-1&&SV.planets<PLANETS.length&&Math.random()<.5?ZK.impRoute:ZK.imp),'think']
  if(own.length&&own.every(k=>broken(k)))return[zPick(ZK.dry),'sad']
  if(hp<maxHP()*.18)return[zPick(ZK.crit),'sad']
  if(cur&&SV.sel!=='drone'&&broken(SV.sel))return[zPick(ZK.dryCur),'think']
