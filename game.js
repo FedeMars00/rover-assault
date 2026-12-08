@@ -437,7 +437,7 @@ function buildProps(p){
  for(const o of props){scene.remove(o);btUnreg(o)}props.length=0;
  const m=M(p.pc),gm=GL(p.lane),dkc=(c,f)=>new THREE.Color(c).multiplyScalar(f).getHex(),mix=WV.mix||{[p.props]:1},ks=Object.keys(mix),tw=ks.reduce((a,k)=>a+mix[k],0);
  const kind=()=>{let r=Math.random()*tw;for(const k of ks){r-=mix[k];if(r<=0)return k}return ks[0]};
- const n=Math.max(14,Math.round(46*WV.pk));
+ const ferro=p===PLANETS[0],n=ferro?Math.max(14,Math.min(28,Math.round(22*WV.pk))):Math.max(14,Math.round(46*WV.pk));
  for(let i=0;i<n;i++){
   const g=new THREE.Group(),s=rnd(WV.ps[0],WV.ps[1]),k=kind();
   if(k==='rock'){P('dode',m,s*1.3,s*.8,s,0,s*.3,0,g);if(Math.random()<.4)P('dode',m,s*.6,s*.5,s*.6,s*.7,s*.2,.3,g)}
@@ -465,7 +465,7 @@ function buildProps(p){
    P('box',cm,s*.12,h,s*.12,0,h/2,0,g);P('box',cm,s*.72,s*.12,s*.12,0,h*.74,0,g);P('cyl',MC.ucb||(MC.ucb=new THREE.MeshBasicMaterial({color:0x6ae0c0})),s*.5,.04,s*.5,0,.02,0,g)}
   else if(k==='orb'){/* sfera rossa su un cumulo che cola nel mare (la "fonte" del mare cremisi) */P('cone',M(0x8a1420),s*1.5,s*1.6,s*1.5,0,s*.8,0,g);g.userData.glow=P('sph',GL(0xff3048),s*.9,s*.9,s*.9,0,s*1.95,0,g);P('cyl',M(0x4a0a12),s*2.4,.05,s*2.4,0,.03,0,g)}
   else{P('oct',m,s*.6,s*2.2,s*.6,0,s*1,0,g);g.userData.glow=P('oct',gm,s*.25,s*.9,s*.25,s*.5,s*.45,0,g)}
-  const side=i%2?1:-1;g.position.set(side*rnd(WV.px[0],WV.px[1]),0,rnd(-150,14));g.rotation.y=rnd(0,6);g.userData.ph=rnd(0,6);
+  const side=i%2?1:-1;g.position.set(side*(ferro?rnd(18,30):rnd(WV.px[0],WV.px[1])),0,rnd(-150,14));g.rotation.y=rnd(0,6);g.userData.ph=rnd(0,6);
   castAll(g);pruneShadows(g,.4);btReg(g);scene.add(g);props.push(g);
  }
 }
@@ -475,19 +475,66 @@ const bdN=(t,n)=>Math.max(0,Math.round(n*(WV.bd[t]??1)));
 function bdLayer(geo,mat,n,gen,tag){const t=(tag||'').replace('=','');if(tag&&tag[0]!=='=')n=bdN(t,n);if(n<1)return;const hh=WV.h[t]||1,hw=Math.sqrt(hh);const m=new THREE.InstancedMesh(geo,mat,n);m.frustumCulled=false;const it=[];for(let i=0;i<n;i++){const o=gen(i);if(hh!==1){o.y*=hh;o.sy*=hh;o.sx*=hw;o.sz*=hw}if(!o.side)o.side=i%2?1:-1;it.push(o)}scene.add(m);BD.push({m,it})}
 function bdUpd(dz){for(const L of BD){const m=L.m;for(let i=0;i<L.it.length;i++){const o=L.it[i];o.z+=dz;if(o.z>16)o.z-=170;
  dummy.position.set(o.side*o.x,o.y+(o.bob?Math.sin(T*1.7+o.z*.3)*o.bob:0),o.z);dummy.rotation.set(o.rx||0,(o.ry||0)+(o.spin?T*o.spin:0),(o.rz||0)*o.side);dummy.scale.set(o.sx,o.sy,o.sz);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)}m.instanceMatrix.needsUpdate=true}}
-function buildBorder(p){const bdL=(t,...a)=>bdLayer(...a,t);for(const L of BD)scene.remove(L.m);BD.length=0;
+/* FERROX — miniera Halvar: diorami opachi, colori per vertice, una draw call per famiglia. */
+const FHB={geo:new Map(),mat:null};
+function fhGeometry(id,build){
+ if(FHB.geo.has(id))return FHB.geo.get(id);
+ const p=[],n=[],c=[],d=new THREE.Object3D();
+ const add=(key,col,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{
+  const src=GEO[key],q=src.index?src.toNonIndexed():src.clone();
+  d.position.set(x,y,z);d.rotation.set(rx,ry,rz);d.scale.set(sx,sy,sz);d.updateMatrix();q.applyMatrix4(d.matrix);
+  const pa=q.getAttribute('position'),na=q.getAttribute('normal'),cc=new THREE.Color(col);
+  for(let i=0;i<pa.count;i++){p.push(pa.getX(i),pa.getY(i),pa.getZ(i));n.push(na.getX(i),na.getY(i),na.getZ(i));c.push(cc.r,cc.g,cc.b)}q.dispose();
+ };
+ build(add);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));geo.computeBoundingSphere();FHB.geo.set(id,geo);return geo;
+}
+function fhBorder(p){
+ const rust=0x8a3a1a,oxide=0x5a2a12,iron=0x3b302b,dark=0x2a2420,ochre=0xc45a1a,dust=0xa9612f,ore=0x7d4426,amber=0xe6a022,cream=0xba8450;
+ const box=(a,c,x,y,z,w,h,d,ry=0,rz=0,rx=0)=>a('box',c,x,y,z,w,h,d,rx,ry,rz);
+ const cyl=(a,c,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>a('cyl6',c,x,y,z,w,h,d,rx,ry,rz);
+ const rock=(a,c,x,y,z,w,h,d,ry=0)=>a('dode',c,x,y,z,w,h,d,0,ry,0);
+ const foot=(a,x,z,w=.45)=>box(a,oxide,x,.08,z,w,.16,w);
+ const beam=(a,x,y,z,h,rz=0)=>box(a,iron,x,y,z,.16,h,.16,0,rz);
+ const models={
+  scree(a){rock(a,ore,-.27,.09,-.13,.48,.25,.38,.8);rock(a,oxide,.18,.07,.2,.3,.19,.3,1.9);rock(a,ochre,.32,.045,-.2,.19,.13,.2,.4);box(a,rust,-.04,.04,.32,.43,.045,.18,.53,.06)},
+  tracks(a){box(a,oxide,0,.015,0,1.35,.025,3.8);for(let i=0;i<7;i++)box(a,iron,0,.065,(i-3)*.51,1.17,.09,.19);for(const x of[-.4,.4])box(a,rust,x,.14,0,.11,.095,3.8);box(a,dark,.4,.19,1.63,.15,.05,.22,.07)},
+  beacon(a){foot(a,0,0,.37);cyl(a,iron,0,.48,0,.12,.8,.12);box(a,rust,0,.83,0,.27,.15,.28);box(a,amber,0,.89,0,.22,.08,.23);box(a,dark,0,.97,0,.28,.05,.29);for(const x of[-.09,.09])box(a,cream,x,.49,0,.025,.17,.13,0,.5)},
+  barrier(a){for(const x of[-.57,.57]){foot(a,x,0,.31);beam(a,x,.38,0,.66)}box(a,iron,0,.59,0,1.48,.21,.17);for(let i=0;i<5;i++)box(a,amber,(i-2)*.24,.61,-.095,.12,.16,.025,0,-.52);box(a,rust,.62,.34,0,.14,.5,.16,0,-.15)},
+  pipes(a){for(const x of[-.55,.55]){foot(a,x,0,.37);box(a,oxide,x,.29,0,.32,.38,.42)}for(const x of[-.31,.31]){cyl(a,rust,x,.55,0,.33,2.4,.33,Math.PI/2);for(const z of[-.93,.89])cyl(a,iron,x,.55,z,.43,.14,.43,Math.PI/2);cyl(a,dark,x,.55,-1.23,.25,.035,.25,Math.PI/2)}box(a,amber,0,.74,.57,.62,.035,.12)},
+  salvage(a){box(a,oxide,0,.1,0,1.65,.18,1.2,.1);box(a,iron,-.29,.34,.12,.81,.41,.81,.2,.1);box(a,rust,.33,.41,-.16,.58,.2,.93,-.33,.25);cyl(a,dark,.31,.23,.47,.58,.2,.58,Math.PI/2);cyl(a,oxide,-.68,.22,-.27,.42,.67,.42,Math.PI/2,.45);box(a,ochre,-.27,.58,.12,.75,.05,.18,.2);rock(a,dust,.59,.12,.46,.6,.35,.5,.8)},
+  cart(a){for(const x of[-.56,.56])for(const z of[-.48,.48]){cyl(a,dark,x,.24,z,.48,.19,.48,0,0,Math.PI/2);cyl(a,rust,x*1.14,.24,z,.23,.06,.23,0,0,Math.PI/2)}box(a,iron,0,.43,0,1.22,.19,1.46);box(a,rust,0,.72,0,1.25,.43,1.48);box(a,dark,0,.95,0,1.05,.08,1.25);for(const x of[-.57,.57])for(const z of[-.42,.42])box(a,oxide,x,.77,z,.08,.38,.1);for(let j=0;j<4;j++)rock(a,j%2?ore:ochre,(j%2-.5)*.49,.97,(Math.floor(j/2)-.5)*.66,.47,.34,.46,j);box(a,amber,0,.77,-.75,.72,.08,.025)},
+  vent(a){box(a,oxide,0,.12,0,1.35,.22,1.35);cyl(a,iron,0,.56,0,.79,.92,.79);cyl(a,rust,0,1.02,0,.96,.16,.96);cyl(a,dark,0,1.11,0,.68,.04,.68);for(const x of[-.48,.48]){beam(a,x,.46,0,.68);box(a,amber,x,.75,0,.13,.06,.16)}cyl(a,ochre,.5,.38,0,.26,.7,.26,0,0,Math.PI/2)},
+  hauler(a){box(a,iron,0,.46,0,2.5,.48,1.48);box(a,rust,-.3,.83,.03,1.55,.44,1.24,0,.08);box(a,oxide,-.65,1.12,-.04,.82,.59,1.1);box(a,dark,-.65,1.22,-.61,.64,.26,.055);for(const z of[-.78,.78]){box(a,dark,0,.25,z,2.7,.45,.43);for(const x of[-.85,0,.85])cyl(a,oxide,x,.27,z+(z>0?.23:-.23),.39,.09,.39,Math.PI/2)}box(a,ochre,.84,.76,0,.23,.61,1.22,0,.18);for(let j=0;j<4;j++)box(a,amber,-.92+j*.23,.79,-.67,.11,.15,.035,0,.45);box(a,rust,1.31,.42,.07,.52,.14,.86,0,-.3)},
+  conveyor(a){for(const x of[-1.35,1.35]){foot(a,x,0,.56);beam(a,x,.83,0,1.54);beam(a,x,1.03,.44,1.94,.18)}box(a,iron,0,1.65,0,3.5,.23,.8,0,.17);box(a,dark,0,1.81,0,3.45,.09,.58,0,.17);for(let j=0;j<7;j++){const x=(j-3)*.45;box(a,rust,x,1.86+x*.17,0,.12,.06,.57)}for(const z of[-.43,.43])box(a,oxide,0,1.72,z,3.55,.18,.08,0,.17);box(a,amber,-1.49,1.54,-.48,.38,.11,.06)},
+  derrick(a){for(const x of[-.93,.93])for(const z of[-.7,.7]){foot(a,x,z,.5);beam(a,x*.83,1.45,z*.84,2.85,x<0?-.09:.09)}box(a,iron,0,2.9,0,2.28,.21,1.75);box(a,rust,0,3.18,0,1.12,.42,1.05);cyl(a,oxide,0,3.5,0,.57,.31,.57);for(const z of[-.62,.62]){box(a,rust,0,1.5,z,.12,2.55,.13,0,.64);box(a,iron,0,1.5,z,.12,2.55,.13,0,-.64)}cyl(a,dark,0,1.31,0,.17,2.75,.17);a('cone',ochre,0,.34,0,.64,.68,.64,Math.PI,0,0);box(a,amber,0,2.86,-.9,.76,.08,.06)},
+  hopper(a){for(const x of[-.85,.85])for(const z of[-.7,.7]){foot(a,x,z,.42);beam(a,x,.85,z,1.62)}box(a,iron,0,1.63,0,2.24,.22,1.76);a('cone',rust,0,1.92,0,1.86,1.2,1.86,Math.PI,0,0);cyl(a,oxide,0,2.5,0,1.86,.48,1.86);cyl(a,dark,0,2.77,0,1.63,.06,1.63);for(let j=0;j<4;j++)rock(a,j%2?ore:ochre,(j%2-.5)*.58,2.84,(Math.floor(j/2)-.5)*.63,.55,.37,.52,j);box(a,amber,0,1.64,-.91,.73,.11,.045);cyl(a,iron,0,.93,0,.37,.7,.37)},
+  strata(a){rock(a,oxide,0,.82,0,2.8,2.2,2.2,.5);rock(a,ore,.6,1.95,-.16,2.35,2.25,1.85,1.2);rock(a,rust,-.43,2.8,.17,1.8,1.7,1.65,.4);rock(a,dust,-1.04,.25,.33,1.3,.65,1.2,1.5);box(a,ochre,.4,1.42,-.75,1.95,.13,.12,0,.18);box(a,ore,.12,2.43,-.65,1.52,.1,.13,0,-.16)},
+  dune(a){a('ico',dust,0,.2,0,3.9,.88,2.05,0,.3,0);a('ico',ore,.6,.12,.38,2.5,.52,1.3,0,.1,0);rock(a,oxide,-.72,.1,-.38,.54,.32,.46,.4)}
+ };
+ if(!FHB.mat)FHB.mat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.96,metalness:0});
+ const zone=WV.src?WVAR[0].indexOf(WV.src):-1;
+ const layouts=[
+  [34,16,14,8,7,11,7,5,4,4,5,3,7,18],
+  [28,12,12,6,5,7,4,4,3,3,4,2,5,32],
+  [34,12,14,8,8,8,5,5,3,3,5,4,22,7],
+  [32,16,14,9,11,24,12,5,10,5,5,5,5,9],
+  [22,12,18,7,6,9,5,4,3,3,4,2,5,19]
+ ];
+ const counts=layouts[zone+1]||layouts[0];
+ const bands=[[4.75,6.45,.65,1.1],[5.58,5.62,.82,.88],[4.86,4.96,.85,1.05],[5.4,6.25,.74,.94],[6.5,8,.72,1.04],[6.1,8.9,.7,1.24],[6.85,9.3,.7,1.04],[7.2,9.7,.8,1.2],[9.7,14,.9,1.28],[10.7,14,.9,1.3],[11,18,1.05,1.65],[10.2,15,.9,1.28],[13,22,1.15,1.85],[8.9,16,.85,1.35]];
+ Object.keys(models).forEach((k,j)=>{
+  const n=counts[j],geo=fhGeometry(k,models[k]),[lo,hi,s0,s1]=bands[j];
+  bdLayer(geo,FHB.mat,n,i=>{const s=rnd(s0,s1),side=i%2?1:-1,gap=170/Math.ceil(n/2),z=-154+(i>>1)*gap+(i%2)*gap*.47;
+   const aligned=k==='tracks'||k==='beacon',jitter=aligned?0:gap*.29,ry=aligned?0:k==='barrier'?rnd(-.2,.2):rnd(-.85,.85)+(side<0?Math.PI:0);
+   return{side,x:rnd(lo,hi),z:((z+rnd(-jitter,jitter)+154)%170+170)%170-154,y:0,sx:s,sy:s,sz:s,ry}},'=fh');
+  const m=BD[BD.length-1].m;m.userData.fh=1;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ });
+}
+function buildBorder(p){const bdL=(t,...a)=>bdLayer(...a,t);for(const L of BD){scene.remove(L.m);if(L.m.userData.fh&&L.m.dispose)L.m.dispose()}BD.length=0;
  const dk=(c,f)=>new THREE.Color(c).multiplyScalar(f).getHex(),Z=()=>rnd(-154,16),pr=p.props,BM=c=>new THREE.MeshBasicMaterial({color:c});
  const spots=(n,x0,x1)=>Array.from({length:n},(_,i)=>({side:i%2?1:-1,x:rnd(x0,x1),z:Z(),s:rnd(.8,1.25),r:rnd(0,6)}));
  const posts=n=>{n=Math.round(n/2)*2;const gap=336/Math.max(n,2);return Array.from({length:n},(_,i)=>({side:i%2?1:-1,x:5.05,z:-154+Math.floor(i/2)*gap+(i%2)*gap/2}))};
- if(pr==='rock'){/* Ferrox: deserto di ruggine con rottami di vecchie macchine */
-  bdL('fine',GEO.dode,M(p.pc),70,()=>{const s=rnd(.1,.34);return{x:rnd(4.8,7.6),y:s*.3,z:Z(),sx:s*1.3,sy:s*.8,sz:s,ry:rnd(0,6)}});
-  bdL('dune',GEO.sph,M(dk(p.ground,1.08)),26,()=>({x:rnd(4.9,7.4),y:0,z:Z(),sx:rnd(1,2.2),sy:rnd(.14,.3),sz:rnd(.6,1.3),ry:rnd(0,3)}));
-  bdL('plate',GEO.box,M(dk(p.edge,.85)),22,()=>({x:rnd(5.2,7.2),y:.02,z:Z(),sx:rnd(.6,1.3),sy:.05,sz:rnd(.4,.9),ry:rnd(0,3),rz:rnd(.02,.08)}));
-  bdL('scrap',GEO.cyl,M(0x8a3a1a),14,()=>({x:rnd(5.3,8),y:.14,z:Z(),sx:.26,sy:rnd(1.4,2.8),sz:.26,rx:Math.PI/2,ry:rnd(-.6,.6)}));
-  bdL('scrap',GEO.cyl6,M(0x5a4a40),10,()=>{const r=rnd(.5,1);return{x:rnd(5.6,8.2),y:r*.3,z:Z(),sx:r,sy:.12,sz:r,rz:Math.PI/2+rnd(-.25,.25),ry:rnd(0,3)}});
-  bdL('scrap',GEO.box,M(0x6b4a3a),10,()=>({x:rnd(6,8.6),y:.4,z:Z(),sx:.16,sy:.16,sz:rnd(2,3.2),rx:rnd(.15,.35),ry:rnd(-.8,.8)}));
-  bdL('far',GEO.cone,M(dk(p.pc,.8)),16,()=>{const h=rnd(1.2,2.8);return{x:rnd(7.2,10.5),y:h*.5,z:Z(),sx:h*.4,sy:h,sz:h*.4,ry:rnd(0,6),rz:rnd(-.08,.08)}});
-  const ps=posts(bdN('post',14));bdL('=post',GEO.cyl6,M(0x3a3d44),ps.length,i=>({...ps[i],y:.42,sx:.09,sy:.84,sz:.09}));bdL('=post',GEO.box,M(0xffb000),ps.length,i=>({...ps[i],x:5.0,y:.72,sx:.04,sy:.16,sz:.1}))}
+ if(pr==='rock'){fhBorder(p)}
  else if(pr==='ice'){/* Nivalis: neve, lastre di ghiaccio e fari di segnalazione congelati */
   bdL('fine',GEO.cone,M(0xcfe6f7),56,()=>{const h=rnd(.25,.85);return{x:rnd(5,7.4),y:h*.45,z:Z(),sx:h*.35,sy:h,sz:h*.35,rz:rnd(-.35,.1),ry:rnd(0,6)}});
   bdL('dune',GEO.sph,MS(0xffffff),40,()=>({x:rnd(4.8,7.8),y:.02,z:Z(),sx:rnd(.7,1.6),sy:rnd(.18,.36),sz:rnd(.5,1.1),ry:rnd(0,3)}));
@@ -2042,7 +2089,7 @@ function update(dt){
  phaseT+=dt;run.t+=dt;
  S=lerp(S,tS,1-Math.exp(-(phase==='exit'?3:2.2)*dt));if(tS===0&&S<.05)S=0;
  gtex.offset.y+=S*dt*REP/LEN;
- bdUpd(S*dt);for(const p of props){p.position.z+=S*dt;if(p.position.z>16){p.position.z-=170;p.position.x=(p.position.x>0?1:-1)*rnd(WV.px[0],WV.px[1])}}
+ bdUpd(S*dt);for(const p of props){p.position.z+=S*dt;if(p.position.z>16){p.position.z-=170;p.position.x=(p.position.x>0?1:-1)*(PL===PLANETS[0]?rnd(18,30):rnd(WV.px[0],WV.px[1]))}}
  if(keys.ArrowLeft)R.tx-=9*dt;if(keys.ArrowRight)R.tx+=9*dt;R.tx=clamp(R.tx,-XMAX,XMAX);
  if(dying){dying-=dt/timeScale;tS=0;updEntities(dt);if(dying<=0)gameOver();return}
  const ox=R.x;R.x=damp(R.x,R.tx,STM.steer,dt);R.vx=(R.x-ox)/Math.max(dt,1e-4);
