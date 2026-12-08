@@ -92,7 +92,7 @@ const ZK={
   criogeno:['Il Criogeno congela tutto. Anche le mie battute.','Rallenta i nemici e li fa fragili. Freddo ma efficace, come me di mattina.'],
   fulmine:['Una scarica, tanti bersagli. Il Fulmine non fa preferenze.','Il Fulmine salta da un nemico all’altro. Gli sciami non hanno scampo.'],
   acido:['Le pozze d’Acido lavorano anche quando non spari.','Pozze d’acido sulla corsia: i nemici ci passano sopra e si sciolgono. Rilassante.'],
-  boomerang:['Va, colpisce, torna. Il cliente più fedele che conosca.','Il Boomerang colpisce due volte: all’andata e al ritorno. Economia circolare.'],
+  boomerang:['Una testata, un’intera orda in meno. Questa sì che è efficienza.','Al livello dieci, cinque corsie ricevono una sorpresa luminosa.'],
   aculei:['Gli Aculei sparano così veloci che non vedrai il grilletto.','Raffica di aculei: perfetta per chi non ha pazienza. Tipo te.'],
   mine:['Semina le Mine e lascia che i nemici ci passino sopra.','Le Mine aspettano al posto tuo. Le più pazienti del negozio.'],
   fiamma:['Il Lanciafiamme da vicino non perdona. Da lontano... avvicinati.','Bruciature garantite. Su Nivalis poi è anche riscaldamento.'],

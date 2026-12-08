@@ -391,7 +391,7 @@ const SHX={
  criogeno(p,k){if(!ok('scr',80))return;N({d:.09,v:.06,q:['highpass',4200,7000],pan:p});T({type:'sine',f:2600*k,f2:3400,d:.05,v:.014,pan:p});if(Math.random()<.4)MT({f:rnd(2800,3600),d:.12,v:.008,pan:p,rat:[1,2.4]})},
  fulmine(p,k){N({d:.14,v:.14,q:['bandpass',3200,900,1.4],pan:p,dst:true});FM({type:'square',f:110*k,d:.26,v:.045,ratio:7.1,idx:14,idx2:2,pan:p,q:['lowpass',6000]});T({type:'sawtooth',f:2400,f2:180,d:.16,v:.03,pan:p});T({type:'sine',f:90,f2:40,d:.18,v:.12});grains(8,.22,{v:.04,pan:p,q:['highpass',5000]})},
  acido(p,k){T({type:'sine',f:280*k,f2:720,d:.12,v:.07,pan:p});N({d:.1,v:.07,q:['bandpass',900,0,2],pan:p});[0,.05].forEach(t=>T({t,type:'sine',f:rnd(800,1100),f2:rnd(1300,1700),d:.05,v:.02,pan:p}))},
- boomerang(p,k){N({d:.28,v:.08,a:.03,q:['bandpass',600,2400,2.5],pan:p});MT({f:1500*k,d:.16,v:.016,pan:p,rat:[1,2.3,3.9]});T({type:'sine',f:160,f2:70,d:.1,v:.08})},
+ boomerang(p,k,lv){const h=lv>=10?1.35:lv>=5?1.16:1;T({type:'sine',f:155*h,f2:43,d:.21,v:.18,pan:p});N({d:.19,v:.13,q:['lowpass',2200,400],pan:p});MT({f:380*k,d:.09,v:.022,pan:p,rat:[1,1.7,2.4]})},
  aculei(p,k){if(!ok('sac',45))return;N({d:.016,v:.035,q:['highpass',6500],pan:p});T({type:'square',f:3200*k,f2:1100,d:.022,v:.011,pan:p,q:['lowpass',7000]})},
  mine(p,k){T({type:'sine',f:190,f2:65,d:.16,v:.16});N({d:.08,v:.08,q:['lowpass',1200],pan:p});MT({t:.03,f:900,d:.1,v:.02,pan:p,rat:[1,2.2]})},
  fiamma(p,k){if(!ok('sfl',85))return;N({d:.16,v:.07,a:.02,q:['bandpass',rnd(700,1100),0,.8],pan:p});N({d:.12,v:.05,q:['lowpass',500],pan:p});if(Math.random()<.3)grains(3,.15,{v:.02,pan:p,q:['highpass',4500]})},

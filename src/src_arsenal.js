@@ -3,7 +3,7 @@ Object.assign(WEAPONS,{
  criogeno:{name:'Criogeno',pl:1,price:1000,wear:.1,rep:1.6,col:0x9ff3ff,rate:.11,dmg:5,desc:'Getto di schegge di ghiaccio: rallenta e congela'},
  fulmine:{name:'Fulmine',pl:1,price:1400,wear:.25,rep:2,col:0xfff07a,rate:.46,dmg:26,desc:'Scarica che rimbalza da un nemico all’altro'},
  acido:{name:'Acido',pl:2,price:2000,wear:.28,rep:2.2,col:0xc6ff3d,rate:.55,dmg:20,desc:'Globi corrosivi che lasciano pozze acide'},
- boomerang:{name:'Boomerang',pl:2,price:2400,wear:.2,rep:2.2,col:0xffb000,rate:.62,dmg:25,desc:'Lama rotante che va e torna trapassando tutto'},
+ boomerang:{name:'Lanciatestate',pl:2,price:2400,wear:.38,rep:2.2,col:0xffb000,rate:1.55,dmg:54,desc:'Bombe ad area, poi testate nucleari a cinque corsie'},
  aculei:{name:'Aculei',pl:2,price:2600,wear:.05,rep:1.8,col:0xd8ff3c,rate:.07,dmg:9,desc:'Mitraglia di spine a cadenza altissima'},
  mine:{name:'Mine',pl:2,price:3000,wear:.3,rep:2.6,col:0xff2a2a,rate:.9,dmg:75,desc:'Mine di prossimità lanciate sulle corsie'},
  fiamma:{name:'Lanciafiamme',pl:3,price:4200,wear:.06,rep:2.6,col:0xff6a00,rate:.055,dmg:5,desc:'Getto di fuoco corto che incendia i nemici'},
@@ -22,7 +22,7 @@ Object.assign(ICON,{
  criogeno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>',
  fulmine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 5 13h6l-1 9 8-11h-6z"/></svg>',
  acido:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4.5 5 7.3 5 10a5 5 0 0 1-10 0c0-2.7 2-5.5 5-10z"/><circle cx="19" cy="5" r="1.5"/><circle cx="5.5" cy="6" r="1"/></svg>',
- boomerang:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20 10 4h3l-4 11 11 1v3z"/></svg>',
+ boomerang:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 5h6l3 5v8l-3 3H9l-3-3v-8zM9 5V2M15 5V2M6 14h12"/><path d="M10 10h4"/></svg>',
  aculei:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20 17 7M9 21 20 10M3 15 14 4"/><path d="m17 7 3-3M20 10l2-2M14 4l2-2"/></svg>',
  mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="14" r="5"/><path d="M12 9V6M7 14H4M20 14h-3M8.5 10.5l-2-2M15.5 10.5l2-2"/><circle cx="12" cy="4" r="1"/></svg>',
  fiamma:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21c-4 0-6-3-6-6 0-4 4-6 4-11 3 2 5 5 5 8 1-1 1.5-2 1.5-3 1.5 1.5 1.5 3.5 1.5 6 0 3-2 6-6 6z"/></svg>',
@@ -38,7 +38,7 @@ Object.assign(EVOTXT,{
  criogeno:{5:'Cono più ampio: cinque schegge',10:'I nemici congelati esplodono in frammenti'},
  fulmine:{5:'La scarica rimbalza su cinque nemici',10:'Sette rimbalzi e nemici storditi'},
  acido:{5:'Pozze più grandi e durature',10:'Due globi per lancio'},
- boomerang:{5:'Due lame per lancio',10:'Tre lame più grandi'},
+ boomerang:{5:'Mini-nuke: esplosione più ampia',10:'Nuke: fungo atomico e due onde su cinque corsie'},
  aculei:{5:'Doppia fila di spine',10:'Spine velenose'},
  mine:{5:'Due mine per lancio',10:'Mine a grappolo'},
  fiamma:{5:'Getto più lungo',10:'Fiamma più larga, bruciatura raddoppiata'},
@@ -91,7 +91,7 @@ const AXB={
  i(g,col){P('oct',SHOT.hot(0xdff6ff),.12,.12,.62,0,0,0,g);for(const s of[-1,1])P('oct',GL(0xdff6ff),.06,.06,.3,s*.08,0,.12,g).rotation.y=s*.4;P('oct',ADDM(col),.3,.3,.86,0,0,0,g);SHOT.tail(g,col,.18,.7,.35)},
  /* globo acido: gelatina con riflesso e tre gocce che gli orbitano attorno */
  g(g,col){P('sph',GL(col),.34,.34,.34,0,0,0,g);P('sph',ADDM(col),.62,.62,.62,0,0,0,g);P('sph',GL(0xffffff),.1,.1,.1,.08,.1,-.08,g);const o=new THREE.Group();g.add(o);for(let i=0;i<3;i++){const a=i*2.094;P('sph',GL(col),.1,.1,.1,Math.cos(a)*.3,Math.sin(a)*.3,0,o)}g.userData.rz=o;g.userData.rzs=9},
- r(g,col){const b=new THREE.Group();g.add(b);for(let i=0;i<3;i++){const a=i*2.094,p=P('box',M(col,{emissive:new THREE.Color(col).multiplyScalar(.35).getHex()}),.18,.06,.76,Math.sin(a)*.32,0,Math.cos(a)*.32,b);p.rotation.y=a+.5;P('box',GL(0xffffff),.03,.07,.6,Math.sin(a)*.32+Math.cos(a)*.08,0,Math.cos(a)*.32-Math.sin(a)*.08,b).rotation.y=a+.5}P('cyl6',MS(0x2b2f36),.26,.1,.26,0,0,0,b);P('cyl6',GL(col),.1,.12,.1,0,0,0,b);g.userData.spin=b},
+ nb(g,col){const dk=MS(0x30363c);P('cyl6',dk,.42,.62,.42,0,0,0,g).rotation.x=Math.PI/2;P('cone',M(0x79824a),.42,.3,.42,0,0,-.43,g).rotation.x=-Math.PI/2;P('cyl6',GL(col),.46,.08,.46,0,0,-.18,g).rotation.x=Math.PI/2;for(let i=0;i<4;i++){const t=i*Math.PI/2;P('box',dk,.18,.05,.22,Math.cos(t)*.23,Math.sin(t)*.23,.27,g).rotation.z=t}g.userData.bl=P('ico',GL(0xfff0a0),.12,.12,.12,0,0,-.59,g)},
  /* aculeo: stelo e punta conica, guaina sottile, scia */
  n(g,col){P('box',SHOT.hot(col),.04,.04,.5,0,0,0,g);P('cone',SHOT.hot(col),.07,.22,.07,0,0,-.36,g).rotation.x=-Math.PI/2;P('box',ADDM(col),.11,.11,.7,0,0,0,g);SHOT.tail(g,col,.09,.6,.3)},
  mn(g,col){P('cyl6',MS(0x23262d),.62,.16,.62,0,0,0,g);P('cyl6',M(col),.5,.06,.5,0,.1,0,g);g.userData.light=P('sph',ADDM(0xff2a2a),.18,.18,.18,0,.18,0,g);for(let i=0;i<4;i++){const a=i*1.571;P('box',MS(0x5a5d66),.06,.12,.06,Math.cos(a)*.3,.12,Math.sin(a)*.3,g)}},
@@ -129,14 +129,24 @@ function axFlame(s,dt){const k=1-s.life/s.l0;s.vx*=Math.exp(-1.2*dt);s.vz*=Math.
  if(k>.6&&Math.random()<.18)FXS.add({x:s.x,y:s.y+.2,z:s.z,vx:0,vy:1.2,vz:0,drag:1,life:.6,s0:0,s1:.3,ease:E.bell,vr:2,c:CC(0x3d3f46),scroll:1});
  const rr=.25+k*.6;for(const e of enemies){if(!axOk(e)||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<e.d.r+rr&&Math.abs(e.z-s.z)<e.d.r+rr){s.hit.add(e);hitE(e,s.dmg,s.wid);if(!e.d.crate)axDot(e,s.burn,2.2,0xff6a00,s.wid)}}
  return false}
-function axBoom(s,dt){
- if(s.ph===0){s.vz+=31*dt;s.vx*=Math.exp(-2*dt);if(s.vz>=0){s.ph=1;s.hit.clear();SND.ax('boomTurn',s.x,s.z)}}
- else{s.vx=damp(s.vx,(R.x-s.x)*4,6,dt);s.vz=Math.min(s.vz+34*dt,28)}
- s.x+=s.vx*dt;s.z+=s.vz*dt;s.m.scale.setScalar(s.sc);if(s.m.userData.spin)s.m.userData.spin.rotation.y+=dt*24;
- if(Math.random()<.6)FXG.add({x:s.x+rnd(-.4,.4),y:s.y,z:s.z+rnd(-.4,.4),vx:0,vy:0,vz:0,life:.18,s0:.1,s1:0,c:CC(s.col),scroll:0});
- const rr=.55*s.sc;for(const e of enemies){if(!axOk(e)||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<e.d.r+rr&&Math.abs(e.z-s.z)<e.d.r+rr){s.hit.add(e);hitE(e,s.dmg,s.wid);fx.spark(e.x,s.y,e.z,s.col,6,6);fx.flash(e.x,s.y,e.z,0xffffff,.8,.1)}}
- if(s.ph===1&&s.z>-.5){fx.flash(s.x,s.y,s.z,s.col,.9,.15);SND.ax('boomCatch',s.x,0);return true}
- return s.z>8}
+/* Lanciatestate: VFX low poly dal pool, un solo danno per nemico per esplosione. */
+function axNukeCloud(x,z,L){
+ const big=L>=10,k=big?1.35:.82,life=big?1.12:.84;
+ const puff=(dx,y,dz,sx,sy,sz,col)=>{const m=efxNew('fire',col);m.position.set(x+dx*k,.16,z+dz*k);m.rotation.set(0,rnd(0,6.28),0);
+  efxAdd(m,life,(m,u)=>{const g=E.outC(Math.min(1,u*2.7)),grow=.2+.8*g;m.position.y=.16+y*k*g;m.scale.set(sx*k*grow,sy*k*grow,sz*k*grow);m.material.opacity=(1-E.inC(u))*.82;m.material.color.setRGB(lerp(1,.26,u)*HDR,lerp(.8,.19,u)*HDR,lerp(.28,.12,u)*HDR)},true)};
+ puff(0,.65,0,.68,1.35,.68,0xff9a32);puff(0,1.55,0,.72,1.75,.72,0xffb43d);puff(0,2.4,0,1.1,1.3,1.1,0xffd05a);
+ puff(0,3.05,0,2.25,1.3,2.25,0xffc15a);
+ for(let i=0;i<6;i++){const t=i*Math.PI/3;puff(Math.cos(t)*.83,2.85,Math.sin(t)*.83,1.25,.95,1.25,0xff9b3b)}
+}
+function axNukeLand(s){
+ const big=s.L>=10,mini=s.L>=5,r=s.rad,col=mini?0xffbe53:0xff8738;
+ explode(s.x,.28,s.z,col,big?1.65:mini?1.3:.85,{ring:false,debris:[PL.ground,PL.edge,0x434047]});
+ fx.ring(s.x,.06,s.z,0xffe6a0,r,big?.29:.34);
+ if(big){const m=efxNew('ring',0xff8a32);m.position.set(s.x,.09,s.z);m.rotation.x=-Math.PI/2;efxAdd(m,.43,(m,u)=>{const v=clamp((u-.22)/.78,0,1);m.scale.setScalar(.05+r*E.outC(v));m.material.opacity=u<.22?0:.9*(1-v)},true)}
+ if(mini)axNukeCloud(s.x,s.z,s.L);
+ fx.decal(s.x,s.z,r*.66,4);shake(big?.24:mini?.16:.09);fovKick=big?1.8:1;SND.boom(s.x,s.z,big?1.55:mini?1.15:.8,big);
+ for(const e of enemies){if(!axOk(e))continue;const d=Math.hypot(e.x-s.x,e.z-s.z);if(d>r+e.d.r*.5)continue;const f=clamp(1-d/r,0,1);hitE(e,s.dmg*(mini?1.18:1)*(.58+.42*f),s.wid)}
+}
 function axMeteor(s,dt){
  if(s.dl>0){s.dl-=dt;s.m.visible=false;if(s.dl<=0){s.m.visible=true;SND.ax('meteorFall',s.tx,s.tz)}return false}
  const t=s.tg;if(t&&!t.dead){s.tx=t.x;s.tz=t.z}
@@ -187,7 +197,10 @@ const AXF={
  acido(o){const n=o.L>=10?2:1,ts=axTargets(n,-22,-5);for(let i=0;i<n;i++){const tg=ts[i];const tx=tg?clamp(tg.x,-XMAX,XMAX):clamp(o.x+(i?rnd(-1.6,1.6):0),-XMAX,XMAX),tz=tg?clamp(tg.z+(tg.d.ground?S*.3:0),-21,-5):-12;
    addShot('g',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg,o.id,{fn:axLob,sx:o.x,sz:o.z,tx,tz,u:0,dur:.5,h:2.6,y0:o.y,life:4,land:axAcidLand,L:o.L})}
   SND.shot('acido',o.x,o.L)},
- boomerang(o){const n=o.L>=10?3:o.L>=5?2:1,sc=o.L>=10?1.35:1;for(let i=0;i<n;i++){const off=(i-(n-1)/2);addShot('r',o.W.col,o.x+off*.3,o.y,o.z,off*3.4,-30,o.st.dmg,o.id,{fn:axBoom,ph:0,hit:new Set(),life:3.5,sc})}SND.shot('boomerang',o.x,o.L)},
+ boomerang(o){const big=o.L>=10,mini=o.L>=5,tg=nearest(o.x,-13,-5),dur=big?.74:mini?.64:.52,rad=big?4.65:mini?2.75+.09*(o.L-5):1.55+.12*(o.L-1);
+  const tx=big?0:tg?clamp(tg.x,-XMAX,XMAX):o.x,tz=tg?clamp(tg.z+(tg.d.ground?S*dur*.55:0),-24,-5):-12;
+  const s=addShot('nb',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg*o.cm,o.id,{fn:axLob,sx:o.x,sz:o.z,tx,tz,u:0,dur,h:big?4.1:3.1,y0:o.y,life:2,land:axNukeLand,L:o.L,rad});s.m.scale.setScalar(big?1.65:mini?1.3:1);
+  fx.marker(tx,tz,o.W.col,rad,dur);fx.smoke(o.x,o.y,o.z,0x74706b,3,.32);R.rc.v+=5;SND.shot(o.id,o.x,o.L);return o.st.rate*(big?1.85:mini?1.42:1)},
  aculei(o){AX.alt=!AX.alt;const xs=o.L>=5?[o.x-.15,o.x+.15]:[o.x+(AX.alt?.08:-.08)];for(const x of xs){const a=rnd(-.05,.05);addShot('n',o.W.col,x,o.y,o.z,Math.sin(a)*36,-Math.cos(a)*36,o.st.dmg,o.id,{life:1.4,onHit:o.L>=10?axPoison:null})}SND.shot('aculei',o.x,o.L);if(Math.random()<.25)casing()},
  mine(o){const n=o.L>=5?2:1,li=LANES.reduce((b,v,i)=>Math.abs(v-o.x)<Math.abs(LANES[b]-o.x)?i:b,0);for(let i=0;i<n;i++){const l=clamp(li+(n>1?(i?1:-1):0)+(n>1&&li===0?1:0)-(n>1&&li===4?1:0),0,4);
    addShot('mn',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg,o.id,{fn:axLob,sx:o.x,sz:o.z,tx:LANES[l],tz:rnd(-13,-9),u:0,dur:.45,h:2,y0:o.y,life:9,land:axMineLand,L:o.L})}SND.shot('mine',o.x,o.L)},
@@ -219,8 +232,7 @@ const AXM={
   for(const s of[-1,1]){P('box',m.dark,.08,.1,.7,s*.24,.05,-1.05,g);P('sph',m.glow,.13,.13,.13,s*.24,.05,-1.42,g)}P('box',m.dark,.22,.45,.3,0,-.4,.3,g);P('box',m.acc,.5,.08,.5,0,.3,.1,g)},
  acido(g,m){P('box',m.body,.8,.45,.9,0,0,0,g);P('sph',m.glow,.62,.62,.62,0,.48,.12,g);P('tor',m.dark,.66,.66,.66,0,.48,.12,g).rotation.x=Math.PI/2;P('cyl',m.dark,.34,.6,.34,0,0,-.7,g).rotation.x=Math.PI/2;P('cyl',m.acc,.42,.1,.42,0,0,-1,g).rotation.x=Math.PI/2;
   P('box',m.glow,.06,.14,.06,.1,-.12,-1.02,g);P('box',m.dark,.22,.45,.3,0,-.4,.25,g)},
- boomerang(g,m){P('box',m.body,1,.3,1,0,0,0,g);const b=new THREE.Group();b.position.set(0,.28,-.2);g.add(b);for(let i=0;i<3;i++){const a=i*2.094;P('box',m.acc,.18,.06,.78,Math.sin(a)*.32,0,Math.cos(a)*.32,b).rotation.y=a+.5}P('cyl6',m.dark,.3,.12,.3,0,0,0,b);
-  P('box',m.dark,.12,.16,.5,0,0,-.7,g);P('box',m.glow,.5,.04,.04,0,.1,-.92,g);P('box',m.dark,.22,.45,.3,0,-.35,.25,g)},
+ boomerang(g,m){WDES.boomerang(g,m,m.L||1)},
  aculei(g,m){P('box',m.body,.6,.46,.9,0,0,0,g);for(let i=0;i<3;i++){const a=i*2.094;P('cyl',m.dark,.08,1.2,.08,Math.cos(a)*.11,Math.sin(a)*.11+.04,-.85,g).rotation.x=Math.PI/2}P('cyl6',m.acc,.34,.16,.34,0,.04,-.4,g).rotation.x=Math.PI/2;
   for(let i=0;i<6;i++){const a=i*1.047;P('cone',m.glow,.08,.18,.08,Math.cos(a)*.3,Math.sin(a)*.3,.05,g).rotation.z=a-Math.PI/2}P('box',m.dark,.22,.45,.3,0,-.4,.25,g)},
  mine(g,m){P('box',m.body,.9,.55,.9,0,0,0,g);P('cyl',m.dark,.5,.7,.5,0,.15,-.55,g).rotation.x=-.25;for(let i=0;i<3;i++)P('cyl6',m.acc,.44,.08,.44,0,.36+i*.1,.2,g);P('sph',m.glow,.12,.12,.12,0,.58,.2,g);for(const s of[-1,1])P('box',m.dark,.1,.4,.1,s*.36,-.45,.3,g)},
