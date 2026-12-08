@@ -2439,7 +2439,9 @@ function stView(ov,a){const v=ui('stV'),q=ov?Math.round(a*20)/20:0;if(ov&&v.data
 /* --------- proiettili --------- */
 const esAim=(mx,mz,tx,spd)=>{const dx=tx-mx,dz=-mz,l=Math.hypot(dx,dz)||1;return[dx/l*spd,dz/l*spd]};
 const esRate=r=>r*(SV.fx?1:.5);
-function esFire(k,x,y,z,o){const def=ES[k],m=get('x'+k,def.mk);m.position.set(x,y,z);m.rotation.set(0,0,0);m.scale.setScalar(def.sc||1);
+/* colpi dei boss e colpi aggiunti senza un suono di partenza proprio: il suono parte qui (audio.js ESX, ognuno limitato nel tempo) */
+const ESAUTO=new Set(['pungiglione','grandine','sporamadre','fuocodrago','frammento','abisso','grido','nota','lacrima','baccello','inchiostro','ferraglia','gemma']);
+function esFire(k,x,y,z,o){if(ESAUTO.has(k)&&SND.es)SND.es(k,x,z);const def=ES[k],m=get('x'+k,def.mk);m.position.set(x,y,z);m.rotation.set(0,0,0);m.scale.setScalar(def.sc||1);
  const s=Object.assign({k:'x'+k,type:k,def,m,x,y,z,vx:0,vy:0,vz:10,dmg:10,t:0,ex:def.ex?1:0,col:def.c},o);if(def.init)def.init(s);eshots.push(s);return s}
 /* parabola verso un punto (tx,tz) nel riferimento del rover, in T secondi, con apice h */
 function esLob(s,tx,tz,T,h){s.lob=1;s.x0=s.x;s.y0=s.y;s.z0=s.z;s.tx=clamp(tx,-XMAX,XMAX);s.tz=tz;s.T=T;s.h=h}
@@ -4197,7 +4199,7 @@ function nuBuild(g,r,d){P('oct',GL(0x00e5ff),.5,.8,.5,0,0,0,g);P('oct',MS(0x2b2f
 function nuBeh(e,dt){const B=e.boss;if(!B||B.dead){killE(e,null);return 0}e.ang+=dt*(.55+(B.bs.ph>1?.25:0));const R2=BSAN[B.bs.pl].w*1.45+2.2;e.x=e.bx=B.x+Math.cos(e.ang)*R2;e.z=B.z+1.2+Math.sin(e.ang)*1.4;return 0}
 function nuAnim(e,dt,yy){const r=e.r,B=e.boss;r.ring.rotation.z+=dt*4;e.m.rotation.y+=dt*2;yy+=Math.sin(e.t*3)*.2;
  if(B&&!B.dead){const dx=B.x-e.x,dz=B.z-e.z,dy=(B.y+2.5)-yy,l=Math.hypot(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2);r.beam.scale.set(.08,.08,l);r.beam.lookAt(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2)}return yy}
-function bsSpawn(e){const pl=+e.type.slice(4);e.bs={pl,st:'enter',t:0,cd:1.4,ph:1,seq:0,q:[],lanes:[],tt:0,t0:1};e.inv=true;e.z=-46;e.x=e.bx=0;AR.boss=e;const vt0=bsVariant(e),vt=e.bs.imp?$t('Asceso','Ascended')+(vt0?' · '+vt0:''):vt0;e.bs.vt=vt;if(e.bs.imp){e.hp*=1.7;e.hp0=e.hp}
+function bsSpawn(e){const pl=+e.type.slice(4);if(SND.bossPl)SND.bossPl(pl);/* voce del boss: timbro del suo mondo (audio.js bossVoice) */e.bs={pl,st:'enter',t:0,cd:1.4,ph:1,seq:0,q:[],lanes:[],tt:0,t0:1};e.inv=true;e.z=-46;e.x=e.bx=0;AR.boss=e;const vt0=bsVariant(e),vt=e.bs.imp?$t('Asceso','Ascended')+(vt0?' · '+vt0:''):vt0;e.bs.vt=vt;if(e.bs.imp){e.hp*=1.7;e.hp0=e.hp}
  ui('bossN').textContent=BOSS[pl].name;ui('bossS').textContent=vt||BOSS[pl].sub;ui('bossH').classList.toggle('var',!!vt);ui('bossH').classList.toggle('imp',!!e.bs.imp);ui('bossH').hidden=false;ui('bossH').classList.remove('p2');AR.bhp=1;AR.btr=1;
  shake(.2);if(pl===4){/* Vespera scende dal cielo: niente portale a terra, coro */SND.ar('vsDesc',0);const r=e.r;r.skyK=1;r.skyL=-1;r.eo=0;r.eoL=0;r.part=0;r.lift=0;r.hwC=0;r.hcC=0;e.bs.cs=null;e.bs.hgX=null}else{SND.ar('bossRise',0);fx.portal(0,2,-40,ARACC[pl],1.2)}}
 function bsBeh(e,dt,vz){const b=e.bs,d=e.d,B=BOSS[b.pl];b.t+=dt;
