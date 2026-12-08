@@ -687,7 +687,10 @@ const S={
  hurt(heavy){N({d:.22,v:.22,q:['lowpass',2000,260],dst:true});T({type:'sawtooth',f:170,f2:55,d:.22,v:.1,dst:true});MT({f:rnd(400,600),d:.3,v:.03,rev:.15});if(heavy){T({type:'sine',f:70,f2:30,d:.4,v:.25});tinkle(4,.4,0,.01)}},
  shield(){T({type:'sine',f:1400,f2:700,d:.3,v:.05,vib:[28,60],rev:.35});N({d:.12,v:.04,q:['highpass',4000]})},
  reflect(){T({type:'triangle',f:900,f2:2400,d:.12,v:.04,rev:.3})},
- iris(){T({type:'sine',f:125,f2:290,d:.22,v:.045,a:.015,rev:.15});N({d:.18,v:.028,q:['bandpass',900,2700,2],rev:.17});[69,72,76].forEach((n,i)=>T({t:.065+i*.055,type:'triangle',f:mf(n),d:.24,v:.028,a:.012,rev:.26}));},
+ /* Rifrattore Boreale: la lente para un colpo (cristallo che si spezza) e torna carica (tre note fredde); Manto Simbionte: le piante divorano uno stato */
+ ward(){N({d:.25,v:.18,q:['highpass',2600],rev:.4});[88,84,91].forEach((m,i)=>T({t:i*.03,type:'triangle',f:mf(m),d:.5,v:.035,rev:.6}));T({type:'sine',f:900,f2:300,d:.2,v:.05})},
+ wardUp(){[79,86,91].forEach((m,i)=>T({t:i*.06,type:'sine',f:mf(m),d:.45,v:.022,rev:.6}))},
+ feed(){T({type:'sine',f:170,f2:85,d:.18,v:.07});N({t:.04,d:.12,v:.045,q:['bandpass',700,1400,1.5],rev:.2});[67,71,74].forEach((m,i)=>T({t:.09+i*.05,type:'triangle',f:mf(m),d:.22,v:.022,rev:.3}))},
  heartbeat(){T({type:'sine',f:65,f2:40,d:.16,v:.18});T({t:.2,type:'sine',f:60,f2:38,d:.14,v:.12})},
  die(){tinkle(14,1.4,0,.016);N({t:.4,d:2,v:.04,a:.3,q:['bandpass',1500,0,1],rev:.3});N({d:1.8,v:.4,q:['lowpass',2000,60],rev:.5,dst:true});T({type:'sine',f:90,f2:22,d:1.6,v:.35});T({type:'sawtooth',f:400,f2:30,d:1.4,v:.06,q:['lowpass',1200,100],dst:true});for(let i=0;i<14;i++)N({t:.1+Math.random()*1.2,d:.03,v:.05,q:['highpass',2500],pan:rnd(-.8,.8)})},
  eshot(x,z){if(!ok('es',60))return;const v=att(z);T({type:'square',f:950,f2:260,d:.11,v:.025*v,pan:P(x),q:['lowpass',3000]})},

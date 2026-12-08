@@ -62,14 +62,14 @@ const ARMORS={
   tag:'Lamiere di guerra saldate a mano',
   lore:'Gli scavatori di Ferrox la saldano con le lamiere dei mezzi caduti nella guerra delle miniere. Ogni pezza porta inciso un nome: chi la indossa si porta dietro tutto il convoglio.',
   pas:'Elettrocalamita: la bobina sul retro attira le monete dalle corsie vicine'},
- brina:{name:'Guscio Brinato',pl:1,price:1400,def:.1,hp:30,col:[0x5c7ca3,0x9ff3ff],glow:0x9ff3ff,
-  tag:'Temprato nel gelo degli osservatori',
-  lore:'Fuso negli osservatori sepolti sotto i ghiacci di Nivalis, dove il metallo si tempra a duecento gradi sotto zero. Il freddo gli resta dentro, e a ogni colpo lo restituisce.',
-  pas:'Gelo di risposta: quando vieni colpito, un’onda di brina rallenta i nemici vicini (ogni 5 s)'},
- corteccia:{name:'Carapace Iride',pl:2,price:3000,def:.12,hp:45,col:[0x0e2a10,0x8ad62a],glow:0xd8ff3c,
-  tag:'Esoscheletro alieno a muta reattiva',
-  lore:'I custodi di Viridia raccolgono gli involucri abbandonati dagli insetti corazzati della palude. Nelle vasche di linfa coltivano una chitina elastica che aderisce al metallo senza divorarlo. Le elitre custodiscono un organo che trasforma l’energia del combattimento in una nuova muta. Quando le nervature si accendono tutte, il carapace espelle le tossine e ricuce le ferite del rover.',
-  pas:'Muta vitale: ogni 8 nemici standard eliminati con le armi rigenera il 6% della salute massima e rimuove gli stati negativi. Boss, nuclei e casse non contano.'},
+ brina:{name:'Rifrattore Boreale',pl:1,price:1400,def:.1,hp:30,col:[0xd8e6f4,0x1f4a8a],glow:0x9ff3ff,
+  tag:'Lenti d’osservatorio tagliate nel ghiaccio eterno',
+  lore:'Gli astronomi di Nivalis tagliavano le lenti dei telescopi nel ghiaccio eterno, che non si scioglie e non si scheggia. Quando gli osservatori finirono sotto la neve, le squadre di soccorso smontarono le lenti e le montarono sui loro mezzi: imbottiture contro il gelo, fari da bufera e, davanti al muso, un prisma che raccoglie la luce dell’aurora finché non diventa abbastanza densa da fermare qualunque cosa. Una volta sola. Poi bisogna aspettare.',
+  pas:'Lente di guardia: un prisma d’aurora si ricarica in 7 s e annulla del tutto il colpo successivo (proiettili, esplosioni, urti)'},
+ corteccia:{name:'Manto Simbionte',pl:2,price:3000,def:.12,hp:45,col:[0x3e2814,0x3c9a2a],glow:0xd8ff3c,
+  tag:'Una pianta che ha deciso di proteggerti',
+  lore:'Nelle paludi di Viridia i guaritori non curano le ferite: le danno da mangiare. Il manto è una colonia di cortecce, muschi e radici cresciuta sul metallo di un vecchio mezzo da esplorazione, con due piante carnivore sul dorso. Si nutre di tutto ciò che è velenoso: acido, spine, linfa, perfino il gelo e il buio degli altri mondi. Più ti avvelenano, più ingrassa. Quello che avanza te lo restituisce.',
+  pas:'Fame di tossine: gli stati negativi durano il 60% in meno e ogni stato nuovo che subisci viene divorato e ti cura del 3% della salute massima'},
  brace:{name:'Armatura di Brace',pl:3,price:6000,def:.14,hp:60,col:[0x3a3436,0xff6a1f],glow:0xffb000,
   tag:'Basalto dell’arena, fuoco ancora vivo',
   lore:'La indossavano i campioni dell’arena di Pyros: basalto colato a strati, con la fornace ancora accesa nelle giunture. Nessuno l’ha mai vista spegnersi.',
@@ -786,72 +786,65 @@ function armorKit(id,Pa,m,live){const K={parts:[],anim:null},g=Pa.g,ch=Pa.ch,hd=
   const core=[-.4,.4].map(x=>{const c=L(P('cyl',G,.24,.02,.24,x,0,0,coil),3);c.rotation.z=Math.PI/2;return c});const ring=L(P('tor',G,.44,.44,.5,0,0,0,coil),3);ring.rotation.y=Math.PI/2;
   const cage=grp(hd,.13,.47,.02,3);P('box',D,.17,.1,.13,0,0,0,cage);P('box',G,.12,.06,.02,0,0,-.07,cage);for(const x of[-.05,0,.05])P('box',D,.014,.08,.014,x,0,-.08,cage);
   K.anim=(dt,lv)=>{if(lv<3)return;coil.rotation.x+=dt*1.2;const k=1+.12*Math.sin(T*5);ring.scale.set(.44*k,.44*k,.5);ring.position.x=Math.sin(T*1.7)*.24;if(Math.random()<dt*2.5)emit(pick(core),0xffb347,.6,1,.05)}}
- else if(id==='brina'){const ice=M(0xcfeeff),deep=M(0x4f8fd6);
+ else if(id==='brina'){
+  /* RIFRATTORE BOREALE: mezzo di soccorso degli osservatori di Nivalis. Imbottiture trapuntate contro il gelo, ramponi, fari da bufera,
+     cannocchiali sui fianchi con lenti esagonali, coperta termica, astrolabio sulla testa e, al Lv.3, il prisma d'aurora sopra il muso (R.wardO):
+     sei sfaccettature che si accendono una alla volta mentre si ricarica (R.ward 0..1) e si frantumano quando parano un colpo (R.wardBrk) */
+  if(!GEO.torT)GEO.torT=new THREE.TorusGeometry(.5,.018,5,40);
+  if(!GEO.tri3)GEO.tri3=new THREE.ConeGeometry(.5,1,3);
+  const wht=M(0xeef4fb,{roughness:.7,metalness:.05}),quilt=M(0xc9d9ec,{roughness:.9,metalness:0}),ice=M(0xd6f3ff,{roughness:.25,metalness:.1}),navy=A,lens=G;
   for(const s of[-1,1]){
-   /* L0: gusci di neve compatta sui parafanghi, bordo arrotondato, ghiaccioli appesi */
-   L(P('box',B,.5,.1,1.38,s*.52,.6,0,g),0);const rb=L(P('cyl',B,.14,1.38,.14,s*.77,.6,0,g),0);rb.rotation.x=Math.PI/2;L(P('box',deep,.04,.04,1.38,s*.82,.56,0,g),0);
-   for(let i=0;i<6;i++){const c=L(P('cone',ice,.06,.12+(i%3)*.05,.06,s*.8,.47-(i%3)*.02,-.55+i*.22,g),0);c.rotation.x=Math.PI}
-   /* L1: grandi punte di ghiaccio inclinate verso l'esterno */
-   for(const [z,h] of[[-.46,.5],[-.05,.4],[.36,.56]]){const c=L(P('oct',ice,.16,h,.16,s*.74,.66+h*.38,z,g),1);c.rotation.z=-s*.6;c.rotation.y=.3}}
-  /* L2: cupola d'osservatorio con feritoia e telescopio a parabola */
-  L(P('sph',B,.56,.3,.5,0,.41,.02,hd),2);L(P('box',deep,.5,.035,.06,0,.5,-.18,hd),2);L(P('box',D,.08,.05,.3,0,.56,0,hd),2);
-  const dish=grp(hd,-.32,.44,.16,2);P('cyl',D,.035,.2,.035,0,.08,0,dish);const dc=P('cone',ice,.32,.1,.32,0,.21,0,dish);dc.rotation.x=Math.PI;P('sph',deep,.05,.05,.05,0,.24,0,dish);
-  /* L3: corona di cristalli sul retro con nucleo freddo */
-  const crown=grp(ch,0,.92,.32,3);for(const [x,z,h,r] of[[0,0,.78,0],[.17,.05,.5,.45],[-.17,.05,.54,-.45],[.09,-.13,.4,.22],[-.1,.15,.44,-.28],[.2,-.08,.3,.7],[-.21,-.06,.32,-.7]]){const c=P('oct',ice,.15,h,.15,x,h*.42,z,crown);c.rotation.z=r}
-  const fc=L(P('sph',G,.16,.16,.16,0,.14,0,crown),3);
-  K.anim=(dt,lv)=>{if(lv>=2)dish.rotation.y+=dt*.8;if(lv<3)return;crown.rotation.y+=dt*.35;fc.scale.setScalar(.16*(1+.18*Math.sin(T*3.2)));if(Math.random()<dt*3)emit(fc,0xffffff,.5,1,.045)}}
+   /* L0: imbottiture trapuntate sui parafanghi con cuciture blu, bordo smaltato, ramponi da ghiaccio */
+   for(let i=0;i<4;i++){const z=-.51+i*.34;L(P('sph',quilt,.3,.1,.31,s*.55,.6,z,g),0);if(i)L(P('box',navy,.3,.02,.025,s*.55,.63,z-.17,g),0)}
+   L(P('box',wht,.06,.16,1.34,s*.79,.52,0,g),0);L(P('box',navy,.07,.03,1.34,s*.8,.61,0,g),0);
+   for(let i=0;i<7;i++){const c=L(P('cone',D,.05,.11,.05,s*.84,.42,-.57+i*.19,g),0);c.rotation.z=-s*2.4}
+   /* L0: fari da bufera bassi sul muso, ai lati dell'arma, con visiera */
+   const hb=L(P('cyl',D,.17,.1,.17,s*.42,.47,-.76,g),0);hb.rotation.x=Math.PI/2;L(P('cyl',lens,.12,.02,.12,s*.42,.47,-.815,g),0).rotation.x=Math.PI/2;L(P('box',navy,.2,.03,.1,s*.42,.57,-.74,g),0);
+   /* L1: cannocchiale sul fianco con anelli e lente esagonale; staffa */
+   const sc=grp(ch,s*.5,.83,.02,1);P('cyl',wht,.17,.56,.17,0,0,0,sc).rotation.x=Math.PI/2;for(const z of[-.2,.16])P('cyl',navy,.2,.05,.2,0,0,z,sc).rotation.x=Math.PI/2;
+   P('cyl6',D,.22,.06,.22,0,0,-.3,sc).rotation.x=Math.PI/2;P('cyl6',lens,.16,.02,.16,0,0,-.335,sc).rotation.x=Math.PI/2;P('box',D,.08,.1,.12,-s*.08,-.1,0,sc)}
+  /* L1: coperta termica arrotolata sul retro con due cinghie */
+  const roll=L(P('cyl',quilt,.26,.62,.26,0,.66,.53,ch),1);roll.rotation.z=Math.PI/2;for(const x of[-.18,.18])L(P('cyl',navy,.28,.04,.28,x,.66,.53,ch),1).rotation.z=Math.PI/2;
+  /* L2: astrolabio sulla testa (due anelli che girano attorno a una gemma) e fascia blu sopra il visore */
+  const astro=grp(hd,0,.66,.08,2);P('cyl',D,.06,.14,.06,0,-.2,0,astro);P('torT',navy,.74,.74,.74,0,0,0,astro);const ar2=new THREE.Group();astro.add(ar2);P('torT',wht,.58,.58,.58,0,0,0,ar2).rotation.y=Math.PI/2;P('oct',lens,.1,.14,.1,0,0,0,astro);
+  L(P('box',navy,.6,.04,.07,0,.37,-.27,hd),2);
+  /* L3: prisma d'aurora: cornice esagonale, sei sfaccettature (una per sesto di carica), nucleo */
+  const crA=M(0xd8f4ff,{roughness:.2,metalness:.1,emissive:0x2f6a8c}),crB=M(0x9fdcf6,{roughness:.2,metalness:.1,emissive:0x1f4f78});const ward=grp(ch,0,1.5,-.62,3);ward.rotation.x=-.35;const wf=new THREE.Group();ward.add(wf);const WR=.36,facets=[];
+  for(let i=0;i<6;i++){const a0=i*Math.PI/3,a1=a0+Math.PI/3,am=a0+Math.PI/6,mx=Math.cos(am)*WR*.866,my=Math.sin(am)*WR*.866;
+   P('box',navy,WR*1.04,.04,.05,mx,my,0,wf).rotation.z=am+Math.PI/2;
+   const f=P('tri3',i%2?crA:crB,WR/.87,WR*.866,.04,mx*.5,my*.5,0,wf);f.rotation.set(0,0,am+Math.PI/2);f.userData.k=1;facets.push(f)}
+  const core=P('oct',lens,.12,.16,.08,0,0,.03,wf);
+  if(live)R.wardO=ward;
+  K.anim=(dt,lv)=>{if(lv>=2){astro.rotation.y+=dt*.6;ar2.rotation.x+=dt*.9}if(lv<3)return;
+   const w=live&&state!=='menu'?(R.ward??1):1,brk=live?(R.wardBrk||0):0;if(brk>0)R.wardBrk=Math.max(0,brk-dt*1.4);
+   const n=w*6;facets.forEach((f,i)=>{const k=brk>0?0:clamp(n-i,0,1);f.visible=k>.02;f.scale.set(WR/.87*k,WR*.866*k,.04)});
+   const full=w>=1&&brk<=0;wf.rotation.z+=dt*(full?.55:.12);ward.position.y=1.5+Math.sin(T*2)*.03;
+   {const q=(full?1.15+.18*Math.sin(T*5):.55+.45*w)*(brk>0?.3:1);core.scale.set(.12*q,.16*q,.08*q)}if(full&&Math.random()<dt*3)emit(core,Math.random()<.5?0xdff6ff:0x9ff3ff,.3,1,.04)}}
  else if(id==='corteccia'){
-   /* IRIDE — chitina bio-meccanica: elitre sagomate, membrane e organo di muta.
-      Il centro-frontale, visore e bocca dell’arma restano liberi. */
-   const jade=M(0x1f5a18,{roughness:.48,metalness:.18}),ivory=M(0xc5dd9c,{roughness:.57,metalness:.12}),
-    black=M(0x0e2a10),rib=M(0x4a6a30),vein=GL(0x8ad62a),pink=GL(0xff3cac),hot=G;
-   const plateGeo=(pts,th,bevel)=>{const sh=new THREE.Shape();pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:bevel,bevelThickness:bevel,curveSegments:1});geo.rotateX(-Math.PI/2);return geo};
-   const shellGeo=plateGeo([[-.17,-.54],[.06,-.68],[.20,-.41],[.20,.31],[.05,.63],[-.16,.41]],.095,.035);
-   const shingleGeo=plateGeo([[-.15,-.24],[.05,-.32],[.17,-.14],[.13,.18],[-.03,.29],[-.15,.12]],.064,.024);
-   const elytraGeo=plateGeo([[-.12,-.34],[.10,-.41],[.21,-.19],[.15,.30],[0,.46],[-.12,.22]],.07,.024);
-   const carapace=(geo,mat,par,x,y,z,lv)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);par.add(o);return L(o,lv)};
-   const wings=[],segs=[],cores=[],iris=[];
-   for(const s of[-1,1]){
-    const shell=carapace(shellGeo,jade,g,s*.53,.595,.03,0);shell.rotation.z=-s*.065;shell.rotation.y=s*.045;
-    for(const z of[-.34,.16]){const p=carapace(shingleGeo,ivory,g,s*.53,.725,z,0);p.rotation.y=s*.08;p.rotation.z=-s*.10}
-    L(P('box',black,.045,.10,1.08,s*.76,.49,0,g),0);
-    for(let i=0;i<3;i++){const o=L(P('box',vein,.045,.034,.16,s*.68,.76,-.28+i*.27,g),0);o.rotation.y=s*.3}
-    const claw=L(P('oct',ivory,.27,.15,.4,s*.49,.48,-.77,g),0);claw.rotation.y=-s*.25;
-    for(const z of[-.19,.17]){const p=L(P('oct',jade,.23,.39,.42,s*.435,.72,z,ch),1);p.rotation.z=-s*.25;
-     const q=L(P('oct',ivory,.10,.26,.30,s*.53,.79,z+.045,ch),1);q.rotation.z=-s*.32}
-    for(let i=0;i<3;i++){const q=L(P('box',rib,.042,.055,.17,s*.57,.63+i*.075,.15,ch),1);q.rotation.z=-s*.12}
-    L(P('oct',pink,.055,.07,.15,s*.55,.84,.30,ch),1);
-    const pod=grp(ch,s*.28,.87,.41,2);P('oct',black,.34,.43,.42,0,.02,.025,pod);P('oct',jade,.29,.35,.38,0,.09,.04,pod);
-    const c=P('oct',vein,.16,.28,.16,s*.045,.1,.20,pod);cores.push(c);
-    for(const y of[.02,.16])P('box',ivory,.27,.045,.035,0,y,.19,pod).rotation.z=s*.16;
-    const w=grp(ch,s*.28,1.04,.42,3);w.rotation.z=-s*.23;w.rotation.y=s*.09;wings.push(w);
-    const wing=carapace(elytraGeo,jade,w,s*.12,.02,.24,3);wing.rotation.y=s*.15;
-    P('oct',ivory,.18,.07,.48,s*.14,.16,.24,w).rotation.y=s*.15;
-    P('box',hot,.026,.034,.52,s*.22,.126,.22,w).rotation.y=s*.16;
-    for(let j=0;j<4;j++){const v=P('oct',vein,.065,.044,.094,s*.07,.12,-.015+j*.14,w);segs.push(v)}
-   }
-   for(const s of[-1,1]){const p=L(P('oct',ivory,.20,.095,.34,s*.22,.40,.015,hd),0);p.rotation.y=s*.18;
-    L(P('box',jade,.055,.045,.21,s*.265,.36,.065,hd),0)}
-   for(let i=0;i<3;i++){const p=L(P('oct',ivory,.24-i*.03,.10,.18,0,.445,.02+i*.12,hd),2);p.rotation.x=-.14}
-   const heart=grp(ch,0,.97,.66,3);
-   P('cyl6',black,.38,.09,.38,0,0,0,heart).rotation.x=Math.PI/2;
-   const nucleus=P('ico',hot,.17,.17,.17,0,0,.07,heart);
-   for(let i=0;i<4;i++){const t=i*Math.PI/2,o=new THREE.Group();o.position.set(Math.cos(t)*.12,Math.sin(t)*.12,.08);o.rotation.z=t;heart.add(o);
-    P('oct',ivory,.24,.085,.075,.075,0,0,o);P('oct',pink,.10,.035,.04,.13,0,.045,o);iris.push(o)}
-   K.anim=(dt,lv)=>{
-    const active=live&&state==='play'&&!dying,pulse=live?(R.iriPulse||0):0,n=live&&state!=='menu'?(R.iriN||0):0,charge=lv>=3?n/8:0,show=live&&state==='menu';
-    if(active&&pulse>0)R.iriPulse=Math.max(0,pulse-dt*1.35);
-    const opening=Math.sin(Math.PI*clamp(pulse,0,1)),breath=.5+.5*Math.sin(T*2.7);
-    if(lv>=2)cores.forEach((c,i)=>c.scale.set(.16*(.86+.14*breath),.28*(.9+.1*Math.sin(T*2.7+i)),.16));
-    if(lv<3)return;
-    const spread=.23+.13*charge+.66*opening+.035*breath;
-    wings.forEach((w,i)=>{const s=i===0?-1:1;w.rotation.z=-s*spread;w.rotation.y=s*(.09+.18*opening)});
-    segs.forEach((v,i)=>{v.visible=show||((i%4)*2+Math.floor(i/4))<n||pulse>0;v.scale.set(.065*(1+.25*opening),.044,.094)});
-    nucleus.scale.setScalar(.17*(.8+.35*charge+.48*opening+.08*breath));
-    iris.forEach((v,i)=>{const t=i*Math.PI/2,r=.12+.05*charge+.095*opening;v.position.set(Math.cos(t)*r,Math.sin(t)*r,.08);v.rotation.z=t+opening*.48});
-    if(active&&pulse>0&&SV.fx&&Math.random()<dt*9)emit(nucleus,0xd8ff3c,.6,1,.045);
-   };
-  }
+  /* MANTO SIMBIONTE: colonia di cortecce, muschi, radici e foglie cresciuta sul rover, con due piante carnivore sul dorso che divorano gli stati
+     negativi (R.symK impulso del pasto: i coperchi si spalancano, il liquido si accende). Centro-fronte libero per l'arma */
+  const bark=M(0x40260f,{roughness:.95,metalness:0}),barkD=M(0x1c1006,{roughness:1,metalness:0}),moss=M(0x3c9a2a,{roughness:1,metalness:0}),leaf=M(0x1f5a18,{roughness:.8,metalness:0}),leafL=M(0x8ad62a,{roughness:.75,metalness:0}),lime=G,pink=GL(0xff3cac);
+  for(const s of[-1,1]){
+   /* L0: placche di corteccia sovrapposte sui parafanghi, solchi scuri, radici che li avvolgono, ciuffi di muschio, fiori tossici agli angoli */
+   for(let i=0;i<3;i++){const z=-.46+i*.46,p=L(P('dode',bark,.46,.15,.5,s*.54,.6,z,g),0);p.rotation.set(.05*(i-1),s*.12,s*.06);for(const k of[-1,1])L(P('box',barkD,.025,.03,.36,s*(.54+k*.1),.675,z,g),0)}
+   for(const z of[-.6,0,.55]){L(P('cyl6',barkD,.06,.3,.06,s*.74,.56,z,g),0).rotation.z=-s*.9;L(P('cyl6',barkD,.05,.24,.05,s*.82,.38,z+.04,g),0).rotation.z=-s*.15}
+   for(const z of[-.23,.23,.7])L(P('dode',moss,.17,.09,.17,s*.6,.69,z,g),0);
+   const fl=grp(g,s*.62,.67,-.72,0);P('sph',pink,.08,.08,.08,0,.04,0,fl);for(let k=0;k<5;k++){const a=k/5*Math.PI*2;P('oct',pink,.1,.02,.05,Math.cos(a)*.07,.02,Math.sin(a)*.07,fl).rotation.y=-a}
+   /* L1: foglie a scaglie sui fianchi del telaio con nervatura chiara, baccelli di spore luminosi */
+   for(let i=0;i<3;i++){const lf=grp(ch,s*.47,.93-i*.05,-.22+i*.22,1);lf.rotation.set(-.1,s*.25,-s*(.55+i*.12));P('oct',leaf,.32,.05,.54,s*.12,0,0,lf);P('box',leafL,.018,.02,.46,s*.12,.025,0,lf)}
+   for(const z of[.22,.34])L(P('sph',lime,.09,.11,.09,s*.43,.74,z,ch),1)}
+  /* L2: cappello di muschio sulla testa e cresta di foglie lanceolate a ventaglio (niente funghi: foglie strette con nervatura) */
+  L(P('dode',moss,.5,.07,.34,0,.43,.1,hd),2);const ferns=[];
+  for(let k=0;k<5;k++){const a=(k-2)*.32,fn=grp(hd,(k-2)*.05,.44,.2,2);fn.rotation.set(.25,0,-a);const h=.46-Math.abs(k-2)*.07;P('oct',k%2?leafL:leaf,.09,h,.035,0,h/2,0,fn);P('box',leafL,.012,h*.8,.04,0,h/2,0,fn);ferns.push(fn)}
+  /* L3: due piante carnivore a otre sul dorso: ventre maculato, collo, labbro rosa, liquido luminoso, coperchio a cerniera */
+  const pits=[];for(const s of[-1,1]){const pg=grp(ch,s*.32,.9,.56,3);P('sph',leaf,.24,.42,.24,0,.2,0,pg);for(let k=0;k<4;k++){const a=-.6+k*.4+(s<0?Math.PI:0);P('sph',pink,.045,.045,.02,Math.sin(a)*.12,.12+k%2*.12,Math.cos(a)*.12,pg)}
+   P('cyl',leafL,.15,.12,.15,0,.44,0,pg);const rim=P('tor',pink,.34,.34,.7,0,.51,0,pg);rim.rotation.x=Math.PI/2;const liq=P('cyl',lime,.13,.02,.13,0,.49,0,pg);
+   const lid=new THREE.Group();lid.position.set(0,.53,.09);pg.add(lid);P('sph',leaf,.22,.04,.2,0,.01,-.09,lid);P('box',leafL,.015,.02,.16,0,.03,-.09,lid);
+   L(P('cyl6',moss,.04,.3,.04,s*.08,.0,.0,pg),3).rotation.z=s*.5;pits.push({pg,lid,liq,s})}
+  K.anim=(dt,lv)=>{if(lv>=2)ferns.forEach((f,i)=>f.rotation.x=.25+Math.sin(T*1.4+i)*.06);if(lv<3)return;
+   const sk=live&&state!=='menu'?(R.symK||0):0,show=!live||state==='menu';
+   pits.forEach((p,i)=>{p.pg.rotation.z=Math.sin(T*1.3+i*2)*.05+p.s*.04;const open=Math.max(sk,show?.55+.1*Math.sin(T*1.5+i):.5+.08*Math.sin(T*2+i));p.lid.rotation.x=.3+open*1.1;p.liq.scale.set(.14*(1+sk*.4),.02,.14*(1+sk*.4));
+    if(sk>.3&&Math.random()<dt*14)emit(p.liq,i%2?0xd8ff3c:0xff3cac,1,1,.05)})}}
  else if(id==='brace'){const bas=B,sea=G;
   for(const s of[-1,1]){
    /* L0: placche di basalto spesse con giunture incandescenti */
@@ -1767,7 +1760,7 @@ let lastHp=100;
 /* scritture DOM solo se il valore cambia: meno ricalcoli di stile e layout */
 const _hw=new Map();function hs(el,k,v){const key=el.id+'|'+k;if(_hw.get(key)===v)return;_hw.set(key,v);if(k==='t')el.textContent=v;else el.style[k]=v}
 function hud(){
- iriHUD();const m=maxHP(),r=clamp(hp/m,0,1);hs(ui('hpI'),'transform',`scaleX(${r.toFixed(3)})`);
+ apHUD();const m=maxHP(),r=clamp(hp/m,0,1);hs(ui('hpI'),'transform',`scaleX(${r.toFixed(3)})`);
  const tr=ui('hpTr');if(hp!==lastHp)hs(tr,'transitionDelay',hp>lastHp?'0s':'.35s');hs(tr,'transform',`scaleX(${r.toFixed(3)})`);lastHp=hp;
  hs(ui('hpT'),'t',Math.ceil(hp)+'/'+m);const hb=ui('hpBox');hb.classList.toggle('low',r<.3);hb.classList.toggle('mid',r>=.3&&r<.6);
  ui('lowV').classList.toggle('on',r<.3&&!dying);ui('crit').hidden=!(r<.3&&!dying);
@@ -1820,7 +1813,7 @@ addEventListener('resize',resize);
 
 /* ================= GIOCO ================= */
 function clearWorld(){
- R.iriN=0;R.iriPulse=0;axClear(shots);bxClear();arClear();esClear();stReset();
+ R.ward=1;R.wardBrk=0;R.symN=0;R.symK=0;R.symCd=0;axClear(shots);bxClear();arClear();esClear();stReset();
  for(const e of enemies){put(e.pk,e.m);if(e.aim)e.aim.visible=false}for(const s of shots)put(s.k,s.m);for(const s of eshots)put(s.k,s.m);for(const c of coins)put(c.k,c.m);
  for(const d of DN)d.el.remove();DN.length=0;coinAcc=0;
  enemies=[];shots=[];eshots=[];coins=[];tks.length=0;TK.count=0;FXG.clear();SG.clear();FXS.clear();FXD.clear();emitters.length=0;
@@ -2092,7 +2085,7 @@ function killE(e,wid){
  if(e.type==='rare'){const ids=WORDER.filter(i=>SV.weapons[i]&&SV.weapons[i].cond<100);if(ids.length&&Math.random()<.6){const i=ids.sort((a,b)=>SV.weapons[a].cond-SV.weapons[b].cond)[0];SV.weapons[i].cond=Math.min(100,SV.weapons[i].cond+30);barDirty=true;toast($t(`Cassa rara: munizioni ${WEAPONS[i].name} +30%`,`Rare crate: ${WEAPONS[i].name} ammo +30%`),'good');fx.ring(R.x,.05,0,0x7dffb0,2,.5)}}
  if(!d.crate&&!d.nuc)bxKill(e.bid);
  if(!d.crate){run.kills++;SV.kills++;const lv=rLvl();if(wid&&WEAPONS[wid]&&wid!=='drone')addXP(wid,d.xp*(e.ar?2:1));if(rLvl()>lv){hp+=8;R.hop=1;fx.ring(R.x,.05,0,0x7dffb0,2,.5);toast($t(`Robot Lv.${rLvl()}: salute massima aumentata`,`Robot Lv.${rLvl()}: max health up`),'good')}if(arena&&e.ar)arena.killed++}
- if(wid&&WEAPONS[wid]&&!d.crate&&!d.boss&&!d.nuc)iriKill();
+
 }
 function addXP(id,x){
  const w=SV.weapons[id];if(!w||w.lvl>=10)return;w.xp+=x;barDirty=true;
@@ -2123,31 +2116,30 @@ const HAPT={ok:typeof navigator!=='undefined'&&typeof navigator.vibrate==='funct
  bossFinal(){this.play([110,45,80,55,55,70,34,90,18],3)},
  die(){this.play([90,40,60,50,150,80,40],4)}};
 addEventListener('visibilitychange',()=>{if(document.hidden)HAPT.stop()});
-/* Muta vitale: conteggio per corsa, soltanto eliminazioni causate da armi. */
-const IRI_NEED=8,IRI_HEAL=.06;
-function iriHUD(){const el=ui('iriHUD'),on=passive('corteccia');el.hidden=!on;if(!on)return;
- const n=R.iriN||0;hs(ui('iriCount'),'t',n+'/'+IRI_NEED);if(el.dataset.n!==String(n)){el.dataset.n=String(n);el.querySelectorAll('i').forEach((p,i)=>p.classList.toggle('on',i<n))}
- const label=$t('Muta vitale ','Vital Molt ')+n+'/'+IRI_NEED;if(el.getAttribute('aria-label')!==label)el.setAttribute('aria-label',label);
- el.classList.toggle('pulse',(R.iriPulse||0)>.12)}
-function iriKill(){if(state!=='play'||dying||hp<=0||!passive('corteccia'))return;
- R.iriN=(R.iriN||0)+1;if(R.iriN<IRI_NEED)return;R.iriN=0;R.iriPulse=1;
- const gain=Math.max(0,Math.min(maxHP()-hp,maxHP()*IRI_HEAL));hp+=gain;
- for(const k in ST){delete ST[k];stChip(k,0)}STM.steer=14;STM.jam=1;stView(null,0);ammoAcc=0;if(R.spines)R.spines.forEach(s=>s.visible=false);
- fx.ring(R.x,.06,0,0xd8ff3c,2.1,.48);fx.ring(R.x,.35,0,0x8ad62a,1.35,.32);fx.flash(R.x,.8,0,0xd8ff3c,1.25,.16);
- const count=SV.fx?16:6;for(let i=0;i<count;i++){const t=i/count*Math.PI*2;FXG.add({x:R.x+Math.cos(t)*.42,y:.48,z:Math.sin(t)*.42,vx:Math.cos(t)*1.8,vy:rnd(.5,1.9),vz:Math.sin(t)*1.8,drag:2,life:.46,s0:.065,s1:0,c:CC(i%4===0?0xff3cac:0xd8ff3c),scroll:0})}
- dmgNum(R.x,1.8,0,$t('MUTA VITALE','VITAL MOLT'),0xd8ff3c,'st');if(gain>=.5)dmgNum(R.x,1.28,0,'+'+Math.round(gain)+' HP',0x7dffb0,true);SND.iris();iriHUD();
-}
+/* Rifrattore Boreale (Lv.3): la lente di guardia si ricarica in WARD_T secondi e annulla del tutto il colpo successivo (in hurt) */
+const WARD_T=7,WTMP=new V3();
+function wardBreak(){R.wardBrk=1;const p=R.wardO?R.wardO.getWorldPosition(WTMP):WTMP.set(R.x,1.5,-.6);
+ fx.debris(p.x,p.y,p.z,[0xdff6ff,0x9ff3ff,0xffffff],SV.fx?14:7,5,.12);fx.ring(p.x,p.y,p.z,0x9ff3ff,2.2,.35);fx.flash(p.x,p.y,p.z,0x9ff3ff,2,.18);SG.cross(p.x,p.y,p.z,0xdff6ff,2.4,.1,.4,1);
+ dmgNum(R.x,1.9,0,$t('PARATO','BLOCKED'),0x9ff3ff,'st');SND.ward();HAPT.shield();apHUD()}
+function wardTick(dt){if(!passive('brina')||(R.ward??1)>=1)return;R.ward=Math.min(1,(R.ward??1)+dt/WARD_T);
+ if(R.ward>=1){SND.wardUp();if(R.wardO){const p=R.wardO.getWorldPosition(WTMP);SG.cross(p.x,p.y,p.z,0xdff6ff,1.4,.07,.35,.9)}}}
+/* Manto Simbionte (Lv.3): gli stati negativi durano il 60% in meno; ogni stato nuovo viene divorato e cura (in stApply) */
+const SYM_HEAL=.03;
+function symFeed(){R.symK=1;R.symN=(R.symN||0)+1;if(R.symCd>0)return;R.symCd=.8;const m=maxHP(),gain=Math.max(0,Math.min(m-hp,m*SYM_HEAL));hp+=gain;
+ if(gain>=.5)dmgNum(R.x,1.3,0,'+'+Math.round(gain)+' '+$t('PV','HP'),0x7dffb0,true);
+ for(let i=0;i<(SV.fx?10:5);i++)FXG.add({x:R.x+rnd(-.4,.4),y:rnd(.4,.9),z:rnd(-.3,.3),vx:rnd(-.3,.3),vy:rnd(1.2,2.2),vz:rnd(.6,1.4),drag:1.5,life:.5,s0:.06,s1:0,c:CC(i%3?0xd8ff3c:0xff3cac),scroll:0});SND.feed()}
+/* indicatore del potere dell'armatura nell'area degli stati: lente (6 tacche) o simbionte (stati divorati) */
+function apHUD(){const el=ui('apHUD'),w=passive('brina'),c=!w&&passive('corteccia'),on=w||c;if(el.hidden!==!on)el.hidden=!on;if(!on)return;
+ const mode=w?'apw':'apc';if(el.className.indexOf(mode)<0){el.classList.remove('apw','apc');el.classList.add(mode);el.dataset.n=''}
+ if(w){const n=Math.floor((R.ward??1)*6+1e-6);if(el.dataset.n!==String(n)){el.dataset.n=String(n);el.querySelectorAll('.apP i').forEach((p,i)=>p.classList.toggle('on',i<n));el.classList.toggle('rdy',n>=6);el.setAttribute('aria-label',n>=6?$t('Lente di guardia pronta','Guard lens ready'):$t('Lente di guardia in carica','Guard lens charging'))}}
+ else{const n=R.symN||0;hs(ui('apN'),'t','×'+n);if(el.dataset.n!==String(n)){el.dataset.n=String(n);el.setAttribute('aria-label',$t('Stati divorati: ','Statuses devoured: ')+n)}el.classList.toggle('rdy',(R.symK||0)>.15)}}
 
-/* Guscio Brinato, livello 3: onda di brina che rallenta i nemici vicini */
-function frostNova(){R.frostCd=5;let n=0;for(const e of enemies){if(e.dead||e.d.crate||e.d.boss)continue;if(Math.hypot(e.x-R.x,e.z)<5){e.slow=Math.max(e.slow||0,2.6);n++;fx.spark(e.x,e.y+.5,e.z,0xdff6ff,5,3)}}
- fx.ring(R.x,.06,0,0x9ff3ff,5,.5);fx.ring(R.x,.06,0,0xffffff,3.2,.35);fx.flash(R.x,.7,0,0x9ff3ff,2.2,.2);
- for(let i=0;i<26;i++){const a=i/26*Math.PI*2;FXG.add({x:R.x+Math.cos(a)*.6,y:rnd(.2,.9),z:Math.sin(a)*.6,vx:Math.cos(a)*rnd(4,7),vy:rnd(0,1),vz:Math.sin(a)*rnd(4,7),drag:3,life:.55,s0:.08,s1:0,c:CC(i%3?0xdff6ff:0x9ff3ff),scroll:1})}
- if(SND.reflect)SND.reflect()}
 function hurt(dmg,expl){
  window.__hurtN=(window.__hurtN||0)+1;if(dying)return 0;if(window.__god)return 1;
+ if(passive('brina')&&(R.ward??1)>=1){R.ward=0;wardBreak();return 0}
  let d=dmg*D.dmg*(1-defense());if(expl&&passive('brace'))d*=.4;
  if(shield>0){const a=Math.min(shield,d);shield-=a;d-=a;fx.flash(R.x,.8,0,0xffd76a,2.4,.2);SND.shield();if(d<=0)HAPT.shield()}
- if(d<=0)return 0;const hp0=hp;hp-=d;if(passive('brina')&&!(R.frostCd>0))frostNova();if(hp>0&&hp<maxHP()*.2&&ZB.active.kit){ZB.active.kit=0;hp+=maxHP()*.4;zBst();fx.ring(R.x,.05,0,0x7dffb0,2.6,.6);fx.spark(R.x,.8,0,0x7dffb0,16,6);SND.shieldUp();toast($t('Kit di salvataggio attivato','Rescue kit activated'),'good')}shake(.22+Math.min(.3,d/60));R.hit=1;hitstop=Math.max(hitstop,.03);
+ if(d<=0)return 0;const hp0=hp;hp-=d;if(hp>0&&hp<maxHP()*.2&&ZB.active.kit){ZB.active.kit=0;hp+=maxHP()*.4;zBst();fx.ring(R.x,.05,0,0x7dffb0,2.6,.6);fx.spark(R.x,.8,0,0x7dffb0,16,6);SND.shieldUp();toast($t('Kit di salvataggio attivato','Rescue kit activated'),'good')}shake(.22+Math.min(.3,d/60));R.hit=1;hitstop=Math.max(hitstop,.03);
  ui('vig').classList.remove('hit');void ui('vig').offsetWidth;ui('vig').classList.add('hit');SND.hurt(d>18);HAPT.hurt(d,expl||d>18,maxHP(),hp>0&&hp<maxHP()*.25&&hp0>=maxHP()*.25);PP.ca=Math.min(1.2,.5+d/30);
  fx.spark(R.x,.8,0,0xffd0a0,8,5);
  if(hp<=0){hp=0;die()}
@@ -2214,7 +2206,7 @@ function update(dt){
   if(ship.st==='idle'&&ship.t>1.1&&state==='play'&&(!coins.length||phaseT>9))openShop();
  }
  if(branchT>0&&Math.random()<dt*14)FXG.add({x:rnd(-4,4),y:.1,z:rnd(-30,-3),vx:0,vy:rnd(1,2.5),vz:0,life:.9,s0:.12,s1:0,c:CC(0xc9b8ff),scroll:1});
- if(R.frostCd>0)R.frostCd-=dt;
+ wardTick(dt);if(R.symCd>0)R.symCd-=dt;if(R.symK>0)R.symK=Math.max(0,R.symK-dt*1.2);
  if(passive('rottame'))R.mag=(R.mag||0)+dt;
  R.shield.visible=shield>0;if(shield>0){R.shield.rotation.y+=dt*1.5;R.shield.rotation.x+=dt*.7;R.shield.material.opacity=.18+.1*Math.sin(T*8)}
  arTick(dt);esQTick(dt);esLaserTick(dt);esZoneTick(dt);stTick(dt);updEntities(dt);
@@ -2362,11 +2354,13 @@ const STIC={flake:'<rect x="3" y="0" width="2" height="8"/><rect x="0" y="3" wid
  sun:'<rect x="2" y="2" width="4" height="4"/><rect x="3" y="0" width="2" height="1"/><rect x="3" y="7" width="2" height="1"/><rect x="0" y="3" width="1" height="2"/><rect x="7" y="3" width="1" height="2"/>'};
 /* applica (o rinnova) uno stato: o.dps danno al secondo, o.amm munizioni %/s, o.ammo munizioni % subito */
 function stApply(k,dur,o){if(dying||state!=='play')return;const def=STX[k],s=ST[k];o=o||{};
- if(!s){(window.__stLog=window.__stLog||[]).push(k);const n=ST[k]={t:dur,dps:o.dps||0,amm:o.amm||0,ce:T+dur};/* piu' stati insieme: le scritte si impilano invece di sovrapporsi */stLblN=T-stLblT<.5?stLblN+1:0;stLblT=T;dmgNum(R.x,1.95+stLblN*.42,0,def.n,def.c,'st');SND.es('st_'+def.m,R.x,0);stChip(k,dur);if(def.fx==='spine')stSpines()}
- else{s.t=Math.max(s.t,dur);s.dps=Math.max(s.dps,o.dps||0);s.amm=Math.max(s.amm,o.amm||0);
+ /* Manto Simbionte: durata, danno nel tempo e corrosione ridotti; lo stato nuovo viene divorato (cura) */
+ const sym=passive('corteccia');let dps=o.dps||0,amm=o.amm||0,am=o.ammo||0;if(sym){dur*=.4;dps*=.4;am*=.5}
+ if(!s){(window.__stLog=window.__stLog||[]).push(k);const n=ST[k]={t:dur,dps,amm,ce:T+dur};/* piu' stati insieme: le scritte si impilano invece di sovrapporsi */stLblN=T-stLblT<.5?stLblN+1:0;stLblT=T;dmgNum(R.x,1.95+stLblN*.42,0,def.n,def.c,'st');SND.es('st_'+def.m,R.x,0);stChip(k,dur);if(def.fx==='spine')stSpines();if(sym)symFeed()}
+ else{s.t=Math.max(s.t,dur);s.dps=Math.max(s.dps,dps);s.amm=Math.max(s.amm,amm);
   /* il riquadro si riscrive solo se la scadenza si allunga di almeno 0,3 s (nelle zone lo stato si rinnova a ogni fotogramma) */
   if(T+s.t-s.ce>.3){s.ce=T+s.t;stChip(k,s.t)}}
- if(o.ammo)ammoHit(o.ammo)}
+ if(am)ammoHit(am)}
 /* SPINE: aculei piantati nella carrozzeria (creati una volta, figli del rover) */
 function stSpines(){if(R.spines)return;R.spines=[];const pts=[[-.42,.78,.25,.6],[.4,.7,.1,-.7],[-.2,1.05,.45,.3],[.25,.95,-.35,-.4],[-.45,.55,-.3,.9]];
  for(const[x,y,z,a]of pts){const c=P('cone',GL(0xff3cac),.06,.36,.06,x,y,z,R.g);c.rotation.set(-.9+a*.3,0,a);c.visible=false;R.spines.push(c)}}
@@ -5075,12 +5069,12 @@ const LGEN={
   rottame:{name:'Scrapyard Shell',tag:'War scrap, welded by hand',
    lore:'Ferrox’s diggers weld it from the plating of vehicles lost in the mine wars. Every patch has a name carved into it: whoever wears it carries the whole convoy along.',
    pas:'Electromagnet: the coil on the back pulls in coins from the nearby lanes'},
-  brina:{name:'Frostbound Shell',tag:'Tempered in the observatories’ frost',
-   lore:'Cast in the observatories buried under Nivalis’ ice, where metal is tempered at two hundred degrees below zero. The cold stays inside it, and every hit gets it back.',
-   pas:'Frost Reply: when you get hit, a wave of frost slows nearby enemies (every 5 s)'},
-  corteccia:{name:'Iris Carapace',tag:'Alien exoskeleton with reactive molting',
-   lore:'Viridia’s keepers gather shells shed by armored swamp insects. In vats of sap they grow elastic chitin that bonds to metal without devouring it. The elytra shelter an organ that turns combat energy into a fresh molt. When every vein lights up, the carapace sheds toxins and stitches the rover’s wounds.',
-   pas:'Vital Molt: every 8 standard enemies killed with weapons restores 6% of maximum health and clears negative status effects. Bosses, cores and crates do not count.'},
+  brina:{name:'Boreal Refractor',tag:'Observatory lenses cut from eternal ice',
+   lore:'Nivalis’ astronomers cut their telescope lenses from eternal ice, which never melts and never chips. When the observatories were buried under the snow, the rescue crews took the lenses down and mounted them on their vehicles: quilted padding against the frost, blizzard lamps and, above the nose, a prism that gathers the aurora’s light until it’s dense enough to stop anything. Just once. Then you wait.',
+   pas:'Guard Lens: an aurora prism charges up in 7 s and completely cancels the next hit (shots, explosions, rams)'},
+  corteccia:{name:'Symbiote Mantle',tag:'A plant that decided to protect you',
+   lore:'In Viridia’s swamps, healers don’t treat wounds: they feed them. The mantle is a colony of bark, moss and roots grown over the metal of an old survey vehicle, with two pitcher plants on its back. It feeds on anything poisonous: acid, thorns, sap, even the frost and darkness of other worlds. The more they poison you, the fatter it gets. Whatever’s left over, it gives back to you.',
+   pas:'Toxin Hunger: negative statuses last 60% less, and every new status you suffer is devoured and heals you for 3% of your maximum health'},
   brace:{name:'Ember Plate',tag:'Arena basalt, the fire still alive',
    lore:'The champions of Pyros’ arena wore it: basalt poured in layers, with the furnace still burning in its joints. Nobody has ever seen it go out.',
    pas:'Forge Heart: explosion damage reduced by 60%'},
@@ -5385,7 +5379,7 @@ window.__cg={heroDbg(k){if(k==='noenv'){for(const m of HERO.mats){m.envMap=null;
  shopM.updateMatrixWorld(true);camera.updateMatrixWorld();
  for(const k in pts){const o=pts[k];if(!o)continue;const w=new V3();o.getWorldPosition(w);const n=w.clone().project(camera);const dir=w.clone().sub(camera.position),d=dir.length();rc.set(camera.position,dir.normalize());rc.far=d-.06;const h=rc.intersectObjects(tgt,false);out[k]=[+(1-(n.y+1)/2).toFixed(3),+((n.x+1)/2).toFixed(3),h.length?'COPERTO':'ok']}
  for(const [k,v,hh] of [['bancone',[0,1.42,1.4]],['frangia',[0,3.4,2.0]],['cimaTetto',[0,4.75,0]],['ponte',[0,1.15,1.95]],['occhialoni',[0,.45,.3],L.head],['frangia2',[0,3.86,1.98]]]){const w=(hh||r.body).localToWorld(new V3(...v)).project(camera);out[k]=[+(1-(w.y+1)/2).toFixed(3),+((w.x+1)/2).toFixed(3)]}
- const b=new THREE.Box3().setFromObject(shopM),ys=[];for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const n=new V3(x,y,z).project(camera);ys.push(1-(n.y+1)/2)}out.navicella=[+Math.min(...ys).toFixed(3),+Math.max(...ys).toFixed(3)];out.att=L.st.act;let nm=0;shopM.traverse(m=>{if(m.isMesh)nm++});out.mesh=nm;out.bracci=L.arms.map(a=>[a.rotation.x,a.rotation.z].map(v=>+v.toFixed(2)));out.cam=[camera.position.x,camera.position.y,camera.position.z].map(v=>+v.toFixed(2));out.sheetTop=+((document.querySelector("#shop .sheet").getBoundingClientRect().top-APP.y)/APP.h).toFixed(3);return out},zones(){const o=[];for(let i=0;i<5;i++){applyPlanet(i);for(let k=0;k<4;k++){worldRoll(i);worldApply(i);o.push(i+' '+WV.n+' props:'+props.length+' bordo:'+BD.reduce((a,L)=>a+L.it.length,0))}}WV=WV0;applyPlanet(SV.planet);return o},nextCyc(){cycle++;startCycle(false);return WV.n},plan(i){SV.planets=5;SV.planet=i;WV=WV0;applyPlanet(i);renderMenu()},menu(){toMenu()},fire(v){touching=v},wTest(){const o={};for(const id of WORDER){if(id==='drone')continue;const r=[];let s1=0;for(let L=1;L<=10;L++){const m=weaponModel(id,L);let n=0;m.traverse(x=>{if(x.userData.lv===L)n++});const h=m.userData.halo;if(h)m.remove(h);const sz=new THREE.Box3().setFromObject(m).getSize(new V3());const mx=Math.max(sz.x,sz.y,sz.z);if(L===1)s1=mx;r.push(L>1?n:'-');r.push(+(mx/s1).toFixed(2))}o[id]=r.join(' ')}return o},bxSizes(){const o={};for(let p=0;p<5;p++)for(const id of bxList(p)){const s=SPEC[id];let m=BXV.cache[id];if(!m){m=s?buildSpecies(s):buildEnemy(id);BXV.cache[id]=m}bxvInit();const f=bxFit(m,false),b=m.userData.bxm;o[id]=[b.rh,b.h,b.A,b.mr,f.want,f.k].map(v=>+v.toFixed(2))}return o},bxIds(p){return bxList(p)},get zs(){return JSON.stringify({talk:+ZS.talk.toFixed(2),idle:+ZS.idle.toFixed(2),q:ZS.q.length,n:ZS.nIdle,st:state,vis:shopM.visible})},bsT(id){const d=Object.assign({},ENEMY[id],{dmg:20});for(let k=0;k<5;k++){const a=(k/4-.5)*1.1;if(d.ek==='el')bsShot(d,Math.sin(a)*1.2,2,-14,Math.sin(a)*4,7,14,1);else bsShot(d,Math.sin(a)*.8,2,-14,Math.sin(a)*10,Math.cos(a)*10,11,0)}return eshots.map(s=>s.type||s.k).join(',')},esGalClear(){for(const[k,m]of window.__gal||[])put('x'+k,m);window.__gal=[]},esGal(keys,z,y){const out=[];keys.forEach((k,i)=>{const m=get('x'+k,ES[k].mk);const n=keys.length,x=(i-(n-1)/2)*1.05;m.position.set(x,y||.9,z||-4);m.rotation.set(0,k==='aurora'?0:Math.PI/2*0+.5,0);m.scale.setScalar((ES[k].sc||1)*(k==='aurora'?.45:1));out.push([k,m])});window.__gal=out;return out.length},get es(){return{shots:eshots.map(s=>s.type||s.k),st:Object.keys(ST).map(k=>k+':'+ST[k].t.toFixed(1)),zones:EZ.map(z=>z.k),lasers:ELZ.length,steer:STM.steer,jam:STM.jam,hp:Math.round(hp),rx:+R.x.toFixed(2)}},get sg(){return SG.m.count},get bz(){return AR.boss?[AR.boss.x,AR.boss.z]:null},get ammo(){const o={};for(const k in SV.weapons)o[k]=Math.round(SV.weapons[k].cond);return o},setAmmo(v){for(const k in SV.weapons)SV.weapons[k].cond=v},get vs(){const e=AR.boss,b=e&&e.bs;return{vf:VF.length,cs:b&&b.cs?b.cs.xc.map(x=>+x.toFixed(2)):0,hw:b?+(b.hw||0):0,hc:b?+(b.hc||0):0,hx:b&&b.hgX!=null?+b.hgX.toFixed(2):null,st:Object.keys(ST).join(','),rx:+R.x.toFixed(2),sky:e&&e.r.skyK!=null?+e.r.skyK.toFixed(2):null,part:e&&e.r.part!=null?+e.r.part.toFixed(3):null,eo:e&&e.r.eo!=null?+e.r.eo.toFixed(2):null,ph:b?b.ph:0,hp:Math.round(hp)}},get wm(){return AR.boss?{inv:AR.boss.inv,dv:+(AR.boss.r.dv||0).toFixed(2),grind:+(AR.boss.bs.grind||0).toFixed(2),rx:+R.x.toFixed(2),ex:+AR.boss.x.toFixed(2)}:null},get sgB(){const a=SG.m.geometry.attributes.aR.array;let k=0;for(let i=0;i<SG.m.count;i++)if(a[i]<0)k++;return k},bossAtk(a){const e=AR.boss;if(!e)return 0;const b=e.bs;b.forced=a;b.cd=0;b.st='idle';b.q.length=0;b.sub=0;b.grind=0;e.inv=false;return 1},bossKill(){const e=AR.boss;if(e){e.inv=false;e.hp=0;killE(e,null)}return !!e},get pls(){return SV.planets+' '+JSON.stringify(SV.imp||{})+' cyc'+cycle+' imp'+impCyc()},get sgR(){const a=SG.m.geometry.attributes.aR.array,o=[];for(let i=0;i<SG.m.count;i++)if(a[i]>1.01)o.push(+a[i].toFixed(2));return o},efire(id){let n=0;for(const e of enemies)if(!e.dead&&(e.type===id||e.sp&&e.sp.id===id||!id)&&(e.d.shoot||e.d.shell)){fireEnemy(e);n++}return n},esTest(k,x,z){const d={dmg:20};const e=enemies.find(o=>!o.dead)||{x:x||0,z:z||-14,y:1,yaw:0,r:{},rc:{v:0},d};ES[k].fire(e,e.x,1,e.z+.5,d);return eshots.length},stA(k,t){stApply(k,t||2,{dps:2,amm:2})},armLv(id,l){SV.armors[id]=l;renderMenu()},wcond(id,v){const w=SV.weapons[id];if(!w)return null;if(v!=null){w.cond=v;barDirty=true}return +w.cond.toFixed(2)},get curW(){return SV.sel},get bxv(){return{yaw:+BXV.yaw.toFixed(3),pitch:+BXV.pitch.toFixed(3),vy:+BXV.vy.toFixed(3),raf:!!BXV.raf,drag:BXV.drag,rst:BXV.rst,drawn:BXV.drawn,idle:+BXV.idle.toFixed(2),hint:ui('bxHint').className}},bxOpen(id,y,p){bxOpen(id);if(y!=null&&BXV.ok){BXV.frz={y,p:p==null?BXV.P0:p};bxvStep(0)}else BXV.frz=0},bxFit(id){bxOpen(id);const f=BXV.f,b=BXV.m.userData.bxm;return{k:+f.k.toFixed(3),want:+f.want.toFixed(3),bind:f.k<f.want-1e-3,mr:+b.mr.toFixed(2),A:+b.A.toFixed(2),E:+b.E.toFixed(2),rh:+b.rh.toFixed(2),h:+b.h.toFixed(2),cls:BXSZ.cls[f.cls][1]}},get ens(){return enemies.map(e=>e.pk).join(' ')},bxSet(id,k){SV.bx[id]={k:k||0};renderMenu()},bxAll(k){for(let p=0;p<5;p++)for(const id of bxList(p))SV.bx[id]={k:k||0};renderMenu()},key(v){SV.keys[SV.planet]=v?1:0},get dbg(){return JSON.stringify({keys:SV.keys,fx:SV.fx,eco:SV.eco,gfx:SV.gfx,state,nem:enemies.filter(e=>!e.dead&&!e.d.crate).length,spawnT:+spawnT.toFixed(2)})},gateNow(){gateAt=0},get gate(){return gate.visible?gate.position.x.toFixed(1)+'/'+gate.position.z.toFixed(1)+' on:'+gateOn+' br:'+branchT.toFixed(1):'-'},unlock(n){SV.planets=n;renderMenu()},freeze(v){timeScale=v},setCyc(n){cycle=n},bossInfo(){const e=AR.boss;return e?(e.bs.vt||'-')+' | '+e.bs.st+' inv:'+e.inv+' nuclei:'+enemies.filter(n=>n.type==='nucleo'&&!n.dead).length:'none'},get ncoins(){return coins.length},bossNow(){if(phase!=='arena'||!arena)return 0;arena.wave=arena.waves;arena.q=[];arena.pause=0;for(const e of enemies)e.dead=true;return 1},bossHp(f){const e=AR.boss;if(e)e.hp=e.hp0*f;return e?e.bs.st+'/'+e.bs.ph:'none'},get ph(){return phase+(arena?':'+arena.bd:'')},get hp(){return Math.round(hp)},sim(sec){for(let i=0;i<sec*60;i++){update(1/60);if(state!=='play')break}return state},dps(id,L,n,sec,typ){window.__still=1;phase='run';phaseT=0;arena=null;evoQ=[];for(const e of enemies)e.dead=true;for(const s of shots)s.life=0;for(let i=0;i<90;i++)update(1/60);SV.weapons[id]={lvl:L,xp:0,cond:100};SV.sel=id;mountWeapon();R.x=R.tx=0;
+ const b=new THREE.Box3().setFromObject(shopM),ys=[];for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const n=new V3(x,y,z).project(camera);ys.push(1-(n.y+1)/2)}out.navicella=[+Math.min(...ys).toFixed(3),+Math.max(...ys).toFixed(3)];out.att=L.st.act;let nm=0;shopM.traverse(m=>{if(m.isMesh)nm++});out.mesh=nm;out.bracci=L.arms.map(a=>[a.rotation.x,a.rotation.z].map(v=>+v.toFixed(2)));out.cam=[camera.position.x,camera.position.y,camera.position.z].map(v=>+v.toFixed(2));out.sheetTop=+((document.querySelector("#shop .sheet").getBoundingClientRect().top-APP.y)/APP.h).toFixed(3);return out},zones(){const o=[];for(let i=0;i<5;i++){applyPlanet(i);for(let k=0;k<4;k++){worldRoll(i);worldApply(i);o.push(i+' '+WV.n+' props:'+props.length+' bordo:'+BD.reduce((a,L)=>a+L.it.length,0))}}WV=WV0;applyPlanet(SV.planet);return o},nextCyc(){cycle++;startCycle(false);return WV.n},plan(i){SV.planets=5;SV.planet=i;WV=WV0;applyPlanet(i);renderMenu()},menu(){toMenu()},fire(v){touching=v},wTest(){const o={};for(const id of WORDER){if(id==='drone')continue;const r=[];let s1=0;for(let L=1;L<=10;L++){const m=weaponModel(id,L);let n=0;m.traverse(x=>{if(x.userData.lv===L)n++});const h=m.userData.halo;if(h)m.remove(h);const sz=new THREE.Box3().setFromObject(m).getSize(new V3());const mx=Math.max(sz.x,sz.y,sz.z);if(L===1)s1=mx;r.push(L>1?n:'-');r.push(+(mx/s1).toFixed(2))}o[id]=r.join(' ')}return o},bxSizes(){const o={};for(let p=0;p<5;p++)for(const id of bxList(p)){const s=SPEC[id];let m=BXV.cache[id];if(!m){m=s?buildSpecies(s):buildEnemy(id);BXV.cache[id]=m}bxvInit();const f=bxFit(m,false),b=m.userData.bxm;o[id]=[b.rh,b.h,b.A,b.mr,f.want,f.k].map(v=>+v.toFixed(2))}return o},bxIds(p){return bxList(p)},get zs(){return JSON.stringify({talk:+ZS.talk.toFixed(2),idle:+ZS.idle.toFixed(2),q:ZS.q.length,n:ZS.nIdle,st:state,vis:shopM.visible})},bsT(id){const d=Object.assign({},ENEMY[id],{dmg:20});for(let k=0;k<5;k++){const a=(k/4-.5)*1.1;if(d.ek==='el')bsShot(d,Math.sin(a)*1.2,2,-14,Math.sin(a)*4,7,14,1);else bsShot(d,Math.sin(a)*.8,2,-14,Math.sin(a)*10,Math.cos(a)*10,11,0)}return eshots.map(s=>s.type||s.k).join(',')},esGalClear(){for(const[k,m]of window.__gal||[])put('x'+k,m);window.__gal=[]},esGal(keys,z,y){const out=[];keys.forEach((k,i)=>{const m=get('x'+k,ES[k].mk);const n=keys.length,x=(i-(n-1)/2)*1.05;m.position.set(x,y||.9,z||-4);m.rotation.set(0,k==='aurora'?0:Math.PI/2*0+.5,0);m.scale.setScalar((ES[k].sc||1)*(k==='aurora'?.45:1));out.push([k,m])});window.__gal=out;return out.length},get es(){return{shots:eshots.map(s=>s.type||s.k),st:Object.keys(ST).map(k=>k+':'+ST[k].t.toFixed(1)),zones:EZ.map(z=>z.k),lasers:ELZ.length,steer:STM.steer,jam:STM.jam,hp:Math.round(hp),rx:+R.x.toFixed(2)}},get sg(){return SG.m.count},get bz(){return AR.boss?[AR.boss.x,AR.boss.z]:null},get ap(){const h=ui('apHUD');return{ward:+(R.ward??1).toFixed(2),brk:+(R.wardBrk||0).toFixed(2),symN:R.symN||0,symK:+(R.symK||0).toFixed(2),hp:Math.round(hp),st:Object.fromEntries(Object.entries(ST).map(([k,v])=>[k,+v.t.toFixed(2)])),hud:h.className+'|'+h.hidden+'|'+h.textContent}},get ammo(){const o={};for(const k in SV.weapons)o[k]=Math.round(SV.weapons[k].cond);return o},setAmmo(v){for(const k in SV.weapons)SV.weapons[k].cond=v},get vs(){const e=AR.boss,b=e&&e.bs;return{vf:VF.length,cs:b&&b.cs?b.cs.xc.map(x=>+x.toFixed(2)):0,hw:b?+(b.hw||0):0,hc:b?+(b.hc||0):0,hx:b&&b.hgX!=null?+b.hgX.toFixed(2):null,st:Object.keys(ST).join(','),rx:+R.x.toFixed(2),sky:e&&e.r.skyK!=null?+e.r.skyK.toFixed(2):null,part:e&&e.r.part!=null?+e.r.part.toFixed(3):null,eo:e&&e.r.eo!=null?+e.r.eo.toFixed(2):null,ph:b?b.ph:0,hp:Math.round(hp)}},get wm(){return AR.boss?{inv:AR.boss.inv,dv:+(AR.boss.r.dv||0).toFixed(2),grind:+(AR.boss.bs.grind||0).toFixed(2),rx:+R.x.toFixed(2),ex:+AR.boss.x.toFixed(2)}:null},get sgB(){const a=SG.m.geometry.attributes.aR.array;let k=0;for(let i=0;i<SG.m.count;i++)if(a[i]<0)k++;return k},bossAtk(a){const e=AR.boss;if(!e)return 0;const b=e.bs;b.forced=a;b.cd=0;b.st='idle';b.q.length=0;b.sub=0;b.grind=0;e.inv=false;return 1},bossKill(){const e=AR.boss;if(e){e.inv=false;e.hp=0;killE(e,null)}return !!e},get pls(){return SV.planets+' '+JSON.stringify(SV.imp||{})+' cyc'+cycle+' imp'+impCyc()},get sgR(){const a=SG.m.geometry.attributes.aR.array,o=[];for(let i=0;i<SG.m.count;i++)if(a[i]>1.01)o.push(+a[i].toFixed(2));return o},efire(id){let n=0;for(const e of enemies)if(!e.dead&&(e.type===id||e.sp&&e.sp.id===id||!id)&&(e.d.shoot||e.d.shell)){fireEnemy(e);n++}return n},esTest(k,x,z){const d={dmg:20};const e=enemies.find(o=>!o.dead)||{x:x||0,z:z||-14,y:1,yaw:0,r:{},rc:{v:0},d};ES[k].fire(e,e.x,1,e.z+.5,d);return eshots.length},stA(k,t){stApply(k,t||2,{dps:2,amm:2})},armLv(id,l){SV.armors[id]=l;renderMenu()},wcond(id,v){const w=SV.weapons[id];if(!w)return null;if(v!=null){w.cond=v;barDirty=true}return +w.cond.toFixed(2)},get curW(){return SV.sel},get bxv(){return{yaw:+BXV.yaw.toFixed(3),pitch:+BXV.pitch.toFixed(3),vy:+BXV.vy.toFixed(3),raf:!!BXV.raf,drag:BXV.drag,rst:BXV.rst,drawn:BXV.drawn,idle:+BXV.idle.toFixed(2),hint:ui('bxHint').className}},bxOpen(id,y,p){bxOpen(id);if(y!=null&&BXV.ok){BXV.frz={y,p:p==null?BXV.P0:p};bxvStep(0)}else BXV.frz=0},bxFit(id){bxOpen(id);const f=BXV.f,b=BXV.m.userData.bxm;return{k:+f.k.toFixed(3),want:+f.want.toFixed(3),bind:f.k<f.want-1e-3,mr:+b.mr.toFixed(2),A:+b.A.toFixed(2),E:+b.E.toFixed(2),rh:+b.rh.toFixed(2),h:+b.h.toFixed(2),cls:BXSZ.cls[f.cls][1]}},get ens(){return enemies.map(e=>e.pk).join(' ')},bxSet(id,k){SV.bx[id]={k:k||0};renderMenu()},bxAll(k){for(let p=0;p<5;p++)for(const id of bxList(p))SV.bx[id]={k:k||0};renderMenu()},key(v){SV.keys[SV.planet]=v?1:0},get dbg(){return JSON.stringify({keys:SV.keys,fx:SV.fx,eco:SV.eco,gfx:SV.gfx,state,nem:enemies.filter(e=>!e.dead&&!e.d.crate).length,spawnT:+spawnT.toFixed(2)})},gateNow(){gateAt=0},get gate(){return gate.visible?gate.position.x.toFixed(1)+'/'+gate.position.z.toFixed(1)+' on:'+gateOn+' br:'+branchT.toFixed(1):'-'},unlock(n){SV.planets=n;renderMenu()},freeze(v){timeScale=v},setCyc(n){cycle=n},bossInfo(){const e=AR.boss;return e?(e.bs.vt||'-')+' | '+e.bs.st+' inv:'+e.inv+' nuclei:'+enemies.filter(n=>n.type==='nucleo'&&!n.dead).length:'none'},get ncoins(){return coins.length},bossNow(){if(phase!=='arena'||!arena)return 0;arena.wave=arena.waves;arena.q=[];arena.pause=0;for(const e of enemies)e.dead=true;return 1},bossHp(f){const e=AR.boss;if(e)e.hp=e.hp0*f;return e?e.bs.st+'/'+e.bs.ph:'none'},get ph(){return phase+(arena?':'+arena.bd:'')},get hp(){return Math.round(hp)},sim(sec){for(let i=0;i<sec*60;i++){update(1/60);if(state!=='play')break}return state},dps(id,L,n,sec,typ){window.__still=1;phase='run';phaseT=0;arena=null;evoQ=[];for(const e of enemies)e.dead=true;for(const s of shots)s.life=0;for(let i=0;i<90;i++)update(1/60);SV.weapons[id]={lvl:L,xp:0,cond:100};SV.sel=id;mountWeapon();R.x=R.tx=0;
   const xs=n===1?[0]:n===3?[-1.6,0,1.6]:[-3.2,-1.6,0,1.6,3.2],ds=[];for(const x of xs)for(let k=0;k<(n>5?2:1);k++)ds.push(spawnE(typ||'torretta',x,-12-k*3,{w:1,hp:1e6}));
   touching=true;fireT=0;let st0=state,ii=0;for(;ii<sec*60;ii++){update(1/60);if(state!=='play')break}touching=false;let t=0;for(const e of ds)t+=1e6-e.hp;window.__dbg=st0+'>'+state+':'+ii+' ds'+ds.length+' dead'+ds.filter(e=>e.dead).length+' z'+ds.map(e=>e.z.toFixed(1)).join(',');for(const e of enemies)e.dead=true;update(1/60);return Math.round(t/sec)},hpOf(t){const e=enemies.find(e=>e.type===t&&!e.dead);return e?e.hp:-1},setPl(i){SV.planets=5;SV.planet=i;applyPlanet(i);renderMenu()},spawn(t,x,z,o){window.__lastSp=spawnE(t,x,z,o||{});return enemies.length},en(){return enemies.map(e=>e.type+(e.inv?'*':'')+':'+Math.round(e.hp)).join(' ')},giveAll(L){for(const id of WORDER){SV.weapons[id]={lvl:L||1,xp:0,cond:100}}barDirty=true},get nshots(){return shots.length+'/'+eshots.length+'/'+AX.zones.length},rot(){return ROT.yaw.toFixed(2)+'/'+ROT.pitch.toFixed(2)},get pp(){return PP.on+'/'+PP.ok+'/'+PP.ldr},get s(){return state},set coins(v){SV.coins=v;shownCoins=v},jump(p){if(p==='arena'){phaseT=runLen+4}else if(p==='shop'){if(phase!=='arena'||!arena)return;arena.wave=arena.waves;arena.q=[];arena.pause=0;for(const e of enemies)e.dead=true}},wear(id,c){SV.weapons[id].cond=c;barDirty=true},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},get ship(){return ship.st}};
 

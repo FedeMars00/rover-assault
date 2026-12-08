@@ -8,8 +8,8 @@
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=2f7e78ddd9bb" as="script">
-<link rel="preload" href="audio.js?v=b0d0c7b25316" as="script">
+<link rel="preload" href="game.js?v=3e161d5e329c" as="script">
+<link rel="preload" href="audio.js?v=28105ea2ec1d" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet"></noscript>
@@ -77,11 +77,13 @@ svg{display:block}
 #runSpeed+.srow .go{margin-top:10px}
 @media(max-height:700px){.runSpeed{margin-top:7px;padding:5px 7px;gap:3px}.runSpeed small{font-size:10px}.rsBtn{min-height:40px}}
 
-/* Carapace Iride: otto segmenti, indicatore passivo nell'area degli stati. */
-#iriHUD{display:flex;align-items:center;gap:5px;padding:4px 5px;background:#000;border:2px solid #8ad62a;color:#d8ff3c;box-shadow:2px 2px 0 #000}
-#iriHUD svg{width:13px;height:13px;flex:none}#iriHUD b{font-size:10px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.iriP{display:flex;gap:2px}.iriP i{display:block;width:4px;height:8px;background:#263b18;border:1px solid #4a6a30}.iriP i.on{background:#d8ff3c;border-color:#d8ff3c}
-#iriHUD.pulse{border-color:#d8ff3c;box-shadow:2px 2px 0 #1f5a18;color:#fff}
+/* potere dell'armatura nell'area degli stati: Rifrattore Boreale (lente, 6 tacche di carica) o Manto Simbionte (stati divorati) */
+#apHUD{display:flex;align-items:center;gap:5px;padding:4px 5px;background:#000;border:2px solid var(--ac,#9ff3ff);color:var(--ac,#9ff3ff);box-shadow:2px 2px 0 #000}
+#apHUD.apw{--ac:#9ff3ff}#apHUD.apc{--ac:#8ad62a}
+#apHUD svg{width:13px;height:13px;flex:none;display:none}#apHUD.apw .sw,#apHUD.apc .sc{display:block}
+#apHUD b{font-size:10px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;display:none}#apHUD.apc b{display:block}
+.apP{display:flex;gap:2px}#apHUD.apc .apP{display:none}.apP i{display:block;width:5px;height:8px;background:#0a1a3a;border:1px solid #1f4a8a}.apP i.on{background:#9ff3ff;border-color:#9ff3ff}
+#apHUD.rdy{border-color:#fff;color:#fff;box-shadow:2px 2px 0 var(--ac)}#apHUD.apw.rdy .apP i{background:#dff6ff;border-color:#fff}
 
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -729,7 +731,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <div id="stV" aria-hidden="true"></div>
 <div id="hud" hidden>
-  <div class="sts" id="sts" aria-live="polite"><span id="iriHUD" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 1 13 4 15 8 13 12 8 15 3 12 1 8 3 4zM8 4 5 6 5 10 8 12 11 10 11 6z" fill-rule="evenodd"/></svg><span class="iriP"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b id="iriCount">0/8</b></span></div>
+  <div class="sts" id="sts" aria-live="polite"><span id="apHUD" hidden><svg class="sw" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 1 14 4.5 14 11.5 8 15 2 11.5 2 4.5zM8 3.6 4.3 5.8 8 8 11.7 5.8zM4 7.2v3.6L7.2 12.6V9zM12 7.2 8.8 9v3.6l3.2-1.8z" fill-rule="evenodd"/></svg><svg class="sc" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 15c-.6-3 .2-5.2 2.4-6.9C12 6.8 13.8 6.3 15 6.4c.1 2.2-.6 4.5-2.5 6C10.9 13.7 9.4 14.3 8 15zM8 15C7 12.6 5 11.1 2.6 10.6 1.7 8 2 5.3 3.6 3c2.3 1.4 3.9 3.6 4.4 6.5.1 1.9 0 3.8 0 5.5z"/></svg><span class="apP"><i></i><i></i><i></i><i></i><i></i><i></i></span><b id="apN">×0</b></span></div>
   <div id="top">
     <div class="hpw px">
       <div class="hpl"><span class="tagp" data-en="HP">PV</span><span id="hpT">100/100</span></div>
@@ -866,7 +868,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="audio.js?v=b0d0c7b25316"></script>
-<script src="game.js?v=2f7e78ddd9bb"></script>
+<script src="audio.js?v=28105ea2ec1d"></script>
+<script src="game.js?v=3e161d5e329c"></script>
 </body>
 </html>
