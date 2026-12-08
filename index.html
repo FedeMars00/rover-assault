@@ -8,8 +8,8 @@
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=fa0f17656332" as="script">
-<link rel="preload" href="audio.js?v=77b7ffc8f423" as="script">
+<link rel="preload" href="game.js?v=2f7e78ddd9bb" as="script">
+<link rel="preload" href="audio.js?v=b0d0c7b25316" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet"></noscript>
@@ -76,6 +76,12 @@ svg{display:block}
 .runSpeed small{font-size:11px;line-height:1.25;color:var(--dim);display:block}.runSpeed.ready small{color:#7dffb0}
 #runSpeed+.srow .go{margin-top:10px}
 @media(max-height:700px){.runSpeed{margin-top:7px;padding:5px 7px;gap:3px}.runSpeed small{font-size:10px}.rsBtn{min-height:40px}}
+
+/* Carapace Iride: otto segmenti, indicatore passivo nell'area degli stati. */
+#iriHUD{display:flex;align-items:center;gap:5px;padding:4px 5px;background:#000;border:2px solid #8ad62a;color:#d8ff3c;box-shadow:2px 2px 0 #000}
+#iriHUD svg{width:13px;height:13px;flex:none}#iriHUD b{font-size:10px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.iriP{display:flex;gap:2px}.iriP i{display:block;width:4px;height:8px;background:#263b18;border:1px solid #4a6a30}.iriP i.on{background:#d8ff3c;border-color:#d8ff3c}
+#iriHUD.pulse{border-color:#d8ff3c;box-shadow:2px 2px 0 #1f5a18;color:#fff}
 
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -723,7 +729,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <div id="stV" aria-hidden="true"></div>
 <div id="hud" hidden>
-  <div class="sts" id="sts" aria-live="polite"></div>
+  <div class="sts" id="sts" aria-live="polite"><span id="iriHUD" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 1 13 4 15 8 13 12 8 15 3 12 1 8 3 4zM8 4 5 6 5 10 8 12 11 10 11 6z" fill-rule="evenodd"/></svg><span class="iriP"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b id="iriCount">0/8</b></span></div>
   <div id="top">
     <div class="hpw px">
       <div class="hpl"><span class="tagp" data-en="HP">PV</span><span id="hpT">100/100</span></div>
@@ -860,7 +866,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="audio.js?v=77b7ffc8f423"></script>
-<script src="game.js?v=fa0f17656332"></script>
+<script src="audio.js?v=b0d0c7b25316"></script>
+<script src="game.js?v=2f7e78ddd9bb"></script>
 </body>
 </html>
