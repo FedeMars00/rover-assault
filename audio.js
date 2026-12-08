@@ -688,6 +688,8 @@ const S={
  shield(){T({type:'sine',f:1400,f2:700,d:.3,v:.05,vib:[28,60],rev:.35});N({d:.12,v:.04,q:['highpass',4000]})},
  reflect(){T({type:'triangle',f:900,f2:2400,d:.12,v:.04,rev:.3})},
  /* Rifrattore Boreale: la lente para un colpo (cristallo che si spezza) e torna carica (tre note fredde); Manto Simbionte: le piante divorano uno stato */
+ forge(k){N({d:.4,v:.3+k*.2,a:.005,q:['lowpass',900,150],dst:true,rev:.4});T({type:'sine',f:110,f2:40,d:.4,v:.3});N({t:.05,d:.6,v:.08,q:['bandpass',2400,600,1],rev:.5})},
+ lastStand(){[0,7,12,19,24].forEach((s,i)=>T({t:i*.04,type:'triangle',f:mf(62+s),d:1.6,v:.03,a:.02,vib:[5,2],rev:.9}));N({d:.5,v:.15,q:['highpass',1800],rev:.7});T({type:'sine',f:mf(38),d:1.4,v:.2,a:.01})},
  ward(){N({d:.25,v:.18,q:['highpass',2600],rev:.4});[88,84,91].forEach((m,i)=>T({t:i*.03,type:'triangle',f:mf(m),d:.5,v:.035,rev:.6}));T({type:'sine',f:900,f2:300,d:.2,v:.05})},
  wardUp(){[79,86,91].forEach((m,i)=>T({t:i*.06,type:'sine',f:mf(m),d:.45,v:.022,rev:.6}))},
  feed(){T({type:'sine',f:170,f2:85,d:.18,v:.07});N({t:.04,d:.12,v:.045,q:['bandpass',700,1400,1.5],rev:.2});[67,71,74].forEach((m,i)=>T({t:.09+i*.05,type:'triangle',f:mf(m),d:.22,v:.022,rev:.3}))},

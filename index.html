@@ -8,8 +8,8 @@
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=3e161d5e329c" as="script">
-<link rel="preload" href="audio.js?v=28105ea2ec1d" as="script">
+<link rel="preload" href="game.js?v=af62f3f1fd72" as="script">
+<link rel="preload" href="audio.js?v=1edc50e78010" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet"></noscript>
@@ -79,10 +79,10 @@ svg{display:block}
 
 /* potere dell'armatura nell'area degli stati: Rifrattore Boreale (lente, 6 tacche di carica) o Manto Simbionte (stati divorati) */
 #apHUD{display:flex;align-items:center;gap:5px;padding:4px 5px;background:#000;border:2px solid var(--ac,#9ff3ff);color:var(--ac,#9ff3ff);box-shadow:2px 2px 0 #000}
-#apHUD.apw{--ac:#9ff3ff}#apHUD.apc{--ac:#8ad62a}
-#apHUD svg{width:13px;height:13px;flex:none;display:none}#apHUD.apw .sw,#apHUD.apc .sc{display:block}
+#apHUD.apw{--ac:#9ff3ff}#apHUD.apc{--ac:#8ad62a}#apHUD.apb{--ac:#ff6a00}#apHUD.apv{--ac:#6ae0c0}
+#apHUD svg{width:13px;height:13px;flex:none;display:none}#apHUD.apw .sw,#apHUD.apc .sc,#apHUD.apb .sb,#apHUD.apv .sv{display:block}#apHUD.apv:not(.rdy){opacity:.45}
 #apHUD b{font-size:10px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;display:none}#apHUD.apc b{display:block}
-.apP{display:flex;gap:2px}#apHUD.apc .apP{display:none}.apP i{display:block;width:5px;height:8px;background:#0a1a3a;border:1px solid #1f4a8a}.apP i.on{background:#9ff3ff;border-color:#9ff3ff}
+.apP{display:flex;gap:2px}#apHUD.apc .apP,#apHUD.apv .apP{display:none}#apHUD.apw .apP i:nth-child(n+7){display:none}#apHUD.apb .apP i{width:3px;background:#2a1a17;border-color:#5a0a0a}#apHUD.apb .apP i.on{background:#ffb000;border-color:#ff6a00}.apP i{display:block;width:5px;height:8px;background:#0a1a3a;border:1px solid #1f4a8a}.apP i.on{background:#9ff3ff;border-color:#9ff3ff}
 #apHUD.rdy{border-color:#fff;color:#fff;box-shadow:2px 2px 0 var(--ac)}#apHUD.apw.rdy .apP i{background:#dff6ff;border-color:#fff}
 
 /* HUD */
@@ -731,7 +731,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <div id="stV" aria-hidden="true"></div>
 <div id="hud" hidden>
-  <div class="sts" id="sts" aria-live="polite"><span id="apHUD" hidden><svg class="sw" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 1 14 4.5 14 11.5 8 15 2 11.5 2 4.5zM8 3.6 4.3 5.8 8 8 11.7 5.8zM4 7.2v3.6L7.2 12.6V9zM12 7.2 8.8 9v3.6l3.2-1.8z" fill-rule="evenodd"/></svg><svg class="sc" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 15c-.6-3 .2-5.2 2.4-6.9C12 6.8 13.8 6.3 15 6.4c.1 2.2-.6 4.5-2.5 6C10.9 13.7 9.4 14.3 8 15zM8 15C7 12.6 5 11.1 2.6 10.6 1.7 8 2 5.3 3.6 3c2.3 1.4 3.9 3.6 4.4 6.5.1 1.9 0 3.8 0 5.5z"/></svg><span class="apP"><i></i><i></i><i></i><i></i><i></i><i></i></span><b id="apN">×0</b></span></div>
+  <div class="sts" id="sts" aria-live="polite"><span id="apHUD" hidden><svg class="sw" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 1 14 4.5 14 11.5 8 15 2 11.5 2 4.5zM8 3.6 4.3 5.8 8 8 11.7 5.8zM4 7.2v3.6L7.2 12.6V9zM12 7.2 8.8 9v3.6l3.2-1.8z" fill-rule="evenodd"/></svg><svg class="sc" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 15c-.6-3 .2-5.2 2.4-6.9C12 6.8 13.8 6.3 15 6.4c.1 2.2-.6 4.5-2.5 6C10.9 13.7 9.4 14.3 8 15zM8 15C7 12.6 5 11.1 2.6 10.6 1.7 8 2 5.3 3.6 3c2.3 1.4 3.9 3.6 4.4 6.5.1 1.9 0 3.8 0 5.5z"/></svg><svg class="sb" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 1c.8 2.6 4.6 4.2 4.6 8.2A4.6 4.6 0 0 1 3.4 9.2c0-2 1-3.3 2.2-4.2-.1 1.6.6 2.7 1.6 3.1C7 6 7 3.3 8 1z"/></svg><svg class="sv" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M6.6 1h2.8v4.2h4.2V8H9.4v7H6.6V8H2.4V5.2h4.2z"/></svg><span class="apP"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b id="apN">×0</b></span></div>
   <div id="top">
     <div class="hpw px">
       <div class="hpl"><span class="tagp" data-en="HP">PV</span><span id="hpT">100/100</span></div>
@@ -868,7 +868,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="audio.js?v=28105ea2ec1d"></script>
-<script src="game.js?v=3e161d5e329c"></script>
+<script src="audio.js?v=1edc50e78010"></script>
+<script src="game.js?v=af62f3f1fd72"></script>
 </body>
 </html>
