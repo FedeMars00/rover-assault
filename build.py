@@ -1,4 +1,4 @@
-import re,os
+import re,os,hashlib
 g=open('game.js').read()
 def put(tag,content):
     global g
@@ -11,3 +11,14 @@ for pre,fn in [('AX','src/src_arsenal.js'),('BX','src/src_bestiary.js'),('AR','s
     put(pre+'_DATA',d.replace('//@@DATA',''));put(pre+'_CODE',c)
 open('game.js','w').write(g)
 print('built')
+
+# Cache bust: same version in preload and script tags, based on Git blob content.
+# The origin and localStorage keys remain unchanged.
+h=open('index.html',encoding='utf-8').read()
+for fn in ('game.js','audio.js'):
+    data=open(fn,'rb').read()
+    v=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()[:12]
+    h,n=re.subn(r'((?:src|href)=")'+re.escape(fn)+r'(?:\?v=[^"]*)?(")',lambda m:m[1]+fn+'?v='+v+m[2],h)
+    if n!=2:raise RuntimeError('Expected preload and script for '+fn)
+open('index.html','w',encoding='utf-8').write(h)
+print('asset versions updated')

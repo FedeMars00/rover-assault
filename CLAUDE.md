@@ -309,3 +309,7 @@ Per orientarsi basta cercare questi nomi con grep.
 
 ## Umbra — L’eco del Divino
 - Tema originale `SONGS[4]` (audio.js): 32 battute in 12/8, 72 BPM corsa / 84 arena prima del bonus di ciclo; re minore, apertura in fa maggiore e Bbmaj7#11, sospensione su A7b9 verso la ripresa. Motivo A-D-F-E, contromelodia, sezioni I/A/B/C/R. `UMI` sintetizza archi, coro senza parole, organo, ottoni, campane e tamburi, sul bus musicale esistente. Versione menu più soffusa, arena più ritmica; altri temi e SFX invariati. Titolo aggiornato nella scheda pianeta IT/EN. Nessun asset audio esterno.
+
+
+## Cache degli asset su GitHub Pages
+- `index.html` usa `?v=<12 caratteri SHA del blob Git>` per `game.js` e `audio.js`, sia nei preload sia negli script. `build.py` rigenera le versioni dagli effettivi file. Quando si modifica direttamente un JS via GitHub API, aggiornare contestualmente entrambe le occorrenze del suo URL usando lo SHA del nuovo blob. Non cambiare origine o chiave localStorage: i salvataggi restano intatti. Un commit su main non garantisce da solo che Pages abbia terminato il deployment.
