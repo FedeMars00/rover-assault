@@ -433,8 +433,16 @@ function buildProps(p){
    P('cyl',MS(0x8a3a1a),s*.08,s*1.2,s*.08,s*.3,s*.9,-s*.2,g).rotation.z=rnd(.5,1.1)}
   else if(k==='ice'){P('cone',m,s*.7,s*2.4,s*.7,0,s*1.1,0,g);P('ico',MS(0xffffff),s*.9,s*.6,s*.9,s*.5,s*.2,0,g)}
   else if(k==='berg'){P('dode',MS(0xdff6ff),s*1.7,s*1.2,s*1.5,0,s*.45,0,g);P('oct',M(0x9fd0f0),s*.45,s*1.5,s*.45,s*.5,s*.9,0,g);P('box',M(0x5d9ccb),s*1.3,.04,s*.9,-s*.3,s*1.02,0,g)}
-  else if(k==='tree'){P('cyl6',MS(0x5b3a22),s*.25,s*1.6,s*.25,0,s*.8,0,g);g.userData.sway=P('ico',m,s*1.4,s*1.2,s*1.4,0,s*1.9,0,g);if(Math.random()<.5)P('sph',gm,.3,.3,.3,s*.6,s*1.7,s*.5,g)}
-  else if(k==='shroom'){P('cyl',MS(0xe9e2d0),s*.22,s*1.8,s*.22,0,s*.9,0,g);g.userData.sway=P('sph',M(pick([0xff3cac,0xff8800,0x7a4a1a])),s*1.3,s*.5,s*1.3,0,s*1.8,0,g);P('sph',GL(0xd8ff3c),s*.16,s*.16,s*.16,s*.45,s*1.98,s*.3,g)}
+  else if(k==='tree'){/* Viridia: albero della giungla, tronco alto con contrafforti, chioma a strati che ondeggia, liana */const wd=MS(0x4a2e1a),h=s*rnd(2.4,3.2);
+   P('cyl6',wd,s*.3,h,s*.3,0,h/2,0,g);for(let j=0;j<2;j++){const a=j*3.14+.6;P('box',wd,s*.08,s*.6,s*.7,Math.cos(a)*s*.16,s*.26,Math.sin(a)*s*.16,g).rotation.y=-a}
+   const c=new THREE.Group();c.position.y=h;g.add(c);g.userData.sway=c;P('ico',m,s*2.1,s*.75,s*2.1,0,0,0,c);P('ico',MS(0x1f5a18),s*1.5,s*.6,s*1.5,s*.35,s*.42,-s*.2,c);
+   if(Math.random()<.6)P('box',MS(0x2f6b2a),s*.05,s*1.3,s*.05,s*.6,-s*.6,s*.3,c);if(Math.random()<.4)P('sph',gm,s*.14,s*.14,s*.14,-s*.6,-s*.25,s*.4,c)}
+  else if(k==='palm'){/* palma: tronco ad arco in due pezzi, ciuffo di fronde che ricadono */const wd=MS(0x6b4a2a),lf=M(0x3c9a2a),bn=rnd(.15,.3);
+   P('cyl6',wd,s*.2,s*1.3,s*.2,0,s*.65,0,g).rotation.z=bn;const t2=P('cyl6',wd,s*.17,s*1.3,s*.17,s*.45,s*1.85,0,g);t2.rotation.z=bn*2.2;
+   const c=new THREE.Group();c.position.set(s*.75,s*2.45,0);g.add(c);g.userData.sway=c;for(let j=0;j<5;j++){const a=j*1.257;const f=P('oct',j%2?lf:MS(0x2f6b2a),s*1.5,s*.06,s*.32,Math.cos(a)*s*.62,-s*.12,Math.sin(a)*s*.62,c);f.rotation.set(0,-a,-.42)}}
+  else if(k==='fern'){/* felci e foglie larghe del sottobosco, con un fiore tossico */const lf=M(pick([0x3c9a2a,0x2f7a22,0x4a8a2a]));
+   for(let j=0;j<4;j++){const a=j*1.571+rnd(-.2,.2);const f=P('oct',lf,s*1.05,s*.05,s*.3,Math.cos(a)*s*.45,s*.32,Math.sin(a)*s*.45,g);f.rotation.set(0,-a,.5)}
+   if(Math.random()<.5)P('sph',GL(0xff3cac),s*.16,s*.16,s*.16,0,s*.42,0,g)}
   else if(k==='lava'){P('dode',m,s*1.3,s,s*1.2,0,s*.35,0,g);g.userData.glow=P('box',gm,s*.9,.06,.12,0,s*.62,s*.55,g)}
   else if(k==='column'){const c=rint(3,5);for(let j=0;j<c;j++){const h=s*rnd(1,3.2);P('cyl6',m,s*.42,h,s*.42,rnd(-.7,.7)*s,h/2,rnd(-.7,.7)*s,g)}}
   else if(k==='ruin'){const rm=MS(0x3a2a6a),br=Math.random()<.5;for(const sx of[-1,1])P('box',rm,s*.38,s*(br&&sx>0?1.1:2.2),s*.38,sx*s*.7,s*(br&&sx>0?.55:1.1),0,g);if(!br)P('box',MS(0x2c2747),s*2,s*.32,s*.5,0,s*2.3,0,g);g.userData.glow=P('oct',gm,s*.18,s*.42,s*.18,0,s*1.3,0,g)}
@@ -470,13 +478,17 @@ function buildBorder(p){const bdL=(t,...a)=>bdLayer(...a,t);for(const L of BD)sc
   bdL('mid',GEO.dode,MS(0xdff6ff),20,()=>{const s=rnd(.3,.7);return{x:rnd(5.4,8.4),y:s*.3,z:Z(),sx:s,sy:s*.8,sz:s,ry:rnd(0,6)}});
   bdL('far',GEO.oct,M(0x9fd0f0),12,()=>{const h=rnd(1.4,2.6);return{x:rnd(7.4,10.5),y:h*.45,z:Z(),sx:h*.32,sy:h,sz:h*.32,ry:rnd(0,6),rz:rnd(-.15,.15)}});
   const ps=posts(bdN('post',12));bdL('=post',GEO.cyl6,M(0x3a4a6a),ps.length,i=>({...ps[i],y:.6,sx:.09,sy:1.2,sz:.09}));bdL('=post',GEO.box,M(0x3f7ae0),ps.length,i=>({...ps[i],y:1.22,sx:.18,sy:.1,sz:.18}));bdL('=post',GEO.sph,BM(0x9ff3ff),ps.length,i=>({...ps[i],y:1.34,sx:.1,sy:.1,sz:.1}))}
- else if(pr==='tree'){/* Viridia: sottobosco tossico, funghi, radici e pozze acide */
+ else if(pr==='tree'){/* Viridia: giungla tossica, felci, alberi alti, radici e pozze acide */
   bdL('fine',GEO.cone,M(0x3c9a2a),110,()=>{const h=rnd(.22,.55);return{x:rnd(4.8,7.6),y:h*.45,z:Z(),sx:.07,sy:h,sz:.07,rz:rnd(-.4,.4),rx:rnd(-.3,.3)}});
   bdL('leaf',GEO.oct,M(0x1f5a18),34,()=>({x:rnd(5,7.4),y:.08,z:Z(),sx:rnd(.5,.9),sy:.12,sz:rnd(.25,.45),ry:rnd(0,6)}));
   bdL('patch',GEO.cyl,BM(0x5a9a20),14,()=>({x:rnd(5.2,7.4),y:.012,z:Z(),sx:rnd(.9,1.7),sy:.02,sz:rnd(.6,1.1)}));
   bdL('root',GEO.tor,M(0x5b3a22),14,()=>{const s=rnd(.8,1.6);return{x:rnd(5.3,8),y:0,z:Z(),sx:s,sy:s*.8,sz:s*5,ry:rnd(-.6,.6)+Math.PI/2}});
-  const ms=spots(bdN('acc',20),5.2,7);bdL('=acc',GEO.cyl,M(0xe9e2d0),ms.length,i=>({...ms[i],y:.14*ms[i].s,sx:.07*ms[i].s,sy:.28*ms[i].s,sz:.07*ms[i].s}));bdL('=acc',GEO.sph,M(0xff3cac),ms.length,i=>({...ms[i],y:.3*ms[i].s,sx:.28*ms[i].s,sy:.14*ms[i].s,sz:.28*ms[i].s}));
-  const gm=spots(bdN('far',8),7.4,10.5).map(o=>({...o,s:o.s*3}));bdL('=far',GEO.cyl,M(0xe9e2d0),gm.length,i=>({...gm[i],y:.5*gm[i].s,sx:.12*gm[i].s,sy:gm[i].s,sz:.12*gm[i].s}));bdL('=far',GEO.sph,M(0xff3cac),gm.length,i=>({...gm[i],y:gm[i].s,sx:.6*gm[i].s,sy:.28*gm[i].s,sz:.6*gm[i].s}));
+  /* felci a ciuffi (3 foglie per ciuffo in un solo InstancedMesh) con qualche fiore tossico */
+  const ms=spots(bdN('acc',20),5.2,7);bdL('=acc',GEO.oct,M(0x2f7a22),ms.length*3,i=>{const o=ms[i/3|0],a=o.r+(i%3)*2.1,s=o.s;return{...o,x:o.x+Math.cos(a)*.22*s,z:o.z+Math.sin(a)*.22*s,y:.16*s,sx:.55*s,sy:.04*s,sz:.17*s,ry:-a,rz:.45}});
+  bdL('=acc',GEO.sph,BM(0xff3cac),ms.length,i=>({...ms[i],y:.24*ms[i].s,sx:.08*ms[i].s,sy:.08*ms[i].s,sz:.08*ms[i].s}));
+  /* fondale: alberi della giungla (tronco scuro, chioma larga e una seconda chioma piu' chiara) */
+  const gm=spots(bdN('far',8),7.4,10.5).map(o=>({...o,s:o.s*3}));bdL('=far',GEO.cyl6,M(0x3a2414),gm.length,i=>({...gm[i],y:.55*gm[i].s,sx:.11*gm[i].s,sy:1.1*gm[i].s,sz:.11*gm[i].s}));
+  bdL('=far',GEO.ico,M(0x1f5a18),gm.length,i=>({...gm[i],y:1.12*gm[i].s,sx:.85*gm[i].s,sy:.32*gm[i].s,sz:.85*gm[i].s,ry:gm[i].r}));bdL('=far',GEO.ico,M(0x3c9a2a),gm.length,i=>({...gm[i],x:gm[i].x-.15*gm[i].s,y:1.3*gm[i].s,sx:.55*gm[i].s,sy:.24*gm[i].s,sz:.55*gm[i].s,ry:gm[i].r+1}));
   bdL('float',GEO.sph,BM(0xd8ff3c),14,()=>({x:rnd(5.4,8),y:rnd(.6,1.4),z:Z(),sx:.09,sy:.09,sz:.09,bob:.18}))}
  else if(pr==='lava'){/* Pyros: colonne di basalto, colate e sfiatatoi */
   bdL('fine',GEO.dode,M(0x2a1f1c),60,()=>{const s=rnd(.14,.42);return{x:rnd(4.8,7.6),y:s*.3,z:Z(),sx:s*1.2,sy:s*.9,sz:s,ry:rnd(0,6)}});
@@ -508,10 +520,10 @@ const WVAR=[
   {n:'Bufera',bd:{dune:1.8,far:.6},pk:.8,amb:3.2,wx:2.6,fog:[22,76],hemi:.9,sun:.7,g:{pat:'patches',f:.44}},
   {n:'Ghiacciaio',bd:{far:2.4,patch:2.6,mid:1.6},h:{far:1.6},mix:{ice:1,berg:1.2},hemi:1.05,g:{pat:'icecrack'}},
   {n:'Bosco di ghiaccioli',bd:{fine:2.2,mid:1.4},pk:1.5,px:[6,18],g:{pat:'icecrack',f:.38}}],
- [{n:'Sottobosco',g:{pat:'patches'}},
-  {n:'Fungaia',bd:{acc:2.6,far:2.4,float:2.2,fine:.7},mix:{tree:.6,shroom:1.4},amb:1.6,g:{pat:'patches',f:.37}},
-  {n:'Palude acida',bd:{patch:3,root:2,leaf:1.5,fine:.6},pk:.8,amb:1.8,wx:1.6,fog:[30,92],hemi:.92,g:{pat:'veins'}},
-  {n:'Foresta fitta',bd:{fine:1.4,root:1.6},pk:1.8,ps:[1.2,3],px:[6,17],hemi:.9,sun:.85,g:{pat:'speck',f:.36}}],
+ [{n:'Sottobosco',mix:{tree:1,fern:1.1,palm:.5},g:{pat:'patches'}},
+  {n:'Giungla profonda',bd:{acc:2.4,far:2.6,float:2.2,fine:.8},h:{far:1.25},mix:{tree:1.3,fern:1,palm:.3},pk:1.4,amb:1.6,hemi:.92,g:{pat:'patches',f:.37}},
+  {n:'Palude acida',bd:{patch:3,root:2,leaf:1.5,fine:.6},mix:{palm:1,fern:.8,tree:.4},pk:.8,amb:1.8,wx:1.6,fog:[30,92],hemi:.92,g:{pat:'veins'}},
+  {n:'Foresta fitta',bd:{fine:1.4,root:1.6},mix:{tree:1.4,fern:.7,palm:.3},pk:1.8,ps:[1.2,3],px:[6,17],hemi:.9,sun:.85,g:{pat:'speck',f:.36}}],
  [{n:'Campi di basalto',g:{pat:'cracks'}},
   {n:'Fiumi di lava',bd:{pool:2.6,patch:2.6,far:.7},hemi:1.08,g:{pat:'lava'}},
   {n:'Bocche vulcaniche',bd:{acc:3,mid:1.4},amb:2.2,wx:2.4,fog:[30,90],g:{pat:'cracks',f:.36}},
@@ -3972,7 +3984,7 @@ const ZK={
   'Cimitero di rottami':'Il cimitero di rottami: metà della mia merce viene da qui. L’altra metà ci finirà.','Tempesta di sabbia':'Con questa tempesta non vedi a due corsie. Tieni gli occhi sui cerchi rossi.',
   'Distese di brina':'Le distese di brina sembrano tranquille. Sembrano.','Bufera':'Bufera! Ho legato il bancone al ponte. E me al bancone.',
   'Ghiacciaio':'Il ghiacciaio scricchiola. Non è un buon segno, ma fa atmosfera.','Bosco di ghiaccioli':'Nel bosco di ghiaccioli ogni ramo è una lancia. Guida dritto.',
-  'Sottobosco':'Nel sottobosco le spore si attaccano a tutto. Pure alle battute.','Fungaia':'La fungaia: non mangiare niente che brilli. Regola generale, a dire il vero.',
+  'Sottobosco':'Nel sottobosco le spore si attaccano a tutto. Pure alle battute.','Giungla profonda':'Giungla profonda: liane, felci e cose che ti guardano dal buio. Se qualcosa brilla, non toccarlo.',
   'Palude acida':'Palude acida: qui le munizioni si sciolgono a guardarle. Ricarica, ricarica!','Foresta fitta':'Foresta fitta: le cose ti arrivano addosso dai lati. Tieni le corsie libere.',
   'Campi di basalto':'Campi di basalto: i massi qui rotolano da soli. A volte verso di te.','Fiumi di lava':'Fiumi di lava, panorama splendido. Non sporgerti per la foto.',
   'Bocche vulcaniche':'Le bocche vulcaniche sputano lapilli. Dove vedi il cerchio rosso, non restare.','Colonnato nero':'Il colonnato nero: pietra antica, fuoco nuovo. Io vendo entrambi.',
@@ -4605,7 +4617,7 @@ const LGEN={
  GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies, on every planet'}},
  EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{5:'A swarm of two drones',10:'Four drones with explosive missiles'},
   criogeno:{5:'Wider cone: five shards',10:'Frozen enemies shatter into fragments'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},acido:{5:'Bigger, longer-lasting puddles',10:'Two globs per launch'},boomerang:{5:'Two blades per throw',10:'Three bigger blades'},aculei:{5:'Double row of spines',10:'Poison spines'},mine:{5:'Two mines per throw',10:'Cluster mines'},fiamma:{5:'Longer jet',10:'Wider flame, double burn'},meteora:{5:'Three meteors per call',10:'Four meteors that leave lava behind'},doppietta:{5:'Nine pellets',10:'Incendiary buckshot'},gatling:{5:'Twin rotary barrel',10:'Explosive tracers'},buconero:{5:'Wider, longer pull',10:'Devastating collapse'},prisma:{5:'The beam splits in two',10:'The beam splits in three'},sonico:{5:'Wider wave',10:'A wave across the whole road'},cristallo:{5:'Five fragments per impact',10:'Fragments split again'}},
- WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Mushroom Grove'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Void Crystals'},{n:'Ancient Ruins'},{n:'Rifts'},{n:'Floating Archipelago'}]],
+ WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Void Crystals'},{n:'Ancient Ruins'},{n:'Rifts'},{n:'Floating Archipelago'}]],
  SPEC:{
   ferrocola:{name:'Buzzer',info:{short:'Mine survey drone, with a claw and a red eye.',lore:'It mapped iron seams for the Halvar company. The security system repurposed it: now it spots intruders and throws itself at them.',tip:'It flies low and straight down its lane: shoot it before it arrives, or dodge at the last second.'}},
   limaglia:{name:'Whirler',info:{short:'A flying cutting disc: it never travels alone.',lore:'It used to slice the mine’s container plating. With nothing left to cut, the discs move in packs and chase anything metal that moves.',tip:'They zigzag in groups: area weapons stop the whole pack at once.'}},
@@ -4722,7 +4734,7 @@ LGEN.ZK={
   'Cimitero di rottami':'The scrap graveyard: half my stock comes from here. The other half will end up here.','Tempesta di sabbia':'In this storm you can’t see two lanes ahead. Keep your eyes on the red circles.',
   'Distese di brina':'The frost plains look peaceful. Look.','Bufera':'Blizzard! I tied the counter to the deck. And myself to the counter.',
   'Ghiacciaio':'The glacier is creaking. Not a good sign, but it sets the mood.','Bosco di ghiaccioli':'In the icicle forest every branch is a spear. Drive straight.',
-  'Sottobosco':'In the undergrowth the spores stick to everything. Even to my jokes.','Fungaia':'The mushroom grove: don’t eat anything that glows. General rule, to be honest.',
+  'Sottobosco':'In the undergrowth the spores stick to everything. Even to my jokes.','Giungla profonda':'Deep jungle: vines, ferns and things watching you from the dark. If it glows, don’t touch it.',
   'Palude acida':'Acid swamp: ammo melts here if you so much as look at it. Reload, reload!','Foresta fitta':'Deep forest: things come at you from the sides. Keep your lanes clear.',
   'Campi di basalto':'Basalt fields: boulders here roll all by themselves. Sometimes toward you.','Fiumi di lava':'Lava rivers, gorgeous view. Don’t lean out for the photo.',
   'Bocche vulcaniche':'The volcanic vents spit lapilli. Wherever you see a red circle, don’t stay.','Colonnato nero':'The black colonnade: ancient stone, fresh fire. I sell both.',
