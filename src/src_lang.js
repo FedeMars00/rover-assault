@@ -3,7 +3,7 @@
    Stessa struttura degli oggetti italiani: applyLang() sostituisce i campi (e rimette gli originali tornando all'italiano).
    Nomi propri dei pianeti invariati. Le battute di Zarko sono adattate, non tradotte parola per parola. */
 const LGEN={
- PLANETS:[{sub:'Rust Desert'},{sub:'Ice Plains'},{sub:'Toxic Jungle'},{sub:'Lava Fields'},{sub:'Void Crystals'}],
+ PLANETS:[{sub:'Rust Desert'},{sub:'Ice Plains'},{sub:'Toxic Jungle'},{sub:'Lava Fields'},{sub:'Crimson Sea'}],
  WEAPONS:{
   blaster:{name:'Blaster',desc:'Single straight shot, the toughest of the lot'},
   ventaglio:{name:'Spread',desc:'A fan of shots across every lane'},
@@ -47,7 +47,7 @@ const LGEN={
  GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies, on every planet'}},
  EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{5:'A swarm of two drones',10:'Four drones with explosive missiles'},
   criogeno:{5:'Wider cone: five shards',10:'Frozen enemies shatter into fragments'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},acido:{5:'Bigger, longer-lasting puddles',10:'Two globs per launch'},boomerang:{5:'Two blades per throw',10:'Three bigger blades'},aculei:{5:'Double row of spines',10:'Poison spines'},mine:{5:'Two mines per throw',10:'Cluster mines'},fiamma:{5:'Longer jet',10:'Wider flame, double burn'},meteora:{5:'Three meteors per call',10:'Four meteors that leave lava behind'},doppietta:{5:'Nine pellets',10:'Incendiary buckshot'},gatling:{5:'Twin rotary barrel',10:'Explosive tracers'},buconero:{5:'Wider, longer pull',10:'Devastating collapse'},prisma:{5:'The beam splits in two',10:'The beam splits in three'},sonico:{5:'Wider wave',10:'A wave across the whole road'},cristallo:{5:'Five fragments per impact',10:'Fragments split again'}},
- WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Void Crystals'},{n:'Ancient Ruins'},{n:'Rifts'},{n:'Floating Archipelago'}]],
+ WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Crimson Shore'},{n:'Field of Crosses'},{n:'Shattered Sky'},{n:'Floating Archipelago'}]],
  SPEC:{
   ferrocola:{name:'Buzzer',info:{short:'Mine survey drone, with a claw and a red eye.',lore:'It mapped iron seams for the Halvar company. The security system repurposed it: now it spots intruders and throws itself at them.',tip:'It flies low and straight down its lane: shoot it before it arrives, or dodge at the last second.'}},
   limaglia:{name:'Whirler',info:{short:'A flying cutting disc: it never travels alone.',lore:'It used to slice the mine’s container plating. With nothing left to cut, the discs move in packs and chase anything metal that moves.',tip:'They zigzag in groups: area weapons stop the whole pack at once.'}},
@@ -97,7 +97,7 @@ const LGEN={
   'A frozen world where the sun is just a memory. Life survives in brine pockets under the ice and comes out only to hunt for heat. To them, the rover’s engine is a campfire in the middle of nowhere.',
   'A jungle that never sleeps. Plants and insects are linked by a spore network that shares hunger and fear: when one of them sees you, the whole forest sees you. The air is acidic, and the only rule is to grow faster than everyone else.',
   'A furnace planet. Life here is mineral: rock creatures that feed on the heat of the lava flows and turn back to stone as they cool. Every eruption is a birth, every crust a graveyard.',
-  'A world where light is food and crystals think. Its creatures are fragments of an ancient mind that shattered, trying to piece themselves together by absorbing every glimmer. Your rover, full of energy, is the richest meal in centuries.'],
+  'A world that has reached its end. A crimson sea has drowned everything, thousands of crosses of light mark where life dissolved, and threads of fire rain down from the sky. The creatures left are fragments of an ancient mind that shattered: they try to piece themselves together by absorbing every glimmer, and your rover is the brightest thing in centuries.'],
  COINT:[{n:'Common'},{n:'Uncommon'},{n:'Rare'},{n:'Super rare'},{n:'Ultra rare'}],
  STX:{gelo:{n:'FROST'},torpore:{n:'TORPOR'},visco:{n:'STUCK'},fuoco:{n:'BURNING'},veleno:{n:'POISON'},spine:{n:'SPINES'},acido:{n:'ACID'},risucchio:{n:'DRAIN'},emp:{n:'EMP'},gelarma:{n:'FROZEN GUN'},buio:{n:'DARKNESS'},cenere:{n:'ASH'},abbaglio:{n:'GLARE'}},
  ES:{
@@ -168,8 +168,8 @@ LGEN.ZK={
   'Palude acida':'Acid swamp: ammo melts here if you so much as look at it. Reload, reload!','Foresta fitta':'Deep forest: things come at you from the sides. Keep your lanes clear.',
   'Campi di basalto':'Basalt fields: boulders here roll all by themselves. Sometimes toward you.','Fiumi di lava':'Lava rivers, gorgeous view. Don’t lean out for the photo.',
   'Bocche vulcaniche':'The volcanic vents spit lapilli. Wherever you see a red circle, don’t stay.','Colonnato nero':'The black colonnade: ancient stone, fresh fire. I sell both.',
-  'Cristalli del vuoto':'The void crystals reflect everything. Shots too. Bad ideas too.','Rovine antiche':'These ruins used to be a market. Competition: extinct. Fine by me.',
-  'Squarci':'In the rifts the void tugs at your treads. Don’t get sucked in before you pay.','Arcipelago sospeso':'Floating archipelago: islands drifting in nothing. Like my profit margins.'},
+  'Riva cremisi':'The sea here is red and warm. Don’t ask me what it’s made of: I don’t want to know either.','Campo delle croci':'All those crosses of light... Don’t touch them, don’t count them, and above all don’t sell them. I tried.',
+  'Cielo spezzato':'Hear the sky crackle? Those threads of fire have been falling for days. I folded the beach umbrella, just in case.','Arcipelago sospeso':'Floating archipelago: islands drifting in nothing. Like my profit margins.'},
  boss:[['Ironmaw in pieces! I’ll resell that drill bit as a corkscrew. A big one.','You beat Ironmaw? I felt the dunes shake from here and spilled my cocktail.','No more worm under the sand. Ferrox’s dunes thank you. So do I: tons of top-quality scrap.'],
   ['The Crystal Seraph shattered right in front of you! I’ve got chills, and not from the cold.','You brought down the Seraph? Pick up the shards: I’ll use them as ice in the cocktails.','The Crystal Seraph has closed for good. Nivalis will sleep easier tonight. I won’t: too excited.'],
   ['The Spore Mother got pruned! What a gardener you are.','You took down the Spore Mother? Finally you can breathe. Sort of.','Spore Mother defeated: the seedlings are looking for a new mom now. Don’t look at me.'],

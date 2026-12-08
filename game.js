@@ -25,7 +25,7 @@ const PLANETS=[
  {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x0a1a3a,0x1f4a8a,0x3f7ae0,0x9ff3ff,0xdff6ff,0x7a5cff,0xff6ec7,0x3a4a6a,0x6a8ab0,0x0a3a5a],name:'Nivalis',sub:'Distese di ghiaccio',ground:0xcfe2f0,edge:0xa7c6de,lane:0x4f7fa8,sky:0xe3f2fb,fog:0xcbe3f3,props:'ice',pc:0x9fd0f0,orb:0x8fc7ef,dust:0xffffff,amb:'snow',hp:1.9,dmg:1.3,coin:1.7,cost:1500},
  {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x0e2a10,0x1f5a18,0x3c9a2a,0x8ad62a,0xd8ff3c,0xff3cac,0x7a4a1a,0xff8800,0x2a3a20,0x4a6a30],name:'Viridia',sub:'Giungla tossica',ground:0x5f9a45,edge:0x3f7a30,lane:0xc6ff3d,sky:0xb6e08a,fog:0x9fcf72,props:'tree',pc:0x2f6b2a,orb:0x7ccf4a,dust:0x8fbf62,amb:'spore',hp:3.2,dmg:1.7,coin:2.6,cost:4000},
  {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x200606,0x5a0a0a,0xa01408,0xff6a00,0xffb000,0xfff07a,0x4a3a3a,0xff3c8a,0x2a1a1a,0x7a2a10],name:'Pyros',sub:'Campi di lava',ground:0x4a3530,edge:0x2e1f1b,lane:0xff5a1f,sky:0x3a1812,fog:0x4a1e14,props:'lava',pc:0x2a1a17,orb:0xff6a2a,dust:0x5e4a44,amb:'ember',hp:5.2,dmg:2.2,coin:3.8,cost:9000},
- {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x100620,0x2a0a5a,0x5a10b0,0xa020ff,0xff00d8,0xff7ae0,0x00ff9a,0x3a2a6a,0x1a1040,0x6a4aa0],name:'Umbra',sub:'Cristalli del vuoto',ground:0x2c2747,edge:0x1a1630,lane:0xa77bff,sky:0x120f24,fog:0x1a1533,props:'crystal',pc:0x8b5cff,orb:0x6a4bd8,dust:0x5b4f86,amb:'spark',hp:8,dmg:2.8,coin:5.5,cost:18000},
+ {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x07040a,0x1e0810,0x4a0a12,0x8a1420,0xff7a2a,0xd8fff0,0x6ae0c0,0x7a3ac8,0xff7ae0,0x2a1a3a],name:'Umbra',sub:'Mare cremisi',ground:0x7a1020,edge:0x4a0a14,lane:0x7af0c8,sky:0x07040a,fog:0x1e0810,props:'cross',pc:0xd8fff0,orb:0xf0e8e0,dust:0x6a2a30,amb:'spark',hp:8,dmg:2.8,coin:5.5,cost:18000},
 ];
 const WEAPONS={
  blaster:{name:'Blaster',pl:0,price:0,wear:.05,rep:.5,col:0x37e0ff,rate:.16,dmg:10,desc:'Colpo singolo dritto, il più robusto'},
@@ -420,6 +420,17 @@ const stars=(()=>{const n=420,p=new Float32Array(n*3);for(let i=0;i<n;i++){const
 const railMat=new THREE.MeshBasicMaterial({color:0xffffff});
 for(const s of[-1,1])P('box',railMat,.08,.08,LEN,s*4.25,.04,-LEN/2+12,scene);
 const skyOrb=new THREE.Mesh(new THREE.IcosahedronGeometry(.5,1),new THREE.MeshStandardMaterial({color:0xffffff,fog:false,flatShading:true,roughness:.9,metalness:0,emissive:0x111111}));skyOrb.scale.setScalar(44);skyOrb.position.set(-40,34,-200);scene.add(skyOrb);
+/* Umbra: filamenti di luce che ricadono da un punto nel cielo (come un salice) + stelle a quattro punte. Due mesh statiche (alone e anima),
+   geometria rifatta solo al cambio di zona (skyFil), nessun costo per fotogramma */
+const SKYF={g:new THREE.Group(),h:null,c:null};scene.add(SKYF.g);SKYF.g.visible=false;
+function skyFil(n){const G=SKYF.g;G.visible=n>0;for(const m of[SKYF.h,SKYF.c])if(m){G.remove(m);m.geometry.dispose()}SKYF.h=SKYF.c=null;if(!n)return;
+ const ox=rnd(-25,25),oy=rnd(25,28),oz=-200,H=[],C=[],quad=(A,ax,ay,bx,by,w)=>{const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1,nx=-dy/l*w,ny=dx/l*w;A.push(ax-nx,ay-ny,oz,bx-nx,by-ny,oz,bx+nx,by+ny,oz,ax-nx,ay-ny,oz,bx+nx,by+ny,oz,ax+nx,ay+ny,oz)};
+ for(let k=0;k<n;k++){const side=k%2?1:-1,a=rnd(.1,1.25),sp=rnd(28,62),up=rnd(2,8),grav=rnd(16,30);let px=ox,py=oy;const st=12;
+  for(let t=1;t<=st;t++){const u=t/st,x=ox+side*Math.sin(a)*sp*u+rnd(-.9,.9),y=oy+up*u-grav*u*u+rnd(-.7,.7);quad(H,px,py,x,y,.9*(1-u*.5));quad(C,px,py,x,y,.22*(1-u*.6));
+   if(t>4&&Math.random()<.28){let qx=x,qy=y;const b=side*rnd(.2,.8);for(let j=1;j<4;j++){const nx=qx+Math.cos(b)*side*3+rnd(-.6,.6),ny=qy-rnd(1.5,3);quad(H,qx,qy,nx,ny,.5);quad(C,qx,qy,nx,ny,.12);qx=nx;qy=ny}}px=x;py=y}}
+ const st=(x,y,r,w)=>{quad(C,x-r,y,x+r,y,w);quad(C,x,y-r,x,y+r,w)};st(ox,oy,4.5,.22);st(ox,oy,1.4,.5);for(let k=0;k<7;k++)st(rnd(-90,90),rnd(14,34),rnd(1,2.2),.14);
+ const mk=(A,col)=>{const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(A,3));const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,fog:false,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;G.add(m);return m};
+ SKYF.h=mk(H,new THREE.Color(0xff5a1a).multiplyScalar(.55));SKYF.c=mk(C,new THREE.Color(0xffc09a).multiplyScalar(1.15))}
 const skyRing=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:0xffffff,fog:false,transparent:true,opacity:.55}));skyRing.scale.set(80,80,30);skyRing.position.copy(skyOrb.position);skyRing.rotation.set(1.2,.3,.2);scene.add(skyRing);
 const props=[];
 function buildProps(p){
@@ -450,6 +461,9 @@ function buildProps(p){
   else if(k==='column'){const c=rint(3,5);for(let j=0;j<c;j++){const h=s*rnd(1,3.2);P('cyl6',m,s*.42,h,s*.42,rnd(-.7,.7)*s,h/2,rnd(-.7,.7)*s,g)}}
   else if(k==='ruin'){const rm=MS(0x3a2a6a),br=Math.random()<.5;for(const sx of[-1,1])P('box',rm,s*.38,s*(br&&sx>0?1.1:2.2),s*.38,sx*s*.7,s*(br&&sx>0?.55:1.1),0,g);if(!br)P('box',MS(0x2c2747),s*2,s*.32,s*.5,0,s*2.3,0,g);g.userData.glow=P('oct',gm,s*.18,s*.42,s*.18,0,s*1.3,0,g)}
   else if(k==='float'){const f=new THREE.Group();f.position.y=f.userData.y0=s*2.4;g.add(f);g.userData.bob=f;P('dode',MS(0x2c2747),s*1.2,s*.75,s*1.1,0,0,0,f);P('oct',m,s*.28,s*.9,s*.28,0,-s*.7,0,f)}
+  else if(k==='cross'){/* Umbra: croce di luce piantata nel mare cremisi, un po' storta */const cm=MC.ucr||(MC.ucr=new THREE.MeshBasicMaterial({color:0xd8fff0})),h=s*rnd(1.6,2.6);g.rotation.z=rnd(-.12,.12);
+   P('box',cm,s*.12,h,s*.12,0,h/2,0,g);P('box',cm,s*.72,s*.12,s*.12,0,h*.74,0,g);P('cyl',MC.ucb||(MC.ucb=new THREE.MeshBasicMaterial({color:0x6ae0c0})),s*.5,.04,s*.5,0,.02,0,g)}
+  else if(k==='orb'){/* sfera rossa su un cumulo che cola nel mare (la "fonte" del mare cremisi) */P('cone',M(0x8a1420),s*1.5,s*1.6,s*1.5,0,s*.8,0,g);g.userData.glow=P('sph',GL(0xff3048),s*.9,s*.9,s*.9,0,s*1.95,0,g);P('cyl',M(0x4a0a12),s*2.4,.05,s*2.4,0,.03,0,g)}
   else{P('oct',m,s*.6,s*2.2,s*.6,0,s*1,0,g);g.userData.glow=P('oct',gm,s*.25,s*.9,s*.25,s*.5,s*.45,0,g)}
   const side=i%2?1:-1;g.position.set(side*rnd(WV.px[0],WV.px[1]),0,rnd(-150,14));g.rotation.y=rnd(0,6);g.userData.ph=rnd(0,6);
   castAll(g);pruneShadows(g,.4);btReg(g);scene.add(g);props.push(g);
@@ -500,13 +514,13 @@ function buildBorder(p){const bdL=(t,...a)=>bdLayer(...a,t);for(const L of BD)sc
   bdL('far',GEO.cyl6,M(0x2a1f1c),30,()=>{const h=rnd(.6,2.6);return{x:rnd(6,10.5),y:h*.5,z:Z(),sx:rnd(.35,.6),sy:h,sz:rnd(.35,.6),ry:rnd(0,1)}});
   bdL('mid',GEO.oct,M(0x140c0c),22,()=>{const h=rnd(.3,.8);return{x:rnd(5,7.8),y:h*.4,z:Z(),sx:h*.35,sy:h,sz:h*.35,rz:rnd(-.4,.4),ry:rnd(0,6)}});
   const vs=spots(bdN('acc',10),5.3,7);bdL('=acc',GEO.cyl,M(0x3a2a24),vs.length,i=>({...vs[i],y:.08,sx:.45*vs[i].s,sy:.16,sz:.45*vs[i].s}));bdL('=acc',GEO.cyl,BM(0xff6a00),vs.length,i=>({...vs[i],y:.17,sx:.26*vs[i].s,sy:.02,sz:.26*vs[i].s}))}
- else{/* Umbra: cristalli, rovine antiche, rocce sospese e squarci nel vuoto */
-  bdL('fine',GEO.oct,M(p.pc),64,()=>{const h=rnd(.25,.8);return{x:rnd(4.8,7.5),y:h*.42,z:Z(),sx:h*.3,sy:h,sz:h*.3,rz:rnd(-.35,.35),ry:rnd(0,6)}});
-  bdL('far',GEO.cyl6,M(0x3a2a6a),16,()=>{const h=rnd(.5,2.4);return{x:rnd(5.6,9),y:h*.5,z:Z(),sx:.36,sy:h,sz:.36,rz:Math.random()<.3?rnd(.2,.5):0,ry:rnd(0,1)}});
-  const rf=spots(bdN('patch',8),5.6,8);bdL('=patch',GEO.cyl,BM(0x7a3ac8),rf.length,i=>({...rf[i],y:.01,sx:1.2*rf[i].s,sy:.02,sz:.7*rf[i].s}));bdL('=patch',GEO.cyl,BM(0x05030a),rf.length,i=>({...rf[i],y:.025,sx:1.02*rf[i].s,sy:.02,sz:.56*rf[i].s}));
-  bdL('float',GEO.dode,M(0x2c2747),12,()=>{const s=rnd(.4,.9);return{x:rnd(6.5,10),y:rnd(1.4,2.6),z:Z(),sx:s,sy:s*.8,sz:s,ry:rnd(0,6),bob:.25,spin:.2}});
-  const ps=posts(bdN('post',12));bdL('=post',GEO.box,M(0x1a1630),ps.length,i=>({...ps[i],y:.55,sx:.16,sy:1.1,sz:.16}));bdL('=post',GEO.oct,BM(0xa77bff),ps.length,i=>({...ps[i],y:1.25,sx:.16,sy:.26,sz:.16,spin:1.2}));
-  bdL('spark',GEO.oct,BM(0xc6a8ff),16,()=>({x:rnd(5.4,7.4),y:rnd(.9,1.6),z:Z(),sx:.09,sy:.18,sz:.09,bob:.12,spin:.8}))}
+ else{/* Umbra: mare cremisi e campo di croci di luce (2 InstancedMesh: aste e traverse), croci alte sul fondo, increspature chiare, isole sospese, stelle a quattro punte */
+  const cr=spots(bdN('fine',90),4.9,8.2).map(o=>({...o,h:rnd(.35,.95)*o.s,t:rnd(-.18,.18)})),cm=BM(0xd8fff0);
+  bdL('=fine',GEO.box,cm,cr.length,i=>{const o=cr[i];return{...o,y:o.h*.5,sx:.045,sy:o.h,sz:.045,rz:o.t,ry:o.r}});bdL('=fine',GEO.box,cm,cr.length,i=>{const o=cr[i];return{...o,x:o.x-Math.sin(o.t)*o.h*.24,y:o.h*.74,sx:o.h*.34,sy:.04,sz:.04,rz:o.t,ry:o.r}});
+  const fc=spots(bdN('far',14),7.5,11).map(o=>({...o,h:rnd(2,3.6)*o.s,t:rnd(-.1,.1)}));bdL('=far',GEO.box,BM(0xb8f5e0),fc.length,i=>({...fc[i],y:fc[i].h*.5,sx:.14,sy:fc[i].h,sz:.14,rz:fc[i].t}));bdL('=far',GEO.box,BM(0xb8f5e0),fc.length,i=>({...fc[i],y:fc[i].h*.74,sx:fc[i].h*.32,sy:.13,sz:.13,rz:fc[i].t}));
+  const rf=spots(bdN('patch',10),5.4,8.5);bdL('=patch',GEO.tor,BM(0x8a1420),rf.length,i=>({...rf[i],y:.02,sx:1.1*rf[i].s,sy:1.1*rf[i].s,sz:.12,rx:Math.PI/2}));bdL('=patch',GEO.tor,BM(0x6ae0c0),rf.length,i=>({...rf[i],y:.025,sx:.55*rf[i].s,sy:.55*rf[i].s,sz:.1,rx:Math.PI/2}));
+  bdL('float',GEO.dode,M(0x2a1a3a),12,()=>{const s=rnd(.4,.9);return{x:rnd(6.5,10),y:rnd(1.4,2.6),z:Z(),sx:s,sy:s*.8,sz:s,ry:rnd(0,6),bob:.25,spin:.2}});
+  const sp=spots(bdN('spark',14),5.4,8);bdL('=spark',GEO.box,BM(0xffffff),sp.length*2,i=>{const o=sp[i>>1];return{...o,y:1.2+(o.s-1)*1.5,sx:i&1?.04:.36,sy:i&1?.36:.04,sz:.04,bob:.12}})}
  bdUpd(0)}
 /* ================= VARIANTI DEL MONDO: a ogni giro il pianeta cambia zona =================
  Ogni variante e' coerente col bioma: densita' dei dettagli di bordo (bd per tag), altezze (h), tipi di sfondo (mix),
@@ -531,10 +545,10 @@ const WVAR=[
   {n:'Fiumi di lava',bd:{pool:2.6,patch:2.6,far:.7},hemi:1.08,g:{pat:'lava'}},
   {n:'Bocche vulcaniche',bd:{acc:3,mid:1.4},amb:2.2,wx:2.4,fog:[30,90],g:{pat:'cracks',f:.36}},
   {n:'Colonnato nero',bd:{far:2.2},h:{far:1.6},mix:{lava:.8,column:1.4},ps:[1,2.8],px:[6,18],g:{pat:'patches'}}],
- [{n:'Cristalli del vuoto',g:{pat:'speck'}},
-  {n:'Rovine antiche',bd:{far:2.4,post:1.5},h:{far:1.5},mix:{crystal:.6,ruin:1.4},g:{pat:'patches'}},
-  {n:'Squarci',bd:{patch:3,spark:2},amb:1.8,wx:1.8,hemi:.9,g:{pat:'veins'}},
-  {n:'Arcipelago sospeso',bd:{float:3.2,spark:1.6},h:{float:1.4},mix:{crystal:1,float:1},g:{pat:'speck'}}]];
+ [{n:'Riva cremisi',mix:{cross:1,orb:.12},g:{pat:'veins'},fil:10},
+  {n:'Campo delle croci',bd:{fine:2.2,far:2.2,spark:1.4},h:{far:1.3},mix:{cross:1.6,orb:.1},pk:1.4,g:{pat:'veins',f:.4},fil:8},
+  {n:'Cielo spezzato',bd:{patch:2.4,spark:2.4},amb:1.8,wx:1.8,hemi:.88,mix:{cross:.8,orb:.25},g:{pat:'veins'},fil:18},
+  {n:'Arcipelago sospeso',bd:{float:3.2,spark:1.6},h:{float:1.4},mix:{cross:.7,float:1},g:{pat:'speck'},fil:8}]];
 function worldRoll(i){const L=WVAR[i];let k;do k=rint(0,L.length-1);while(L.length>1&&k===wvLast[i]);wvLast[i]=k;const v=L[k];WV={...WV0,...v,g:{...WV0.g,...(v.g||{})},rnd:1,src:v}}
 /* nome della zona nella lingua attuale; wvKey = nome italiano (chiave delle battute di Zarko) */
 const wvName=()=>WV.src?WV.src.n:WV.n,wvKey=()=>WV.src?(WV.src.__it&&WV.src.__it.n!=null?WV.src.__it.n:WV.src.n):WV.n;
@@ -557,7 +571,7 @@ function drawGround(){const g=gc.getContext('2d'),G=WV.g,lc=new THREE.Color(PL.l
  gtex.needsUpdate=true}
 /* applica la variante corrente: terreno, sfondo, bordi, nebbia, luci e cielo */
 function worldApply(i){const r=WV.rnd,j=(a,b)=>r?rnd(a,b):(a+b)/2;
- drawGround();buildProps(PL);buildBorder(PL);
+ drawGround();buildProps(PL);buildBorder(PL);skyFil(i===4?(WV.fil||10):0);
  scene.fog.near=WV.fog[0];scene.fog.far=WV.fog[1];
  const dark=i>=3;hemiBase=(dark?.55:.62)*WV.hemi*j(.93,1.07);hemi.intensity=hemiBase;sun.intensity=(dark?1.4:1.6)*WV.sun*j(.92,1.06);
  if(r)sun.position.set(rnd(-6,9),rnd(12,16),rnd(4.5,9));else sun.position.set(6,14,7);
@@ -821,7 +835,7 @@ function robotEmit(dt,sp){
    else if(pr==='ice'&&q<.85)FXD.add({x,y:.1,z:.7,vx:s*rnd(.4,1.4),vy:rnd(1.8,3.2),vz:rnd(1,2.6),g:10,life:rnd(.4,.6),s0:.06,s1:.01,vr:rnd(-8,8),c:CC(q<.4?0xffffff:0xdff6ff),scroll:1});
    else if(pr==='tree'&&q<.6)FXD.add({x,y:.1,z:.7,vx:s*rnd(.3,1.1),vy:rnd(1.6,2.8),vz:rnd(1,2.2),g:13,bounce:1,floor:.04,life:.6,s0:.06,s1:.04,vr:rnd(-8,8),c:CC(q<.3?0x3a2a14:0x3c9a2a),scroll:1});
    else if(pr==='lava'&&q<.75)FXG.add({x,y:.08,z:.7,vx:s*rnd(.2,.7),vy:rnd(1.2,2.6),vz:rnd(.5,1.6),g:3,life:rnd(.35,.6),s0:.05,s1:0,c:CC(q<.4?0xffb000:0xff6a00),scroll:1});
-   else if(pr==='crystal'&&q<.55)FXG.add({x,y:.1,z:.7,vx:s*rnd(.1,.5),vy:rnd(.6,1.4),vz:rnd(.4,1.2),drag:1.5,life:rnd(.4,.7),s0:.05,s1:0,c:CC(q<.25?0xffffff:0xc6a8ff),scroll:1});}}
+   else if(pr==='cross'&&q<.55)FXG.add({x,y:.1,z:.7,vx:s*rnd(.1,.5),vy:rnd(.6,1.4),vz:rnd(.4,1.2),drag:1.5,life:rnd(.4,.7),s0:.05,s1:0,c:CC(q<.25?0xffffff:0xff3048),scroll:1});}}
 }
 const TRK=(()=>{const c=document.createElement('canvas');c.width=16;c.height=16;const x=c.getContext('2d');x.fillStyle='#fff';for(let i=0;i<4;i++)x.fillRect(1,i*4,14,2);x.globalAlpha=.45;for(let i=0;i<4;i++)x.fillRect(1,i*4+2,14,1);const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;return t})();
 const TKmat=new THREE.MeshBasicMaterial({map:TRK,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
@@ -1166,7 +1180,7 @@ const PLORE=[
  'Un mondo congelato dove il sole è solo un ricordo. La vita sopravvive nelle sacche di salamoia sotto il ghiaccio ed esce soltanto per cacciare calore. Il motore del rover, per loro, è un falò in mezzo al nulla.',
  'Una giungla che non dorme mai. Piante e insetti sono collegati da una rete di spore che condivide fame e paura: quando un esemplare ti vede, ti vede tutta la foresta. L’aria è acida e l’unica regola è crescere più in fretta degli altri.',
  'Un pianeta fornace. La vita qui è minerale: creature di roccia che si nutrono del calore delle colate e, raffreddandosi, tornano pietra. Ogni eruzione è una nascita, ogni crosta un cimitero.',
- 'Un mondo dove la luce è cibo e i cristalli pensano. Le creature sono frammenti di una mente antica andata in pezzi, che cercano di ricomporsi assorbendo ogni bagliore. Il tuo rover, carico di energia, è il pasto più ricco da secoli.',
+ 'Un mondo arrivato alla fine. Un mare cremisi ha sommerso tutto, migliaia di croci di luce segnano i punti dove la vita si è sciolta e dal cielo ricadono filamenti di fuoco. Le creature che restano sono frammenti di una mente antica andata in pezzi: cercano di ricomporsi assorbendo ogni bagliore, e il tuo rover è il più luminoso da secoli.',
 ];
 const ROLEOF={scarabeo:'Volatore',sciame:'Sciame',corazzato:'Corazzato',torretta:'Sentinella',bombarda:'Bombardiere'};
 /* i ruoli restano chiavi italiane (icone BXIC); a schermo passano da roleT */
@@ -3064,11 +3078,11 @@ const PVC=[
   props:[{n:7,k:'volcano',c:0x2a1a1a,w:h=>h>.55,s:[.9,1.3]}],
   embers:{n:70,c:[0xffb000,0xff6a00,0xfff07a]},
   moons:[{r:.13,d:1.95,sp:.6,c:0x7a2a10,ph:4,inc:.2}]},
- {seed:31,f:1.8,amp:.075,atm:0xa020ff,ai:1.2,amb:0x1a1040,tilt:.45,
+ {seed:31,f:1.8,amp:.075,atm:0xff5a1a,ai:1.1,amb:0x1e0810,tilt:.45,
   sh:h=>h,
-  col:(h,lat,n)=>Math.abs(n-.5)<.03?[0xa020ff,1]:h<.3?[0x100620]:h<.55?[0x1a1040]:h<.75?[0x2a0a5a]:[0x3a2a6a],
-  props:[{n:18,k:'crystal',c:[0xff00d8,0xa020ff,0x00ff9a],w:()=>true,s:[.8,1.6],glow:1}],
-  belt:{n:64,r:[1.45,1.9],c:[0xff7ae0,0x5a10b0,0xa020ff],s:[.02,.05],band:[1.55,1.62,0x5a10b0],y:.02,shard:1,glow:1},
+  col:(h,lat,n)=>Math.abs(n-.5)<.03?[0xff7a2a,1]:h<.42?[0x4a0a12]:h<.6?[0x8a1420]:h<.78?[0x1e0810]:[0x2a1a3a],
+  props:[{n:26,k:'cross',c:[0xd8fff0,0x6ae0c0,0xffffff],w:h=>h>=.42,s:[.8,1.5],glow:1}],
+  belt:{n:64,r:[1.45,1.9],c:[0xff7a2a,0x8a1420,0xffc09a],s:[.02,.05],band:[1.55,1.62,0x4a0a12],y:.02,shard:1,glow:1},
   moons:[]},
 ];
 function pvGeo(k){let g;
@@ -3078,6 +3092,7 @@ function pvGeo(k){let g;
  else if(k==='flower'){g=new THREE.OctahedronGeometry(.035,0);g.translate(0,.05,0)}
  else if(k==='volcano'){g=new THREE.ConeGeometry(.13,.17,6,1,true);g.translate(0,.06,0)}
  else if(k==='crystal'){g=new THREE.OctahedronGeometry(.06,0);g.scale(.8,3,.8);g.translate(0,.1,0)}
+ else if(k==='cross'){const a=new THREE.BoxGeometry(.018,.16,.018).translate(0,.08,0).toNonIndexed(),b=new THREE.BoxGeometry(.08,.016,.016).translate(0,.115,0).toNonIndexed(),pa=a.attributes.position.array,pb=b.attributes.position.array,ab=new Float32Array(pa.length+pb.length);ab.set(pa);ab.set(pb,pa.length);g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(ab,3));g.computeVertexNormals()}
  return g}
 function pvBuild(i){
  const p=PLANETS[i],c=PVC[i],rnd=pvRng(c.seed*977+5),S=new THREE.Scene(),o={S,c,spin:new THREE.Group(),tilt:new THREE.Group(),anim:[]};
@@ -3993,8 +4008,8 @@ const ZK={
   'Palude acida':'Palude acida: qui le munizioni si sciolgono a guardarle. Ricarica, ricarica!','Foresta fitta':'Foresta fitta: le cose ti arrivano addosso dai lati. Tieni le corsie libere.',
   'Campi di basalto':'Campi di basalto: i massi qui rotolano da soli. A volte verso di te.','Fiumi di lava':'Fiumi di lava, panorama splendido. Non sporgerti per la foto.',
   'Bocche vulcaniche':'Le bocche vulcaniche sputano lapilli. Dove vedi il cerchio rosso, non restare.','Colonnato nero':'Il colonnato nero: pietra antica, fuoco nuovo. Io vendo entrambi.',
-  'Cristalli del vuoto':'I cristalli del vuoto riflettono tutto. Anche i colpi. Anche le cattive idee.','Rovine antiche':'Queste rovine erano un mercato, una volta. Concorrenza estinta. Bene così.',
-  'Squarci':'Negli squarci il vuoto ti tira per i cingoli. Non farti risucchiare prima di pagare.','Arcipelago sospeso':'Arcipelago sospeso: isole che galleggiano nel nulla. Come i miei margini di guadagno.'},
+  'Riva cremisi':'Il mare qui è rosso e caldo. Non chiedermi di cosa è fatto: non lo voglio sapere nemmeno io.','Campo delle croci':'Tutte quelle croci di luce... Non toccarle, non contarle, e soprattutto non venderle. Ci ho provato.',
+  'Cielo spezzato':'Senti come crepita il cielo? Quei fili di fuoco cadono da giorni. Ho chiuso l’ombrellone, per sicurezza.','Arcipelago sospeso':'Arcipelago sospeso: isole che galleggiano nel nulla. Come i miei margini di guadagno.'},
  /* boss appena battuto */
  boss:[['Il Divoraferro in pezzi! Quella punta di trivella la rivendo come cavatappi. Molto grande.','Hai battuto il Divoraferro? Ho sentito tremare le dune fin qui e ho rovesciato il cocktail.','Niente più verme sotto la sabbia. Le dune di Ferrox ringraziano. Io pure: tonnellate di rottame di prima scelta.'],
   ['Il Serafino di Cristallo è andato in frantumi davanti a te! Ho i brividi, e non per il freddo.','Hai abbattuto il Serafino? Raccogli pure le schegge: le uso come ghiaccio nei cocktail.','Il Serafino di Cristallo si è chiuso per sempre. Nivalis stanotte dormirà più tranquilla. Io no: troppo entusiasmo.'],
@@ -4580,7 +4595,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(b&&!b.
    Stessa struttura degli oggetti italiani: applyLang() sostituisce i campi (e rimette gli originali tornando all'italiano).
    Nomi propri dei pianeti invariati. Le battute di Zarko sono adattate, non tradotte parola per parola. */
 const LGEN={
- PLANETS:[{sub:'Rust Desert'},{sub:'Ice Plains'},{sub:'Toxic Jungle'},{sub:'Lava Fields'},{sub:'Void Crystals'}],
+ PLANETS:[{sub:'Rust Desert'},{sub:'Ice Plains'},{sub:'Toxic Jungle'},{sub:'Lava Fields'},{sub:'Crimson Sea'}],
  WEAPONS:{
   blaster:{name:'Blaster',desc:'Single straight shot, the toughest of the lot'},
   ventaglio:{name:'Spread',desc:'A fan of shots across every lane'},
@@ -4624,7 +4639,7 @@ const LGEN={
  GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies, on every planet'}},
  EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{5:'A swarm of two drones',10:'Four drones with explosive missiles'},
   criogeno:{5:'Wider cone: five shards',10:'Frozen enemies shatter into fragments'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},acido:{5:'Bigger, longer-lasting puddles',10:'Two globs per launch'},boomerang:{5:'Two blades per throw',10:'Three bigger blades'},aculei:{5:'Double row of spines',10:'Poison spines'},mine:{5:'Two mines per throw',10:'Cluster mines'},fiamma:{5:'Longer jet',10:'Wider flame, double burn'},meteora:{5:'Three meteors per call',10:'Four meteors that leave lava behind'},doppietta:{5:'Nine pellets',10:'Incendiary buckshot'},gatling:{5:'Twin rotary barrel',10:'Explosive tracers'},buconero:{5:'Wider, longer pull',10:'Devastating collapse'},prisma:{5:'The beam splits in two',10:'The beam splits in three'},sonico:{5:'Wider wave',10:'A wave across the whole road'},cristallo:{5:'Five fragments per impact',10:'Fragments split again'}},
- WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Void Crystals'},{n:'Ancient Ruins'},{n:'Rifts'},{n:'Floating Archipelago'}]],
+ WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Crimson Shore'},{n:'Field of Crosses'},{n:'Shattered Sky'},{n:'Floating Archipelago'}]],
  SPEC:{
   ferrocola:{name:'Buzzer',info:{short:'Mine survey drone, with a claw and a red eye.',lore:'It mapped iron seams for the Halvar company. The security system repurposed it: now it spots intruders and throws itself at them.',tip:'It flies low and straight down its lane: shoot it before it arrives, or dodge at the last second.'}},
   limaglia:{name:'Whirler',info:{short:'A flying cutting disc: it never travels alone.',lore:'It used to slice the mine’s container plating. With nothing left to cut, the discs move in packs and chase anything metal that moves.',tip:'They zigzag in groups: area weapons stop the whole pack at once.'}},
@@ -4674,7 +4689,7 @@ const LGEN={
   'A frozen world where the sun is just a memory. Life survives in brine pockets under the ice and comes out only to hunt for heat. To them, the rover’s engine is a campfire in the middle of nowhere.',
   'A jungle that never sleeps. Plants and insects are linked by a spore network that shares hunger and fear: when one of them sees you, the whole forest sees you. The air is acidic, and the only rule is to grow faster than everyone else.',
   'A furnace planet. Life here is mineral: rock creatures that feed on the heat of the lava flows and turn back to stone as they cool. Every eruption is a birth, every crust a graveyard.',
-  'A world where light is food and crystals think. Its creatures are fragments of an ancient mind that shattered, trying to piece themselves together by absorbing every glimmer. Your rover, full of energy, is the richest meal in centuries.'],
+  'A world that has reached its end. A crimson sea has drowned everything, thousands of crosses of light mark where life dissolved, and threads of fire rain down from the sky. The creatures left are fragments of an ancient mind that shattered: they try to piece themselves together by absorbing every glimmer, and your rover is the brightest thing in centuries.'],
  COINT:[{n:'Common'},{n:'Uncommon'},{n:'Rare'},{n:'Super rare'},{n:'Ultra rare'}],
  STX:{gelo:{n:'FROST'},torpore:{n:'TORPOR'},visco:{n:'STUCK'},fuoco:{n:'BURNING'},veleno:{n:'POISON'},spine:{n:'SPINES'},acido:{n:'ACID'},risucchio:{n:'DRAIN'},emp:{n:'EMP'},gelarma:{n:'FROZEN GUN'},buio:{n:'DARKNESS'},cenere:{n:'ASH'},abbaglio:{n:'GLARE'}},
  ES:{
@@ -4745,8 +4760,8 @@ LGEN.ZK={
   'Palude acida':'Acid swamp: ammo melts here if you so much as look at it. Reload, reload!','Foresta fitta':'Deep forest: things come at you from the sides. Keep your lanes clear.',
   'Campi di basalto':'Basalt fields: boulders here roll all by themselves. Sometimes toward you.','Fiumi di lava':'Lava rivers, gorgeous view. Don’t lean out for the photo.',
   'Bocche vulcaniche':'The volcanic vents spit lapilli. Wherever you see a red circle, don’t stay.','Colonnato nero':'The black colonnade: ancient stone, fresh fire. I sell both.',
-  'Cristalli del vuoto':'The void crystals reflect everything. Shots too. Bad ideas too.','Rovine antiche':'These ruins used to be a market. Competition: extinct. Fine by me.',
-  'Squarci':'In the rifts the void tugs at your treads. Don’t get sucked in before you pay.','Arcipelago sospeso':'Floating archipelago: islands drifting in nothing. Like my profit margins.'},
+  'Riva cremisi':'The sea here is red and warm. Don’t ask me what it’s made of: I don’t want to know either.','Campo delle croci':'All those crosses of light... Don’t touch them, don’t count them, and above all don’t sell them. I tried.',
+  'Cielo spezzato':'Hear the sky crackle? Those threads of fire have been falling for days. I folded the beach umbrella, just in case.','Arcipelago sospeso':'Floating archipelago: islands drifting in nothing. Like my profit margins.'},
  boss:[['Ironmaw in pieces! I’ll resell that drill bit as a corkscrew. A big one.','You beat Ironmaw? I felt the dunes shake from here and spilled my cocktail.','No more worm under the sand. Ferrox’s dunes thank you. So do I: tons of top-quality scrap.'],
   ['The Crystal Seraph shattered right in front of you! I’ve got chills, and not from the cold.','You brought down the Seraph? Pick up the shards: I’ll use them as ice in the cocktails.','The Crystal Seraph has closed for good. Nivalis will sleep easier tonight. I won’t: too excited.'],
   ['The Spore Mother got pruned! What a gardener you are.','You took down the Spore Mother? Finally you can breathe. Sort of.','Spore Mother defeated: the seedlings are looking for a new mom now. Don’t look at me.'],
