@@ -152,10 +152,10 @@ function bsExtras(pl,g,r){const a=BSAN[pl],ac=r.accM,mt=MS(0x8b93a1),dk=MS(0x2b2
     che girano orizzontali a velocita' diverse e una luce morbida SG al centro (r.impM colore che pulsa, r.impK anelli, r.impH luce) */
  const xo=new THREE.Group();r.impY=Math.min(a.top+1.5,3.7);xo.position.set(0,r.impY,a.top+1.5>3.7?-.9:0);/* tetto: sopra ~5,4 m la barra del boss la coprirebbe; sui boss alti sta dietro la testa */g.add(xo);r.xImp=xo;const xi=new THREE.Group();xi.rotation.x=.3;xo.add(xi);r.impT=xi;/* aureola inclinata verso la camera (si legge come anello), anelli cinetici orizzontali */r.impM=new THREE.MeshBasicMaterial({color:0x5a0008});const bk=MS(0x080003);
  const tr=(rad,th,mt)=>{const t=P('tor',mt,rad*2,rad*2,th,0,0,0,xi);t.rotation.x=Math.PI/2;return t};
- tr(1.25,3.2,r.impM);tr(1.47,1.3,bk);tr(1.04,1.3,bk);P('sph',MS(0x050002),1,1,1,0,0,0,xi);/* eclisse: sfera nera al centro, la luce rossa le fa da corona */
+ tr(1.25,3.2,r.impM);tr(1.47,1.3,bk);tr(1.04,1.3,bk);
  r.impK=[[1.85,22,GL(0x8a0010),.06,.55,.07],[2.3,16,bk,-.14,-.38,-.05],[2.8,30,ADDM(0x5a0008),.12,.9,.03]].map(([rad,n,mt,y,sp,tx])=>{const k=new THREE.Group();k.position.y=y;k.rotation.x=tx;xo.add(k);
   for(let i=0;i<n;i++){const an=i/n*Math.PI*2;P('box',mt,rad*Math.PI*2/n*.55,.06,.1,Math.cos(an)*rad,0,Math.sin(an)*rad,k).rotation.y=-an+Math.PI/2}k.userData.sp=sp;return k});
- r.impH=esHalo(xi,0xb0001a,.75,2.6,2.6,2.6,0,0,0,0);r.impH.userData.vis=xo;r.impH.userData.off=-.45;delete xi.userData.sgl;SG.ext.push(r.impH);
+ 
  for(const k of['xSpk','xPl','xOrb','xHorn','xSh','xImp'])r[k].visible=false}
 function bsVariant(e){const b=e.bs,r=e.r,d=e.d,pl=b.pl;b.mods=[];b.vs=1;b.imp=0;
  for(const k of['xSpk','xPl','xOrb','xHorn','xSh','xImp'])r[k].visible=false;r.bM.color.setHex(d.col);r.accM.color.setHex(d.acc).multiplyScalar(HG);
@@ -166,7 +166,7 @@ function bsVariant(e){const b=e.bs,r=e.r,d=e.d,pl=b.pl;b.mods=[];b.vs=1;b.imp=0;
  if(Math.random()<.5){const ex=pick(['xSpk','xPl','xOrb','xHorn']);r[ex].visible=true}
  /* Ascesa: corpo scurito, accenti rosso scuro, aureola, sempre Rabbioso */
  if(impCyc()){b.imp=1;r.xImp.visible=true;{/* boss bassi: aureola sopra la testa; boss alti (la testa finirebbe sotto la barra del boss): nimbo inclinato verso la camera dietro la parte alta del corpo */
-  const sc=1.45*b.vs,top=BSAN[pl].top,tall=(top+1.5)*sc>5.1;r.impY=tall?4.35/sc:top+1.5;r.xImp.position.set(0,r.impY,tall?-1.4:0);r.impT.rotation.x=tall?1.05:.3;r.xImp.scale.setScalar(tall?1.3:1)}r.bM.color.multiplyScalar(.5);r.accM.color.setHex(0xc0001a).multiplyScalar(HG);b.ac=0xc0001a;if(!b.mods.includes('rabbioso'))b.mods.push('rabbioso')}
+  /* sempre un'aureola: anello orizzontale (appena inclinato verso la camera) sospeso sopra la testa, mai attraverso il corpo */r.impY=BSAN[pl].top+.8;r.xImp.position.set(0,r.impY,0);r.impT.rotation.x=.22;r.xImp.scale.setScalar(.85)}r.bM.color.multiplyScalar(.5);r.accM.color.setHex(0xc0001a).multiplyScalar(HG);b.ac=0xc0001a;if(!b.mods.includes('rabbioso'))b.mods.push('rabbioso')}
  r.g.scale.setScalar(1.45*b.vs);return b.mods.map(m=>BSMOD[m].adj).join(' · ')}
 const bsHas=(b,m)=>b.mods&&b.mods.includes(m);
 function bsShield(e){const b=e.bs;b.shield=true;e.inv=true;e.r.xSh.visible=true;e.tchg=0;arWarnHide();b.st='rec';b.tt=1.2;banner($t('Scudo attivo','Shield up'),$t('Distruggi i nuclei','Destroy the cores'));SND.shieldUp();
@@ -284,7 +284,7 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(r.xOrb.visi
   r.pup.scale.set(b.st==='tele'?.45:1,1,b.st==='tele'?.45:1);r.rings.forEach((m,k)=>{m.rotation.z+=dt*(.5+k*.3)*(ph2?2:1)});r.crown.rotation.y=Math.sin(e.t*.7)*.2;r.ten.forEach((t,k)=>{t.rotation.x=Math.sin(e.t*2+k)*.3;t.rotation.z=Math.cos(e.t*1.6+k)*.3});yy+=Math.sin(e.t*1.2)*.2}
  if(b.imp&&r.xImp.visible){/* aureola: pulsa da nero a rosso scuro (piu' veloce in furia, piena durante la carica), anelli cinetici, onda orizzontale a ogni picco */
   const tl=b.st==='tele',pu=.5+.5*Math.sin(e.t*(ph2?7.5:5.2)),hi=Math.min(1,pu+(tl?c*.8:0));
-  r.impM.color.setRGB(.02+.42*hi,0,.006+.03*hi).multiplyScalar(HG);r.impH.userData.i=.12+.95*hi*hi;
+  r.impM.color.setRGB(.02+.42*hi,0,.006+.03*hi).multiplyScalar(HG);
   r.impT.rotation.y+=dt*(ph2?1.1:.6);r.xImp.position.y=r.impY+Math.sin(e.t*1.3)*.08;for(const k of r.impK)k.rotation.y+=dt*k.userData.sp*(ph2?1.7:1)*(tl?1+2.5*c:1);
   if(pu>.96&&!b.ipk){b.ipk=1;const w=r.xImp.matrixWorld.elements;fx.ring(w[12],w[13],w[14],0x8a0010,4.6,.9);SG.cross(w[12],w[13],w[14],0xb0001a,ph2?4.2:3,.22,.45,.55)}else if(pu<.5)b.ipk=0}
  if(ph2&&Math.random()<dt*12)FXG.add({x:e.x+rnd(-1.6,1.6),y:rnd(.5,3.5),z:e.z+rnd(-1,1),vx:0,vy:rnd(1,2),vz:0,life:.5,s0:.12,s1:0,c:CC(ARACC[b.pl]),scroll:0});
