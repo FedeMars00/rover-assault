@@ -557,6 +557,14 @@ const ARS={
  bossShot(p){N({d:.2,v:.12,q:['bandpass',1200,400,1],pan:p,dst:true});T({type:'square',f:420,f2:110,d:.2,v:.05,pan:p,q:['lowpass',3000]});T({type:'sine',f:120,f2:50,d:.2,v:.15})},
  bossCall(p){FM({f:mf(57),d:.7,v:.05,ratio:1.5,idx:4,rev:.5,pan:p});T({t:.1,type:'sawtooth',f:mf(64),f2:mf(52),d:.6,v:.03,q:['lowpass',2000],rev:.4})},
  bossDie(p){N({d:2.6,v:.4,q:['lowpass',2600,60],rev:.6,dst:true});T({type:'sine',f:70,f2:18,d:2.4,v:.45});T({type:'sawtooth',f:300,f2:30,d:2,v:.08,dst:true,q:['lowpass',1500,100]});tinkle(20,2,0,.018)},
+ /* Vespera (boss finale di Umbra): coro che scende, carillon un po' stonato, applauso enorme, occhi che si aprono, costellazione, porcellana che va in pezzi */
+ vsDesc(p){[0,7,12,16,19].forEach((s,i)=>T({t:i*.2,type:'triangle',f:mf(48+s),d:3.2-i*.15,v:.03,a:1.1,vib:[4.5,mf(48+s)*.012],q:['lowpass',2400],rev:.8}));tinkle(14,2.6,p,.012);T({type:'sine',f:mf(36),d:3,v:.12,a:1})},
+ vsLull(p){if(!ok('vsl',300))return;[76,74,72,71,69,71,72,67].forEach((m,i)=>MT({t:i*.14,f:mf(m)*(1+(i%3?.006:-.009)),d:.55,v:.022,pan:p,rev:.6,rat:[1,3,5.2]}))},
+ vsFall(p){if(!ok('vsf',70))return;T({type:'sine',f:2400,f2:500,d:.3,v:.028,pan:p,rev:.5});N({t:.22,d:.25,v:.12,q:['bandpass',2200,600,1.5],pan:p,rev:.4});T({t:.22,type:'sine',f:160,f2:60,d:.25,v:.16})},
+ vsClap(p){N({d:.35,v:.45,a:.005,q:['lowpass',1600,200],pan:p,dst:true,rev:.6});T({type:'sine',f:85,f2:35,d:.4,v:.45});[0,3,7].forEach(s=>T({type:'triangle',f:mf(55+s),d:1.2,v:.022,a:.05,rev:.8}))},
+ vsOpen(p){if(!ok('vso',600))return;[0,5,10,15].forEach((s,i)=>MT({t:i*.07,f:mf(79+s),d:.9,v:.02,pan:p,rev:.7}));T({type:'sine',f:mf(43),f2:mf(31),d:1.2,v:.1})},
+ vsStars(p){tinkle(16,.5,p,.02);FM({t:.02,f:880,f2:2200,d:.4,v:.04,ratio:2.01,idx:6,pan:p,rev:.5});N({d:.35,v:.15,q:['highpass',3000],pan:p})},
+ vsDie(p){tinkle(40,2.4,p,.022);[0,4,7,11,14].forEach((s,i)=>T({t:.2+i*.25,type:'triangle',f:mf(60+s),d:2.4,v:.03,a:.4,vib:[4,3],rev:.9}))},
  bossClear(p){[0,4,7,12,16,19,24].forEach((s,i)=>T({t:i*.09,type:'square',f:mf(67+s),d:.5,v:.035,q:['lowpass',5000],rev:.4,dl:.25}));[0,4,7].forEach(s=>T({t:.7,type:'triangle',f:mf(79+s),d:1.6,v:.03,rev:.6}))},
 };
 for(let k=0;k<5;k++)ARS['bossSlam'+k]=function(p){N({d:.6,v:.3,q:['lowpass',2200,120],pan:p,dst:true,rev:.4});T({type:'sine',f:90-k*6,f2:30,d:.5,v:.4});MT({f:[300,1400,600,240,800][k],d:.6,v:.03,pan:p,rev:.4,rat:[1,2.3,3.9]});if(k===1||k===4)tinkle(10,.6,p,.016);if(k===3)grains(10,.6,{v:.04,pan:p,q:['highpass',3500]})};
