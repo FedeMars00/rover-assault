@@ -2063,7 +2063,7 @@ function updEntities(dt){
   s.m.position.set(s.x,s.y,s.z);
   if(rm){put(s.k,s.m);shots.splice(i,1)}
  }
- for(let i=eshots.length-1;i>=0;i--){const s=eshots[i];if(s.def){if(esStep(s,dt)){put(s.k,s.m);eshots.splice(i,1)}continue}const pz=s.z;s.x+=s.vx*dt;s.z+=(s.vz+(s.ex?S*.3:0))*dt;s.m.position.set(s.x,s.y,s.z);s.m.children[1].scale.setScalar((s.ex?.95:.7)*(1+.25*Math.sin(T*30+i)));s.m.rotation.y+=dt*6;if(s.m.userData.bl)s.m.userData.bl.visible=(T*7|0)%2===0;
+ for(let i=eshots.length-1;i>=0;i--){const s=eshots[i];if(s.def){if(esStep(s,dt)){put(s.k,s.m);eshots.splice(i,1)}continue}const pz=s.z;s.x+=s.vx*dt;s.z+=(s.vz+(s.ex?S*.3:0))*dt;s.m.position.set(s.x,s.y,s.z);s.m.children[1].scale.setScalar((s.ex?.78:.64)*(1+.12*Math.sin(T*30+i)));s.m.rotation.y+=dt*6;if(s.m.userData.bl)s.m.userData.bl.visible=(T*7|0)%2===0;
   if(s.ex&&Math.random()<.5)FXS.add({x:s.x,y:s.y,z:s.z-.2,vx:0,vy:.4,vz:0,drag:1,life:.5,s0:0,s1:.25,ease:E.bell,vr:2,c:CC(0x5a5048),scroll:1});
   if(!s.ex&&Math.random()<.6)FXG.add({x:s.x,y:s.y,z:s.z-.2,vx:0,vy:0,vz:0,life:.12,s0:.1,s1:0,c:CC(s.col).multiplyScalar(.45),scroll:0});
   let rm=s.z>6;
@@ -2089,13 +2089,14 @@ const BLKM=()=>MC.blk||(MC.blk=new THREE.MeshBasicMaterial({color:0x140808}));
 /* colpo nemico: [0] nucleo, [1] alone (pulsato nel ciclo), poi anello scuro di contorno e punte che girano col colpo */
 function eModel(k){const g=new THREE.Group(),q=EKC[k],ex=k==='es',gc=ex?0xff8a2f:q?q[1]:0xff3b4a,sz=ex?.42:q?q[3]:.28;
  if(!GEO.erim){GEO.erim=new THREE.TorusGeometry(.5,.13,4,14);GEO.erim.rotateX(Math.PI/2)}
- if(ex)P('dode',M(0x3a2f2a),sz,sz,sz,0,0,0,g);else P(q?q[2]:'sph',k==='el'?MS(q[0]):GL(q?q[0]:0xfff0f0),sz,sz,sz,0,0,0,g);
- P('ico',ADDM(gc),1,1,1,0,0,0,g);
+ /* nucleo sotto la soglia del bloom (GLE) e alone additivo attenuato e stretto: il colpo si legge senza diventare una macchia di luce */
+ if(ex)P('dode',M(0x3a2f2a),sz,sz,sz,0,0,0,g);else P(q?q[2]:'sph',k==='el'?MS(q[0]):GLE(q?q[0]:0xfff0f0),sz,sz,sz,0,0,0,g);
+ P('ico',ADK(gc,ex?.3:.34),1,1,1,0,0,0,g);
  if(ex){/* ordigno: fascia gialla di pericolo, luce rossa che lampeggia, alette */
   P('cyl',GL(0xffb000),sz*1.12,.09,sz*1.12,0,0,0,g);g.userData.bl=P('sph',GL(0xff2a2a),.13,.13,.13,0,sz*.56,0,g);
   for(let i=0;i<3;i++){const a=i*2.094;P('box',M(0x2a2522),.04,.16,.18,Math.sin(a)*.2,-sz*.5,Math.cos(a)*.2,g).rotation.y=a}}
  else{const rim=new THREE.Mesh(GEO.erim,BLKM());rim.scale.setScalar(sz*1.55);g.add(rim);
-  for(let i=0;i<3;i++){const a=i*2.094+Math.PI/3,r=sz*1.25;P('oct',GL(gc),.09,.09,.26,Math.sin(a)*r,0,Math.cos(a)*r,g).rotation.y=a}}
+  for(let i=0;i<3;i++){const a=i*2.094+Math.PI/3,r=sz*1.25;P('oct',GLE(gc),.09,.09,.26,Math.sin(a)*r,0,Math.cos(a)*r,g).rotation.y=a}}
  return g}
 function eShot(x,y,z,vx,vz,dmg,ex,kind){const k=kind||(ex?'es':'eb');const m=get(k,()=>eModel(k));m.position.set(x,y,z);const q=EKC[k];eshots.push({k,m,x,y,z,vx,vz,dmg,ex,col:q?q[1]:ex?0xff8a2f:0xff3b4a})}
 /* ================= COLPI NEMICI DEDICATI =================
