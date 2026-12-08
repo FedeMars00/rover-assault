@@ -337,3 +337,10 @@ Per orientarsi basta cercare questi nomi con grep.
 - HUD: `#apHUD` nell'area degli stati, `apHUD()` da `hud()`: `.apw` 6 tacche della lente (`.rdy` piena), `.apc` foglia + stati divorati, `.apb` 10 tacche di calore, `.apv` croce (spenta quando usata). Azzerati in `startRun` (`R.ward=1`, `R.symN`, `R.symK`, `R.symCd`).
 - Colori: Nivalis bianco smalto/blu notte con lenti ciano; Viridia corteccia/muschio con lime e rosa tossico (palette del pianeta).
 - Test: `__cg.ap` (carica della lente, stati divorati, stati attivi, HUD), `__cg.hurtT(d)` per la lente, `__cg.stA(k,t)` per il simbionte (solo a partita avviata); ritratti con `tools/armshot.py out.png id lv pianeta`, prova numerica `tools/aptest.py` (lente e simbionte) e `tools/aptest3.py` (fucina e sudario; il tempo scorre solo a dito premuto, a dito alzato la partita e' in attesa).
+
+
+## Arene: scenografie, emblemi e furia
+- `arSet(pl)` (src_arena, cache `ARSET`): scenografia di fondo dietro il boss (gruppo in `walls`, z -26, scala .8), costruita una volta, registrata nel batcher, sale dal terreno con i pilastri (`arWallsAnim`, `wallsT/wallsDown`) e ha poche parti animate in `userData.an` (`spin`, `sway`, `bob`, `wave`, `flick`). Ferrox: Pozzo Halvar (castelli di estrazione con ruote a pulegge, ponte del nastro, barriera a strisce). Nivalis: osservatorio sepolto (cupola spaccata, telescopio, guglie, aurora). Viridia: cattedrale di radici (tronchi ad arco, chioma, liane con baccelli). Pyros: colosseo di brace (colonnato, bracieri, cascate di lava, stendardi). Umbra: riva del giudizio (semicerchio di croci menta, anello mezzo affondato, pietre sospese).
+- `arEmblem(pl,mt)`: emblema additivo a terra (z -9) per pianeta (ingranaggio, fiocco esagonale, spirale di foglie, sole, stella a quattro punte), gira piano.
+- Furia del boss (`b.ph>1` → `AR.rage`): le luci dei pilastri pulsano rosse, l'emblema gira piu' veloce e si accende, le parti `spin` della scenografia accelerano.
+- Test: `tools/arshot.py 0,1,2,3,4 out.png` (arena con boss per pianeta).
