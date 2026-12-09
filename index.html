@@ -8,7 +8,7 @@
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=14cba23a7a3a" as="script">
+<link rel="preload" href="game.js?v=f0492b7c2a76" as="script">
 <link rel="preload" href="audio.js?v=9b15a4ced55d" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -407,9 +407,6 @@ svg{display:block}
 
 /* menu */
 .mtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.logo span{display:block;font-family:var(--disp);font-size:52px;font-weight:700;line-height:.92;letter-spacing:.05em;color:#fff;text-shadow:0 4px 0 var(--ext),0 8px 0 #000}
-.logo .l2{font-size:34px;letter-spacing:.14em;margin-top:6px;color:var(--amb);text-shadow:0 3px 0 var(--ext),0 6px 0 #000}
-.logo small{display:block;margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.16em;color:#000;background:var(--amb);padding:2px 6px 1px;width:max-content}
 .roth{margin-top:auto;align-self:center;margin-bottom:10px;display:flex;gap:8px;align-items:center;font-size:11px;font-weight:800;letter-spacing:.12em;padding:3px 9px 2px;background:#000;color:#fff;border:2px solid #fff;box-shadow:3px 3px 0 0 var(--dred);pointer-events:none;transition:opacity .4s}
 /* ===== HOME A SCHERMATE: titolo, base, pianeti, hangar, arsenale, bestiario, opzioni ===== */
 .mbar{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:4px}
@@ -426,19 +423,30 @@ svg{display:block}
 .mhint{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--dim)}
 /* titolo */
 .mv[data-v=title]{align-items:center;text-align:center;cursor:pointer}
-.mv[data-v=title] .logo{margin-top:calc(var(--vh) * 7)}
-.logo.big span{font-size:66px}
-.logo.big .l2{font-size:43px;margin-top:8px}
-.ttag{margin-top:16px;font-size:11px;font-weight:800;letter-spacing:.16em;color:#000;background:var(--amb);padding:3px 8px 2px}
-/* "(NOT)": timbro rosso scuro (pericolo) con un breve sfarfallio ogni pochi secondi; solo nella schermata del titolo */
-.ttag .nt{color:var(--amb);background:#7a0000;padding:1px 2px 0 4px;margin:0 1px;animation:ntf 3.6s steps(1) infinite}
-@keyframes ntf{0%,86%,100%{opacity:1}88%{opacity:.15}90%{opacity:1}92%{opacity:.15}94%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.ttag .nt{animation:none}}
+.mv[data-v=title] .tlk{margin-top:calc(var(--vh) * 6);width:min(calc(var(--aw) * .88),400px);display:flex;flex-direction:column;align-items:center}
+/* logotipo: lettere su misura (smussi a 45 gradi), estrusione retinata come il rendering del gioco, la O e' la visiera del rover */
+.lgo{display:block;width:100%;height:auto;overflow:visible}
+.tmeta{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4% 6px;padding-bottom:4px;border-bottom:2px solid #fff;font-size:10px;font-weight:800;letter-spacing:.22em;color:#fff;text-shadow:0 2px 0 #000;box-shadow:0 2px 0 #000}
+.tmeta .pp{display:flex;gap:4px}.tmeta .pp i{width:9px;height:9px;background:#000;border:1.5px solid #fff;transform:skewX(-20deg)}.tmeta .pp i.on{background:var(--amb)}.tmeta .pp.fin i{background:#fff}
+.ttag{margin-top:12px;display:flex;align-items:stretch;font-family:var(--disp);font-size:clamp(10px,calc(var(--aw) * .03),13px);font-weight:700;letter-spacing:.13em;line-height:1;white-space:nowrap;box-shadow:4px 4px 0 #000}
+.ttag>*{display:flex;align-items:center;padding:6px .7em 5px}
+.ttag b{color:#fff;background:#000;border:2px solid #fff;border-right:0}
+.ttag em{font-style:normal;color:#000;background:var(--amb);border:2px solid #000}
+.ttag .tgi{padding:0 6px;background:#000;border:2px solid #fff;border-right:0}.tgi svg{width:16px;height:16px;display:block}
+/* ingresso (una volta) e vita del logo: solo nella schermata del titolo, nascosta altrove */
+#mvTitle .lgo{animation:lgIn .5s steps(9) .15s backwards}
+@keyframes lgIn{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% 0 -10% 0)}}
+#mvTitle .lgP{animation:lgPl .3s steps(4) .55s backwards}@keyframes lgPl{from{transform:translateX(-40px);opacity:0}}
+#mvTitle .lgV{animation:lgOn .5s steps(1) .8s backwards}@keyframes lgOn{0%,40%{opacity:0}20%,60%{opacity:1}}
+#mvTitle .tmeta,#mvTitle .ttag{animation:lgUp .3s steps(3) 1s backwards}@keyframes lgUp{from{opacity:0;transform:translateY(6px)}}
+#mvTitle .lgVb{transform-box:fill-box;transform-origin:center;animation:lgBl 4.6s steps(1) 2s infinite}@keyframes lgBl{0%,93%,97%{transform:none}94%,96%{transform:scaleY(.15)}}
+#mvTitle .lgVg{animation:lgHb 2.3s steps(1) 1.4s infinite}@keyframes lgHb{0%,30%{opacity:.3}8%{opacity:.6}16%{opacity:.4}22%{opacity:.6}}
+#mvTitle .lgE{animation:lgLk 8s steps(1) 2.5s infinite}@keyframes lgLk{0%,25%,85%{transform:none}30%{transform:translateX(-3px)}45%{transform:translateX(3px)}62%{transform:translate(0,2px)}}
+#mvTitle .lgG{animation:lgSc 5.5s linear 1.3s infinite}@keyframes lgSc{0%{transform:none}13%,100%{transform:translateX(400px)}}
+@media(prefers-reduced-motion:reduce){#mvTitle .lgo,#mvTitle .lgP,#mvTitle .lgV,#mvTitle .tmeta,#mvTitle .ttag,#mvTitle .lgVb,#mvTitle .lgVg,#mvTitle .lgE,#mvTitle .lgG{animation:none}}
 .tstart{margin-top:auto;margin-bottom:calc(var(--vh) * 5);font-family:var(--disp);font-size:21px;font-weight:700;letter-spacing:.16em;color:#fff;background:#000;border:2px solid #fff;padding:7px 14px 5px;box-shadow:4px 4px 0 0 var(--dred);animation:tsb 1.2s steps(2) infinite}
 @keyframes tsb{50%{opacity:.35}}
 /* base */
-.logo.sm span{font-size:34px}
-.logo.sm .l2{font-size:22px;margin-top:4px}
 .hub{margin-top:auto;width:100%;max-width:520px;align-self:center;display:flex;flex-direction:column;gap:14px}
 .hplay{min-height:72px;font-size:27px;flex-direction:column;gap:3px}
 .hplay small{font-size:11px;letter-spacing:.14em;font-weight:800;opacity:.75}
@@ -451,7 +459,7 @@ svg{display:block}
 .hb .dot{top:6px;right:6px}
 #menu[data-v=hub] .roth{margin-top:auto}
 /* base: logo compatto nella barra, dati in una riga sottile, scritta "trascina" sotto la pedana: il rover ha la fascia centrale libera */
-.mtl.lg{display:flex;flex-direction:column;justify-content:center;line-height:.9;overflow:visible}
+.mtl.lg{display:flex;align-items:center;overflow:visible}.mtl.lg .lgs{width:120px;height:auto;display:block;overflow:visible}
 .mtl.lg span{font-size:26px;letter-spacing:.05em}.mtl.lg span+span{font-size:15px;letter-spacing:.2em;color:var(--amb);margin-top:3px;text-shadow:0 2px 0 var(--ext),0 4px 0 #000}
 #menu[data-v=hub] .mstat{margin-top:4px;gap:7px;flex-wrap:nowrap}
 #menu[data-v=hub] .st2{font-size:13px;padding:1px 7px 0;box-shadow:2px 2px 0 0 var(--dred)}#menu[data-v=hub] .st2 small{font-size:10px}
@@ -684,7 +692,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 .vol input::-moz-range-thumb{width:16px;height:22px;background:#fff;box-shadow:0 0 0 2px #000,3px 3px 0 0 #000;border:0;border-radius:0}
 .vol input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:16px;font-weight:800;color:#fff;letter-spacing:.2em;animation:bl .4s steps(2) infinite}
-@media(max-width:360px){.logo span{font-size:42px}.hpw{max-width:none}}
+@media(max-width:360px){.hpw{max-width:none}}
 @media(max-height:700px){#route{top:calc(var(--pt) + 66px)}#sub{top:calc(var(--pt) + 112px)}#bossH{top:calc(var(--pt) + 110px)}#toasts{top:calc(var(--pt) + 146px)}.sheet{max-height:calc(var(--vh) * 66)}#shop .sheet{height:calc(var(--vh) * 64);max-height:calc(var(--vh) * 64)}.logo span{font-size:42px}.pc{width:276px;display:grid;grid-template-columns:120px minmax(0,1fr);grid-auto-rows:min-content;column-gap:10px;row-gap:2px;padding:0 10px 0 0;align-items:start}.pvw{grid-row:1/span 6;margin:0;border-bottom:0;border-right:2px solid var(--b);align-self:stretch}.pvw canvas{aspect-ratio:auto;width:100%;height:100%;min-height:124px;object-fit:contain}.pc b{margin-top:9px;font-size:17px}.pc small{font-size:12px}.pst{margin-top:2px}.pc .st,.pc .ub{margin:4px 0 9px}.pc .st{justify-self:start}.pvw .sgl{white-space:normal;width:86%;text-align:center;font-size:9px;line-height:1.1}.pc.sel .pvw::before{left:12%;top:14%}.pc.sel .pvw::after{right:12%;bottom:14%}.pc .lk{right:auto;left:96px}}
 @media(min-width:700px){#top,#route{max-width:620px;margin:0 auto;left:0;right:0}#route{left:14px;right:14px}}
 @media(prefers-reduced-motion:reduce){.prompt,.prompt::before,.finger svg,.finger .rip,.hints,.hk g,.nd.cur b,#crit,.hp.low,#gBtn{animation:none!important}}
@@ -763,6 +771,24 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <div id="banner"></div>
 <div id="toasts"></div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="lgR" fill-rule="evenodd" d="M0 0 L42 0 L54 12 L54 27 L47 33.5 L54 40 L54 60 L39 60 L39 45 L34 40 L15 40 L15 60 L0 60ZM15 14 L36 14 L39 17 L39 23 L36 26 L15 26ZM75 0 L103 0 L117 14 L117 46 L103 60 L75 60 L61 46 L61 14ZM80 15 L98 15 L102 19 L102 41 L98 45 L80 45 L76 41 L76 19ZM124 0 L139 0 L152 39 L165 0 L180 0 L161 60 L143 60ZM187 12 L199 0 L235 0 L235 14 L202 14 L202 23 L227 23 L227 37 L202 37 L202 46 L235 46 L235 60 L187 60ZM242 0 L284 0 L296 12 L296 27 L289 33.5 L296 40 L296 60 L281 60 L281 45 L276 40 L257 40 L257 60 L242 60ZM257 14 L278 14 L281 17 L281 23 L278 26 L257 26Z"/><path id="lgA" fill-rule="evenodd" d="M0 26 L0 8 L8 0 L18 0 L26 8 L26 26 L19 26 L19 19 L7 19 L7 26ZM7 10 L10 7 L16 7 L19 10 L19 12.5 L7 12.5ZM43 0 L61 0 L61 7 L44 7 L44 9.5 L55 9.5 L61 15.5 L61 20 L55 26 L37 26 L37 19 L54 19 L54 16.5 L43 16.5 L37 10.5 L37 6ZM78 0 L96 0 L96 7 L79 7 L79 9.5 L90 9.5 L96 15.5 L96 20 L90 26 L72 26 L72 19 L89 19 L89 16.5 L78 16.5 L72 10.5 L72 6ZM107 26 L107 8 L115 0 L125 0 L133 8 L133 26 L126 26 L126 19 L114 19 L114 26ZM114 10 L117 7 L123 7 L126 10 L126 12.5 L114 12.5ZM144 0 L151 0 L151 19 L161 19 L161 0 L168 0 L168 20 L162 26 L150 26 L144 20ZM179 0 L186 0 L186 19 L199 19 L199 26 L179 26ZM210 0 L234 0 L234 7 L225.5 7 L225.5 26 L218.5 26 L218.5 7 L210 7Z"/>
+<pattern id="lgD" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#5a1c00"/><rect width="1" height="1" fill="#000"/><rect x="1" y="1" width="1" height="1" fill="#000"/></pattern>
+<pattern id="lgL" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#fff"/><rect width="1" height="1" fill="#b9c6d2"/><rect x="1" y="1" width="1" height="1" fill="#b9c6d2"/></pattern>
+<pattern id="lgH" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><rect width="8" height="8" fill="#000"/><rect width="4" height="8" fill="#ffb000"/></pattern>
+<mask id="lgXm" maskUnits="userSpaceOnUse" x="-10" y="-10" width="330" height="90"><g fill="#fff" stroke="#fff" stroke-width="4"><use href="#lgR" x="0.3" y="1"/> <use href="#lgR" x="0.6" y="2"/> <use href="#lgR" x="0.9" y="3"/> <use href="#lgR" x="1.2" y="4"/> <use href="#lgR" x="1.5" y="5"/> <use href="#lgR" x="1.8" y="6"/> <use href="#lgR" x="2.1" y="7"/> <use href="#lgR" x="2.4" y="8"/> <use href="#lgR" x="2.7" y="9"/></g></mask>
+<clipPath id="lgC"><use href="#lgR" clip-rule="evenodd"/></clipPath>
+<linearGradient id="lgS" x1="0" x2="1"><stop offset="0" stop-color="#00e5ff" stop-opacity="0"/><stop offset=".5" stop-color="#bff8ff" stop-opacity=".95"/><stop offset="1" stop-color="#00e5ff" stop-opacity="0"/></linearGradient>
+</defs></svg>
+<template id="lgSm"><svg class="lgs" viewBox="-8 -6 316 132" role="img" aria-label="Rover Assault">
+<g class="lgX"><rect x="-10" y="-10" width="330" height="90" fill="#000" mask="url(#lgXm)"/><rect x="-10" y="-10" width="330" height="75" fill="url(#lgD)" mask="url(#lgXm)"/></g>
+<use href="#lgR" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="miter" paint-order="stroke"/>
+<g clip-path="url(#lgC)"><rect x="-10" y="47.5" width="330" height="14" fill="url(#lgL)"/><rect x="-10" y="44" width="330" height="2.4" fill="#000"/></g>
+<g class="lgV"><path d="M80 15 L98 15 L102 19 L102 41 L98 45 L80 45 L76 41 L76 19Z" fill="#000"/><rect class="lgVg" x="77" y="23" width="24" height="14" fill="#00e5ff" opacity=".3"/><g class="lgVb"><rect x="79" y="25" width="20" height="10" fill="#00e5ff"/><rect x="79" y="25" width="20" height="2" fill="#e6feff"/><g class="lgE"><rect x="83" y="28" width="3" height="4" fill="#003a44"/><rect x="92" y="28" width="3" height="4" fill="#003a44"/></g></g></g>
+<g class="lgP"><path d="M4 84 L300 84 L292 114 L-4 114Z" fill="#000" stroke="#ffb000" stroke-width="1.5"/>
+<path d="M4 84 L24 84 L16 114 L-4 114Z" fill="url(#lgH)"/><path d="M280 84 L300 84 L292 114 L272 114Z" fill="url(#lgH)"/>
+<use href="#lgA" x="31" y="86" fill="#ffb000"/></g>
+</svg></template>
 <div id="menu" class="scr" hidden data-v="title">
   <!-- barra comune delle schermate: indietro, titolo, monete, audio -->
   <div class="mbar" id="mBar" hidden>
@@ -774,8 +800,19 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
   <!-- 1. TITOLO -->
   <div class="mv" data-v="title" id="mvTitle">
-    <div class="logo big"><span>ROVER</span><span class="l2">ASSAULT</span></div>
-    <div class="ttag" lang="en">YOU CAN <span class="nt">(NOT)</span> BE SAFE</div>
+    <div class="tlk">
+      <div class="tmeta"><span data-en="RA-07 · ASSAULT UNIT">RA-07 · UNITÀ D'ASSALTO</span><span class="pp" id="tPips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <svg class="lgo" viewBox="-8 -6 316 132" role="img" aria-label="Rover Assault">
+<g class="lgX"><rect x="-10" y="-10" width="330" height="90" fill="#000" mask="url(#lgXm)"/><rect x="-10" y="-10" width="330" height="75" fill="url(#lgD)" mask="url(#lgXm)"/></g>
+<use href="#lgR" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="miter" paint-order="stroke"/>
+<g clip-path="url(#lgC)"><rect x="-10" y="47.5" width="330" height="14" fill="url(#lgL)"/><rect x="-10" y="44" width="330" height="2.4" fill="#000"/><g class="lgG"><rect x="-40" y="-5" width="34" height="70" fill="url(#lgS)" transform="skewX(-20)"/></g></g>
+<g class="lgV"><path d="M80 15 L98 15 L102 19 L102 41 L98 45 L80 45 L76 41 L76 19Z" fill="#000"/><rect class="lgVg" x="77" y="23" width="24" height="14" fill="#00e5ff" opacity=".3"/><g class="lgVb"><rect x="79" y="25" width="20" height="10" fill="#00e5ff"/><rect x="79" y="25" width="20" height="2" fill="#e6feff"/><g class="lgE"><rect x="83" y="28" width="3" height="4" fill="#003a44"/><rect x="92" y="28" width="3" height="4" fill="#003a44"/></g></g></g>
+<g class="lgP"><path d="M4 84 L300 84 L292 114 L-4 114Z" fill="#000" stroke="#ffb000" stroke-width="1.5"/>
+<path d="M4 84 L24 84 L16 114 L-4 114Z" fill="url(#lgH)"/><path d="M280 84 L300 84 L292 114 L272 114Z" fill="url(#lgH)"/>
+<use href="#lgA" x="31" y="86" fill="#ffb000"/></g>
+</svg>
+      <div class="ttag"><i class="tgi" aria-hidden="true"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M1 2h3l4 4-4 4H1l4-4zM6 2h2l4 4-4 4H6l4-4z" fill="#00e5ff"/></svg></i><b data-en="FIVE WORLDS">CINQUE MONDI</b><em data-en="NO REVERSE">NIENTE RETROMARCIA</em></div>
+    </div>
     <div class="tstart" data-en="TAP TO START">TOCCA PER INIZIARE</div>
   </div>
 
@@ -869,6 +906,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="audio.js?v=9b15a4ced55d"></script>
-<script src="game.js?v=14cba23a7a3a"></script>
+<script src="game.js?v=f0492b7c2a76"></script>
 </body>
 </html>
