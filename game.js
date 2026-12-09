@@ -3352,7 +3352,7 @@ ui('leaveB').addEventListener('click',()=>{audio();zLeave();cycle++;startCycle()
 /* ================= MENU / FINE ================= */
 /* ---------- anteprime pianeti 3D (card del menu) ---------- */
 const PVW={ok:false,cv:[],acc:0,t:0,W:180,H:120};
-const PV_SONG=['Ferro e polvere','Cieli di vetro','Respiro della palude','Ceneri del campione','Il mare che ricorda'],PV_SONG_EN=['Iron and Dust','Glass Skies','Breath of the Swamp','Ashes of the Champion','The Sea That Remembers'];
+const PV_SONG=['Sabbie di Halvar','Cieli di vetro','Respiro della palude','Ceneri del campione','Il mare che ricorda'],PV_SONG_EN=['Sands of Halvar','Glass Skies','Breath of the Swamp','Ashes of the Champion','The Sea That Remembers'];
 const PV_GREY=[0x000000,0x161616,0x2c2c2c,0x444444,0x5e5e5e,0x7a7a7a,0x9a9a9a,0xc4c4c4,0xffffff,0x0a6f88,0x00e5ff,0x000000,0x000000,0x000000,0x000000,0x000000];
 function pvRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function pvHash(x,y,z,s){const n=Math.sin(x*127.1+y*311.7+z*74.7+s*19.19)*43758.5453;return n-Math.floor(n)}
