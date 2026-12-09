@@ -1,0 +1,22 @@
+import sys;sys.path.insert(0,'/home/claude/tools/i18n');from ap import apply
+apply('/home/claude/rover-assault/game.js',[
+("toast(`${WEAPONS[id].name}: munizioni in esaurimento`,'warn')","toast($t(`${WEAPONS[id].name}: munizioni in esaurimento`,`${WEAPONS[id].name}: ammo running low`),'warn')"),
+("toast('Tutte le armi sono scariche: cerca le casse o ricarica da Zarko','bad')","toast($t('Tutte le armi sono scariche: cerca le casse o ricarica da Zarko','Every weapon is empty: grab crates or reload at Zarko’s'),'bad')"),
+("toast(`${WEAPONS[id].name}: munizioni finite${nx!=='blaster'?', passo a '+WEAPONS[nx].name:''}`,'bad')","toast($t(`${WEAPONS[id].name}: munizioni finite${nx!=='blaster'?', passo a '+WEAPONS[nx].name:''}`,`${WEAPONS[id].name}: out of ammo${nx!=='blaster'?', switching to '+WEAPONS[nx].name:''}`),'bad')"),
+("<small>IN USO</small>","<small>${$t('IN USO','EQUIPPED')}</small>"),
+('<span class="ml">MUNIZIONI</span>','<span class="ml">${$t(\'MUNIZIONI\',\'AMMO\')}</span>'),
+('<span class="ml">ESPERIENZA</span>','<span class="ml">${$t(\'ESPERIENZA\',\'EXPERIENCE\')}</span>'),
+('aria-label="${W.name}: da sbloccare"','aria-label="${W.name}: ${$t(\'da sbloccare\',\'locked\')}"'),
+("dst==='emp'?'VUOTO':'LANCIA'}</span>`:br?'<span class=\"sB\">VUOTA</span>':'')","dst==='emp'?$t('VUOTO','EMPTY'):$t('LANCIA','LAUNCH')}</span>`:br?`<span class=\"sB\">${$t('VUOTA','EMPTY')}</span>`:'')"),
+('title="Munizioni"','title="${$t(\'Munizioni\',\'Ammo\')}"'),
+('title="Esperienza"','title="${$t(\'Esperienza\',\'Experience\')}"'),
+("ui('armCur').innerHTML='<span class=\"tIc\"></span><span class=\"tLv\"></span><span class=\"tM\"><span class=\"cb sg\" title=\"${$t('Munizioni','Ammo')}\"><i></i></span><span class=\"xb\" title=\"${$t('Esperienza','Experience')}\"><i></i></span></span>'",
+ "ui('armCur').innerHTML=`<span class=\"tIc\"></span><span class=\"tLv\"></span><span class=\"tM\"><span class=\"cb sg\" title=\"${$t('Munizioni','Ammo')}\"><i></i></span><span class=\"xb\" title=\"${$t('Esperienza','Experience')}\"><i></i></span></span>`"),
+("toast(`${W.name}: la vende Zarko${W.pl>0?' da '+PLANETS[W.pl].name+' in poi':''}`,null)","toast($t(`${W.name}: la vende Zarko${W.pl>0?' da '+PLANETS[W.pl].name+' in poi':''}`,`${W.name}: sold by Zarko${W.pl>0?' from '+PLANETS[W.pl].name+' onward':''}`),null)"),
+("toast(`Droni già in volo: ancora ${Math.ceil(droneT)} s`,null)","toast($t(`Droni già in volo: ancora ${Math.ceil(droneT)} s`,`Drones already flying: ${Math.ceil(droneT)} s left`),null)"),
+("toast('I droni si lanciano durante la corsa',null)","toast($t('I droni si lanciano durante la corsa','Drones can only launch during a run'),null)"),
+("toast('Drone senza munizioni: ricaricalo dal mercante','bad')","toast($t('Drone senza munizioni: ricaricalo dal mercante','Drone out of ammo: reload it at the merchant'),'bad')"),
+("toast(`${droneCount()>1?droneCount()+' droni lanciati':'Drone lanciato'}: ${droneTmax} s di volo`,'good')","toast($t(`${droneCount()>1?droneCount()+' droni lanciati':'Drone lanciato'}: ${droneTmax} s di volo`,`${droneCount()>1?droneCount()+' drones launched':'Drone launched'}: ${droneTmax} s of flight`),'good')"),
+("toast('Droni rientrati',null)","toast($t('Droni rientrati','Drones are back'),null)"),
+("toast(`${WEAPONS[id].name} è scarica: ricarica le munizioni dal mercante`,'bad')","toast($t(`${WEAPONS[id].name} è scarica: ricarica le munizioni dal mercante`,`${WEAPONS[id].name} is empty: reload it at the merchant`),'bad')"),
+])

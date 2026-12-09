@@ -1,0 +1,22 @@
+import sys;sys.path.insert(0,'/home/claude/tools/i18n');from ap import apply
+apply('/home/claude/rover-assault/game.js',[
+('sub=`<span style="color:#c9b8ff">DIRAMAZIONE</span> ${Math.ceil(branchT)}s`','sub=`<span style="color:#c9b8ff">${$t(\'DIRAMAZIONE\',\'DETOUR\')}</span> ${Math.ceil(branchT)}s`'),
+('sub=`ONDATA ${Math.max(1,a.wave)}/${a.waves}','sub=`${$t(\'ONDATA\',\'WAVE\')} ${Math.max(1,a.wave)}/${a.waves}'),
+("hs(ui('rGiro'),'t',`GIRO ${cycle+1}`)","hs(ui('rGiro'),'t',`${$t('GIRO','LOOP')} ${cycle+1}`)"),
+("toast('Armi scariche: riserva d’emergenza del blaster al 25%','warn')","toast($t('Armi scariche: riserva d’emergenza del blaster al 25%','Weapons empty: emergency blaster reserve at 25%'),'warn')"),
+("banner(PL.name,`Giro ${cycle+1} · ${WV.n}`,1)","banner(PL.name,`${$t('Giro','Loop')} ${cycle+1} · ${WV.n}`,1)"),
+("banner(`Ondata ${arena.wave} / ${arena.waves}`,'Arena')","banner(`${$t('Ondata','Wave')} ${arena.wave} / ${arena.waves}`,'Arena')"),
+("dmgNum(e.x,1.5,e.z,'CRITICO',","dmgNum(e.x,1.5,e.z,$t('CRITICO','CRIT'),"),
+("toast(`Cassa rara: munizioni ${WEAPONS[i].name} +30%`,'good')","toast($t(`Cassa rara: munizioni ${WEAPONS[i].name} +30%`,`Rare crate: ${WEAPONS[i].name} ammo +30%`),'good')"),
+("toast(`Robot Lv.${rLvl()}: salute massima aumentata`,'good')","toast($t(`Robot Lv.${rLvl()}: salute massima aumentata`,`Robot Lv.${rLvl()}: max health up`),'good')"),
+("toast('Kit di salvataggio attivato','good')","toast($t('Kit di salvataggio attivato','Rescue kit activated'),'good')"),
+("toast('Varco in arrivo: entra nella corsia segnata','good')","toast($t('Varco in arrivo: entra nella corsia segnata','Gate ahead: drive into the marked lane'),'good')"),
+("toast(`Varco chiuso: serve la ${keyName()} del mercante`,'warn')","toast($t(`Varco chiuso: serve la ${keyName()} del mercante`,`Gate locked: you need the merchant’s ${keyName()}`),'warn')"),
+("banner('Diramazione','Più monete, meno nemici')","banner($t('Diramazione','Detour'),$t('Più monete, meno nemici','More coins, fewer enemies'))"),
+("toast('Varco mancato','warn')","toast($t('Varco mancato','Gate missed'),'warn')"),
+("banner(`Arena di ${PL.name}`,`${arena.waves} ondate · poi ${BOSS[SV.planet].name}`)","banner($t(`Arena di ${PL.name}`,`${PL.name} Arena`),$t(`${arena.waves} ondate · poi ${BOSS[SV.planet].name}`,`${arena.waves} waves · then ${BOSS[SV.planet].name}`))"),
+("banner('Ondata superata','')","banner($t('Ondata superata','Wave cleared'),'')"),
+("banner('Arriva il boss',BOSS[SV.planet].name)","banner($t('Arriva il boss','Boss incoming'),BOSS[SV.planet].name)"),
+("banner('Arena superata',`+${b} monete bonus`)","banner($t('Arena superata','Arena cleared'),$t(`+${b} monete bonus`,`+${b} bonus coins`))"),
+("toast('Raccolta automatica delle monete','good')","toast($t('Raccolta automatica delle monete','Auto coin pickup'),'good')"),
+])

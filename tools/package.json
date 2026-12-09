@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/m-plus-rounded-1c": "^5.3.1",
+    "three": "^0.128.0"
+  }
+}

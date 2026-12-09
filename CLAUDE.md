@@ -299,6 +299,19 @@ Per orientarsi basta cercare questi nomi con grep.
 - Fumetto: `sayText` scrive a macchina con il resto della frase gia' presente ma invisibile (`.gh`): altezza finale subito, niente parole che saltano di riga.
 - Test: `__cg.shopNow()` (ora fa anche atterrare la navicella, necessario perche' `zkRig` giri), `__cg.zs` (parlato, attesa, coda, battute in attesa).
 
+## Nuova sessione (passaggio di consegne)
+- Script di prova: tutti in `tools/` del repo. All'inizio di una sessione nuova copiarli dove li cercano (`/home/claude/tools`) e installare le dipendenze:
+  `mkdir -p /home/claude/tools && cp -r tools/* /home/claude/tools/ && cd /home/claude/tools && npm i && pip install playwright --break-system-packages` (Chrome in `/usr/bin/google-chrome`; `h.py` legge three.js da `node_modules`). Le cartelle `/home/claude/dev` (copia dev) e `/home/claude/lab` (laboratorio) vanno ricreate con `mkdir -p`.
+- Flusso dopo ogni modifica:
+  1. `python3 build.py` (aggiorna anche gli hash in index.html), poi `node --check game.js && node --check audio.js`.
+  2. Aggiornare CLAUDE.md.
+  3. Commit e push su `main` con le righe finali `Co-Authored-By: Claude ... <noreply@anthropic.com>` e `Claude-Session: <link della sessione>`.
+  4. Copia dev: `sed -e 's/^const DEV_GOLD=0/const DEV_GOLD=50000/' -e 's/DEV_KIT=false/DEV_KIT=true/' -e 's/DEV_MAX=false/DEV_MAX=true/' -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_AMMO=false;/const DEV_AMMO=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html audio.js /home/claude/dev/`
+  5. Laboratorio: `cp audio.js tools/musiclab/index.html /home/claude/lab/`.
+  6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`, i tre file da /home/claude/dev) e, se cambia la musica, il laboratorio (slug `2054e3e6-f065-4972-b784-891387218726`, index.html e audio.js da /home/claude/lab). `base_version` sempre da `get_artifact`.
+  7. Breve resoconto in italiano.
+- Stato al 9 dicembre 2026: colonna sonora completa (home, 5 pianeti con boss, Zarko, sconfitta, intensita' ai giri alti) e volumi bilanciati. In attesa del parere dell'utente sui brani nuovi (Pyros, Umbra, Zarko in particolare). Prove musicali: `tools/must.py` (lunghezze ed errori di tutti i temi), `tools/loud2.py '[[pianeta,"run"|"arena"|"menu"|"shop",giro,battuta],...]' ms` (volume), `tools/lab2.py` (laboratorio).
+
 ## Lingue (italiano / inglese)
 - REGOLA: ogni testo nuovo visibile al giocatore si scrive in entrambe le lingue. Nel codice `$t('italiano','english')` (anche dentro i template HTML: `${$t(..)}`); numeri con `NF(n)` (separatori della lingua); i decimali in italiano con la virgola, in inglese col punto.
 - Dati (armi, armature, accessori, evoluzioni, zone, specie, bestiario, lore, monete, stati, colpi nemici, boss e varianti, scorte, fedelta', battute di Zarko): la versione inglese sta in `LGEN` (src/src_lang.js) con la STESSA struttura degli oggetti italiani. `applyLang()` scambia i campi con `lsw` (gli originali in una proprieta' nascosta `__it`); un campo nuovo nei dati va aggiunto anche in `LGEN`. Gli id e i ruoli restano chiavi italiane: a schermo i ruoli passano da `roleT`, le zone da `wvName()` (`wvKey()` = nome italiano, chiave di `ZK.zone`).
