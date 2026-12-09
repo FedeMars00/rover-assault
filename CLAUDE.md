@@ -17,6 +17,8 @@ Il gioco è pubblicato come artifact "Rover Assault":
 - slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`
 - link https://claude.ai/artifact/3fC4cCctfLUyYaTEaJioZ7
 
+Build per i giudici (tutti i `DEV_*` spenti, stessi file senza `sed`): artifact "Rover Assault · Giudici", slug `ac1d7788-1c9e-44f1-b181-8a871cd804ba`, link https://claude.ai/artifact/NFhoFQ5kmNMwiiShpsdKjF; si aggiorna copiando i file del repo in /home/claude/judge e pubblicando in patch.
+
 Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `game.js`, `audio.js` e (se cambiano) `three.min.js`, `manifest.json`, `sw.js`, icone. Prendi la `base_version` corrente da `get_artifact`. Non creare un artifact nuovo.
 
 ## File
