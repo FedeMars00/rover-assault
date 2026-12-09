@@ -1661,7 +1661,12 @@ let dryT=-99;
 
 /* Bonus di maestria Lv.10: calibrato sul ruolo e sul moltiplicatore di danno già presente nelle evoluzioni. */
 const WMAXDMG=Object.freeze({"blaster":1.4,"ventaglio":1.35,"perforante":1.45,"drone":1.25,"mortaio":1.4,"ricerca":1.35,"criogeno":1.35,"fulmine":1.45,"acido":1.35,"boomerang":1.5,"aculei":1.3,"mine":1.4,"fiamma":1.3,"meteora":1.25,"doppietta":1.4,"gatling":1.3,"buconero":1.25,"prisma":1.25,"sonico":1.35,"cristallo":1.4});
-const wDmgScale=(id,L)=>(1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
+/* Forza di partenza delle armi acquistate: al Lv.1 un'arma vale quanto il blaster al livello che si ha di solito quando si sblocca il suo
+   pianeta (piu' cara = un po' piu' forte dentro lo stesso pianeta); il vantaggio [Lv.1, Lv.10] si riduce salendo di livello; il danno non
+   cala mai da un livello al successivo (la cadenza sale comunque del 6% a livello). Tarato con __cg.dps (bersaglio singolo e 5 bersagli su corsie diverse). Blaster invariato. */
+const WTIER={ventaglio:[2.58,2.2],perforante:[1.64,1.4],drone:[2.2,1.3],mortaio:[2.51,1],ricerca:[3.4,1.49],criogeno:[1.77,1.02],fulmine:[1.71,1.24],acido:[2.35,1],boomerang:[4.2,2.2],aculei:[2.03,1],mine:[2.35,1],fiamma:[2.99,1],meteora:[1.91,1],doppietta:[4.2,1.41],gatling:[2.17,1.02],buconero:[1.75,1],prisma:[2.26,1],sonico:[2.69,1],cristallo:[3.6,1.33]};
+const WTF={};for(const id in WTIER){const [a,b]=WTIER[id];let p=0;WTF[id]=[...Array(10)].map((_,i)=>{const r=(1+.16*i)*(a+(b-a)*i/9),v=Math.max(r,p);p=v;return v})}
+const wDmgScale=(id,L)=>(WTF[id]?WTF[id][clamp(L,1,10)-1]:1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
 const wst=id=>{const L=(SV.weapons[id]||{lvl:1}).lvl,W=WEAPONS[id];return{L,dmg:W.dmg*wDmgScale(id,L),rate:W.rate/(1+.06*(L-1))}};
 let D={hp:1,dmg:1,fire:1,rate:1};
 function calcDiff(){D={hp:PL.hp*(1+.35*cycle),dmg:PL.dmg*(1+.12*cycle),fire:1+.15*cycle,rate:1+.22*cycle}}
