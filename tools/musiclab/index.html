@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rover Assault · Laboratorio musicale</title>
+<meta name="claude:search" content="Laboratorio musicale della colonna sonora procedurale di Rover Assault. Si sceglie il tema di un pianeta o del mercante, lo si ascolta in menu, corsa o boss, e si modificano dal vivo accordi, melodie, tempo, codice e mixer degli strumenti. Interfaccia scura in stile terminale di bordo, con tastiera per comporre ed esportazione delle modifiche.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: console di bordo del rover RA-07, tecnica e calda
+   IDEA: un banco di regia montato nell'hangar: nastro delle battute, mixer, spartito
+   PICTURE: il nastro delle 32 battute colorato per sezione, con la testina che scorre
+   COLOUR and TYPE: nero bruciato, ambra per i comandi, ciano per il giocatore/posizione; Chakra Petch + JetBrains Mono
+   LAYOUT: barra dei temi, nastro, trasporto; sotto editor e mixer in colonna (due colonne su schermi larghi) */
+:root{color-scheme:dark;--bg:#0c0a0d;--pn:#16121a;--pn2:#1f1923;--ln:#3a2f3f;--ink:#efe6dc;--dim:#a79a90;--amb:#ffb000;--cy:#37e0ff;--red:#ff4a3a;--ok:#7dffb0;--k:9px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Chakra Petch',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select,input,textarea{font:inherit;color:inherit}
+.pn{background:var(--pn);border:1px solid var(--ln);clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k));padding:12px}
+h1{font-size:20px;line-height:1.1;margin:0}h2{font-size:15px;margin:0 0 8px;color:var(--amb);letter-spacing:.04em}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.btn{background:var(--pn2);border:1px solid var(--ln);min-height:40px;padding:0 12px;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.btn:hover{border-color:var(--amb)}.btn.on{background:var(--amb);color:#111;border-color:var(--amb)}.btn:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+.btn.big{min-height:52px;font-size:18px;font-weight:700;padding:0 22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:14px max(3vw,12px) 0;display:grid;gap:10px;max-width:1240px;margin:auto}
+.hd{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+.hd p{margin:2px 0 0;color:var(--dim);font-size:13px}
+.th{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.th .btn{min-height:46px;font-weight:700;font-size:13px;line-height:1.1;padding:4px}
+.th .btn small{display:block;font-weight:500;font-size:11px;opacity:.75}
+@media(max-width:560px){.th{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tape{display:grid;gap:3px;margin-top:4px}
+.tape .b{height:34px;border:1px solid transparent;cursor:pointer;position:relative;font:600 10px 'JetBrains Mono',monospace;color:#0008;display:flex;align-items:end;justify-content:center;padding-bottom:2px}
+.tape .b.cur{outline:2px solid var(--cy);outline-offset:-1px}.tape .b.lp::after{content:'';position:absolute;left:0;right:0;top:-5px;height:3px;background:var(--amb)}
+.tape .b .ph{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff6}
+.pos{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--dim)}.pos b{color:var(--ink);font-family:'JetBrains Mono',monospace;font-weight:600}
+.tr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}.sl input[type=range]{width:130px;accent-color:var(--amb)}.sl b{color:var(--ink);min-width:3.2em;font-family:'JetBrains Mono',monospace}
+#err{color:var(--red);font-size:13px;white-space:pre-wrap;min-height:0}
+</style>
+<div class="top">
+ <div class="hd"><div><h1>Laboratorio musicale · RA-07</h1><p>Ascolta i temi del gioco e modificali dal vivo. Le modifiche restano in questo browser finché non le esporti.</p></div>
+  <div class="row"><button class="btn" id="bGuide">Guida</button><button class="btn" id="bExp">Esporta</button></div></div>
+ <div class="th" id="themes"></div>
+ <div class="pn">
+  <div class="tr">
+   <button class="btn big" id="bPlay">▶ Suona</button>
+   <div class="row" id="modes"></div>
+   <div class="sl">Volume <input type="range" id="vol" min="0" max="100" value="80"><b id="volV">80</b></div>
+  </div>
+  <div class="tape" id="tape"></div>
+  <div class="row" style="margin-top:8px;gap:6px" id="loops"></div>
+  <div class="pos" style="margin-top:8px"><span>Battuta <b id="pBar">–</b></span><span>Sezione <b id="pSec">–</b></span><span>Accordo <b id="pCh">–</b></span><span>Nota <b id="pNt">–</b></span><span>BPM <b id="pBpm">–</b></span></div>
+  <div id="err"></div>
+ </div>
+</div>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;padding:10px max(3vw,12px) 30px;max-width:1240px;margin:auto}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.tabs .btn{min-height:36px;font-size:13px}
+textarea{width:100%;min-height:230px;background:#0a080b;border:1px solid var(--ln);padding:10px;font:14px/1.55 'JetBrains Mono',ui-monospace,monospace;resize:vertical;tab-size:1}
+.chk{font-size:13px;margin:6px 0;display:flex;gap:10px;flex-wrap:wrap}.chk .ok{color:var(--ok)}.chk .ko{color:var(--red)}
+.prm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.prm label{display:grid;gap:2px;font-size:12px;color:var(--dim)}.prm input{background:#0a080b;border:1px solid var(--ln);min-height:40px;padding:0 8px;font-size:16px}
+.mx{display:grid;gap:4px;max-height:520px;overflow:auto}
+.ch{display:grid;grid-template-columns:12px minmax(0,1fr) 34px 34px 90px 38px;gap:6px;align-items:center;font-size:13px;padding:3px 0;border-bottom:1px solid #2a2230}
+.ch .led{width:10px;height:10px;border-radius:50%;background:#2a2230}.ch .led.on{background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.ch .btn{min-height:32px;padding:0;font-size:12px;font-weight:700}.ch .btn.m.on{background:var(--red);border-color:var(--red);color:#fff}.ch .btn.s.on{background:var(--cy);border-color:var(--cy);color:#111}
+.ch input{width:100%;accent-color:var(--amb)}.ch .v{font:12px 'JetBrains Mono',monospace;text-align:right;color:var(--dim)}
+.kb{display:flex;position:relative;height:120px;margin-top:8px;user-select:none;touch-action:manipulation}
+.kb .w{flex:1;background:#e9e2d8;border:1px solid #000;color:#333;font:10px 'JetBrains Mono',monospace;display:flex;align-items:end;justify-content:center;padding-bottom:4px;cursor:pointer}
+.kb .w.hit,.kb .k.hit{background:var(--cy)}
+.kb .k{position:absolute;top:0;height:62%;background:#111;border:1px solid #000;z-index:2;cursor:pointer}
+.tool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px}
+.tool select{background:var(--pn2);border:1px solid var(--ln);min-height:38px;padding:0 6px;font-size:14px}
+.note{font-size:12px;color:var(--dim);margin:6px 0 0}
+</style>
+<div class="main">
+ <div class="pn">
+  <h2>Partitura</h2>
+  <div class="tabs" id="tabs"></div>
+  <div id="ed"></div>
+  <div class="chk" id="chk"></div>
+  <div class="row"><button class="btn" id="bApply">Applica ora</button><label class="row" style="font-size:13px;gap:6px"><input type="checkbox" id="auto" checked> applica mentre scrivo</label><button class="btn" id="bReset">Ripristina originale</button></div>
+  <div id="kbw">
+   <div class="tool"><span>Tastiera</span><select id="kIns"></select><button class="btn" id="kDn">◀ ottava</button><b class="mono" id="kOct">4</b><button class="btn" id="kUp">ottava ▶</button>
+    <label class="row" style="gap:4px"><input type="checkbox" id="kIns2"> inserisci nel testo</label>
+    <select id="kDur"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option><option>8</option><option>12</option><option>16</option></select>
+    <button class="btn" id="kRest">pausa</button><button class="btn" id="kBar">|</button><button class="btn" id="kDel">⌫</button></div>
+   <div class="kb" id="kb"></div>
+   <div class="tool"><span>Prova accordo</span><input id="chTry" class="mono" style="width:110px;min-height:38px;background:#0a080b;border:1px solid var(--ln);padding:0 8px;font-size:16px" value="Am7"><button class="btn" id="chPlay">Suona</button></div>
+  </div>
+ </div>
+ <div class="pn">
+  <h2>Mixer</h2>
+  <p class="note" style="margin:0 0 8px">M = muto, S = solo. Il volume è un moltiplicatore sul suono originale dello strumento (100% = com'è nel gioco). I LED si accendono quando lo strumento suona.</p>
+  <div class="row" style="margin-bottom:6px"><button class="btn" id="mxAll">Tutti attivi</button><button class="btn" id="mxRst">Volumi al 100%</button></div>
+  <div class="mx" id="mx"></div>
+ </div>
+</div>
+
+<style>
+.dlg{position:fixed;inset:0;background:#000b;display:none;z-index:9;padding:16px;overflow:auto}.dlg.on{display:block}
+.dlg .pn{max-width:820px;margin:auto}.dlg pre{white-space:pre-wrap;font:12.5px/1.5 'JetBrains Mono',monospace;background:#0a080b;border:1px solid var(--ln);padding:10px;max-height:58vh;overflow:auto}
+.gd{font-size:14px}.gd code{font-family:'JetBrains Mono',monospace;color:var(--amb)}.gd h3{font-size:14px;color:var(--cy);margin:14px 0 4px}.gd ul{margin:4px 0;padding-left:18px}
+</style>
+<div class="dlg" id="dExp"><div class="pn"><div class="row" style="justify-content:space-between"><h2>Esporta le modifiche</h2><button class="btn" data-x>Chiudi</button></div>
+ <p class="note">Copia il testo e incollalo nella chat: le inserisco nel gioco così come le senti qui. Contiene solo i temi che hai modificato.</p>
+ <div class="row" style="margin:8px 0"><button class="btn on" id="bCopy">Copia</button><span id="cpMsg" class="note"></span></div><pre id="expT"></pre></div></div>
+<div class="dlg" id="dGuide"><div class="pn gd"><div class="row" style="justify-content:space-between"><h2>Guida rapida</h2><button class="btn" data-x>Chiudi</button></div>
+ <h3>Come funziona un tema</h3><ul><li>32 battute nei temi dei pianeti: <b>I</b> intro (1-4), <b>A</b> tema (5-12), <b>B</b> secondo tema (13-20), <b>C</b> ripresa (21-28), <b>R</b> ponte (29-32). Il boss ha 8 battute: <b>P</b> (1-4) e <b>Q</b> (5-8). Zarko ne ha 8.</li>
+ <li>Ogni battuta ha un numero fisso di <b>step</b>: 16 in 4/4, 14 in Ferrox (7/8), 12 in Umbra (12/8). Le durate si scrivono in step.</li>
+ <li><b>MENU</b> = versione morbida della home, <b>CORSA</b> = tema completo, <b>BOSS</b> = tema dell'arena.</li></ul>
+ <h3>Accordi</h3><p><code>Am7/16 F/8 G/8</code>: sigla/durata. Ogni battuta deve sommare gli step della battuta. Tipi: <span id="gCq" class="mono"></span>. Diesis <code>#</code>, bemolle <code>b</code>: <code>F#m/16</code>, <code>Bb/8</code>.</p>
+ <h3>Melodie</h3><p><code>E5/4 B4/2 r/2 C5+E5/4 ~/2</code>: nota+ottava/durata. <code>r</code> pausa, <code>~</code> allunga la nota precedente, <code>+</code> più note insieme. Se ometti la durata vale l'ultima scritta. <code>|</code> serve solo a leggere meglio. La4 = 440 Hz.</p>
+ <h3>Codice (play)</h3><p>Decide chi suona cosa a ogni step: <code>a</code> step assoluto, <code>b</code> battuta, <code>s</code> step nella battuta, <code>at</code> tempo audio, <code>sp</code> durata di uno step in secondi, <code>X</code> vero in arena, <code>soft</code> vero nel menu. <code>this.ch[a]</code> è l'accordo dello step, <code>cn(c,i,ottava)</code> la i-esima nota dell'accordo, <code>chT(c,ottava)</code> le note dell'accordo, <code>PM(this.lead,a,(m,d)=>…)</code> suona la melodia, <code>SECB(b)</code> la sezione.</p>
+ <p>Batteria: <code>DR(at,s,{k:'X...x...',s:'....X...'},1)</code>, un carattere per step: <code>X</code> forte, <code>x</code> medio, <code>o</code> leggero, <code>.</code> niente. Voci: <code>k</code> cassa, <code>K</code> cassa pesante, <code>s</code>/<code>S</code> rullante, <code>c</code> battimani, <code>h</code>/<code>o</code> charleston chiuso/aperto, <code>r</code> rim, <code>a</code> incudine, <code>m</code> tamburello, <code>z</code> shaker, <code>b</code> spazzole, <code>R</code> ride, <code>g</code>/<code>G</code> conga, <code>y</code> taiko, <code>t</code>/<code>T</code> tom.</p>
+ <p>Strumenti: <code>MI.nome(at,nota,durata,volume)</code> (alcuni senza durata, alcuni con un elenco di note). Umbra ha anche <code>UMI</code> (archi, coro, organo, corni, voce). L'elenco completo è nel menu della tastiera.</p>
+ <h3>Consigli</h3><ul><li>Il controllo sotto l'editor dice se gli step tornano: se una battuta è più corta tutto il tema slitta.</li><li>Usa Ripeti su una sezione per lavorarci in loop.</li><li>Se il codice ha un errore, il tema continua a suonare con l'ultima versione funzionante e l'errore appare in rosso.</li></ul>
+</div></div>
+
+<script src="audio.js" onerror="var s=document.createElement('script');s.src='../../audio.js';document.body.appendChild(s)"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const THN=[['Ferrox','Ferro e polvere'],['Nivalis','Cieli di vetro'],['Viridia','Respiro della palude'],['Pyros','Ceneri del campione'],['Umbra','Il mare che ricorda'],['Zarko','Il salotto di Zarko']];
+const IN={kick:'Cassa',bkick:'Cassa pesante',snare:'Rullante',bsnare:'Rullante grande',clap:'Battimani',hat:'Charleston',ride:'Ride',shaker:'Shaker',rim:'Rim',conga:'Conga',tom:'Tom',log:'Log drum',crash:'Piatto',ohit:'Colpo orchestrale',wah:'Wah',sub:'Sub basso',reese:'Basso reese',bell:'Campana FM',marimba:'Marimba',flute:'Flauto',theremin:'Theremin',chime:'Campanelli',pad:'Pad',stab:'Stab',lead:'Lead',glitch:'Glitch',vibe:'Vibrafono',brush:'Spazzole',walk:'Basso walking',fbass:'Basso filtrato',pluck:'Pizzico',whistle:'Fischio',clar:'Clarinetto',harp:'Arpa',ocar:'Ocarina',choir:'Coro',gtr:'Chitarra',synlead:'Synth lead',arp:'Arpeggio',anvil:'Incudine',tamb:'Tamburello',croak:'Rane',swell:'Onda',taiko:'Taiko',glass:'Campane di vetro',kalimba:'Kalimba',cello:'Violoncello',mbox:'Carillon',slide:'Slide',
+ 'u.strings':'Archi (Umbra)','u.choir':'Coro (Umbra)','u.organ':'Organo (Umbra)','u.horn':'Corni (Umbra)','u.voice':'Voce (Umbra)','u.drum':'Tamburo (Umbra)','u.bell':'Campana (Umbra)'};
+const DKN={k:'kick',K:'bkick',s:'snare',S:'bsnare',c:'clap',h:'hat',o:'hat',r:'rim',a:'anvil',m:'tamb',z:'shaker',b:'brush',R:'ride',g:'conga',G:'conga',y:'taiko',t:'tom',T:'tom'};
+const SK='ra_musiclab_v1';
+let L=null,cur=0,mode='run',playing=false,tab='ch',orig=[],drafts={},loopR=null,errT=0,lastNote='–';
+function waitSND(cb){if(window.SND&&SND._lab)cb();else setTimeout(()=>waitSND(cb),60)}
+function boot(){
+ L=SND._lab();SND.setPrefs(.8,.8);
+ for(let i=0;i<6;i++)orig[i]=snap(i);
+ try{drafts=JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){drafts={}}
+ for(const k in drafts){try{applyFields(+k,drafts[k],true)}catch(e){}}
+ $('gCq').textContent=Object.keys(L.CQ).map(k=>k||'(maggiore)').join(' ');
+ renderThemes();renderModes();renderTabs();renderEd();renderMx();renderKb();renderTape();
+ setInterval(()=>{if(playing)SND.musTick()},25);requestAnimationFrame(tick);
+}
+/* ---------- dati dei temi ---------- */
+const isZ=i=>i===5;
+function playSrc(f){return f.toString().replace(/^\s*play\s*\(/,'function(')}
+function snap(i){if(isZ(i))return{tempo:L.SHOP.tempo,swing:L.SHOP.swing,ch:L.SHOPS.ch.src.trim(),lead:L.SHOPS.lead.src.trim(),play:playSrc(L.SHOP.__p||L.SHOP.play)};
+ const s=L.SONGS[i],ex={};for(const k in s)if(!['ch','lead','bch','blead','play','name','g','tempo','arena','swing','div','spb','bars'].includes(k)&&!k.startsWith('_')&&typeof s[k]!=='function')ex[k]=s[k];
+ return{name:s.name,g:s.g,tempo:s.tempo,arena:s.arena,swing:s.swing,div:s.div,spb:s.spb,bars:s.bars,ch:s.ch.src.trim(),lead:s.lead.src.trim(),bch:s.bch.src.trim(),blead:s.blead.src.trim(),extra:JSON.stringify(ex),play:playSrc(s.__p||s.play)}}
+function fields(i){return Object.assign({},orig[i],drafts[i]||{})}
+const HN=()=>Object.keys(L.H);
+function compile(src){const n=HN();const f=new Function(...n,'"use strict";return ('+src+')')(...n.map(k=>L.H[k]));if(typeof f!=='function')throw new Error('il codice deve essere una function(...){...}');return f}
+function safe(f){return function(){try{return f.apply(this,arguments)}catch(e){showErr('Errore nel codice durante l\'esecuzione: '+e.message)}}}
+function applyFields(i,F,quiet){
+ const o=isZ(i)?{ch:L.SHOPS,lead:L.SHOPS}:null;
+ if(isZ(i)){const ch=L.H.CH(F.ch),ld=L.H.MEL(F.lead),pl=compile(F.play);L.SHOPS.ch=ch;L.SHOPS.lead=ld;L.SHOP.tempo=+F.tempo;L.SHOP.swing=+F.swing;L.SHOP.play=safe(pl)}
+ else{const s=L.SONGS[i],ch=L.H.CH(F.ch),ld=L.H.MEL(F.lead),bc=L.H.CH(F.bch),bl=L.H.MEL(F.blead),pl=compile(F.play),ex=JSON.parse(F.extra||'{}');
+  s.ch=ch;s.lead=ld;s.bch=bc;s.blead=bl;Object.assign(s,ex);['g','tempo','arena','swing','div','spb','bars'].forEach(k=>s[k]=+F[k]);s.play=safe(pl)}
+ if(i===cur&&playing)syncTempo()}
+function syncTempo(){const M=L.M;if(isZ(cur)){M.tempo=L.SHOP.tempo;M.swing=L.SHOP.swing}else{const s=L.SONGS[cur];M.tempo=mode==='arena'?s.arena:mode==='run'?s.tempo:s.tempo*.9;M.swing=s.swing}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(drafts))}catch(e){}}
+function setField(k,v){const d=drafts[cur]||(drafts[cur]={});if(v===orig[cur][k])delete d[k];else d[k]=v;if(!Object.keys(d).length)delete drafts[cur];save();renderThemes()}
+/* ---------- tema e trasporto ---------- */
+function renderThemes(){$('themes').innerHTML=THN.map((t,i)=>`<button class="btn${i===cur?' on':''}" data-t="${i}">${t[0]}${drafts[i]?' •':''}<small>${esc(t[1])}</small></button>`).join('')}
+$('themes').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;cur=+b.dataset.t;if(isZ(cur))mode='shop';else if(mode==='shop')mode='run';loopR=null;L.loop(null);if(!['ch','lead','bch','blead','play','prm'].includes(tab)||isZ(cur)&&['bch','blead'].includes(tab))tab='ch';
+ renderThemes();renderModes();renderTabs();renderEd();renderTape();renderMx();if(playing)start()};
+function renderModes(){$('modes').innerHTML=(isZ(cur)?[['shop','NEGOZIO']]:[['menu','MENU'],['run','CORSA'],['arena','BOSS']]).map(m=>`<button class="btn${m[0]===mode?' on':''}" data-m="${m[0]}">${m[1]}</button>`).join('')}
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;loopR=null;L.loop(null);renderModes();renderTape();if(mode==='arena'&&tab==='ch')tab='bch';else if(mode!=='arena'&&tab==='bch')tab='ch';if(mode==='arena'&&tab==='lead')tab='blead';else if(mode!=='arena'&&tab==='blead')tab='lead';renderTabs();renderEd();if(playing)start()};
+function start(){if(!L.go(mode,isZ(cur)?0:cur)){showErr('Audio non disponibile in questo browser');return}playing=true;syncTempo();$('bPlay').textContent='■ Ferma';$('bPlay').classList.add('on')}
+function stop(){SND.music('none');playing=false;$('bPlay').textContent='▶ Suona';$('bPlay').classList.remove('on')}
+$('bPlay').onclick=()=>{playing?stop():start()};
+$('vol').oninput=e=>{const v=+e.target.value;$('volV').textContent=v;SND.setPrefs(v/100,v/100)};
+function nBars(){return mode==='arena'||isZ(cur)?8:L.SONGS[cur].bars}
+function secOf(b){return isZ(cur)?'':mode==='arena'?(b<4?'P':'Q'):L.H.SECB(b)}
+const SC={I:'#5a4a6a',A:'#ffb000',B:'#37e0ff',C:'#e8a040',R:'#9a7ab8',P:'#ff7a4a',Q:'#ffb000','':'#9a8f86'};
+function renderTape(){const n=nBars();$('tape').style.gridTemplateColumns=`repeat(${n<=8?8:16},minmax(0,1fr))`;
+ $('tape').innerHTML=Array.from({length:n},(_,b)=>`<div class="b" data-b="${b}" style="background:${SC[secOf(b)]}" title="Battuta ${b+1}"><i class="ph"></i>${b+1}</div>`).join('');
+ const secs=isZ(cur)?[]:mode==='arena'?['P','Q']:['I','A','B','C','R'];
+ $('loops').innerHTML='<span class="note" style="margin:0">Ripeti:</span>'+['tutto',...secs].map(s=>`<button class="btn${(s==='tutto'&&!loopR)||(loopR&&loopR.s===s)?' on':''}" data-l="${s}">${s==='tutto'?'Tutto':'Sezione '+s}</button>`).join('')+`<button class="btn${loopR&&loopR.s==='bar'?' on':''}" data-l="bar">Battuta corrente</button>`;markLoop()}
+function markLoop(){document.querySelectorAll('#tape .b').forEach((e,b)=>e.classList.toggle('lp',!!loopR&&b>=loopR.r[0]&&b<=loopR.r[1]))}
+$('tape').onclick=e=>{const c=e.target.closest('[data-b]');if(!c)return;const b=+c.dataset.b;if(!playing)start();L.seek(b)};
+$('loops').onclick=e=>{const c=e.target.closest('[data-l]');if(!c)return;const s=c.dataset.l;
+ if(s==='tutto')loopR=null;else if(s==='bar'){const b=L.M.bar%nBars();loopR={s,r:[b,b]}}else{const n=nBars(),bs=[...Array(n).keys()].filter(b=>secOf(b)===s);loopR={s,r:[bs[0],bs[bs.length-1]]}}
+ L.loop(loopR?loopR.r:null);if(loopR&&playing)L.seek(loopR.r[0]);renderTape()};
+/* ---------- posizione, LED ---------- */
+let lastB=-1;
+function tick(){requestAnimationFrame(tick);if(!L)return;const M=L.M;
+ if(playing&&M.sec!=='none'){const n=nBars(),b=M.bar%n,spb=isZ(cur)?16:(L.SONGS[cur].spb||16);
+  if(b!==lastB){document.querySelectorAll('#tape .b').forEach((e,k)=>{e.classList.toggle('cur',k===b);if(k!==b)e.firstChild.style.width='0'});lastB=b}
+  const cb=document.querySelector(`#tape .b[data-b="${b}"] .ph`);if(cb)cb.style.width=(M.step/spb*100)+'%';
+  let c=null,mel=null,a;if(isZ(cur)){a=(M.bar%8)*16+M.step;c=L.SHOPS.ch[a];mel=L.SHOPS.lead}else{const s=L.SONGS[cur];if(mode==='arena'){a=(M.bar%8)*spb+M.step;c=s.bch[a];mel=s.blead}else{a=M.bar*spb+M.step;c=s.ch[a];mel=s.lead}}
+  const ev=mel&&mel.at[a%mel.len];if(ev)lastNote=ev.map(x=>x.m.map(nmOf).join('+')).join(' ');
+  setT('pBar',(b+1)+'/'+n);setT('pSec',secOf(b)||'–');setT('pCh',c?c.n:'–');setT('pNt',lastNote);setT('pBpm',Math.round(M.tempo))}
+ const now=L.now();for(const r of document.querySelectorAll('#mx .ch')){const t=L.seen[r.dataset.n];r.firstChild.classList.toggle('on',playing&&t!=null&&now-t<.16)}
+ if(errT&&performance.now()>errT){$('err').textContent='';errT=0}}
+function setT(id,v){const e=$(id);if(e.textContent!==String(v))e.textContent=v}
+const NNm=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];const nmOf=m=>NNm[m%12]+(Math.floor(m/12)-1);
+function showErr(t){$('err').textContent=t;errT=performance.now()+6000}
+/* ---------- editor ---------- */
+function tabsFor(){return isZ(cur)?[['ch','Accordi'],['lead','Melodia'],['play','Codice'],['prm','Parametri']]:[['ch','Accordi'],['lead','Melodia'],['bch','Accordi boss'],['blead','Melodia boss'],['play','Codice'],['prm','Parametri']]}
+function renderTabs(){$('tabs').innerHTML=tabsFor().map(t=>`<button class="btn${t[0]===tab?' on':''}" data-tab="${t[0]}">${t[1]}${drafts[cur]&&(t[0]==='prm'?['g','tempo','arena','swing','div','spb','bars','extra'].some(k=>k in drafts[cur]):t[0] in drafts[cur])?' •':''}</button>`).join('')}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;renderTabs();renderEd()};
+function renderEd(){const F=fields(cur);$('kbw').hidden=!['lead','blead','ch','bch'].includes(tab);
+ if(tab==='prm'){const P=isZ(cur)?[['tempo','BPM'],['swing','Swing (0-0,5)']]:[['tempo','BPM corsa'],['arena','BPM boss'],['swing','Swing (0-0,5)'],['g','Volume del tema'],['spb','Step per battuta'],['div','Step per battito'],['bars','Battute']];
+  $('ed').innerHTML='<div class="prm">'+P.map(p=>`<label>${p[1]}<input class="mono" inputmode="decimal" data-p="${p[0]}" value="${esc(F[p[0]])}"></label>`).join('')+'</div>'+(isZ(cur)?'':`<label class="note" style="display:block;margin-top:10px">Dati extra usati dal codice (JSON)<textarea id="exT" spellcheck="false" style="min-height:80px">${esc(F.extra)}</textarea></label>`)+'<p class="note">Il BPM del menu è il 90% di quello della corsa. Nel gioco il BPM sale di 1 a ogni giro (fino a +8).</p>';check();return}
+ $('ed').innerHTML=`<textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(F[tab])}</textarea>`;check()}
+let deb=0;
+$('ed').addEventListener('input',e=>{const t=e.target;if(t.id==='ta')setField(tab,t.value);else if(t.dataset.p)setField(t.dataset.p,t.value);else if(t.id==='exT')setField('extra',t.value);check();if($('auto').checked){clearTimeout(deb);deb=setTimeout(()=>tryApply(),650)}});
+$('ed').addEventListener('keydown',e=>{if(e.key==='Tab'&&e.target.id==='ta'){e.preventDefault();const t=e.target,p=t.selectionStart;t.setRangeText(' ',p,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();tryApply(true)}});
+function tryApply(loud){try{applyFields(cur,fields(cur));renderTabs();if(loud)showErr('');return true}catch(e){if(loud)showErr('Non applicato: '+e.message);return false}}
+$('bApply').onclick=()=>{if(tryApply(true)){$('chk').insertAdjacentHTML('beforeend','<span class="ok">applicato ✓</span>')}};
+$('bReset').onclick=()=>{const d=drafts[cur];if(!d)return;const keys=tab==='prm'?['g','tempo','arena','swing','div','spb','bars','extra']:[tab];keys.forEach(k=>delete d[k]);if(!Object.keys(d).length)delete drafts[cur];save();applyFields(cur,fields(cur));renderThemes();renderTabs();renderEd()};
+function check(){const F=fields(cur),out=[];const spb=isZ(cur)?16:+F.spb||16,bars=isZ(cur)?8:+F.bars||32;
+ const want={ch:bars*spb,lead:bars*spb,bch:8*spb,blead:8*spb};
+ const test=(k,parse)=>{try{const r=L.H[parse](F[k]),n=parse==='CH'?r.length:r.len,w=want[k];out.push(n===w?`<span class="ok">${lab(k)}: ${n} step ✓</span>`:`<span class="ko">${lab(k)}: ${n} step su ${w} (${n<w?'mancano':'ne avanzano'} ${Math.abs(w-n)} = ${(Math.abs(w-n)/spb).toFixed(2).replace('.',',')} battute)</span>`)}catch(e){out.push(`<span class="ko">${lab(k)}: ${esc(e.message)}</span>`)}};
+ const lab=k=>({ch:'Accordi',lead:'Melodia',bch:'Accordi boss',blead:'Melodia boss'})[k];
+ if(tab==='play'){try{compile(F.play);out.push('<span class="ok">Codice valido ✓</span>')}catch(e){out.push(`<span class="ko">Codice: ${esc(e.message)}</span>`)}}
+ else if(tab==='prm'){try{JSON.parse(F.extra||'{}');out.push('<span class="ok">Parametri validi ✓</span>')}catch(e){out.push('<span class="ko">Dati extra: JSON non valido</span>')}}
+ else test(tab,tab==='ch'||tab==='bch'?'CH':'MEL');
+ $('chk').innerHTML=out.join('')}
+/* ---------- tastiera ---------- */
+let oct=4;const KN=['C','D','E','F','G','A','B'],BK={0:'C#',1:'D#',3:'F#',4:'G#',5:'A#'};
+function sig(n){const f=L.orig[n];if(!f)return'v';const p=(f.toString().match(/^\s*(?:function\s*\w*)?\s*\(([^)]*)\)/)||[,''])[1].split(',').map(x=>x.trim());return p[1]==='m'?(p[2]==='d'?'md':'mv'):p[1]==='ms'||p[1]==='notes'?(p[2]==='d'?'sd':'sv'):p[1]==='hi'?'hi':'v'}
+function playIns(n,m){const at=L.now()+.02,f=n.startsWith('u.')?L.UMI[n.slice(2)]:L.MI[n],t=sig(n),d=.45;if(!f)return;
+ if(t==='md')f(at,m,d,1);else if(t==='mv')f(at,m,1);else if(t==='sd')f(at,Array.isArray(m)?m:[m],d*2,1);else if(t==='sv')f(at,Array.isArray(m)?m:[m],1);else if(t==='hi')f(at,m>=60,1);else f(at,1)}
+function renderKb(){const names=[...Object.keys(L.MI),...Object.keys(L.UMI).map(k=>'u.'+k)].filter(n=>['md','mv','sd','sv'].includes(sig(n))).sort((a,b)=>(IN[a]||a).localeCompare(IN[b]||b));
+ $('kIns').innerHTML=names.map(n=>`<option value="${n}"${n==='lead'?' selected':''}>${esc(IN[n]||n)}</option>`).join('');drawKb()}
+function drawKb(){$('kOct').textContent=oct;let h='';for(let o=0;o<2;o++)KN.forEach((k,i)=>h+=`<div class="w" data-n="${k}${oct+o}">${k}${oct+o}</div>`);h+=`<div class="w" data-n="C${oct+2}">C${oct+2}</div>`;
+ $('kb').innerHTML=h;const W=100/15;for(let o=0;o<2;o++)for(const i in BK){const x=(o*7+ +i+1)*W-W*.3;$('kb').insertAdjacentHTML('beforeend',`<div class="k" data-n="${BK[i]}${oct+o}" style="left:${x}%;width:${W*.6}%"></div>`)}}
+$('kDn').onclick=()=>{oct=Math.max(2,oct-1);drawKb()};$('kUp').onclick=()=>{oct=Math.min(6,oct+1);drawKb()};
+const NI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};const midi=s=>{const m=/^([A-G])(#?)(-?\d)$/.exec(s);return NI[m[1]]+(m[2]?1:0)+12*(+m[3]+1)};
+$('kb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-n]');if(!k)return;e.preventDefault();SND.init();playIns($('kIns').value,midi(k.dataset.n));k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),160);if($('kIns2').checked)ins(k.dataset.n+'/'+$('kDur').value)});
+function ins(tok){const t=$('ta');if(!t)return;const p=t.selectionStart,pre=t.value.slice(0,p),sp=pre&&!/\s$/.test(pre)?' ':'';t.setRangeText(sp+tok+' ',p,t.selectionEnd,'end');t.focus({preventScroll:true});t.dispatchEvent(new Event('input',{bubbles:true}))}
+$('kRest').onclick=()=>ins('r/'+$('kDur').value);$('kBar').onclick=()=>ins('|');
+$('kDel').onclick=()=>{const t=$('ta');if(!t)return;const p=t.selectionStart,pre=t.value.slice(0,p).replace(/\s*\S+\s*$/,'');t.value=pre+(pre?' ':'')+t.value.slice(p).replace(/^\s+/,'');t.selectionStart=t.selectionEnd=pre.length+(pre?1:0);t.dispatchEvent(new Event('input',{bubbles:true}))};
+$('chPlay').onclick=()=>{SND.init();try{const c=L.H.CH($('chTry').value.trim()+'/1')[0];L.MI.pad(L.now()+.02,L.H.chT(c,3),1.6,1.6,1800);L.MI.sub(L.now()+.02,L.H.cn(c,0,1),1.2,1)}catch(e){showErr('Accordo non riconosciuto: '+$('chTry').value)}};
+/* ---------- mixer ---------- */
+function used(){const F=fields(cur),src=F.play,set=new Set();let m;const re=/\b(U?MI)\.(\w+)/g;while(m=re.exec(src))set.add(m[1]==='UMI'?'u.'+m[2]:m[2]);
+ const dre=/DR\([^{]*\{([^}]*)\}/g;while(m=dre.exec(src)){const kr=/(\w)\s*:/g;let q;while(q=kr.exec(m[1]))if(DKN[q[1]])set.add(DKN[q[1]])}
+ if(/drumFill/.test(src)){set.add('snare');set.add('tom')}if(/FILL\(/.test(src))set.add('tom');return[...set].filter(n=>n.startsWith('u.')?L.UMI[n.slice(2)]:L.MI[n])}
+function renderMx(){const ns=used().sort((a,b)=>(IN[a]||a).localeCompare(IN[b]||b));
+ $('mx').innerHTML=ns.map(n=>{const g=L.gain[n]==null?1:L.gain[n];return`<div class="ch" data-n="${n}"><i class="led"></i><span>${esc(IN[n]||n)}</span><button class="btn m${L.mute[n]?' on':''}" data-a="m" aria-label="Muto">M</button><button class="btn s${L.solo.has(n)?' on':''}" data-a="s" aria-label="Solo">S</button><input type="range" min="0" max="200" step="5" value="${Math.round(g*100)}" data-a="g" aria-label="Volume"><span class="v">${Math.round(g*100)}%</span></div>`}).join('')||'<p class="note">Nessuno strumento trovato nel codice.</p>'}
+$('mx').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const n=b.closest('.ch').dataset.n;if(b.dataset.a==='m')L.mute[n]=!L.mute[n];else{L.solo.has(n)?L.solo.delete(n):L.solo.add(n)}renderMx()});
+$('mx').addEventListener('input',e=>{if(e.target.dataset.a!=='g')return;const r=e.target.closest('.ch'),v=+e.target.value;L.gain[r.dataset.n]=v/100;r.querySelector('.v').textContent=v+'%'});
+$('mxAll').onclick=()=>{for(const k in L.mute)delete L.mute[k];L.solo.clear();renderMx()};$('mxRst').onclick=()=>{for(const k in L.gain)delete L.gain[k];renderMx()};
+/* ---------- esporta ---------- */
+function expText(){const out=[];
+ const mixer=Object.keys(L.gain).filter(k=>L.gain[k]!==1).map(k=>`${IN[k]||k} (${k}) ${Math.round(L.gain[k]*100)}%`).concat(Object.keys(L.mute).filter(k=>L.mute[k]).map(k=>`${IN[k]||k} (${k}) MUTO`));
+ for(let i=0;i<6;i++){if(!drafts[i])continue;const F=fields(i);
+  if(isZ(i))out.push(`/* MERCANTE — Il salotto di Zarko (modificato nel laboratorio) */\nconst SHOPS={ch:CH(\`${F.ch}\`),\n lead:MEL(\`${F.lead}\`)};\nconst SHOP={tempo:${F.tempo},swing:${F.swing},\n play:${F.play.replace(/^function\s*\(/,'function(')}};`);
+  else{let ex='';try{const o=JSON.parse(F.extra||'{}');for(const k in o)ex+=`\n  ${k}:${JSON.stringify(o[k])},`}catch(e){}
+   out.push(`/* ${THN[i][0].toUpperCase()} — ${F.name} (modificato nel laboratorio) */\n { g:${F.g},name:'${F.name}',tempo:${F.tempo},arena:${F.arena},swing:${F.swing},div:${F.div},spb:${F.spb},bars:${F.bars},\n  ch:CH(\`${F.ch}\`),\n  lead:MEL(\`${F.lead}\`),\n  bch:CH(\`${F.bch}\`),\n  blead:MEL(\`${F.blead}\`),${ex}\n  ${F.play.replace(/^function\s*\(/,'play(')}},`)}}
+ if(mixer.length)out.push('/* Mixer del laboratorio (da applicare ai temi modificati): '+mixer.join(', ')+' */');
+ return out.length?'LABORATORIO MUSICALE · modifiche per audio.js\n\n'+out.join('\n\n'):'Nessuna modifica: cambia qualcosa in un tema o nel mixer e torna qui.'}
+$('bExp').onclick=()=>{$('expT').textContent=expText();$('cpMsg').textContent='';$('dExp').classList.add('on')};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('expT').textContent);$('cpMsg').textContent='Copiato.'}catch(e){const r=document.createRange();r.selectNodeContents($('expT'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cpMsg').textContent='Testo selezionato: copialo a mano.'}};
+$('bGuide').onclick=()=>$('dGuide').classList.add('on');
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('.dlg').classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'))});
+waitSND(boot);
+}
+</script>
+</body>
+</html>

@@ -124,6 +124,7 @@ function silenceLoops(){if(!ready)return;engine(0,0,false,0);thruster(0);charge(
 
 /* ---------- colonne sonore procedurali: un tema per pianeta (intro/corsa/arena) + bazar del mercante ---------- */
 const SCALES={dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],min:[0,2,3,5,7,8,10],phr:[0,1,3,5,7,8,10],mix:[0,2,4,5,7,9,10],hmin:[0,2,3,5,7,8,11],minp:[0,3,5,7,10]};
+let LABL=null,LAB=null;/* laboratorio musicale: battute da ripetere [da,a] */
 const M={sec:'none',pend:null,planet:0,pendPlanet:null,step:0,bar:0,loop:0,next:0,tempo:120,cycle:0,swing:0,song:null,prev:null};
 const hit=(pat,s)=>pat[s]==='x'||pat[s]==='X';
 const acc=(pat,s)=>pat[s]==='X'?1:pat[s]==='x'?.75:pat[s]==='o'?.35:0;
@@ -169,10 +170,10 @@ const CQ={'':[0,4,7],m:[0,3,7],'5':[0,7,12],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0
  add9:[0,4,7,14],m9:[0,3,7,10,14],'9':[0,4,7,10,14],'6':[0,4,7,9],m6:[0,3,7,9],'7#9':[0,4,7,10,15],'7b9':[0,4,7,10,13],m7b5:[0,3,6,10],'maj7#11':[0,4,7,11,18]};
 /* "Dm7/16 Bb/8 C/8": ogni step sa in che accordo si trova */
 function CH(str){const out=[];let t=0;for(const tk of str.trim().split(/\s+/)){if(tk==='|')continue;const[n,dd]=tk.split('/'),m=/^([A-G])([#b]?)(.*)$/.exec(n),d=+dd;
- const iv=CQ[m[3]];if(!iv)throw new Error('accordo '+n);const r=NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);for(let i=0;i<d;i++)out.push({r,iv,d,first:i===0,n});t+=d}return out}
+ const iv=CQ[m[3]];if(!iv)throw new Error('accordo '+n);const r=NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);for(let i=0;i<d;i++)out.push({r,iv,d,first:i===0,n});t+=d}out.src=str;return out}
 /* "A4/2 D5/3 r/2 C5+E5/4 ~/2": durata in step (r = pausa, ~ = prolunga la nota precedente, + = bicordo) */
 function MEL(str){const at={};let t=0,d=2,last=null;for(const tk of str.trim().split(/\s+/)){if(tk==='|')continue;const[p,q]=tk.split('/');if(q)d=+q;
- if(p==='~'){if(last)last.d+=d}else if(p!=='r'){last={m:p.split('+').map(nm),d};(at[t]=at[t]||[]).push(last)}t+=d}return{at,len:t}}
+ if(p==='~'){if(last)last.d+=d}else if(p!=='r'){last={m:p.split('+').map(nm),d};(at[t]=at[t]||[]).push(last)}t+=d}return{at,len:t,src:str}}
 const cn=(c,i,o)=>{const n=c.iv.length,k=Math.floor(i/n),j=((i%n)+n)%n;return 12*(o+1)+c.r+c.iv[j]+12*k};
 const chT=(c,o)=>c.iv.slice(0,4).map((x,j)=>cn(c,j,o));
 function PM(mel,a,fn){const e=mel.at[a%mel.len];if(e)for(const x of e)x.m.forEach((m,j)=>fn(m,x.d,j))}
@@ -420,7 +421,7 @@ function musTick(){
  while(M.next<ctx.currentTime+.14){
   const sw=M.step%2===1?sp*M.swing:0;
   playStep(M.next+sw);MG=1;M.next+=sp;M.step++;
-  if(M.step>=spb){M.step=0;M.bar++;if(M.bar>=nb){M.bar=0;M.loop++}if(M.pend&&(M.bar%2===0||M.pend==='none')){const p=M.pend;setSec(p);if(p==='none')return}}
+  if(M.step>=spb){M.step=0;M.bar++;if(M.bar>=nb){M.bar=0;M.loop++}if(LABL&&(M.bar>LABL[1]||M.bar<LABL[0]))M.bar=LABL[0];if(M.pend&&(M.bar%2===0||M.pend==='none')){const p=M.pend;setSec(p);if(p==='none')return}}
  }
 }
 function musFilter(f,v){if(!ready)return;const t=ctx.currentTime;musLP.frequency.setTargetAtTime(f,t,.25);musK=v==null?1:v/MUSL;busM.gain.setTargetAtTime(MUSL*musK*vc(prefs.mv),t,.3)}
@@ -716,6 +717,15 @@ const S={
  ax(n,x,z){if(!ready||!AXS[n])return;AXS[n](P(x),att(z),x,z)},
  bx(n,x,z){if(!ready||!BXS[n])return;BXS[n](P(x),att(z),x,z)},
  es(n,x,z){if(!ready||!ESX[n])return;ESX[n](P(x),att(z),x,z)},
+ /* laboratorio musicale (tools/musiclab): espone partiture e strumenti, avvolge gli strumenti per muto/solo/volume. Nel gioco non viene chiamato. */
+ _lab(){if(LAB)return LAB;const mute={},gain={},solo=new Set(),seen={},orig={};
+  const wrap=(name,f)=>{orig[name]=f;return function(){seen[name]=ctx?ctx.currentTime:1;if(mute[name]||solo.size&&!solo.has(name))return;const o=MG;MG*=gain[name]==null?1:gain[name];try{return f.apply(this,arguments)}finally{MG=o}}};
+  for(const k of Object.keys(MI))MI[k]=wrap(k,MI[k]);for(const k of Object.keys(UMI))UMI[k]=wrap('u.'+k,UMI[k]);
+  for(const k of Object.keys(DRK))for(const n in orig)if(DRK[k]===orig[n]){DRK[k]=n.startsWith('u.')?UMI[n.slice(2)]:MI[n];break}
+  LAB={SONGS,SHOPS,SHOP,MI,UMI,DRK,CQ,NN,M,mute,gain,solo,seen,orig,
+   H:{CH,MEL,DR,PM,cn,chT,hit,acc,SECB,BSEC,FILL,drumFill,deg,chord,mf,rnd,clamp,MI,UMI,SHOPS,T,N,MT,FM},
+   loop(r){LABL=r||null},seek(b){M.bar=b;M.step=0},now(){return ctx?ctx.currentTime:0},
+   go(sec,pl){if(!init())return false;music('none');music(sec,{planet:pl});return true}};return LAB},
  _mus(){return SONGS.map(x=>[x.name,x.ch.length,x.bars*x.spb,x.lead.len,x.bch.length,x.blead.len,8*x.spb]).concat([['shop',SHOPS.ch.length,128,SHOPS.lead.len]])},
  bossPl(i){BP=i|0},
  edie(type,x,z,size){
@@ -832,7 +842,7 @@ const COINQ={t:0},COINL=[0,2,4,7,9,12,14,16,19,21,24];
 const GAIN={es:2.6,mk:1.8,ar:1.5,ax:1.6,bx:1.6,danger:1.6,hit:2.6,crate:2.2,coin:2.3,coinIn:2,coinRare:1.8,eshot:4.5,whizz:5,whoosh:2.5,idle:5,ui:4,blip:5,magnet:4,casing:2,tread:3,count:3,buy:1.8,deny:2,gate:2,toast:3,select:2.5,tab:3,jam:1.5,servo:4,coinBounce:3,hop:2,alarm:3,droneBack:2,drone:2,reflect:2,shield:2,land:1.3,warp:2,shell:1.5,backfire:1.2,shopBell:1.6,mercHappy:2.5,fall:2.5,lvup:1.6,armor:1.5,planet:2,pause:2,heartbeat:1.4};
 const GSHOT={criogeno:3,fulmine:1.4,acido:3,boomerang:2.6,aculei:3.6,mine:1.6,fiamma:4,meteora:1.5,doppietta:1,gatling:2.8,buconero:1.4,prisma:5,sonico:1,cristallo:2.2,blaster:2.4,ventaglio:2.4,ricerca:2.2,drone:4,mortaio:1.5,perforante:.85,dmissile:2};
 const GDIE={mantide:2.2,sporangio:2,sporina:3,carnivora:2,magmite:1.6,golem:.8,fenice:1.6,spettro:2,obelisco:1.2,occhio:1.4,scarabeo:2.4,sciame:3.4,corazzato:.8,bombarda:.7};
-for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||k==='init'||k==='setPrefs'||k==='_ctx'||k==='suspend'||k==='_g')continue;
+for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||k==='init'||k==='_lab'||k==='setPrefs'||k==='_ctx'||k==='suspend'||k==='_g')continue;
  S[k]=function(){VM=k==='shot'?(GSHOT[arguments[0]]||1):k==='edie'?(GDIE[arguments[0]]||1):(GAIN[k]||1);try{return f.apply(S,arguments)}finally{VM=1}}}
 window.SND=S;
 })();
