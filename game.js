@@ -3657,7 +3657,7 @@ ui('goB').addEventListener('click',()=>{audio();SND.home('launch');startRun()});
 /* ================= HOME A SCHERMATE =================
  title (tocca per iniziare) -> hub (base: rover, statistiche, GIOCA e 4 sezioni) -> pianeti / hangar / arsenale / bestiario / opzioni.
  Ogni sezione ha la barra con indietro, titolo e monete; la camera inquadra il rover in modo diverso per schermata (MV.cy). */
-const MV={v:'title',cy:1.15,cd:8.6},MVT={pl:'PIANETI',ha:'HANGAR',ar:'ARSENALE',bx:'BESTIARIO',op:'OPZIONI'},MVN={pl:'01',ha:'02',ar:'03',bx:'04',op:'05'},MVT_EN={pl:'PLANETS',ha:'HANGAR',ar:'ARSENAL',bx:'BESTIARY',op:'OPTIONS'},MVCAM={title:[1.15,8.6],hub:[-.95,8.6],pl:[-1.6,8.3],ha:[-1.85,9.6],ar:[-1.85,9.6],bx:[-1.7,9],op:[-1.6,8.3]};
+const MV={v:'title',cy:1.15,cd:8.6},MVT={pl:'PIANETI',ha:'HANGAR',ar:'ARSENALE',bx:'BESTIARIO',op:'OPZIONI'},MVN={pl:'01',ha:'02',ar:'03',bx:'04',op:'05'},MVT_EN={pl:'PLANETS',ha:'HANGAR',ar:'ARSENAL',bx:'BESTIARY',op:'OPTIONS'},MVCAM={title:[1.15,8.6],hub:[-.95,8.6],pl:[-2.05,10.4],ha:[-1.85,9.6],ar:[-1.85,9.6],bx:[-1.7,9],op:[-1.6,8.3]};
 /* titolo: una tacca per mondo sbloccato, tutte bianche a gioco completato; sottotitolo che cambia a fine gioco */
 function tPips(){const p=ui('tPips');if(!p)return;p.classList.toggle('fin',!!SV.fin);[...p.children].forEach((e,i)=>e.classList.toggle('on',i<SV.planets));
  /* sottotitolo: "il cielo ti guarda"; a gioco finito l'occhio si chiude e il cielo tace */

@@ -8,7 +8,7 @@
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=bcea009952ac" as="script">
+<link rel="preload" href="game.js?v=afb2213557fd" as="script">
 <link rel="preload" href="audio.js?v=9b15a4ced55d" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -822,6 +822,18 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 .pc small{font-size:12px!important}
 .pc .pst{margin-top:5px;padding-top:5px;border-top:1px solid #2a2a2a}
 .pc .sg{margin-top:2px}
+
+/* schermata pianeti: piu' spazio alle schede (il rover resta sopra), velocita' della corsa su una riga */
+#menu[data-v=pl] .sheet{max-height:calc(var(--vh) * 72)}
+#menu[data-v=pl] .mhint{margin-bottom:8px}
+#menu[data-v=pl] .planets{padding-bottom:6px}
+.runSpeed{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l s" "h s";column-gap:10px;row-gap:2px;align-items:center;margin-top:8px!important;padding:7px 9px!important}
+.runSpeed .rsHead{display:contents}
+.runSpeed .rsHead>b{grid-area:l;font-size:10px!important;letter-spacing:.16em!important;color:#fff!important}
+.runSpeed .rsSwitch{grid-area:s}
+.runSpeed small{grid-area:h;font-size:10px!important;line-height:1.25!important}
+.runSpeed .rsBtn{min-height:38px!important;min-width:50px!important;font-size:14px!important;padding:3px 7px!important}
+#runSpeed+.srow .go{margin-top:8px!important}
 :is(#menu,#pause,#over) .btn.go:not(.hplay){font-family:var(--disp);letter-spacing:.16em}
 #pause .opts{grid-template-columns:1fr 1fr}#pause .opts [data-o=vib]{grid-column:1/-1}
 </style>
@@ -1001,6 +1013,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="audio.js?v=9b15a4ced55d"></script>
-<script src="game.js?v=bcea009952ac"></script>
+<script src="game.js?v=afb2213557fd"></script>
 </body>
 </html>
