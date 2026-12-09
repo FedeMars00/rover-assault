@@ -14,7 +14,7 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=e780fc4fffe8" as="script">
+<link rel="preload" href="game.js?v=e8e06f38fcdc" as="script">
 <link rel="preload" href="audio.js?v=2dac4bbd749e" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -931,11 +931,12 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 #app.w1 #armTab{display:none}
 
 /* C6 obiettivi nella base, C7 tacche dell'Ascesa sul pulsante GIOCA */
-#hObj{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;scrollbar-width:none;padding:0}#hObj::-webkit-scrollbar{display:none}
-#hObj .ob{flex:0 0 calc(100% - 22px);scroll-snap-align:start;display:grid;grid-template-columns:auto 1fr 52px auto;gap:7px;align-items:center;padding:5px 8px;background:rgba(0,0,0,.8);border:2px solid #333;font-size:11.5px;color:#fff;white-space:nowrap}
-#hObj .ob small{font-size:9px;letter-spacing:.14em;color:var(--amb,#ffb000)}#hObj .ob span{overflow:hidden;text-overflow:ellipsis}
-#hObj .ob>i{height:6px;background:#222;border:1px solid #555;display:block;overflow:hidden}#hObj .ob>i b{display:block;height:100%;background:#7dffb0;transform-origin:left}
-#hObj .ob em{font-style:normal;color:#ffe23a;font-size:11px;display:flex;gap:3px;align-items:center}
+#hObj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#hObj .ob{display:grid;grid-template-rows:1fr auto;gap:5px;padding:6px 7px 6px;min-height:58px;background:#000;border:2px solid #3a3a3a;box-shadow:inset 0 -3px 0 #1c1c1c;color:#fff}
+#hObj .ob span{font-size:11px;line-height:1.22;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#hObj .ob .ft{display:flex;align-items:center;gap:6px}
+#hObj .ob .ft>i{flex:1;height:5px;background:#222;border:1px solid #4a4a4a;display:block;overflow:hidden}#hObj .ob .ft>i b{display:block;height:100%;background:#7dffb0;transform-origin:left}
+#hObj .ob em{font-style:normal;color:#ffe23a;font-size:10.5px;font-weight:800;display:flex;gap:2px;align-items:center;white-space:nowrap}#hObj .ob em .cn{transform:scale(.8)}
 .hAsc{display:flex;gap:3px;align-items:center;margin-top:3px;font-size:9px;font-weight:800;letter-spacing:.16em;color:#000}.hAsc span{margin-right:4px}
 .hAsc i{width:14px;height:6px;background:rgba(0,0,0,.25);border:1px solid #000}.hAsc i.f{background:#000}
 
@@ -955,7 +956,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 .info .it{font-size:11px;letter-spacing:.16em;color:var(--amb,#ffb000)}.info p{margin:0}.info .pv{color:#9fb}.info .ib2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .info .btn{font-size:12px;padding:9px 8px;min-height:44px}.info textarea{width:100%;min-height:70px;font:11px monospace;background:#111;color:#7dffb0;border:1px solid #555}
 .info pre{white-space:pre-wrap;font-size:10px;max-height:140px;overflow:auto;background:#111;padding:6px;margin:0}.info small{font-size:11px;color:#aaa}
-#judB.arm{border-color:#ff4d5e;color:#ff8a95}
 
 #rotO{position:fixed;inset:0;z-index:99;background:#000;color:#fff;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}#rotO[hidden]{display:none}#rotO svg{width:56px;height:56px;color:#00e5ff}#rotO b{font-size:22px;letter-spacing:.08em}#rotO span{font-size:14px;color:#aaa}
 
@@ -1106,7 +1106,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
        <p class="pv" data-en="Privacy: no data collected, no ads, your save stays on this device.">Privacy: nessun dato raccolto, nessuna pubblicità, il salvataggio resta su questo dispositivo.</p>
        <div class="ib2"><button class="btn alt" id="expB" data-en="EXPORT SAVE">ESPORTA SALVATAGGIO</button><button class="btn alt" id="impB" data-en="IMPORT SAVE">IMPORTA SALVATAGGIO</button></div>
        <textarea id="saveTx" hidden spellcheck="false" aria-label="Codice del salvataggio" data-en-aria="Save code"></textarea><button class="btn alt" id="impGo" hidden data-en="LOAD THIS CODE">CARICA QUESTO CODICE</button>
-       <button class="btn alt" id="judB" hidden data-en="JUDGES MODE">MODALITÀ GIUDICI</button><small id="judT" hidden data-en="Unlocks every planet with the typical gear of each one, to see the late game without hours of play.">Sblocca tutti i pianeti con la dotazione tipica di ognuno, per vedere la parte finale senza ore di gioco.</small>
        <button class="btn alt" id="errB" data-en="ERROR LOG">REGISTRO ERRORI</button><pre id="errT" hidden></pre></div><button class="ib px" id="visB" hidden aria-label="Vista nitida" data-en-aria="Sharp view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button></section>
   </div>
 </div>
@@ -1160,6 +1159,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
 <script src="audio.js?v=2dac4bbd749e"></script>
-<script src="game.js?v=e780fc4fffe8"></script>
+<script src="game.js?v=e8e06f38fcdc"></script>
 </body>
 </html>

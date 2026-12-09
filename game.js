@@ -176,9 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.1 · 2026-12-09';
-/* K1: modalita' giudici disattivata su richiesta dell'utente (pulsante nascosto); true per riattivarla */
-const JUDGE_MODE=false;
+const VERSION='1.1.2 · 2026-12-09';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2068,7 +2066,9 @@ const COINI=(()=>{const N=160,rim=new THREE.InstancedMesh(GEO.cyl,M(0xffc23d,{em
  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0)),lr=new THREE.Matrix4().compose(new V3(),q,new V3(.5,.09,.5)),li=new THREE.Matrix4().compose(new V3(),q,new V3(.32,.11,.32)),T4=new THREE.Matrix4(),cc=COINC.map(c=>new THREE.Color(c));
  return{sync(){let n=0;for(const c of coins){if(n>=N)break;const o=c.m;if(!o.visible)continue;o.updateMatrix();rim.setMatrixAt(n,T4.multiplyMatrices(o.matrix,lr));inn.setMatrixAt(n,T4.multiplyMatrices(o.matrix,li));inn.setColorAt(n,cc[c.t||0]);n++}
   rim.count=inn.count=n;if(n){rim.instanceMatrix.needsUpdate=inn.instanceMatrix.needsUpdate=true;inn.instanceColor.needsUpdate=true}}}})();
-function spawnCoin(x,z,mean,burst){const t=rollCoin(mean),k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:burst?.9:.55,z,v:COINT[t].v,vx:burst?rnd(-2.4,2.4):0,vy:burst?rnd(4,7):0,vz:burst?rnd(-2,.4):0,air:!!burst,ph:rnd(0,6)};m.position.set(c.x,c.y,c.z);coins.push(c)}
+/* le monete restano sempre dentro le corsie percorribili dal rover (|x| <= COINX) */
+const COINX=3.3;
+function spawnCoin(x,z,mean,burst){x=clamp(x,-COINX,COINX);const t=rollCoin(mean),k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:burst?.9:.55,z,v:COINT[t].v,vx:burst?rnd(-2.4,2.4):0,vy:burst?rnd(4,7):0,vz:burst?rnd(-2,.4):0,air:!!burst,ph:rnd(0,6)};m.position.set(c.x,c.y,c.z);coins.push(c)}
 function freeLanes(n){return[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,n)}
 let earlyN=0,peakDone=false;
 const SETS=(()=>{const X=(i,m)=>LANES[m?4-i:i],E=(t,i,z,m,o)=>spawnE(t,X(i,m),z,o||{}),CR=(i,n,z,m)=>coinRow(X(i,m),n,z);
@@ -2305,7 +2305,7 @@ const objTxt=o=>{const T=OBJT[o.i];return(EN?T.en:T.it).replace('{n}',NF(o.n))};
 function objHit(t,r,v){if(!SV.obj||state==='menu')return;for(const o of SV.obj){if(o.done||o.t!==t||(o.r&&o.r!==r))continue;o.p=Math.min(o.n,o.p+(v||1));
  if(o.p>=o.n){o.done=1;SV.coins+=o.rw;SV.earned+=o.rw;toast($t(`Obiettivo completato: ${objTxt(o)} · +${NF(o.rw)} monete`,`Goal complete: ${objTxt(o)} · +${NF(o.rw)} coins`),'good');SND.coinIn&&SND.coinIn()}}}
 function objRender(){objFill();SV.obj=SV.obj.filter(o=>!o.done);objFill();const el=ui('hObj');if(!el)return;
- el.innerHTML=SV.obj.map((o,k)=>`<div class="ob"><small>${$t('OBIETTIVO','GOAL')} ${k+1}/3</small><span>${objTxt(o)}</span><i><b style="transform:scaleX(${(o.p/o.n).toFixed(3)})"></b></i><em><i class="cn"></i>${NF(o.rw)}</em></div>`).join('')}
+ el.innerHTML=SV.obj.map((o,k)=>`<div class="ob"><span>${objTxt(o)}</span><div class="ft"><i><b style="transform:scaleX(${(o.p/o.n).toFixed(3)})"></b></i><em><i class="cn"></i>${NF(o.rw)}</em></div></div>`).join('')}
 function hitSrc(){let b=null,d0=1e9;for(const e of enemies){if(e.dead||e.d.crate)continue;if(e.d.boss)return e;const d=(e.x-R.x)**2+e.z*e.z;if(d<d0){d0=d;b=e}}return b}
 function hitName(e){if(!e)return null;const i=bxInfo(e.bid||e.sp||e.type);return i?{n:i.name,tip:i.tip||'',c:e.d.col||0xff4d5e}:null}
 function hurt(dmg,expl){
@@ -2474,7 +2474,7 @@ function updEntities(dt){
  if(vac&&coins.length){R.vac=(R.vac||0)+dt;if(Math.random()<dt*14)fx.glow(R.x+rnd(-.6,.6),rnd(.3,1.2),rnd(-.4,.4),0xffe27a,.12,.3,{vy:1});if(!R.vacOn){R.vacOn=1;SND.ar&&SND.mk('vac');fx.ring(R.x,.05,0,0xffe27a,3.2,.5);toast($t('Raccolta automatica delle monete','Auto coin pickup'),'good')}}else R.vacOn=0;
  for(let i=coins.length-1;i>=0;i--){const c=coins[i];
   if(vac){c.air=false;c.vt=(c.vt||0)+dt;const k=1.5+c.vt*c.vt*14,px=c.x,pz=c.z;c.x=damp(c.x,R.x,k,dt);c.z=damp(c.z,0,k,dt);c.y=.55+Math.sin(Math.min(1,c.vt*1.4)*Math.PI)*1.2;if(Math.random()<.6)FXG.add({x:px,y:c.y,z:pz,vx:0,vy:0,vz:0,life:.22,s0:.1,s1:0,c:CC(0xffe27a),scroll:0});if(Math.random()<dt*6)SND.magnet()}
-  else if(c.air){c.vy-=22*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=(c.vz+S)*dt;if(c.y<.55&&c.vy<0){if(c.vy<-3){c.vy*=-.38;c.vx*=.5;c.vz*=.5;SND.coinBounce()}else{c.air=false;c.y=.55}}}
+  else if(c.air){c.vy-=22*dt;c.x+=c.vx*dt;if(c.x>COINX||c.x<-COINX){c.x=clamp(c.x,-COINX,COINX);c.vx*=-.35}c.y+=c.vy*dt;c.z+=(c.vz+S)*dt;if(c.y<.55&&c.vy<0){if(c.vy<-3){c.vy*=-.38;c.vx*=.5;c.vz*=.5;SND.coinBounce()}else{c.air=false;c.y=.55}}}
   else{c.z+=vzC*dt;c.y=.55+Math.sin(T*5+c.ph)*.07}
   if(mag&&c.z>-8&&c.z<1&&Math.abs(c.x-R.x)<3&&Math.abs(c.x-R.x)>.2){c.x=damp(c.x,R.x,5,dt);if(Math.random()<dt*10)fx.glow(c.x,c.y,c.z,0x37e0ff,.08,.25)}
   c.m.position.set(c.x,c.y,c.z);c.m.rotation.y+=dt*(c.air?14:4);
@@ -5463,20 +5463,15 @@ const OPTL={fx:()=>$t('EFFETTI VISIVI ','VISUAL EFFECTS ')+YN(SV.fx),eco:()=>'FP
  flash:()=>$t('RIDUCI LAMPI ','REDUCE FLASHES ')+YN(!!SV.lowFl),
  txt:()=>$t('TESTO: ','TEXT: ')+['100%','115%','130%'][SV.txt|0]};
 /* K1/K3/J7/L1: scheda INFO */
-function infoRender(){{const j=ui('judB'),t=ui('judT');if(j)j.hidden=!JUDGE_MODE;if(t)t.hidden=!JUDGE_MODE}const v=ui('verT');if(v)v.textContent=$t('Versione ','Version ')+VERSION+(SV.judge?$t(' · modalità giudici attiva',' · judges mode on'):'');const j=ui('judB');if(j){j.disabled=!!SV.judge;j.classList.remove('arm');j.textContent=SV.judge?$t('MODALITÀ GIUDICI ATTIVA','JUDGES MODE ON'):$t('MODALITÀ GIUDICI','JUDGES MODE')}}
+function infoRender(){const v=ui('verT');if(v)v.textContent=$t('Versione ','Version ')+VERSION;}
 /* K4: telefono in orizzontale = avviso "ruota il telefono" e pausa (su computer resta il formato con le bande) */
 function rotChk(){const ph=matchMedia('(pointer:coarse)').matches,land=innerWidth>innerHeight&&innerHeight<560;const on=ph&&land;const r=document.getElementById('rotO');if(!r)return;r.hidden=!on;if(on&&(state==='play'||state==='count'||state==='hold'))pauseGame()}
 addEventListener('resize',()=>setTimeout(rotChk,80));addEventListener('orientationchange',()=>setTimeout(rotChk,200));setTimeout(rotChk,500);
-function judgeMode(){SV.judge=1;SV.tut=2;SV.met=1;SV.planets=PLANETS.length;SV.evoSeen=1;
- for(const id of WORDER){const W=WEAPONS[id],L=Math.min(10,3+2*W.pl);const w=SV.weapons[id];if(!w)SV.weapons[id]={lvl:L,xp:0,cond:100};else{w.lvl=Math.max(w.lvl,L);w.cond=100}}
- for(const id in ARMORS){if(id==='telaio')continue;SV.armors[id]=Math.max(SV.armors[id]??-1,2)}
- SV.coins+=15000;shownCoins=SV.coins;save();renderMenu();infoRender();toast($t('Modalità giudici: tutti i pianeti sbloccati con la dotazione tipica','Judges mode: every planet unlocked with typical gear'),'good');SND.unlock()}
 {const g=id=>document.getElementById(id);
  g('expB').addEventListener('click',()=>{audio();save();const c=btoa(unescape(encodeURIComponent(JSON.stringify(SV))));const tx=g('saveTx');tx.hidden=false;tx.value=c;tx.select();g('impGo').hidden=true;
   try{navigator.clipboard.writeText(c).then(()=>toast($t('Codice del salvataggio copiato','Save code copied'),'good'),()=>toast($t('Copia il codice qui sotto','Copy the code below'),null))}catch(e){toast($t('Copia il codice qui sotto','Copy the code below'),null)}});
  g('impB').addEventListener('click',()=>{audio();const tx=g('saveTx');tx.hidden=false;tx.value='';tx.placeholder=$t('Incolla qui il codice','Paste the code here');g('impGo').hidden=false;tx.focus()});
  g('impGo').addEventListener('click',()=>{audio();try{const o=JSON.parse(decodeURIComponent(escape(atob(g('saveTx').value.trim()))));if(!o||typeof o!=='object'||!o.weapons)throw 0;localStorage.setItem(KEY,JSON.stringify(o));IDB.put(JSON.stringify(o));toast($t('Salvataggio caricato','Save loaded'),'good');setTimeout(()=>location.reload(),700)}catch(e){toast($t('Codice non valido','Invalid code'),'bad');SND.deny()}});
- g('judB').addEventListener('click',()=>{if(!JUDGE_MODE)return;audio();const b=g('judB');if(SV.judge)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=$t('TOCCA DI NUOVO PER CONFERMARE','TAP AGAIN TO CONFIRM');return}judgeMode()});
  g('errB').addEventListener('click',()=>{audio();const p=g('errT');p.hidden=!p.hidden;if(!p.hidden){let L=[];try{L=JSON.parse(localStorage.getItem(ERRK)||'[]')}catch(e){}p.textContent=L.length?L.join('\n'):$t('Nessun errore registrato.','No errors logged.')}})}
 window.__perfSplit=()=>{const r={};scene.updateMatrixWorld();btSync();renderer.info.autoReset=false;renderer.info.reset();draw(scene,camera);r.all=renderer.info.render.calls;const se=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;renderer.info.reset();draw(scene,camera);r.noShadow=renderer.info.render.calls;renderer.shadowMap.enabled=se;const pp=PP.on;PP.on=false;renderer.info.reset();draw(scene,camera);r.noPP=renderer.info.render.calls;PP.on=pp;renderer.info.autoReset=true;r.bk=BT.bk.size;let sh=0;BT.bk.forEach(b=>{if(b.castShadow||(b.m&&b.m.castShadow))sh++});r.bkShadow=sh;return JSON.stringify(r)};
 function txtApply(){const a=ui('app');a.classList.toggle('ts1',(SV.txt|0)===1);a.classList.toggle('ts2',(SV.txt|0)===2)}

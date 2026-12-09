@@ -9,6 +9,7 @@ Ogni modifica o aggiunta, d'ora in poi, deve tenere conto del consumo di batteri
 # Rover Assault: guida al progetto per Claude
 
 Gioco web mobile in three.js r128 (caricato da cdnjs), stile low-poly con retinatura. Interfaccia e testi in italiano e inglese (opzione LINGUA, vedi "Lingue").
+Monete: sempre dentro le corsie percorribili (`COINX`=3,3: `spawnCoin` e il volo delle monete le tengono entro |x|<=3,3).
 Rispondere all'utente in italiano, in modo conciso. Prima di testare, leggere solo i file necessari.
 
 ## Pubblicazione
@@ -324,14 +325,14 @@ Piano completo nel doc "Rover Assault · Piano per i giudici" (https://claude.ai
 - D2/D3: 13 stati ma 5 nomi a schermo (LENTO, BRUCIA, CORROSO, INCEPPATO, ACCECATO; icone uniche per effetto); `stApply` fonde gli stati dello stesso effetto, massimo 2 insieme (`s0` = inizio), ACCECATO <=1,5 s, pianeti 1-2 <=3 s; il blaster e' immune alla corrosione; veli `#stV` lasciano libere le corsie.
 - B3 dito alzato: in corsa/arena il tempo scende al 35% (`slowF`), dopo 1,6 s stato `hold` (`liftPause`/`liftResume`, `#hold`, FPSCAP 20). Esclusi cinematiche e fasi diverse da run/arena. Opzione `SV.liftP`. Nei test automatici usare `window.__nolift=1` se serve.
 - B4 `SV.steer` (SENSF), B5 scorrimento verticale sul caricatore = `cycleW`, B6 scorrere dal bordo sinistro = indietro nella home.
-- C1 giri corti: `runLen=24+2*min(giro,6)`, ondate `1+floor(giro/3)`. C2 partenza avanzata: `advLoop`, `advOn`, `SV.adv`, `#startAt` nella scheda del pianeta. C3/G3 fine corsa: `overExtras` (`#oGoal` Ascesa + prossima arma, `#oDeath` da `lastHit`/`hitSrc`/`hitName`), statistiche piccole sotto. C5 seconda possibilita' `#revB`/`reviveRun` (10% delle monete della corsa, min 50, mai nell'Ascesa). C6 obiettivi `SV.obj`, `OBJT`, `objHit`, `objRender` (riga a scorrimento `#hObj` nella base). C7 tacche `#hAsc` sul pulsante GIOCA.
+- C1 giri corti: `runLen=24+2*min(giro,6)`, ondate `1+floor(giro/3)`. C2 partenza avanzata: `advLoop`, `advOn`, `SV.adv`, `#startAt` nella scheda del pianeta. C3/G3 fine corsa: `overExtras` (`#oGoal` Ascesa + prossima arma, `#oDeath` da `lastHit`/`hitSrc`/`hitName`), statistiche piccole sotto. C5 seconda possibilita' `#revB`/`reviveRun` (10% delle monete della corsa, min 50, mai nell'Ascesa). C6 obiettivi `SV.obj`, `OBJT`, `objHit`, `objRender` (riga a scorrimento `#hObj` nella base). C7 tacche `#hAsc` sul pulsante GIOCA. Obiettivi nella base = 3 schede in colonna `#hObj .ob` (testo su 2 righe, barra e premio sotto).
 - E1 scritte in volo: pool `DNP` (12 elementi, max 6 visibili, etichette impilate), numeri di danno solo con `SV.dmgN`. E2/E3/E5 HUD compattato, caricatore 54 px al 62%, banner piu' piccoli al 13,5% e piu' brevi. E4 camera di gioco piu' vicina.
 - F2 giro di ambientamento, F4 aiuto nascosto (`SV.fl`), F7 `SV.relax` (meta' danno) in `calcDiff`.
 - G1 `earlyN` (primi 3 schemi vicini), G2 `SETS` (12 sequenze disegnate, 40%), G4 raccolta monete larga 1,0, G5 `quickEvo` (schermata d'evoluzione solo per i livelli con potere in `EVOTXT` o la prima volta, `SV.evoSeen`), G6 `peakDone` raffica finale.
 - H3 spari con altezza ±3% e volume variabile, -3 dB; H4 `SND.setEco` (meno riverbero, niente hi-hat/shaker/tamburello/ride/spazzole/campanelle con BATTERIA RISPARMIO).
 - I1 livrea di serie del rover (scocca 0x2d5f78, alone ciano). I5 `flashScreen` mai oltre 0,6 (0,3 con `SV.lowFl`).
 - J4 `renderer.compile` 1,2 s dopo l'avvio. J5 three.js r128 servito dal repo (`three.min.js`). J7 registro errori in `localStorage['ra_errlog']`. Misura delle draw call: `window.__perfSplit()` (in arena ~340 di cui ~140 nel passaggio delle ombre: da indagare).
-- K: `manifest.json`, `sw.js` (registrato solo su https e non in iframe), icone `icon-192/512.png`, `apple-touch-icon.png`; copia del salvataggio in IndexedDB (`IDB`) + `navigator.storage.persist`; Opzioni > INFO (`infoRender`: versione `VERSION`, privacy, ESPORTA/IMPORTA salvataggio, MODALITA' GIUDICI `judgeMode` con doppia conferma (DISATTIVATA su richiesta dell'utente: `JUDGE_MODE=false`, pulsante nascosto), registro errori); `rotChk`/`#rotO` telefono in orizzontale; opzioni nuove `drone lift steer dmg diff flash txt` (OPTL).
+- K: `manifest.json`, `sw.js` (registrato solo su https e non in iframe), icone `icon-192/512.png`, `apple-touch-icon.png`; copia del salvataggio in IndexedDB (`IDB`) + `navigator.storage.persist`; Opzioni > INFO (`infoRender`: versione `VERSION`, privacy, ESPORTA/IMPORTA salvataggio, (la modalita' giudici e' stata eliminata del tutto su richiesta dell'utente: non reintrodurla), registro errori); `rotChk`/`#rotO` telefono in orizzontale; opzioni nuove `drone lift steer dmg diff flash txt` (OPTL).
 - Build per i giudici: stessa base con tutti i `DEV_*` spenti, pubblicata come artifact separato (vedi Pubblicazione).
 
 ## Lingue (italiano / inglese)
