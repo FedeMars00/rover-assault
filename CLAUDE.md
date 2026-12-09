@@ -331,7 +331,7 @@ Piano completo nel doc "Rover Assault · Piano per i giudici" (https://claude.ai
 - H3 spari con altezza ±3% e volume variabile, -3 dB; H4 `SND.setEco` (meno riverbero, niente hi-hat/shaker/tamburello/ride/spazzole/campanelle con BATTERIA RISPARMIO).
 - I1 livrea di serie del rover (scocca 0x2d5f78, alone ciano). I5 `flashScreen` mai oltre 0,6 (0,3 con `SV.lowFl`).
 - J4 `renderer.compile` 1,2 s dopo l'avvio. J5 three.js r128 servito dal repo (`three.min.js`). J7 registro errori in `localStorage['ra_errlog']`. Misura delle draw call: `window.__perfSplit()` (in arena ~340 di cui ~140 nel passaggio delle ombre: da indagare).
-- K: `manifest.json`, `sw.js` (registrato solo su https e non in iframe), icone `icon-192/512.png`, `apple-touch-icon.png`; copia del salvataggio in IndexedDB (`IDB`) + `navigator.storage.persist`; Opzioni > INFO (`infoRender`: versione `VERSION`, privacy, ESPORTA/IMPORTA salvataggio, MODALITA' GIUDICI `judgeMode` con doppia conferma, registro errori); `rotChk`/`#rotO` telefono in orizzontale; opzioni nuove `drone lift steer dmg diff flash txt` (OPTL).
+- K: `manifest.json`, `sw.js` (registrato solo su https e non in iframe), icone `icon-192/512.png`, `apple-touch-icon.png`; copia del salvataggio in IndexedDB (`IDB`) + `navigator.storage.persist`; Opzioni > INFO (`infoRender`: versione `VERSION`, privacy, ESPORTA/IMPORTA salvataggio, MODALITA' GIUDICI `judgeMode` con doppia conferma (DISATTIVATA su richiesta dell'utente: `JUDGE_MODE=false`, pulsante nascosto), registro errori); `rotChk`/`#rotO` telefono in orizzontale; opzioni nuove `drone lift steer dmg diff flash txt` (OPTL).
 - Build per i giudici: stessa base con tutti i `DEV_*` spenti, pubblicata come artifact separato (vedi Pubblicazione).
 
 ## Lingue (italiano / inglese)

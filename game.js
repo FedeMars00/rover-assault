@@ -176,7 +176,9 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.0 · 2026-12-09';
+const VERSION='1.1.1 · 2026-12-09';
+/* K1: modalita' giudici disattivata su richiesta dell'utente (pulsante nascosto); true per riattivarla */
+const JUDGE_MODE=false;
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -5461,7 +5463,7 @@ const OPTL={fx:()=>$t('EFFETTI VISIVI ','VISUAL EFFECTS ')+YN(SV.fx),eco:()=>'FP
  flash:()=>$t('RIDUCI LAMPI ','REDUCE FLASHES ')+YN(!!SV.lowFl),
  txt:()=>$t('TESTO: ','TEXT: ')+['100%','115%','130%'][SV.txt|0]};
 /* K1/K3/J7/L1: scheda INFO */
-function infoRender(){const v=ui('verT');if(v)v.textContent=$t('Versione ','Version ')+VERSION+(SV.judge?$t(' · modalità giudici attiva',' · judges mode on'):'');const j=ui('judB');if(j){j.disabled=!!SV.judge;j.classList.remove('arm');j.textContent=SV.judge?$t('MODALITÀ GIUDICI ATTIVA','JUDGES MODE ON'):$t('MODALITÀ GIUDICI','JUDGES MODE')}}
+function infoRender(){{const j=ui('judB'),t=ui('judT');if(j)j.hidden=!JUDGE_MODE;if(t)t.hidden=!JUDGE_MODE}const v=ui('verT');if(v)v.textContent=$t('Versione ','Version ')+VERSION+(SV.judge?$t(' · modalità giudici attiva',' · judges mode on'):'');const j=ui('judB');if(j){j.disabled=!!SV.judge;j.classList.remove('arm');j.textContent=SV.judge?$t('MODALITÀ GIUDICI ATTIVA','JUDGES MODE ON'):$t('MODALITÀ GIUDICI','JUDGES MODE')}}
 /* K4: telefono in orizzontale = avviso "ruota il telefono" e pausa (su computer resta il formato con le bande) */
 function rotChk(){const ph=matchMedia('(pointer:coarse)').matches,land=innerWidth>innerHeight&&innerHeight<560;const on=ph&&land;const r=document.getElementById('rotO');if(!r)return;r.hidden=!on;if(on&&(state==='play'||state==='count'||state==='hold'))pauseGame()}
 addEventListener('resize',()=>setTimeout(rotChk,80));addEventListener('orientationchange',()=>setTimeout(rotChk,200));setTimeout(rotChk,500);
@@ -5474,7 +5476,7 @@ function judgeMode(){SV.judge=1;SV.tut=2;SV.met=1;SV.planets=PLANETS.length;SV.e
   try{navigator.clipboard.writeText(c).then(()=>toast($t('Codice del salvataggio copiato','Save code copied'),'good'),()=>toast($t('Copia il codice qui sotto','Copy the code below'),null))}catch(e){toast($t('Copia il codice qui sotto','Copy the code below'),null)}});
  g('impB').addEventListener('click',()=>{audio();const tx=g('saveTx');tx.hidden=false;tx.value='';tx.placeholder=$t('Incolla qui il codice','Paste the code here');g('impGo').hidden=false;tx.focus()});
  g('impGo').addEventListener('click',()=>{audio();try{const o=JSON.parse(decodeURIComponent(escape(atob(g('saveTx').value.trim()))));if(!o||typeof o!=='object'||!o.weapons)throw 0;localStorage.setItem(KEY,JSON.stringify(o));IDB.put(JSON.stringify(o));toast($t('Salvataggio caricato','Save loaded'),'good');setTimeout(()=>location.reload(),700)}catch(e){toast($t('Codice non valido','Invalid code'),'bad');SND.deny()}});
- g('judB').addEventListener('click',()=>{audio();const b=g('judB');if(SV.judge)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=$t('TOCCA DI NUOVO PER CONFERMARE','TAP AGAIN TO CONFIRM');return}judgeMode()});
+ g('judB').addEventListener('click',()=>{if(!JUDGE_MODE)return;audio();const b=g('judB');if(SV.judge)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=$t('TOCCA DI NUOVO PER CONFERMARE','TAP AGAIN TO CONFIRM');return}judgeMode()});
  g('errB').addEventListener('click',()=>{audio();const p=g('errT');p.hidden=!p.hidden;if(!p.hidden){let L=[];try{L=JSON.parse(localStorage.getItem(ERRK)||'[]')}catch(e){}p.textContent=L.length?L.join('\n'):$t('Nessun errore registrato.','No errors logged.')}})}
 window.__perfSplit=()=>{const r={};scene.updateMatrixWorld();btSync();renderer.info.autoReset=false;renderer.info.reset();draw(scene,camera);r.all=renderer.info.render.calls;const se=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;renderer.info.reset();draw(scene,camera);r.noShadow=renderer.info.render.calls;renderer.shadowMap.enabled=se;const pp=PP.on;PP.on=false;renderer.info.reset();draw(scene,camera);r.noPP=renderer.info.render.calls;PP.on=pp;renderer.info.autoReset=true;r.bk=BT.bk.size;let sh=0;BT.bk.forEach(b=>{if(b.castShadow||(b.m&&b.m.castShadow))sh++});r.bkShadow=sh;return JSON.stringify(r)};
 function txtApply(){const a=ui('app');a.classList.toggle('ts1',(SV.txt|0)===1);a.classList.toggle('ts2',(SV.txt|0)===2)}
