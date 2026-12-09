@@ -341,7 +341,7 @@ const SONGS=[
    Boss "La Strangoliana": rito tribale, 106 BPM: huehuetl e tom di guerra in botta e risposta, teponaztli, battito di mani,
    bordone e sub, conchiglia ogni 4 battute, fischio della morte (MI.skull) all'ingresso della seconda meta', coro a colpi,
    clarinetto basso + ocarina, conga che accelerano a fine giro. */
- { g:1.1,name:'Respiro della palude',tempo:100,arena:106,swing:.1,div:4,spb:16,bars:32,
+ { g:1,name:'Respiro della palude',tempo:100,arena:106,swing:.1,div:4,spb:16,bars:32,
   ch:CH(`Gm7/16 C9/16 Gm7/16 C9/16
    Gm7/16 C9/16 Gm7/16 F/16 Ebmaj7/16 F/16 Gm7/16 Gm7/16
    Cm7/16 F/16 Bbmaj7/16 Ebmaj7/16 Am7b5/16 D7/16 Gm7/16 Gm7/16
@@ -403,7 +403,7 @@ const SONGS=[
    Ai giri alti: doppia cassa nella ripresa dal 3, taiko nel tema A dal 5, violoncelli sul tema dal 7.
    Boss "Il Drago Scuoiato": 126 BPM: battito lub-dub, archi gravi in ostinato al galoppo, organo, gong a ogni battuta, archi
    tenuti, colpi di ottoni e violoncelli in cluster stretto, catene trascinate, corni col tema raddoppiati dai violoncelli. */
- { g:1.05,name:'Cenere e zolfo',tempo:80,arena:126,swing:0,div:4,spb:16,bars:32,
+ { g:.97,name:'Cenere e zolfo',tempo:80,arena:126,swing:0,div:4,spb:16,bars:32,
   ch:CH(`Cm/16 Cm/16 Db/16 Cm/16
    Cm/16 Fm/16 Db/16 G/16 Cm/16 Ab/16 Fm/16 G/16
    Ab/16 Db/16 Fm/16 Cm/16 Ab/16 Db/16 Bdim/16 G/16
@@ -459,7 +459,7 @@ const SONGS=[
    corni all'ottava bassa dal 7.
    Boss "Vespera": coro celeste terribile a piena voce con la seconda minore sopra, archi, organo, gong, voci soprano col tema,
    il motivo alieno in ottavi rapidi, tamburi a battito che raddoppiano nella seconda meta'. */
- { g:.95,name:'La stella che ascolta',tempo:66,arena:84,swing:0,div:4,spb:16,bars:32,
+ { g:.7,name:'La stella che ascolta',tempo:66,arena:84,swing:0,div:4,spb:16,bars:32,
   ch:CH(`Dm/16 Dm/16 Eb/16 Dm/16
    Dm/16 Dm/16 Bbaug/16 Eb/16 Dm/16 Gm/16 Ebmaj7#11/16 A7b9/16
    Gm/16 Eb/16 Dm/16 Bbaug/16 Gm/16 Ab/16 Eb/16 A/16
