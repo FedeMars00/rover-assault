@@ -3768,8 +3768,8 @@ ui('goB').addEventListener('click',()=>{if(state!=='menu'||!GX.on)return;gxLaunc
 const MV={v:'title',cy:1.15,cd:8.6},MVT={pl:'MAPPA STELLARE',ha:'HANGAR',ar:'ARSENALE',bx:'BESTIARIO',op:'OPZIONI'},MVN={pl:'01',ha:'02',ar:'03',bx:'04',op:'05'},MVT_EN={pl:'STAR MAP',ha:'HANGAR',ar:'ARSENAL',bx:'BESTIARY',op:'OPTIONS'},MVCAM={title:[1.15,8.6],hub:[-.95,8.6],pl:[-2.05,10.4],ha:[-1.85,9.6],ar:[-1.85,9.6],bx:[-1.7,9],op:[-1.6,8.3]};
 /* titolo: una tacca per mondo sbloccato, tutte bianche a gioco completato; sottotitolo che cambia a fine gioco */
 function tPips(){const p=ui('tPips');if(!p)return;p.classList.toggle('fin',!!SV.fin);[...p.children].forEach((e,i)=>e.classList.toggle('on',i<SV.planets));
- /* sottotitolo: "il cielo ti guarda"; a gioco finito l'occhio si chiude e il cielo tace */
- const t=ui('tTag');t.classList.toggle('fin',!!SV.fin);if(SV.fin){const e=t.querySelector('em');e.dataset.it='TACE';e.dataset.en='FALLS SILENT';e.textContent=$t(e.dataset.it,e.dataset.en)}}
+ /* sottotitolo: "creature tra le stelle"; a gioco finito l'occhio si chiude e il cielo tace */
+ const t=ui('tTag');t.classList.toggle('fin',!!SV.fin);if(SV.fin){const b=t.querySelector('b'),e=t.querySelector('em');b.dataset.it='IL CIELO';b.dataset.en='THE SKY';b.textContent=$t(b.dataset.it,b.dataset.en);e.dataset.it='TACE';e.dataset.en='FALLS SILENT';e.textContent=$t(e.dataset.it,e.dataset.en)}}
 function mNav(v,silent){const prev=MV.v;MV.v=v;SND.homeMix(v);if(v==='pl')gxOpen();else if(prev==='pl')gxClose();const mn=ui('menu');mn.dataset.v=v;
  mn.querySelectorAll('.mv').forEach(e=>{const on=e.dataset.v===v;e.hidden=!on;if(on&&!silent){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}});
  ui('mBar').hidden=v==='title';ui('mBack').hidden=v==='hub';{const t=ui('mTitle');t.classList.toggle('lg',v==='hub');if(v==='hub'){if(!t.querySelector('.lgs'))t.replaceChildren(ui('lgSm').content.cloneNode(true))}else t.textContent=(EN?MVT_EN[v]:MVT[v])||'';if(MVN[v])t.dataset.n=MVN[v]+' //';else delete t.dataset.n}
