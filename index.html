@@ -8,8 +8,8 @@
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=a788aad61145" as="script">
-<link rel="preload" href="audio.js?v=2d15d6fae78d" as="script">
+<link rel="preload" href="game.js?v=3edbc8b34f99" as="script">
+<link rel="preload" href="audio.js?v=c2def8b7fe18" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet"></noscript>
@@ -834,6 +834,36 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 .runSpeed small{grid-area:h;font-size:10px!important;line-height:1.25!important}
 .runSpeed .rsBtn{min-height:38px!important;min-width:50px!important;font-size:14px!important;padding:3px 7px!important}
 #runSpeed+.srow .go{margin-top:8px!important}
+
+/* ===== mappa stellare (vista pianeti): la scena 3D e' dietro, qui solo etichette, zona di tocco e scheda ===== */
+#menu[data-v=pl] .mtl{font-size:20px}
+#menu[data-v=pl] .sheet.gxs{max-height:none;padding:10px 12px 12px}
+#gxTap{flex:1;min-height:0;touch-action:none;cursor:grab}
+#gxL{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gxt{position:absolute;left:0;top:0;visibility:hidden;display:flex;gap:5px;align-items:center;padding:2px 6px 1px;background:rgba(0,0,0,.72);border:1px solid #8a96aa;font-size:10px;font-weight:800;letter-spacing:.16em;color:#fff;white-space:nowrap}
+.gxt b{font-family:var(--disp);color:#8a96aa;font-weight:700}
+.gxt.lk{color:#8a96aa;border-color:#3a4a6a}
+.gxt.here{border-color:var(--cyan)}.gxt.here::after{content:"RA-07";font-size:8px;letter-spacing:.14em;color:#000;background:var(--cyan);padding:1px 3px 0}
+.gxh{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center}
+#menu .gxh .ib{--b:#fff;--k:var(--cfs);background-color:#000;clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k))}
+#menu .gxh .ib:disabled{opacity:.3}
+.gxh .ib svg{width:18px;height:18px}
+.gxn{display:grid;justify-items:center;text-align:center;gap:1px;min-width:0}
+.gxn small{font-size:9px;font-weight:800;letter-spacing:.22em;color:var(--amb)}
+.gxn b{font-family:var(--disp);font-size:clamp(24px,calc(var(--aw) * .08),32px);font-weight:700;letter-spacing:.14em;margin-right:-.14em;line-height:1;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 var(--ext),0 4px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gxn em{font-style:normal;font-size:12px;color:var(--dim)}
+.gxpips{display:flex;justify-content:center;gap:7px;margin:8px 0 6px}
+.gxpips button{width:22px;height:8px;background:#000;border:2px solid #8a96aa;transform:skewX(-20deg);padding:0;cursor:pointer}
+.gxpips button.lk{border-color:#3a4a6a;background:repeating-linear-gradient(90deg,#1c2a4a 0 2px,#000 2px 4px)}
+.gxpips button.here{background:var(--cyan)}
+.gxpips button.on{border-color:#fff;outline:2px solid var(--amb);outline-offset:1px}
+#gxD{display:grid;gap:5px;padding:8px 0 2px;border-top:1px solid #2a2a2a}
+.gxr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gxk{font-size:9px;font-weight:800;letter-spacing:.14em;padding:2px 6px 1px;border:1px solid #fff;color:#fff;white-space:nowrap}
+.gxk.here{background:var(--cyan);color:#000;border-color:#000}.gxk.rec{background:var(--amb);color:#000;border-color:#000}.gxk.off{color:#8a96aa;border-color:#3a4a6a}
+#gxD .sg{font-size:11px}
+.gxlk{margin:0;font-size:11px;font-weight:800;line-height:1.3;color:#000;background:var(--amb);padding:4px 7px}.gxlk.off{background:#1c2a4a;color:#8a96aa}
+#menu[data-v=pl] .btn.go:disabled{--bg:#1c2a4a;--bg2:#0a0f24;--fg:#8a96aa;--bd:#3a4a6a}
 :is(#menu,#pause,#over) .btn.go:not(.hplay){font-family:var(--disp);letter-spacing:.16em}
 #pause .opts{grid-template-columns:1fr 1fr}#pause .opts [data-o=vib]{grid-column:1/-1}
 
@@ -965,7 +995,14 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
   <!-- 3. PIANETI -->
   <div class="mv" data-v="pl" hidden>
-    <section class="sheet px"><p class="mhint" data-en="Choose where to land">Scegli dove atterrare</p><div class="tp"><div class="planets" id="planets"></div></div>
+    <div id="gxL" aria-hidden="true"></div>
+    <div id="gxTap" aria-label="Mappa stellare: trascina o tocca un pianeta" data-en-aria="Star map: swipe or tap a planet"></div>
+    <section class="sheet px gxs">
+      <div class="gxh"><button class="ib px" id="gxP" aria-label="Pianeta precedente" data-en-aria="Previous planet"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg></button>
+        <div class="gxn"><small id="gxC"></small><b id="gxN"></b><em id="gxS"></em></div>
+        <button class="ib px" id="gxX" aria-label="Pianeta successivo" data-en-aria="Next planet"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M3.5 1.5 7 5 3.5 8.5"/></svg></button></div>
+      <div class="gxpips" id="gxPips"></div>
+      <div id="gxD"></div>
       <div id="runSpeed" class="runSpeed" role="group" aria-label="Velocità della corsa" data-en-aria="Run speed"><div class="rsHead"><b data-en="RUN SPEED">VELOCITÀ CORSA</b><div class="rsSwitch"><button type="button" class="rsBtn" data-speed="1" aria-pressed="true" aria-label="Velocità normale" data-en-aria="Normal speed">1×</button><button type="button" class="rsBtn fast" data-speed="1.5" aria-pressed="false" aria-label="Velocità 1,5 volte" data-en-aria="1.5 times speed" disabled><svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 0h3v2h2v2h2v2H6v2H4v2H1V8h2V6h2V4H3V2H1zM9 0h3v2h2v2h2v2h-2v2h-2v2H9V8h2V6h2V4h-2V2H9z"/></svg><span>1.5×</span></button></div></div><small id="speedHint"></small></div>
       <div class="srow"><button class="btn go" id="goB" data-en="LAUNCH ▶">PARTI ▶</button></div></section>
   </div>
@@ -1037,7 +1074,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="audio.js?v=2d15d6fae78d"></script>
-<script src="game.js?v=a788aad61145"></script>
+<script src="audio.js?v=c2def8b7fe18"></script>
+<script src="game.js?v=3edbc8b34f99"></script>
 </body>
 </html>

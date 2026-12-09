@@ -611,6 +611,9 @@ const ARS={
  vsClap(p){N({d:.35,v:.45,a:.005,q:['lowpass',1600,200],pan:p,dst:true,rev:.6});T({type:'sine',f:85,f2:35,d:.4,v:.45});[0,3,7].forEach(s=>T({type:'triangle',f:mf(55+s),d:1.2,v:.022,a:.05,rev:.8}))},
  vsOpen(p){if(!ok('vso',600))return;[0,5,10,15].forEach((s,i)=>MT({t:i*.07,f:mf(79+s),d:.9,v:.02,pan:p,rev:.7}));T({type:'sine',f:mf(43),f2:mf(31),d:1.2,v:.1})},
  vsStars(p){tinkle(16,.5,p,.02);FM({t:.02,f:880,f2:2200,d:.4,v:.04,ratio:2.01,idx:6,pan:p,rev:.5});N({d:.35,v:.15,q:['highpass',3000],pan:p})},
+ /* mappa stellare: il rover accende i getti e vola fino al pianeta, poi entra in atmosfera */
+ gxGo(p,d){d=d||3.6;N({d:.5,v:.25,q:['lowpass',900,200],dst:true});T({type:'sawtooth',f:55,f2:150,d:d*.8,v:.06,a:.3,q:['lowpass',700,2400],dst:true});N({t:.3,d:d*.7,v:.16,a:d*.5,q:['bandpass',600,3500,1.4]});T({type:'sine',f:110,f2:440,d:d*.75,v:.05,a:.4,vib:[7,6]});[0,7,12].forEach((s,i)=>T({t:.2+i*.15,type:'triangle',f:mf(55+s),d:1.6,v:.025,a:.3,rev:.7}))},
+ gxEntry(p){N({d:1.1,v:.4,a:.15,q:['lowpass',1400,120],dst:true,rev:.4});T({type:'sine',f:80,f2:30,d:1,v:.35});N({t:.05,d:.6,v:.12,q:['highpass',3000],rev:.5})},
  /* ingresso cinematico di Vespera */
  vsCall(p){/* il cielo chiama: coro che si gonfia a semitoni, battito che accelera */[0,1,7,12].forEach((s,i)=>T({t:i*.12,type:'triangle',f:mf(50+s),d:2.3,v:.028,a:1.2,vib:[3.5,mf(50+s)*.01],q:['lowpass',2000],rev:.9}));[0,.62,1.1,1.45,1.68].forEach((t,i)=>{T({t,type:'sine',f:62,f2:34,d:.18,v:.2+i*.04});T({t:t+.13,type:'sine',f:54,f2:30,d:.14,v:.12+i*.03})});tinkle(10,1.8,p,.01)},
  vsSnap(p){/* il cielo tace: vetro che si spezza, poi un vuoto */T({type:'sine',f:3400,f2:900,d:.12,v:.04,pan:p});N({d:.08,v:.25,q:['highpass',4000],pan:p});T({type:'sine',f:48,f2:30,d:.6,v:.3});MT({t:.02,f:mf(91),d:1.6,v:.02,rev:.9})},
