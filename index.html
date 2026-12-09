@@ -8,7 +8,7 @@
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=f0492b7c2a76" as="script">
+<link rel="preload" href="game.js?v=8cab736a3a86" as="script">
 <link rel="preload" href="audio.js?v=9b15a4ced55d" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -432,7 +432,8 @@ svg{display:block}
 .ttag>*{display:flex;align-items:center;padding:6px .7em 5px}
 .ttag b{color:#fff;background:#000;border:2px solid #fff;border-right:0}
 .ttag em{font-style:normal;color:#000;background:var(--amb);border:2px solid #000}
-.ttag .tgi{padding:0 6px;background:#000;border:2px solid #fff;border-right:0}.tgi svg{width:16px;height:16px;display:block}
+.ttag .tgi{padding:0 6px;background:#000;border:2px solid #fff;border-right:0}.tgi svg{width:16px;height:16px;display:block}.tgi .ec,.ttag.fin .tgi .eo{display:none}.ttag.fin .tgi .ec{display:inline}
+#mvTitle .tgi .eo{transform-box:fill-box;transform-origin:center;animation:lgBl 6.1s steps(1) 3.2s infinite}
 /* ingresso (una volta) e vita del logo: solo nella schermata del titolo, nascosta altrove */
 #mvTitle .lgo{animation:lgIn .5s steps(9) .15s backwards}
 @keyframes lgIn{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% 0 -10% 0)}}
@@ -443,7 +444,7 @@ svg{display:block}
 #mvTitle .lgVg{animation:lgHb 2.3s steps(1) 1.4s infinite}@keyframes lgHb{0%,30%{opacity:.3}8%{opacity:.6}16%{opacity:.4}22%{opacity:.6}}
 #mvTitle .lgE{animation:lgLk 8s steps(1) 2.5s infinite}@keyframes lgLk{0%,25%,85%{transform:none}30%{transform:translateX(-3px)}45%{transform:translateX(3px)}62%{transform:translate(0,2px)}}
 #mvTitle .lgG{animation:lgSc 5.5s linear 1.3s infinite}@keyframes lgSc{0%{transform:none}13%,100%{transform:translateX(400px)}}
-@media(prefers-reduced-motion:reduce){#mvTitle .lgo,#mvTitle .lgP,#mvTitle .lgV,#mvTitle .tmeta,#mvTitle .ttag,#mvTitle .lgVb,#mvTitle .lgVg,#mvTitle .lgE,#mvTitle .lgG{animation:none}}
+@media(prefers-reduced-motion:reduce){#mvTitle .lgo,#mvTitle .lgP,#mvTitle .lgV,#mvTitle .tmeta,#mvTitle .ttag,#mvTitle .lgVb,#mvTitle .lgVg,#mvTitle .lgE,#mvTitle .lgG,#mvTitle .tgi .eo{animation:none}}
 .tstart{margin-top:auto;margin-bottom:calc(var(--vh) * 5);font-family:var(--disp);font-size:21px;font-weight:700;letter-spacing:.16em;color:#fff;background:#000;border:2px solid #fff;padding:7px 14px 5px;box-shadow:4px 4px 0 0 var(--dred);animation:tsb 1.2s steps(2) infinite}
 @keyframes tsb{50%{opacity:.35}}
 /* base */
@@ -811,7 +812,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <path d="M4 84 L24 84 L16 114 L-4 114Z" fill="url(#lgH)"/><path d="M280 84 L300 84 L292 114 L272 114Z" fill="url(#lgH)"/>
 <use href="#lgA" x="31" y="86" fill="#ffb000"/></g>
 </svg>
-      <div class="ttag"><i class="tgi" aria-hidden="true"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M1 2h3l4 4-4 4H1l4-4zM6 2h2l4 4-4 4H6l4-4z" fill="#00e5ff"/></svg></i><b data-en="FIVE WORLDS">CINQUE MONDI</b><em data-en="NO REVERSE">NIENTE RETROMARCIA</em></div>
+      <div class="ttag" id="tTag"><i class="tgi" aria-hidden="true"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><g class="eo" fill="#fff"><rect x="4" y="3" width="4" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="2"/><rect x="2" y="7" width="8" height="1"/><rect x="4" y="8" width="4" height="1"/><rect x="5" y="4" width="2" height="4" fill="#000"/></g><g class="ec" fill="#fff"><rect x="1" y="6" width="10" height="1"/><rect x="2" y="7" width="1" height="2"/><rect x="5" y="7" width="1" height="2"/><rect x="8" y="7" width="1" height="2"/></g></svg></i><b data-en="THE SKY">IL CIELO</b><em data-en="IS WATCHING">TI GUARDA</em></div>
     </div>
     <div class="tstart" data-en="TAP TO START">TOCCA PER INIZIARE</div>
   </div>
@@ -906,6 +907,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="audio.js?v=9b15a4ced55d"></script>
-<script src="game.js?v=f0492b7c2a76"></script>
+<script src="game.js?v=8cab736a3a86"></script>
 </body>
 </html>

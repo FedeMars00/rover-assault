@@ -3648,8 +3648,10 @@ ui('goB').addEventListener('click',()=>{audio();SND.home('launch');startRun()});
  title (tocca per iniziare) -> hub (base: rover, statistiche, GIOCA e 4 sezioni) -> pianeti / hangar / arsenale / bestiario / opzioni.
  Ogni sezione ha la barra con indietro, titolo e monete; la camera inquadra il rover in modo diverso per schermata (MV.cy). */
 const MV={v:'title',cy:1.15,cd:8.6},MVT={pl:'PIANETI',ha:'HANGAR',ar:'ARSENALE',bx:'BESTIARIO',op:'OPZIONI'},MVT_EN={pl:'PLANETS',ha:'HANGAR',ar:'ARSENAL',bx:'BESTIARY',op:'OPTIONS'},MVCAM={title:[1.15,8.6],hub:[-.95,8.6],pl:[-1.6,8.3],ha:[-1.85,9.6],ar:[-1.85,9.6],bx:[-1.7,9],op:[-1.6,8.3]};
-/* titolo: una tacca per mondo sbloccato, tutte bianche a gioco completato */
-function tPips(){const p=ui('tPips');if(!p)return;p.classList.toggle('fin',!!SV.fin);[...p.children].forEach((e,i)=>e.classList.toggle('on',i<SV.planets))}
+/* titolo: una tacca per mondo sbloccato, tutte bianche a gioco completato; sottotitolo che cambia a fine gioco */
+function tPips(){const p=ui('tPips');if(!p)return;p.classList.toggle('fin',!!SV.fin);[...p.children].forEach((e,i)=>e.classList.toggle('on',i<SV.planets));
+ /* sottotitolo: "il cielo ti guarda"; a gioco finito l'occhio si chiude e il cielo tace */
+ const t=ui('tTag');t.classList.toggle('fin',!!SV.fin);if(SV.fin){const e=t.querySelector('em');e.dataset.it='TACE';e.dataset.en='FALLS SILENT';e.textContent=$t(e.dataset.it,e.dataset.en)}}
 function mNav(v,silent){const prev=MV.v;MV.v=v;SND.homeMix(v);const mn=ui('menu');mn.dataset.v=v;
  mn.querySelectorAll('.mv').forEach(e=>{const on=e.dataset.v===v;e.hidden=!on;if(on&&!silent){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}});
  ui('mBar').hidden=v==='title';ui('mBack').hidden=v==='hub';{const t=ui('mTitle');t.classList.toggle('lg',v==='hub');if(v==='hub'){if(!t.querySelector('.lgs'))t.replaceChildren(ui('lgSm').content.cloneNode(true))}else t.textContent=(EN?MVT_EN[v]:MVT[v])||''}
