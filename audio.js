@@ -279,33 +279,44 @@ const SONGS=[
    if(full&&hit('x..x..x.x..x..x.',s))MI.pluck(at,cn(c,[0,2,1,3,2,1,3,2][(s>>1)%8],4),.7,s%4?.4:-.4);
    if(sec==='R'&&s===0)MI.swell(at,sp*16,.6+(b%4)*.15);if(s===0&&(b===12||b===20||b===28))MI.crash(at,.6);
    PM(this.lead,a,(m,d)=>{if(sec==='B')MI.ocar(at,m,sp*d,1,this._pl);else MI.wail(at,m,sp*d,sec==='I'?.7:1,this._pl);this._pl=m;if(cy>=6&&sec!=='I')MI.flute(at,m+12,sp*d,.35)})}},
-/* NIVALIS — "Cieli di vetro": fa lidio, ostinato di campane di vetro in 3 contro 16, ocarina, archi lontani, spazzole.
-   Boss "Il Serafino": re minore, archi in ostinato, taiko, campane che cadono. */
- { g:1.15,name:'Cieli di vetro',tempo:84,arena:98,swing:0,div:4,spb:16,bars:32,
-  ch:CH(`Fmaj7/16 G/16 Fmaj7/16 G/16
-   Fmaj7/16 G/16 Em7/16 Am7/16 Dm7/16 G/16 Cmaj7/16 Cmaj7/16
-   Dm7/16 Em7/16 Fmaj7/16 G/16 Am7/16 G/16 Fmaj7#11/16 Fmaj7#11/16
-   Fmaj7/16 G/16 Em7/16 Am7/16 Dm7/16 G/16 Cmaj7/16 Cmaj7/16
-   Bbmaj7/16 Am7/16 Gsus4/16 G/16`),
+/* NIVALIS — "Il silenzio dei ghiacci": malinconia nordica (atmosfera ispirata alle musiche di neve dei JRPG anni '90, nessuna citazione).
+   Mi minore, 74 BPM, 4/4. Arpeggio d'arpa come un pianoforte lontano, pad freddi, sub morbido, campane di vetro rade, flauto
+   che canta il tema; nel tema B il violoncello porta la melodia un'ottava sotto e entrano gli archi; nella ripresa il flauto
+   torna con le campane che lo raddoppiano; nel ponte un coro sottile. Percussioni quasi assenti (spazzole e cassa piano).
+   Il motivo comune 1-5-4-2 (mi-si-la-fa#) apre il tema A. Ai giri alti: ride leggero dal 3, taiko nella ripresa dal 5,
+   campane sulla melodia dal 7.
+   Boss "Il Serafino di Cristallo": sacro e solenne, 80 BPM: organo, coro a piene voci, campana che rintocca a ogni battuta,
+   voce solista con le campane di vetro, archi in tremolo e timpani (taiko) nella seconda meta'. */
+ { g:1.15,name:'Il silenzio dei ghiacci',tempo:74,arena:80,swing:0,div:4,spb:16,bars:32,
+  ch:CH(`Em/16 Em/16 Cmaj7/16 D/16
+   Em/16 Cmaj7/16 G/16 D/16 Am7/16 Em/16 C/16 B7/16
+   Cmaj7/16 D/16 Bm7/16 Em/16 Am7/16 D/16 Gmaj7/16 B7/16
+   Em/16 Cmaj7/16 G/16 D/16 Am7/16 Em/16 C/16 B7/16
+   Cmaj7/16 Am7/16 B7sus4/16 B7/16`),
   lead:MEL(`r/64
-   F5/4 C6/4 B5/6 G5/2 | A5/12 r/4 | G5/4 E5/4 B4/8 | C5/6 E5/2 A5/8 | F5/4 A5/4 G5/4 F5/4 | D5/12 B4/4 | E5/6 G5/2 B5/8 | C6/12 r/4
-   A5/8 F5/4 D5/4 | G5/8 E5/4 B4/4 | C6/6 B5/2 A5/8 | B5/8 D6/8 | E6/8 C6/4 A5/4 | D6/6 B5/2 G5/8 | A5/4 B5/4 C6/4 E6/4 | F6/12 r/4
-   F5/4 C6/4 B5/6 G5/2 | A5/12 r/4 | G5/4 E5/4 B4/8 | C5/6 E5/2 A5/8 | F5/4 A5/4 G5/4 F5/4 | D5/12 B4/4 | E5/6 G5/2 B5/8 | C6/12 r/4
-   r/64`),
-  bch:CH(`Dm/16 Bb/16 C/16 Am/16 Dm/16 Bb/16 Gm/16 A/16`),
-  blead:MEL(`A5/6 F5/2 D5/8 | Bb5/6 A5/2 F5/8 | G5/4 E5/4 C5/8 | A5/16 | D6/6 C6/2 A5/8 | Bb5/6 A5/2 G5/8 | F5/4 E5/4 D5/8 | C#5/8 E5/8`),
-  play(a,b,s,at,sp,X,soft){
+   E5/8 B4/8 | A4/12 F#4/4 | G4/6 A4/2 B4/8 | A4/16 | C5/8 B4/4 A4/4 | B4/12 G4/4 | E4/6 F#4/2 G4/8 | F#4/16
+   E5/8 G5/8 | F#5/12 D5/4 | D5/8 F#5/4 E5/4 | B4/16 | C5/8 E5/8 | D5/6 E5/2 F#5/8 | G5/8 F#5/4 D5/4 | D#5/16
+   E5/8 B5/8 | A5/12 F#5/4 | G5/6 A5/2 B5/8 | A5/16 | C6/8 B5/4 A5/4 | B5/12 G5/4 | E5/6 F#5/2 G5/8 | F#5/16
+   E5/16 | C5/16 | B4/16 | D#5/8 r/8`),
+  bch:CH(`Em/16 C/16 D/16 Em/16 Am/16 C/16 B7/16 B7/16`),
+  blead:MEL(`E5/8 F#5/8 | G5/16 | F#5/8 E5/8 | B4/16 | E5/4 G5/4 B5/8 | C6/16 | B5/8 A5/4 G5/4 | F#5/8 D#5/8`),
+  play(a,b,s,at,sp,X,soft){const cy=Math.min(M.cycle||0,8);
    if(X){const ab=(b%8)*16+s,c=this.bch[ab],q=BSEC(b);
-    DR(at,s,{y:'X.......x...X...',k:'x...x...x...x...',h:'.x.x.x.x.x.x.x.x',S:'....X.......X...'},1);if(s===0&&b%4===0)MI.crash(at,.7);
-    if(s%2===0)UMI.strings(at,[cn(c,[0,2,1,2][(s/2)%4],2)],sp*2.2,.9,true);if(c.first){UMI.strings(at,chT(c,3),sp*16,.7,false);MI.sub(at,cn(c,0,1),sp*16,.9)}
-    if(s%3===0)MI.glass(at,cn(c,(a/3|0)%5,5),.55,(s%6?.4:-.4));
-    PM(this.blead,ab,(m,d)=>{MI.synlead(at,m,sp*d,.9);if(q==='Q')MI.ocar(at,m+12,sp*d,.5)});return}
+    if(c.first){UMI.choir(at,chT(c,4),sp*16,q==='Q'?1:.8);UMI.organ(at,cn(c,0,2),sp*16,.9);UMI.organ(at,cn(c,2,3),sp*16,.55);if(q==='Q')UMI.strings(at,chT(c,4),sp*16,.8,true)}
+    if(s===0)MI.bell(at,cn(c,0,4),sp*10,.8);
+    DR(at,s,{K:q==='P'?'X...............':'',y:q==='Q'?'X.......X.......':'',R:q==='Q'?'x...x...x...x...':''},1);
+    if(s===0&&b%4===0)MI.crash(at,.45);
+    PM(this.blead,ab,(m,d)=>{UMI.voice(at,m,sp*d,1);MI.glass(at,m+12,.35,0)});return}
    const c=this.ch[a],sec=SECB(b);
-   if(c.first){MI.pad(at,chT(c,3),sp*16*1.2,soft?1.6:.9,1200);MI.sub(at,cn(c,0,1),sp*16,soft?.6:.85)}
-   if(s%3===0)MI.glass(at,cn(c,((a/3)|0)%5,4)+(sec==='B'?12:0),soft?.8:.6,((a/3|0)%2?.45:-.45));
-   if(!soft&&sec!=='I'){DR(at,s,{k:'X.........x.....',b:'..x...x...x...x.',r:sec==='B'?'.......o.......o':''},1);if(sec==='B'&&c.first)UMI.strings(at,chT(c,4),sp*16,.6,true)}
-   PM(this.lead,a,(m,d)=>{MI.ocar(at,m,sp*d,soft?.7:1);if(sec==='B'&&!soft)MI.flute(at,m-12,sp*d,.35)})}},
-
+   if(c.first)MI.pad(at,chT(c,3),sp*16*1.3,.6,900);
+   if(s===0)MI.sub(at,cn(c,0,2),sp*12,.6);
+   if(s%2===0)MI.harp(at,cn(c,[0,1,2,3,4,3,2,1][s/2],3),(sec==='I'?.38:.48)*(s%4?.8:1),s%4?.3:-.3);
+   if(s===0&&b%2===0)MI.glass(at,cn(c,0,6),.3,b%4?.5:-.5);
+   if((sec==='B'||sec==='C')&&c.first)UMI.strings(at,chT(c,4),sp*16,sec==='C'?.65:.5,false);
+   if(sec==='R'&&c.first)UMI.choir(at,chT(c,4),sp*16,.55);
+   if(sec==='A'||sec==='B'||sec==='C')DR(at,s,{b:'....x.......x...',k:sec==='A'?'':'x.........x.....'},.55);
+   if(cy>=2&&sec!=='I')DR(at,s,{R:'x...x...x...x...'},.5);if(cy>=4&&sec==='C'&&s===0)MI.taiko(at,.55);
+   PM(this.lead,a,(m,d)=>{if(sec==='B'){MI.cello(at,m-12,sp*d,.85);MI.flute(at,m,sp*d,.35)}else{MI.flute(at,m,sp*d,sec==='C'?1:.9);if(sec==='C'||cy>=6)MI.glass(at,m+12,.28,0)}})}},
 /* VIRIDIA — "Respiro della palude": sol dorico in shuffle, legni (log drum) in 3-3-2, conga, rane, clarinetto basso, kalimba.
    Boss "La Strangoliana": marcia tribale, basso reese, cori di palude. */
  { g:1.1,name:'Respiro della palude',tempo:94,arena:106,swing:.28,div:4,spb:16,bars:32,
