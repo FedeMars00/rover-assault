@@ -87,8 +87,8 @@ function engine(speed,rev,on,lat){
 }
 let snowT=0;
 const AMB={
- dust:{n:['bandpass',480,.6],v:.05,lfo:[.09,300]},
- snow:{n:['bandpass',1300,.8],v:.035,lfo:[.13,500]},
+ dust:{n:['bandpass',480,.6],v:.014,lfo:[.09,300]},
+ snow:{n:['bandpass',1300,.8],v:.012,lfo:[.13,500]},
  spore:{n:['highpass',3800,.7],v:.012,lfo:[7,1200]},
  ember:{n:['lowpass',140,1.2],v:.12,lfo:[.3,40]},
  spark:{n:['highpass',6000,.5],v:.008,lfo:[.2,800],drone:[55,82.6]}
@@ -108,7 +108,7 @@ function ambTick(){
  if(k==='snow'){ambNext=t+rnd(1.2,3.5);const m=[84,88,91,95,96][Math.floor(Math.random()*5)];T({type:'sine',f:mf(m),d:1.4,v:.012,bus:'a',rev:.7,pan:rnd(-.8,.8)})}
  else if(k==='spore'){ambNext=t+rnd(.4,1.4);if(Math.random()<.6)for(let i=0;i<rint(3,6);i++)N({t:i*.07,d:.04,v:.012,q:['bandpass',rnd(4000,6500),0,8],bus:'a',pan:rnd(-1,1)});else T({type:'sine',f:rnd(180,260),f2:rnd(120,160),d:.12,v:.02,bus:'a',pan:rnd(-1,1)})}
  else if(k==='ember'){ambNext=t+rnd(.3,1.2);N({d:.03,v:.03,q:['highpass',2500],bus:'a',pan:rnd(-1,1)});if(Math.random()<.2)T({type:'sine',f:70,f2:40,d:.6,v:.05,bus:'a'})}
- else if(k==='dust'){ambNext=t+rnd(3,7);N({d:1.6,v:.025,a:.6,q:['bandpass',rnd(700,1400),300,2],bus:'a',pan:rnd(-1,1)})}
+ else if(k==='dust'){ambNext=t+rnd(3,7);N({d:1.6,v:.008,a:.6,q:['bandpass',rnd(700,1400),300,2],bus:'a',pan:rnd(-1,1)})}
  else{ambNext=t+rnd(2,5);T({type:'sine',f:mf(rnd(70,90)|0),d:2,v:.01,a:.4,bus:'a',rev:.8,pan:rnd(-1,1),vib:[3,8]})}
 }
 const rint=(a,b)=>Math.floor(rnd(a,b+1));
@@ -221,6 +221,8 @@ const UMI={
    Umbra in 12/8 come ninna nanna (il mare che ricorda; la stessa ninna nanna canta Vespera). Ogni mondo ha anche un tema
    del boss (8 battute, usato in arena) con armonia e melodia proprie. Mercante: exotica alla bossa nova. */
 Object.assign(MI,{
+ /* oud: pizzicato secco con un filo di scivolata d'attacco, corpo triangolare e colpo di plettro */
+ oud:(at,m,v,pan)=>{const f=mf(m);T({at,type:'sawtooth',f:f*1.008,f2:f,ft:.03,d:.42,v:.045*v,q:['lowpass',3800,520,2.4],qt:.22,bus:'m',rev:.16,pan});T({at,type:'triangle',f,d:.5,v:.045*v,bus:'m',pan});N({at,d:.018,v:.02*v,q:['bandpass',2600,0,2],bus:'m',pan})},
  /* voce che geme (vocale "a" con formante e portamento dalla nota precedente) */
  wail:(at,m,d,v,from)=>{const f=mf(m),f0=mf(from!=null?from:m);T({at,type:'sawtooth',f:f0,f2:f,ft:.12,d:d+.15,v:.026*v,a:.08,hold:d*.7,vib:[5.2,f*.018],q:['bandpass',1100,0,2.2],bus:'m',rev:.5,dl:.22});T({at,type:'sine',f:f0,f2:f,ft:.12,d:d+.15,v:.05*v,a:.08,hold:d*.7,vib:[5.2,f*.018],bus:'m',rev:.45})},
  /* bordone di gola: due seghe scordate dentro un passabanda che si apre piano, piu' una sinusoide sotto */
@@ -238,45 +240,50 @@ function DR(at,s,p,v){for(const k in p){const c=p[k][s];if(!c||c==='.')continue;
 /* forma per battuta del tema boss (8 battute) */
 const BSEC=b=>b%8<4?'P':'Q';
 const SONGS=[
-/* FERROX — "Sabbie di Halvar": deserto mediorientale in 4/4 (mi hijaz: mi-fa-sol#-la-si-do-re), 92 BPM. Bordone di gola sul mi grave
-   per tutto il brano, voce che geme con portamento (MI.wail), ney (ocarina con scivolate) nel tema B, darbuka sul ritmo maqsum
-   (doum = conga grave, tek = conga acuta), oud pizzicato nella ripresa, taiko enormi che crescono fino al ponte (atmosfera da grande
-   film del deserto, nessuna citazione). Il motivo comune 1-5-4-2 (mi-si-la-fa) apre il tema A. Ai giri alti entrano tamburello,
-   taiko nel tema A e la voce raddoppiata.
+/* FERROX — "Carovana di ferro": avventura nel deserto, la minore con il mi7 che da' un tocco esotico senza scala araba, 118 BPM.
+   Guida l'oud (MI.oud): pizzicato secco, tremolo sulle note lunghe. Basso che rimbalza in ottava, cassa e rullante asciutti,
+   shaker, battimani, archi caldi nel tema B e nella ripresa, rullo di rullante e tom nel ponte. Mix pulito: niente bordone ne' voci.
+   Il motivo comune 1-5-4-2 (la-mi-re-si) apre il tema A. Ai giri alti: tamburello dal 3, battimani su ogni rullante dal 5,
+   oud raddoppiato all'ottava dal 7.
    Boss "Il Divoraferro": minaccia dal sottosuolo, 96 BPM a mezzo tempo: basso reese che trema, cassa pesante come un cuore,
-   taiko sul terzo tempo, darbuka che accelera nella seconda meta', gemito che sale e onda di rumore prima del ritorno. */
- { g:1.1,name:'Sabbie di Halvar',tempo:92,arena:96,swing:0,div:4,spb:16,bars:32,
-  ch:CH(`E5/16 E5/16 F/16 E5/16
-   E/16 F/16 E/16 Dm/16 Am/16 G/16 F/16 E/16
-   Am/16 Dm/16 G/16 C/16 F/16 Dm/16 F/16 E/16
-   E/16 F/16 E/16 Dm/16 Am/16 G/16 F/16 E/16
-   F/16 F/16 E/16 E/16`),
-  lead:MEL(`r/32 E5/16 F5/8 E5/8
-   E5/6 B4/2 A4/8 | F4/12 G#4/4 | A4/4 G#4/4 F4/4 E4/4 | D4/8 F4/4 A4/4 | C5/6 B4/2 A4/8 | B4/4 D5/4 C5/4 B4/4 | A4/6 G#4/2 F4/8 | E4/16
-   E5/4 A5/12 | F5/6 E5/2 D5/8 | D5/4 E5/4 F5/4 G5/4 | E5/16 | A5/6 G#5/2 F5/8 | F5/4 E5/4 D5/8 | C5/4 D5/4 E5/4 F5/4 | G#5/8 B5/8
-   E5/4 B5/4 A5/8 | F5/12 G#5/4 | A5/4 G#5/4 F5/4 E5/4 | D5/8 F5/4 A5/4 | C6/6 B5/2 A5/8 | B5/4 D6/4 C6/4 B5/4 | A5/6 G#5/2 F5/8 | E5/16
-   F5/16 | A5/16 | G#5/16 | B5/8 E5/8`),
+   taiko sul terzo tempo, violoncello grave nella prima meta', tremolo d'oud e darbuka che accelera nella seconda. */
+ { g:1.2,name:'Carovana di ferro',tempo:118,arena:96,swing:0,div:4,spb:16,bars:32,
+  ch:CH(`Am/16 Am/16 F/16 G/16
+   Am/16 F/16 C/16 G/16 Am/16 F/16 E7/16 E7/16
+   F/16 G/16 Em/16 Am/16 F/16 G/16 E7/16 E7/16
+   Am/16 F/16 C/16 G/16 Am/16 F/16 E7/16 E7/16
+   Dm/16 E7/16 F/16 E7/16`),
+  lead:MEL(`r/64
+   A4/2 E5/2 r/1 D5/2 B4/2 r/1 A4/4 C5/2 | C5/2 A4/2 r/2 C5/2 D5/4 E5/4 | G5/4 E5/2 D5/2 C5/4 D5/4 | B4/8 G4/4 r/4
+   A4/2 E5/2 r/1 D5/2 B4/2 r/1 A4/4 C5/2 | C5/2 A4/2 r/2 F5/2 E5/4 D5/4 | E5/2 D5/2 C5/2 B4/2 G#4/4 B4/4 | E5/12 r/4
+   A5/4 G5/2 F5/2 E5/8 | D5/4 E5/2 F5/2 G5/8 | B5/4 G5/2 E5/2 B4/8 | C5/4 B4/2 C5/2 A4/8 | A5/4 G5/2 F5/2 E5/4 F5/4 | G5/4 F5/2 E5/2 D5/8 | E5/2 F5/2 E5/2 D5/2 C5/2 B4/2 G#4/4 | B4/16
+   A4/2 E5/2 r/1 D5/2 B4/2 r/1 A4/4 C5/2 | C5/2 A4/2 r/2 C5/2 D5/4 E5/4 | G5/4 E5/2 D5/2 C5/4 D5/4 | B4/8 G4/4 r/4
+   A4/2 E5/2 r/1 D5/2 B4/2 r/1 A4/4 C5/2 | C5/2 A4/2 r/2 F5/2 E5/4 D5/4 | E5/2 D5/2 C5/2 B4/2 G#4/4 B4/4 | E5/8 G#5/8
+   D5/4 F5/4 A5/8 | G#5/4 B5/4 E5/8 | A5/4 C6/4 F5/8 | E5/16`),
   bch:CH(`E5/16 E5/16 F/16 E5/16 Am/16 F/16 Dm/16 E/16`),
   blead:MEL(`E4/16 | F4/16 | E4/8 D4/8 | E4/16 | B4/8 C5/8 | A4/16 | F5/12 E5/4 | G#4/8 B4/8`),
   play(a,b,s,at,sp,X,soft){const cy=Math.min(M.cycle||0,8);
+   const oud=(m,d,v)=>{if(d>=6){for(let k=0;k<d;k++)MI.oud(at+k*sp,m,v*(k?.55-.25*k/d:1),0)}else MI.oud(at,m,v,0)};
    if(X){const ab=(b%8)*16+s,c=this.bch[ab],q=BSEC(b);
-    if(s===0){MI.reese(at,40,sp*15,q==='Q'?1:.85);MI.throat(at,40,sp*16,.8)}
+    if(s===0)MI.reese(at,40,sp*15,q==='Q'?1:.8);
     DR(at,s,{K:'X.....X...X.....',y:'........X.......',G:q==='Q'?'x..x..x.x..x..x.':'',g:q==='Q'?(b%8>=6?'xoxoxoxoxoxoxoxo':'..o...o...o...o.'):''},1);
-    if(c.first)MI.pad(at,chT(c,2),sp*16,.7,600);
-    PM(this.blead,ab,(m,d)=>{MI.wail(at,m,sp*d,q==='Q'?1:.8,this._bw);this._bw=m;if(q==='P')MI.cello(at,m-12,sp*d,.6)});
-    if(b%8===7&&s===0)MI.swell(at,sp*16,.9);if(s===0&&b%8===0)MI.crash(at,.5);return}
+    if(c.first)MI.pad(at,chT(c,2),sp*16,.6,600);
+    PM(this.blead,ab,(m,d)=>{if(q==='P')MI.cello(at,m-12,sp*d,.9);else oud(m,d,.95)});
+    if(b%8===7&&s===0)MI.swell(at,sp*16,.7);if(s===0&&b%8===0)MI.crash(at,.5);return}
    const c=this.ch[a],sec=SECB(b),full=sec==='C';
-   if(s===0&&b%2===0)MI.throat(at,40,sp*32,sec==='I'?.6:.75);
-   if(c.first&&sec!=='I')MI.pad(at,chT(c,3),sp*16*1.2,full?.9:.65,full?1400:1000);
-   if(sec==='A'&&(s===0||s===10))MI.sub(at,cn(c,0,2),sp*6,.8);
-   if((sec==='B'||full)&&hit('X..x..X...x.x...',s))MI.fbass(at,cn(c,0,2),sp*2.2,.9);
-   const dar={I:{G:s===0&&b%2===1?'X':''},A:{G:'X.......X.......',g:'..x...x.....x...'},B:{G:'X.......X.......',g:'..x...x.....x...',z:'..o...o...o...o.'},
-    C:{G:'X.....x.X.......',g:'..x.o.x...o.x.o.',z:'..o...o...o...o.',y:s===0?'X':''},R:{G:'X.......X.......',y:b%2?'X...x...X...x...':'X.......x.......'}}[sec];
-   DR(at,s,dar,1);
-   if(cy>=2&&sec!=='I')DR(at,s,{m:'..x...x...x...x.'},.8);if(cy>=4&&sec==='A'&&s===0)MI.taiko(at,.7);
-   if(full&&hit('x..x..x.x..x..x.',s))MI.pluck(at,cn(c,[0,2,1,3,2,1,3,2][(s>>1)%8],4),.7,s%4?.4:-.4);
-   if(sec==='R'&&s===0)MI.swell(at,sp*16,.6+(b%4)*.15);if(s===0&&(b===12||b===20||b===28))MI.crash(at,.6);
-   PM(this.lead,a,(m,d)=>{if(sec==='B')MI.ocar(at,m,sp*d,1,this._pl);else MI.wail(at,m,sp*d,sec==='I'?.7:1,this._pl);this._pl=m;if(cy>=6&&sec!=='I')MI.flute(at,m+12,sp*d,.35)})}},
+   /* oud ritmico: ostinato sulle note dell'accordo nell'intro e nel ponte, piu' leggero sotto la melodia */
+   if((sec==='I'||sec==='R'||sec==='B')&&hit('x.xx.x.xx.x.x.xx',s))MI.oud(at,cn(c,[0,2,1,0,2,3,1,2,0,1,2,0,3,1,2,1][s],3),sec==='B'?.38:.6,s%4?.35:-.35);
+   /* basso che rimbalza in ottava */
+   if(sec!=='I'&&s%2===0)MI.fbass(at,cn(c,0,s%4?3:2),sp*1.6,s%4?.55:.9);else if(sec==='I'&&s===0)MI.sub(at,cn(c,0,2),sp*8,.7);
+   if((sec==='B'||full)&&c.first)UMI.strings(at,chT(c,4),sp*16,full?.75:.6,true);
+   const dr={I:{G:'X.....x.X.......',z:'..o...o...o...o.'},A:{k:'X.......X.x.....',s:'....X.......X...',z:'xoxoxoxoxoxoxoxo',g:'..x.....x.....x.'},
+    B:{k:'X.......X.x.....',s:'....X.......X...',z:'xoxoxoxoxoxoxoxo',c:'....x.......x...'},
+    C:{k:'X.....x.X.x.....',s:'....X.......X..x',z:'xoxoxoxoxoxoxoxo',c:'....x.......x...',g:'..x..x..x.....x.'},
+    R:{k:'X.......X.......',S:b===31?'xxxxxxxxXXXXXXXX':b===30?'x.x.x.x.x.x.x.x.':'....x.......x...',z:'xoxoxoxoxoxoxoxo'}}[sec];
+   DR(at,s,dr,1);if(sec==='R'&&b===31&&s>=12)MI.tom(at,52-(s-12)*3,.7);
+   if(s===0&&(b===4||b===12||b===20||b===28))MI.crash(at,.55);
+   if(cy>=2&&sec!=='I')DR(at,s,{m:'..x...x...x...x.'},.7);if(cy>=4&&sec!=='I'&&(s===4||s===12))MI.clap(at,.6);
+   PM(this.lead,a,(m,d)=>{oud(m,d,1);if(full)MI.pluck(at,m-12,.35,.3);if(cy>=6&&sec!=='I')MI.oud(at,m+12,.35,.5)})}},
 /* NIVALIS — "Cieli di vetro": fa lidio, ostinato di campane di vetro in 3 contro 16, ocarina, archi lontani, spazzole.
    Boss "Il Serafino": re minore, archi in ostinato, taiko, campane che cadono. */
  { g:1.15,name:'Cieli di vetro',tempo:84,arena:98,swing:0,div:4,spb:16,bars:32,
@@ -658,12 +665,12 @@ const ARS={
  vsOpen(p){if(!ok('vso',600))return;[0,5,10,15].forEach((s,i)=>MT({t:i*.07,f:mf(79+s),d:.9,v:.02,pan:p,rev:.7}));T({type:'sine',f:mf(43),f2:mf(31),d:1.2,v:.1})},
  vsStars(p){tinkle(16,.5,p,.02);FM({t:.02,f:880,f2:2200,d:.4,v:.04,ratio:2.01,idx:6,pan:p,rev:.5});N({d:.35,v:.15,q:['highpass',3000],pan:p})},
  /* mappa stellare: il rover accende i getti e vola fino al pianeta, poi entra in atmosfera */
- gxGo(p,d){d=d||3.6;N({d:.5,v:.25,q:['lowpass',900,200],dst:true});T({type:'sawtooth',f:55,f2:150,d:d*.8,v:.06,a:.3,q:['lowpass',700,2400],dst:true});N({t:.3,d:d*.7,v:.16,a:d*.5,q:['bandpass',600,3500,1.4]});T({type:'sine',f:110,f2:440,d:d*.75,v:.05,a:.4,vib:[7,6]});[0,7,12].forEach((s,i)=>T({t:.2+i*.15,type:'triangle',f:mf(55+s),d:1.6,v:.025,a:.3,rev:.7}))},
- gxEntry(p){N({d:1.1,v:.4,a:.15,q:['lowpass',1400,120],dst:true,rev:.4});T({type:'sine',f:80,f2:30,d:1,v:.35});N({t:.05,d:.6,v:.12,q:['highpass',3000],rev:.5})},
+ gxGo(p,d){d=d||3.6;N({d:.5,v:.12,q:['lowpass',900,200],dst:true});T({type:'sawtooth',f:55,f2:150,d:d*.8,v:.06,a:.3,q:['lowpass',700,2400],dst:true});N({t:.3,d:d*.7,v:.045,a:d*.5,q:['bandpass',600,3500,1.4]});T({type:'sine',f:110,f2:440,d:d*.75,v:.05,a:.4,vib:[7,6]});[0,7,12].forEach((s,i)=>T({t:.2+i*.15,type:'triangle',f:mf(55+s),d:1.6,v:.025,a:.3,rev:.7}))},
+ gxEntry(p){N({d:1.1,v:.2,a:.15,q:['lowpass',1400,120],dst:true,rev:.4});T({type:'sine',f:80,f2:30,d:1,v:.35});N({t:.05,d:.6,v:.04,q:['highpass',3000],rev:.5})},
  /* ingresso cinematico di Vespera */
  vsCall(p){/* il cielo chiama: coro che si gonfia a semitoni, battito che accelera */[0,1,7,12].forEach((s,i)=>T({t:i*.12,type:'triangle',f:mf(50+s),d:2.3,v:.028,a:1.2,vib:[3.5,mf(50+s)*.01],q:['lowpass',2000],rev:.9}));[0,.62,1.1,1.45,1.68].forEach((t,i)=>{T({t,type:'sine',f:62,f2:34,d:.18,v:.2+i*.04});T({t:t+.13,type:'sine',f:54,f2:30,d:.14,v:.12+i*.03})});tinkle(10,1.8,p,.01)},
  vsSnap(p){/* il cielo tace: vetro che si spezza, poi un vuoto */T({type:'sine',f:3400,f2:900,d:.12,v:.04,pan:p});N({d:.08,v:.25,q:['highpass',4000],pan:p});T({type:'sine',f:48,f2:30,d:.6,v:.3});MT({t:.02,f:mf(91),d:1.6,v:.02,rev:.9})},
- vsPlunge(p,d){d=d||1.1;/* caduta: fischio che precipita, vento, coro che scivola giu' */T({type:'sine',f:2600,f2:140,d:d+.1,v:.045,pan:p,rev:.4});N({d,v:.22,a:d*.8,q:['bandpass',3000,300,1.2],pan:p});[0,3,7].forEach(s=>T({type:'sawtooth',f:mf(62+s),f2:mf(38+s),d:d+.05,v:.018,q:['lowpass',1800],rev:.5}));T({t:d*.6,type:'sine',f:90,f2:40,d:d*.45,v:.25})},
+ vsPlunge(p,d){d=d||1.1;/* caduta: fischio che precipita, vento, coro che scivola giu' */T({type:'sine',f:2600,f2:140,d:d+.1,v:.045,pan:p,rev:.4});N({d,v:.1,a:d*.8,q:['bandpass',3000,300,1.2],pan:p});[0,3,7].forEach(s=>T({type:'sawtooth',f:mf(62+s),f2:mf(38+s),d:d+.05,v:.018,q:['lowpass',1800],rev:.5}));T({t:d*.6,type:'sine',f:90,f2:40,d:d*.45,v:.25})},
  vsImpact(p){/* impatto: il mare cremisi esplode */N({d:2.6,v:.55,a:.004,q:['lowpass',2200,60],dst:true,rev:.8});T({type:'sine',f:64,f2:18,d:1.8,v:.6});T({type:'sawtooth',f:110,f2:28,d:1.2,v:.12,dst:true,q:['lowpass',900]});N({t:.02,d:.9,v:.18,q:['highpass',5000],rev:.7});tinkle(28,2.2,p,.02);[0,1,6,7].forEach(s=>T({t:.05,type:'triangle',f:mf(43+s),d:2.4,v:.035,a:.02,rev:.9}))},
  vsName(p){/* il nome: coro pieno e campane */[0,3,7,10,14].forEach((s,i)=>T({t:i*.04,type:'triangle',f:mf(50+s),d:2.6,v:.03,a:.25,vib:[4,mf(50+s)*.008],rev:.9}));MT({t:.1,f:mf(74),d:2.2,v:.035,rev:.9});MT({t:.5,f:mf(81),d:1.8,v:.022,rev:.9})},
  vsDie(p){tinkle(40,2.4,p,.022);[0,4,7,11,14].forEach((s,i)=>T({t:.2+i*.25,type:'triangle',f:mf(60+s),d:2.4,v:.03,a:.4,vib:[4,3],rev:.9}))},
