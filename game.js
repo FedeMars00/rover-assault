@@ -171,6 +171,8 @@ const DEV_CYC=0;
 const DEV_PL=false;if((DEV_PL||DEV_CYC)&&SV.planets<PLANETS.length){SV.planets=PLANETS.length;save()}
 /* SOLO SVILUPPO: munizioni piene per tutte le armi possedute a ogni nuova partita. Mettere DEV_AMMO=false prima del rilascio. */
 const DEV_AMMO=false;
+/* SOLO SVILUPPO: bestiario tutto sbloccato (ogni scheda al massimo), applicato in renderBX */
+const DEV_BX=false;
 /* Velocità rigiocabilità: conta il pianeta successivo sbloccato, non il semplice record giro 5.
    Compatibilità con i vecchi salvataggi (che non registravano sempre SV.imp). Umbra non ha un successore. */
 const fastEligible=(p,unlocked,debug,ascended)=>Number.isInteger(p)&&p>=0&&p<PLANETS.length-1&&unlocked>p+1&&(!debug||!!ascended);
@@ -3647,7 +3649,7 @@ const BXIC={Volatore:'<path d="M12 9C9 5 4 4 2 6c2 4 6 5 10 5s8-1 10-5c-2-2-7-1-
 const bxIcon=role=>`<svg viewBox="0 0 24 24" fill="currentColor">${BXIC[role]||BXIC._}</svg>`;
 let bxPl=null;
 function bxPips(v,th){let n=1;for(const t of th)if(v>t)n++;return Math.min(5,n)}
-function renderBX(){
+function renderBX(){if(DEV_BX&&!SV.devBx){SV.devBx=1;for(let p=0;p<5;p++)for(const id of bxList(p))SV.bx[id]={k:1e6};save()}
  if(bxPl==null)bxPl=SV.planet;const pl=bxPl,P0=PLANETS[pl],list=bxList(pl);
  const chips=PLANETS.map((p,i)=>`<button class="bxc${i===pl?' on':''}" data-pl="${i}"${i<SV.planets?'':' disabled'}>${i<SV.planets?p.name.toUpperCase():'???'}</button>`).join('');
  const seen=list.filter(id=>SV.bx[id]).length;
