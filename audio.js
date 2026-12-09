@@ -280,14 +280,14 @@ const SONGS=[
    if(sec==='R'&&s===0)MI.swell(at,sp*16,.6+(b%4)*.15);if(s===0&&(b===12||b===20||b===28))MI.crash(at,.6);
    PM(this.lead,a,(m,d)=>{if(sec==='B')MI.ocar(at,m,sp*d,1,this._pl);else MI.wail(at,m,sp*d,sec==='I'?.7:1,this._pl);this._pl=m;if(cy>=6&&sec!=='I')MI.flute(at,m+12,sp*d,.35)})}},
 /* NIVALIS — "Il silenzio dei ghiacci": malinconia nordica (atmosfera ispirata alle musiche di neve dei JRPG anni '90, nessuna citazione).
-   Mi minore, 74 BPM, 4/4. Arpeggio d'arpa come un pianoforte lontano, pad freddi, sub morbido, campane di vetro rade, flauto
+   Mi minore, 84 BPM, 4/4 (piu' avventuroso e misterioso che triste, richiesta utente). Arpeggio d'arpa come un pianoforte lontano, pad freddi, sub morbido, campane di vetro rade, flauto
    che canta il tema; nel tema B il violoncello porta la melodia un'ottava sotto e entrano gli archi; nella ripresa il flauto
-   torna con le campane che lo raddoppiano; nel ponte un coro sottile. Percussioni quasi assenti (spazzole e cassa piano).
-   Il motivo comune 1-5-4-2 (mi-si-la-fa#) apre il tema A. Ai giri alti: ride leggero dal 3, taiko nella ripresa dal 5,
+   torna con le campane che lo raddoppiano; nel ponte un coro sottile. Percussioni d'esplorazione: tom e taiko al galoppo, shaker, rim.
+   Il motivo comune 1-5-4-2 (mi-si-la-fa#) apre il tema A. Ai giri alti: ride leggero dal 3, taiko nel tema A dal 5,
    campane sulla melodia dal 7.
    Boss "Il Serafino di Cristallo": sacro e solenne, 80 BPM: organo, coro a piene voci, campana che rintocca a ogni battuta,
    voce solista con le campane di vetro, archi in tremolo e timpani (taiko) nella seconda meta'. */
- { g:1.15,name:'Il silenzio dei ghiacci',tempo:74,arena:80,swing:0,div:4,spb:16,bars:32,
+ { g:1.15,name:'Il silenzio dei ghiacci',tempo:84,arena:80,swing:0,div:4,spb:16,bars:32,
   ch:CH(`Em/16 Em/16 Cmaj7/16 D/16
    Em/16 Cmaj7/16 G/16 D/16 Am7/16 Em/16 C/16 B7/16
    Cmaj7/16 D/16 Bm7/16 Em/16 Am7/16 D/16 Gmaj7/16 B7/16
@@ -318,8 +318,14 @@ const SONGS=[
    if(s===8&&(sec==='B'||sec==='C'))MI.chime(at,cn(c,1,6),.5);
    if((sec==='B'||sec==='C')&&c.first)UMI.strings(at,chT(c,4),sp*16,sec==='C'?.65:.5,false);
    if(sec==='R'&&c.first)UMI.choir(at,chT(c,4),sp*16,.55);
-   if(sec==='A'||sec==='B'||sec==='C')DR(at,s,{b:'....x.......x...',k:sec==='A'?'':'x.........x.....'},.55);
-   if(cy>=2&&sec!=='I')DR(at,s,{R:'x...x...x...x...'},.5);if(cy>=4&&sec==='C'&&s===0)MI.taiko(at,.55);
+   /* percussioni d'avventura (niente spazzole): ostinato di tom e taiko al galoppo (3-3-2), shaker che corre, rim lontani */
+   if(sec==='I')DR(at,s,{y:b>=1?'X.........x.....':'',t:b===3?'..........x.x.xx':''},.5);
+   else if(sec==='R')DR(at,s,{y:'X.....x...x.....',z:'..x...x...x...x.',T:b===31?'........x.x.xxxx':''},.62);
+   else{const A=sec==='A',F=FILL(b);
+    DR(at,s,{k:A?'x.....x...x.....':'x..x..x...x.x...',T:'x..x..x.........',t:F?'........x.x.xxxx':A?'..........x..x..':'........x..x..x.',
+     r:'....x.......x.o.',z:'x.ox.ox.x.ox.ox.',y:sec==='C'?'X.......X.......':sec==='B'&&b%2===0?'X...............':'',
+     h:sec==='C'?'..x...x...x...x.':''},.6)}
+   if(cy>=2&&sec!=='I')DR(at,s,{R:'x...x...x...x...'},.45);if(cy>=4&&sec==='A'&&s===0)MI.taiko(at,.5);
    PM(this.lead,a,(m,d)=>{if(sec==='B'){MI.cello(at,m-12,sp*d,.85);MI.flute(at,m,sp*d,.35)}else{MI.flute(at,m,sp*d,sec==='C'?1:.9);MI.glass(at,m+12,sec==='C'||cy>=6?.28:.18,0)}})}},
 /* VIRIDIA — "Respiro della palude": sol dorico in shuffle, legni (log drum) in 3-3-2, conga, rane, clarinetto basso, kalimba.
    Boss "La Strangoliana": marcia tribale, basso reese, cori di palude. */
