@@ -124,7 +124,7 @@ function silenceLoops(){if(!ready)return;engine(0,0,false,0);thruster(0);charge(
 
 /* ---------- colonne sonore procedurali: un tema per pianeta (intro/corsa/arena) + bazar del mercante ---------- */
 const SCALES={dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],min:[0,2,3,5,7,8,10],phr:[0,1,3,5,7,8,10],mix:[0,2,4,5,7,9,10],hmin:[0,2,3,5,7,8,11],minp:[0,3,5,7,10]};
-let LABL=null,LAB=null;/* laboratorio musicale: battute da ripetere [da,a] */
+let LABL=null,LAB=null,CMIX=null;/* CMIX: mixer del tema in corso ({strumento:guadagno}, 0 = muto): campi mix (menu/corsa) e bmix (boss) dei temi, mix del mercante *//* laboratorio musicale: battute da ripetere [da,a] */
 const M={sec:'none',pend:null,planet:0,pendPlanet:null,step:0,bar:0,loop:0,next:0,tempo:120,cycle:0,swing:0,song:null,prev:null};
 const hit=(pat,s)=>pat[s]==='x'||pat[s]==='X';
 const acc=(pat,s)=>pat[s]==='X'?1:pat[s]==='x'?.75:pat[s]==='o'?.35:0;
@@ -396,6 +396,7 @@ function playStep(at){
  const s=M.step,b=M.bar,sec=M.sec,sp=60/M.tempo/(sec==='shop'?4:(M.song.div||4)),L=M.loop;
  if(sec==='menu')HM.mix+=(HM.target-HM.mix)*.18;
  MG=sec==='shop'?1.25:(M.song.g||1)*(sec==='arena'?1.08:sec==='menu'?HM.mix:1);
+ CMIX=(sec==='shop'?SHOP.mix:sec==='arena'?M.song.bmix:M.song.mix)||null;
  if(sec==='shop')SHOP.play(s,b,at,sp,L);
  else if(sec==='menu'||sec==='run'||sec==='arena')M.song.play(b*(M.song.spb||16)+s,b,s,at,sp,sec==='arena',sec==='menu');
 }
@@ -420,7 +421,7 @@ function musTick(){
  const shop=M.sec==='shop',sp=60/M.tempo/(shop?4:(M.song.div||4)),spb=shop?16:(M.song.spb||16),nb=shop?8:(M.song.bars||8);
  while(M.next<ctx.currentTime+.14){
   const sw=M.step%2===1?sp*M.swing:0;
-  playStep(M.next+sw);MG=1;M.next+=sp;M.step++;
+  playStep(M.next+sw);MG=1;CMIX=null;M.next+=sp;M.step++;
   if(M.step>=spb){M.step=0;M.bar++;if(M.bar>=nb){M.bar=0;M.loop++}if(LABL&&(M.bar>LABL[1]||M.bar<LABL[0]))M.bar=LABL[0];if(M.pend&&(M.bar%2===0||M.pend==='none')){const p=M.pend;setSec(p);if(p==='none')return}}
  }
 }
@@ -718,14 +719,12 @@ const S={
  bx(n,x,z){if(!ready||!BXS[n])return;BXS[n](P(x),att(z),x,z)},
  es(n,x,z){if(!ready||!ESX[n])return;ESX[n](P(x),att(z),x,z)},
  /* laboratorio musicale (tools/musiclab): espone partiture e strumenti, avvolge gli strumenti per muto/solo/volume. Nel gioco non viene chiamato. */
- _lab(){if(LAB)return LAB;const mute={},gain={},solo=new Set(),seen={},orig={};
-  const wrap=(name,f)=>{orig[name]=f;return function(){seen[name]=ctx?ctx.currentTime:1;if(mute[name]||solo.size&&!solo.has(name))return;const o=MG;MG*=gain[name]==null?1:gain[name];try{return f.apply(this,arguments)}finally{MG=o}}};
-  for(const k of Object.keys(MI))MI[k]=wrap(k,MI[k]);for(const k of Object.keys(UMI))UMI[k]=wrap('u.'+k,UMI[k]);
-  for(const k of Object.keys(DRK))for(const n in orig)if(DRK[k]===orig[n]){DRK[k]=n.startsWith('u.')?UMI[n.slice(2)]:MI[n];break}
-  LAB={SONGS,SHOPS,SHOP,MI,UMI,DRK,CQ,NN,M,mute,gain,solo,seen,orig,
+ _lab(){if(LAB)return LAB;
+  LAB={SONGS,SHOPS,SHOP,MI,UMI,DRK,CQ,NN,M,solo:new Set(),seen:{},orig:MIXO,
    H:{CH,MEL,DR,PM,cn,chT,hit,acc,SECB,BSEC,FILL,drumFill,deg,chord,mf,rnd,clamp,MI,UMI,SHOPS,T,N,MT,FM},
    loop(r){LABL=r||null},seek(b){M.bar=b;M.step=0},now(){return ctx?ctx.currentTime:0},
-   go(sec,pl){if(!init())return false;music('none');music(sec,{planet:pl});return true}};return LAB},
+   pause(){if(ctx)ctx.suspend().catch(()=>{})},resume(){if(ctx)ctx.resume().catch(()=>{})},
+   go(sec,pl){if(!init())return false;ctx.resume().catch(()=>{});music('none');music(sec,{planet:pl});return true}};return LAB},
  _mus(){return SONGS.map(x=>[x.name,x.ch.length,x.bars*x.spb,x.lead.len,x.bch.length,x.blead.len,8*x.spb]).concat([['shop',SHOPS.ch.length,128,SHOPS.lead.len]])},
  bossPl(i){BP=i|0},
  edie(type,x,z,size){
@@ -844,5 +843,11 @@ const GSHOT={criogeno:3,fulmine:1.4,acido:3,boomerang:2.6,aculei:3.6,mine:1.6,fi
 const GDIE={mantide:2.2,sporangio:2,sporina:3,carnivora:2,magmite:1.6,golem:.8,fenice:1.6,spettro:2,obelisco:1.2,occhio:1.4,scarabeo:2.4,sciame:3.4,corazzato:.8,bombarda:.7};
 for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||k==='init'||k==='_lab'||k==='setPrefs'||k==='_ctx'||k==='suspend'||k==='_g')continue;
  S[k]=function(){VM=k==='shot'?(GSHOT[arguments[0]]||1):k==='edie'?(GDIE[arguments[0]]||1):(GAIN[k]||1);try{return f.apply(S,arguments)}finally{VM=1}}}
+/* mixer per tema: ogni strumento passa da qui (costo trascurabile: due controlli). Nomi: chiave di MI, 'u.'+chiave di UMI */
+const MIXO={};
+{const wrap=(name,f)=>{MIXO[name]=f;return function(){if(LAB){LAB.seen[name]=ctx?ctx.currentTime:0;if(LAB.solo.size&&!LAB.solo.has(name))return}
+  const g=CMIX&&CMIX[name];if(g===0)return;if(g==null||g===1)return f.apply(this,arguments);const o=MG;MG*=g;try{return f.apply(this,arguments)}finally{MG=o}}};
+ for(const k of Object.keys(MI))MI[k]=wrap(k,MI[k]);for(const k of Object.keys(UMI))UMI[k]=wrap('u.'+k,UMI[k]);
+ for(const k of Object.keys(DRK))for(const n in MIXO)if(DRK[k]===MIXO[n]){DRK[k]=n.startsWith('u.')?UMI[n.slice(2)]:MI[n];break}}
 window.SND=S;
 })();

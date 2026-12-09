@@ -47,11 +47,11 @@ h1{font-size:20px;line-height:1.1;margin:0}h2{font-size:15px;margin:0 0 8px;colo
 </style>
 <div class="top">
  <div class="hd"><div><h1>Laboratorio musicale · RA-07</h1><p>Ascolta i temi del gioco e modificali dal vivo. Le modifiche restano in questo browser finché non le esporti.</p></div>
-  <div class="row"><button class="btn" id="bGuide">Guida</button><button class="btn" id="bExp">Esporta</button></div></div>
+  <div class="row"><button class="btn" id="bGuide">Guida</button><button class="btn on" id="bExp">Salva nel gioco</button></div></div>
  <div class="th" id="themes"></div>
  <div class="pn">
   <div class="tr">
-   <button class="btn big" id="bPlay">▶ Suona</button>
+   <button class="btn big" id="bPlay">▶ Suona</button><button class="btn big" id="bStop" aria-label="Stop">■</button>
    <div class="row" id="modes"></div>
    <div class="sl">Volume <input type="range" id="vol" min="0" max="100" value="80"><b id="volV">80</b></div>
   </div>
@@ -100,9 +100,9 @@ textarea{width:100%;min-height:230px;background:#0a080b;border:1px solid var(--l
   </div>
  </div>
  <div class="pn">
-  <h2>Mixer</h2>
-  <p class="note" style="margin:0 0 8px">M = muto, S = solo. Il volume è un moltiplicatore sul suono originale dello strumento (100% = com'è nel gioco). I LED si accendono quando lo strumento suona.</p>
-  <div class="row" style="margin-bottom:6px"><button class="btn" id="mxAll">Tutti attivi</button><button class="btn" id="mxRst">Volumi al 100%</button></div>
+  <h2 id="mxT">Mixer</h2>
+  <p class="note" style="margin:0 0 8px">M = muto, S = ascolta solo questo (vale solo qui). Il volume moltiplica il suono originale dello strumento: 100% = com'è oggi nel gioco. Menu e corsa hanno un mixer, il boss un altro. I LED si accendono quando lo strumento suona.</p>
+  <div class="row" style="margin-bottom:6px"><button class="btn" id="mxAll">Tutti attivi</button><button class="btn" id="mxRst">Tutto al 100%</button></div>
   <div class="mx" id="mx"></div>
  </div>
 </div>
@@ -112,13 +112,17 @@ textarea{width:100%;min-height:230px;background:#0a080b;border:1px solid var(--l
 .dlg .pn{max-width:820px;margin:auto}.dlg pre{white-space:pre-wrap;font:12.5px/1.5 'JetBrains Mono',monospace;background:#0a080b;border:1px solid var(--ln);padding:10px;max-height:58vh;overflow:auto}
 .gd{font-size:14px}.gd code{font-family:'JetBrains Mono',monospace;color:var(--amb)}.gd h3{font-size:14px;color:var(--cy);margin:14px 0 4px}.gd ul{margin:4px 0;padding-left:18px}
 </style>
-<div class="dlg" id="dExp"><div class="pn"><div class="row" style="justify-content:space-between"><h2>Esporta le modifiche</h2><button class="btn" data-x>Chiudi</button></div>
- <p class="note">Copia il testo e incollalo nella chat: le inserisco nel gioco così come le senti qui. Contiene solo i temi che hai modificato.</p>
+<div class="dlg" id="dExp"><div class="pn"><div class="row" style="justify-content:space-between"><h2>Salva nel gioco</h2><button class="btn" data-x>Chiudi</button></div>
+ <p class="note">Scegli dove va e cosa salvare del tema <b id="exSrc"></b>, poi copia e incolla il testo nella chat: lo inserisco nel gioco esattamente così. Le parti modificate sono già spuntate.</p>
+ <div class="tool"><span>Pianeta di destinazione</span><select id="exDst"></select></div>
+ <div id="exParts" style="display:grid;gap:6px;margin:10px 0"></div>
+ <p class="note" id="exWarn" style="color:var(--amb)"></p>
  <div class="row" style="margin:8px 0"><button class="btn on" id="bCopy">Copia</button><span id="cpMsg" class="note"></span></div><pre id="expT"></pre></div></div>
 <div class="dlg" id="dGuide"><div class="pn gd"><div class="row" style="justify-content:space-between"><h2>Guida rapida</h2><button class="btn" data-x>Chiudi</button></div>
  <h3>Come funziona un tema</h3><ul><li>32 battute nei temi dei pianeti: <b>I</b> intro (1-4), <b>A</b> tema (5-12), <b>B</b> secondo tema (13-20), <b>C</b> ripresa (21-28), <b>R</b> ponte (29-32). Il boss ha 8 battute: <b>P</b> (1-4) e <b>Q</b> (5-8). Zarko ne ha 8.</li>
  <li>Ogni battuta ha un numero fisso di <b>step</b>: 16 in 4/4, 14 in Ferrox (7/8), 12 in Umbra (12/8). Le durate si scrivono in step.</li>
  <li><b>MENU</b> = versione morbida della home, <b>CORSA</b> = tema completo, <b>BOSS</b> = tema dell'arena.</li></ul>
+ <h3>Salvare nel gioco</h3><p><b>Salva nel gioco</b>: scegli il pianeta di destinazione e le parti (tema, boss, codice, tempo, mixer), copia e incolla il testo in chat. Le bozze restano qui anche se chiudi la pagina. Spazio = suona/pausa.</p>
  <h3>Accordi</h3><p><code>Am7/16 F/8 G/8</code>: sigla/durata. Ogni battuta deve sommare gli step della battuta. Tipi: <span id="gCq" class="mono"></span>. Diesis <code>#</code>, bemolle <code>b</code>: <code>F#m/16</code>, <code>Bb/8</code>.</p>
  <h3>Melodie</h3><p><code>E5/4 B4/2 r/2 C5+E5/4 ~/2</code>: nota+ottava/durata. <code>r</code> pausa, <code>~</code> allunga la nota precedente, <code>+</code> più note insieme. Se ometti la durata vale l'ultima scritta. <code>|</code> serve solo a leggere meglio. La4 = 440 Hz.</p>
  <h3>Codice (play)</h3><p>Decide chi suona cosa a ogni step: <code>a</code> step assoluto, <code>b</code> battuta, <code>s</code> step nella battuta, <code>at</code> tempo audio, <code>sp</code> durata di uno step in secondi, <code>X</code> vero in arena, <code>soft</code> vero nel menu. <code>this.ch[a]</code> è l'accordo dello step, <code>cn(c,i,ottava)</code> la i-esima nota dell'accordo, <code>chT(c,ottava)</code> le note dell'accordo, <code>PM(this.lead,a,(m,d)=>…)</code> suona la melodia, <code>SECB(b)</code> la sezione.</p>
@@ -142,26 +146,26 @@ function boot(){
  L=SND._lab();SND.setPrefs(.8,.8);
  for(let i=0;i<6;i++)orig[i]=snap(i);
  try{drafts=JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){drafts={}}
- for(const k in drafts){try{applyFields(+k,drafts[k],true)}catch(e){}}
+ for(const k in drafts){try{applyFields(+k,fields(+k),true)}catch(e){console.warn('bozza',k,e.message)}}
  $('gCq').textContent=Object.keys(L.CQ).map(k=>k||'(maggiore)').join(' ');
  renderThemes();renderModes();renderTabs();renderEd();renderMx();renderKb();renderTape();
- setInterval(()=>{if(playing)SND.musTick()},25);requestAnimationFrame(tick);
+ setInterval(()=>{if(playing&&!paused)SND.musTick()},25);requestAnimationFrame(tick);
 }
 /* ---------- dati dei temi ---------- */
 const isZ=i=>i===5;
 function playSrc(f){return f.toString().replace(/^\s*play\s*\(/,'function(')}
-function snap(i){if(isZ(i))return{tempo:L.SHOP.tempo,swing:L.SHOP.swing,ch:L.SHOPS.ch.src.trim(),lead:L.SHOPS.lead.src.trim(),play:playSrc(L.SHOP.__p||L.SHOP.play)};
- const s=L.SONGS[i],ex={};for(const k in s)if(!['ch','lead','bch','blead','play','name','g','tempo','arena','swing','div','spb','bars'].includes(k)&&!k.startsWith('_')&&typeof s[k]!=='function')ex[k]=s[k];
- return{name:s.name,g:s.g,tempo:s.tempo,arena:s.arena,swing:s.swing,div:s.div,spb:s.spb,bars:s.bars,ch:s.ch.src.trim(),lead:s.lead.src.trim(),bch:s.bch.src.trim(),blead:s.blead.src.trim(),extra:JSON.stringify(ex),play:playSrc(s.__p||s.play)}}
+function snap(i){if(isZ(i))return{mix:JSON.stringify(L.SHOP.mix||{}),tempo:L.SHOP.tempo,swing:L.SHOP.swing,ch:L.SHOPS.ch.src.trim(),lead:L.SHOPS.lead.src.trim(),play:playSrc(L.SHOP.__p||L.SHOP.play)};
+ const s=L.SONGS[i],ex={};for(const k in s)if(!['ch','lead','bch','blead','play','name','g','tempo','arena','swing','div','spb','bars','mix','bmix'].includes(k)&&!k.startsWith('_')&&typeof s[k]!=='function')ex[k]=s[k];
+ return{mix:JSON.stringify(s.mix||{}),bmix:JSON.stringify(s.bmix||{}),name:s.name,g:s.g,tempo:s.tempo,arena:s.arena,swing:s.swing,div:s.div,spb:s.spb,bars:s.bars,ch:s.ch.src.trim(),lead:s.lead.src.trim(),bch:s.bch.src.trim(),blead:s.blead.src.trim(),extra:JSON.stringify(ex),play:playSrc(s.__p||s.play)}}
 function fields(i){return Object.assign({},orig[i],drafts[i]||{})}
 const HN=()=>Object.keys(L.H);
 function compile(src){const n=HN();const f=new Function(...n,'"use strict";return ('+src+')')(...n.map(k=>L.H[k]));if(typeof f!=='function')throw new Error('il codice deve essere una function(...){...}');return f}
 function safe(f){return function(){try{return f.apply(this,arguments)}catch(e){showErr('Errore nel codice durante l\'esecuzione: '+e.message)}}}
 function applyFields(i,F,quiet){
  const o=isZ(i)?{ch:L.SHOPS,lead:L.SHOPS}:null;
- if(isZ(i)){const ch=L.H.CH(F.ch),ld=L.H.MEL(F.lead),pl=compile(F.play);L.SHOPS.ch=ch;L.SHOPS.lead=ld;L.SHOP.tempo=+F.tempo;L.SHOP.swing=+F.swing;L.SHOP.play=safe(pl)}
+ if(isZ(i)){const ch=L.H.CH(F.ch),ld=L.H.MEL(F.lead),pl=compile(F.play);L.SHOPS.ch=ch;L.SHOPS.lead=ld;L.SHOP.tempo=+F.tempo;L.SHOP.swing=+F.swing;L.SHOP.play=safe(pl);L.SHOP.mix=JSON.parse(F.mix||'{}')}
  else{const s=L.SONGS[i],ch=L.H.CH(F.ch),ld=L.H.MEL(F.lead),bc=L.H.CH(F.bch),bl=L.H.MEL(F.blead),pl=compile(F.play),ex=JSON.parse(F.extra||'{}');
-  s.ch=ch;s.lead=ld;s.bch=bc;s.blead=bl;Object.assign(s,ex);['g','tempo','arena','swing','div','spb','bars'].forEach(k=>s[k]=+F[k]);s.play=safe(pl)}
+  s.ch=ch;s.lead=ld;s.bch=bc;s.blead=bl;Object.assign(s,ex);['g','tempo','arena','swing','div','spb','bars'].forEach(k=>s[k]=+F[k]);s.play=safe(pl);s.mix=JSON.parse(F.mix||'{}');s.bmix=JSON.parse(F.bmix||'{}')}
  if(i===cur&&playing)syncTempo()}
 function syncTempo(){const M=L.M;if(isZ(cur)){M.tempo=L.SHOP.tempo;M.swing=L.SHOP.swing}else{const s=L.SONGS[cur];M.tempo=mode==='arena'?s.arena:mode==='run'?s.tempo:s.tempo*.9;M.swing=s.swing}}
 function save(){try{localStorage.setItem(SK,JSON.stringify(drafts))}catch(e){}}
@@ -171,10 +175,15 @@ function renderThemes(){$('themes').innerHTML=THN.map((t,i)=>`<button class="btn
 $('themes').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;cur=+b.dataset.t;if(isZ(cur))mode='shop';else if(mode==='shop')mode='run';loopR=null;L.loop(null);if(!['ch','lead','bch','blead','play','prm'].includes(tab)||isZ(cur)&&['bch','blead'].includes(tab))tab='ch';
  renderThemes();renderModes();renderTabs();renderEd();renderTape();renderMx();if(playing)start()};
 function renderModes(){$('modes').innerHTML=(isZ(cur)?[['shop','NEGOZIO']]:[['menu','MENU'],['run','CORSA'],['arena','BOSS']]).map(m=>`<button class="btn${m[0]===mode?' on':''}" data-m="${m[0]}">${m[1]}</button>`).join('')}
-$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;loopR=null;L.loop(null);renderModes();renderTape();if(mode==='arena'&&tab==='ch')tab='bch';else if(mode!=='arena'&&tab==='bch')tab='ch';if(mode==='arena'&&tab==='lead')tab='blead';else if(mode!=='arena'&&tab==='blead')tab='lead';renderTabs();renderEd();if(playing)start()};
-function start(){if(!L.go(mode,isZ(cur)?0:cur)){showErr('Audio non disponibile in questo browser');return}playing=true;syncTempo();$('bPlay').textContent='■ Ferma';$('bPlay').classList.add('on')}
-function stop(){SND.music('none');playing=false;$('bPlay').textContent='▶ Suona';$('bPlay').classList.remove('on')}
-$('bPlay').onclick=()=>{playing?stop():start()};
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;loopR=null;L.loop(null);renderModes();renderTape();if(mode==='arena'&&tab==='ch')tab='bch';else if(mode!=='arena'&&tab==='bch')tab='ch';if(mode==='arena'&&tab==='lead')tab='blead';else if(mode!=='arena'&&tab==='blead')tab='lead';renderTabs();renderEd();renderMx();if(playing)start()};
+let paused=false;
+function setBtn(){$('bPlay').textContent=playing&&!paused?'❚❚ Pausa':'▶ Suona';$('bPlay').classList.toggle('on',playing&&!paused)}
+function start(){if(!L.go(mode,isZ(cur)?0:cur)){showErr('Audio non disponibile in questo browser');return}playing=true;paused=false;syncTempo();if(loopR)L.seek(loopR.r[0]);setBtn()}
+function pause(){paused=true;L.pause();setBtn()}
+function resume(){paused=false;L.resume();setBtn()}
+function stop(){L.pause();SND.music('none');playing=false;paused=false;lastB=-1;setBtn();document.querySelectorAll('#tape .b').forEach(e=>{e.classList.remove('cur');e.firstChild.style.width='0'});setTimeout(()=>{if(!playing)L.resume()},60)}
+$('bPlay').onclick=()=>{if(!playing)start();else if(paused)resume();else pause()};$('bStop').onclick=stop;
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();$('bPlay').click()}});
 $('vol').oninput=e=>{const v=+e.target.value;$('volV').textContent=v;SND.setPrefs(v/100,v/100)};
 function nBars(){return mode==='arena'||isZ(cur)?8:L.SONGS[cur].bars}
 function secOf(b){return isZ(cur)?'':mode==='arena'?(b<4?'P':'Q'):L.H.SECB(b)}
@@ -184,7 +193,7 @@ function renderTape(){const n=nBars();$('tape').style.gridTemplateColumns=`repea
  const secs=isZ(cur)?[]:mode==='arena'?['P','Q']:['I','A','B','C','R'];
  $('loops').innerHTML='<span class="note" style="margin:0">Ripeti:</span>'+['tutto',...secs].map(s=>`<button class="btn${(s==='tutto'&&!loopR)||(loopR&&loopR.s===s)?' on':''}" data-l="${s}">${s==='tutto'?'Tutto':'Sezione '+s}</button>`).join('')+`<button class="btn${loopR&&loopR.s==='bar'?' on':''}" data-l="bar">Battuta corrente</button>`;markLoop()}
 function markLoop(){document.querySelectorAll('#tape .b').forEach((e,b)=>e.classList.toggle('lp',!!loopR&&b>=loopR.r[0]&&b<=loopR.r[1]))}
-$('tape').onclick=e=>{const c=e.target.closest('[data-b]');if(!c)return;const b=+c.dataset.b;if(!playing)start();L.seek(b)};
+$('tape').onclick=e=>{const c=e.target.closest('[data-b]');if(!c)return;const b=+c.dataset.b;if(!playing)start();L.seek(b);if(paused){lastB=-1}};
 $('loops').onclick=e=>{const c=e.target.closest('[data-l]');if(!c)return;const s=c.dataset.l;
  if(s==='tutto')loopR=null;else if(s==='bar'){const b=L.M.bar%nBars();loopR={s,r:[b,b]}}else{const n=nBars(),bs=[...Array(n).keys()].filter(b=>secOf(b)===s);loopR={s,r:[bs[0],bs[bs.length-1]]}}
  L.loop(loopR?loopR.r:null);if(loopR&&playing)L.seek(loopR.r[0]);renderTape()};
@@ -244,22 +253,37 @@ $('chPlay').onclick=()=>{SND.init();try{const c=L.H.CH($('chTry').value.trim()+'
 function used(){const F=fields(cur),src=F.play,set=new Set();let m;const re=/\b(U?MI)\.(\w+)/g;while(m=re.exec(src))set.add(m[1]==='UMI'?'u.'+m[2]:m[2]);
  const dre=/DR\([^{]*\{([^}]*)\}/g;while(m=dre.exec(src)){const kr=/(\w)\s*:/g;let q;while(q=kr.exec(m[1]))if(DKN[q[1]])set.add(DKN[q[1]])}
  if(/drumFill/.test(src)){set.add('snare');set.add('tom')}if(/FILL\(/.test(src))set.add('tom');return[...set].filter(n=>n.startsWith('u.')?L.UMI[n.slice(2)]:L.MI[n])}
-function renderMx(){const ns=used().sort((a,b)=>(IN[a]||a).localeCompare(IN[b]||b));
- $('mx').innerHTML=ns.map(n=>{const g=L.gain[n]==null?1:L.gain[n];return`<div class="ch" data-n="${n}"><i class="led"></i><span>${esc(IN[n]||n)}</span><button class="btn m${L.mute[n]?' on':''}" data-a="m" aria-label="Muto">M</button><button class="btn s${L.solo.has(n)?' on':''}" data-a="s" aria-label="Solo">S</button><input type="range" min="0" max="200" step="5" value="${Math.round(g*100)}" data-a="g" aria-label="Volume"><span class="v">${Math.round(g*100)}%</span></div>`}).join('')||'<p class="note">Nessuno strumento trovato nel codice.</p>'}
-$('mx').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const n=b.closest('.ch').dataset.n;if(b.dataset.a==='m')L.mute[n]=!L.mute[n];else{L.solo.has(n)?L.solo.delete(n):L.solo.add(n)}renderMx()});
-$('mx').addEventListener('input',e=>{if(e.target.dataset.a!=='g')return;const r=e.target.closest('.ch'),v=+e.target.value;L.gain[r.dataset.n]=v/100;r.querySelector('.v').textContent=v+'%'});
-$('mxAll').onclick=()=>{for(const k in L.mute)delete L.mute[k];L.solo.clear();renderMx()};$('mxRst').onclick=()=>{for(const k in L.gain)delete L.gain[k];renderMx()};
+const mk=()=>isZ(cur)||mode!=='arena'?'mix':'bmix';
+function mixObj(){try{return JSON.parse(fields(cur)[mk()]||'{}')}catch(e){return{}}}
+function setMix(o){const k=mk();setField(k,JSON.stringify(o));const t=isZ(cur)?L.SHOP:L.SONGS[cur];t[k]=o;renderTabs()}
+function renderMx(){const ns=used().sort((a,b)=>(IN[a]||a).localeCompare(IN[b]||b)),mo=mixObj();
+ $('mxT').textContent=isZ(cur)?'Mixer · Negozio':mode==='arena'?'Mixer · Boss':'Mixer · Menu e corsa';
+ $('mx').innerHTML=ns.map(n=>{const g=mo[n]==null?1:mo[n],mu=g===0,gv=mu?(mixMem[n]||1):g;return`<div class="ch" data-n="${n}"><i class="led"></i><span>${esc(IN[n]||n)}</span><button class="btn m${mu?' on':''}" data-a="m" aria-label="Muto">M</button><button class="btn s${L.solo.has(n)?' on':''}" data-a="s" aria-label="Solo">S</button><input type="range" min="0" max="200" step="5" value="${Math.round(gv*100)}" data-a="g" aria-label="Volume"${mu?' disabled':''}><span class="v">${mu?'muto':Math.round(gv*100)+'%'}</span></div>`}).join('')||'<p class="note">Nessuno strumento trovato nel codice.</p>'}
+const mixMem={};
+$('mx').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const n=b.closest('.ch').dataset.n;
+ if(b.dataset.a==='m'){const o=mixObj();if(o[n]===0){o[n]=mixMem[n]||1;if(o[n]===1)delete o[n]}else{mixMem[n]=o[n]==null?1:o[n];o[n]=0}setMix(o)}else{L.solo.has(n)?L.solo.delete(n):L.solo.add(n)}renderMx()});
+$('mx').addEventListener('input',e=>{if(e.target.dataset.a!=='g')return;const r=e.target.closest('.ch'),v=+e.target.value,o=mixObj();if(v===100)delete o[r.dataset.n];else o[r.dataset.n]=v/100;setMix(o);r.querySelector('.v').textContent=v+'%'});
+$('mxAll').onclick=()=>{const o=mixObj();for(const k in o)if(o[k]===0)delete o[k];L.solo.clear();setMix(o);renderMx()};$('mxRst').onclick=()=>{L.solo.clear();setMix({});renderMx()};
 /* ---------- esporta ---------- */
-function expText(){const out=[];
- const mixer=Object.keys(L.gain).filter(k=>L.gain[k]!==1).map(k=>`${IN[k]||k} (${k}) ${Math.round(L.gain[k]*100)}%`).concat(Object.keys(L.mute).filter(k=>L.mute[k]).map(k=>`${IN[k]||k} (${k}) MUTO`));
- for(let i=0;i<6;i++){if(!drafts[i])continue;const F=fields(i);
-  if(isZ(i))out.push(`/* MERCANTE — Il salotto di Zarko (modificato nel laboratorio) */\nconst SHOPS={ch:CH(\`${F.ch}\`),\n lead:MEL(\`${F.lead}\`)};\nconst SHOP={tempo:${F.tempo},swing:${F.swing},\n play:${F.play.replace(/^function\s*\(/,'function(')}};`);
-  else{let ex='';try{const o=JSON.parse(F.extra||'{}');for(const k in o)ex+=`\n  ${k}:${JSON.stringify(o[k])},`}catch(e){}
-   out.push(`/* ${THN[i][0].toUpperCase()} — ${F.name} (modificato nel laboratorio) */\n { g:${F.g},name:'${F.name}',tempo:${F.tempo},arena:${F.arena},swing:${F.swing},div:${F.div},spb:${F.spb},bars:${F.bars},\n  ch:CH(\`${F.ch}\`),\n  lead:MEL(\`${F.lead}\`),\n  bch:CH(\`${F.bch}\`),\n  blead:MEL(\`${F.blead}\`),${ex}\n  ${F.play.replace(/^function\s*\(/,'play(')}},`)}}
- if(mixer.length)out.push('/* Mixer del laboratorio (da applicare ai temi modificati): '+mixer.join(', ')+' */');
- return out.length?'LABORATORIO MUSICALE · modifiche per audio.js\n\n'+out.join('\n\n'):'Nessuna modifica: cambia qualcosa in un tema o nel mixer e torna qui.'}
-$('bExp').onclick=()=>{$('expT').textContent=expText();$('cpMsg').textContent='';$('dExp').classList.add('on')};
-$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('expT').textContent);$('cpMsg').textContent='Copiato.'}catch(e){const r=document.createRange();r.selectNodeContents($('expT'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cpMsg').textContent='Testo selezionato: copialo a mano.'}};
+const PARTS=[['tema','Tema: accordi e melodia (menu e corsa)',['ch','lead']],['boss','Boss: accordi e melodia',['bch','blead']],['play','Codice (strumenti e batteria)',['play']],['prm','BPM, swing, volume del tema',['tempo','arena','swing','g']],['mix','Mixer menu e corsa',['mix']],['bmix','Mixer boss',['bmix']]];
+const ZPARTS=[['tema','Accordi e melodia',['ch','lead']],['play','Codice',['play']],['prm','BPM e swing',['tempo','swing']],['mix','Mixer',['mix']]];
+function changed(i,keys){const d=drafts[i]||{};return keys.some(k=>k in d)}
+function renderExp(){const z=isZ(cur),P=z?ZPARTS:PARTS;
+ $('exDst').innerHTML=(z?[[5,'Zarko (negozio)']]:THN.slice(0,5).map((t,i)=>[i,t[0]+' · '+t[1]])).map(o=>`<option value="${o[0]}"${o[0]===cur?' selected':''}>${esc(o[1])}</option>`).join('');
+ $('exParts').innerHTML=P.map(p=>`<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" data-p="${p[0]}"${changed(cur,p[2])?' checked':''}> ${esc(p[1])}${changed(cur,p[2])?' <span class="note" style="margin:0">(modificato)</span>':''}</label>`).join('');
+ $('exSrc').textContent=THN[cur][0];expGen()}
+function expGen(){const z=isZ(cur),P=z?ZPARTS:PARTS,F=fields(cur),dst=+$('exDst').value,sel=[...document.querySelectorAll('#exParts input:checked')].map(e=>e.dataset.p),out=[];
+ const keys=P.filter(p=>sel.includes(p[0])).flatMap(p=>p[2]);
+ if(!keys.length){$('expT').textContent='Scegli almeno una parte da salvare.';$('exWarn').textContent='';return}
+ for(const k of keys){const v=F[k];if(k==='ch'||k==='bch')out.push(`  ${k}:CH(\`${v}\`),`);else if(k==='lead'||k==='blead')out.push(`  ${k}:MEL(\`${v}\`),`);else if(k==='play')out.push('  '+v.replace(/^function\s*\(/,'play(')+',');else if(k==='mix'||k==='bmix')out.push(`  ${k}:${v},`);else out.push(`  ${k}:${+v},`)}
+ const tgt=z?'SHOP + SHOPS (Zarko)':`SONGS[${dst}] · ${THN[dst][0]}`;
+ const what=P.filter(p=>sel.includes(p[0])).map(p=>p[1]).join('; ');
+ $('expT').textContent=`RA-MUSIC v1 · da ${THN[cur][0]} → ${tgt}\nParti: ${what}\n\n${z?'Object.assign(SHOP/SHOPS,{':'Object.assign(SONGS['+dst+'],{'}\n${out.join('\n')}\n});`;
+ const w=[];if(!z&&dst!==cur){const a=L.SONGS[cur].spb,b=L.SONGS[dst].spb;if(a!==b)w.push(`Attenzione: ${THN[cur][0]} ha ${a} step per battuta, ${THN[dst][0]} ne ha ${b}: accordi, melodie e codice vanno insieme e porteranno anche la metrica.`);if(keys.some(k=>['ch','lead','bch','blead'].includes(k))&&!keys.includes('play'))w.push('Salvi la partitura senza il codice: verrà suonata con gli strumenti di '+THN[dst][0]+'.')}
+ $('exWarn').textContent=w.join(' ')}
+$('bExp').onclick=()=>{renderExp();$('cpMsg').textContent='';$('dExp').classList.add('on')};
+$('exParts').addEventListener('change',expGen);$('exDst').onchange=expGen;
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('expT').textContent);$('cpMsg').textContent='Copiato: incollalo in chat.'}catch(e){const r=document.createRange();r.selectNodeContents($('expT'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cpMsg').textContent='Testo selezionato: copialo a mano.'}};
 $('bGuide').onclick=()=>$('dGuide').classList.add('on');
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('.dlg').classList.remove('on'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'))});
