@@ -3297,7 +3297,7 @@ ui('leaveB').addEventListener('click',()=>{audio();zLeave();cycle++;startCycle()
 
 /* ================= MENU / FINE ================= */
 /* ---------- anteprime pianeti 3D (card del menu) ---------- */
-const PVW={ok:false,cv:[],acc:0,t:0,W:120,H:80};
+const PVW={ok:false,cv:[],acc:0,t:0,W:180,H:120};
 const PV_SONG=['Ferro e polvere','Cieli di vetro','Respiro della palude','Ceneri del campione','Il mare che ricorda'],PV_SONG_EN=['Iron and Dust','Glass Skies','Breath of the Swamp','Ashes of the Champion','The Sea That Remembers'];
 const PV_GREY=[0x000000,0x161616,0x2c2c2c,0x444444,0x5e5e5e,0x7a7a7a,0x9a9a9a,0xc4c4c4,0xffffff,0x0a6f88,0x00e5ff,0x000000,0x000000,0x000000,0x000000,0x000000];
 function pvRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -3401,9 +3401,19 @@ function pvBuild(i){
   for(let k=0;k<e.n;k++){V.set(rnd()-.5,rnd()-.5,rnd()-.5).normalize();sets[k%cols.length].push({d:V.clone(),u:rnd(),sp:.25+rnd()*.4})}
   sets.forEach((st,j)=>{const g=new THREE.BufferGeometry(),arr=new Float32Array(st.length*3);g.setAttribute('position',new THREE.BufferAttribute(arr,3));S.add(new THREE.Points(g,cols[j]));
    o.anim.push((t,dt)=>{st.forEach((q,k)=>{q.u=(q.u+dt*q.sp)%1;const r=1.04+q.u*.55;arr[k*3]=q.d.x*r;arr[k*3+1]=q.d.y*r+q.u*.25;arr[k*3+2]=q.d.z*r});g.attributes.position.needsUpdate=true})})}
- // lune
+ // lune, con l'orbita tratteggiata
  c.moons.forEach((mn,j)=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(mn.r,1),new THREE.MeshStandardMaterial({roughness:.95,metalness:0,color:mn.c,flatShading:true})),piv=new THREE.Group();piv.rotation.z=mn.inc;piv.add(m);S.add(piv);
+  {const a=[];for(let k=0;k<56;k++){const u=k/56*Math.PI*2;a.push(Math.cos(u)*mn.d,0,Math.sin(u)*mn.d)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));piv.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x6a6a6a,size:1,sizeAttenuation:false})))}
   o.anim.push(t=>{const a=mn.ph+t*mn.sp;m.position.set(Math.cos(a)*mn.d,0,Math.sin(a)*mn.d);m.rotation.y=t})});
+ // zona d'atterraggio (solo sul pianeta scelto): faro ciano fermo sul lato illuminato, il pianeta gli gira sotto
+ {const bc=new THREE.Group(),dir=new THREE.Vector3(-.6,.64,.48).normalize(),cy=new THREE.MeshBasicMaterial({color:0x00e5ff}),wh=new THREE.MeshBasicMaterial({color:0xffffff});
+  bc.quaternion.setFromUnitVectors(up,dir);bc.position.copy(dir).multiplyScalar(1.05);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.15,.014,3,28),cy);ring.rotation.x=Math.PI/2;bc.add(ring);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(.15,.009,3,28),cy);ring2.rotation.x=Math.PI/2;bc.add(ring2);
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(.016,.5,.016),cy);beam.position.y=.27;bc.add(beam);
+  const pin=new THREE.Mesh(new THREE.OctahedronGeometry(.055,0),wh);pin.position.y=.56;pin.scale.y=1.5;bc.add(pin);
+  bc.visible=false;o.tilt.add(bc);o.bc=bc;
+  o.anim.push(t=>{if(!bc.visible)return;const u=(t*.7)%1;ring2.scale.setScalar(1+u*1.6);ring2.visible=u<.8;pin.position.y=.56+Math.sin(t*3)*.03;pin.rotation.y=t*2;beam.visible=(t*4|0)%6!==0})}
  return o}
 function pvInit(){if(PVW.ok||PVW.fail)return;
  try{/* se possibile si disegna su OffscreenCanvas e si passa l'immagine alle schede come ImageBitmap (nessuna copia GPU->CPU) */
@@ -3440,7 +3450,7 @@ function pvDraw(dt,force){
  if(!PVW.ok||!PVW.cv.length)return;
  PVW.acc+=dt;const step=SV.eco?1/10:1/20;if(!force&&PVW.acc<step)return;const d=force?0:PVW.acc;PVW.acc=0;PVW.t+=d;const t=PVW.t;
  PVW.k++;PVW.sc.forEach((o,i)=>{const ctx=PVW.cv[i];if(!ctx)return;const un=i<SV.planets,sel=i===SV.planet;o.dq=(o.dq||0)+d;if(!force&&((PVW.vis&&!PVW.vis[i])||(!sel&&(PVW.k+i)%2)))return;const dd=Math.min(o.dq,.5);o.dq=0;
-  o.spin.rotation.y+=dd*(sel?.42:.22);o.anim.forEach(f=>f(t,dd));
+  o.spin.rotation.y+=dd*(sel?.42:.22);if(o.bc)o.bc.visible=sel&&un;o.anim.forEach(f=>f(t,dd));
   PVW.r.setRenderTarget(PVW.rt);PVW.r.render(o.S,PVW.cam);PVW.r.setRenderTarget(null);
   const pal=un?PLANETS[i].pal:PV_GREY;PVW.mat.uniforms.pal.value.forEach((c,j)=>c.setHex(pal[j]));
   PVW.mat.uniforms.sig.value=un?1:i===SV.planets?.6:.18;PVW.mat.uniforms.time.value=t+i*1.7;
@@ -3448,11 +3458,11 @@ function pvDraw(dt,force){
 function pvCard(p,i){const un=i<SV.planets,next=i===SV.planets,best=SV.best[i];
  const pips=[0,1,2,3,4].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('');
  return `<button class="pc px${un?'':' lock'}${next?' nx':''}${SV.planet===i?' sel':''}" data-p="${i}">
-  <span class="pvw"><canvas width="${PVW.W}" height="${PVW.H}"></canvas><i class="pid">0${i+1}</i>${un?'':`<span class="sgl">${next?$t('SEGNALE DEBOLE','WEAK SIGNAL'):$t('NESSUN SEGNALE','NO SIGNAL')}</span><span class="lk"></span>`}</span>
+  <span class="pvw"><canvas width="${PVW.W}" height="${PVW.H}"></canvas><i class="pid">0${i+1}</i>${un?`<span class="st${best?' rec':''}">${best?$t('RECORD · GIRO ','BEST · LOOP ')+best:$t('MAI ESPLORATO','UNEXPLORED')}</span>`:''}${un?'':`<span class="sgl">${next?$t('SEGNALE DEBOLE','WEAK SIGNAL'):$t('NESSUN SEGNALE','NO SIGNAL')}</span><span class="lk"></span>`}</span>
   <b>${p.name}</b><small>${p.sub}</small>
   <span class="pst"><span class="dz"><em>${$t('PERICOLO','DANGER')}</em>${pips}</span><span class="cm"><i class="cn"></i>×${EN?String(p.coin):String(p.coin).replace('.',',')}</span></span>
   <span class="sg"><i class="nt"></i>${EN?PV_SONG_EN[i]:PV_SONG[i]}</span>
-  ${un?`<span class="st">${best?$t('RECORD GIRO ','BEST LOOP ')+best:$t('MAI ESPLORATO','UNEXPLORED')}</span>`:next?`<span class="ub imp" title="${$t('Batti il boss asceso del giro 5 su ','Beat the ascended loop 5 boss on ')+PLANETS[i-1].name}"><i class="ha"></i>${$t('BOSS GIRO 5','LOOP 5 BOSS')}</span>`:`<span class="st off">${$t('BLOCCATO','LOCKED')}</span>`}</button>`}
+  ${un?'':next?`<span class="ub imp" title="${$t('Batti il boss asceso del giro 5 su ','Beat the ascended loop 5 boss on ')+PLANETS[i-1].name}"><i class="ha"></i>${$t('BOSS GIRO 5','LOOP 5 BOSS')}</span>`:`<span class="st off">${$t('BLOCCATO','LOCKED')}</span>`}</button>`}
 /* stato a destra di ogni riga dell'arsenale */
 function arsChip(id){if(id==='drone')return `<span class="ach sp">${$t('IN CORSA','IN RUNS')}</span>`;if(SV.sel===id)return `<span class="ach on">${$t('IN USO','EQUIPPED')}</span>`;if(broken(id))return `<span class="ach dr">${$t('SCARICA','EMPTY')}</span>`;return `<span class="ach">${$t('MONTA','EQUIP')}</span>`}
 /* scelta dell'arma dalla home: si monta subito sul rover in vista e la partita parte con quella */
