@@ -306,17 +306,21 @@ const SONGS=[
     if(s===0)MI.bell(at,cn(c,0,4),sp*10,.8);
     DR(at,s,{K:q==='P'?'X...............':'',y:q==='Q'?'X.......X.......':'',R:q==='Q'?'x...x...x...x...':''},1);
     if(s===0&&b%4===0)MI.crash(at,.45);
+    if(s%4===2)MI.glass(at,cn(c,[2,1,3,4][(s>>2)%4],5),.2,s%8?.5:-.5);
     PM(this.blead,ab,(m,d)=>{UMI.voice(at,m,sp*d,1);MI.glass(at,m+12,.35,0)});return}
    const c=this.ch[a],sec=SECB(b);
    if(c.first)MI.pad(at,chT(c,3),sp*16*1.3,.6,900);
    if(s===0)MI.sub(at,cn(c,0,2),sp*12,.6);
    if(s%2===0)MI.harp(at,cn(c,[0,1,2,3,4,3,2,1][s/2],3),(sec==='I'?.38:.48)*(s%4?.8:1),s%4?.3:-.3);
-   if(s===0&&b%2===0)MI.glass(at,cn(c,0,6),.3,b%4?.5:-.5);
+   if(s===0)MI.glass(at,cn(c,0,6),.3,b%2?.5:-.5);
+   /* "ting": campanelle di vetro sui controtempi, sulle note dell'accordo (piu' rade nell'intro) */
+   {const ti=[3,7,11,14].indexOf(s);if(ti>=0&&(sec!=='I'||ti%2))MI.glass(at,cn(c,[2,4,1,3][ti],5)+(ti===3?12:0),sec==='I'?.16:.2,ti%2?.6:-.6)}
+   if(s===8&&(sec==='B'||sec==='C'))MI.chime(at,cn(c,1,6),.5);
    if((sec==='B'||sec==='C')&&c.first)UMI.strings(at,chT(c,4),sp*16,sec==='C'?.65:.5,false);
    if(sec==='R'&&c.first)UMI.choir(at,chT(c,4),sp*16,.55);
    if(sec==='A'||sec==='B'||sec==='C')DR(at,s,{b:'....x.......x...',k:sec==='A'?'':'x.........x.....'},.55);
    if(cy>=2&&sec!=='I')DR(at,s,{R:'x...x...x...x...'},.5);if(cy>=4&&sec==='C'&&s===0)MI.taiko(at,.55);
-   PM(this.lead,a,(m,d)=>{if(sec==='B'){MI.cello(at,m-12,sp*d,.85);MI.flute(at,m,sp*d,.35)}else{MI.flute(at,m,sp*d,sec==='C'?1:.9);if(sec==='C'||cy>=6)MI.glass(at,m+12,.28,0)}})}},
+   PM(this.lead,a,(m,d)=>{if(sec==='B'){MI.cello(at,m-12,sp*d,.85);MI.flute(at,m,sp*d,.35)}else{MI.flute(at,m,sp*d,sec==='C'?1:.9);MI.glass(at,m+12,sec==='C'||cy>=6?.28:.18,0)}})}},
 /* VIRIDIA — "Respiro della palude": sol dorico in shuffle, legni (log drum) in 3-3-2, conga, rane, clarinetto basso, kalimba.
    Boss "La Strangoliana": marcia tribale, basso reese, cori di palude. */
  { g:1.1,name:'Respiro della palude',tempo:94,arena:106,swing:.28,div:4,spb:16,bars:32,
