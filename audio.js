@@ -194,6 +194,8 @@ Object.assign(MI,{
  arp:(at,m,v)=>T({at,type:'square',f:mf(m),d:.09,v:.022*v,q:['lowpass',3200,900],bus:'m',dl:.25}),
  anvil:(at,v)=>MT({at,f:rnd(620,700),d:.35,v:.035*v,bus:'m',rat:[1,2.76,4.1,5.4],rev:.25}),
  tamb:(at,v)=>{N({at,d:.09,v:.05*v,q:['bandpass',7000,0,1.5],bus:'m'});MT({at,f:5200,d:.08,v:.006*v,bus:'m',rat:[1,1.5]})},
+ conch:(at,m,d,v)=>{const f=mf(m);T({at,type:'sawtooth',f:f*.94,f2:f,ft:.35,d:d+.3,v:.05*v,a:.18,hold:d*.7,vib:[3.5,f*.01],q:['bandpass',f*2.2,0,1.6],bus:'m',rev:.55,dl:.2});T({at,type:'triangle',f:f*.94,f2:f,ft:.35,d:d+.3,v:.05*v,a:.18,hold:d*.7,bus:'m',rev:.4});N({at,d:d*.6,v:.012*v,a:.1,q:['bandpass',f*3,0,3],bus:'m',rev:.4})},
+ skull:(at,v)=>{N({at,d:1.1,v:.055*v,a:.05,q:['bandpass',2900,1300,7],qt:1,bus:'m',rev:.6});T({at,type:'sawtooth',f:2300,f2:1250,ft:1,d:1.1,v:.012*v,a:.05,vib:[9,40],q:['bandpass',2000,0,3],bus:'m',rev:.6})},
  bird:(at,v)=>{const f=rnd(1900,3300),k=rnd(1.15,1.6),p=rnd(-.9,.9),n=Math.random()<.5?2:3;for(let i=0;i<n;i++)T({at:at+i*.11,type:'sine',f:i%2?f*k:f,f2:i%2?f:f*k,ft:.07,d:.09,v:.018*v,bus:'m',rev:.45,pan:p})},
  croak:(at,v)=>{T({at,type:'square',f:rnd(140,190),f2:rnd(90,120),d:.12,v:.04*v,q:['bandpass',600,0,4],bus:'m',pan:rnd(-.8,.8)});T({at:at+.13,type:'square',f:rnd(140,190),f2:rnd(90,120),d:.1,v:.03*v,q:['bandpass',600,0,4],bus:'m',pan:rnd(-.8,.8)})},
  swell:(at,d,v)=>N({at,d,a:d*.9,v:.05*v,q:['bandpass',800,6000,1.2],qt:d,bus:'m',rev:.4}),
@@ -328,13 +330,16 @@ const SONGS=[
      h:sec==='C'?'..x...x...x...x.':''},.6)}
    if(cy>=2&&sec!=='I')DR(at,s,{R:'x...x...x...x...'},.45);if(cy>=4&&sec==='A'&&s===0)MI.taiko(at,.5);
    PM(this.lead,a,(m,d)=>{if(sec==='B'){MI.cello(at,m-12,sp*d,.85);MI.flute(at,m,sp*d,.35)}else{MI.flute(at,m,sp*d,sec==='C'?1:.9);MI.glass(at,m+12,sec==='C'||cy>=6?.28:.18,0)}})}},
-/* VIRIDIA — "Respiro della palude": sol dorico in shuffle, 100 BPM. Giungla viva e misteriosa (atmosfera da platform tropicale anni '90,
-   nessuna citazione): legni (log drum) in 3-3-2, conga e bongo, shaker, rane e uccelli che chiamano, clarinetto basso col tema,
-   ocarina che lo raddoppia nel tema B, kalimba nella ripresa. Intro e ponte misteriosi: bordone di legno (MI.throat), pad scuro,
-   solo percussioni a mano e richiami d'ocarina. Ai giri alti: tamburello dal 3, taiko nel tema A dal 5, fischio sul tema dal 7.
-   Boss "La Strangoliana": rito tribale, 106 BPM: taiko e tom di guerra in botta e risposta, cassa a terra, battito di mani,
-   bordone di legno e sub, coro che canta a colpi nella seconda meta', clarinetto basso e ocarina, conga che accelerano a fine giro. */
- { g:1.1,name:'Respiro della palude',tempo:100,arena:106,swing:.28,div:4,spb:16,bars:32,
+/* VIRIDIA — "Respiro della palude": rito della giungla di sapore azteco (solo atmosfera, nessuna citazione), sol dorico, 100 BPM, quasi dritto.
+   Teponaztli (tamburo a fessura a due toni = MI.log su sol e re), huehuetl (taiko e tom gravi), sonagli alle caviglie (shaker,
+   tamburello), conchiglia che chiama all'inizio delle sezioni (MI.conch), flauto d'argilla (ocarina col portamento) che canta il tema
+   sopra il clarinetto basso, fischietto alto nel tema B, canto in coro sui tempi forti nella ripresa; rane e uccelli della giungla.
+   Intro e ponte misteriosi: bordone di legno (MI.throat), pad scuro, solo tamburi a mano e richiami d'ocarina.
+   Ai giri alti: tamburello dal 3, taiko nel tema A dal 5, fischietto sul tema dal 7.
+   Boss "La Strangoliana": rito tribale, 106 BPM: huehuetl e tom di guerra in botta e risposta, teponaztli, battito di mani,
+   bordone e sub, conchiglia ogni 4 battute, fischio della morte (MI.skull) all'ingresso della seconda meta', coro a colpi,
+   clarinetto basso + ocarina, conga che accelerano a fine giro. */
+ { g:1.1,name:'Respiro della palude',tempo:100,arena:106,swing:.1,div:4,spb:16,bars:32,
   ch:CH(`Gm7/16 C9/16 Gm7/16 C9/16
    Gm7/16 C9/16 Gm7/16 F/16 Ebmaj7/16 F/16 Gm7/16 Gm7/16
    Cm7/16 F/16 Bbmaj7/16 Ebmaj7/16 Am7b5/16 D7/16 Gm7/16 Gm7/16
@@ -348,36 +353,44 @@ const SONGS=[
   bch:CH(`Gm/16 Gm/16 Eb/16 F/16 Gm/16 Cm/16 D/16 D7/16`),
   blead:MEL(`G5/4 F5/2 D5/2 Bb4/8 | G5/4 A5/2 Bb5/2 D6/8 | Eb6/6 D6/2 Bb5/8 | C6/6 A5/2 F5/8 | G5/4 F5/2 D5/2 Bb4/8 | C5/4 Eb5/2 G5/2 C6/8 | D6/6 C6/2 A5/8 | F#5/16`),
   play(a,b,s,at,sp,X,soft){const cy=Math.min(M.cycle||0,8);
+   /* teponaztli: due toni fissi (sol e re) */
+   const tep=(at,s,lo,hi,v)=>{if(hit(lo,s))MI.log(at,55,v);if(hit(hi,s))MI.log(at,62,v*.9)};
    if(X){const ab=(b%8)*16+s,c=this.bch[ab],q=BSEC(b),P=q==='P',L=b%8===7;
     DR(at,s,{K:P?'X.......X.......':'X..x..X...X..x..',y:P?'X.....x...X.....':'X..X..X.X..X..X.',T:P?'x..x..x.........':'..x..x....x..x..',
      t:L?'........x.xxxxxx':P?'..........x..x..':'x.....x.....x...',c:'....X.......X...',g:L?'xxxxxxxxxxxxxxxx':'x.x..x.x.x..x.x.',G:'..x.....x.....x.',
      z:'xxxxxxxxxxxxxxxx',m:cy>=2?'..x...x...x...x.':''},1);
-    if(s===0&&b%4===0)MI.crash(at,.55);
+    if(s===0&&b%4===0){MI.crash(at,.5);MI.conch(at,cn(c,0,3),sp*10,1)}
+    if(s===0&&b%8===4)MI.skull(at,.9);
     if(s===0)MI.throat(at,cn(c,0,2),sp*16,.75);if(hit('x.....x...x.....',s))MI.sub(at,cn(c,0,1),sp*4,.8);
     if(c.first)MI.choir(at,chT(c,3),sp*16,P?.6:.45);
     if(!P&&hit('x..x..x...x.....',s))MI.choir(at,chT(c,4),sp*2,.9);
-    if(hit('x..x..x.x..x..x.',s))MI.log(at,cn(c,[0,2,1,3][s%4],3),.8);
+    tep(at,s,'x..x..x.x.......','........x..x..x.',.85);
     PM(this.blead,ab,(m,d)=>{MI.clar(at,m-12,sp*d,1.1);if(!P){MI.ocar(at,m,sp*d,.75,this._bp);this._bp=m}});
     if(Math.random()<.04)MI.croak(at,.8);if(Math.random()<.02)MI.bird(at,.7);return}
    const c=this.ch[a],sec=SECB(b),I=sec==='I',R=sec==='R';
-   if(c.first)MI.pad(at,chT(c,3),sp*16*1.3,soft?1.4:R?.75:.6,soft?900:R?650:1000);
+   if(c.first)MI.pad(at,chT(c,3),sp*16*1.3,soft?1.4:R?.75:.5,soft?900:R?650:850);
    /* bordone di legno: il respiro della giungla nell'intro e nel ponte */
    if((I||R)&&s===0&&b%2===0)MI.throat(at,cn(c,0,2),sp*32,.5);
-   if(hit('x..x..x.x..x..x.',s))MI.log(at,cn(c,[0,2,4,1,3,2][s%6],3),soft?.55:I?.6:.75);
-   if(!soft&&!I&&!R){DR(at,s,{k:'x.....x...x.....',c:'....o.......o...',g:'..x..x....x..x..',G:'x......x..x.....',z:'xxxxxxxxxxxxxxxx',
-     m:cy>=2?'..x...x...x...x.':'',t:FILL(b)?'..........x.x.xx':''},1);
-    if(cy>=4&&sec==='A'&&s===0)MI.taiko(at,.5);
-    if(hit('x.....x.x.....x.',s))MI.fbass(at,cn(c,s===6||s===14?2:0,2),sp*2,.9)}
-   else{if(s===0)MI.fbass(at,cn(c,0,2),sp*4,.7);
+   /* conchiglia: chiama all'inizio delle sezioni */
+   if(!soft&&s===0&&(b===2||b===4||b===12||b===20||b===28))MI.conch(at,55,sp*12,1);
+   if(!soft&&!I&&!R){tep(at,s,'x.....x.x.....x.','..x..x....x..x..',.85);
+    DR(at,s,{y:sec==='A'?'X.......x.......':'X...x...X...x...',T:'x..x..x.........',t:FILL(b)?'..........x.x.xx':'..........x..x..',
+     k:'x.....x...x.....',c:sec==='C'?'....X.......X...':'',g:'..x..x....x..x..',G:'x......x..x.....',z:'xxxxxxxxxxxxxxxx',
+     m:cy>=2?'..x...x...x...x.':''},.9);
+    if(cy>=4&&sec==='A'&&s===4)MI.taiko(at,.5);
+    if(hit('x.......x.......',s))MI.sub(at,cn(c,0,2),sp*6,.7);
+    /* canto in coro sui tempi forti nella ripresa */
+    if(sec==='C'&&hit('x.......x.......',s))MI.choir(at,[cn(c,0,4),cn(c,0,4)+7],sp*3,.8)}
+   else{if(s===0)MI.sub(at,cn(c,0,2),sp*12,.6);
+    if(hit('x..x..x.x..x..x.',s))MI.log(at,s%3?62:55,soft?.5:I?.55:.65);
     if(!soft&&(R||b>=2))DR(at,s,{g:'..x..x....x..x..',G:R?'x.........x.....':'',z:'x.x.x.x.x.x.x.x.',t:b===31?'........x.x.xxxx':''},R?.75:.5)}
-   if(sec==='B'&&s%4===2)MI.kalimba(at,cn(c,(s/4|0)+2,4),.7,s%8?.4:-.4);
    /* ponte: richiami d'ocarina che rispondono da lontano */
    if(R&&b%2===0&&(s===0||s===6||s===10))MI.ocar(at,cn(c,s===0?2:s===6?1:0,5),sp*(s===10?6:4),.85);
    if(Math.random()<(soft?.02:.035))MI.croak(at,.6);
    if(Math.random()<(I||R?.05:.025))MI.bird(at,.8);
-   PM(this.lead,a,(m,d)=>{MI.clar(at,m,sp*d,soft?.7:1);if(soft)return;
-    if(sec==='B'){MI.ocar(at,m+12,sp*d,.4,this._pl);this._pl=m+12}
-    if(sec==='C')MI.kalimba(at,m+12,.45,0);if(cy>=6&&sec==='A')MI.whistle(at,m+12,sp*d,.35)})}},
+   PM(this.lead,a,(m,d)=>{if(soft){MI.clar(at,m,sp*d,.7);return}
+    MI.ocar(at,m,sp*d,1,this._pl);this._pl=m;MI.clar(at,m-12,sp*d,.45);
+    if(sec==='B'||(cy>=6&&sec==='A'))MI.whistle(at,m+12,sp*d,.3)})}},
 
 /* PYROS — "Ceneri del campione": do minore armonico, marcia d'arena: power chord, colpi di ottoni, taiko, coro in canto.
    Boss "Il Drago Scuoiato": re bemolle napoletano, cromatismi, coro e chitarre a doppia cassa. */
