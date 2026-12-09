@@ -342,7 +342,7 @@ Per orientarsi basta cercare questi nomi con grep.
 
 
 ## Arene: scenografie, emblemi e furia
-- `arSet(pl)` (src_arena, cache `ARSET`): scenografia di fondo dietro il boss (gruppo in `walls`, z -26, scala .8), costruita una volta, registrata nel batcher, sale dal terreno con i pilastri (`arWallsAnim`, `wallsT/wallsDown`) e ha poche parti animate in `userData.an` (`spin`, `sway`, `bob`, `wave`, `flick`). Ferrox: Pozzo Halvar (castelli di estrazione con ruote a pulegge, ponte del nastro, barriera a strisce). Nivalis: osservatorio sepolto (cupola spaccata, telescopio, guglie, aurora). Viridia: cattedrale di radici (tronchi ad arco, chioma, liane con baccelli). Pyros: colosseo di brace (colonnato, bracieri, cascate di lava, stendardi). Umbra: riva del giudizio (semicerchio di croci menta, anello mezzo affondato, pietre sospese).
+- Scenografie di fondo dietro il boss (`arSet`/`ARSET`) TOLTE su richiesta dell'utente: coprivano nemici e boss. Non rimetterle davanti al rover.
 - `arEmblem(pl,mt)`: emblema additivo a terra (z -9) per pianeta (ingranaggio, fiocco esagonale, spirale di foglie, sole, stella a quattro punte), gira piano.
-- Furia del boss (`b.ph>1` → `AR.rage`): le luci dei pilastri pulsano rosse, l'emblema gira piu' veloce e si accende, le parti `spin` della scenografia accelerano.
+- Furia del boss (`b.ph>1` → `AR.rage`): le luci dei pilastri pulsano rosse, l'emblema gira piu' veloce e si accende.
 - Test: `tools/arshot.py 0,1,2,3,4 out.png` (arena con boss per pianeta).

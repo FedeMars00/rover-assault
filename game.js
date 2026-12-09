@@ -3956,41 +3956,7 @@ function arPillar(pl,s,i){const g=new THREE.Group(),lm=new THREE.MeshBasicMateri
 /* ===== Arene: scenografia di fondo per pianeta (dietro il boss), emblema a terra per pianeta, furia del boss =====
    Ogni scenografia e' costruita una volta (pigra), vive nel gruppo walls (visibile solo in arena), sale dal terreno con i pilastri
    e ha poche parti animate (an: spin/sway/bob/flick). Registrata nel batcher. */
-const ARSET={};
-function arSet(pl){const g=new THREE.Group(),an=[];g.position.z=-26;g.scale.setScalar(.8);const A=(o,k,sp,ph)=>{an.push({o,k,sp:sp||1,ph:ph||0,y0:o.position.y,s0:o.scale.clone()});return o};
- if(pl===0){/* Pozzo Halvar: due castelli di estrazione con ruote a pulegge che girano, ponte del nastro trasportatore, barriera a strisce */
-  const st=MS(0x3b302b),rs=MS(0x8a3a1a),yl=MS(0xffe23a),dk=MS(0x1c1f25),lp=GL(0xffb000);
-  for(const s2 of[-1,1]){const x=s2*5.4;for(const k of[-1,1])P('box',st,.34,9.4,.34,x+k*1,4.5,0,g).rotation.z=-k*.11;for(let y=1;y<8.5;y+=1.5)P('box',rs,2.3-y*.12,.16,.2,x,y,0,g);
-   const w=A(new THREE.Group(),'spin',s2*.9);w.position.set(x,9.2,.3);g.add(w);P('tor',dk,3.4,3.4,4,0,0,0,w);for(let k=0;k<3;k++)P('box',st,.12,3.2,.12,0,0,0,w).rotation.z=k*Math.PI/3;P('sph',yl,.4,.4,.4,0,0,0,w);
-   P('box',dk,.05,8.6,.05,x+s2*-1.7,4.9,.3,g);A(P('sph',lp,.32,.32,.32,x,9.9,.4,g),'flick',3,s2)}
-  P('box',st,11,.5,.7,0,7.2,-.4,g);for(let k=-4;k<=4;k++)P('cyl',dk,.3,.8,.3,k*1.2,7.5,-.4,g).rotation.x=Math.PI/2;
-  for(let k=0;k<18;k++)P('box',k%2?yl:dk,.82,.7,.24,-7.2+k*.85,.35,2.4,g)}
- else if(pl===1){/* Osservatorio sepolto: cupola spaccata mezza sepolta, telescopio che cerca il cielo, guglie di ghiaccio, aurora */
-  const wh=MS(0xcfe2f0),bl=MS(0x6a8ab0),dk=MS(0x0a1a3a),ice=MS(0xdff6ff);
-  P('sph',wh,10,7.4,10,0,0,0,g);P('box',dk,1.3,4.2,.4,0,3,4.7,g).rotation.x=-.5;for(const[x,y,r] of[[-2.5,2.2,.6],[2.8,1.6,-.4],[-1,3.1,-.9]])P('box',dk,.08,2.4,.1,x,y,4.3,g).rotation.z=r;
-  const tel=A(new THREE.Group(),'sway',.25);tel.position.set(0,3.4,1.5);g.add(tel);const tb=P('cyl',bl,.9,5.4,.9,0,2.2,0,tel);tb.rotation.x=-.55;P('cyl',dk,1.1,.3,1.1,0,4.4,-1.3,tel).rotation.x=-.55;P('cyl6',GL(0x9ff3ff),.7,.05,.7,0,4.55,-1.4,tel).rotation.x=-.55;
-  for(const[x,h,z] of[[-7,7,1],[-8.6,4.6,-1],[7.2,8,.5],[8.8,5,-1.2],[-5.4,3.5,3],[5.8,3.8,3]]){const o=P('oct',ice,1.1,h,1.1,x,h/2,z,g);o.rotation.y=x*.3}
-  for(const[c,y,ph] of[[0x7dffb0,10.5,0],[0x9ff3ff,12,1.6],[0x7a5cff,13.4,3.1]])A(P('box',ADDM(c),18,2.6,.05,0,y,-5,g),'wave',1,ph)}
- else if(pl===2){/* Cattedrale di radici: due tronchi colossali piegati ad arco, chioma, liane con baccelli luminosi che oscillano, radici, foglie giganti */
-  const bk=MS(0x4a2e1a),bd=MS(0x2a1a10),lf=MS(0x1f5a18),lf2=MS(0x3c9a2a),pod=GL(0xd8ff3c),pk=GL(0xff3cac);
-  for(const s2 of[-1,1]){P('cyl6',bk,2.2,11,2.2,s2*6.4,5,0,g).rotation.z=s2*.24;P('cyl6',bk,1.4,6,1.4,s2*3.6,10.4,0,g).rotation.z=s2*1.05;
-   for(let k=0;k<3;k++){const r=P('cyl6',bd,.6,3.4,.6,s2*(6.4+(k-1)*1.2),.9,1.2-k*1.1,g);r.rotation.set(.3*(k-1),0,s2*(1+k*.2))}
-   for(let k=0;k<3;k++){const l=P('oct',k%2?lf2:lf,2.4,.12,1,s2*(7.5+k*.6),2+k*2.2,1.6,g);l.rotation.set(.2,0,-s2*(.5+k*.2))}}
-  for(const[x,y,sx] of[[0,11.6,9],[-4,10.6,5],[4,10.8,5],[0,12.6,6]])P('dode',lf,sx,2.6,4,x,y,0,g);
-  for(let k=0;k<7;k++){const x=-4.5+k*1.5,L=2.5+(k*7%3)*1.2,v=A(new THREE.Group(),'sway',.7,k);v.position.set(x,10.4,1);g.add(v);P('cyl',lf2,.08,L,.08,0,-L/2,0,v);P('sph',k%3?pod:pk,.36,.5,.36,0,-L-.1,0,v)}}
- else if(pl===3){/* Colosseo di brace: colonnato ad arco con architravi, bracieri accesi, due cascate di lava, stendardi */
-  const ob=MS(0x2a1a17),bs=MS(0x4a3a3a),bn=MS(0x5a0a0a),lv=ADDM(0xff6a00);
-  for(let k=0;k<9;k++){const a=(k-4)*.27,x=Math.sin(a)*10,z=-Math.cos(a)*3+3;P('box',ob,.9,7,.9,x,3.5,z,g);P('box',bs,1.3,.4,1.3,x,7.1,z,g);P('box',bs,1.2,.4,1.2,x,.2,z,g);
-   if(k<8){const a2=(k-3.5)*.27;P('box',ob,2.6,.7,.8,Math.sin(a2)*10,7.6,-Math.cos(a2)*3+3,g).rotation.y=-a2}
-   if(k%2===0)A(flame(g,x,7.4,z,.5,-1.3,0xffb000),'flick',1,k);else{const b=P('box',bn,.7,2.6,.05,x,5,z+.48,g);A(b,'sway',.4,k)}}
-  for(const x of[-2.7,2.7]){A(P('box',lv,1,7,.05,x,3.6,1.5,g),'flick',1.4,x);P('box',GL(0xffb000),.35,7,.06,x,3.6,1.55,g)}}
- else{/* Riva del giudizio: semicerchio di croci alte di luce menta, grande anello mezzo affondato nel mare che gira, pietre sospese */
-  const cr=MS(0x2a1020),mt=GL(0x6ae0c0),dk=MS(0x1e0810);
-  for(let k=0;k<11;k++){const a=(k-5)*.24,x=Math.sin(a)*11,z=-Math.cos(a)*4+4,h=6+(k%3)*1.6;P('box',cr,.36,h,.36,x,h/2,z,g);P('box',cr,2,.32,.36,x,h*.72,z,g);P('box',mt,.08,h*.9,.08,x,h/2,z+.2,g);P('box',mt,1.8,.08,.08,x,h*.72,z+.2,g)}
-  const ring=A(new THREE.Group(),'spin',.12);ring.position.set(0,1.5,-2);ring.rotation.x=1.2;g.add(ring);P('tor',dk,18,18,10,0,0,0,ring);P('tor',mt,17.4,17.4,2,0,0,.05,ring);
-  for(let k=0;k<6;k++)A(P('dode',dk,.9+k%2*.5,.7,.9,-6+k*2.4,4+((k*5)%4),2,g),'bob',.8,k)}
- castAll(g);g.userData.an=an;btReg(g);return g}
-/* emblema a terra nel punto del boss, uno per pianeta (stesso materiale additivo, colore d'accento) */
+/* scenografie di fondo dell'arena (arSet/ARSET) tolte su richiesta dell'utente: coprivano nemici e boss */
 function arEmblem(pl,mt){const em=new THREE.Group(),B=(sx,sz,x,z,ry)=>{const m=new THREE.Mesh(GEO.box,mt);m.scale.set(sx,.01,sz);m.position.set(x,0,z);m.rotation.y=ry||0;em.add(m);return m},
   Rg=(r,w)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r-w,r,64),mt);m.rotation.x=-Math.PI/2;em.add(m)};
  if(pl===0){Rg(3.4,.08);Rg(2.2,.06);for(let k=0;k<12;k++){const a=k/12*Math.PI*2;B(.5,.45,Math.cos(a)*3.62,Math.sin(a)*3.62,-a)}for(let k=0;k<6;k++){const a=k/6*Math.PI*2;B(.08,1.1,Math.cos(a)*2.8,Math.sin(a)*2.8,-a+Math.PI/2)}}
@@ -4004,16 +3970,12 @@ function arTheme(pl){if(AR.theme===pl)return;AR.theme=pl;
   if(!w.th[pl]){w.th[pl]=arPillar(pl,w.s,w.i);w.p.add(w.th[pl].g)}const t=w.th[pl];t.g.visible=true;w.lm=t.lm;w.lc=t.lc;w.tt=t}
  if(!walls.userData.emm){walls.userData.emm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide});walls.userData.ems={}}
  const ems=walls.userData.ems;for(const k in ems)ems[k].visible=false;if(!ems[pl]){ems[pl]=arEmblem(pl,walls.userData.emm);walls.add(ems[pl])}ems[pl].visible=true;walls.userData.em=ems[pl];
- for(const k in ARSET)ARSET[k].visible=false;if(!ARSET[pl]){ARSET[pl]=arSet(pl);walls.add(ARSET[pl])}ARSET[pl].visible=true;
  walls.userData.emm.color.setHex(ARACC[pl]).multiplyScalar(.7)}
 const ARRAGE=new THREE.Color(0xff2a2a);
 function arWallsAnim(dt){const rage=AR.boss&&AR.boss.bs.ph>1?1:0;AR.rage=damp(AR.rage||0,rage,2,dt);
  for(const w of wallP){const t=w.tt;if(!t)continue;if(t.spin)t.spin.rotation.y+=dt*(t.fl?1:2.2);if(t.float){t.float.position.y=1.75+Math.sin(T*1.6+w.i)*.18;t.float.rotation.y+=dt*.6}if(t.fl)t.fl.scale.y=-(.5+Math.random()*.3);
   /* furia del boss: le luci dei pilastri pulsano rosse, veloci */if(AR.rage>.02&&w.lm)w.lm.color.lerp(ARRAGE,AR.rage*(.45+.45*Math.sin(T*11-w.i*.7)))}
- if(walls.userData.emm){walls.userData.emm.opacity=walls.userData.fm.opacity*(.55+.35*AR.rage);const em=walls.userData.em;if(em)em.rotation.y+=dt*(.12+AR.rage*.9)}
- const st=ARSET[AR.theme];if(st&&st.visible){const u=wallsDown<0?sat((wallsT-.2)/1.6):1-sat((wallsT-wallsDown)/.7);st.position.y=-13*(1-E.outC(u));
-  for(const a of st.userData.an){const o=a.o;if(a.k==='spin')o.rotation.z+=dt*a.sp*(1+AR.rage);else if(a.k==='sway')o.rotation.z=Math.sin(T*a.sp+a.ph)*.08;else if(a.k==='bob')o.position.y=a.y0+Math.sin(T*a.sp+a.ph)*.35;
-   else if(a.k==='wave'){o.position.y=a.y0+Math.sin(T*.6+a.ph)*.5;o.scale.y=a.s0.y*(1+.25*Math.sin(T*.9+a.ph))}else if(a.k==='flick'){const f=.8+Math.random()*.4;o.scale.set(a.s0.x*f,a.s0.y*(.85+Math.random()*.3),a.s0.z)}}}}
+ if(walls.userData.emm){walls.userData.emm.opacity=walls.userData.fm.opacity*(.55+.35*AR.rage);const em=walls.userData.em;if(em)em.rotation.y+=dt*(.12+AR.rage*.9)}}
 /* --- pericoli d'arena: cerchio rosso, poi colpo --- */
 function arObj(k){const p=AR.objPool[k]||(AR.objPool[k]=[]);let g=p.pop();if(!g){g=new THREE.Group();
   if(k===0){P('box',MS(0x5a2a12),.7,.5,.9,0,0,0,g).rotation.set(.3,.5,.2);P('box',MS(0x8a3a1a),.5,.4,.5,.2,.3,.1,g).rotation.set(-.2,.3,.6);P('box',MS(0x2b2f36),.12,.7,.12,-.2,.1,.2,g).rotation.z=.8}
