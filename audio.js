@@ -611,6 +611,12 @@ const ARS={
  vsClap(p){N({d:.35,v:.45,a:.005,q:['lowpass',1600,200],pan:p,dst:true,rev:.6});T({type:'sine',f:85,f2:35,d:.4,v:.45});[0,3,7].forEach(s=>T({type:'triangle',f:mf(55+s),d:1.2,v:.022,a:.05,rev:.8}))},
  vsOpen(p){if(!ok('vso',600))return;[0,5,10,15].forEach((s,i)=>MT({t:i*.07,f:mf(79+s),d:.9,v:.02,pan:p,rev:.7}));T({type:'sine',f:mf(43),f2:mf(31),d:1.2,v:.1})},
  vsStars(p){tinkle(16,.5,p,.02);FM({t:.02,f:880,f2:2200,d:.4,v:.04,ratio:2.01,idx:6,pan:p,rev:.5});N({d:.35,v:.15,q:['highpass',3000],pan:p})},
+ /* ingresso cinematico di Vespera */
+ vsCall(p){/* il cielo chiama: coro che si gonfia a semitoni, battito che accelera */[0,1,7,12].forEach((s,i)=>T({t:i*.12,type:'triangle',f:mf(50+s),d:2.3,v:.028,a:1.2,vib:[3.5,mf(50+s)*.01],q:['lowpass',2000],rev:.9}));[0,.62,1.1,1.45,1.68].forEach((t,i)=>{T({t,type:'sine',f:62,f2:34,d:.18,v:.2+i*.04});T({t:t+.13,type:'sine',f:54,f2:30,d:.14,v:.12+i*.03})});tinkle(10,1.8,p,.01)},
+ vsSnap(p){/* il cielo tace: vetro che si spezza, poi un vuoto */T({type:'sine',f:3400,f2:900,d:.12,v:.04,pan:p});N({d:.08,v:.25,q:['highpass',4000],pan:p});T({type:'sine',f:48,f2:30,d:.6,v:.3});MT({t:.02,f:mf(91),d:1.6,v:.02,rev:.9})},
+ vsPlunge(p,d){d=d||1.1;/* caduta: fischio che precipita, vento, coro che scivola giu' */T({type:'sine',f:2600,f2:140,d:d+.1,v:.045,pan:p,rev:.4});N({d,v:.22,a:d*.8,q:['bandpass',3000,300,1.2],pan:p});[0,3,7].forEach(s=>T({type:'sawtooth',f:mf(62+s),f2:mf(38+s),d:d+.05,v:.018,q:['lowpass',1800],rev:.5}));T({t:d*.6,type:'sine',f:90,f2:40,d:d*.45,v:.25})},
+ vsImpact(p){/* impatto: il mare cremisi esplode */N({d:2.6,v:.55,a:.004,q:['lowpass',2200,60],dst:true,rev:.8});T({type:'sine',f:64,f2:18,d:1.8,v:.6});T({type:'sawtooth',f:110,f2:28,d:1.2,v:.12,dst:true,q:['lowpass',900]});N({t:.02,d:.9,v:.18,q:['highpass',5000],rev:.7});tinkle(28,2.2,p,.02);[0,1,6,7].forEach(s=>T({t:.05,type:'triangle',f:mf(43+s),d:2.4,v:.035,a:.02,rev:.9}))},
+ vsName(p){/* il nome: coro pieno e campane */[0,3,7,10,14].forEach((s,i)=>T({t:i*.04,type:'triangle',f:mf(50+s),d:2.6,v:.03,a:.25,vib:[4,mf(50+s)*.008],rev:.9}));MT({t:.1,f:mf(74),d:2.2,v:.035,rev:.9});MT({t:.5,f:mf(81),d:1.8,v:.022,rev:.9})},
  vsDie(p){tinkle(40,2.4,p,.022);[0,4,7,11,14].forEach((s,i)=>T({t:.2+i*.25,type:'triangle',f:mf(60+s),d:2.4,v:.03,a:.4,vib:[4,3],rev:.9}))},
  bossClear(p){[0,4,7,12,16,19,24].forEach((s,i)=>T({t:i*.09,type:'square',f:mf(67+s),d:.5,v:.035,q:['lowpass',5000],rev:.4,dl:.25}));[0,4,7].forEach(s=>T({t:.7,type:'triangle',f:mf(79+s),d:1.6,v:.03,rev:.6}))},
 };

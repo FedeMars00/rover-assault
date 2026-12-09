@@ -8,8 +8,8 @@
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=e7a99ee18749" as="script">
-<link rel="preload" href="audio.js?v=9b15a4ced55d" as="script">
+<link rel="preload" href="game.js?v=a788aad61145" as="script">
+<link rel="preload" href="audio.js?v=2d15d6fae78d" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet"></noscript>
@@ -836,6 +836,30 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 #runSpeed+.srow .go{margin-top:8px!important}
 :is(#menu,#pause,#over) .btn.go:not(.hplay){font-family:var(--disp);letter-spacing:.16em}
 #pause .opts{grid-template-columns:1fr 1fr}#pause .opts [data-o=vib]{grid-column:1/-1}
+
+/* ===== ingresso cinematico di Vespera: bande nere, testo che compare lettera per lettera, scheda del nome ===== */
+#cin{position:fixed;inset:0;pointer-events:none;z-index:6}
+#cin .lb{position:absolute;left:0;right:0;height:calc(var(--vh) * 10);background:#000;transform:scaleY(0);transition:transform .45s steps(5)}
+#cin .lb.t{top:0;transform-origin:top}#cin .lb.b{bottom:0;transform-origin:bottom}
+#cin.on .lb{transform:none}
+#cinL{position:absolute;left:6%;right:6%;top:calc(var(--vh) * 16);margin:0;text-align:center;font-family:var(--disp);font-size:clamp(14px,calc(var(--aw) * .046),20px);font-weight:700;letter-spacing:.18em;line-height:1.5;color:#e8fff6;text-shadow:2px 0 0 rgba(192,48,74,.85),-1px 0 0 rgba(106,224,192,.6),0 0 14px #000}
+#cinL .w{display:inline-block;white-space:nowrap}#cinL i{font-style:normal;display:inline-block;opacity:0;animation:cinCh .2s steps(2) forwards}
+#cinL i.j{animation:cinCh .2s steps(2) forwards,cinJ 1.7s steps(1) .7s infinite}
+@keyframes cinCh{0%{opacity:0;transform:translateY(-4px)}50%{opacity:1;color:#6ae0c0}100%{opacity:1;transform:none}}
+@keyframes cinJ{0%,86%,100%{transform:none}89%{transform:translate(2px,-1px)}93%{transform:translate(-2px,1px);opacity:.35}}
+#cinL.out{animation:cinOut .45s steps(4) forwards}@keyframes cinOut{to{opacity:0;letter-spacing:.6em}}
+#cinC{position:absolute;left:0;right:0;bottom:calc(var(--vh) * 12.5);display:grid;justify-items:center;gap:5px;visibility:hidden;opacity:0;text-align:center}
+#cin.card #cinC{visibility:visible;animation:ccIn .45s steps(5) forwards}@keyframes ccIn{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+#cinC .ce{width:30px;height:30px;transform:scaleY(.1)}#cin.card #cinC .ce{animation:ceO .5s steps(4) .15s forwards,ceB 3.1s steps(1) 1.4s infinite}
+@keyframes ceO{to{transform:none}}@keyframes ceB{0%,90%,96%{transform:none}92%{transform:scaleY(.12)}}
+#cinK{font-size:10px;font-weight:800;letter-spacing:.34em;color:#6ae0c0;text-shadow:0 2px 0 #000}
+#cinN{font-family:var(--disp);font-size:clamp(38px,calc(var(--aw) * .13),58px);font-weight:700;letter-spacing:.3em;margin-right:-.3em;color:#fff;line-height:1;text-transform:uppercase;text-shadow:0 3px 0 #4a0a12,0 6px 0 #000,0 0 24px rgba(106,224,192,.5)}
+#cin.card #cinN{animation:cnIn .9s steps(9) forwards}@keyframes cnIn{from{letter-spacing:1em;margin-right:-1em;opacity:0}40%{opacity:1}to{letter-spacing:.3em;margin-right:-.3em;opacity:1}}
+#cinS{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.24em;color:#ffd2b0;text-transform:uppercase;text-shadow:0 2px 0 #000;padding:3px 10px 2px;border-top:2px solid #e8fff6;border-bottom:2px solid #e8fff6;background:rgba(0,0,0,.55)}
+#cinF{margin-top:8px;font-size:12px;font-weight:700;letter-spacing:.16em;color:#e8b0b8;text-shadow:0 0 10px #000,0 2px 0 #000;opacity:0}
+#cin.card #cinF{animation:cfIn .5s steps(3) 1s forwards}@keyframes cfIn{to{opacity:1}}
+#app.cinO :is(#top,#route,#armTab,#sts,#drT,#apHUD,#bossH,#toasts){opacity:0;transition:opacity .3s}
+@media(prefers-reduced-motion:reduce){#cinL i,#cinL i.j,#cin.card #cinN,#cin.card #cinC .ce{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -876,6 +900,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 </div>
 <div id="vig"></div><div id="lowV"></div><div id="fly"></div><div id="flashO"></div>
 <div id="banner"></div>
+<div id="cin" hidden aria-live="polite"><i class="lb t"></i><i class="lb b"></i><p id="cinL"></p><div id="cinC"><svg class="ce" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="#e8fff6"><rect x="4" y="3" width="4" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="2"/><rect x="2" y="7" width="8" height="1"/><rect x="4" y="8" width="4" height="1"/></g><rect x="5" y="4" width="2" height="4" fill="#8a1420"/></svg><small id="cinK"></small><b id="cinN"></b><em id="cinS"></em><span id="cinF"></span></div></div>
 <div id="toasts"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1012,7 +1037,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="audio.js?v=9b15a4ced55d"></script>
-<script src="game.js?v=e7a99ee18749"></script>
+<script src="audio.js?v=2d15d6fae78d"></script>
+<script src="game.js?v=a788aad61145"></script>
 </body>
 </html>
