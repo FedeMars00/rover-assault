@@ -74,9 +74,9 @@ const ARMORS={
   tag:'Ossa di drago e una fucina accesa nel petto',
   lore:'I campioni dell’arena di Pyros non comprano le armature: le forgiano con le ossa di ciò che hanno abbattuto. Questa è fatta con le costole di un drago, tenute insieme da basalto colato, e sul dorso porta una fucina che non si spegne mai. Più combatti, più si scalda. Ma il fuoco non sopporta di essere colpito, e quando succede si libera tutto in una volta.',
   pas:'Cuore di fucina: ogni nemico eliminato aggiunge calore (fino a 10 tacche, +3% di danno ciascuna); quando vieni colpito il calore esplode in un’onda di fuoco che brucia i nemici vicini e la fucina riparte da zero'},
- velo:{name:'Sudario Cremisi',pl:4,price:11000,def:.17,hp:80,col:[0x4a0a12,0x6ae0c0],glow:0xd8fff0,
-  tag:'Tessuto con l’acqua del mare cremisi',
-  lore:'Dicono che il mare di Umbra restituisca tutto ciò che inghiotte, ma mai com’era prima. Questo sudario è stato tessuto con la sua acqua e cucito con fili di luce da qualcuno che non aveva nessuna intenzione di morire. Quando arriva il colpo che dovrebbe finirti, le croci sul dorso si accendono e il mare risponde per te: non ancora.',
+ velo:{name:'Veglia di Vespera',pl:4,price:11000,def:.17,hp:80,col:[0x2a2226,0xff6a14],glow:0xfff0d8,
+  tag:'Pietra della stella che ricade. Ti guarda ancora',
+  lore:'La stella di Umbra non cade una volta sola: ricade, e ogni volta lascia qualcosa nel mare cremisi. Chi vive sulla riva raccoglie i frammenti dei suoi anelli: pietra pallida che resta tiepida e occhi che non hanno mai smesso di aprirsi. Questa corazza è montata con quei pezzi, con due zampe a lancia ripiegate sui fianchi e, sul dorso, una piccola stella con le sue lame di fuoco. Gli occhi vegliano su di te. Quando arriva il colpo che dovrebbe finirti, la stella decide che non è ancora il momento: si accende, ti rimette in piedi e poi chiude gli occhi fino al giro dopo.',
   pas:'Non ancora: una volta per giro, un colpo che ti ucciderebbe ti lascia a 1 PV; per 2,5 s sei intoccabile e una croce di luce esplode intorno a te colpendo i nemici vicini'}
 };
 const AORDER=Object.keys(ARMORS);
@@ -869,26 +869,61 @@ function armorKit(id,Pa,m,live){const K={parts:[],anim:null},g=Pa.g,ch=Pa.ch,hd=
    const k=(.75+q*.55)*(1+.08*Math.sin(T*(4+q*6)))+bl*.8;core.scale.setScalar(.24*k);glow.scale.setScalar(.32*k*(.6+q*.5));glow.visible=q>.05||bl>0;
    if(Math.random()<dt*(1+q*10))emit(core,Math.random()<.4?0xffb000:0xff6a00,.9+q,1,.05+q*.03)}}
  else if(id==='velo'){
-  /* SUDARIO CREMISI: drappi del mare cremisi sui parafanghi e sui fianchi con orli a punte e cuciture di luce menta, cappuccio a punta,
-     al Lv.3 due croci di luce sul dorso con una stella a quattro punte tra loro: accese quando "Non ancora" e' pronto (R.nyet),
-     fioche dopo l'uso, accecanti durante l'invulnerabilita' (R.inv) */
-  const cl=M(0x4a0a12,{roughness:.95,metalness:0}),clD=M(0x1e0810,{roughness:1,metalness:0}),mint=GL(0x6ae0c0),pale=GL(0xd8fff0);
-  const folds=[];
+  /* VEGLIA DI VESPERA: corazza montata con i frammenti che la stella di Umbra perde nel mare a ogni caduta (stesso linguaggio del boss finale):
+     L0 cornici a mandorla di pietra pallida sui parafanghi con un occhio ciascuna; L1 due zampe a lancia ripiegate sui fianchi e occhi sui fianchi;
+     L2 anello di pietra pieno d'occhi che gira sopra la testa e occhio a rombo sulla fronte; L3 sul dorso la piccola stella a quattro punte con il
+     ventaglio di lame di fuoco dentro una mandorla. Stato di "Non ancora": pronto = occhi aperti e lame spiegate; usato = occhi chiusi, lame
+     ripiegate, stella spenta fino al giro dopo; invulnerabilita' (R.inv) = occhi spalancati, stella accecante, braci menta */
+  const st=M(0xd0ccc8,{roughness:.9,metalness:0,emissive:0x262422}),stD=M(0x2a1416,{roughness:.95,metalness:0}),rim=M(0x3a0a08,{roughness:.9,metalness:0}),
+   scl=M(0xf0e4d0,{roughness:.7,metalness:0,emissive:0x6a5a48}),iri=M(0xff5a1a,{roughness:.6,metalness:0,emissive:0x8a2a08}),blk=M(0x0a0605,{roughness:.6,metalness:0}),fl=M(0xff6a14,{roughness:.6,metalness:0,emissive:0x6a2406}),vein=M(0xffd24a,{roughness:.6,metalness:0,emissive:0x7a5a10}),wh=GL(0xfff4e0);
+  if(!GEO.tri3)GEO.tri3=new THREE.ConeGeometry(.5,1,3);
+  const eyes=[],UPV=new V3(0,1,0),tv=new V3();
+  /* occhio a mandorla (asse lungo x, guarda verso +z del gruppo): si chiude schiacciandosi in y */
+  const eye=(par,x,y,z,sz,lv,rx,ry,rz)=>{const e=grp(par,x,y,z,lv);e.rotation.set(rx||0,ry||0,rz||0);P('tor',rim,.8*sz,.42*sz,.4,0,0,0,e);P('sph',scl,.36*sz,.19*sz,.06,0,0,0,e);
+   P('cyl',iri,.15*sz,.02,.15*sz,0,0,.03,e).rotation.x=Math.PI/2;P('sph',blk,.05*sz,.085*sz,.03,0,0,.042,e);eyes.push({e,t:rnd(1,5),b:0});return e};
+  /* fascia di pietra lungo un percorso chiuso nel piano XY del gruppo */
+  const band=(par,pts,w,d,lv)=>{for(let i=0;i<pts.length;i++){const p0=pts[i],p1=pts[(i+1)%pts.length],dx=p1[0]-p0[0],dy=p1[1]-p0[1],len=Math.hypot(dx,dy);
+   const o=P('box',st,w,len*1.08,d,(p0[0]+p1[0])/2,(p0[1]+p1[1])/2,0,par);o.rotation.z=Math.atan2(dy,dx)-Math.PI/2;L(o,lv)}};
+  /* mandorla (vesica) centrata nell'origine, asse lungo y */
+  const ves=(H,a,n)=>{const b2=H/2,R2=(a*a+b2*b2)/(2*a),cx=R2-a,ph=Math.asin(b2/R2),pts=[];for(const sd of[1,-1])for(let i=0;i<n;i++){const t=sd>0?-ph+2*ph*i/n:ph-2*ph*i/n,aa=sd>0?t:Math.PI-t;pts.push([Math.cos(aa)*R2-sd*cx,Math.sin(aa)*R2])}return pts};
+  /* asta tra due punti */
+  const rod=(par,a,b,w,d,mat,lv)=>{tv.subVectors(b,a);const len=tv.length();const o=P('box',mat,w,len,d,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,par);o.quaternion.setFromUnitVectors(UPV,tv.normalize());return L(o,lv)};
   for(const s of[-1,1]){
-   /* L0: drappo che scende dal parafango in quattro pieghe, orlo a punte, cucitura menta */
-   L(P('box',cl,.46,.05,1.4,s*.53,.64,0,g),0);L(P('box',mint,.02,.02,1.36,s*.6,.67,0,g),0);
-   for(let i=0;i<4;i++){const f=grp(g,s*.77,.64,-.52+i*.35,0);f.rotation.z=-s*.12;P('box',i%2?cl:clD,.03,.36,.36,0,-.18,0,f);for(let k=0;k<3;k++)P('cone',clD,.05,.12,.05,0,-.4,-.12+k*.12,f).rotation.z=Math.PI;folds.push(f)}
-   /* L1: drappo sui fianchi del telaio con croce ricamata */
-   const sd=L(P('box',cl,.04,.36,.7,s*.42,.74,.02,ch),1);sd.rotation.z=s*.05;L(P('box',mint,.045,.2,.03,s*.43,.78,0,ch),1);L(P('box',mint,.045,.03,.14,s*.43,.82,0,ch),1)}
-  /* L2: cappuccio a punta dietro il visore, bordo menta */
-  const hood=grp(hd,0,.4,.14,2);P('cone',cl,.64,.34,.56,0,.12,0,hood).rotation.y=Math.PI/4;P('box',mint,.6,.02,.03,0,-.02,-.25,hood);hood.rotation.x=.5;
-  /* L3: due croci di luce sul dorso e una stella tra loro */
-  const crs=[];for(const s of[-1,1]){const c=grp(ch,s*.3,1.05,.5,3);P('box',clD,.07,.62,.07,0,.2,0,c);const v=P('box',mint,.05,.6,.05,0,.2,.02,c),hz=P('box',mint,.3,.05,.05,0,.34,.02,c);crs.push({c,v,hz})}
-  const star=grp(ch,0,1.38,.52,3);P('box',pale,.04,.34,.02,0,0,0,star);P('box',pale,.34,.04,.02,0,0,0,star);P('sph',pale,.07,.07,.07,0,0,0,star);
-  K.anim=(dt,lv)=>{folds.forEach((f,i)=>f.rotation.x=Math.sin(T*1.6+i*.8)*.08);if(lv>=2)hood.rotation.z=Math.sin(T*.9)*.03;if(lv<3)return;
-   const show=!live||state==='menu',rdy=show||(live&&R.nyet),inv=live?(R.inv||0):0,k=inv>0?1.6+.4*Math.sin(T*20):rdy?1+.12*Math.sin(T*3):.35;
-   crs.forEach((c,i)=>{c.v.scale.set(.05*k,.6,.05*k);c.hz.scale.set(.3,.05*k,.05*k);c.c.position.y=1.05+Math.sin(T*1.4+i*2)*.03});star.rotation.z+=dt*(rdy?.8:.2);star.scale.setScalar(rdy?1+.15*Math.sin(T*4):.5);
-   if(rdy&&Math.random()<dt*(inv>0?20:2))emit(star,inv>0?0xd8fff0:0x6ae0c0,.6,1,.05)}}
+   /* L0: piano di pietra scura sul parafango, cornice a mandorla distesa con un occhio che guarda il cielo, schegge sull'orlo esterno */
+   L(P('box',stD,.46,.05,1.4,s*.53,.64,0,g),0);
+   const fv=grp(g,s*.54,.68,0,0);fv.rotation.x=-Math.PI/2;band(fv,ves(1.24,.2,6),.06,.05,0);L(P('sph',stD,.34,1.0,.03,0,0,0,fv),0);
+   eye(g,s*.54,.7,0,.62,0,-Math.PI/2,0,Math.PI/2);
+   for(let i=0;i<3;i++){const sh=L(P('tri3',st,.1,.2+i%2*.08,.05,s*.79,.7,-.45+i*.45,g),0);sh.rotation.set(0,0,-s*.35)}
+   /* L1: zampa a lancia ripiegata lungo il fianco (dal retro del telaio al ginocchio, poi in avanti verso terra), giunture di pietra, punta di fuoco */
+   const A=new V3(s*.46,1.0,.44),Bk=new V3(s*.6,1.02,-.12),C=new V3(s*.66,.58,-.72);
+   rod(ch,A,Bk,.08,.05,fl,1);rod(ch,A,Bk,.03,.06,vein,1);rod(ch,Bk,C,.07,.05,fl,1);rod(ch,Bk,C,.025,.06,vein,1);
+   for(const p of[A,Bk])L(P('sph',st,.11,.11,.11,p.x,p.y,p.z,ch),1);
+   {tv.subVectors(new V3(s*.68,.4,-.98),C);const tip=L(P('cone',fl,.09,.34,.09,C.x+tv.x*.5,C.y+tv.y*.5,C.z+tv.z*.5,ch),1);tip.quaternion.setFromUnitVectors(UPV,tv.normalize())}
+   eye(ch,s*.45,.8,-.02,.5,1,0,s*Math.PI/2,0);eye(ch,s*.45,.82,.28,.38,1,0,s*Math.PI/2,0)}
+  /* L2: anello di pietra con sei occhi che gira sopra la testa (come l'anello della stella) e occhio a rombo sulla fronte che si guarda attorno */
+  const ring=grp(hd,0,.66,.1,2);ring.rotation.x=-.22;const rs=new THREE.Group();ring.add(rs);
+  {const n=14,R2=.36,pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pts.push([Math.cos(a)*R2,Math.sin(a)*R2])}const rb=new THREE.Group();rb.rotation.x=Math.PI/2;rs.add(rb);band(rb,pts,.09,.04,2);
+   for(let i=0;i<6;i++){const a=(i+.5)/6*Math.PI*2;eye(rs,Math.cos(a)*(R2+.03),0,Math.sin(a)*(R2+.03),.36,2,0,Math.PI/2-a,0)}}
+  L(P('cyl',st,.05,.22,.05,0,-.13,0,ring),2);
+  const ceF=grp(hd,0,.37,-.27,2);P('oct',rim,.34,.18,.06,0,0,0,ceF);const ce=new THREE.Group();ce.position.z=-.02;ceF.add(ce);ce.rotation.y=Math.PI;P('oct',scl,.27,.13,.05,0,0,0,ce);
+  const pup=P('sph',blk,.035,.08,.03,0,0,.03,ce);P('cyl',iri,.09,.01,.09,0,0,.025,ce).rotation.x=Math.PI/2;eyes.push({e:ce,t:rnd(2,5),b:0});
+  /* L3: sul dorso, piedistallo e mandorla verticale di pietra; dentro la stella a quattro punte con otto lame di fuoco a ventaglio */
+  const back=grp(ch,0,1.06,.56,3);P('cyl6',stD,.3,.12,.3,0,0,0,back);P('cyl6',st,.2,.08,.2,0,.09,0,back);
+  {const fr=new THREE.Group();fr.position.set(0,.4,.02);back.add(fr);band(fr,ves(.62,.17,6),.05,.05,3)}
+  const star=new THREE.Group();star.position.set(0,.4,0);back.add(star);P('sph',wh,.1,.1,.1,0,0,0,star);
+  for(let k=0;k<4;k++){const sp=new THREE.Group();sp.rotation.z=k*Math.PI/2;star.add(sp);P('tri3',wh,.07,.26,.02,0,.13,0,sp)}
+  const blades=[];for(let j=0;j<4;j++)for(const s of[-1,1]){const r0=new THREE.Group();star.add(r0);const a0=.75+j*.3,len=.52-Math.abs(j-1.2)*.06;
+   P('tri3',fl,.17,len,.04,0,len/2,0,r0).rotation.set(0,Math.PI/6,0);P('tri3',vein,.06,len*.85,.03,0,len*.45,.02,r0).rotation.set(0,Math.PI/6,0);blades.push({r0,s,a0,ph:rnd(0,6.28)})}
+  K.anim=(dt,lv)=>{
+   const play=live&&state!=='menu',used=lv>=3&&play&&!R.nyet,inv=play?(R.inv||0):0,rdy=!used;
+   /* occhi: sbattono a caso; chiusi quando il potere e' stato usato, spalancati durante l'invulnerabilita' */
+   for(const o of eyes){if(o.e.userData.alv>lv)continue;o.t-=dt;if(o.t<0){o.b=.16;o.t=rnd(2.2,6.5)}if(o.b>0)o.b-=dt;
+    const op=used?.12:inv>0?1.25:o.b>0?Math.abs(o.b-.08)/.08*.9+.1:1;o.e.scale.y+=(op-o.e.scale.y)*Math.min(1,dt*14)}
+   if(lv>=2){rs.rotation.y+=dt*(inv>0?2.2:.45);pup.position.x=Math.sin(T*.7)*.06;ring.position.y=.66+Math.sin(T*1.6)*.015}
+   if(lv<3)return;
+   const k=inv>0?1.5+.35*Math.sin(T*22):rdy?1+.12*Math.sin(T*3):.45;star.scale.setScalar(k);star.rotation.z=used?0:Math.sin(T*.8)*.08;
+   blades.forEach(b=>{const sp=used?.18:inv>0?1.25:1,fold=used?.35:1;b.r0.rotation.z=-b.s*(b.a0*sp+.04*Math.sin(T*(inv>0?14:2.2)+b.ph));b.r0.scale.set(1,fold*(1+(inv>0?.12:.05)*Math.sin(T*(inv>0?18:3)+b.ph)),1)});
+   if(!used&&Math.random()<dt*(inv>0?22:2.5))emit(star,inv>0?(Math.random()<.5?0x6ae0c0:0xd8fff0):(Math.random()<.6?0xff6a14:0xffd24a),.7,1,.05)}}
  return K}
 const turn=new THREE.Group();
 {P('cyl6',MS(0x2b2f36),2.6,.16,2.6,0,.04,0,turn);P('cyl6',MS(0x3a4252),2.3,.03,2.3,0,.135,0,turn);turn.userData.ring=new THREE.Mesh(new THREE.TorusGeometry(1.36,.035,6,48),ADDM(0x37e0ff));turn.userData.ring.position.y=.08;turn.userData.ring.rotation.x=Math.PI/2;turn.add(turn.userData.ring);turn.traverse(m=>{if(m.isMesh)m.receiveShadow=true});for(let i=0;i<6;i++){const a=i/6*Math.PI*2;P('box',ADDM(0x37e0ff),.07,.012,.26,Math.cos(a)*1.0,.158,Math.sin(a)*1.0,turn).rotation.y=-a}scene.add(turn)}
@@ -1863,7 +1898,7 @@ function impUnlock(){const pl=SV.planet;SV.imp=SV.imp||{};SV.imp[pl]=1;ZS.newP=-
   setTimeout(()=>{banner($t('Nuovo pianeta','New planet'),$t(`${p.name} sbloccato`,`${p.name} unlocked`),1);toast($t(`Rotta per ${p.name} aperta · velocità 1,5× sbloccata su ${PLANETS[pl].name}`,`Route to ${p.name} open · 1.5× speed unlocked on ${PLANETS[pl].name}`),'good');SND.unlock();flashScreen(hex(p.lane),.7,.7)},2200)}
  else save()}
 function startCycle(first){
- R.nyet=1;/* Sudario Cremisi: "Non ancora" torna pronto a ogni giro */
+ R.nyet=1;/* Veglia di Vespera: "Non ancora" torna pronto a ogni giro */
  phase='run';phaseT=0;runLen=32+3*Math.min(cycle,6);calcDiff();gateAt=rnd(.25,.62);gateDone=false;gateOn=false;branchT=0;spawnT=1.2;arena=null;gateWarn=false;
  walls.visible=false;groundTintGoal.setHex(0xffffff);
  worldRoll(SV.planet);worldApply(SV.planet);if(!first){PP.fade=1;tks.length=0;TK.count=0;FXD.clear();banner(PL.name,`${$t('Giro','Loop')} ${cycle+1} · ${wvName()}`,1);if(impCyc())setTimeout(()=>toast($t('Giro dell’Ascesa: il boss di questo giro è asceso','Ascension loop: this loop’s boss has ascended'),'warn'),1600)}
@@ -2155,7 +2190,7 @@ function forgeBurst(){const h=R.heat||0;if(h<1)return;R.heat=0;R.heatBl=1;const 
  fx.ring(x,.06,0,0xff6a00,5.5,.45);fx.ring(x,.3,0,0xffb000,3.4,.3);fx.flash(x,.6,0,0xff6a00,2.6+h*.15,.22);shake(.15+h*.02);
  for(let i=0;i<(SV.fx?24:10);i++){const a=i/24*Math.PI*2;FXG.add({x:x+Math.cos(a)*.5,y:rnd(.2,.8),z:Math.sin(a)*.5,vx:Math.cos(a)*rnd(4,7),vy:rnd(.5,2),vz:Math.sin(a)*rnd(4,7),drag:2.5,life:.55,s0:.1,s1:0,c:CC(i%3?0xff6a00:0xffb000),scroll:0})}
  dmgNum(x,1.9,0,$t('FUCINA','FORGE')+' ×'+h,0xffb000,'st');SND.forge(h/HEAT_MAX)}
-/* Sudario Cremisi (Lv.3): una volta per giro un colpo mortale lascia a 1 PV, 2,5 s di invulnerabilita' e una croce di luce che colpisce i vicini */
+/* Veglia di Vespera (Lv.3): una volta per giro un colpo mortale lascia a 1 PV, 2,5 s di invulnerabilita' e una croce di luce che colpisce i vicini */
 function lastStand(){R.nyet=0;R.inv=2.5;hp=1;const x=R.x;
  for(const e of enemies){if(e.dead||e.d.crate||e.inv)continue;const dd=Math.hypot(e.x-x,e.z);if(dd>7)continue;hitE(e,e.hp0*(e.d.boss?.05:.6),null)}
  SG.cross(x,.9,0,0xd8fff0,7,.3,1.1,1.6);SG.cross(x,.9,0,0x6ae0c0,4,.15,.8,1.2);fx.ring(x,.06,0,0x6ae0c0,7,.6);fx.ring(x,.06,0,0xd8fff0,4,.4);flashScreen('#d8fff0',.55,.5);shake(.5);hitstop=Math.max(hitstop,.12);
@@ -5294,8 +5329,8 @@ const LGEN={
   brace:{name:'Forgeheart Plate',tag:'Dragon bones and a forge burning in its chest',
    lore:'Pyros’ arena champions don’t buy armor: they forge it from the bones of whatever they’ve brought down. This one is made of a dragon’s ribs held together with poured basalt, and on its back burns a forge that never goes out. The more you fight, the hotter it gets. But fire can’t stand being hit, and when it is, it lets everything out at once.',
    pas:'Forge Heart: every enemy you kill adds heat (up to 10 notches, +3% damage each); when you get hit the heat bursts into a wave of fire that burns nearby enemies, and the forge starts over'},
-  velo:{name:'Crimson Shroud',tag:'Woven from the water of the crimson sea',
-   lore:'They say Umbra’s sea gives back everything it swallows, but never the way it was. This shroud was woven from its water and stitched with threads of light by someone with no intention of dying. When the hit that should finish you arrives, the crosses on its back light up and the sea answers for you: not yet.',
+  velo:{name:'Vespera’s Vigil',tag:'Stone from the falling star. It is still watching',
+   lore:'Umbra’s star doesn’t fall just once: it falls again and again, and every time it leaves something behind in the crimson sea. The people on the shore gather the shards of its rings: pale stone that stays warm, and eyes that never stopped opening. This armor is built from those pieces, with two lance legs folded along its flanks and, on its back, a small star with its blades of fire. The eyes keep watch over you. When the hit that should finish you arrives, the star decides it isn’t time yet: it flares, puts you back on your treads, then closes its eyes until the next loop.',
    pas:'Not Yet: once per loop, a hit that would kill you leaves you at 1 HP; for 2.5 s nothing can touch you, and a cross of light bursts around you, striking nearby enemies'}
  },
  GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies, on every planet'}},

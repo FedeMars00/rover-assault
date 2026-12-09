@@ -40,8 +40,8 @@ const LGEN={
   brace:{name:'Forgeheart Plate',tag:'Dragon bones and a forge burning in its chest',
    lore:'Pyros’ arena champions don’t buy armor: they forge it from the bones of whatever they’ve brought down. This one is made of a dragon’s ribs held together with poured basalt, and on its back burns a forge that never goes out. The more you fight, the hotter it gets. But fire can’t stand being hit, and when it is, it lets everything out at once.',
    pas:'Forge Heart: every enemy you kill adds heat (up to 10 notches, +3% damage each); when you get hit the heat bursts into a wave of fire that burns nearby enemies, and the forge starts over'},
-  velo:{name:'Crimson Shroud',tag:'Woven from the water of the crimson sea',
-   lore:'They say Umbra’s sea gives back everything it swallows, but never the way it was. This shroud was woven from its water and stitched with threads of light by someone with no intention of dying. When the hit that should finish you arrives, the crosses on its back light up and the sea answers for you: not yet.',
+  velo:{name:'Vespera’s Vigil',tag:'Stone from the falling star. It is still watching',
+   lore:'Umbra’s star doesn’t fall just once: it falls again and again, and every time it leaves something behind in the crimson sea. The people on the shore gather the shards of its rings: pale stone that stays warm, and eyes that never stopped opening. This armor is built from those pieces, with two lance legs folded along its flanks and, on its back, a small star with its blades of fire. The eyes keep watch over you. When the hit that should finish you arrives, the star decides it isn’t time yet: it flares, puts you back on your treads, then closes its eyes until the next loop.',
    pas:'Not Yet: once per loop, a hit that would kill you leaves you at 1 HP; for 2.5 s nothing can touch you, and a cross of light bursts around you, striking nearby enemies'}
  },
  GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies, on every planet'}},
