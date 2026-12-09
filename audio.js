@@ -197,6 +197,7 @@ Object.assign(MI,{
  conch:(at,m,d,v)=>{const f=mf(m);T({at,type:'sawtooth',f:f*.94,f2:f,ft:.35,d:d+.3,v:.05*v,a:.18,hold:d*.7,vib:[3.5,f*.01],q:['bandpass',f*2.2,0,1.6],bus:'m',rev:.55,dl:.2});T({at,type:'triangle',f:f*.94,f2:f,ft:.35,d:d+.3,v:.05*v,a:.18,hold:d*.7,bus:'m',rev:.4});N({at,d:d*.6,v:.012*v,a:.1,q:['bandpass',f*3,0,3],bus:'m',rev:.4})},
  skull:(at,v)=>{N({at,d:1.1,v:.055*v,a:.05,q:['bandpass',2900,1300,7],qt:1,bus:'m',rev:.6});T({at,type:'sawtooth',f:2300,f2:1250,ft:1,d:1.1,v:.012*v,a:.05,vib:[9,40],q:['bandpass',2000,0,3],bus:'m',rev:.6})},
  scrape:(at,v)=>{N({at,d:1.3,v:.05*v,a:.25,hold:.7,q:['bandpass',260,700,9],qt:1.3,bus:'m',rev:.35});N({at,d:1.1,v:.02*v,a:.2,q:['bandpass',1500,1100,14],qt:1.1,bus:'m',rev:.3})},
+ vsyn:(at,m,d,v,op,ec)=>{const f=mf(m),c=500+2600*(op||0);[-9,9].forEach(dt=>T({at,type:'sawtooth',f,f2:f*.985,ft:d,d:d+.25,v:.03*v,a:.04,hold:d*.6,det:dt,q:['lowpass',c*.5,c,5],qt:d*.5,bus:'m',rev:ec?.6:.35,dl:ec?.3:.15,pan:ec?.6:-.2}));T({at,type:'sine',f:f/2,d:d+.2,v:.04*v,a:.03,hold:d*.6,bus:'m'})},
  bird:(at,v)=>{const f=rnd(1900,3300),k=rnd(1.15,1.6),p=rnd(-.9,.9),n=Math.random()<.5?2:3;for(let i=0;i<n;i++)T({at:at+i*.11,type:'sine',f:i%2?f*k:f,f2:i%2?f:f*k,ft:.07,d:.09,v:.018*v,bus:'m',rev:.45,pan:p})},
  croak:(at,v)=>{T({at,type:'square',f:rnd(140,190),f2:rnd(90,120),d:.12,v:.04*v,q:['bandpass',600,0,4],bus:'m',pan:rnd(-.8,.8)});T({at:at+.13,type:'square',f:rnd(140,190),f2:rnd(90,120),d:.1,v:.03*v,q:['bandpass',600,0,4],bus:'m',pan:rnd(-.8,.8)})},
  swell:(at,d,v)=>N({at,d,a:d*.9,v:.05*v,q:['bandpass',800,6000,1.2],qt:d,bus:'m',rev:.4}),
@@ -449,33 +450,56 @@ const SONGS=[
     if(sec==='B')MI.cello(at,m-12,sp*d,1);else UMI.horn(at,m-12,sp*d,sec==='C'?1:.9);
     if(sec==='C'||(cy>=6&&sec==='A'))MI.cello(at,m-24,sp*d,.8)})}},
 
-/* UMBRA — "Il mare che ricorda": 12/8, re minore. Una ninna nanna al carillon sopra archi e organo; il coro entra nel tema B.
-   Boss "Vespera": la stessa ninna nanna storta (sol diesis, mi bemolle napoletano), corni, coro pieno, tamburi a battito di cuore. */
- { g:1.2,name:'Il mare che ricorda',tempo:64,arena:74,swing:0,div:3,spb:12,bars:32,
-  ch:CH(`Dm/12 Bbmaj7/12 Gm/12 A7sus4/12
-   Dm/12 Bbmaj7/12 Gm/12 A/12 Dm/12 F/12 C/12 A7/12
-   Bbmaj7/12 C/12 Am/12 Dm/12 Gm/12 C/12 Fmaj7/12 A7/12
-   Dm/12 Bbmaj7/12 Gm/12 A/12 Dm/12 F/12 C/12 A7/12
-   Bbmaj7/12 A7sus4/12 Bbmaj7/12 A/12`),
-  lead:MEL(`r/48
-   D5/3 A5/3 G5/3 E5/3 | F5/6 D5/6 | G5/3 Bb5/3 A5/3 G5/3 | E5/9 r/3 | D5/3 A5/3 G5/3 E5/3 | F5/3 A5/3 C6/6 | E5/3 G5/3 C6/3 Bb5/3 | A5/9 r/3
-   D6/6 C6/3 Bb5/3 | E6/6 D6/3 C6/3 | C6/3 A5/3 E5/6 | F5/6 D5/6 | Bb5/6 A5/3 G5/3 | E5/3 G5/3 C6/6 | A5/6 G5/3 F5/3 | C#5/6 E5/6
-   D5/3 A5/3 G5/3 E5/3 | F5/6 D5/6 | G5/3 Bb5/3 A5/3 G5/3 | E5/9 r/3 | D5/3 A5/3 G5/3 E5/3 | F5/3 A5/3 C6/6 | E5/3 G5/3 C6/3 Bb5/3 | A5/9 r/3
-   r/48`),
-  bch:CH(`Dm/12 Dm/12 Bb/12 A/12 Gm/12 Eb/12 Dm/12 A7/12`),
-  blead:MEL(`D5/3 A5/3 G#5/3 E5/3 | F5/6 D5/6 | D6/3 A5/3 G5/3 F5/3 | E5/12 | G5/3 Bb5/3 D6/3 C6/3 | Bb5/6 G5/6 | F5/3 E5/3 D5/3 A4/3 | C#5/12`),
-  play(a,b,s,at,sp,X,soft){
-   if(X){const ab=(b%8)*12+s,c=this.bch[ab],q=BSEC(b);
-    if(s===0||s===2)UMI.drum(at,s?.6:1);if(s===6&&q==='Q')UMI.drum(at,.7);if(s===0&&b%4===0)MI.crash(at,.5);
-    if(c.first){UMI.organ(at,cn(c,0,1),sp*12,.9);UMI.choir(at,chT(c,3),sp*12,1);UMI.strings(at,chT(c,4),sp*12,.8,true)}
-    if(s%3===0)MI.mbox(at,cn(c,[0,2,1,3][(s/3)%4],5),.55);
-    PM(this.blead,ab,(m,d)=>{UMI.horn(at,m-12,sp*d,1);UMI.voice(at,m,sp*d,.7)});return}
-   const c=this.ch[a],sec=SECB(b);
-   if(c.first){UMI.strings(at,chT(c,3),sp*12,soft?.9:.7,false);UMI.organ(at,cn(c,0,1),sp*12,soft?.5:.7)}
-   if(!soft&&sec!=='I'){if(s===0)UMI.drum(at,.55);if(s===9)UMI.drum(at,.3)}
-   if(sec==='B'&&c.first)UMI.choir(at,chT(c,4),sp*12,soft?.6:.85);
-   if(s%3===0&&(sec==='I'||sec==='R'))MI.mbox(at,cn(c,(s/3)%4,4),.5);
-   PM(this.lead,a,(m,d)=>{MI.mbox(at,m+12,soft?.8:1);if(!soft&&sec==='B')UMI.voice(at,m,sp*d,.6)})}},
+/* UMBRA — "La stella che ascolta": terrore cosmico (atmosfera ispirata ai finali di fantascienza in cui qualcosa di alieno imita
+   chi lo guarda; nessuna citazione). Re minore con mi bemolle e la bemolle, 66 BPM, 4/4. Bordone enorme e sub, pad che si apre
+   lentamente lungo il brano, il motivo comune 1-5-4-2 deformato in re-la-sol#-mi bemolle e suonato da un sintetizzatore grave
+   (MI.vsyn) a note fisse sopra accordi che cambiano; dal tema A il cielo lo imita: un'eco mezzo tono sotto, un ottavo dopo, dall'altra
+   parte. Nella ripresa il motivo si raddoppia a cluster; nel ponte resta solo l'eco. Campane di vetro in 3 contro 4, gong, colpi
+   lenti e immensi, corni gravi che salgono. Niente cori nella corsa. Ai giri alti: cluster nel tema A dal 3, filtro piu' aperto dal 5,
+   corni all'ottava bassa dal 7.
+   Boss "Vespera": coro celeste terribile a piena voce con la seconda minore sopra, archi, organo, gong, voci soprano col tema,
+   il motivo alieno in ottavi rapidi, tamburi a battito che raddoppiano nella seconda meta'. */
+ { g:.95,name:'La stella che ascolta',tempo:66,arena:84,swing:0,div:4,spb:16,bars:32,
+  ch:CH(`Dm/16 Dm/16 Eb/16 Dm/16
+   Dm/16 Dm/16 Bbaug/16 Eb/16 Dm/16 Gm/16 Ebmaj7#11/16 A7b9/16
+   Gm/16 Eb/16 Dm/16 Bbaug/16 Gm/16 Ab/16 Eb/16 A/16
+   Dm/16 Dm/16 Bbaug/16 Eb/16 Dm/16 Gm/16 Ebmaj7#11/16 A7b9/16
+   Dm/16 Eb/16 Dm/16 Eb/16`),
+  lead:MEL(`r/64
+   r/64 D5/16 C5/16 Bb4/16 A4/16
+   G4/16 Bb4/16 A4/16 F4/16 D5/16 Eb5/16 Bb4/16 C#5/16
+   D5/16 C5/16 Bb4/16 A4/16 D5/16 Eb5/16 Eb5/16 C#5/16
+   r/64`),
+  bch:CH(`Dm/16 Eb/16 Dm/16 Ab/16 Gm/16 Eb/16 Bbaug/16 A7b9/16`),
+  blead:MEL(`D5/8 A4/8 | G#4/8 Eb4/8 | D5/4 F5/4 A5/8 | Ab5/16 | G5/8 Bb5/8 | Eb6/8 D6/8 | D6/4 C#6/4 Bb5/8 | A5/16`),
+  play(a,b,s,at,sp,X,soft){const cy=Math.min(M.cycle||0,8),MOT=[62,57,56,51];
+   if(X){const ab=(b%8)*16+s,c=this.bch[ab],q=BSEC(b),P=q==='P';
+    if(s===0){UMI.organ(at,cn(c,0,1),sp*16,1);MI.bell(at,38,sp*16,1);MI.sub(at,26,sp*14,.8)}
+    /* coro celeste terribile: accordo pieno con la seconda minore sopra */
+    if(c.first){const ch=chT(c,4);UMI.choir(at,ch.concat([ch[0]+13]),sp*16,1);UMI.strings(at,ch,sp*16,.8,true)}
+    if(!P&&hit('x..x..x...x..x..',s)){UMI.choir(at,chT(c,4),sp*2,.9);MI.bell(at,cn(c,0,5),sp*4,.5)}
+    /* il motivo alieno in ottavi rapidi */
+    if(s%2===0)MI.vsyn(at,MOT[(s/2)%4]+(P?0:12),sp*2,.55,.7);
+    DR(at,s,{K:P?'X.......X.......':'X..x..X.X..x..X.',y:P?'X...............':'X.......X.......',T:b%8===7?'........x.x.xxxx':''},1);
+    if(s===0&&b%4===0)MI.crash(at,.55);
+    PM(this.blead,ab,(m,d)=>{UMI.horn(at,m-12,sp*d,1);UMI.voice(at,m,sp*d,.8);UMI.voice(at,m+12,sp*d,.35)});return}
+   const c=this.ch[a],sec=SECB(b),I=sec==='I',R=sec==='R',B=sec==='B',C=sec==='C';
+   /* fondo: bordone enorme, sub, pad scuro che si apre lungo il brano */
+   if(s===0&&b%2===0){MI.throat(at,38,sp*32,I?.45:.65);MI.sub(at,26,sp*30,.8)}
+   if(c.first)MI.pad(at,chT(c,3),sp*16*1.3,.8,500+b*40);
+   /* il motivo alieno: 4 note fisse sopra accordi che cambiano; il filtro si apre lungo il brano */
+   const op=Math.min(1,b/28+(cy>=4?.2:0));
+   if(!R&&b>=2&&s%4===0){const m=MOT[s/4];MI.vsyn(at,m,sp*4,I?.6:B?.8:1,op);
+    if(C||(cy>=2&&sec==='A'))MI.vsyn(at,m+1,sp*4,.35,op)}
+   /* il cielo imita: la stessa nota mezzo tono sotto, un ottavo dopo, dall'altra parte */
+   if(b>=8&&s%4===2)MI.vsyn(at,MOT[(s-2)/4]-1,sp*3,R?.7:C?.5:.3,op,1);
+   /* luccichio: campane di vetro in 3 contro 4 */
+   if(!I&&s%3===0)MI.glass(at,cn(c,(s/3|0)%4,6),R?.12:.18,s%2?.7:-.7);
+   /* colpi lenti e immensi, gong */
+   if(!soft&&!I&&!R)DR(at,s,{y:C?'X.......x.......':B?'X...............':'',K:'X.........x.....'},.8);
+   if(s===0&&b%4===0&&!I)MI.bell(at,38,sp*16,R?.7:1);
+   if(s===0&&b%4===3)MI.swell(at,sp*16,.6);
+   PM(this.lead,a,(m,d)=>{UMI.horn(at,m-12,sp*d,C?1:.85);if(cy>=6)UMI.horn(at,m-24,sp*d,.6)})}},
 ];
 
 
