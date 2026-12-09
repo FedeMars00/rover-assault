@@ -3834,7 +3834,7 @@ ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav('hub')});
 function toMenu(){PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
 function countUp(el,to,pre){const t0=performance.now();const f=now=>{const u=Math.min(1,(now-t0)/700);el.textContent=(pre||'')+NF(to*E.outC(u));if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function gameOver(){
- state='over';timeScale=1;runSpeed=1;syncRunSpeedHUD();PP.fadeG=.55;const c=cycle+1;const rec=c>(SV.best[SV.planet]||0);SV.best[SV.planet]=Math.max(SV.best[SV.planet]||0,c);save();
+ state='over';SND.overTheme();timeScale=1;runSpeed=1;syncRunSpeedHUD();PP.fadeG=.55;const c=cycle+1;const rec=c>(SV.best[SV.planet]||0);SV.best[SV.planet]=Math.max(SV.best[SV.planet]||0,c);save();
  ui('oSub').textContent=$t(`${PL.name} · arrivato al giro ${c}${rec?' · NUOVO RECORD':''}`,`${PL.name} · reached loop ${c}${rec?' · NEW RECORD':''}`);
  const st=[[$t('MONETE RACCOLTE','COINS COLLECTED'),run.coins,1],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),run.kills],[$t('GIRI COMPLETATI','LOOPS COMPLETED'),cycle],[$t('RECORD PIANETA','PLANET RECORD'),SV.best[SV.planet],0,$t('giro ','loop ')]];
  ui('oStats').innerHTML=st.map((s,i)=>`<div class="px" style="animation-delay:${.15+i*.08}s"><small>${s[0]}</small>${s[2]?'<i class="cn"></i>':''}<b>0</b></div>`).join('');
@@ -5251,12 +5251,12 @@ function weather(dt){const a=PL.amb;if(a==='dust')return;/* Ferrox: niente mulin
 }
 function musicState(){
  let sec='none';
- if(state==='menu')sec='menu';
+ if(state==='menu'||state==='warp')sec='menu';/* nel volo il tema della home sfuma (filtro sotto) */
  else if(state==='shop')sec='shop';
  else if(['play','count','wait','pause','evo','intro'].includes(state))sec=phase==='arena'||phase==='toArena'&&S<2?'arena':phase==='exit'?'shop':'run';
  if(dying||state==='over')sec='none';
  SND.music(sec,{planet:SV.planet,cycle});
- if(state==='pause'||armOpen)SND.musFilter(700,.2);else if(state==='evo')SND.musFilter(900,.14);else if(dying)SND.musFilter(380,.3);else SND.musFilter(20000);
+ if(state==='pause'||armOpen)SND.musFilter(700,.2);else if(state==='evo')SND.musFilter(900,.14);else if(dying&&state!=='over')SND.musFilter(380,.3);else if(state==='warp')SND.musFilter(500,0);else SND.musFilter(20000);
 }
 function audioTick(rdt){
  if(!SND.ready)return;

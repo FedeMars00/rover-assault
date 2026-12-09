@@ -381,6 +381,38 @@ const SONGS=[
    PM(this.lead,a,(m,d)=>{MI.mbox(at,m+12,soft?.8:1);if(!soft&&sec==='B')UMI.voice(at,m,sp*d,.6)})}},
 ];
 
+
+/* HOME — "Profondità": tema proprio della home (riferimento d'atmosfera: musica sommersa e sospesa alla Uematsu, nessuna citazione).
+   Re minore, 76 BPM, 4/4. Pad scuri filtrati e sub profondo, arpeggio ipnotico come un sonar, ping di vetro ogni 4 battute,
+   battito morbido senza batteria piena, melodia lenta di flauto. Il motivo comune 1-5-4-2 (re-la-sol-mi) e' nascosto nel tema A
+   e torna lentissimo, una nota per battuta, nella ripresa. Nella mappa stellare (HM.v==='pl') il ritmo sparisce e tutto si apre. */
+const HOME={g:.92,name:'Profondità',tempo:76,arena:76,swing:0,div:4,spb:16,bars:32,
+ ch:CH(`Dm9/16 Dm9/16 Bbmaj7/16 Bbmaj7/16
+  Dm9/16 Bbmaj7/16 Gm9/16 A7sus4/16 Dm9/16 Bbmaj7/16 Gm9/16 A7/16
+  Bbmaj7/16 Cadd9/16 Am7/16 Dm9/16 Gm9/16 Bbmaj7/16 Em7b5/16 A7/16
+  Dm9/16 Bbmaj7/16 Gm9/16 A7sus4/16 Dm9/16 Bbmaj7/16 Gm9/16 A7/16
+  Bbmaj7/16 Gm9/16 A7sus4/16 A7/16`),
+ lead:MEL(`r/64
+  D5/8 A4/8 | G4/12 E4/4 | F4/6 G4/2 A4/8 | E4/16 | D5/8 A4/8 | G4/8 Bb4/4 A4/4 | G4/6 F4/2 E4/8 | A4/16
+  F5/8 D5/8 | E5/8 G5/8 | C5/12 E5/4 | D5/16 | Bb4/8 D5/8 | F5/12 D5/4 | E5/8 G5/4 Bb4/4 | A4/8 C#5/8
+  D5/16 | A4/16 | G4/16 | E4/16 | D5/8 A4/8 | G4/8 Bb4/4 A4/4 | G4/6 F4/2 E4/8 | C#5/16
+  F5/16 | D5/16 | E5/16 | r/16`),
+ play(a,b,s,at,sp,X,soft){const c=this.ch[a],sec=SECB(b),map=HM.v==='pl';
+  if(c.first)MI.pad(at,chT(c,3),sp*c.d*1.5,map?1.15:.85,map?1100:650);
+  if(s===0)MI.sub(at,cn(c,0,2),sp*(map?16:11),map?.7:.85);
+  if(!map&&s===8&&sec!=='I'&&sec!=='R')MI.sub(at,cn(c,0,2),sp*5,.45);
+  /* sonar: arpeggio sulle note dell'accordo, piu' rado nella mappa */
+  if(b>0&&(map?s%4===0:s%2===0)){const k=[0,2,1,3,2,4,1,3][(s/2)%8];MI.arp(at,cn(c,k,4),(sec==='I'||map?.38:.5)*(s%4?.75:1))}
+  if(s===0&&b%4===0)MI.glass(at,cn(c,0,6),map?.5:.32,b%8?.5:-.5);
+  /* battito morbido, mai batteria piena */
+  if(!map&&sec!=='I'&&sec!=='R'){DR(at,s,{k:'x.......x.......',z:sec==='B'?'..o...o...o...o.':''},.5);if(sec==='B'&&s===12)MI.rim(at,.35)}
+  PM(this.lead,a,(m,d)=>{MI.flute(at,m,sp*d,map?.7:.85);if(sec==='C')MI.cello(at,m-12,sp*d,.35)})}};
+/* fine partita: frase breve e malinconica in re minore (il motivo comune al contrario, che scende e si posa), suonata una volta */
+function overTheme(){if(!ready)return;const t0=ctx.currentTime+.1,sp=60/66/4,pad=[[50,57,60,65],[46,53,57,62],[45,52,55,61],[50,57,62,65]];
+ MG=.9;pad.forEach((p,i)=>{MI.pad(t0+i*sp*8,p,sp*12,1,800);MI.sub(t0+i*sp*8,p[0]-12,sp*9,.7)});
+ [[69,0,6],[67,6,2],[64,8,8],[65,16,4],[64,20,4],[61,24,8],[62,32,16]].forEach(([m,st,d])=>MI.flute(t0+st*sp,m,sp*d,1));
+ MI.glass(t0+32*sp,86,.4,0);MG=1}
+
 /* MERCANTE — "Il salotto di Zarko": exotica in bossa nova, vibrafono e marimba, clave, uccellini di plastica. */
 const SHOPS={ch:CH(`Cmaj7/16 Am7/16 Dm7/16 G7/16 Em7/16 A7/16 Dm7/16 G7/16`),
  lead:MEL(`E5/3 G5/3 B5/2 A5/8 | C6/3 B5/3 A5/2 E5/8 | F5/3 A5/3 C6/2 B5/4 A5/4 | G5/12 r/4 | B5/3 G5/3 E5/2 D5/8 | C#6/3 A5/3 E5/2 G5/8 | F5/4 E5/4 D5/4 C5/4 | B4/4 D5/4 G5/8`)};
@@ -403,16 +435,16 @@ function playStep(at){
 function music(sec,opt){
  if(opt&&opt.cycle!=null)M.cycle=opt.cycle;
  const pl=opt&&opt.planet!=null?opt.planet:M.planet;
- if(sec===M.sec&&pl===M.planet&&!M.pend)return;
+ if(sec===M.sec&&(pl===M.planet||sec==='menu')&&!M.pend){M.planet=pl;return}
  if(!ready){M.sec=sec;M.planet=pl;M.song=SONGS[pl]||SONGS[0];return}
- if(M.sec==='none'||sec==='none'||sec==='menu'||M.sec==='menu'&&pl!==M.planet){M.planet=pl;setSec(sec)}
+ if(M.sec==='none'||sec==='none'||sec==='menu'||M.sec==='menu'){M.planet=pl;setSec(sec)}
  else{M.pend=sec;M.pendPlanet=pl}
 }
 function setSec(sec){
  if(M.pendPlanet!=null){M.planet=M.pendPlanet;M.pendPlanet=null}
- M.song=SONGS[M.planet]||SONGS[0];M.sec=sec;M.pend=null;M.step=0;M.bar=0;M.loop=0;M.prev=null;
+ M.song=sec==='menu'?HOME:(SONGS[M.planet]||SONGS[0]);M.sec=sec;M.pend=null;M.step=0;M.bar=0;M.loop=0;M.prev=null;
  const c=Math.min(M.cycle,8);
- M.tempo=sec==='shop'?SHOP.tempo:sec==='arena'?M.song.arena+c:sec==='run'?M.song.tempo+c:M.song.tempo*.9;
+ M.tempo=sec==='shop'?SHOP.tempo:sec==='arena'?M.song.arena+c:sec==='run'?M.song.tempo+c:M.song.tempo;
  M.swing=sec==='shop'?SHOP.swing:M.song.swing;M.next=ctx?ctx.currentTime+.06:0;
 }
 M.song=SONGS[0];
@@ -682,7 +714,7 @@ function homeSound(k,arg){
 
 /* ---------- effetti ---------- */
 const S={
- init,engine,surface,ambience,ambTick,thruster,charge,silenceLoops,music,musTick,musFilter,home:homeSound,homeMix,
+ overTheme,init,engine,surface,ambience,ambTick,thruster,charge,silenceLoops,music,musTick,musFilter,home:homeSound,homeMix,
  get ready(){return ready},
  _ctx(){return ctx},
  /* m,s: volumi 0..1 (true/false valgono 1/0) */
@@ -720,12 +752,12 @@ const S={
  es(n,x,z){if(!ready||!ESX[n])return;ESX[n](P(x),att(z),x,z)},
  /* laboratorio musicale (tools/musiclab): espone partiture e strumenti, avvolge gli strumenti per muto/solo/volume. Nel gioco non viene chiamato. */
  _lab(){if(LAB)return LAB;
-  LAB={SONGS,SHOPS,SHOP,MI,UMI,DRK,CQ,NN,M,solo:new Set(),seen:{},orig:MIXO,
+  LAB={SONGS,HOME,SHOPS,SHOP,MI,UMI,DRK,CQ,NN,M,solo:new Set(),seen:{},orig:MIXO,
    H:{CH,MEL,DR,PM,cn,chT,hit,acc,SECB,BSEC,FILL,drumFill,deg,chord,mf,rnd,clamp,MI,UMI,SHOPS,T,N,MT,FM},
    loop(r){LABL=r||null},seek(b){M.bar=b;M.step=0},now(){return ctx?ctx.currentTime:0},
    pause(){if(ctx)ctx.suspend().catch(()=>{})},resume(){if(ctx)ctx.resume().catch(()=>{})},
    go(sec,pl){if(!init())return false;ctx.resume().catch(()=>{});music('none');music(sec,{planet:pl});return true}};return LAB},
- _mus(){return SONGS.map(x=>[x.name,x.ch.length,x.bars*x.spb,x.lead.len,x.bch.length,x.blead.len,8*x.spb]).concat([['shop',SHOPS.ch.length,128,SHOPS.lead.len]])},
+ _mus(){return SONGS.map(x=>[x.name,x.ch.length,x.bars*x.spb,x.lead.len,x.bch.length,x.blead.len,8*x.spb]).concat([['shop',SHOPS.ch.length,128,SHOPS.lead.len],['home',HOME.ch.length,HOME.bars*HOME.spb,HOME.lead.len]])},
  bossPl(i){BP=i|0},
  edie(type,x,z,size){
   if(!ready)return;const v=att(z),p=P(x);
