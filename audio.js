@@ -240,50 +240,37 @@ function DR(at,s,p,v){for(const k in p){const c=p[k][s];if(!c||c==='.')continue;
 /* forma per battuta del tema boss (8 battute) */
 const BSEC=b=>b%8<4?'P':'Q';
 const SONGS=[
-/* FERROX — "Carovana di ferro": avventura nel deserto, la minore con il mi7 che da' un tocco esotico senza scala araba, 118 BPM.
-   Guida l'oud (MI.oud): pizzicato secco, tremolo sulle note lunghe. Basso che rimbalza in ottava, cassa e rullante asciutti,
-   shaker, battimani, archi caldi nel tema B e nella ripresa, rullo di rullante e tom nel ponte. Mix pulito: niente bordone ne' voci.
-   Il motivo comune 1-5-4-2 (la-mi-re-si) apre il tema A. Ai giri alti: tamburello dal 3, battimani su ogni rullante dal 5,
-   oud raddoppiato all'ottava dal 7.
-   Boss "Il Divoraferro": minaccia dal sottosuolo, 96 BPM a mezzo tempo: basso reese che trema, cassa pesante come un cuore,
-   taiko sul terzo tempo, violoncello grave nella prima meta', tremolo d'oud e darbuka che accelera nella seconda. */
- { g:1.2,name:'Carovana di ferro',tempo:118,arena:96,swing:0,div:4,spb:16,bars:32,
-  ch:CH(`Am/16 Am/16 F/16 G/16
-   Am/16 F/16 C/16 G/16 Am/16 F/16 E7/16 E7/16
-   F/16 G/16 Em/16 Am/16 F/16 G/16 E7/16 E7/16
-   Am/16 F/16 C/16 G/16 Am/16 F/16 E7/16 E7/16
-   Dm/16 E7/16 F/16 E7/16`),
-  lead:MEL(`r/64
-   A4/2 E5/2 r/1 D5/2 B4/2 r/1 A4/4 C5/2 | C5/2 A4/2 r/2 C5/2 D5/4 E5/4 | G5/4 E5/2 D5/2 C5/4 D5/4 | B4/8 G4/4 r/4
-   A4/2 E5/2 r/1 D5/2 B4/2 r/1 A4/4 C5/2 | C5/2 A4/2 r/2 F5/2 E5/4 D5/4 | E5/2 D5/2 C5/2 B4/2 G#4/4 B4/4 | E5/12 r/4
-   A5/4 G5/2 F5/2 E5/8 | D5/4 E5/2 F5/2 G5/8 | B5/4 G5/2 E5/2 B4/8 | C5/4 B4/2 C5/2 A4/8 | A5/4 G5/2 F5/2 E5/4 F5/4 | G5/4 F5/2 E5/2 D5/8 | E5/2 F5/2 E5/2 D5/2 C5/2 B4/2 G#4/4 | B4/16
-   A4/2 E5/2 r/1 D5/2 B4/2 r/1 A4/4 C5/2 | C5/2 A4/2 r/2 C5/2 D5/4 E5/4 | G5/4 E5/2 D5/2 C5/4 D5/4 | B4/8 G4/4 r/4
-   A4/2 E5/2 r/1 D5/2 B4/2 r/1 A4/4 C5/2 | C5/2 A4/2 r/2 F5/2 E5/4 D5/4 | E5/2 D5/2 C5/2 B4/2 G#4/4 B4/4 | E5/8 G#5/8
-   D5/4 F5/4 A5/8 | G#5/4 B5/4 E5/8 | A5/4 C6/4 F5/8 | E5/16`),
-  bch:CH(`E5/16 E5/16 F/16 E5/16 Am/16 F/16 Dm/16 E/16`),
-  blead:MEL(`E4/16 | F4/16 | E4/8 D4/8 | E4/16 | B4/8 C5/8 | A4/16 | F5/12 E5/4 | G#4/8 B4/8`),
-  play(a,b,s,at,sp,X,soft){const cy=Math.min(M.cycle||0,8);
-   const oud=(m,d,v)=>{if(d>=6){for(let k=0;k<d;k++)MI.oud(at+k*sp,m,v*(k?.55-.25*k/d:1),0)}else MI.oud(at,m,v,0)};
-   if(X){const ab=(b%8)*16+s,c=this.bch[ab],q=BSEC(b);
-    if(s===0)MI.reese(at,40,sp*15,q==='Q'?1:.8);
-    DR(at,s,{K:'X.....X...X.....',y:'........X.......',G:q==='Q'?'x..x..x.x..x..x.':'',g:q==='Q'?(b%8>=6?'xoxoxoxoxoxoxoxo':'..o...o...o...o.'):''},1);
-    if(c.first)MI.pad(at,chT(c,2),sp*16,.6,600);
-    PM(this.blead,ab,(m,d)=>{if(q==='P')MI.cello(at,m-12,sp*d,.9);else oud(m,d,.95)});
-    if(b%8===7&&s===0)MI.swell(at,sp*16,.7);if(s===0&&b%8===0)MI.crash(at,.5);return}
-   const c=this.ch[a],sec=SECB(b),full=sec==='C';
-   /* oud ritmico: ostinato sulle note dell'accordo nell'intro e nel ponte, piu' leggero sotto la melodia */
-   if((sec==='I'||sec==='R'||sec==='B')&&hit('x.xx.x.xx.x.x.xx',s))MI.oud(at,cn(c,[0,2,1,0,2,3,1,2,0,1,2,0,3,1,2,1][s],3),sec==='B'?.38:.6,s%4?.35:-.35);
-   /* basso che rimbalza in ottava */
-   if(sec!=='I'&&s%2===0)MI.fbass(at,cn(c,0,s%4?3:2),sp*1.6,s%4?.55:.9);else if(sec==='I'&&s===0)MI.sub(at,cn(c,0,2),sp*8,.7);
-   if((sec==='B'||full)&&c.first)UMI.strings(at,chT(c,4),sp*16,full?.75:.6,true);
-   const dr={I:{G:'X.....x.X.......',z:'..o...o...o...o.'},A:{k:'X.......X.x.....',s:'....X.......X...',z:'xoxoxoxoxoxoxoxo',g:'..x.....x.....x.'},
-    B:{k:'X.......X.x.....',s:'....X.......X...',z:'xoxoxoxoxoxoxoxo',c:'....x.......x...'},
-    C:{k:'X.....x.X.x.....',s:'....X.......X..x',z:'xoxoxoxoxoxoxoxo',c:'....x.......x...',g:'..x..x..x.....x.'},
-    R:{k:'X.......X.......',S:b===31?'xxxxxxxxXXXXXXXX':b===30?'x.x.x.x.x.x.x.x.':'....x.......x...',z:'xoxoxoxoxoxoxoxo'}}[sec];
-   DR(at,s,dr,1);if(sec==='R'&&b===31&&s>=12)MI.tom(at,52-(s-12)*3,.7);
-   if(s===0&&(b===4||b===12||b===20||b===28))MI.crash(at,.55);
-   if(cy>=2&&sec!=='I')DR(at,s,{m:'..x...x...x...x.'},.7);if(cy>=4&&sec!=='I'&&(s===4||s===12))MI.clap(at,.6);
-   PM(this.lead,a,(m,d)=>{oud(m,d,1);if(full)MI.pluck(at,m-12,.35,.3);if(cy>=6&&sec!=='I')MI.oud(at,m+12,.35,.5)})}},
+/* FERROX — "Ferro e polvere": canzone di lavoro in 7/8 (4+4+6), mi frigio dominante. Incudine nel groove, slide distorta,
+   fischio del deserto, basso a ostinato. Boss "Il Divoraferro": marcia meccanica, chitarre stoppate, slide all'ottava. */
+ { g:1.1,name:'Ferro e polvere',tempo:100,arena:112,swing:0,div:4,spb:14,bars:32,
+  ch:CH(`Em/14 Em/14 F/14 Em/14
+   Em/14 Em/14 F/14 Em/14 Am/14 G/14 F/14 E/14
+   C/14 D/14 Em/14 Em/14 C/14 D/14 B7/14 E/14
+   Em/14 Em/14 F/14 Em/14 Am/14 G/14 F/14 E/14
+   F/14 F/14 E/14 E/14`),
+  lead:MEL(`r/56
+   E5/4 B4/4 A4/6 | G4/4 A4/2 B4/2 C5/6 | F5/4 E5/4 C5/6 | B4/10 r/4 | A4/4 C5/4 E5/6 | D5/4 B4/4 G4/6 | A4/4 C5/2 B4/2 A4/6 | G#4/4 B4/4 E5/6
+   E5/6 G5/4 E5/4 | F#5/6 A5/4 F#5/4 | G5/4 F#5/4 E5/6 | B4/10 r/4 | E5/4 G5/4 C6/6 | B5/4 A5/4 F#5/6 | A5/4 F#5/4 D#5/6 | E5/10 r/4
+   E5/4 B4/4 A4/6 | G4/4 A4/2 B4/2 C5/6 | F5/4 E5/4 C5/6 | B4/10 r/4 | A4/4 C5/4 E5/6 | D5/4 B4/4 G4/6 | A4/4 C5/2 B4/2 A4/6 | G#4/4 B4/4 E5/6
+   r/56`),
+  bch:CH(`Em/14 F/14 Em/14 D/14 Em/14 F/14 G/14 F/14`),
+  blead:MEL(`E5/2 E5/2 G5/2 E5/2 B5/6 | A5/4 G5/2 F5/2 E5/6 | E5/2 E5/2 G5/2 B5/2 D6/6 | C6/4 B5/2 A5/2 F#5/6 | E6/4 D6/2 C6/2 B5/6 | A5/4 C6/2 B5/2 A5/6 | G5/4 B5/2 A5/2 G5/6 | F5/4 E5/4 F5/6`),
+  bp:[[0,0,3],[4,12,2],[8,0,2],[10,7,2],[12,12,2]],
+  play(a,b,s,at,sp,X,soft){
+   if(X){const ab=(b%8)*14+s,c=this.bch[ab],q=BSEC(b);
+    DR(at,s,{K:'X.......X.x...',S:'....X......X..',h:'xxxxxxxxxxxxxx',a:'..x...x...x..x',y:s===0&&b%4===0?'X':''},1);
+    if(s===0&&b%8===0)MI.crash(at,.8);if(hit('x.x.x.xx..x.x.',s))MI.gtr(at,cn(c,0,2),sp*1.6,.85,true);
+    if(c.first)MI.gtr(at,cn(c,0,2),sp*12,.55,false);
+    const bp=this.bp.find(x=>x[0]===s);if(bp)MI.reese(at,cn(c,0,1)+bp[1],sp*bp[2],.8);
+    PM(this.blead,ab,(m,d)=>{MI.slide(at,m,sp*d,1,this._pb);this._pb=m;if(q==='Q')MI.slide(at,m-12,sp*d,.5)});return}
+   const c=this.ch[a],sec=SECB(b);
+   if(c.first)MI.pad(at,chT(c,3),sp*c.d*1.5,soft?1.4:.7,soft?900:1100);
+   if(!soft){DR(at,s,{k:sec==='I'?'X.............':'X.......X.x...',s:sec==='I'?'':'....X......X..',h:'x.x.x.x.x.x.x.',z:'.x.x.x.x.x.x.x',a:sec==='B'?'..o.....o.....':'..x.....x.....'},1);
+    if(s===0&&b%8===4)MI.crash(at,.55);if(FILL(b)&&s>=10)MI.tom(at,40+s,.5)}
+   const bp=this.bp.find(x=>x[0]===s);if(bp&&(!soft||s===0))MI.fbass(at,cn(c,0,2)+bp[1],sp*bp[2],soft?.8:1);
+   if(sec==='B'&&!soft&&s%2===0)MI.pluck(at,cn(c,[0,2,1,3,2,4,1][s/2],4),.55,s%4?.3:-.3);
+   PM(this.lead,a,(m,d)=>{if(soft)MI.whistle(at,m,sp*d,.7);else{MI.slide(at,m,sp*d,sec==='B'?1:.85,this._pl);if(sec!=='B')MI.whistle(at,m+12,sp*d,.25)}this._pl=m})}},
+
 /* NIVALIS — "Cieli di vetro": fa lidio, ostinato di campane di vetro in 3 contro 16, ocarina, archi lontani, spazzole.
    Boss "Il Serafino": re minore, archi in ostinato, taiko, campane che cadono. */
  { g:1.15,name:'Cieli di vetro',tempo:84,arena:98,swing:0,div:4,spb:16,bars:32,
