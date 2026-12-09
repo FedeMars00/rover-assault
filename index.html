@@ -14,7 +14,7 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=e8e06f38fcdc" as="script">
+<link rel="preload" href="game.js?v=454f5096c55c" as="script">
 <link rel="preload" href="audio.js?v=2dac4bbd749e" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -165,11 +165,6 @@ svg{display:block}
 #sub .pip i.k{background:#333}
 #crit{position:absolute;left:14px;top:calc(var(--pt) + 64px);font-size:11px;font-weight:800;color:#fff;background:var(--red);padding:2px 6px 1px;animation:bl .4s steps(2) infinite;letter-spacing:.08em}
 @keyframes bl{50%{opacity:0}}
-#gBtn{position:absolute;right:16px;bottom:calc(var(--pb) + 146px);pointer-events:auto;padding:11px 14px 12px;font-size:16px;display:grid;justify-items:center;gap:6px;--bg:var(--cyan);--bg2:var(--teal);--bd:#fff;animation:gp .35s steps(2) infinite}
-#gBtn .gt{display:flex;gap:8px;align-items:center}
-#gBtn svg{width:20px;height:20px}
-#gBtn .gm{width:100%;height:5px;background:#000}
-#gBtn .gm i{display:block;height:100%;background:#fff;transform-origin:left}
 @keyframes gp{50%{--bd:var(--red)}}
 /* ===== ARSENALE DA CAMPO =====
    chiuso: "caricatore" agganciato al bordo (di serie a destra, .armR su #app); aperto: rastrelliera in pausa.
@@ -277,7 +272,6 @@ svg{display:block}
 #vig{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(var(--red) 0 25%,transparent 0 100%) 0 0/4px 4px;-webkit-mask:radial-gradient(ellipse at center,transparent 55%,#000 100%);mask:radial-gradient(ellipse at center,transparent 55%,#000 100%)}
 #vig.hit{animation:vh .4s steps(4)}@keyframes vh{0%{opacity:1}100%{opacity:0}}
 #lowV{display:none}
-#flashO{display:none}
 #fly{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .flyc{position:absolute;left:0;top:0;width:16px;height:16px;background:var(--amb);box-shadow:inset -3px -3px 0 0 var(--org),inset 3px 3px 0 0 var(--yel);clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);will-change:transform}
 .dn{position:absolute;left:0;top:0;font-weight:800;font-size:16px;line-height:1;color:#fff;text-shadow:2px 0 0 var(--red),-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000;white-space:nowrap;will-change:transform,opacity}
@@ -703,7 +697,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 @media(max-width:360px){.hpw{max-width:none}}
 @media(max-height:700px){#route{top:calc(var(--pt) + 66px)}#sub{top:calc(var(--pt) + 112px)}#bossH{top:calc(var(--pt) + 110px)}#toasts{top:calc(var(--pt) + 146px)}.sheet{max-height:calc(var(--vh) * 66)}#shop .sheet{height:calc(var(--vh) * 64);max-height:calc(var(--vh) * 64)}.logo span{font-size:42px}.pc{width:276px;display:grid;grid-template-columns:120px minmax(0,1fr);grid-auto-rows:min-content;column-gap:10px;row-gap:2px;padding:0 10px 0 0;align-items:start}.pvw{grid-row:1/span 6;margin:0;border-bottom:0;border-right:2px solid var(--b);align-self:stretch}.pvw canvas{aspect-ratio:auto;width:100%;height:100%;min-height:124px;object-fit:contain}.pc b{margin-top:9px;font-size:17px}.pc small{font-size:12px}.pst{margin-top:2px}.pc .st,.pc .ub{margin:4px 0 9px}.pc .st{justify-self:start}.pvw .sgl{white-space:normal;width:86%;text-align:center;font-size:9px;line-height:1.1}.pc.sel .pvw::before{left:12%;top:14%}.pc.sel .pvw::after{right:12%;bottom:14%}.pc .lk{right:auto;left:96px}}
 @media(min-width:700px){#top,#route{max-width:620px;margin:0 auto;left:0;right:0}#route{left:14px;right:14px}}
-@media(prefers-reduced-motion:reduce){.prompt,.prompt::before,.finger svg,.finger .rip,.hints,.hk g,.nd.cur b,#crit,.hp.low,#gBtn{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.prompt,.prompt::before,.finger svg,.finger .rip,.hints,.hk g,.nd.cur b,#crit,.hp.low{animation:none!important}}
 
 /* ===== mercante: bar tiki in legno, ottone e crema (colori fissi, uguali su ogni pianeta) ===== */
 #shop{--wd:#1d110b;--wd2:#26160e;--wd3:#3a2214;--brs:#c8843a;--gld:#ffc83d;--crm:#fff0d6;--crd:#e9d2ad;--cor:#ff6a3d;--shd:#0c0604;--dim:#e3c9a3;padding-top:calc(var(--pt) + 10px)}
@@ -996,12 +990,11 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
   <div id="sub" class="px" hidden></div>
   <div id="bossH" hidden><div class="bn"><b id="bossN"></b><small id="bossS"></small></div><div class="bb px"><i id="bossTr"></i><i id="bossI"></i><span class="half"></span></div></div>
   <div id="crit" hidden data-en="CRITICAL HEALTH">SALUTE CRITICA</div>
-  <button id="gBtn" class="btn" hidden><span class="gt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v4M20 12v3"/></svg><span data-en="OPEN GATE">APRI VARCO</span></span><span class="gm"><i id="gMeter"></i></span></button>
   <div id="drT" hidden><span data-en="DRONES">DRONI</span><b>0 s</b><i></i></div>
   <button id="armTab" aria-label="Apri l'arsenale" data-en-aria="Open the arsenal"><span id="armCur"></span><span class="tCh" data-en="GUNS">ARMI</span></button>
   <div id="armDr" hidden><div class="drBack"></div><div class="drPan"><div class="drHd"><span class="dT"><b data-en="ARSENAL">ARSENALE</b><small><em id="armCnt">0/20</em> · <span data-en="GAME PAUSED">GIOCO IN PAUSA</span></small></span><button class="ib" id="armX" aria-label="Chiudi" data-en-aria="Close">✕</button></div><div id="armHero"></div><div class="dSec"><span data-en="WEAPON RACK">RASTRELLIERA</span><span data-en="tap to equip">tocca per equipaggiare</span></div><div id="bar"></div></div></div>
 </div>
-<div id="vig"></div><div id="lowV"></div><div id="fly"></div><div id="flashO"></div>
+<div id="vig"></div><div id="lowV"></div><div id="fly"></div>
 <div id="banner"></div>
 <div id="cin" hidden aria-live="polite"><i class="lb t"></i><i class="lb b"></i><p id="cinL"></p><div id="cinC"><svg class="ce" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="#e8fff6"><rect x="4" y="3" width="4" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="2"/><rect x="2" y="7" width="8" height="1"/><rect x="4" y="8" width="4" height="1"/></g><rect x="5" y="4" width="2" height="4" fill="#8a1420"/></svg><small id="cinK"></small><b id="cinN"></b><em id="cinS"></em><span id="cinF"></span></div></div>
 <div id="toasts"></div>
@@ -1159,6 +1152,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
 <script src="audio.js?v=2dac4bbd749e"></script>
-<script src="game.js?v=e8e06f38fcdc"></script>
+<script src="game.js?v=454f5096c55c"></script>
 </body>
 </html>

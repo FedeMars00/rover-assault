@@ -131,8 +131,6 @@ const ZK={
  reroll:['Vediamo cosa c’è in fondo alla stiva...','Merce nuova, appena scaricata!','Ho trovato altra roba sotto il bancone.','Rimescolo tutto. Anche le offerte.'],
  rerollMany:['Ancora? La stiva non è infinita. Il tuo portafoglio nemmeno.','Stai cercando qualcosa di preciso, eh? Lo vedo dagli occhi. Dai fari.','A questo ritmo mi svuoti la nave. Continua pure.'],
  rep:['Caricatore allargato! Più colpi, meno pensieri.','Ci ho saldato un serbatoio in più. Non chiedermi dove.','Più capienza, stessa grinta. Il primo nemico che vedi lo ringrazierà. Si fa per dire.'],
- repBl:['Il blaster non si scarica mai. L’ho tarato io, ovvio.'],
- repAll:['Tutto l’arsenale carico. Sconto incluso!','Tutte piene. Sei un deposito di munizioni ambulante.'],
  tab:{of:['Il pieno te lo faccio gratis a ogni sosta. Qui, se vuoi, allargo il caricatore.','Più capienza, meno pause: +25% di colpi a livello. Offerta della casa. Quasi.'],
   am:['Le tue armature. Tocca la i per leggere il potere di ognuna.','Cambia corazza quando vuoi: al Lv.3 ognuna ha un potere diverso.']},
  /* consigli quando il cliente non tocca niente per un po': prima quelli del pianeta, poi quelli generali */

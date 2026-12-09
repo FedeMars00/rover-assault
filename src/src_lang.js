@@ -249,8 +249,6 @@ LGEN.ZK={
  reroll:['Let’s see what’s at the bottom of the hold...','Fresh goods, just unloaded!','Found more stuff under the counter.','I’ll shuffle everything. The deals too.'],
  rerollMany:['Again? The hold isn’t bottomless. Neither is your wallet.','Looking for something specific, huh? I can see it in your eyes. Your headlights.','At this rate you’ll empty my ship. Keep going.'],
  rep:['Bigger magazine! More shots, fewer worries.','I welded on an extra drum. Don’t ask where.','More capacity, same grit. The first enemy you meet will thank you. Figuratively.'],
- repBl:['The blaster never runs dry. I tuned it myself, obviously.'],
- repAll:['Your whole arsenal is loaded. Discount included!','All full. You’re a walking ammo depot.'],
  tab:{of:['Refills are on the house at every pit stop. Here I can enlarge your magazine.','More capacity, fewer pauses: +25% shots per level. On the house. Almost.'],
   am:['Your armor. Tap the i to read each one’s power.','Swap armor whenever you like: at Lv.3 each one has a different power.']},
  tip:[
