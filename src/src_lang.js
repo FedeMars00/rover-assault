@@ -99,7 +99,7 @@ const LGEN={
   'A furnace planet. Life here is mineral: rock creatures that feed on the heat of the lava flows and turn back to stone as they cool. Every eruption is a birth, every crust a graveyard.',
   'A world that has reached its end. A crimson sea has drowned everything, thousands of crosses of light mark where life dissolved, and threads of fire rain down from the sky. The creatures left are fragments of an ancient mind that shattered: they try to piece themselves together by absorbing every glimmer, and your rover is the brightest thing in centuries.'],
  COINT:[{n:'Common'},{n:'Uncommon'},{n:'Rare'},{n:'Super rare'},{n:'Ultra rare'}],
- STX:{gelo:{n:'FROST'},torpore:{n:'TORPOR'},visco:{n:'STUCK'},fuoco:{n:'BURNING'},veleno:{n:'POISON'},spine:{n:'SPINES'},acido:{n:'ACID'},risucchio:{n:'DRAIN'},emp:{n:'EMP'},gelarma:{n:'FROZEN GUN'},buio:{n:'DARKNESS'},cenere:{n:'ASH'},abbaglio:{n:'GLARE'}},
+ STX:{gelo:{n:'SLOWED'},torpore:{n:'SLOWED'},visco:{n:'SLOWED'},fuoco:{n:'BURNING'},veleno:{n:'BURNING'},spine:{n:'BURNING'},acido:{n:'CORRODED'},risucchio:{n:'CORRODED'},emp:{n:'JAMMED'},gelarma:{n:'JAMMED'},buio:{n:'BLINDED'},cenere:{n:'BLINDED'},abbaglio:{n:'BLINDED'}},
  ES:{
   bullone:{n:'Induction Core',d:'Plasma compressed by magnetic rings: hits hard and shoves the rover out of its lane.'},
   tracciante:{n:'Ion Pulse',d:'The radar locks onto a lane, then fires three ion pulses. The EMP jams your gun.'},
@@ -142,7 +142,7 @@ const LGEN={
 /* Battute di Zarko in inglese: stessa forma di ZK (stessi elenchi, stesse posizioni, stessi segnaposto). */
 LGEN.ZK={
  first:['Welcome aboard! I’m Zarko, star merchant. Tap an item and I’ll put it on the counter for you.',
-  'Supplies, like the shield, last for the whole next loop. I reload your ammo in the next tab.',
+  'Supplies, like the shield, last for the whole next loop. I refill your ammo for free at every pit stop.',
   'The more you spend, the bigger the discount. I know: I’m too nice for this business.'],
  plFirst:['Ferrox, the old Halvar mine. The machines are still working: they just work against you now.',
   'Nivalis! Everything that hits you here freezes something: your treads, your gun, your mood.',
@@ -206,7 +206,7 @@ LGEN.ZK={
  noKey:['Seen the green gates? With the {pianeta} key you open them and find the rich detours.'],
  pitch:{ventaglio:['The Spread covers every lane. Perfect against swarms.','Five shots in a fan: no swarm gets away.'],
   perforante:['The Piercer punches through entire columns of enemies.','Line them up and the Piercer does the rest. It’s its hobby.'],
-  drone:['A little flying friend: from one up to four drones!','Drones launch from the weapons drawer and fire on their own. They cost ammo, but what company!'],
+  drone:['A little flying friend: from one up to four drones!','Drones take off on their own when the brawl gets serious. They cost ammo, but what company!'],
   mortaio:['Arcing grenades, perfect against anyone hiding.','The Mortar strikes from above. Armored types hate surprises.'],
   ricerca:['Seeker missiles find their target even if you get distracted.','Fire and think about something else: Seekers aim better than you. No offense.'],
   criogeno:['The Cryo freezes everything. Even my jokes.','It slows enemies and makes them brittle. Cold but effective, like me in the morning.'],
@@ -248,10 +248,10 @@ LGEN.ZK={
   'You’re {manca} coins short. I don’t do credit: my last customer on credit is in the scrap graveyard.','I’m a merchant, not a charity. You’re {manca} coins short.'],
  reroll:['Let’s see what’s at the bottom of the hold...','Fresh goods, just unloaded!','Found more stuff under the counter.','I’ll shuffle everything. The deals too.'],
  rerollMany:['Again? The hold isn’t bottomless. Neither is your wallet.','Looking for something specific, huh? I can see it in your eyes. Your headlights.','At this rate you’ll empty my ship. Keep going.'],
- rep:['Magazine full! Fire responsibly.','Fresh ammo, just arrived.','All filled up. The first enemy you meet will thank you. Figuratively.'],
- repBl:['Blaster reloaded. Even the classics get hungry.'],
+ rep:['Bigger magazine! More shots, fewer worries.','I welded on an extra drum. Don’t ask where.','More capacity, same grit. The first enemy you meet will thank you. Figuratively.'],
+ repBl:['The blaster never runs dry. I tuned it myself, obviously.'],
  repAll:['Your whole arsenal is loaded. Discount included!','All full. You’re a walking ammo depot.'],
- tab:{of:['This is where you reload ammo. The blaster too: nothing’s free, not even the old faithful.','An empty gun is just an ornament. Reload here.'],
+ tab:{of:['Refills are on the house at every pit stop. Here I can enlarge your magazine.','More capacity, fewer pauses: +25% shots per level. On the house. Almost.'],
   am:['Your armor. Tap the i to read each one’s power.','Swap armor whenever you like: at Lv.3 each one has a different power.']},
  tip:[
   ['The Lookout marks you with a red laser first: when you see it on your lane, change lanes.','The Crusher’s bolts shove you sideways: watch where you end up.',

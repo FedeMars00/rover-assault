@@ -57,7 +57,7 @@ const WORDER=Object.keys(WEAPONS);
 /* Armature: una per pianeta, ognuna con la sua storia. Livelli 0-2: difesa +5% e salute +15 a livello, nuovi pezzi sul rover;
  livello 3: forma completa con elemento animato e potere passivo. Il kit 3D di ognuna e' in armorKit(). */
 const ARMORS={
- telaio:{name:'Telaio grezzo',pl:-1,price:0,def:0,hp:0,pas:'',col:[0x666b72,0xf2c230],glow:0x6c7a88},
+ telaio:{name:'Telaio grezzo',pl:-1,price:0,def:0,hp:0,pas:'',col:[0x2d5f78,0xf2c230],glow:0x37e0ff},
  rottame:{name:'Scocca Rottamaia',pl:0,price:500,def:.08,hp:20,col:[0x504b46,0xd9822b],glow:0xffb347,
   tag:'Lamiere di guerra saldate a mano',
   lore:'Gli scavatori di Ferrox la saldano con le lamiere dei mezzi caduti nella guerra delle miniere. Ogni pezza porta inciso un nome: chi la indossa si porta dietro tutto il convoglio.',
@@ -145,12 +145,20 @@ if(SV.musV!==1){SV.mus=true;SV.musV=1}
 if(SV.muted){SV.mus=false;SV.sfx=false;SV.muted=false}
 /* volumi 0..100 (prima erano interruttori): migrazione una volta */
 if(SV.mvol==null){SV.mvol=SV.mus===false?0:80;SV.svol=SV.sfx===false?0:100}
-const volSync=()=>{SV.mus=SV.mvol>0;SV.sfx=SV.svol>0;SND.setPrefs(SV.mvol/100,SV.svol/100)};
+const volSync=()=>{SV.mus=SV.mvol>0;SV.sfx=SV.svol>0;if(SND.setEco)SND.setEco(!!SV.eco);SND.setPrefs(SV.mvol/100,SV.svol/100)};
 for(const id in SV.weapons){const w=SV.weapons[id];if(w.cond==null)w.cond=100;delete w.ammo}
+if(SV.weapons.blaster)SV.weapons.blaster.cond=100;SV.cap=SV.cap||{};
 if(SV.sel==='drone')SV.sel='blaster';delete SV.droneOn;
 SV.keys=SV.keys||{};if(SV.fx==null)SV.fx=true;delete SV.gfx;if(SV.gadgets&&SV.gadgets.chiave){SV.keys[0]=1;delete SV.gadgets.chiave}
 {const AM={magnete:'rottame',linfa:'brina',egida:'corteccia',specchio:'brace',bastione:'velo'};for(const k in AM)if(SV.armors[k]!=null){const n=AM[k];SV.armors[n]=Math.max(SV.armors[n]??-1,SV.armors[k]);delete SV.armors[k]}if(AM[SV.worn])SV.worn=AM[SV.worn]}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
+/* K3: copia di riserva in IndexedDB (scritta al massimo ogni 3 s) e richiesta di archiviazione persistente */
+const IDB={db:null,t:0,pend:false,open(cb){if(this.db)return cb(this.db);try{const r=indexedDB.open('rover_assault',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{this.db=r.result;cb(this.db)};r.onerror=()=>{}}catch(e){}},
+ put(v){this.open(db=>{try{db.transaction('s','readwrite').objectStore('s').put(v,KEY)}catch(e){}})},
+ get(cb){this.open(db=>{try{const q=db.transaction('s').objectStore('s').get(KEY);q.onsuccess=()=>cb(q.result)}catch(e){}})}};
+const save=()=>{let j;try{j=JSON.stringify(SV);localStorage.setItem(KEY,j)}catch(e){}if(j&&!IDB.pend){IDB.pend=true;setTimeout(()=>{IDB.pend=false;try{IDB.put(JSON.stringify(SV))}catch(e){}},3000)}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+/* se il salvataggio locale e' sparito (dati del browser cancellati) ma la copia di riserva c'e', si ripristina */
+try{if(!localStorage.getItem(KEY))IDB.get(v=>{if(v&&!localStorage.getItem(KEY)){try{localStorage.setItem(KEY,v);location.reload()}catch(e){}}})}catch(e){}
 if(!SV.runSpeeds||typeof SV.runSpeeds!=='object'||Array.isArray(SV.runSpeeds))SV.runSpeeds={};
 /* ================= LINGUA (italiano / inglese) =================
  Ogni testo scritto nel codice passa da $t('italiano','english'). I dati (armi, armature, bestiario, zone, colpi nemici,
@@ -158,7 +166,7 @@ if(!SV.runSpeeds||typeof SV.runSpeeds!=='object'||Array.isArray(SV.runSpeeds))SV
  Primo avvio: lingua del browser; chi aveva gia' un salvataggio resta in italiano. */
 if(SV.lang!=='it'&&SV.lang!=='en')SV.lang=(SV.earned||SV.kills||SV.coins)?'it':(/^it\b/i.test(navigator.language||'')?'it':'en');
 let EN=SV.lang==='en';
-const $t=(it,en)=>EN?en:it,NF=n=>Math.round(n).toLocaleString(EN?'en-US':'it-IT');
+const $t0=(a,b)=>[a,b];const $t=(it,en)=>EN?en:it,NF=n=>Math.round(n).toLocaleString(EN?'en-US':'it-IT');
 /* SOLO SVILUPPO: 50.000 monete una tantum per provare il gioco. Mettere DEV_GOLD=0 prima del rilascio. */
 const DEV_GOLD=0;if(DEV_GOLD&&!SV.devGold){SV.coins+=DEV_GOLD;SV.devGold=1;save()}
 /* SOLO SVILUPPO: 200.000 monete e tutte le armi al livello 5 (una tantum). Mettere DEV_KIT=false prima del rilascio. */
@@ -167,6 +175,12 @@ const DEV_KIT=false;if(DEV_KIT&&!SV.devKit){SV.coins+=200000;for(const id in WEA
 if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp:0,cond:100};SV.devBl1=1;save()}
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
+/* L1: versione visibile in Opzioni > INFO */
+const VERSION='1.1.0 · 2026-12-09';
+/* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
+const ERRK='ra_errlog';
+function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
+addEventListener('error',e=>errLog((e.message||'error')+' @'+(e.lineno||0)+':'+(e.colno||0)));addEventListener('unhandledrejection',e=>errLog('promise: '+(e.reason&&e.reason.message||e.reason)));
 const DEV_CYC=0;
 const DEV_PL=false;if((DEV_PL||DEV_CYC)&&SV.planets<PLANETS.length){SV.planets=PLANETS.length;save()}
 /* SOLO SVILUPPO: munizioni piene per tutte le armi possedute a ogni nuova partita. Mettere DEV_AMMO=false prima del rilascio. */
@@ -179,6 +193,11 @@ const fastEligible=(p,unlocked,debug,ascended)=>Number.isInteger(p)&&p>=0&&p<PLA
 const canFast=p=>fastEligible(p,SV.planets,DEV_PL||DEV_CYC,SV.imp&&SV.imp[p]);
 const selectedSpeed=p=>canFast(p)&&SV.runSpeeds[p]===1.5?1.5:1;
 let runSpeed=1;
+/* C2: partenza avanzata verso l'Ascesa: chi ha raggiunto il giro N su un pianeta puo' partire dal giro N-2 (al massimo il 3) */
+const advLoop=p=>Math.min(3,Math.max(1,(SV.best[p]||0)-2)),advOn=p=>!!(SV.adv&&SV.adv[p])&&advLoop(p)>1;
+function renderStartAt(un){const el=ui('startAt'),p=SV.planet,a=advLoop(p);el.hidden=!un||a<2;if(el.hidden)return;const on=advOn(p);
+ ui('stAdvN').textContent=$t(`GIRO ${a}`,`LOOP ${a}`);el.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.st==='1')===on)));
+ ui('startHint').textContent=on?$t(`Parti dal giro ${a}: l'Ascesa resta al giro 5, le monete dei giri saltati non si guadagnano.`,`Start at loop ${a}: the Ascent is still at loop 5, skipped loops earn no coins.`):$t('Dal giro 1 guadagni tutte le monete del percorso.','From loop 1 you earn every coin along the way.')}
 function renderRunSpeed(){
  const p=SV.planet,eligible=canFast(p),speed=selectedSpeed(p);
  for(const b of ui('runSpeed').querySelectorAll('[data-speed]')){
@@ -1689,13 +1708,15 @@ const passive=id=>SV.worn===id&&(SV.armors[id]||0)>=3;
 /* esperienza per livello: circa il doppio di prima, e cresce piu' in fretta verso il 10 (L1 16, L5 248, L9 672) */
 const need=L=>Math.round(16*Math.pow(L,1.7));
 /* la barra e' la scorta di munizioni (0-100%) per tutte le armi, blaster compreso (si ricarica da Zarko) */
-const broken=id=>!!SV.weapons[id]&&SV.weapons[id].cond<=0;
+const broken=id=>id!=='blaster'&&!!SV.weapons[id]&&SV.weapons[id].cond<=0;
+/* D1: capacita' del caricatore comprata da Zarko (0..3, +25% ciascuna): il consumo per colpo si divide per capMul */
+const CAPMAX=3,capLv=id=>(SV.cap&&SV.cap[id])|0,capMul=id=>1+.25*capLv(id),capCost=id=>Math.max(120,Math.ceil(WEAPONS[id].price*.3*(capLv(id)+1)));
 /* arma di ripiego quando quella in uso e' scarica: il blaster se ha colpi, altrimenti la piu' carica (mai il drone) */
 const wBackup=()=>broken('blaster')||!SV.weapons.blaster?WORDER.filter(k=>k!=='drone'&&SV.weapons[k]&&!broken(k)).sort((a,b)=>SV.weapons[b].cond-SV.weapons[a].cond)[0]||null:'blaster';
 const condMul=c=>1;
 const condCol=c=>c>=50?'#7dffb0':c>=25?'#ffc23d':'#ff4d5e';
 const repCost=id=>{const w=SV.weapons[id];return Math.ceil((100-w.cond)*WEAPONS[id].rep*(1+.12*(w.lvl-1))*PL.coin*(1-zDisc()))};
-function wearW(id,v){const w=SV.weapons[id];if(!w)return;const o=w.cond;w.cond=Math.max(0,w.cond-v);if(Math.floor(o)!==Math.floor(w.cond))barDirty=true;
+function wearW(id,v){const w=SV.weapons[id];if(!w||id==='blaster')return;v/=capMul(id);const o=w.cond;w.cond=Math.max(0,w.cond-v);if(Math.floor(o)!==Math.floor(w.cond))barDirty=true;
  if(o>=25&&w.cond<25&&w.cond>0)toast($t(`${WEAPONS[id].name}: munizioni in esaurimento`,`${WEAPONS[id].name}: ammo running low`),'warn')}
 function breakWeapon(id){
  const p=new V3(0,0,R.muzZ*.5).applyMatrix4(R.bar.matrixWorld);fx.smoke(p.x,p.y,p.z,0x3d3f46,3,.35,{scroll:0});
@@ -1716,7 +1737,13 @@ const WTF={};for(const id in WTIER){const [a,b]=WTIER[id];let p=0;WTF[id]=[...Ar
 const wDmgScale=(id,L)=>(WTF[id]?WTF[id][clamp(L,1,10)-1]:1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
 const wst=id=>{const L=(SV.weapons[id]||{lvl:1}).lvl,W=WEAPONS[id];return{L,dmg:W.dmg*wDmgScale(id,L),rate:W.rate/(1+.06*(L-1))}};
 let D={hp:1,dmg:1,fire:1,rate:1};
-function calcDiff(){D={hp:PL.hp*(1+.35*cycle),dmg:PL.dmg*(1+.12*cycle),fire:1+.15*cycle,rate:1+.22*cycle}}
+function calcDiff(){D={hp:PL.hp*(1+.35*cycle),dmg:PL.dmg*(1+.12*cycle),fire:1+.15*cycle,rate:1+.22*cycle};
+ /* F2: primo giro di un pianeta mai giocato = giro di ambientamento */
+ if(cycle===0&&!(SV.best[SV.planet]>0)){D.hp*=.85;D.dmg*=.9}
+ /* F4: dopo 3 sconfitte di fila allo stesso giro dello stesso pianeta il danno nemico cala (-10% a sconfitta, al massimo -30%); non dichiarato */
+ const fl=SV.fl&&SV.fl[SV.planet];if(fl){if(cycle>fl.c)delete SV.fl[SV.planet];else if(cycle===fl.c)D.dmg*=1-Math.min(.3,Math.max(0,fl.n-2)*.1)}
+ /* F7: difficolta' rilassata = meta' danno nemico */
+ if(SV.relax)D.dmg*=.5}
 /* monete a 5 rarita': il valore medio resta quello di prima (economia invariata), cambia solo come e' distribuito */
 const coinVal=()=>Math.max(1,2*PL.coin*(1+.12*cycle));
 const COINT=[{v:1,n:'Comune'},{v:5,n:'Non comune'},{v:10,n:'Rara'},{v:20,n:'Super rara'},{v:50,n:'Ultra rara'}],COINB=[1,.18,.05,.012,.0025],COINP=new Map();
@@ -1743,8 +1770,8 @@ function toast(t,type){if(window.__txtLog)window.__txtLog.push('T:'+t);const box
  else{box.innerHTML='';const el=document.createElement('div');el.className=cls;el.textContent=t;box.appendChild(el);toastEl=el}
  const el=toastEl;toastTO=setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();if(toastEl===el)toastEl=null},260)},2400)}
 let bannerTO=0;
-function banner(t,sub,pl){if(window.__txtLog)window.__txtLog.push('B:'+t+' / '+(sub||''));const b=ui('banner');b.innerHTML='';const bb=document.createElement('div');bb.className='bb';const s=document.createElement('span');s.textContent=t.toUpperCase();bb.append(s);if(sub){const m=document.createElement('small');m.textContent=sub;bb.append(m)}b.append(bb);b.className='';void b.offsetWidth;const k=pl?' pl':'';b.className='in'+k;clearTimeout(bannerTO);bannerTO=setTimeout(()=>{b.className='out'+k},pl?2700:1700)}
-function flashScreen(col,a,dur){PP.flc.set(col||'#fff');PP.fl=(a==null?1:a)*(SV.fx?1:.45);PP.flD=1/(dur||.35)*(a==null?1:a);return;const f=ui('flashO');f.style.background=col||'#fff';f.style.transition='none';f.style.opacity=a==null?1:a;void f.offsetWidth;f.style.transition=`opacity ${dur||.35}s ease-out`;f.style.opacity=0}
+function banner(t,sub,pl){if(window.__txtLog)window.__txtLog.push('B:'+t+' / '+(sub||''));const b=ui('banner');b.innerHTML='';const bb=document.createElement('div');bb.className='bb';const s=document.createElement('span');s.textContent=t.toUpperCase();bb.append(s);if(sub){const m=document.createElement('small');m.textContent=sub;bb.append(m)}b.append(bb);b.className='';void b.offsetWidth;const k=pl?' pl':'';b.className='in'+k;clearTimeout(bannerTO);bannerTO=setTimeout(()=>{b.className='out'+k},pl?2000:1200)}
+function flashScreen(col,a,dur){PP.flc.set(col||'#fff');PP.fl=Math.min(SV.lowFl?.3:.6,(a==null?1:a)*(SV.fx?1:.45));/* I5: mai oltre il 60% (30% con RIDUCI LAMPI) */if(SV.lowFl)dur=Math.max(dur||.35,.5);PP.flD=1/(dur||.35)*(a==null?1:a);return;const f=ui('flashO');f.style.background=col||'#fff';f.style.transition='none';f.style.opacity=a==null?1:a;void f.offsetWidth;f.style.transition=`opacity ${dur||.35}s ease-out`;f.style.opacity=0}
 let lvupIds=new Set();
 /* ===== ARSENALE DA CAMPO (tendina armi) =====
    chiusa: "caricatore" agganciato al bordo (di serie a destra) con arma in uso, Lv, munizioni a tacche ed esperienza;
@@ -1760,7 +1787,7 @@ function renderBar(){
  const hero=ui('armHero');hero.style.setProperty('--wc',hex(W.col));
  hero.innerHTML=`<div class="hTop"><span class="hIc">${ICON[id]}</span><span class="hTx"><small>${$t('IN USO','EQUIPPED')}</small><b>${W.name}</b><span class="hLv"><em>Lv.${w.lvl}</em><span class="pips">${'<i></i>'.repeat(10)}</span></span></span></div>`+
   `<p class="hD">${W.desc}</p>`+
-  `<div class="hM"><span class="ml">${$t('MUNIZIONI','AMMO')}</span><span class="mb sg"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span><span class="mv" style="color:${condCol(c)}">${c}%</span></div>`+
+  `<div class="hM"><span class="ml">${$t('MUNIZIONI','AMMO')}</span><span class="mb sg"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span><span class="mv" style="color:${condCol(c)}">${id==='blaster'?'∞':c+'%'}</span></div>`+
   `<div class="hM"><span class="ml">${$t('ESPERIENZA','EXPERIENCE')}</span><span class="mb"><i style="transform:scaleX(${xp/100})"></i></span><span class="mv">${w.lvl>=10?'MAX':'→ Lv.'+(w.lvl+1)}</span></div>`;
  hero.querySelectorAll('.pips i').forEach((p,k)=>p.classList.toggle('f',k<w.lvl));
  /* rastrelliera */
@@ -1789,10 +1816,16 @@ function renderTab(){const tab=ui('armTab'),cid=SV.sel,cw=SV.weapons[cid]||{lvl:
 /* lato del caricatore: di serie a destra (SV.armR non impostato = destra), classe su #app */
 const armRight=()=>SV.armR!==false;
 function armSide(){document.getElementById('app').classList.toggle('armR',armRight())}
-let barDirty=true,armOpen=false;armSide();
+let barDirty=true,armOpen=false;armSide();setTimeout(()=>{try{txtApply()}catch(e){}},0);
 function armSet(o){if(o===armOpen||(o&&state!=='play'))return;armOpen=o;document.getElementById('app').classList.toggle('armO',o);ui('armDr').hidden=!o;ui('armTab').classList.toggle('open',o);touching=false;dragId=null;if(SND.ready)SND.tab();
  if(o){ui('armTab').classList.remove('new');renderBar();retrig(ui('armDr'),'go')}}
-ui('armTab').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();armSet(!armOpen)});
+/* B5: tocco = apre la tendina; scorrimento verticale sul caricatore = arma successiva/precedente senza pausa */
+{let ty=null,tid=null;const tb=ui('armTab');
+ tb.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();if(armOpen){armSet(false);return}ty=e.clientY;tid=e.pointerId;try{tb.setPointerCapture(e.pointerId)}catch(_){}});
+ tb.addEventListener('pointerup',e=>{if(e.pointerId!==tid)return;const dy=e.clientY-ty;ty=tid=null;if(Math.abs(dy)>22&&state==='play'){cycleW(dy>0?1:-1)}else armSet(true)});
+ tb.addEventListener('pointercancel',()=>{ty=tid=null})}
+function cycleW(d){const L=WORDER.filter(k=>k!=='drone'&&SV.weapons[k]&&!broken(k));if(L.length<2){SND.deny();return}
+ const i=L.indexOf(SV.sel),n=L[(i+d+L.length)%L.length];selectW(n);HAPT.play([7]);retrig(ui('armTab'),'swp');dmgNum(R.x,1.9,0,WEAPONS[n].name,WEAPONS[n].col,'st')}
 ui('armDr').addEventListener('pointerdown',e=>{if(e.target.closest('.drPan')&&!e.target.closest('#armX'))return;e.stopPropagation();e.preventDefault();armSet(false)});
 /* rastrelliera: si seleziona solo con un tocco intenzionale (dito fermo, niente scorrimento, niente pressione lunga) */
 {const bar=ui('bar');let bx=0,by=0,bs=0,bt=0,bw=null;
@@ -1812,6 +1845,11 @@ function toggleDrone(){const w=SV.weapons.drone;if(!w)return;
  if(w.cond<DRONE_COST){toast($t('Drone senza munizioni: ricaricalo dal mercante','Drone out of ammo: reload it at the merchant'),'bad');SND.deny();return}
  w.cond=Math.max(0,w.cond-DRONE_COST);droneTmax=droneT=droneDur(w.lvl);barDirty=true;save();SND.select(WORDER.indexOf('drone'));updateDrones();
  toast($t(`${droneCount()>1?droneCount()+' droni lanciati':'Drone lanciato'}: ${droneTmax} s di volo`,`${droneCount()>1?droneCount()+' drones launched':'Drone launched'}: ${droneTmax} s of flight`),'good')}
+/* B1: con DRONE AUTOMATICO (di serie) i droni decollano da soli quando c'e' un boss o una mischia (>=4 nemici davanti) */
+let dAutoT=0;
+function droneAuto(dt){const w=SV.weapons.drone;if(!w||SV.droneAuto===false||droneT>0||w.cond<DRONE_COST)return;dAutoT-=dt;if(dAutoT>0)return;dAutoT=.5;
+ let n=0,b=false;for(const e of enemies){if(e.dead||e.d.crate||e.z<-42||e.z>2)continue;if(e.d.boss)b=true;else n++}
+ if(b||n>=4)toggleDrone()}
 function droneTick(dt){if(droneT<=0)return;const o=Math.ceil(droneT);droneT=Math.max(0,droneT-dt);if(Math.ceil(droneT)!==o)barDirty=true;
  const el=ui('drT');el.hidden=false;el.querySelector('b').textContent=Math.ceil(droneT)+' s';el.querySelector('i').style.transform=`scaleX(${droneT/droneTmax})`;el.classList.toggle('low',droneT<4);
  if(droneT<=0){updateDrones();el.hidden=true;toast($t('Droni rientrati','Drones are back'),null);SND.blip()}}
@@ -1864,7 +1902,7 @@ function camGoal(){
  if(camMode==='shop'){if(state==='shop'){const c=window.__sc;if(c){gP.set(c[0],c[1],c[2]);gL.set(c[3],c[4],c[5]);return c[6]}gP.set(.2,4.3,-9.6);gL.set(.2,.9,-20);return a<.8?48:41}gP.set(0,d*.42,-4+d*.25);gL.set(0,-3.2,-21);return fov}
  if(camMode==='death'){gP.set(R.x*.6,d*.35,d*.42);gL.set(R.x,.4,-1);return fov-6}
  /* boss asceso: la camera alza un po' lo sguardo e allarga il campo, cosi' l'aureola sopra la testa resta sotto la barra del boss */CAMI=damp(CAMI,AR.boss&&AR.boss.bs&&AR.boss.bs.imp&&!AR.boss.dead?1:0,1.5,1/60);
- gP.set(R.x*.12,d*.6,d*.8+.5);gL.set(R.x*.1,CAMI*1.5,-8.5-CAMI*3);const f0=fov+(S-8)*.35+(branchT>0?3:0)+CAMI*6;
+ /* E4: camera un po' piu' vicina e sguardo piu' avanti: nemici lontani piu' grandi */gP.set(R.x*.12,d*.57,d*.76+.5);gL.set(R.x*.1,CAMI*1.5,-9.6-CAMI*3);const f0=fov+(S-8)*.35+(branchT>0?3:0)+CAMI*6;
  if(CIN.k>.001){gP.lerp(CIN.p,CIN.k);gL.lerp(CIN.l,CIN.k);return f0+(CIN.f-f0)*CIN.k}return f0;
 }
 function updCam(dt){
@@ -1882,7 +1920,7 @@ addEventListener('resize',resize);
 function clearWorld(){
  R.ward=1;R.wardBrk=0;R.symN=0;R.symK=0;R.symCd=0;R.heat=0;R.heatBl=0;R.nyet=1;R.inv=0;axClear(shots);bxClear();arClear();esClear();stReset();
  for(const e of enemies){put(e.pk,e.m);if(e.aim)e.aim.visible=false}for(const s of shots)put(s.k,s.m);for(const s of eshots)put(s.k,s.m);for(const c of coins)put(c.k,c.m);
- for(const d of DN)d.el.remove();DN.length=0;coinAcc=0;
+ for(const d of DN){d.el.style.display='none';DNP.push(d.el)}DN.length=0;coinAcc=0;
  enemies=[];shots=[];eshots=[];coins=[];tks.length=0;TK.count=0;FXG.clear();SG.clear();FXS.clear();FXD.clear();emitters.length=0;
  for(const e of efx){e.m.parent&&e.m.parent.remove(e.m);efxPool[e.m.userData.type].push(e.m)}efx.length=0;for(const k in IFX){IFX[k].a.length=0;IFX[k].m.count=0}
  gate.visible=false;walls.visible=false;shopM.visible=false;ship.st='off';groundTintGoal.setHex(0xffffff);
@@ -1890,13 +1928,12 @@ function clearWorld(){
 function startRun(){
  audio();clearWorld();applyPlanet(SV.planet);applyLook();
  if(DEV_AMMO)for(const id in SV.weapons)SV.weapons[id].cond=100;
- SV.here=SV.planet;cycle=DEV_CYC;hp=maxHP();lastHp=hp;shield=0;ZB.active={};ZB.pend={};zBst();R.x=R.tx=0;run={coins:0,kills:0,t:0};evoQ=[];dying=0;timeScale=1;runSpeed=selectedSpeed(SV.planet);syncRunSpeedHUD();
+ SV.here=SV.planet;cycle=DEV_CYC||(advOn(SV.planet)?advLoop(SV.planet)-1:0);hp=maxHP();lastHp=hp;shield=0;ZB.active={};ZB.pend={};zBst();R.x=R.tx=0;run={coins:0,kills:0,t:0};evoQ=[];dying=0;timeScale=1;runSpeed=selectedSpeed(SV.planet);syncRunSpeedHUD();
  /* si parte con l'arma scelta nella home; se e' scarica col ripiego. Tutto scarico: riserva d'emergenza del blaster
     (25%), cosi' una partita non comincia mai senza colpi */
- if(!SV.weapons.blaster)SV.weapons.blaster={lvl:1,xp:0,cond:0};
- if(!wBackup()){SV.weapons.blaster.cond=25;setTimeout(()=>toast($t('Armi scariche: riserva d’emergenza del blaster al 25%','Weapons empty: emergency blaster reserve at 25%'),'warn'),2600)}
+ if(!SV.weapons.blaster)SV.weapons.blaster={lvl:1,xp:0,cond:100};SV.weapons.blaster.cond=100;
  if(!SV.weapons[SV.sel]||SV.sel==='drone'||broken(SV.sel))SV.sel=wBackup();R.g.visible=true;mountWeapon();
- startCycle(true);S=0;barDirty=true;droneStop();
+ startCycle(true);S=0;barDirty=true;droneStop();tutStart();
  state='intro';introT=0;PP.fade=1;PP.fadeG=0;show(null);ui('hud').hidden=true;camMode='game';camK=2.6;
  flashScreen(hex(PL.lane),.35,.5);SND.rev();
 }
@@ -1909,9 +1946,9 @@ function impUnlock(){const pl=SV.planet;SV.imp=SV.imp||{};SV.imp[pl]=1;ZS.newP=-
  if(pl===SV.planets-1&&SV.planets<PLANETS.length){SV.planets++;ZS.newP=pl;const p=PLANETS[SV.planets-1];save();
   setTimeout(()=>{banner($t('Nuovo pianeta','New planet'),$t(`${p.name} sbloccato`,`${p.name} unlocked`),1);toast($t(`Rotta per ${p.name} aperta · velocità 1,5× sbloccata su ${PLANETS[pl].name}`,`Route to ${p.name} open · 1.5× speed unlocked on ${PLANETS[pl].name}`),'good');SND.unlock();flashScreen(hex(p.lane),.7,.7)},2200)}
  else save()}
-function startCycle(first){
+function startCycle(first){ui('app').classList.toggle('w1',WORDER.filter(k=>SV.weapons[k]).length<2);
  R.nyet=1;/* Veglia di Vespera: "Non ancora" torna pronto a ogni giro */
- phase='run';phaseT=0;runLen=32+3*Math.min(cycle,6);calcDiff();gateAt=rnd(.25,.62);gateDone=false;gateOn=false;branchT=0;spawnT=1.2;arena=null;gateWarn=false;
+ phase='run';phaseT=0;runLen=24+2*Math.min(cycle,6);calcDiff();gateAt=rnd(.25,.62);gateDone=false;gateOn=false;branchT=0;spawnT=.25;earlyN=3;peakDone=false;arena=null;gateWarn=false;
  walls.visible=false;groundTintGoal.setHex(0xffffff);
  worldRoll(SV.planet);worldApply(SV.planet);if(!first){PP.fade=1;tks.length=0;TK.count=0;FXD.clear();banner(PL.name,`${$t('Giro','Loop')} ${cycle+1} · ${wvName()}`,1);if(impCyc())setTimeout(()=>toast($t('Giro dell’Ascesa: il boss di questo giro è asceso','Ascension loop: this loop’s boss has ascended'),'warn'),1600)}
 }
@@ -2007,6 +2044,17 @@ const SG=(()=>{const N=480,g=new THREE.PlaneGeometry(1,1),RA=new Float32Array(N)
 const sgGlow=(x,y,z,col,s,life,o)=>{const q={x,y,z,vx:0,vy:0,vz:0,life,s0:s,s1:0,c:CC(col),scroll:1};if(o)Object.assign(q,o);SG.add(q)};
 /* scintille dei colpi nemici: punti tondi che volano e cadono (stessa firma di fx.spark) */
 function sgSpark(x,y,z,col,n,sp){if(!SV.fx)n=Math.ceil(n*.5);const c=CC(col);for(let i=0;i<n;i++){const d=runit(),v=sp*rnd(.35,1);SG.add({x,y,z,vx:d.x*v,vy:Math.abs(d.y)*v*.8+v*.2,vz:d.z*v,g:10,drag:1.5,life:rnd(.22,.45),s0:rnd(.05,.08),s1:0,c,k:1.3,scroll:1})}}
+/* A1: prima corsa guidata su Ferrox (giocata, non letta): scarabei, monete, cassa; poi la corsa normale */
+const TUT={on:false,st:0,t:0,n:0,k0:0,c0:0,e:null};
+const TUTH=[[$t0('SPARA AGLI SCARABEI','SHOOT THE BEETLES')],[$t0('PRENDI LE MONETE','GRAB THE COINS')],[$t0('DISTRUGGI LA CASSA','SMASH THE CRATE')],[$t0('PERFETTO! ORA TOCCA A TE','PERFECT! NOW IT’S YOUR TURN')]];
+function tutHint(i){const h=ui('tutH');if(i<0){h.hidden=true;return}h.textContent=$t(...TUTH[i][0]);h.hidden=false;retrig(h,'in')}
+function tutStart(){TUT.on=SV.tut!==1&&SV.tut!==2&&SV.planet===0&&!DEV_CYC;TUT.h0=0;TUT.st=0;TUT.t=0;TUT.n=0;TUT.e=null;if(!TUT.on)tutHint(-1)}
+function tutNext(){TUT.st++;TUT.t=0;TUT.n=0;TUT.k0=run.kills;TUT.c0=run.coins;tutHint(TUT.st);SND.blip();if(TUT.st===3)fx.ring(R.x,.05,0,0x00e5ff,3,.6)}
+function tutTick(dt){TUT.t+=dt;const st=TUT.st;
+ if(st===0){if(TUT.t>1.3&&!TUT.h0){TUT.h0=1;tutHint(0)}if(TUT.n===0)TUT.k0=run.kills;const L=[2,1,3];if(TUT.n<3&&TUT.t>.6+TUT.n*1.7){spawnE('scarabeo',LANES[L[TUT.n]],-40);TUT.n++}if(run.kills-TUT.k0>=3||TUT.t>11)tutNext()}
+ else if(st===1){if(TUT.n===0){coinRow(LANES[3],6,-38);TUT.n=1}if(run.coins-TUT.c0>=3||TUT.t>7)tutNext()}
+ else if(st===2){if(!TUT.e){TUT.e=spawnE('crate',LANES[1],-38)}if(TUT.e.dead||TUT.t>7)tutNext()}
+ else if(st===3&&TUT.t>1.8){TUT.on=false;SV.tut=1;save();tutHint(-1);spawnT=.8}}
 function coinRow(x,n,z0,gap){for(let i=0;i<n;i++)spawnCoin(x,z0-i*(gap||1.3),coinVal())}
 const COINS=[1,1,1,1,1],COINC=[0xd9921a,0xdfe6ee,0x3cd35a,0x9a4dff,0xff4fd8];if(PP.mC)PP.mC.uniforms.cp.value=COINC.map(c=>new THREE.Color(c));
 /* tutte identiche alla moneta standard: cambia solo il colore del disco interno (oro, argento, verde, viola, magenta) */
@@ -2020,10 +2068,29 @@ const COINI=(()=>{const N=160,rim=new THREE.InstancedMesh(GEO.cyl,M(0xffc23d,{em
   rim.count=inn.count=n;if(n){rim.instanceMatrix.needsUpdate=inn.instanceMatrix.needsUpdate=true;inn.instanceColor.needsUpdate=true}}}})();
 function spawnCoin(x,z,mean,burst){const t=rollCoin(mean),k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:burst?.9:.55,z,v:COINT[t].v,vx:burst?rnd(-2.4,2.4):0,vy:burst?rnd(4,7):0,vz:burst?rnd(-2,.4):0,air:!!burst,ph:rnd(0,6)};m.position.set(c.x,c.y,c.z);coins.push(c)}
 function freeLanes(n){return[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,n)}
+let earlyN=0,peakDone=false;
+const SETS=(()=>{const X=(i,m)=>LANES[m?4-i:i],E=(t,i,z,m,o)=>spawnE(t,X(i,m),z,o||{}),CR=(i,n,z,m)=>coinRow(X(i,m),n,z);
+ return[
+ (z,m)=>{E('corazzato',1,z,m);CR(1,7,z-2.5,m);E('scarabeo',3,z-1,m)},/* monete dietro un corazzato */
+ (z,m)=>{E('torretta',0,z,m);E('torretta',4,z-9,m);CR(1,4,z,m);CR(3,4,z-9,m)},/* corridoio a zig-zag tra le torrette */
+ (z,m)=>{for(let i=0;i<5;i++)E('sciame',i,z-i*2.4,m,{bx:X(i,m),t:i*.35})},/* sciame che taglia in diagonale */
+ (z,m)=>{E('crate',2,z-4,m);E('scarabeo',1,z,m);E('scarabeo',3,z,m)},/* cassa protetta */
+ (z,m)=>{const g=rint(0,4);for(let i=0;i<5;i++)if(i!==g)E('scarabeo',i,z,false);coinRow(LANES[g],5,z-1)},/* muro con un varco e monete nel varco */
+ (z,m)=>{E('bombarda',2,z-2,m);E('scarabeo',1,z,m);E('scarabeo',3,z,m)},/* bombardiere scortato */
+ (z,m)=>{for(let k=0;k<4;k++)coinRow(X([0,1,2,3][k],m),3,z-k*4.2)},/* serpente di monete */
+ (z,m)=>{E('corazzato',1,z,m);E('corazzato',3,z,m);CR(2,6,z-1,m)},/* corridoio tra due corazzati */
+ (z,m)=>{E('torretta',0,z,m);const x=X(3,m);for(let i=0;i<5;i++)spawnE('sciame',x,z-i*1.4,{bx:x,t:i*.35})},/* torretta + sciame */
+ (z,m)=>{E('crate',0,z,m);E('crate',2,z,m);E('crate',4,z,m);E('scarabeo',2,z-3,m)},/* tris di casse */
+ (z,m)=>{for(let i=0;i<5;i++)E('scarabeo',i,z-i*3,m)},/* scala di scarabei */
+ (z,m)=>{E('rare',1,z-5,m);E('corazzato',1,z,m);E('scarabeo',2,z-2,m)}/* cassa rara dietro un corazzato */
+ ]})();
 function pattern(){
- const z=-48,c=cycle,br=branchT>0;
+ /* G1: i primi 3 schemi di ogni giro nascono piu' vicini e ravvicinati: azione entro 2 secondi */
+ const z=earlyN>0?-32:-48,c=cycle,br=branchT>0;
  const opts=br?[['coins',4],['crate',3],['rare',1],['line',2]]:[['line',5],['swarm',3+c],['tank',1+c*.6],['turret',3],['coins',3],['crate',2],['bomber',(c>=1||SV.planet>0)?1+c*.4:0]];
  if(!br)bxOpts(opts,c);
+ /* G2: 40% delle volte una sequenza disegnata a mano, a rischio e ricompensa (stessa struttura su ogni pianeta, specie diverse) */
+ if(!br&&!window.__nosets&&Math.random()<.4){SETS[rint(0,SETS.length-1)](z,Math.random()<.5);return}
  let sum=0;for(const o of opts)sum+=o[1];let r=Math.random()*sum,p='line';for(const o of opts){if((r-=o[1])<0){p=o[0];break}}
  const L=()=>LANES[rint(0,4)];
  switch(p){
@@ -2151,8 +2218,10 @@ function killE(e,wid){
  if(d.cus)bxDie(e);
  if(wid&&!d.crate&&!d.nuc)forgeKill(d.boss?3:1);
  const nc=rint(d.coin[0],d.coin[1]);for(let i=0;i<nc;i++)spawnCoin(e.x+rnd(-.3,.3),e.z+rnd(-.3,.3),coinVal(),true);
- if(e.type==='rare'){const ids=WORDER.filter(i=>SV.weapons[i]&&SV.weapons[i].cond<100);if(ids.length&&Math.random()<.6){const i=ids.sort((a,b)=>SV.weapons[a].cond-SV.weapons[b].cond)[0];SV.weapons[i].cond=Math.min(100,SV.weapons[i].cond+30);barDirty=true;toast($t(`Cassa rara: munizioni ${WEAPONS[i].name} +30%`,`Rare crate: ${WEAPONS[i].name} ammo +30%`),'good');fx.ring(R.x,.05,0,0x7dffb0,2,.5)}}
+ if(d.crate&&e.type!=='rare'){const cw=SV.weapons[SV.sel];if(cw&&SV.sel!=='blaster'&&cw.cond<100){cw.cond=Math.min(100,cw.cond+15);barDirty=true;dmgNum(R.x,1.6,0,$t('MUNIZIONI +15%','AMMO +15%'),0x7dffb0,'st')}}
+ if(e.type==='rare'){const ids=WORDER.filter(i=>i!=='blaster'&&SV.weapons[i]&&SV.weapons[i].cond<100);if(ids.length){const i=ids.sort((a,b)=>SV.weapons[a].cond-SV.weapons[b].cond)[0];SV.weapons[i].cond=Math.min(100,SV.weapons[i].cond+40);barDirty=true;toast($t(`Cassa rara: munizioni ${WEAPONS[i].name} +40%`,`Rare crate: ${WEAPONS[i].name} ammo +40%`),'good');fx.ring(R.x,.05,0,0x7dffb0,2,.5)}}
  if(!d.crate&&!d.nuc)bxKill(e.bid);
+ objHit(d.crate?'r':d.boss?'b':'k',e.type,1);
  if(!d.crate){run.kills++;SV.kills++;const lv=rLvl();if(wid&&WEAPONS[wid]&&wid!=='drone')addXP(wid,d.xp*(e.ar?2:1));if(rLvl()>lv){hp+=8;R.hop=1;fx.ring(R.x,.05,0,0x7dffb0,2,.5);toast($t(`Robot Lv.${rLvl()}: salute massima aumentata`,`Robot Lv.${rLvl()}: max health up`),'good')}if(arena&&e.ar)arena.killed++}
 
 }
@@ -2187,7 +2256,7 @@ const HAPT={ok:typeof navigator!=='undefined'&&typeof navigator.vibrate==='funct
 addEventListener('visibilitychange',()=>{if(document.hidden)HAPT.stop()});
 /* Rifrattore Boreale (Lv.3): la lente di guardia si ricarica in WARD_T secondi e annulla del tutto il colpo successivo (in hurt) */
 const WARD_T=7,WTMP=new V3();
-function wardBreak(){R.wardBrk=1;const p=R.wardO?R.wardO.getWorldPosition(WTMP):WTMP.set(R.x,1.5,-.6);
+function wardBreak(){powFirst('brina');R.wardBrk=1;const p=R.wardO?R.wardO.getWorldPosition(WTMP):WTMP.set(R.x,1.5,-.6);
  fx.debris(p.x,p.y,p.z,[0xdff6ff,0x9ff3ff,0xffffff],SV.fx?14:7,5,.12);fx.ring(p.x,p.y,p.z,0x9ff3ff,2.2,.35);fx.flash(p.x,p.y,p.z,0x9ff3ff,2,.18);SG.cross(p.x,p.y,p.z,0xdff6ff,2.4,.1,.4,1);
  dmgNum(R.x,1.9,0,$t('PARATO','BLOCKED'),0x9ff3ff,'st');SND.ward();HAPT.shield();apHUD()}
 function wardTick(dt){if(!passive('brina')||(R.ward??1)>=1)return;R.ward=Math.min(1,(R.ward??1)+dt/WARD_T);
@@ -2197,17 +2266,17 @@ const SYM_HEAL=.03;
 /* Corazza della Fucina (Lv.3): calore per uccisione (+3% danno a tacca, max 10); quando vieni colpito il calore esplode (forgeBurst) */
 const HEAT_MAX=10;
 function forgeKill(n){if(!passive('brace'))return;R.heat=Math.min(HEAT_MAX,(R.heat||0)+(n||1))}
-function forgeBurst(){const h=R.heat||0;if(h<1)return;R.heat=0;R.heatBl=1;const x=R.x;
+function forgeBurst(){const h=R.heat||0;if(h<1)return;powFirst('brace');R.heat=0;R.heatBl=1;const x=R.x;
  for(const e of enemies){if(e.dead||e.d.crate||e.inv)continue;const dd=Math.hypot(e.x-x,e.z);if(dd>5.5)continue;const f=e.d.boss?.006*h:.05*h;hitE(e,e.hp0*f*(1-dd/8),null);if(!e.d.boss)e.dot={t:1.5,dps:e.hp0*.03*h/1.5,acc:0,col:0xff6a00,wid:null};fx.spark(e.x,e.y+.5,e.z,0xffb000,4,3)}
  fx.ring(x,.06,0,0xff6a00,5.5,.45);fx.ring(x,.3,0,0xffb000,3.4,.3);fx.flash(x,.6,0,0xff6a00,2.6+h*.15,.22);shake(.15+h*.02);
  for(let i=0;i<(SV.fx?24:10);i++){const a=i/24*Math.PI*2;FXG.add({x:x+Math.cos(a)*.5,y:rnd(.2,.8),z:Math.sin(a)*.5,vx:Math.cos(a)*rnd(4,7),vy:rnd(.5,2),vz:Math.sin(a)*rnd(4,7),drag:2.5,life:.55,s0:.1,s1:0,c:CC(i%3?0xff6a00:0xffb000),scroll:0})}
  dmgNum(x,1.9,0,$t('FUCINA','FORGE')+' ×'+h,0xffb000,'st');SND.forge(h/HEAT_MAX)}
 /* Veglia di Vespera (Lv.3): una volta per giro un colpo mortale lascia a 1 PV, 2,5 s di invulnerabilita' e una croce di luce che colpisce i vicini */
-function lastStand(){R.nyet=0;R.inv=2.5;hp=1;const x=R.x;
+function lastStand(){powFirst('velo');R.nyet=0;R.inv=2.5;hp=1;const x=R.x;
  for(const e of enemies){if(e.dead||e.d.crate||e.inv)continue;const dd=Math.hypot(e.x-x,e.z);if(dd>7)continue;hitE(e,e.hp0*(e.d.boss?.05:.6),null)}
  SG.cross(x,.9,0,0xd8fff0,7,.3,1.1,1.6);SG.cross(x,.9,0,0x6ae0c0,4,.15,.8,1.2);fx.ring(x,.06,0,0x6ae0c0,7,.6);fx.ring(x,.06,0,0xd8fff0,4,.4);flashScreen('#d8fff0',.55,.5);shake(.5);hitstop=Math.max(hitstop,.12);
  dmgNum(x,2.1,0,$t('NON ANCORA','NOT YET'),0xd8fff0,'st');SND.lastStand();HAPT.bossBlow();apHUD()}
-function symFeed(){R.symK=1;R.symN=(R.symN||0)+1;if(R.symCd>0)return;R.symCd=.8;const m=maxHP(),gain=Math.max(0,Math.min(m-hp,m*SYM_HEAL));hp+=gain;
+function symFeed(){powFirst('corteccia');R.symK=1;R.symN=(R.symN||0)+1;if(R.symCd>0)return;R.symCd=.8;const m=maxHP(),gain=Math.max(0,Math.min(m-hp,m*SYM_HEAL));hp+=gain;
  if(gain>=.5)dmgNum(R.x,1.3,0,'+'+Math.round(gain)+' '+$t('PV','HP'),0x7dffb0,true);
  for(let i=0;i<(SV.fx?10:5);i++)FXG.add({x:R.x+rnd(-.4,.4),y:rnd(.4,.9),z:rnd(-.3,.3),vx:rnd(-.3,.3),vy:rnd(1.2,2.2),vz:rnd(.6,1.4),drag:1.5,life:.5,s0:.06,s1:0,c:CC(i%3?0xd8ff3c:0xff3cac),scroll:0});SND.feed()}
 /* indicatore del potere dell'armatura nell'area degli stati: lente (6 tacche) o simbionte (stati divorati) */
@@ -2220,8 +2289,25 @@ function apHUD(){const el=ui('apHUD'),m=passive('brina')?'apw':passive('cortecci
  if(el.dataset.n!==String(n)){el.dataset.n=String(n);if(m==='apw'||m==='apb')el.querySelectorAll('.apP i').forEach((p,i)=>p.classList.toggle('on',i<n));el.setAttribute('aria-label',lbl)}
  if(el.classList.contains('rdy')!==rdy)el.classList.toggle('rdy',rdy)}
 
+/* G3: chi ha colpito per ultimo (il boss se c'e', altrimenti il nemico piu' vicino al rover) */
+let lastHit=null;
+/* C6: tre obiettivi brevi sempre attivi, mostrati nella base; completati danno monete e vengono sostituiti */
+const OBJT=[{t:'k',r:'sciame',n:[30,60],it:'Distruggi {n} sciami',en:'Destroy {n} swarm drones'},{t:'k',r:'scarabeo',n:[25,50],it:'Distruggi {n} scarabei',en:'Destroy {n} beetles'},
+ {t:'k',r:'corazzato',n:[4,8],it:'Distruggi {n} corazzati',en:'Destroy {n} armored foes'},{t:'k',r:'torretta',n:[6,12],it:'Distruggi {n} torrette',en:'Destroy {n} turrets'},
+ {t:'c',n:[400,900],it:'Raccogli {n} monete',en:'Collect {n} coins'},{t:'r',n:[6,12],it:'Apri {n} casse',en:'Open {n} crates'},
+ {t:'b',n:[1,2],it:'Sconfiggi {n} boss',en:'Defeat {n} bosses'},{t:'g',n:[1,3],it:'Attraversa {n} varchi',en:'Go through {n} gates'}];
+function objNew(ex){const L=OBJT.filter(o=>!ex.some(x=>x.t===o.t&&x.r===o.r)),o=L[Math.floor(Math.random()*L.length)],k=(SV.planets-1)*.35+1;
+ let n=Math.round(rnd(o.n[0],o.n[1])*(o.t==='c'?PL.coin*k:1));if(o.t==='c')n=Math.round(n/50)*50;return{t:o.t,r:o.r||null,n,p:0,i:OBJT.indexOf(o),rw:Math.round((o.t==='b'?220:o.t==='c'?120:150)*PLANETS[SV.planets-1].coin)}}
+function objFill(){SV.obj=(SV.obj||[]).filter(o=>o&&OBJT[o.i]);while(SV.obj.length<3)SV.obj.push(objNew(SV.obj))}
+const objTxt=o=>{const T=OBJT[o.i];return(EN?T.en:T.it).replace('{n}',NF(o.n))};
+function objHit(t,r,v){if(!SV.obj||state==='menu')return;for(const o of SV.obj){if(o.done||o.t!==t||(o.r&&o.r!==r))continue;o.p=Math.min(o.n,o.p+(v||1));
+ if(o.p>=o.n){o.done=1;SV.coins+=o.rw;SV.earned+=o.rw;toast($t(`Obiettivo completato: ${objTxt(o)} · +${NF(o.rw)} monete`,`Goal complete: ${objTxt(o)} · +${NF(o.rw)} coins`),'good');SND.coinIn&&SND.coinIn()}}}
+function objRender(){objFill();SV.obj=SV.obj.filter(o=>!o.done);objFill();const el=ui('hObj');if(!el)return;
+ el.innerHTML=SV.obj.map((o,k)=>`<div class="ob"><small>${$t('OBIETTIVO','GOAL')} ${k+1}/3</small><span>${objTxt(o)}</span><i><b style="transform:scaleX(${(o.p/o.n).toFixed(3)})"></b></i><em><i class="cn"></i>${NF(o.rw)}</em></div>`).join('')}
+function hitSrc(){let b=null,d0=1e9;for(const e of enemies){if(e.dead||e.d.crate)continue;if(e.d.boss)return e;const d=(e.x-R.x)**2+e.z*e.z;if(d<d0){d0=d;b=e}}return b}
+function hitName(e){if(!e)return null;const i=bxInfo(e.bid||e.sp||e.type);return i?{n:i.name,tip:i.tip||'',c:e.d.col||0xff4d5e}:null}
 function hurt(dmg,expl){
- window.__hurtN=(window.__hurtN||0)+1;if(dying)return 0;if(window.__god)return 1;if(R.inv>0)return 0;
+ window.__hurtN=(window.__hurtN||0)+1;if(dying)return 0;if(window.__god)return 1;if(R.inv>0)return 0;lastHit=hitSrc();
  if(passive('brina')&&(R.ward??1)>=1){R.ward=0;wardBreak();return 0}
  let d=dmg*D.dmg*(1-defense());
  if(shield>0){const a=Math.min(shield,d);shield-=a;d-=a;fx.flash(R.x,.8,0,0xffd76a,2.4,.2);SND.shield();if(d<=0)HAPT.shield()}
@@ -2253,18 +2339,20 @@ function update(dt){
  const th=nearest(R.x,0,-2);R.look=th?clamp(Math.atan2(-(th.x-R.x),-th.z)*.5,-.4,.4):0;
  fireT-=dt;const firing=touching||keys[' '];
  if(firing&&fireT<=0)fireT=fire()/(ZB.active.over?1.25:1)*STM.jam;
- rigDrones(dt,firing);droneTick(dt);
+ rigDrones(dt,firing);droneTick(dt);droneAuto(dt);
 
  if(phase==='run'){
   tS=window.__still?0:Math.min(8+.45*cycle,12);
-  spawnT-=dt;if(spawnT<=0&&phaseT<runLen&&!window.__nosp){pattern();spawnT=(branchT>0?rnd(1.6,2.3):rnd(.85,1.5))/Math.sqrt(D.rate)/* nella diramazione del varco circa meta' dei nemici */}
+  /* G6: momento di picco verso fine corsa, prima dell'arena */
+  if(!peakDone&&!TUT.on&&phaseT>runLen-6&&branchT<=0){peakDone=true;if(Math.random()<.5){for(let i=0;i<5;i++)spawnE('crate',LANES[i],-44)}else for(const li of[0,4]){const x=LANES[li];for(let i=0;i<7;i++)spawnE('sciame',x,-44-i*1.4,{bx:x,t:i*.35})}SND.wave();dmgNum(0,3,-20,$t('RAFFICA FINALE','FINAL RUSH'),0xffb000,'st')}
+  if(TUT.on){tutTick(dt);phaseT-=dt}else{spawnT-=dt;if(spawnT<=0&&phaseT<runLen&&!window.__nosp){pattern();spawnT=earlyN>0?(earlyN--,.6):(branchT>0?rnd(1.6,2.3):rnd(.85,1.5))/Math.sqrt(D.rate)/* nella diramazione del varco circa meta' dei nemici */}}
   if(!gateDone&&phaseT>runLen*gateAt){gateDone=true;const gx=LANES[rint(0,4)];gate.visible=true;gate.position.set(gx,0,-60);GT.bar.scale.set(1,1,1);GT.open=0;gateOn=false;gateWarn=false;
    if(hasKey()){coinRow(gx,5,-51,1.3);toast($t('Varco in arrivo: entra nella corsia segnata','Gate ahead: drive into the marked lane'),'good')}}
   if(gate.visible){const pz=gate.position.z;gate.position.z+=S*dt;const z=gate.position.z,gx=gate.position.x,inLane=Math.abs(R.x-gx)<.8;
    for(const e of enemies)if(!e.dead&&!e.d.crate&&!e.d.boss&&!e.gnud&&e.z<-40&&e.z>z&&e.z<z+14&&Math.abs(e.x-gx)<.8){e.gnud=1;e.x=e.bx=gx+(gx<0?1.6:-1.6)}
-   if(!hasKey()&&z>-24&&!gateWarn){gateWarn=true;toast($t(`Varco chiuso: serve la ${keyName()} del mercante`,`Gate locked: you need the merchant’s ${keyName()}`),'warn')}
+   if(!hasKey()&&z>-24&&!gateWarn){gateWarn=true;SV.gateSeen=1;dmgNum(gx,2.6,z,$t('CHIAVE: DA ZARKO','KEY: AT ZARKO’S'),0xffb000,'st');toast($t(`Varco chiuso: serve la ${keyName()} del mercante`,`Gate locked: you need the merchant’s ${keyName()}`),'warn')}
    if(pz<0&&z>=0&&!gateOn&&!dying){
-    if(inLane&&hasKey()){gateOn=true;GT.open=.001;branchT=7;fx.flash(gx,1.3,0,0x7dffb0,3,.35);fx.ring(gx,.05,0,0x7dffb0,3.4,.55);fx.spark(gx,1.3,0,0x7dffb0,22,7);shake(.14);fovKick=2.5;SND.gate();setTimeout(()=>SND.branch(),180);lightX(gx,1.5,0,0x7dffb0,3);
+    if(inLane&&hasKey()){gateOn=true;objHit('g',null,1);GT.open=.001;branchT=7;fx.flash(gx,1.3,0,0x7dffb0,3,.35);fx.ring(gx,.05,0,0x7dffb0,3.4,.55);fx.spark(gx,1.3,0,0x7dffb0,22,7);shake(.14);fovKick=2.5;SND.gate();setTimeout(()=>SND.branch(),180);lightX(gx,1.5,0,0x7dffb0,3);
      for(const e of enemies)if(!e.dead&&!e.d.crate&&!e.d.boss&&e.z<-6&&Math.random()<.5){e.dead=true;fx.spark(e.x,e.y+.4,e.z,0xc9b8ff,6,4)}/* entrando nel varco si dirada la strada */
      groundTintGoal.setHex(0xc9b8ff);banner($t('Diramazione','Detour'),$t('Più monete, meno nemici','More coins, fewer enemies'));flashScreen('#c9b8ff',.45,.5)}
     else if(inLane){SND.deny();shake(.06);fx.spark(gx,1.2,0,0xffb000,8,4)}
@@ -2273,7 +2361,7 @@ function update(dt){
   if(branchT>0){branchT-=dt;if(branchT<=0)groundTintGoal.setHex(0xffffff)}
   if(phaseT>runLen+3.5){phase='toArena';ui('gBtn').hidden=true;branchT=0;groundTintGoal.setHex(0xffffff)}
  }else if(phase==='toArena'){
-  tS=0;if(S<.2&&enemies.every(e=>e.d.crate||e.z>2||e.dead)){phase='arena';gate.visible=false;walls.visible=true;wallsT=0;SND.walls(true);wallsDown=-1;wallP.forEach(w=>{w.up=false;w.p.position.y=-3.2});arena={wave:0,waves:2+Math.floor(cycle/2),t:0,q:[],pause:0,killed:0,total:1,bd:0};arTheme(SV.planet);AR.hzT=rnd(3,5);
+  tS=0;if(S<.2&&enemies.every(e=>e.d.crate||e.z>2||e.dead)){phase='arena';gate.visible=false;walls.visible=true;wallsT=0;SND.walls(true);wallsDown=-1;wallP.forEach(w=>{w.up=false;w.p.position.y=-3.2});arena={wave:0,waves:1+Math.floor(cycle/3),t:0,q:[],pause:0,killed:0,total:1,bd:0};arTheme(SV.planet);AR.hzT=rnd(3,5);
    shake(.2);SND.arena();
    arena.pause=1.1;banner($t(`Arena di ${PL.name}`,`${PL.name} Arena`),$t(`${arena.waves} ondate · poi ${BOSS[SV.planet].name}`,`${arena.waves} waves · then ${BOSS[SV.planet].name}`))}
  }else if(phase==='arena'){
@@ -2296,7 +2384,8 @@ function update(dt){
  if(passive('rottame'))R.mag=(R.mag||0)+dt;
  R.shield.visible=shield>0;if(shield>0){R.shield.rotation.y+=dt*1.5;R.shield.rotation.x+=dt*.7;R.shield.material.opacity=.18+.1*Math.sin(T*8)}
  arTick(dt);esQTick(dt);esLaserTick(dt);esZoneTick(dt);stTick(dt);updEntities(dt);
- if(evoQ.length&&!dying)startEvo(evoQ.shift());
+ /* G5: la schermata completa solo per i livelli con un potere nuovo (o il primo passaggio di livello); gli altri: lampo sull'arma e avviso, senza fermarsi */
+ if(evoQ.length&&!dying){const q=evoQ.shift();if((EVOTXT[q.id]&&EVOTXT[q.id][q.to])||!SV.evoSeen)startEvo(q);else quickEvo(q)}
 }
 /* luce dei colpi nemici: lampi di sparo e d'impatto al 55% della grandezza, cosi' non coprono la strada */
 const EFL=.55,eFlash=(x,y,z,c,sz,l)=>SG.flash(x,y,z,c,sz*EFL,l);/* lampi dei colpi nemici: tondi e sfumati */
@@ -2388,7 +2477,7 @@ function updEntities(dt){
   if(mag&&c.z>-8&&c.z<1&&Math.abs(c.x-R.x)<3&&Math.abs(c.x-R.x)>.2){c.x=damp(c.x,R.x,5,dt);if(Math.random()<dt*10)fx.glow(c.x,c.y,c.z,0x37e0ff,.08,.25)}
   c.m.position.set(c.x,c.y,c.z);c.m.rotation.y+=dt*(c.air?14:4);
   if(Math.random()<dt*.6)fx.glow(c.x+rnd(-.2,.2),c.y+.2,c.z,0xfff3b0,.12,.25,{sq:[1,1,1]});
-  if(!dying&&!c.air&&Math.abs(c.z)<.75&&Math.abs(c.x-R.x)<.8&&(!vac||Math.abs(c.y-.55)<.9)){const cv=ZB.active.oro?Math.round(c.v*1.5):c.v;SV.coins+=cv;SV.earned+=cv;run.coins+=cv;coinCombo=T-coinT<.7?coinCombo+1:0;coinT=T;SND.coin(coinCombo);coinPop(cv);eFlash(c.x,c.y,c.z,0xffe27a,.8,.15);fx.ring(c.x,c.y,c.z,0xffe27a,.7,.25);fx.spark(c.x,c.y,c.z,0xffe27a,3,3);flyCoin(c.x,c.y,c.z);if(c.t>=2)coinRare(c,cv);put(c.k,c.m);coins.splice(i,1);continue}
+  if(!dying&&!c.air&&Math.abs(c.z)<.75&&Math.abs(c.x-R.x)<1&&(!vac||Math.abs(c.y-.55)<.9)){const cv=ZB.active.oro?Math.round(c.v*1.5):c.v;SV.coins+=cv;SV.earned+=cv;run.coins+=cv;objHit('c',null,cv);coinCombo=T-coinT<.7?coinCombo+1:0;coinT=T;SND.coin(coinCombo);coinPop(cv);eFlash(c.x,c.y,c.z,0xffe27a,.8,.15);fx.ring(c.x,c.y,c.z,0xffe27a,.7,.25);fx.spark(c.x,c.y,c.z,0xffe27a,3,3);flyCoin(c.x,c.y,c.z);if(c.t>=2)coinRare(c,cv);put(c.k,c.m);coins.splice(i,1);continue}
   if(c.z>6){put(c.k,c.m);coins.splice(i,1)}}
 }
 const EKC={ei:[0xdff6ff,0x9ff3ff,'oct',.3],ea:[0xd8ff3c,0x8ad62a,'sph',.26],el:[0x2a1a17,0xff6a00,'dode',.5],ev:[0xff7ae0,0xa020ff,'oct',.3]};
@@ -2414,19 +2503,19 @@ function eShot(x,y,z,vx,vz,dmg,ex,kind){const k=kind||(ex?'es':'eb');const m=get
  condivisi: passano da get() e quindi dal batcher. */
 const ST={},STM={steer:14,jam:1};let stLblT=-9,stLblN=0,stHudH=false;
 const STX={
- gelo:{n:'GELO',m:'steer',v:4.6,c:0x9ff3ff,ic:'flake',fx:'frost'},
- torpore:{n:'TORPORE',m:'steer',v:5.2,c:0xc6a8ff,ic:'wisp',fx:'wisp'},
- visco:{n:'INVISCHIATO',m:'steer',v:5.6,c:0xd8ff3c,ic:'drop',fx:'goo'},
- fuoco:{n:'FUOCO',m:'dot',c:0xff6a00,ic:'flame',fx:'fire'},
- veleno:{n:'VELENO',m:'dot',c:0x8ad62a,ic:'drop',fx:'bubble'},
- spine:{n:'SPINE',m:'dot',c:0xff3cac,ic:'spike',fx:'spine'},
- acido:{n:'ACIDO',m:'ammo',c:0xd8ff3c,ic:'drop',fx:'acid'},
- risucchio:{n:'RISUCCHIO',m:'ammo',c:0xc6a8ff,ic:'swirl',fx:'drain'},
- emp:{n:'EMP',m:'jam',v:1.9,c:0xffe23a,ic:'bolt',fx:'zap'},
- gelarma:{n:'ARMA GELATA',m:'jam',v:1.75,c:0xdff6ff,ic:'flake',fx:'frostgun'},
- buio:{n:'BUIO',m:'eye',c:0xc6a8ff,ic:'eye',ov:'void'},
- cenere:{n:'CENERE',m:'eye',c:0xc8b8a8,ic:'eye',ov:'ash'},
- abbaglio:{n:'ABBAGLIO',m:'eye',c:0xffffff,ic:'sun',ov:'glare'},
+ gelo:{n:'LENTO',m:'steer',v:4.6,c:0x9ff3ff,ic:'wisp',fx:'frost'},
+ torpore:{n:'LENTO',m:'steer',v:5.2,c:0xc6a8ff,ic:'wisp',fx:'wisp'},
+ visco:{n:'LENTO',m:'steer',v:5.6,c:0xd8ff3c,ic:'wisp',fx:'goo'},
+ fuoco:{n:'BRUCIA',m:'dot',c:0xff6a00,ic:'flame',fx:'fire'},
+ veleno:{n:'BRUCIA',m:'dot',c:0x8ad62a,ic:'flame',fx:'bubble'},
+ spine:{n:'BRUCIA',m:'dot',c:0xff3cac,ic:'flame',fx:'spine'},
+ acido:{n:'CORROSO',m:'ammo',c:0xd8ff3c,ic:'drop',fx:'acid'},
+ risucchio:{n:'CORROSO',m:'ammo',c:0xc6a8ff,ic:'drop',fx:'drain'},
+ emp:{n:'INCEPPATO',m:'jam',v:1.9,c:0xffe23a,ic:'bolt',fx:'zap'},
+ gelarma:{n:'INCEPPATO',m:'jam',v:1.75,c:0xdff6ff,ic:'bolt',fx:'frostgun'},
+ buio:{n:'ACCECATO',m:'eye',c:0xc6a8ff,ic:'eye',ov:'void'},
+ cenere:{n:'ACCECATO',m:'eye',c:0xc8b8a8,ic:'eye',ov:'ash'},
+ abbaglio:{n:'ACCECATO',m:'eye',c:0xffffff,ic:'eye',ov:'glare'},
 };
 const STIC={flake:'<rect x="3" y="0" width="2" height="8"/><rect x="0" y="3" width="8" height="2"/><rect x="1" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/>',
  wisp:'<rect x="2" y="1" width="4" height="4"/><rect x="1" y="2" width="6" height="2"/><rect x="2" y="5" width="1" height="2"/><rect x="5" y="5" width="1" height="3"/><rect x="3" y="2" width="1" height="1" fill="#000"/><rect x="5" y="2" width="1" height="1" fill="#000"/>',
@@ -2438,20 +2527,43 @@ const STIC={flake:'<rect x="3" y="0" width="2" height="8"/><rect x="0" y="3" wid
  eye:'<rect x="2" y="2" width="4" height="1"/><rect x="0" y="3" width="8" height="2"/><rect x="2" y="5" width="4" height="1"/><rect x="3" y="3" width="2" height="2" fill="#000"/>',
  sun:'<rect x="2" y="2" width="4" height="4"/><rect x="3" y="0" width="2" height="1"/><rect x="3" y="7" width="2" height="1"/><rect x="0" y="3" width="1" height="2"/><rect x="7" y="3" width="1" height="2"/>'};
 /* applica (o rinnova) uno stato: o.dps danno al secondo, o.amm munizioni %/s, o.ammo munizioni % subito */
-function stApply(k,dur,o){if(dying||state!=='play')return;const def=STX[k],s=ST[k];o=o||{};
+function stApply(k,dur,o){if(dying||state!=='play')return;o=o||{};
+ /* D2: uno stato per effetto (5 nomi a schermo): un colpo dello stesso effetto rinnova quello gia' attivo */
+ {const m=STX[k].m;for(const q in ST)if(q!==k&&STX[q].m===m){k=q;break}}
+ /* D3: effetti che tolgono il controllo piu' brevi; sui primi due pianeti al massimo 3 s */
+ if(STX[k].m==='eye')dur=Math.min(dur,1.5);if(SV.planet<2)dur=Math.min(dur,3);
+ const def=STX[k];let s=ST[k];
+ /* al massimo 2 stati insieme: il terzo sostituisce il piu' vecchio */
+ if(!s){const ks=Object.keys(ST);if(ks.length>=2){let o0=ks[0];for(const q of ks)if(ST[q].s0<ST[o0].s0)o0=q;delete ST[o0];stChip(o0,0)}}
  /* Manto Simbionte: durata, danno nel tempo e corrosione ridotti; lo stato nuovo viene divorato (cura) */
  const sym=passive('corteccia');let dps=o.dps||0,amm=o.amm||0,am=o.ammo||0;if(sym){dur*=.4;dps*=.4;am*=.5}
- if(!s){(window.__stLog=window.__stLog||[]).push(k);const n=ST[k]={t:dur,dps,amm,ce:T+dur};/* piu' stati insieme: le scritte si impilano invece di sovrapporsi */stLblN=T-stLblT<.5?stLblN+1:0;stLblT=T;dmgNum(R.x,1.95+stLblN*.42,0,def.n,def.c,'st');SND.es('st_'+def.m,R.x,0);stChip(k,dur);if(def.fx==='spine')stSpines();if(sym)symFeed()}
+ if(!s){(window.__stLog=window.__stLog||[]).push(k);const n=ST[k]={t:dur,dps,amm,ce:T+dur,s0:T};stFirst(k);/* piu' stati insieme: le scritte si impilano invece di sovrapporsi */stLblN=T-stLblT<.5?stLblN+1:0;stLblT=T;dmgNum(R.x,1.95+stLblN*.42,0,def.n,def.c,'st');SND.es('st_'+def.m,R.x,0);stChip(k,dur);if(def.fx==='spine')stSpines();if(sym)symFeed()}
  else{s.t=Math.max(s.t,dur);s.dps=Math.max(s.dps,dps);s.amm=Math.max(s.amm,amm);
   /* il riquadro si riscrive solo se la scadenza si allunga di almeno 0,3 s (nelle zone lo stato si rinnova a ogni fotogramma) */
   if(T+s.t-s.ce>.3){s.ce=T+s.t;stChip(k,s.t)}}
  if(am)ammoHit(am)}
+/* A3: la prima volta di ogni effetto il tempo rallenta e compare una scheda grande che spiega cosa fa e come evitarlo */
+const STDESC={steer:[$t0('Sterzi più piano per qualche secondo.','You steer slower for a few seconds.'),$t0('Evita i colpi azzurri e viola, cambia corsia presto.','Dodge the blue and purple shots, switch lanes early.')],
+ dot:[$t0('Perdi un po’ di vita ogni mezzo secondo.','You lose a bit of health every half second.'),$t0('Esci dalle pozze e dalle fiamme a terra.','Leave the puddles and the flames on the ground.')],
+ ammo:[$t0('L’arma in uso perde munizioni (il blaster no).','Your current weapon loses ammo (not the blaster).'),$t0('Non restare sulle pozze verdi e viola.','Don’t stay on green and purple puddles.')],
+ jam:[$t0('L’arma spara più lentamente.','Your weapon fires slower.'),$t0('Schiva i colpi gialli e quelli di ghiaccio.','Dodge yellow and icy shots.')],
+ eye:[$t0('Vedi meno ai bordi dello schermo.','You see less at the edges of the screen.'),$t0('Resta al centro e segui i cerchi rossi a terra.','Stay central and follow the red rings on the ground.')]};
+let slowT=0,slowF=1,liftT=0;
+/* D5: la prima volta che scatta il potere di un'armatura al Lv.3: rallentatore e scheda col nome */
+function powFirst(id){SV.powSeen=SV.powSeen||{};if(SV.powSeen[id])return;SV.powSeen[id]=1;save();const A=ARMORS[id];if(!A||!A.pas)return;
+ const i=A.pas.indexOf(':'),nm=i>0?A.pas.slice(0,i):A.pas,ds=i>0?A.pas.slice(i+1).trim():'',c=ui('stCard');c.style.setProperty('--c','#00e5ff');
+ c.innerHTML=`<svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="0" width="2" height="8"/><rect x="0" y="3" width="8" height="2"/><rect x="2" y="2" width="4" height="4"/></svg><div><small>${$t('POTERE DELL’ARMATURA','ARMOR POWER')}</small><b>${nm}</b><p>${ds}</p></div>`;
+ c.hidden=false;retrig(c,'in');slowT=Math.max(slowT,.5);clearTimeout(c._t);c._t=setTimeout(()=>{c.hidden=true},2800)}
+function stFirst(k){const m=STX[k].m;SV.stSeen=SV.stSeen||{};if(SV.stSeen[m])return;SV.stSeen[m]=1;save();
+ const def=STX[k],d=STDESC[m],c=ui('stCard');c.style.setProperty('--c',hex(def.c));
+ c.innerHTML=`<svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="currentColor">${STIC[def.ic]}</svg><div><small>${$t('NUOVO EFFETTO','NEW EFFECT')}</small><b>${def.n}</b><p>${$t(...d[0])}</p><p class="tp">${$t(...d[1])}</p></div>`;
+ c.hidden=false;retrig(c,'in');slowT=Math.max(slowT,.6);clearTimeout(c._t);c._t=setTimeout(()=>{c.hidden=true},2600)}
 /* SPINE: aculei piantati nella carrozzeria (creati una volta, figli del rover) */
 function stSpines(){if(R.spines)return;R.spines=[];const pts=[[-.42,.78,.25,.6],[.4,.7,.1,-.7],[-.2,1.05,.45,.3],[.25,.95,-.35,-.4],[-.45,.55,-.3,.9]];
  for(const[x,y,z,a]of pts){const c=P('cone',GL(0xff3cac),.06,.36,.06,x,y,z,R.g);c.rotation.set(-.9+a*.3,0,a);c.visible=false;R.spines.push(c)}}
 /* munizioni corrose: l'arma in uso (mai il drone) perde una quota; a zero la prossima raffica passa al ripiego */
 let ammoAcc=0;
-function ammoHit(p){const w=SV.weapons[SV.sel];if(!w||SV.sel==='drone'||window.__god)return;w.cond=Math.max(0,w.cond-p);barDirty=true;retrig(ui('armTab'),'drain')}
+function ammoHit(p){const w=SV.weapons[SV.sel];if(!w||SV.sel==='drone'||SV.sel==='blaster'||window.__god)return;w.cond=Math.max(0,w.cond-p);barDirty=true;retrig(ui('armTab'),'drain')}
 function ammoDrain(p){ammoAcc+=p;if(ammoAcc>=1){const n=Math.floor(ammoAcc);ammoAcc-=n;ammoHit(n)}}
 /* danno nel tempo: niente scossa, niente pausa, niente vibrazione; un numero piccolo ogni mezzo secondo */
 let dotAcc=0,dotT=0,dotC=0xff6a00;
@@ -3152,9 +3264,11 @@ function weaponModel(id,L){
  const f=WDES[id]||WDES.blaster,a=f(g,m,L);wKit(g,m,L,a);wFill(g,m,L,a);return g}
 const EVOTXT={blaster:{5:'Doppia canna: colpi alternati sinistra e destra',10:'Colpi critici: 15% di danno doppio'},ventaglio:{5:'Sette colpi per raffica',10:'Nove colpi per raffica'},perforante:{6:'Secondo raggio parallelo'},mortaio:{8:'Due granate per lancio'},ricerca:{5:'Due missili per lancio',10:'Tre missili per lancio'},drone:{5:'Sciame di due droni',10:'Quattro droni con missili esplosivi'}};
 const dirOf=p=>{const v=p.clone();if(v.length()<.15)v.set(rnd(-1,1),rnd(-.4,1),rnd(-1,1));return v.normalize()};
-function startEvo(q){
+function quickEvo(q){const W=WEAPONS[q.id];if(SV.sel===q.id||q.id==='drone'){mountWeapon(true);updateDrones()}barDirty=true;lvupIds.add(q.id);
+ fx.ring(R.x,.05,0,W.col,2.6,.5);fx.spark(R.x,1,0,W.col,14,5);dmgNum(R.x,2.2,0,`${W.name} Lv.${q.to}`,W.col,'st');SND.blip();HAPT.play([9,30,9])}
+function startEvo(q){SV.evoSeen=1;
  evoCalm=!!(AR.chain||(arena&&arena.bd===2)||phase==='exit');/* evoluzione dopo il boss: campo vuoto, si riprende senza 3-2-1 */
- for(const d of DN)d.el.remove();DN.length=0;PP.fade=1;state='evo';touching=false;dragId=null;show('evo');retrig(ui('evo'),'go');clearTimeout(bannerTO);ui('banner').className='';ui('hud').hidden=true;flashScreen('#fff',1,.45);
+ for(const d of DN){d.el.style.display='none';DNP.push(d.el)}DN.length=0;PP.fade=1;state='evo';touching=false;dragId=null;show('evo');retrig(ui('evo'),'go');clearTimeout(bannerTO);ui('banner').className='';ui('hud').hidden=true;flashScreen('#fff',1,.45);
  const W=WEAPONS[q.id],col=W.col;
  for(const m of[rayMat,pedRim.material,grid.material,scanP.material,coreH.material,hRings[0].material,hRings[1].material])m.color.setHex(col);pedTicks.children.forEach(c=>c.material=ADDM(col));eRim.color.setHex(col);boltReset();evoBgCol(col);links.forEach(l=>{l.material.color.setHex(col);l.visible=false});shock.forEach(s=>s.visible=false);
  while(pivot.children.length)pivot.remove(pivot.children[0]);EG.clear();
@@ -3283,32 +3397,35 @@ function sayText(t){if(window.__txtLog)window.__txtLog.push('Z:'+t);const p=ui('
  p.className='';for(const c of['l2','l3']){const cs=getComputedStyle(p);if(p.offsetHeight<=parseFloat(cs.lineHeight)*2.4)break;p.className=c}
  sayTO=setInterval(()=>{i++;a.textContent=t.slice(0,i);g.textContent=t.slice(i);if(i%2===0&&/[a-zà-ù]/i.test(t[i-1]))SND.blip();if(i>=t.length)clearInterval(sayTO)},24)}
 function openShop(){
- state='shop';touching=false;dragId=null;save();shopItems=zItems();
+ state='shop';touching=false;dragId=null;
+ /* D1: a ogni sosta Zarko ricarica gratis tutte le armi */
+ let rl=0;for(const id in SV.weapons){const w=SV.weapons[id];if(w.cond<100){w.cond=100;rl++}}if(rl){barDirty=true;setTimeout(()=>toast($t('Zarko ha fatto il pieno a tutte le armi','Zarko refilled every weapon'),'good'),900)}
+ if(SV.tut===1)SV.tut=2;tabsUnlock();save();shopItems=zItems();
  zOpen();SND.shopBell();ui('sCyc').textContent=cycle+1;setTab(ui('shop'),'me');renderShop(true);show('shop');ui('hud').hidden=true;shopM.userData.r.lz.userData.r.st.wave=1.4;
 }
+/* A2: schede del mercante sbloccate quando servono: CAPACITA' con la prima arma comprata */
+function tabsUnlock(){const own=WORDER.some(id=>id!=='blaster'&&SV.weapons[id]);const b=document.querySelector('#shop .tabs [data-t="of"]');if(b)b.hidden=!own}
 function renderShop(stagger){
  ui('sC').textContent=NF(SV.coins);
  ui('zbar').innerHTML=zBarHTML();ui('items').innerHTML=zItemsHTML(stagger);
  ui('sArm').innerHTML=armCards();renderRep(stagger);
 }
 function renderRep(stagger){
- const ids=WORDER.filter(id=>SV.weapons[id]),need=ids.filter(id=>SV.weapons[id].cond<100),tot=need.reduce((a,id)=>a+repCost(id),0),all=Math.ceil(tot*.9);
- ui('ofDot').hidden=!need.length;
- ui('rep').innerHTML=`<div class="repall px"><p><b>${need.length?`${need.length} ${need.length>1?$t('armi da ricaricare','weapons to reload'):$t('arma da ricaricare','weapon to reload')}`:ids.length?$t('Tutto carico','All loaded'):$t('Nessuna arma da ricaricare','No weapons to reload')}</b>${need.length>1?`${$t('Ricarica tutto in un colpo','Reload everything at once')} <span class="disc">-10%</span>`:$t('Le munizioni si consumano sparando, blaster compreso','Every shot uses ammo, blaster included')}</p><button class="btn${need.length&&SV.coins<all?' poor':''}" id="repAll" ${need.length?'':'disabled'}>${need.length?`<i class="cn"></i>${need.length>1?all:tot}`:'OK'}</button></div><div class="rows">`+ids.map((id,i)=>{const w=SV.weapons[id],W=WEAPONS[id],c=Math.round(w.cond),cost=repCost(id);
-  return `<div class="wr px" data-r="${id}" style="--ic:${hex(W.col)};${stagger?`animation:iup .3s ${.05+i*.05}s steps(5) backwards`:''}"><span class="ic">${ICON[id]}</span><div><b>${W.name}<em>Lv.${w.lvl}</em></b><div class="m2"><span>${$t('MUNIZ.','AMMO')}</span><span class="tr"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span><span style="color:${condCol(c)}">${c}%</span></div><small>${broken(id)?$t('Scarica: non può sparare','Empty: can’t fire'):c<25?$t('Quasi scarica','Almost empty'):c<100?$t('Da ricaricare','Needs a reload'):$t('Carica','Loaded')}</small></div><button class="btn gold rp${c<100&&SV.coins<cost?' poor':''}" data-id="${id}" ${c>=100?'disabled':''}>${c>=100?$t('PIENA','FULL'):`<i class="cn"></i>${cost}`}</button></div>`}).join('')+`</div>`;
+ /* D1: la scheda MUNIZIONI e' diventata CAPACITA': le munizioni si ricaricano gratis a ogni sosta, qui si allarga il caricatore */
+ const ids=WORDER.filter(id=>SV.weapons[id]&&id!=='blaster'),up=ids.filter(id=>capLv(id)<CAPMAX&&SV.coins>=capCost(id));
+ ui('ofDot').hidden=!up.length;
+ ui('rep').innerHTML=`<div class="repall px"><p><b>${$t('Pieno gratis a ogni sosta','Free refill at every pit stop')}</b>${$t('Il blaster non si scarica mai. Qui allarghi il caricatore: +25% di colpi a livello, fino a +75%.','The blaster never runs dry. Here you enlarge the magazine: +25% shots per level, up to +75%.')}</p></div><div class="rows">`+(ids.length?ids.map((id,i)=>{const W=WEAPONS[id],L=capLv(id),cost=capCost(id),mx=L>=CAPMAX;
+  return `<div class="wr px" data-r="${id}" style="--ic:${hex(W.col)};${stagger?`animation:iup .3s ${.05+i*.05}s steps(5) backwards`:''}"><span class="ic">${ICON[id]}</span><div><b>${W.name}<em>Lv.${SV.weapons[id].lvl}</em></b><div class="m2"><span>${$t('CAPACITÀ','CAPACITY')}</span><span class="tr"><i style="transform:scaleX(${(L+1)/(CAPMAX+1)});background:#7dffb0"></i></span><span style="color:#7dffb0">${100+25*L}%</span></div><small>${mx?$t('Caricatore al massimo','Magazine maxed'):$t(`Prossimo: ${125+25*L}% di colpi`,`Next: ${125+25*L}% shots`)}</small></div><button class="btn gold rp${!mx&&SV.coins<cost?' poor':''}" data-id="${id}" ${mx?'disabled':''}>${mx?'MAX':`<i class="cn"></i>${NF(cost)}`}</button></div>`}).join(''):`<p class="cap0">${$t('Compra un’arma per allargarne il caricatore.','Buy a weapon to enlarge its magazine.')}</p>`)+`</div>`;
 }
 function repairW(id){const w=SV.weapons[id];w.cond=100;barDirty=true}
 ui('rep').addEventListener('click',e=>{
- const all=e.target.closest('#repAll'),one=e.target.closest('.rp');if(!all&&!one)return;audio();
- const need=WORDER.filter(id=>SV.weapons[id]&&SV.weapons[id].cond<100);
- const ids=all?need:[one.dataset.id];const tot=ids.reduce((a,id)=>a+repCost(id),0),cost=all&&ids.length>1?Math.ceil(tot*.9):tot;
- const btn=all||one;if(!ids.length||btn.disabled)return;
- zAct();if(SV.coins<cost){retrig(btn,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:cost-SV.coins});toast($t('Monete insufficienti','Not enough coins'),'warn');return}
- SV.coins-=cost;shownCoins=SV.coins;ids.forEach(repairW);zSpend(cost);zSay(zPick(ids.length>1?ZK.repAll:ids[0]==='blaster'?ZK.repBl:ZK.rep),'happy');save();
- shopM.userData.r.lz.userData.r.st.happy=.7;
- const before={};ids.forEach(id=>before[id]=true);renderShop(false);
- ids.forEach((id,i)=>{const row=ui('rep').querySelector(`[data-r="${id}"]`);if(!row)return;const bar=row.querySelector('.tr i');bar.style.transition='none';bar.style.transform='scaleX(0)';void bar.offsetWidth;bar.style.transition='';setTimeout(()=>{bar.style.transform='scaleX(1)';retrig(row,'fix');},i*160);SND.repair(i)});
- retrig(ui('sCw'),'pop');toast(ids.length>1?$t('Tutte le armi ricaricate','All weapons reloaded'):$t(`${WEAPONS[ids[0]].name} ricaricata`,`${WEAPONS[ids[0]].name} reloaded`),'good');
+ const one=e.target.closest('.rp');if(!one||one.disabled)return;audio();
+ const id=one.dataset.id;if(capLv(id)>=CAPMAX)return;const cost=capCost(id);
+ zAct();if(SV.coins<cost){retrig(one,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:cost-SV.coins});toast($t('Monete insufficienti','Not enough coins'),'warn');return}
+ SV.coins-=cost;shownCoins=SV.coins;SV.cap[id]=capLv(id)+1;SV.weapons[id].cond=100;barDirty=true;zSpend(cost);zSay(zPick(ZK.rep),'happy');save();
+ shopM.userData.r.lz.userData.r.st.happy=.7;renderShop(false);
+ const row=ui('rep').querySelector(`[data-r="${id}"]`);if(row)retrig(row,'fix');SND.repair(0);
+ retrig(ui('sCw'),'pop');toast($t(`${WEAPONS[id].name}: caricatore ${100+25*capLv(id)}%`,`${WEAPONS[id].name}: magazine ${100+25*capLv(id)}%`),'good');
 });
 ui('items').addEventListener('click',zClick);ui('zbar').addEventListener('click',e=>{if(e.target.closest('#rrB'))zReroll()});{const pk=()=>{if(state==='shop'){audio();zAct();ZS.poke++;shopM.userData.r.lz.userData.r.st.poke=.45;/* chi insiste lo irrita: normale, poi seccato, poi gli fai storcere gli occhialoni */zSay(zPick(ZS.poke>=7?ZK.pokeMax:ZS.poke>=4?ZK.pokeMore:ZK.poke),ZS.poke>=4?'sad':'laugh');SND.blip()}};document.querySelector('#shop .bub').addEventListener('click',pk);ui('shop').addEventListener('click',e=>{if(!e.target.closest('.sheet,.bub,button,a')&&zarkoHit(e.clientX,e.clientY))pk()})}
 function armCards(){
@@ -3545,7 +3662,7 @@ function gxInfo(){if(!GX.ok)return;const i=GX.f,p=PLANETS[i],un=i<SV.planets,nx=
  const pips=[0,1,2,3,4].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('');
  const lockT=nx?`<p class="gxlk">${$t(`Batti il boss asceso del giro 5 su ${PLANETS[i-1].name} (record: giro ${SV.best[i-1]||0})`,`Beat the ascended loop 5 boss on ${PLANETS[i-1].name} (best: loop ${SV.best[i-1]||0})`)}</p>`:!un?`<p class="gxlk off">${$t('Segnale assente: sblocca prima i pianeti precedenti','No signal: unlock the previous planets first')}</p>`:'';
  ui('gxD').innerHTML=`<div class="gxr">${chip}<span class="dz"><em>${$t('PERICOLO','DANGER')}</em>${pips}</span>${un||nx?`<span class="cm"><i class="cn"></i>×${EN?String(p.coin):String(p.coin).replace('.',',')}</span>`:''}</div>${un?`<span class="sg"><i class="nt"></i>${EN?PV_SONG_EN[i]:PV_SONG[i]}</span>`:''}${lockT}`;
- ui('runSpeed').hidden=!un;if(un)renderRunSpeed();
+ ui('runSpeed').hidden=!un;if(un)renderRunSpeed();renderStartAt(un);
  const g=ui('goB');g.disabled=!un;g.dataset.it=un?`ATTERRA SU ${p.name.toUpperCase()} ▶`:'BLOCCATO';g.dataset.en=un?`LAND ON ${p.name.toUpperCase()} ▶`:'LOCKED';g.textContent=EN?g.dataset.en:g.dataset.it;
  ui('gxP').disabled=i===0;ui('gxX').disabled=i===PLANETS.length-1;
  ui('gxPips').innerHTML=PLANETS.map((q,k)=>`<button type="button" class="${k===i?'on ':''}${k>=SV.planets?'lk':''}${k===gxHere()?' here':''}" data-g="${k}" aria-label="${k<SV.planets||k===SV.planets?q.name:'???'}"></button>`).join('')}
@@ -3807,6 +3924,7 @@ ui('gxPips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
 addEventListener('keydown',e=>{if(state==='menu'&&GX.on&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();gxStep(e.key==='ArrowLeft'?-1:1)}});
 ui('app').addEventListener('pointerdown',()=>{const W=GX.warp;if(state==='warp'&&W&&W.t>.6&&W.t<W.T-.6)W.t=W.T-.6});
 ui('muteB').addEventListener('click',()=>{audio();/* audio rapido: tutto muto / ripristina gli ultimi volumi */if(SV.mvol||SV.svol){SV.lastVol=[SV.mvol,SV.svol];SV.mvol=SV.svol=0}else{const l=SV.lastVol||[80,100];SV.mvol=l[0]||80;SV.svol=l[1]||100}volSync();save();renderMenu();renderOpts();if(SV.svol)SND.home('toggle',1);toast(SV.svol||SV.mvol?$t(`Audio attivo · musica ${SV.mvol} · effetti ${SV.svol}`,`Audio on · music ${SV.mvol} · effects ${SV.svol}`):$t('Audio spento','Audio off'))});
+ui('startAt').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b||state!=='menu')return;audio();SV.adv=SV.adv||{};SV.adv[SV.planet]=b.dataset.st==='1';save();renderStartAt(true);SND.home('toggle',SV.adv[SV.planet])});
 ui('runSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(!b||state!=='menu'||b.disabled)return;const v=+b.dataset.speed;if(v!==1&&v!==1.5||v===1.5&&!canFast(SV.planet)||v===selectedSpeed(SV.planet))return;audio();SV.runSpeeds[SV.planet]=v;save();renderRunSpeed();SND.home('toggle',v===1.5)});
 ui('goB').addEventListener('click',()=>{if(state!=='menu'||!GX.on)return;gxLaunch()});
 /* ================= HOME A SCHERMATE =================
@@ -3821,19 +3939,30 @@ function mNav(v,silent){const prev=MV.v;MV.v=v;SND.homeMix(v);if(v==='pl')gxOpen
  mn.querySelectorAll('.mv').forEach(e=>{const on=e.dataset.v===v;e.hidden=!on;if(on&&!silent){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}});
  ui('mBar').hidden=v==='title';ui('mBack').hidden=v==='hub';{const t=ui('mTitle');t.classList.toggle('lg',v==='hub');if(v==='hub'){if(!t.querySelector('.lgs'))t.replaceChildren(ui('lgSm').content.cloneNode(true))}else t.textContent=(EN?MVT_EN[v]:MVT[v])||'';if(MVN[v])t.dataset.n=MVN[v]+' //';else delete t.dataset.n}
  if(v==='bx'){bxPl=SV.planet;if(SV.bxNew){SV.bxNew=0;save()}renderBX();renderHub()}
- if(v==='op')renderOpts();
+ if(v==='op'){renderOpts();infoRender()}
 
  if(!silent&&prev!==v){audio();SND.home(prev==='title'&&v==='hub'?'boot':v)}}
 function renderHub(){const P=PLANETS[SV.planet],A=ARMORS[SV.worn],nW=Object.keys(SV.weapons).length;let seen=0,tot=0;for(let i=0;i<SV.planets;i++)for(const id of bxList(i)){tot++;if(SV.bx[id])seen++}
  ui('hPl').textContent=`${P.name.toUpperCase()} · ${$t('PIANETA','PLANET')} ${SV.planet+1}`;ui('hHa').textContent=A.name+(SV.worn!=='telaio'?` · Lv.${SV.armors[SV.worn]||0}`:'');ui('hAr').textContent=$t(`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} in uso · ${nW}/20`,`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} equipped · ${nW}/20`);ui('hBx').textContent=$t(`${seen} su ${tot} specie`,`${seen} of ${tot} species`);
+ objRender();
+ /* C7: tacche dell'Ascesa del pianeta e prossimo acquisto sul pulsante GIOCA */
+ {const b=Math.min(5,SV.best[SV.planet]||0),dn=SV.imp&&SV.imp[SV.planet];ui('hAsc').innerHTML=`<span>${dn?$t('ASCESA ✓','ASCENT ✓'):$t('ASCESA','ASCENT')}</span>`+[0,1,2,3,4].map(i=>`<i class="${i<b||dn?'f':''}"></i>`).join('')}
  const bt=ui('bxTab');let dt=bt.querySelector('.dot');if(SV.bxNew&&!dt)bt.insertAdjacentHTML('beforeend','<i class="dot"></i>');else if(!SV.bxNew&&dt)dt.remove()}
 ui('menu').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&state==='menu'){mNav(g.dataset.go);return}});
+/* B6: scorrere dal bordo sinistro torna alla base (indietro raggiungibile col pollice) */
+{let ex=null,ey=0;const mn=ui('menu');
+ mn.addEventListener('pointerdown',e=>{const x=e.clientX-APP.x;ex=(state==='menu'&&MV.v!=='hub'&&MV.v!=='title'&&x<28)?e.clientX:null;ey=e.clientY},true);
+ mn.addEventListener('pointermove',e=>{if(ex==null)return;if(e.clientX-ex>70&&Math.abs(e.clientY-ey)<50){ex=null;if(!ui('bxD').hidden||!ui('arD').hidden)return;mNav('hub')}},true);
+ mn.addEventListener('pointerup',()=>{ex=null},true)}
 ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav('hub')});
-{let tx=0,ty=0;const t=ui('mvTitle');t.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY});t.addEventListener('click',e=>{if(state!=='menu'||Math.hypot(e.clientX-tx,e.clientY-ty)>12)return;MV.seen=true;mNav('hub')})}
+{let tx=0,ty=0;const t=ui('mvTitle');t.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY});t.addEventListener('click',e=>{if(state!=='menu'||Math.hypot(e.clientX-tx,e.clientY-ty)>12)return;MV.seen=true;
+ /* A4: al primissimo avvio TOCCA PER INIZIARE porta subito sulla strada di Ferrox; base e mappa dopo la prima partita */
+ if(firstPlay()){audio();SND.home('launch');SV.planet=0;mNav('hub',true);startRun();return}mNav('hub')})}
+function firstPlay(){return !SV.tut&&!(SV.best[0]>0)&&!SV.met&&!DEV_PL}
 
-function toMenu(){PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
+function toMenu(){ui('hold').hidden=true;ui('stCard').hidden=true;tutHint(-1);TUT.on=false;PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
 function countUp(el,to,pre){const t0=performance.now();const f=now=>{const u=Math.min(1,(now-t0)/700);el.textContent=(pre||'')+NF(to*E.outC(u));if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function gameOver(){
+function gameOver(){ui('hold').hidden=true;ui('stCard').hidden=true;tutHint(-1);TUT.on=false;
  state='over';SND.overTheme();timeScale=1;runSpeed=1;syncRunSpeedHUD();PP.fadeG=.55;const c=cycle+1;const rec=c>(SV.best[SV.planet]||0);SV.best[SV.planet]=Math.max(SV.best[SV.planet]||0,c);save();
  ui('oSub').textContent=$t(`${PL.name} · arrivato al giro ${c}${rec?' · NUOVO RECORD':''}`,`${PL.name} · reached loop ${c}${rec?' · NEW RECORD':''}`);
  const st=[[$t('MONETE RACCOLTE','COINS COLLECTED'),run.coins,1],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),run.kills],[$t('GIRI COMPLETATI','LOOPS COMPLETED'),cycle],[$t('RECORD PIANETA','PLANET RECORD'),SV.best[SV.planet],0,$t('giro ','loop ')]];
@@ -3842,14 +3971,36 @@ function gameOver(){
  const np=PLANETS[SV.planets];
  const bq=SV.best[SV.planets-1]||0;ui('oNext').innerHTML=np?`${$t('Prossimo pianeta','Next planet')}: <b>${np.name}</b> · ${$t(`batti il boss del giro 5 su ${PLANETS[SV.planets-1].name}`,`beat the loop 5 boss on ${PLANETS[SV.planets-1].name}`)} · ${$t('record giro','best loop')} ${Math.min(bq,5)}/5<div class="tr"><i style="transform:scaleX(0)"></i></div>`:$t('Tutti i pianeti sbloccati: completa l’arsenale e porta ogni armatura a Lv.3.','Every planet unlocked: complete the arsenal and bring every armor to Lv.3.');
  if(np)setTimeout(()=>{const i=ui('oNext').querySelector('.tr i');if(i)i.style.transform=`scaleX(${clamp(bq/5,0,1)})`},80);
+ overExtras(c,rec);
  show('over');ui('hud').hidden=true;ui('lowV').classList.remove('on');SND.over();if(rec)SND.record();
 }
+function overExtras(c,rec){
+ /* F4: sconfitte di fila allo stesso giro */
+ SV.fl=SV.fl||{};const f=SV.fl[SV.planet];if(f&&f.c===cycle)f.n++;else SV.fl[SV.planet]={c:cycle,n:1};
+ /* C3: un solo obiettivo grande (Ascesa del pianeta) + la ricompensa piu' vicina */
+ const best=Math.min(5,SV.best[SV.planet]||0),done=SV.imp&&SV.imp[SV.planet];
+ const nx=WORDER.filter(id=>!SV.weapons[id]&&WEAPONS[id].pl<=SV.planets-1).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price)[0];
+ const rw=nx?(SV.coins>=WEAPONS[nx].price?$t(`Hai le monete per <em>${WEAPONS[nx].name}</em>: comprala da Zarko`,`You can afford <em>${WEAPONS[nx].name}</em>: buy it at Zarko’s`):$t(`Mancano <em>${NF(WEAPONS[nx].price-SV.coins)}</em> monete per ${WEAPONS[nx].name}`,`<em>${NF(WEAPONS[nx].price-SV.coins)}</em> coins to go for the ${WEAPONS[nx].name}`)):'';
+ ui('oGoal').innerHTML=`<small>${done?$t('ASCESA SUPERATA','ASCENT CLEARED'):$t('ASCESA','ASCENT')} · ${PL.name.toUpperCase()}</small><b>${done?$t(`Record: giro ${SV.best[SV.planet]}`,`Best: loop ${SV.best[SV.planet]}`):$t(`Giro ${best} su 5`,`Loop ${best} of 5`)}</b><div class="gp">${[0,1,2,3,4].map(i=>`<i class="${i<best?'f':''}${rec&&i===best-1?' n':''}"></i>`).join('')}</div>${rw?`<p>${rw}</p>`:''}`;
+ /* G3: causa della sconfitta + consiglio del bestiario */
+ const k=hitName(lastHit),od=ui('oDeath');od.hidden=!k;if(k)od.innerHTML=`<div><small>${$t('DISTRUTTO DA','DESTROYED BY')}</small><b>${k.n}</b>${k.tip?`<p>${k.tip}</p>`:''}</div>`;
+ /* C5: seconda possibilita' una volta per partita (mai durante l'Ascesa), costa il 10% delle monete della corsa (minimo 50) */
+ const cost=Math.max(50,Math.ceil(run.coins*.1)),rb=ui('revB'),ok=!run.rev&&!impCyc()&&SV.coins>=cost;rb.hidden=!ok;
+ if(ok){rb.innerHTML=`${$t('RIPARTI DA QUI','CONTINUE FROM HERE')} · <i class="cn"></i>${NF(cost)}`;rb.dataset.c=cost}
+ save()}
+function reviveRun(){const cost=+ui('revB').dataset.c||50;if(SV.coins<cost||run.rev)return;SV.coins-=cost;shownCoins=SV.coins;run.rev=1;
+ /* si torna in corsa: il giro riparte dal punto in cui si era, strada sgombra davanti, mezza salute e 2 s di invulnerabilita' */
+ const f=SV.fl&&SV.fl[SV.planet];if(f&&f.c===cycle&&f.n>0)f.n--;
+ for(const e of enemies)if(!e.dead&&!e.d.boss&&e.z>-24){e.dead=true;fx.spark(e.x,e.y+.4,e.z,0x7dffb0,6,4)}
+ esClear();dying=0;timeScale=1;hp=Math.round(maxHP()*.5);lastHp=hp;R.inv=2;R.g.visible=true;camMode='game';camK=2.5;PP.fadeG=0;
+ show(null);ui('hud').hidden=false;R.hop=1;fx.ring(R.x,.05,0,0x7dffb0,3,.6);flashScreen('#7dffb0',.4,.5);SND.unlock();save();toWait('per riprendere','to resume')}
+ui('revB').addEventListener('click',()=>{audio();reviveRun()});
 ui('againB').addEventListener('click',startRun);
 ui('menuB').addEventListener('click',toMenu);
 /* pausa: si apre al primo contatto (pointerdown), anche mentre l'altro dito tiene premuto per sparare:
    con due dita il browser non genera il click, per questo prima il tasto in alto a destra non rispondeva */
-function pauseGame(){if(state!=='play'&&state!=='count')return;if(armOpen)armSet(false);
- if(dragId!=null){try{canvas.releasePointerCapture(dragId)}catch(_){}}renderOpts();SND.pause(true);state='pause';touching=false;dragId=null;keys[' ']=false;show('pause');ui('hud').hidden=true}
+function pauseGame(){if(state!=='play'&&state!=='count'&&state!=='hold')return;if(armOpen)armSet(false);
+ if(dragId!=null){try{canvas.releasePointerCapture(dragId)}catch(_){}}renderOpts();SND.pause(true);state='pause';ui('hold').hidden=true;touching=false;dragId=null;keys[' ']=false;show('pause');ui('hud').hidden=true}
 ui('pauseB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();pauseGame()});
 ui('pauseB').addEventListener('click',pauseGame);
 ui('resB').addEventListener('click',()=>{SND.pause(false);toWait('per riprendere','to resume')});
@@ -4682,7 +4833,7 @@ Object.assign(ICON,{
    Ogni elenco e' una scelta casuale che evita le ultime frasi dette (zPick). */
 const ZK={
  first:['Benvenuto a bordo! Sono Zarko, mercante stellare. Tocca un oggetto e te lo metto sul bancone.',
-  'Le scorte, come lo scudo, valgono per tutto il giro dopo. Le munizioni te le ricarico nella scheda accanto.',
+  'Le scorte, come lo scudo, valgono per tutto il giro dopo. Le munizioni te le ricarico gratis a ogni sosta.',
   'Più spendi, più sconto ti faccio. Lo so: sono troppo buono per questo mestiere.'],
  /* prima sosta su ogni pianeta: cosa aspettarsi dai nemici del posto */
  plFirst:['Ferrox, la vecchia miniera Halvar. Le macchine lavorano ancora: solo che adesso lavorano contro di te.',
@@ -4751,7 +4902,7 @@ const ZK={
  /* oggetti: piu' frasi per oggetto */
  pitch:{ventaglio:['Il Ventaglio copre tutte le corsie. Ideale contro gli sciami.','Cinque colpi a ventaglio: nessuno sciame scappa.'],
   perforante:['Il Perforante trapassa intere colonne di nemici.','Mettili in fila e il Perforante fa il resto. È il suo hobby.'],
-  drone:['Un piccolo amico volante: da uno a quattro droni!','I droni si lanciano dalla tendina armi e sparano da soli. Costano munizioni, ma che compagnia!'],
+  drone:['Un piccolo amico volante: da uno a quattro droni!','I droni decollano da soli quando la mischia si fa seria. Costano munizioni, ma che compagnia!'],
   mortaio:['Granate ad arco, perfette contro chi si nasconde.','Il Mortaio colpisce dall’alto. I corazzati odiano le sorprese.'],
   ricerca:['I missili Ricerca trovano il bersaglio anche se ti distrai.','Spara e pensa ad altro: i Ricerca hanno più mira di te. Senza offesa.'],
   criogeno:['Il Criogeno congela tutto. Anche le mie battute.','Rallenta i nemici e li fa fragili. Freddo ma efficace, come me di mattina.'],
@@ -4794,10 +4945,10 @@ const ZK={
   'Mancano {manca} monete. Non faccio credito: l’ultimo cliente a credito è nel cimitero di rottami.','Sono un mercante, non un ente benefico. Mancano {manca} monete.'],
  reroll:['Vediamo cosa c’è in fondo alla stiva...','Merce nuova, appena scaricata!','Ho trovato altra roba sotto il bancone.','Rimescolo tutto. Anche le offerte.'],
  rerollMany:['Ancora? La stiva non è infinita. Il tuo portafoglio nemmeno.','Stai cercando qualcosa di preciso, eh? Lo vedo dagli occhi. Dai fari.','A questo ritmo mi svuoti la nave. Continua pure.'],
- rep:['Caricatore pieno! Spara con giudizio.','Munizioni fresche, appena arrivate.','Pieno fatto. Il primo nemico che vedi lo ringrazierà. Si fa per dire.'],
- repBl:['Blaster ricaricato. Anche i classici hanno fame.'],
+ rep:['Caricatore allargato! Più colpi, meno pensieri.','Ci ho saldato un serbatoio in più. Non chiedermi dove.','Più capienza, stessa grinta. Il primo nemico che vedi lo ringrazierà. Si fa per dire.'],
+ repBl:['Il blaster non si scarica mai. L’ho tarato io, ovvio.'],
  repAll:['Tutto l’arsenale carico. Sconto incluso!','Tutte piene. Sei un deposito di munizioni ambulante.'],
- tab:{of:['Qui ricarichi le munizioni. Anche il blaster: niente è gratis, nemmeno il vecchio fedele.','Un’arma scarica è solo un soprammobile. Ricarica qui.'],
+ tab:{of:['Il pieno te lo faccio gratis a ogni sosta. Qui, se vuoi, allargo il caricatore.','Più capienza, meno pause: +25% di colpi a livello. Offerta della casa. Quasi.'],
   am:['Le tue armature. Tocca la i per leggere il potere di ognuna.','Cambia corazza quando vuoi: al Lv.3 ognuna ha un potere diverso.']},
  /* consigli quando il cliente non tocca niente per un po': prima quelli del pianeta, poi quelli generali */
  tip:[
@@ -4841,7 +4992,7 @@ function zFmt(t,o){o=o||{};const w=WEAPONS[SV.sel]||WEAPONS.blaster,A=ARMORS[SV.
  return t.replace(/\{(\w+)\}/g,(m,k)=>k==='boss'?BOSS[SV.planet].name:k==='zona'?wvName():k==='pianeta'?PL.name:k==='arma'?w.name:k==='armatura'?(A?A.name:$t('corazza','plating')):k==='giro'?String(cycle+1):k==='monete'?NF(Math.floor(SV.coins)):k==='manca'?NF(Math.ceil(o.manca||0)):m)}
 /* saluto: cio' che e' appena successo conta piu' del pianeta (boss, armi a secco, salute, stati), poi una scelta pesata */
 function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>k!=='drone'&&SV.weapons[k]);SV.zpl=SV.zpl||{};
- if(!SV.met){SV.met=1;SV.zpl[P]=1;return[ZK.first[0],'wave',[ZK.first[1],ZK.first[2]]]}
+ if(!SV.met){SV.met=1;SV.zpl[P]=1;return[ZK.first[0],'wave',[ZK.first[1]]]}
  if(!SV.zpl[P]){SV.zpl[P]=1;return[ZK.plFirst[P],'wave',[zPick(ZK.tip[P])]]}
  if(arena&&arena.bd===2&&impCyc())return[zPick(ZS.fin?ZK.fin:ZS.newP===P?ZK.impNew:ZK.impWin),'laugh']
  if(arena&&arena.bd===2&&Math.random()<.85)return[zPick(ZK.boss[P]),'laugh']
@@ -4892,9 +5043,12 @@ function zItems(){
   if(l==null&&A.pl<=maxP)pool.push({k:'armor',id,name:A.name,desc:$t(`Difesa +${Math.round(A.def*100)}% · salute +${A.hp}`,`Defense +${Math.round(A.def*100)}% · health +${A.hp}`),base:A.price,ic:'armor',col:A.glow,tag:$t('Armatura','Armor'),tc:'t2'});
   else if(l!=null&&l<3)pool.push({k:'evo',id,name:`${A.name} → Lv.${l+1}`,desc:l<2?$t('Difesa +5% · salute +15','Defense +5% · health +15'):$t('Sblocca: ','Unlocks: ')+A.pas,base:Math.round(A.price*[.6,1.2,2.2][l]),ic:'up',col:A.glow,tag:$t('Evoluzione','Upgrade'),tc:'t3'})}
  if(!SV.scan&&SV.planet>=GADGETS.scanner.pl)L.push({k:'scanner',id:'scanner',name:GADGETS.scanner.name,desc:GADGETS.scanner.desc,base:Math.round(GADGETS.scanner.price*PL.coin),ic:'scan',col:0x37e0ff,tag:$t('Accessorio','Gadget'),tc:'t2'});
- if(!hasKey())pool.push({k:'gadget',id:'chiave',name:keyName(),desc:$t(`Apre i varchi di ${PL.name}: vale solo su questo pianeta`,`Opens the gates on ${PL.name}: works on this planet only`),base:Math.round(GADGETS.chiave.price*PL.coin),ic:'key',col:0x37e0ff,tag:$t('Chiave','Key'),tc:'t2'});
- pool.sort(()=>Math.random()-.5);const pick4=pool.slice(0,4);
- if(pick4.length){const s=pick(pick4);s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
+ if(!hasKey())(SV.gateSeen&&SV.met?x=>L.unshift(x):x=>pool.push(x))({k:'gadget',id:'chiave',name:keyName(),desc:$t(`Apre i varchi di ${PL.name}: vale solo su questo pianeta`,`Opens the gates on ${PL.name}: works on this planet only`),base:Math.round(GADGETS.chiave.price*PL.coin),ic:'key',col:0x37e0ff,tag:$t('Chiave','Key'),tc:'t2'});
+ pool.sort(()=>Math.random()-.5);
+ /* A5: alla prima sosta in assoluto il Ventaglio e' il primo articolo, a meta' prezzo: un acquisto possibile subito */
+ if(!SV.met&&!SV.weapons.ventaglio){const i=pool.findIndex(x=>x.id==='ventaglio');if(i>=0){const v=pool.splice(i,1)[0];v.sale=true;v.base0=v.base;v.base=Math.round(v.base*.5);pool.unshift(v)}}
+ const pick4=pool.slice(0,4);
+ if(pick4.length&&!pick4[0].sale){const s=pick(pick4);s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
  const bs=Object.keys(ZBD).filter(id=>!ZB.pend[id]).sort(()=>Math.random()-.5).slice(0,cycle>=1?2:1).map(id=>({k:'boost',id,name:ZBD[id].name,desc:ZBD[id].desc,base:Math.round(ZBD[id].price*k),ic:id,col:ZBD[id].col,tag:$t('Scorta','Supply'),tc:'t5'}));
  return L.concat(pick4,bs)}
 function zDet(it){
@@ -5151,11 +5305,13 @@ function bxDie(e){const t=e.type,x=e.x,y=e.y,z=e.z;if(e.d.boss)return bsDie(e);
 }
 /*BX_CODE_END*/
 /* ================= INPUT ================= */
-const sens=()=>XMAX*2/(Math.min(APP.w,700)*.75);
+/* B4: STERZO dolce/normale/rapido = tutte le corsie col 70/55/42% della larghezza */
+const SENSF=[.7,.55,.42],sens=()=>XMAX*2/(Math.min(APP.w,700)*SENSF[SV.steer??1]);
 canvas.addEventListener('pointerdown',e=>{
  audio();if(dragId!==null)return;
  if(state==='evo'){if(!evo||!evo.ready)return;resumeEvo()}
  else if(state==='wait')beginCount();
+ else if(state==='hold')liftResume();
  if(state==='play'||state==='count'){dragId=e.pointerId;touching=true;sx=e.clientX;srx=R.tx;try{canvas.setPointerCapture(e.pointerId)}catch(_){}}
 });
 canvas.addEventListener('pointermove',e=>{if(e.pointerId!==dragId)return;R.tx=clamp(srx+(e.clientX-sx)*sens(),-XMAX,XMAX);if(R.tx===XMAX||R.tx===-XMAX){sx=e.clientX;srx=R.tx}});
@@ -5185,7 +5341,10 @@ addEventListener('keyup',e=>{keys[e.key]=false});
 let last=performance.now(),hudT=0,lastN=-1;
 /* frame rate per stato: 60 in gioco e nelle animazioni (30 con "risparmio batteria"), 30 nei menu e al mercante, 20 in pausa.
  Sugli schermi a 90/120 Hz evita di disegnare piu' di quanto serva (batteria). */
-const FPSCAP={menu:30,shop:30,over:30,pause:20};
+const FPSCAP={menu:30,shop:30,over:30,pause:20,hold:20};
+/* B3: dito alzato in corsa = il tempo rallenta al 35%; dopo 1,5 s il gioco si ferma finche' non si tocca di nuovo */
+function liftPause(){state='hold';liftT=0;slowF=1;ui('hold').hidden=false;retrig(ui('hold'),'in')}
+function liftResume(){if(state!=='hold')return;state='play';ui('hold').hidden=true}
 function loop(now){
  requestAnimationFrame(loop);
  if(now-last<1000/(FPSCAP[state]||(SV.eco?30:60))-2.5)return;
@@ -5195,7 +5354,10 @@ function loop(now){
  if(GX.on&&state==='menu'||state==='warp'){gxFrame(rdt);return}/* mappa stellare e volo: solo la loro scena */
  if(curPal!==PL.pal){setPal(PL.pal);curPal=PL.pal}
  if(armOpen&&state!=='play')armSet(false);
- let dt=armOpen?0:rdt*timeScale*(state==='play'&&!dying&&timeScale===1?runSpeed:1);if(hitstop>0&&!armOpen){hitstop-=rdt;dt=0}
+ let sg=1;if(state==='play'&&!dying&&!armOpen){if(slowT>0){slowT-=rdt;sg=.3}
+  if(SV.liftP!==false&&!touching&&!keys[' ']&&(phase==='run'||phase==='arena')&&CIN.k<.01&&!ui('app').classList.contains('cinO')&&!window.__nolift){liftT+=rdt;if(liftT>.12)sg=Math.min(sg,.35);if(liftT>1.6)liftPause()}else liftT=0}
+ slowF=state==='play'?slowF+(sg-slowF)*Math.min(1,rdt*12):1;
+ let dt=armOpen?0:rdt*timeScale*slowF*(state==='play'&&!dying&&timeScale===1?runSpeed:1);if(hitstop>0&&!armOpen){hitstop-=rdt;dt=0}
  shN=0;
  const play=state==='play';
  if(play){if(runSpeed===1.5&&!dying&&timeScale===1){const n=Math.max(1,Math.ceil(dt/.021)),step=dt/n;for(let i=0;i<n&&state==='play';i++){update(step);if(dying||hitstop>0||timeScale!==1)break}}else if(dt>.021){update(dt/2);if(state==='play')update(dt/2)}else update(dt)}/* a 1,5× sotto-passi <=21 ms anche a 30 fps: collisioni e fisica restano precise */
@@ -5234,9 +5396,18 @@ function loop(now){
 
 /* ================= EFFETTI EXTRA E AUDIO PER FOTOGRAMMA ================= */
 const DN=[];
-function dmgNum(x,y,z,v,col,big){const el=document.createElement('b');el.className='dn'+(big==='coin'?' coin':big==='st'?' stl':big?' big':'');el.textContent=v;if(big!=='coin')el.style.color=typeof col==='number'?hex(new THREE.Color(col).lerp(CC(0xffffff),.55).getHex()):col;ui('fly').appendChild(el);DN.push({el,x:x+(big==='st'?0:rnd(-.25,.25)),y,z,t:0,big:big==='st'?true:big});if(DN.length>28){const o=DN.shift();o.el.remove()}}
-function updDN(dt,S){for(let i=DN.length-1;i>=0;i--){const d=DN[i];d.t+=dt;d.y+=dt*(1.5-d.t*1.9);d.z+=S*dt*.6;if(d.t>.85){d.el.remove();DN.splice(i,1);continue}PV.set(d.x,d.y,d.z).project(camera);const sx=(PV.x*.5+.5)*APP.w,sy=(-PV.y*.5+.5)*APP.h,sc=(d.t<.1?.5+d.t/.1*.8:1.3-Math.min(.3,(d.t-.1)*1.4))*(d.big===true?1.2:1);d.el.style.transform=`translate(${sx|0}px,${sy|0}px) translate(-50%,-50%) scale(${sc.toFixed(2)})`;d.el.style.opacity=d.t>.6?(1-(d.t-.6)/.25).toFixed(2):1}}
-function coinPop(v){coinAcc+=v;coinAccT=.18}
+/* E1: scritte in volo da 12 elementi riciclati (niente createElement in gioco), al massimo 6 insieme, impilate senza sovrapporsi;
+   i numeri di danno normali solo con l'opzione NUMERI DI DANNO (restano critici, stati, monete) */
+const DNP=[];
+function dmgNum(x,y,z,v,col,big){if(typeof v==='number'&&!SV.dmgN)return;
+ if(DN.length>=6){const o=DN.shift();o.el.style.display='none';DNP.push(o.el)}
+ let el=DNP.pop();if(!el){el=document.createElement('b');ui('fly').appendChild(el)}
+ el.className='dn'+(big==='coin'?' coin':big==='st'?' stl':big?' big':'');el.textContent=v;el.style.color=big==='coin'?'':typeof col==='number'?hex(new THREE.Color(col).lerp(CC(0xffffff),.55).getHex()):col;el.style.display='';el.style.opacity=1;
+ /* etichette (stati, monete, avvisi): se ce n'e' gia' una recente vicina, questa va piu' in alto */
+ let yy=y;if(big==='st'||big==='coin'){for(const d of DN)if(d.lb&&d.t<.45&&Math.abs(d.x-x)<1.2&&Math.abs(d.y0-yy)<.4)yy=d.y0+.45}
+ DN.push({el,x:x+(big==='st'||big==='coin'?0:rnd(-.25,.25)),y:yy,y0:yy,z,t:0,lb:big==='st'||big==='coin',big:big==='st'?true:big})}
+function updDN(dt,S){for(let i=DN.length-1;i>=0;i--){const d=DN[i];d.t+=dt;d.y+=dt*(1.5-d.t*1.9);d.z+=S*dt*.6;if(d.t>.85){d.el.style.display='none';DNP.push(d.el);DN.splice(i,1);continue}PV.set(d.x,d.y,d.z).project(camera);const sx=(PV.x*.5+.5)*APP.w,sy=(-PV.y*.5+.5)*APP.h,sc=(d.t<.1?.5+d.t/.1*.8:1.3-Math.min(.3,(d.t-.1)*1.4))*(d.big===true?1.2:1);d.el.style.transform=`translate(${sx|0}px,${sy|0}px) translate(-50%,-50%) scale(${sc.toFixed(2)})`;d.el.style.opacity=d.t>.6?(1-(d.t-.6)/.25).toFixed(2):1}}
+function coinPop(v){coinAcc+=v;coinAccT=.3}
 function coinRare(c,cv){const t=c.t;SND.coinRare(t);if(t>=3)dmgNum(c.x,c.y+.9,c.z,COINT[t].n.toUpperCase()+' +'+cv,0xffe27a,'coin')}
 function casing(){if(++casN%2)return;const p=new V3(.3,.05,-.15).applyMatrix4(R.gun.matrixWorld);FXD.add({x:p.x,y:p.y,z:p.z,vx:rnd(1.5,3),vy:rnd(2.5,4),vz:rnd(.5,2),g:18,life:1.1,s0:.055,s1:0,ease:E.late,vr:rnd(10,20),c:CC(0xd9a441),scroll:1,bounce:1,floor:.02,sq:[1,1,2.4]});SND.casing()}
 function backfire(){const p=R.exh.clone().applyMatrix4(R.ch.matrixWorld);fx.flash(p.x,p.y+.1,p.z,0xff9a2f,.6,.12);fx.spark(p.x,p.y+.1,p.z,0xffb347,5,3,{scroll:0});FXS.add({x:p.x,y:p.y+.1,z:p.z,vx:0,vy:2,vz:.5,drag:1,life:.6,s0:0,s1:.3,ease:E.bell,vr:3,c:CC(0x26282d),scroll:0});LM.position.copy(p);LM.color.setHex(0xff9a2f);LM.intensity=.8;SND.backfire()}
@@ -5253,10 +5424,10 @@ function musicState(){
  let sec='none';
  if(state==='menu'||state==='warp')sec='menu';/* nel volo il tema della home sfuma (filtro sotto) */
  else if(state==='shop')sec='shop';
- else if(['play','count','wait','pause','evo','intro'].includes(state))sec=phase==='arena'||phase==='toArena'&&S<2?'arena':phase==='exit'?'shop':'run';
+ else if(['play','count','wait','pause','evo','intro','hold'].includes(state))sec=phase==='arena'||phase==='toArena'&&S<2?'arena':phase==='exit'?'shop':'run';
  if(dying||state==='over')sec='none';
  SND.music(sec,{planet:SV.planet,cycle});
- if(state==='pause'||armOpen)SND.musFilter(700,.2);else if(state==='evo')SND.musFilter(900,.14);else if(dying&&state!=='over')SND.musFilter(380,.3);else if(state==='warp')SND.musFilter(500,0);else SND.musFilter(20000);
+ if(state==='pause'||state==='hold'||armOpen)SND.musFilter(700,.2);else if(state==='evo')SND.musFilter(900,.14);else if(dying&&state!=='over')SND.musFilter(380,.3);else if(state==='warp')SND.musFilter(500,0);else SND.musFilter(20000);
 }
 function audioTick(rdt){
  if(!SND.ready)return;
@@ -5281,7 +5452,32 @@ function fxTick(rdt,dt,play){
 }
 /* opzioni: stessi pulsanti (data-o) in pausa e nella schermata Opzioni della home */
 const YN=v=>v?$t('SÌ','ON'):$t('NO','OFF');
-const OPTL={fx:()=>$t('EFFETTI VISIVI ','VISUAL EFFECTS ')+YN(SV.fx),eco:()=>'FPS '+(SV.eco?'30':'60'),side:()=>$t('ARMI: ','WEAPONS: ')+(armRight()?$t('A DESTRA','RIGHT'):$t('A SINISTRA','LEFT')),vib:()=>$t('VIBRAZIONE ','VIBRATION ')+YN(SV.vib!==0)};
+const OPTL={fx:()=>$t('EFFETTI VISIVI ','VISUAL EFFECTS ')+YN(SV.fx),eco:()=>'FPS '+(SV.eco?'30':'60'),side:()=>$t('ARMI: ','WEAPONS: ')+(armRight()?$t('A DESTRA','RIGHT'):$t('A SINISTRA','LEFT')),vib:()=>$t('VIBRAZIONE ','VIBRATION ')+YN(SV.vib!==0),
+ drone:()=>$t('DRONE: ','DRONE: ')+(SV.droneAuto===false?$t('A COMANDO','MANUAL'):$t('AUTOMATICO','AUTO')),
+ lift:()=>$t('PAUSA AL RILASCIO ','PAUSE ON RELEASE ')+YN(SV.liftP!==false),
+ steer:()=>$t('STERZO: ','STEERING: ')+[$t('DOLCE','GENTLE'),$t('NORMALE','NORMAL'),$t('RAPIDO','FAST')][SV.steer??1],
+ dmg:()=>$t('NUMERI DI DANNO ','DAMAGE NUMBERS ')+YN(!!SV.dmgN),
+ diff:()=>$t('DIFFICOLTÀ: ','DIFFICULTY: ')+(SV.relax?$t('RILASSATA','RELAXED'):$t('NORMALE','NORMAL')),
+ flash:()=>$t('RIDUCI LAMPI ','REDUCE FLASHES ')+YN(!!SV.lowFl),
+ txt:()=>$t('TESTO: ','TEXT: ')+['100%','115%','130%'][SV.txt|0]};
+/* K1/K3/J7/L1: scheda INFO */
+function infoRender(){const v=ui('verT');if(v)v.textContent=$t('Versione ','Version ')+VERSION+(SV.judge?$t(' · modalità giudici attiva',' · judges mode on'):'');const j=ui('judB');if(j){j.disabled=!!SV.judge;j.classList.remove('arm');j.textContent=SV.judge?$t('MODALITÀ GIUDICI ATTIVA','JUDGES MODE ON'):$t('MODALITÀ GIUDICI','JUDGES MODE')}}
+/* K4: telefono in orizzontale = avviso "ruota il telefono" e pausa (su computer resta il formato con le bande) */
+function rotChk(){const ph=matchMedia('(pointer:coarse)').matches,land=innerWidth>innerHeight&&innerHeight<560;const on=ph&&land;const r=document.getElementById('rotO');if(!r)return;r.hidden=!on;if(on&&(state==='play'||state==='count'||state==='hold'))pauseGame()}
+addEventListener('resize',()=>setTimeout(rotChk,80));addEventListener('orientationchange',()=>setTimeout(rotChk,200));setTimeout(rotChk,500);
+function judgeMode(){SV.judge=1;SV.tut=2;SV.met=1;SV.planets=PLANETS.length;SV.evoSeen=1;
+ for(const id of WORDER){const W=WEAPONS[id],L=Math.min(10,3+2*W.pl);const w=SV.weapons[id];if(!w)SV.weapons[id]={lvl:L,xp:0,cond:100};else{w.lvl=Math.max(w.lvl,L);w.cond=100}}
+ for(const id in ARMORS){if(id==='telaio')continue;SV.armors[id]=Math.max(SV.armors[id]??-1,2)}
+ SV.coins+=15000;shownCoins=SV.coins;save();renderMenu();infoRender();toast($t('Modalità giudici: tutti i pianeti sbloccati con la dotazione tipica','Judges mode: every planet unlocked with typical gear'),'good');SND.unlock()}
+{const g=id=>document.getElementById(id);
+ g('expB').addEventListener('click',()=>{audio();save();const c=btoa(unescape(encodeURIComponent(JSON.stringify(SV))));const tx=g('saveTx');tx.hidden=false;tx.value=c;tx.select();g('impGo').hidden=true;
+  try{navigator.clipboard.writeText(c).then(()=>toast($t('Codice del salvataggio copiato','Save code copied'),'good'),()=>toast($t('Copia il codice qui sotto','Copy the code below'),null))}catch(e){toast($t('Copia il codice qui sotto','Copy the code below'),null)}});
+ g('impB').addEventListener('click',()=>{audio();const tx=g('saveTx');tx.hidden=false;tx.value='';tx.placeholder=$t('Incolla qui il codice','Paste the code here');g('impGo').hidden=false;tx.focus()});
+ g('impGo').addEventListener('click',()=>{audio();try{const o=JSON.parse(decodeURIComponent(escape(atob(g('saveTx').value.trim()))));if(!o||typeof o!=='object'||!o.weapons)throw 0;localStorage.setItem(KEY,JSON.stringify(o));IDB.put(JSON.stringify(o));toast($t('Salvataggio caricato','Save loaded'),'good');setTimeout(()=>location.reload(),700)}catch(e){toast($t('Codice non valido','Invalid code'),'bad');SND.deny()}});
+ g('judB').addEventListener('click',()=>{audio();const b=g('judB');if(SV.judge)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=$t('TOCCA DI NUOVO PER CONFERMARE','TAP AGAIN TO CONFIRM');return}judgeMode()});
+ g('errB').addEventListener('click',()=>{audio();const p=g('errT');p.hidden=!p.hidden;if(!p.hidden){let L=[];try{L=JSON.parse(localStorage.getItem(ERRK)||'[]')}catch(e){}p.textContent=L.length?L.join('\n'):$t('Nessun errore registrato.','No errors logged.')}})}
+window.__perfSplit=()=>{const r={};scene.updateMatrixWorld();btSync();renderer.info.autoReset=false;renderer.info.reset();draw(scene,camera);r.all=renderer.info.render.calls;const se=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;renderer.info.reset();draw(scene,camera);r.noShadow=renderer.info.render.calls;renderer.shadowMap.enabled=se;const pp=PP.on;PP.on=false;renderer.info.reset();draw(scene,camera);r.noPP=renderer.info.render.calls;PP.on=pp;renderer.info.autoReset=true;r.bk=BT.bk.size;let sh=0;BT.bk.forEach(b=>{if(b.castShadow||(b.m&&b.m.castShadow))sh++});r.bkShadow=sh;return JSON.stringify(r)};
+function txtApply(){const a=ui('app');a.classList.toggle('ts1',(SV.txt|0)===1);a.classList.toggle('ts2',(SV.txt|0)===2)}
 function renderOpts(){for(const v of document.querySelectorAll('.vol')){const k=v.dataset.vol,n=k==='mus'?SV.mvol:SV.svol,i=v.querySelector('input');if(+i.value!==n)i.value=n;i.style.setProperty('--p',n+'%');v.querySelector('.vv').textContent=n?n:$t('MUTO','MUTE');v.classList.toggle('z',!n)}
  for(const b of document.querySelectorAll('[data-o=vib]'))b.hidden=!HAPT.ok;for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-checked',String(b.dataset.lang===SV.lang));ui('oVis').textContent=$t('VISTA ','VIEW ')+(SV.vis==='nitida'?$t('NITIDA','SHARP'):$t('RETINO','DITHER'));document.querySelectorAll('[data-o]').forEach(b=>{const f=OPTL[b.dataset.o];if(f)b.textContent=f()});
  const h=ui('opHint');if(h)h.textContent=(SV.eco?$t('30 FPS: consuma meno batteria. ','30 FPS: saves battery. '):$t('60 FPS: massima fluidità. ','60 FPS: maximum smoothness. '))+(SV.fx?$t('Effetti visivi completi.','Full visual effects.'):$t('Effetti visivi ridotti: niente scossoni, meteo e particelle decorative.','Reduced visual effects: no screen shake, weather or decorative particles.'))}
@@ -5292,9 +5488,16 @@ document.addEventListener('input',e=>{const v=e.target.closest('.vol');if(!v)ret
 document.addEventListener('change',e=>{const v=e.target.closest('.vol');if(!v)return;save();if(v.dataset.vol==='sfx'&&SV.svol){if(state==='menu')SND.home('slider',SV.svol);else SND.ui()}if(state==='menu')renderMenu()});
 document.addEventListener('click',e=>{const lb=e.target.closest('[data-lang]');if(lb){audio();if(lb.dataset.lang!==SV.lang){setLang(lb.dataset.lang);if(state==='menu')SND.home('good');retrig(lb,'ok')}return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;audio();const o=b.dataset.o;
- if(o==='eco'){SV.eco=!SV.eco;toast(SV.eco?$t('30 FPS: meno consumo di batteria','30 FPS: lower battery use'):$t('60 FPS: massima fluidità','60 FPS: maximum smoothness'),'good')}
+ if(o==='eco'){SV.eco=!SV.eco;volSync();toast(SV.eco?$t('30 FPS: meno consumo di batteria','30 FPS: lower battery use'):$t('60 FPS: massima fluidità','60 FPS: maximum smoothness'),'good')}
  else if(o==='side'){SV.armR=!armRight();armSide()}
  else if(o==='vib'){SV.vib=SV.vib===0?1:0;if(SV.vib)HAPT.play([22,40,9])}
+ else if(o==='drone')SV.droneAuto=SV.droneAuto===false
+ else if(o==='lift')SV.liftP=SV.liftP===false
+ else if(o==='steer')SV.steer=((SV.steer??1)+1)%3
+ else if(o==='dmg')SV.dmgN=!SV.dmgN
+ else if(o==='diff'){SV.relax=!SV.relax;toast(SV.relax?$t('Difficoltà rilassata: i nemici fanno metà danno','Relaxed difficulty: enemies deal half damage'):$t('Difficoltà normale','Normal difficulty'),'good')}
+ else if(o==='flash')SV.lowFl=!SV.lowFl
+ else if(o==='txt'){SV.txt=((SV.txt|0)+1)%3;txtApply()}
  else if(o==='fx'){SV.fx=!SV.fx;if(!SV.fx){trauma=0;fovKick=0}toast(SV.fx?$t('Effetti visivi attivi','Visual effects on'):$t('Effetti visivi ridotti: restano quelli utili per giocare','Visual effects reduced: only the ones you need to play remain'),'good')}
  save();renderOpts();if(state==='menu'){renderMenu();SND.home('toggle',o==='eco'?SV.eco:o==='fx'?SV.fx:o==='vib'?SV.vib:armRight())}else SND.ui()});
 document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(b&&!b.classList.contains('buy')&&!b.classList.contains('rp')&&b.id!=='repAll'){if(state==='menu'){if(!b.closest('[data-go],#goB,[data-o],[data-lang],#muteB,#visB')){audio();SND.home('tick')}}else{audio();SND.ui()}}},true);
@@ -5400,7 +5603,7 @@ const LGEN={
   'A furnace planet. Life here is mineral: rock creatures that feed on the heat of the lava flows and turn back to stone as they cool. Every eruption is a birth, every crust a graveyard.',
   'A world that has reached its end. A crimson sea has drowned everything, thousands of crosses of light mark where life dissolved, and threads of fire rain down from the sky. The creatures left are fragments of an ancient mind that shattered: they try to piece themselves together by absorbing every glimmer, and your rover is the brightest thing in centuries.'],
  COINT:[{n:'Common'},{n:'Uncommon'},{n:'Rare'},{n:'Super rare'},{n:'Ultra rare'}],
- STX:{gelo:{n:'FROST'},torpore:{n:'TORPOR'},visco:{n:'STUCK'},fuoco:{n:'BURNING'},veleno:{n:'POISON'},spine:{n:'SPINES'},acido:{n:'ACID'},risucchio:{n:'DRAIN'},emp:{n:'EMP'},gelarma:{n:'FROZEN GUN'},buio:{n:'DARKNESS'},cenere:{n:'ASH'},abbaglio:{n:'GLARE'}},
+ STX:{gelo:{n:'SLOWED'},torpore:{n:'SLOWED'},visco:{n:'SLOWED'},fuoco:{n:'BURNING'},veleno:{n:'BURNING'},spine:{n:'BURNING'},acido:{n:'CORRODED'},risucchio:{n:'CORRODED'},emp:{n:'JAMMED'},gelarma:{n:'JAMMED'},buio:{n:'BLINDED'},cenere:{n:'BLINDED'},abbaglio:{n:'BLINDED'}},
  ES:{
   bullone:{n:'Induction Core',d:'Plasma compressed by magnetic rings: hits hard and shoves the rover out of its lane.'},
   tracciante:{n:'Ion Pulse',d:'The radar locks onto a lane, then fires three ion pulses. The EMP jams your gun.'},
@@ -5443,7 +5646,7 @@ const LGEN={
 /* Battute di Zarko in inglese: stessa forma di ZK (stessi elenchi, stesse posizioni, stessi segnaposto). */
 LGEN.ZK={
  first:['Welcome aboard! I’m Zarko, star merchant. Tap an item and I’ll put it on the counter for you.',
-  'Supplies, like the shield, last for the whole next loop. I reload your ammo in the next tab.',
+  'Supplies, like the shield, last for the whole next loop. I refill your ammo for free at every pit stop.',
   'The more you spend, the bigger the discount. I know: I’m too nice for this business.'],
  plFirst:['Ferrox, the old Halvar mine. The machines are still working: they just work against you now.',
   'Nivalis! Everything that hits you here freezes something: your treads, your gun, your mood.',
@@ -5507,7 +5710,7 @@ LGEN.ZK={
  noKey:['Seen the green gates? With the {pianeta} key you open them and find the rich detours.'],
  pitch:{ventaglio:['The Spread covers every lane. Perfect against swarms.','Five shots in a fan: no swarm gets away.'],
   perforante:['The Piercer punches through entire columns of enemies.','Line them up and the Piercer does the rest. It’s its hobby.'],
-  drone:['A little flying friend: from one up to four drones!','Drones launch from the weapons drawer and fire on their own. They cost ammo, but what company!'],
+  drone:['A little flying friend: from one up to four drones!','Drones take off on their own when the brawl gets serious. They cost ammo, but what company!'],
   mortaio:['Arcing grenades, perfect against anyone hiding.','The Mortar strikes from above. Armored types hate surprises.'],
   ricerca:['Seeker missiles find their target even if you get distracted.','Fire and think about something else: Seekers aim better than you. No offense.'],
   criogeno:['The Cryo freezes everything. Even my jokes.','It slows enemies and makes them brittle. Cold but effective, like me in the morning.'],
@@ -5549,10 +5752,10 @@ LGEN.ZK={
   'You’re {manca} coins short. I don’t do credit: my last customer on credit is in the scrap graveyard.','I’m a merchant, not a charity. You’re {manca} coins short.'],
  reroll:['Let’s see what’s at the bottom of the hold...','Fresh goods, just unloaded!','Found more stuff under the counter.','I’ll shuffle everything. The deals too.'],
  rerollMany:['Again? The hold isn’t bottomless. Neither is your wallet.','Looking for something specific, huh? I can see it in your eyes. Your headlights.','At this rate you’ll empty my ship. Keep going.'],
- rep:['Magazine full! Fire responsibly.','Fresh ammo, just arrived.','All filled up. The first enemy you meet will thank you. Figuratively.'],
- repBl:['Blaster reloaded. Even the classics get hungry.'],
+ rep:['Bigger magazine! More shots, fewer worries.','I welded on an extra drum. Don’t ask where.','More capacity, same grit. The first enemy you meet will thank you. Figuratively.'],
+ repBl:['The blaster never runs dry. I tuned it myself, obviously.'],
  repAll:['Your whole arsenal is loaded. Discount included!','All full. You’re a walking ammo depot.'],
- tab:{of:['This is where you reload ammo. The blaster too: nothing’s free, not even the old faithful.','An empty gun is just an ornament. Reload here.'],
+ tab:{of:['Refills are on the house at every pit stop. Here I can enlarge your magazine.','More capacity, fewer pauses: +25% shots per level. On the house. Almost.'],
   am:['Your armor. Tap the i to read each one’s power.','Swap armor whenever you like: at Lv.3 each one has a different power.']},
  tip:[
   ['The Lookout marks you with a red laser first: when you see it on your lane, change lanes.','The Crusher’s bolts shove you sideways: watch where you end up.',
@@ -5647,5 +5850,7 @@ window.__cg={get gx(){return GX},get cst(){return {state,phase,n:coins.length,ai
   touching=true;fireT=0;let st0=state,ii=0;for(;ii<sec*60;ii++){update(1/60);if(state!=='play')break}touching=false;let t=0;for(const e of ds)t+=1e6-e.hp;window.__dbg=st0+'>'+state+':'+ii+' ds'+ds.length+' dead'+ds.filter(e=>e.dead).length+' z'+ds.map(e=>e.z.toFixed(1)).join(',');for(const e of enemies)e.dead=true;update(1/60);return Math.round(t/sec)},hpOf(t){const e=enemies.find(e=>e.type===t&&!e.dead);return e?e.hp:-1},setPl(i){SV.planets=5;SV.planet=i;applyPlanet(i);renderMenu()},spawn(t,x,z,o){window.__lastSp=spawnE(t,x,z,o||{});return enemies.length},en(){return enemies.map(e=>e.type+(e.inv?'*':'')+':'+Math.round(e.hp)).join(' ')},giveAll(L){for(const id of WORDER){SV.weapons[id]={lvl:L||1,xp:0,cond:100}}barDirty=true},get nshots(){return shots.length+'/'+eshots.length+'/'+AX.zones.length},rot(){return ROT.yaw.toFixed(2)+'/'+ROT.pitch.toFixed(2)},get pp(){return PP.on+'/'+PP.ok+'/'+PP.ldr},get s(){return state},set coins(v){SV.coins=v;shownCoins=v},jump(p){if(p==='arena'){phaseT=runLen+4}else if(p==='shop'){if(phase!=='arena'||!arena)return;arena.wave=arena.waves;arena.q=[];arena.pause=0;for(const e of enemies)e.dead=true}},wear(id,c){SV.weapons[id].cond=c;barDirty=true},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},get ship(){return ship.st}};
 
 resize();applyLang();applyPlanet(SV.planet);applyLook();mountWeapon();renderMenu();mNav('title',true);tPips();show('menu');ui('hud').hidden=true;ui('load').remove();window.__ready=performance.now();
+/* J4: shader della scena di gioco e dell'evoluzione compilati subito dopo l'avvio, a menu fermo, invece che al primo uso */
+setTimeout(()=>{try{renderer.compile(scene,camera);renderer.compile(evoScene,evoCam)}catch(e){}},1200);
 requestAnimationFrame(loop);
 }

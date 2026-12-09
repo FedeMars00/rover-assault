@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
-let MG=1,mCrunch=null,VM=1,ctx=null,master,comp,busS,busM,busA,musLP,revIn,dlyIn,revS,revM,dlyS,dlyM,crunch,nBuf,ready=false;
+let ECO=false,MG=1,mCrunch=null,VM=1,ctx=null,master,comp,busS,busM,busA,musLP,revIn,dlyIn,revS,revM,dlyS,dlyM,crunch,nBuf,ready=false;
 /* volumi 0..1 (musica, effetti). Curva percettiva v^2. Effetti e ambiente: busS/busA; musica: busM. Anche le mandate di riverbero e delay
    passano da un guadagno per bus (revS/revM, dlyS/dlyM): con un volume a zero niente di quel bus arriva all'uscita. Entrambi a zero = contesto sospeso. */
 const prefs={mv:1,sv:1},vc=v=>v*v,MUSL=.34;let musK=1;
@@ -847,14 +847,16 @@ const S={
  get ready(){return ready},
  _ctx(){return ctx},
  /* m,s: volumi 0..1 (true/false valgono 1/0) */
+ /* H4: BATTERIA RISPARMIO alleggerisce anche la musica: meno riverbero, niente percussioni secondarie */
+ setEco(v){ECO=!!v;this.setPrefs(prefs.mv,prefs.sv)},
  setPrefs(m,s){prefs.mv=clamp(+m,0,1);prefs.sv=clamp(+s,0,1);if(!ready)return;const t=ctx.currentTime,M=vc(prefs.mv),X=vc(prefs.sv);
-  busM.gain.setTargetAtTime(MUSL*musK*M,t,.05);revM.gain.setTargetAtTime(M,t,.05);dlyM.gain.setTargetAtTime(M,t,.05);
+  busM.gain.setTargetAtTime(MUSL*musK*M,t,.05);revM.gain.setTargetAtTime(ECO?M*.35:M,t,.05);dlyM.gain.setTargetAtTime(M,t,.05);
   for(const g of[busS,busA,revS,dlyS])g.gain.setTargetAtTime(X,t,.05);
   if(!M&&!X){if(ctx.state==='running')setTimeout(()=>{if(!prefs.mv&&!prefs.sv&&ctx.state==='running')ctx.suspend().catch(()=>{})},250)}else if(ctx.state==='suspended')ctx.resume().catch(()=>{})},
  suspend(){if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{})},
  _g(){return ready?{st:ctx.state,m:+busM.gain.value.toFixed(3),s:+busS.gain.value.toFixed(3),a:+busA.gain.value.toFixed(3),rm:+revM.gain.value.toFixed(3),rs:+revS.gain.value.toFixed(3),dm:+dlyM.gain.value.toFixed(3),ds:+dlyS.gain.value.toFixed(3)}:null},
  shot(id,x,lv,ex){
-  if(!ready)return;const p=P(x),k=1+Math.min(lv||1,10)*.02;
+  if(!ready)return;const p=P(x),k=(1+Math.min(lv||1,10)*.02)*(.97+Math.random()*.06);/* H3: altezza variabile ±3% */
   if(SHX[id]){SHX[id](p,k,lv,ex);return}
   if(id==='blaster'){if(!ok('sb',55))return;const r=rp(.05);FM({type:'square',f:1250*k*r,f2:260,d:.09,v:.032,ratio:1.5,idx:2,pan:p,q:['lowpass',5000,1200]});T({type:'sine',f:200*r,f2:65,d:.08,v:.075});N({d:.022,v:.04,q:['highpass',5500],pan:p});if(lv>=5)T({t:.012,type:'square',f:1700*r,f2:500,d:.06,v:.015,pan:-p})}
   else if(id==='ventaglio'){if(!ok('sv',90))return;[0,4,7].forEach((s,i)=>T({type:'sawtooth',f:560*Math.pow(2,s/12)*k,f2:180,d:.15,v:.026,t:i*.01,q:['lowpass',3200,600],pan:p+(i-1)*.35}));N({d:.09,v:.07,q:['bandpass',2600,700,1.2],pan:p});T({type:'sine',f:150,f2:55,d:.12,v:.09})}
@@ -1004,10 +1006,11 @@ const GAIN={es:2.6,mk:1.8,ar:1.5,ax:1.6,bx:1.6,danger:1.6,hit:2.6,crate:2.2,coin
 const GSHOT={criogeno:3,fulmine:1.4,acido:3,boomerang:2.6,aculei:3.6,mine:1.6,fiamma:4,meteora:1.5,doppietta:1,gatling:2.8,buconero:1.4,prisma:5,sonico:1,cristallo:2.2,blaster:2.4,ventaglio:2.4,ricerca:2.2,drone:4,mortaio:1.5,perforante:.85,dmissile:2};
 const GDIE={mantide:2.2,sporangio:2,sporina:3,carnivora:2,magmite:1.6,golem:.8,fenice:1.6,spettro:2,obelisco:1.2,occhio:1.4,scarabeo:2.4,sciame:3.4,corazzato:.8,bombarda:.7};
 for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||k==='init'||k==='_lab'||k==='setPrefs'||k==='_ctx'||k==='suspend'||k==='_g')continue;
- S[k]=function(){VM=k==='shot'?(GSHOT[arguments[0]]||1):k==='edie'?(GDIE[arguments[0]]||1):(GAIN[k]||1);try{return f.apply(S,arguments)}finally{VM=1}}}
+ S[k]=function(){VM=k==='shot'?(GSHOT[arguments[0]]||1)*.71*(.85+Math.random()*.3)/* H3: -3 dB e volume variabile ±~1,2 dB */:k==='edie'?(GDIE[arguments[0]]||1):(GAIN[k]||1);try{return f.apply(S,arguments)}finally{VM=1}}}
 /* mixer per tema: ogni strumento passa da qui (costo trascurabile: due controlli). Nomi: chiave di MI, 'u.'+chiave di UMI */
 const MIXO={};
-{const wrap=(name,f)=>{MIXO[name]=f;return function(){if(LAB){LAB.seen[name]=ctx?ctx.currentTime:0;if(LAB.solo.size&&!LAB.solo.has(name))return}
+const ECOSK=new Set(['hat','shaker','tamb','ride','brush','glass','chime']);
+{const wrap=(name,f)=>{MIXO[name]=f;return function(){if(ECO&&ECOSK.has(name))return;if(LAB){LAB.seen[name]=ctx?ctx.currentTime:0;if(LAB.solo.size&&!LAB.solo.has(name))return}
   const g=CMIX&&CMIX[name];if(g===0)return;if(g==null||g===1)return f.apply(this,arguments);const o=MG;MG*=g;try{return f.apply(this,arguments)}finally{MG=o}}};
  for(const k of Object.keys(MI))MI[k]=wrap(k,MI[k]);for(const k of Object.keys(UMI))UMI[k]=wrap('u.'+k,UMI[k]);
  for(const k of Object.keys(DRK))for(const n in MIXO)if(DRK[k]===MIXO[n]){DRK[k]=n.startsWith('u.')?UMI[n.slice(2)]:MI[n];break}}
