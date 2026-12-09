@@ -392,34 +392,58 @@ const SONGS=[
     MI.ocar(at,m,sp*d,1,this._pl);this._pl=m;MI.clar(at,m-12,sp*d,.45);
     if(sec==='B'||(cy>=6&&sec==='A'))MI.whistle(at,m+12,sp*d,.3)})}},
 
-/* PYROS — "Ceneri del campione": do minore armonico, marcia d'arena: power chord, colpi di ottoni, taiko, coro in canto.
-   Boss "Il Drago Scuoiato": re bemolle napoletano, cromatismi, coro e chitarre a doppia cassa. */
- { g:1.05,name:'Ceneri del campione',tempo:118,arena:132,swing:0,div:4,spb:16,bars:32,
-  ch:CH(`Cm/16 Ab/16 Fm/16 G/16
-   Cm/16 Cm/16 Ab/16 Bb/16 Fm/16 Ab/16 G/16 G7/16
-   Ab/16 Bb/16 Eb/16 Cm/16 Fm/16 Ddim/16 G/16 G/16
-   Cm/16 Cm/16 Ab/16 Bb/16 Fm/16 Ab/16 G/16 G7/16
-   Ab/16 G/16 Ab/16 G/16`),
+/* PYROS — "Cenere e zolfo": infernale e pesante (solo atmosfera, nessuna citazione). Do minore con il re bemolle frigio, 84 BPM a mezzo tempo.
+   Organo grave, bordone di gola, campana che rintocca ogni due battute, cassa e rullante pesanti a mezzo tempo, incudine della fucina
+   sui tempi deboli, power chord stoppati sotto, braci che crepitano. Il motivo comune 1-5-4-2 diventa do-sol-fa-re bemolle.
+   Tema A: corni gravi con archi scuri; tema B: voce femminile lontana sopra il coro; ripresa: corni e coro all'unisono; ponte:
+   solo tamburi rituali e coro, rullata di tom. Ai giri alti: doppia cassa nella ripresa dal 3, taiko nel tema A dal 5, coro sul tema dal 7.
+   Boss "Il Drago Scuoiato": horror gotico, 126 BPM: battito lub-dub, archi gravi in ostinato al galoppo, organo, campana a ogni
+   battuta, coro con una seconda minore che stride, violini che graffiano a seconde minori, lamento che scivola, corni col tema
+   e una voce acuta raddoppiata da un'altra stonata di un quarto di tono. */
+ { g:1.05,name:'Cenere e zolfo',tempo:84,arena:126,swing:0,div:4,spb:16,bars:32,
+  ch:CH(`Cm/16 Cm/16 Db/16 Cm/16
+   Cm/16 Fm/16 Db/16 G/16 Cm/16 Ab/16 Fm/16 G/16
+   Ab/16 Db/16 Fm/16 Cm/16 Ab/16 Db/16 Bdim/16 G/16
+   Cm/16 Fm/16 Db/16 G/16 Cm/16 Ab/16 Fm/16 G/16
+   Db/16 Cm/16 Db/16 G7b9/16`),
   lead:MEL(`r/64
-   C5/4 G5/4 F5/4 D5/4 | Eb5/8 D5/4 C5/4 | C5/4 Eb5/4 Ab5/8 | G5/4 F5/4 D5/8 | F5/4 Ab5/4 C6/8 | Bb5/4 Ab5/4 G5/8 | B4/4 D5/4 F5/8 | G5/12 r/4
-   C6/8 Bb5/4 Ab5/4 | D6/8 C6/4 Bb5/4 | Eb6/8 D6/4 Bb5/4 | C6/12 r/4 | Ab5/6 G5/2 F5/8 | F5/6 Eb5/2 D5/8 | B4/8 D5/8 | G5/16
-   C5/4 G5/4 F5/4 D5/4 | Eb5/8 D5/4 C5/4 | C5/4 Eb5/4 Ab5/8 | G5/4 F5/4 D5/8 | F5/4 Ab5/4 C6/8 | Bb5/4 Ab5/4 G5/8 | B4/4 D5/4 F5/8 | G5/12 r/4
+   C5/8 G4/8 | F4/12 Ab4/4 | Db5/12 C5/4 | B4/8 G4/8 | Eb5/6 D5/2 C5/8 | Eb5/8 C5/4 Ab4/4 | F4/6 G4/2 Ab4/8 | G4/16
+   C5/8 Eb5/8 | F5/12 Db5/4 | C5/8 Ab4/4 F4/4 | G4/16 | Ab4/6 C5/2 Eb5/8 | F5/8 Ab5/8 | F5/8 D5/4 B4/4 | B4/16
+   C5/8 G4/8 | F4/12 Ab4/4 | Db5/12 C5/4 | B4/8 G4/8 | Eb5/6 D5/2 C5/8 | Eb5/8 C5/4 Ab4/4 | F4/6 G4/2 Ab4/8 | G4/16
    r/64`),
-  bch:CH(`Cm/16 Db/16 Cm/16 C/16 Fm/16 Db/16 G/16 G7/16`),
-  blead:MEL(`C5/4 Eb5/4 G5/4 Ab5/4 | Ab5/8 G5/8 | F5/4 Eb5/4 Db5/8 | C5/8 E5/8 | F5/4 Ab5/4 C6/8 | Db6/8 C6/8 | B5/4 D6/4 F6/8 | G6/16`),
-  play(a,b,s,at,sp,X,soft){
-   if(X){const ab=(b%8)*16+s,c=this.bch[ab],q=BSEC(b);
-    DR(at,s,{K:'X.X.X.X.X.X.X.X.',S:'....X.......X...',y:'X.......X.......',h:'x.x.x.x.x.x.x.x.',a:'..x.......x.....'},1);if(s===0&&b%2===0)MI.crash(at,.8);
-    if(s%2===0)MI.gtr(at,cn(c,0,2),sp*1.5,.9,true);if(c.first){MI.ohit(at,chT(c,4).slice(0,3),1);MI.choir(at,chT(c,3),sp*16,1)}
-    PM(this.blead,ab,(m,d)=>{MI.synlead(at,m,sp*d,1,true);if(q==='Q')UMI.horn(at,m-12,sp*d,.8)});return}
-   const c=this.ch[a],sec=SECB(b);
-   if(!soft){DR(at,s,sec==='I'?{y:'X.......x.......',T:'............x.x.'}:{K:'X...x...X.x.x...',S:'....X.......X...',h:'x.x.x.x.x.x.x.x.',a:sec==='B'?'':'..o.......o.....'},1);
-    if(s===0&&(b%8===4||sec==='I'&&b===0))MI.crash(at,.65);if(FILL(b)&&s>=12)MI.tom(at,38+s,.6);
-    if(sec!=='I'&&s%2===0)MI.gtr(at,cn(c,0,2),sp*1.4,.7,true);if(c.first&&(sec==='A'||sec==='C'))MI.ohit(at,chT(c,4).slice(0,3),.8);
-    if(sec==='B'&&c.first)MI.choir(at,chT(c,3),sp*16,.9)}
-   else if(c.first){MI.pad(at,chT(c,3),sp*16*1.3,1.3,900);MI.sub(at,cn(c,0,1),sp*16,.7)}
-   if(s===0||s===8)MI.fbass(at,cn(c,0,2),sp*6,soft?.7:1);
-   PM(this.lead,a,(m,d)=>{if(soft)UMI.horn(at,m-12,sp*d,.6);else{MI.synlead(at,m,sp*d,.95,sec!=='B');if(sec==='B')UMI.horn(at,m-12,sp*d,.7)}})}},
+  bch:CH(`Cm/16 Db/16 Cm/16 Db/16 Ab/16 Fm/16 G/16 G7b9/16`),
+  blead:MEL(`C5/4 Eb5/4 G5/8 | Ab5/8 F5/4 Db5/4 | G5/6 F#5/2 G5/8 | Ab5/12 Db5/4 | C6/8 Bb5/4 Ab5/4 | Ab5/6 G5/2 F5/8 | G5/4 Ab5/4 B5/8 | B5/8 G5/8`),
+  play(a,b,s,at,sp,X,soft){const cy=Math.min(M.cycle||0,8);
+   if(X){const ab=(b%8)*16+s,c=this.bch[ab],q=BSEC(b),P=q==='P';
+    /* battito del cuore del drago (lub-dub) */
+    DR(at,s,{K:P?'X..x............':'X..x....X..x....',y:P?'........x.......':'X.....x.X.....x.',S:!P&&b%8===7?'........x.x.xxxx':'',a:P?'':'............x...'},1);
+    if(s===0){MI.bell(at,cn(c,0,3),sp*12,.9);UMI.organ(at,cn(c,0,2),sp*16,.75)}
+    if(s===0&&b%4===0)MI.crash(at,.5);
+    /* archi gravi in ostinato al galoppo */
+    if(hit('x.xx.xx.x.xx.xx.',s))MI.cello(at,cn(c,[0,0,2,0,1,0,2,1][(s>>1)%8],3),sp*1.2,1);
+    if(c.first){UMI.choir(at,chT(c,4).concat([cn(c,0,5)+1]),sp*16,P?.7:1);if(!P)UMI.strings(at,chT(c,4),sp*16,.7,true)}
+    /* violini che graffiano: seconde minori acute */
+    if(!P&&hit('x......x..x.....',s)){const m=cn(c,0,6);UMI.strings(at,[m,m+1],sp*2,.55,true)}
+    /* lamento che scivola verso il basso */
+    if(s===0&&b%8===3)MI.theremin(at,cn(c,0,5)+1,sp*8,.8,cn(c,0,6));
+    PM(this.blead,ab,(m,d)=>{UMI.horn(at,m-12,sp*d,1);if(!P){UMI.voice(at,m,sp*d,.7);UMI.voice(at,m+.45,sp*d,.25)}});return}
+   const c=this.ch[a],sec=SECB(b),I=sec==='I',R=sec==='R';
+   /* fondo: organo grave, coro, bordone di gola, campana */
+   if(c.first){UMI.organ(at,cn(c,0,2),sp*16,I?.6:.8);if(I||R||sec==='B')UMI.choir(at,chT(c,3),sp*16,I?.5:.75);if(sec==='A')UMI.strings(at,chT(c,3),sp*16,.6,false)}
+   if(s===0&&b%2===0){MI.throat(at,cn(c,0,2),sp*32,.6);MI.bell(at,cn(c,0,3),sp*14,I?.6:.85)}
+   if(!soft&&!I&&!R){
+    DR(at,s,{K:sec==='C'&&cy>=2?'X.x...x.X.x.x...':'X.....x...X.....',S:'........X.......',y:sec==='C'?'X.......X.......':'',
+     a:'....x.......x...',t:FILL(b)?'..........x.x.xx':'',T:FILL(b)?'...........x.x.x':''},1);
+    if(cy>=4&&sec==='A'&&s===0)MI.taiko(at,.6);if(s===0&&b%4===0)MI.crash(at,.55);
+    if(hit('x..x..x.........',s))MI.gtr(at,cn(c,0,2),sp*1.4,.6,true);
+    if(s===0||s===8)MI.sub(at,cn(c,0,1),sp*7,.8)}
+   else if(!soft){DR(at,s,I?{y:b>=1?'X.........x.....':''}:{y:'X.....x...x.....',T:b===31?'........x.xxxxxx':'',a:'............x...'},I?.6:.85);
+    if(R&&(s===0||s===8))MI.sub(at,cn(c,0,1),sp*7,.7)}
+   /* braci che crepitano */
+   if(Math.random()<.04)MI.glitch(at,.45);
+   PM(this.lead,a,(m,d)=>{if(soft){UMI.horn(at,m-12,sp*d,.6);return}
+    if(sec==='B')UMI.voice(at,m,sp*d,.75);else UMI.horn(at,m-12,sp*d,sec==='C'?1:.9);
+    if(sec==='C'||(cy>=6&&sec==='A'))UMI.choir(at,[m],sp*d,.7)})}},
 
 /* UMBRA — "Il mare che ricorda": 12/8, re minore. Una ninna nanna al carillon sopra archi e organo; il coro entra nel tema B.
    Boss "Vespera": la stessa ninna nanna storta (sol diesis, mi bemolle napoletano), corni, coro pieno, tamburi a battito di cuore. */
