@@ -534,16 +534,24 @@ function overTheme(){if(!ready)return;const t0=ctx.currentTime+.1,sp=60/66/4,pad
  [[69,0,6],[67,6,2],[64,8,8],[65,16,4],[64,20,4],[61,24,8],[62,32,16]].forEach(([m,st,d])=>MI.flute(t0+st*sp,m,sp*d,1));
  MI.glass(t0+32*sp,86,.4,0);MG=1}
 
-/* MERCANTE — "Il salotto di Zarko": exotica in bossa nova, vibrafono e marimba, clave, uccellini di plastica. */
-const SHOPS={ch:CH(`Cmaj7/16 Am7/16 Dm7/16 G7/16 Em7/16 A7/16 Dm7/16 G7/16`),
- lead:MEL(`E5/3 G5/3 B5/2 A5/8 | C6/3 B5/3 A5/2 E5/8 | F5/3 A5/3 C6/2 B5/4 A5/4 | G5/12 r/4 | B5/3 G5/3 E5/2 D5/8 | C#6/3 A5/3 E5/2 G5/8 | F5/4 E5/4 D5/4 C5/4 | B4/4 D5/4 G5/8`)};
+/* MERCANTE — "Il salotto di Zarko": exotica in bossa nova (sempre lo stesso tema, migliorato). 16 battute: A col tema alla marimba,
+   B (ponte) in fa con vibrafono e flauto morbido sopra un pad caldo. Chitarra bossa pizzicata a strappo, basso che cammina,
+   clave 3-2, shaker, bongo leggeri con un rullo ogni 4 battute, vibrafono sui controtempi, uccelli della giungla dell'exotica. */
+const SHOPS={bars:16,ch:CH(`Cmaj7/16 Am7/16 Dm7/16 G7/16 Em7/16 A7/16 Dm7/16 G7/16
+ Fmaj7/16 Fm6/16 Em7/16 A7b9/16 Dm7/16 G7/16 Em7/8 A7/8 Dm7/8 G7/8`),
+ lead:MEL(`E5/3 G5/3 B5/2 A5/8 | C6/3 B5/3 A5/2 E5/8 | F5/3 A5/3 C6/2 B5/4 A5/4 | G5/12 r/4 | B5/3 G5/3 E5/2 D5/8 | C#6/3 A5/3 E5/2 G5/8 | F5/4 E5/4 D5/4 C5/4 | B4/4 D5/4 G5/8
+ C6/4 A5/4 E5/8 | D6/4 Ab5/4 F5/8 | G5/3 B5/3 D6/2 E6/8 | C#6/4 Bb5/4 G5/4 E5/4 | F5/3 A5/3 C6/2 D6/8 | B5/4 A5/4 G5/4 F5/4 | E5/4 G5/4 C#6/4 E6/4 | D6/6 C6/2 B5/8`)};
 const SHOP={tempo:104,swing:.22,
- play(s,b,at,sp,L){const a=(b%8)*16+s,c=SHOPS.ch[a];
-  DR(at,s,{k:'x.....x.x.......',r:'x..x..x...x..x..',z:'xoxoxoxoxoxoxoxo'},.9);
+ play(s,b,at,sp,L){const a=(b%16)*16+s,c=SHOPS.ch[a],B=b>=8;
+  DR(at,s,{k:'x.....x.x.......',r:'x..x..x...x..x..',z:'xoxoxoxoxoxoxoxo',g:B?'..x...x...x..x..':'......x.......x.',G:B?'x.......x.......':''},.9);
+  if(b%4===3&&s>=12)DR(at,s,{g:'............xxxx'},.55);
   if(hit('x.....x.x.....x.',s))MI.walk(at,cn(c,s===6||s===14?2:0,2),sp*2.2,.85);
-  if(s===2||s===10)MI.vibe(at,chT(c,4).slice(0,3),.65);
-  if(L>=1)PM(SHOPS.lead,a,(m,d)=>{MI.marimba(at,m,.9);if(L>=2)MI.vibe(at,[m+12],.35)});
-  if(s===15&&b%4===3)MI.whistle(at,96,sp*.8,.2,null)}};
+  /* chitarra bossa: accordo pizzicato a strappo */
+  if(hit('x..x..x...x..x..',s))chT(c,3).slice(1,4).forEach((m,i)=>MI.pluck(at+i*.012,m,.42,i%2?.3:-.3));
+  if(s===2||s===10)MI.vibe(at,chT(c,4).slice(0,3),B?.45:.6);
+  if(B&&c.first)MI.pad(at,chT(c,4),sp*c.d*1.2,.5,1400);
+  PM(SHOPS.lead,a,(m,d)=>{if(B){MI.vibe(at,[m],.8);MI.flute(at,m,sp*d,.4)}else MI.marimba(at,m,.9);if(L>=1)MI.vibe(at,[m+12],.3)});
+  if(s===15&&b%4===3)MI.bird(at,.7);else if(Math.random()<.012)MI.bird(at,.45)}};
 
 function playStep(at){
  const s=M.step,b=M.bar,sec=M.sec,sp=60/M.tempo/(sec==='shop'?4:(M.song.div||4)),L=M.loop;
@@ -571,7 +579,7 @@ function setSec(sec){
 M.song=SONGS[0];
 function musTick(){
  if(!ready||M.sec==='none')return;
- const shop=M.sec==='shop',sp=60/M.tempo/(shop?4:(M.song.div||4)),spb=shop?16:(M.song.spb||16),nb=shop?8:(M.song.bars||8);
+ const shop=M.sec==='shop',sp=60/M.tempo/(shop?4:(M.song.div||4)),spb=shop?16:(M.song.spb||16),nb=shop?(SHOPS.bars||8):(M.song.bars||8);
  while(M.next<ctx.currentTime+.14){
   const sw=M.step%2===1?sp*M.swing:0;
   playStep(M.next+sw);MG=1;CMIX=null;M.next+=sp;M.step++;
@@ -879,7 +887,7 @@ const S={
    meter(){if(!ctx)return null;if(!LAB._an){LAB._an=ctx.createAnalyser();LAB._an.fftSize=2048;comp.connect(LAB._an);LAB._buf=new Float32Array(2048)}LAB._an.getFloatTimeDomainData(LAB._buf);let q=0,p=0;for(const v of LAB._buf){q+=v*v;p=Math.max(p,Math.abs(v))}return[Math.sqrt(q/2048),p]},
    pause(){if(ctx)ctx.suspend().catch(()=>{})},resume(){if(ctx)ctx.resume().catch(()=>{})},
    go(sec,pl){if(!init())return false;ctx.resume().catch(()=>{});music('none');music(sec,{planet:pl});return true}};return LAB},
- _mus(){return SONGS.map(x=>[x.name,x.ch.length,x.bars*x.spb,x.lead.len,x.bch.length,x.blead.len,8*x.spb]).concat([['shop',SHOPS.ch.length,128,SHOPS.lead.len],['home',HOME.ch.length,HOME.bars*HOME.spb,HOME.lead.len]])},
+ _mus(){return SONGS.map(x=>[x.name,x.ch.length,x.bars*x.spb,x.lead.len,x.bch.length,x.blead.len,8*x.spb]).concat([['shop',SHOPS.ch.length,(SHOPS.bars||8)*16,SHOPS.lead.len],['home',HOME.ch.length,HOME.bars*HOME.spb,HOME.lead.len]])},
  bossPl(i){BP=i|0},
  edie(type,x,z,size){
   if(!ready)return;const v=att(z),p=P(x);

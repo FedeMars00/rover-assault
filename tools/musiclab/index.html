@@ -187,7 +187,7 @@ function stop(){L.pause();SND.music('none');playing=false;paused=false;lastB=-1;
 $('bPlay').onclick=()=>{if(!playing)start();else if(paused)resume();else pause()};$('bStop').onclick=stop;
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();$('bPlay').click()}});
 $('vol').oninput=e=>{const v=+e.target.value;$('volV').textContent=v;SND.setPrefs(v/100,v/100)};
-function nBars(){return mode==='arena'||isZ(cur)?8:TG(cur).bars}
+function nBars(){return mode==='arena'?8:isZ(cur)?(L.SHOPS.bars||8):TG(cur).bars}
 function secOf(b){return isZ(cur)?'':mode==='arena'?(b<4?'P':'Q'):L.H.SECB(b)}
 const SC={I:'#5a4a6a',A:'#ffb000',B:'#37e0ff',C:'#e8a040',R:'#9a7ab8',P:'#ff7a4a',Q:'#ffb000','':'#9a8f86'};
 function renderTape(){const n=nBars();$('tape').style.gridTemplateColumns=`repeat(${n<=8?8:16},minmax(0,1fr))`;
@@ -205,7 +205,7 @@ function tick(){requestAnimationFrame(tick);if(!L)return;const M=L.M;
  if(playing&&M.sec!=='none'){const n=nBars(),b=M.bar%n,spb=isZ(cur)?16:(TG(cur).spb||16);
   if(b!==lastB){document.querySelectorAll('#tape .b').forEach((e,k)=>{e.classList.toggle('cur',k===b);if(k!==b)e.firstChild.style.width='0'});lastB=b}
   const cb=document.querySelector(`#tape .b[data-b="${b}"] .ph`);if(cb)cb.style.width=(M.step/spb*100)+'%';
-  let c=null,mel=null,a;if(isZ(cur)){a=(M.bar%8)*16+M.step;c=L.SHOPS.ch[a];mel=L.SHOPS.lead}else{const s=TG(cur);if(mode==='arena'){a=(M.bar%8)*spb+M.step;c=s.bch[a];mel=s.blead}else{a=M.bar*spb+M.step;c=s.ch[a];mel=s.lead}}
+  let c=null,mel=null,a;if(isZ(cur)){a=(M.bar%(L.SHOPS.bars||8))*16+M.step;c=L.SHOPS.ch[a];mel=L.SHOPS.lead}else{const s=TG(cur);if(mode==='arena'){a=(M.bar%8)*spb+M.step;c=s.bch[a];mel=s.blead}else{a=M.bar*spb+M.step;c=s.ch[a];mel=s.lead}}
   const ev=mel&&mel.at[a%mel.len];if(ev)lastNote=ev.map(x=>x.m.map(nmOf).join('+')).join(' ');
   setT('pBar',(b+1)+'/'+n);setT('pSec',secOf(b)||'–');setT('pCh',c?c.n:'–');setT('pNt',lastNote);setT('pBpm',Math.round(M.tempo))}
  const now=L.now();for(const r of document.querySelectorAll('#mx .ch')){const t=L.seen[r.dataset.n];r.firstChild.classList.toggle('on',playing&&t!=null&&now-t<.16)}
@@ -227,7 +227,7 @@ $('ed').addEventListener('keydown',e=>{if(e.key==='Tab'&&e.target.id==='ta'){e.p
 function tryApply(loud){try{applyFields(cur,fields(cur));renderTabs();if(loud)showErr('');return true}catch(e){if(loud)showErr('Non applicato: '+e.message);return false}}
 $('bApply').onclick=()=>{if(tryApply(true)){$('chk').insertAdjacentHTML('beforeend','<span class="ok">applicato ✓</span>')}};
 $('bReset').onclick=()=>{const d=drafts[cur];if(!d)return;const keys=tab==='prm'?['g','tempo','arena','swing','div','spb','bars','extra']:[tab];keys.forEach(k=>delete d[k]);if(!Object.keys(d).length)delete drafts[cur];save();applyFields(cur,fields(cur));renderThemes();renderTabs();renderEd()};
-function check(){const F=fields(cur),out=[];const spb=isZ(cur)?16:+F.spb||16,bars=isZ(cur)?8:+F.bars||32;
+function check(){const F=fields(cur),out=[];const spb=isZ(cur)?16:+F.spb||16,bars=isZ(cur)?(L.SHOPS.bars||8):+F.bars||32;
  const want={ch:bars*spb,lead:bars*spb,bch:8*spb,blead:8*spb};
  const test=(k,parse)=>{try{const r=L.H[parse](F[k]),n=parse==='CH'?r.length:r.len,w=want[k];out.push(n===w?`<span class="ok">${lab(k)}: ${n} step ✓</span>`:`<span class="ko">${lab(k)}: ${n} step su ${w} (${n<w?'mancano':'ne avanzano'} ${Math.abs(w-n)} = ${(Math.abs(w-n)/spb).toFixed(2).replace('.',',')} battute)</span>`)}catch(e){out.push(`<span class="ko">${lab(k)}: ${esc(e.message)}</span>`)}};
  const lab=k=>({ch:'Accordi',lead:'Melodia',bch:'Accordi boss',blead:'Melodia boss'})[k];
