@@ -8,7 +8,7 @@
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=8cab736a3a86" as="script">
+<link rel="preload" href="game.js?v=a1f3e4b83e71" as="script">
 <link rel="preload" href="audio.js?v=9b15a4ced55d" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -730,6 +730,87 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 #shop .ar,#shop .wr,#shop .repall{--b:var(--wd3)}
 #shop .empty{color:var(--dim)}
 @media(max-height:700px){#shop .sheet{height:calc(var(--vh) * 53);max-height:calc(var(--vh) * 53)}#shop .bub p{font-size:13.5px}}
+/* ================= SISTEMA UI "RA-07" =================
+   Lo stesso linguaggio del logotipo: lastre nere con angoli smussati a 45 gradi (in alto a sinistra e in basso a destra),
+   bordo luminoso che segue lo smusso, spessore retinato sul fondo, micro-codici tecnici. Solo CSS statico: niente filtri,
+   animazioni solo su transform/opacita' e solo dove la vista e' visibile. */
+:root{--cf:9px;--cfs:6px;--rule:rgba(255,255,255,.28)}
+/* lastra smussata: clip + due diagonali del colore del bordo (--b) negli angoli tagliati */
+:is(.cf,#menu .wr,#oStats .px,#mBar .ib,#mBar .coinbox,.hb,#top .hpw,#top .coinbox,#top .ib,#route,#bossH .bb,#sub,#menu .sheet,#pause .sheet,#over .sheet,#wait .prompt,#wait .hints,#arD .pn,#bxD .pn,#menu .st2){
+ --k:var(--cf);clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k));box-shadow:none!important;
+ background-image:linear-gradient(135deg,transparent 0 50%,var(--b) 50% calc(50% + 2px),transparent 0),linear-gradient(135deg,transparent 0 calc(50% - 2px),var(--b) 0 50%,transparent 0);
+ background-size:var(--k) var(--k);background-position:0 0,100% 100%;background-repeat:no-repeat;background-origin:border-box}
+:is(#mBar .ib,#top .ib,#top .coinbox,#mBar .coinbox,#sub,#menu .st2,#menu .wr,#oStats .px){--k:var(--cfs)}
+/* pannelli: la striscia retinata sta dentro, in alto a destra accanto allo smusso, con un codice */
+:is(#menu,#pause,#over) .sheet:not(.zsh)::before{left:auto;top:6px;right:calc(var(--cf) + 4px);width:46px;height:4px}
+
+/* ---------- BASE ---------- */
+/* telemetria: una sola lastra con quattro celle */
+#menu[data-v=hub] .mstat.tele{margin:2px 0 0;gap:0;align-self:stretch;--b:#fff;background-color:#000;border:2px solid #fff;display:grid;grid-template-columns:.8fr 1fr 1fr 1.1fr}
+.tele .tc{display:flex;flex-direction:column;gap:2px;padding:5px 9px 5px;line-height:1;min-width:0}
+.tele .tc+.tc{border-left:2px solid #2a2a2a}
+.tele .tc small{font-size:9px;font-weight:800;letter-spacing:.18em;color:var(--amb)}
+.tele .tc b{font-family:var(--disp);font-size:17px;font-weight:700;letter-spacing:.04em;color:#fff;white-space:nowrap}
+.tele .tc.lv b{color:var(--cyan)}
+.tele .tc b em{font-style:normal;font-size:11px;color:#8a8a8a;margin-left:1px}
+/* suggerimento di rotazione: niente riquadro, due righelli ai lati */
+.roth{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:10px!important;font-size:10px!important;letter-spacing:.24em!important;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000}
+.roth i{font-style:normal;color:var(--cyan)}
+.roth::before,.roth::after{content:"";width:26px;height:6px;background:linear-gradient(#fff,#fff) 0 50%/100% 2px no-repeat,repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 6px) 0 0/100% 6px;filter:drop-shadow(0 2px 0 #000)}
+.roth::after{transform:scaleX(-1)}
+#menu[data-v=hub] .roth i:first-child{animation:rtL 2.4s steps(2) infinite}#menu[data-v=hub] .roth i:last-child{animation:rtR 2.4s steps(2) infinite}
+@keyframes rtL{50%{transform:translateX(-3px)}}@keyframes rtR{50%{transform:translateX(3px)}}
+/* GIOCA: lastra ambra smussata con spessore retinato e tacca nera con la freccia */
+#menu .btn.hplay{--k:12px;min-height:76px;padding:0;flex-direction:row;justify-content:space-between;align-items:stretch;gap:0;border:0;box-shadow:none;overflow:hidden;
+ clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k));
+ background:linear-gradient(#ffd45a 0 3px,transparent 0),linear-gradient(transparent calc(100% - 9px),#000 0),linear-gradient(transparent calc(100% - 13px),var(--org) 0),linear-gradient(var(--amb),var(--amb))}
+#menu .btn.hplay::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:repeating-conic-gradient(#8a3400 0 25%,#000 0 50%) 0 0/4px 4px}
+#menu .btn.hplay::before{content:"";position:absolute;top:0;bottom:9px;left:-40%;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);pointer-events:none}
+#menu[data-v=hub] .btn.hplay::before{animation:hpSh 4.2s 1s linear infinite}@keyframes hpSh{0%{transform:skewX(-20deg)}22%,100%{transform:translateX(640%) skewX(-20deg)}}
+.hplay .hpL{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:0 18px 9px 20px;text-align:left}
+.hplay .hpL b{font-family:var(--disp);font-size:31px;font-weight:700;letter-spacing:.14em;line-height:.9;color:#000}
+.hplay .hpL small{font-size:10px;font-weight:800;letter-spacing:.2em;color:#000;opacity:1;display:flex;gap:7px;align-items:center}
+.hplay .hpL small::before{content:"";width:8px;height:8px;background:#000;transform:skewX(-20deg)}
+.hplay .hpA{display:grid;place-items:center;width:76px;margin-bottom:9px;background:#000;clip-path:polygon(16px 0,100% 0,100% 100%,0 100%)}
+.hplay .hpA svg{width:30px;height:30px;margin-left:12px;color:var(--amb)}
+#menu[data-v=hub] .hplay .hpA svg{animation:hpAr 1.2s steps(2) infinite}@keyframes hpAr{50%{transform:translateX(3px)}}
+#menu .btn.hplay:active{transform:translateY(3px)}
+/* riquadri: numero di sezione, icona su fondo retinato del colore, barra d'accento */
+#menu .hb{--b:#fff;background-color:#000;border:2px solid #fff;padding:10px 10px 12px;min-height:66px;gap:11px}
+.hb .hic{position:relative;display:grid;place-items:center;width:40px;height:40px;flex:none;border:2px solid var(--c)}
+.hb .hic::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(var(--c) 0 25%,transparent 0 50%) 0 0/4px 4px;opacity:.28}
+.hb .hic svg{position:relative;width:24px;height:24px}
+.hb .hn{position:absolute;top:4px;right:9px;font-style:normal;font-family:var(--disp);font-size:10px;font-weight:700;letter-spacing:.12em;color:#6a6a6a}
+.hb b{font-family:var(--disp);font-size:15px!important;letter-spacing:.1em!important}
+.hb::after{content:"";position:absolute;left:var(--cf);bottom:0;width:38%;height:4px;background:var(--c)}
+#menu .hb:active{transform:translateY(2px)}
+.hb .dot{top:5px!important;right:30px!important}
+
+/* ---------- BARRA DELLE SCHERMATE ---------- */
+#mBar .ib,#mBar .coinbox{background-color:#000}
+.mtl[data-n]{display:flex;align-items:baseline;gap:9px}
+.mtl[data-n]::before{content:attr(data-n);font-size:11px;letter-spacing:.14em;color:var(--amb);text-shadow:0 2px 0 #000}
+#menu:not([data-v=hub]):not([data-v=title]) .mbar{position:relative;padding-bottom:8px}
+#menu:not([data-v=hub]):not([data-v=title]) .mbar::after{content:"";position:absolute;left:54px;right:0;bottom:0;height:6px;background:linear-gradient(#fff,#fff) 0 0/100% 2px no-repeat,repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 12px) 0 0/100% 6px;filter:drop-shadow(0 2px 0 #000)}
+
+/* ---------- HUD ---------- */
+#top .hpw{background-color:#000;border-color:#fff}
+.hp{clip-path:polygon(0 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%)}
+#top .coinbox,#top .ib{background-color:#000}
+#route{background-color:rgba(0,0,0,.86)}
+#route .rg{font-family:var(--disp);font-size:13px;letter-spacing:.12em;color:#000;background:var(--amb);padding:3px 7px 2px;text-shadow:none;clip-path:polygon(5px 0,100% 0,100% 100%,0 100%,0 5px)}
+#bossH .bb{--k:7px}
+#bossH .bn b{font-family:var(--disp);letter-spacing:.12em}
+#bossH .bn small{letter-spacing:.16em}
+/* pulsanti delle schermate: stessa lastra smussata, bordo vero, spessore scuro interno */
+:is(#menu,#pause,#over) .btn:not(.hplay){--k:7px;clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k));border:2px solid var(--bd);box-shadow:none;
+ background:linear-gradient(135deg,transparent 0 50%,var(--bd) 50% calc(50% + 2px),transparent 0) 0 0/var(--k) var(--k) no-repeat border-box,
+  linear-gradient(135deg,transparent 0 calc(50% - 2px),var(--bd) 0 50%,transparent 0) 100% 100%/var(--k) var(--k) no-repeat border-box,
+  linear-gradient(transparent calc(100% - 5px),rgba(0,0,0,.6) 0),
+  linear-gradient(var(--bg) 0 48%,transparent 48%),linear-gradient(transparent 76%,var(--bg2) 76%),repeating-conic-gradient(var(--bg) 0 25%,var(--bg2) 0 50%) 0 0/4px 4px}
+:is(#menu,#pause,#over) .btn:not(.hplay):active{transform:translateY(2px);box-shadow:none}
+:is(#menu,#pause,#over) .btn.go:not(.hplay){font-family:var(--disp);letter-spacing:.16em}
+#pause .opts{grid-template-columns:1fr 1fr}#pause .opts [data-o=vib]{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -819,15 +900,15 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
   <!-- 2. BASE -->
   <div class="mv" data-v="hub" hidden>
-    <div class="mstat" id="mStat"></div>
+    <div class="mstat tele cf" id="mStat"></div>
     <div class="roth" id="rotH"><i>‹</i><span data-en="DRAG TO ROTATE">TRASCINA PER RUOTARE</span><i>›</i></div>
     <div class="hub">
-      <button class="btn go hplay" data-go="pl"><span data-en="PLAY ▶">GIOCA ▶</span><small id="hPl"></small></button>
+      <button class="btn go hplay" data-go="pl"><span class="hpL"><b data-en="PLAY">GIOCA</b><small id="hPl"></small></span><i class="hpA" aria-hidden="true"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor"><path d="M2 1h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2z"/></svg></i></button>
       <div class="hgrid">
-        <button class="hb px" data-go="ha" style="--c:var(--amb)"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="1" width="8" height="2"/><rect x="1" y="3" width="10" height="4"/><rect x="2" y="7" width="8" height="2"/><rect x="4" y="9" width="4" height="2"/><rect x="5" y="4" width="2" height="2" fill="#000"/></svg><span><b>HANGAR</b><small id="hHa"></small></span></button>
-        <button class="hb px" data-go="ar" style="--c:var(--cyan)"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="4" width="9" height="3"/><rect x="10" y="5" width="2" height="1"/><rect x="2" y="7" width="3" height="3"/><rect x="6" y="3" width="2" height="1"/></svg><span><b data-en="ARSENAL">ARSENALE</b><small id="hAr"></small></span></button>
-        <button class="hb px" data-go="bx" id="bxTab" style="--c:#7dffb0"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="2" width="6" height="8"/><rect x="1" y="4" width="2" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="9" y="7" width="2" height="1"/><rect x="4" y="0" width="1" height="2"/><rect x="7" y="0" width="1" height="2"/><rect x="4" y="4" width="1" height="1" fill="#000"/><rect x="7" y="4" width="1" height="1" fill="#000"/></svg><span><b data-en="BESTIARY">BESTIARIO</b><small id="hBx"></small></span></button>
-        <button class="hb px" data-go="op" style="--c:#fff"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="2" width="10" height="1"/><rect x="7" y="1" width="2" height="3"/><rect x="1" y="6" width="10" height="1"/><rect x="2" y="5" width="2" height="3"/><rect x="1" y="10" width="10" height="1"/><rect x="5" y="9" width="2" height="3"/></svg><span><b data-en="OPTIONS">OPZIONI</b><small data-en="Audio, FPS, language">Audio, FPS, lingua</small></span></button>
+        <button class="hb px" data-go="ha" style="--c:var(--amb)"><i class="hic"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="1" width="8" height="2"/><rect x="1" y="3" width="10" height="4"/><rect x="2" y="7" width="8" height="2"/><rect x="4" y="9" width="4" height="2"/><rect x="5" y="4" width="2" height="2" fill="#000"/></svg></i><span><b>HANGAR</b><small id="hHa"></small></span><em class="hn">02</em></button>
+        <button class="hb px" data-go="ar" style="--c:var(--cyan)"><i class="hic"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="4" width="9" height="3"/><rect x="10" y="5" width="2" height="1"/><rect x="2" y="7" width="3" height="3"/><rect x="6" y="3" width="2" height="1"/></svg></i><span><b data-en="ARSENAL">ARSENALE</b><small id="hAr"></small></span><em class="hn">03</em></button>
+        <button class="hb px" data-go="bx" id="bxTab" style="--c:#7dffb0"><i class="hic"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="2" width="6" height="8"/><rect x="1" y="4" width="2" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="9" y="7" width="2" height="1"/><rect x="4" y="0" width="1" height="2"/><rect x="7" y="0" width="1" height="2"/><rect x="4" y="4" width="1" height="1" fill="#000"/><rect x="7" y="4" width="1" height="1" fill="#000"/></svg></i><span><b data-en="BESTIARY">BESTIARIO</b><small id="hBx"></small></span><em class="hn">04</em></button>
+        <button class="hb px" data-go="op" style="--c:#fff"><i class="hic"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="2" width="10" height="1"/><rect x="7" y="1" width="2" height="3"/><rect x="1" y="6" width="10" height="1"/><rect x="2" y="5" width="2" height="3"/><rect x="1" y="10" width="10" height="1"/><rect x="5" y="9" width="2" height="3"/></svg></i><span><b data-en="OPTIONS">OPZIONI</b><small data-en="Audio, FPS, language">Audio, FPS, lingua</small></span><em class="hn">05</em></button>
       </div>
     </div>
   </div>
@@ -907,6 +988,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="audio.js?v=9b15a4ced55d"></script>
-<script src="game.js?v=8cab736a3a86"></script>
+<script src="game.js?v=a1f3e4b83e71"></script>
 </body>
 </html>
