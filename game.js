@@ -4006,8 +4006,8 @@ function hgBuild(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x04
  const key=new THREE.SpotLight(0xffeedd,1.2,30,.42,.75,1);key.position.set(5,8.5,2.2);key.target.position.set(0,.6,-.3);/* di lato e alto: il riflesso dei piani orizzontali del rover non torna verso la camera (niente teste bianche) */
  {const f=new THREE.DirectionalLight(0xc4d2f0,.75);f.position.set(-9,1.6,3.5);sc.add(f)}/* riempimento radente da sinistra: mai dalla direzione della camera, altrimenti le facce piatte rivolte alla camera la riflettono in pieno (scocca bianca) */key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=4;key.shadow.camera.far=18;key.shadow.bias=-.0015;sc.add(key,key.target);r.key=key;
  const bl=new THREE.DirectionalLight(0x5f8ae8,.38);bl.position.set(0,1.2,-9);bl.target.position.set(0,1,0);/* controluce quasi orizzontale e tenue: se viene dall'alto i piani superiori la riflettono verso la camera alta (scocca bianca) */sc.add(bl,bl.target);
- for(const sd of[-1,1]){const lp=new THREE.PointLight(sd<0?0xffa64d:0xffc98a,2,9,1.5);lp.position.set(sd*3.3,3.6,WZ+1.6);sc.add(lp)}/* lampade da officina che illuminano il muro ai lati dell'oblo' */
- r.wl=new THREE.PointLight(0x9fd8ff,0,4.5,2);sc.add(r.wl);
+ for(const sd of[-1,1]){const lp=new THREE.PointLight(sd<0?0xffa64d:0xffc98a,2.2,5.6,1.5);/* portata limitata al muro: non arriva al rover */lp.position.set(sd*3.3,3.6,WZ+1.6);sc.add(lp)}/* lampade da officina che illuminano il muro ai lati dell'oblo' */
+ r.wl=new THREE.PointLight(0x9fd8ff,0,2.6,2);sc.add(r.wl);/* portata corta: il lampo della saldatura non arriva al rover */
  /* statici fusi (stesso materiale = una sola mesh) */
  mergeLeaves(st);
  /* mappa d'ambiente per i riflessi del rover: interno scuro e caldo, oblo' blu alle spalle, fari in alto */
@@ -4020,8 +4020,20 @@ function hgBuild(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x04
 /* il rover entra ed esce dall'hangar */
 function hgSync(){const want=state==='menu'&&MV.v!=='title'&&MV.v!=='pl'&&!GX.on;if(want===HNG.on)return;
  if(want){if(!HNG.ok)hgBuild();HNG.sc.add(R.g);HNG.on=true;hgEnv(true)}else{scene.add(R.g);HNG.on=false;hgEnv(false)}}
-function hgEnv(on){if(!HNG.env)return;const env=on?HNG.env:HERO.env;if(!env)return;for(const m of HERO.mats){m.envMap=env;m.envMapIntensity=(m.userData.envBase||1)*(on?HNG.envK:HERO.k);m.needsUpdate=true}
+function hgEnv(on){if(!HNG.env)return;const env=on?HNG.env:HERO.env;if(!env)return;for(const m of HERO.mats){m.envMap=env;m.envMapIntensity=(m.userData.envBase||1)*(on?HNG.envK:HERO.k);if(on){if(m.userData.r0==null){m.userData.r0=m.roughness;m.userData.m0=m.metalness}m.roughness=Math.max(m.userData.r0,.72);m.metalness=m.userData.m0*.55}else if(m.userData.r0!=null){m.roughness=m.userData.r0;m.metalness=m.userData.m0}m.needsUpdate=true}/* nell'hangar finitura piu' opaca: niente punti di luce bruciati sulla scocca */
  if(on){HNG.rc=HNG.rc||new THREE.Color();HNG.rc.copy(HERO.U.uRimCol.value);HNG.rk=HERO.U.uRimK.value;HERO.U.uRimCol.value.setHex(0x7fa6e8);HERO.U.uRimK.value=.2}else if(HNG.rc){HERO.U.uRimCol.value.copy(HNG.rc);HERO.U.uRimK.value=HNG.rk}}
+/* braccio saldatore: spalla fissa in (-2.75,.88,-3.55), braccio 1,2, avambraccio .96, torcia .44 sempre verticale verso il basso */
+const HGSH=new THREE.Vector3(-2.75,.88,-3.55);
+function hgIK(T){const r=HNG.r,dx=T.x-HGSH.x,dz=T.z-HGSH.z,X=Math.hypot(dx,dz),Y=T.y+.44-HGSH.y,L1=1.2,L2=.96,D=clamp(Math.hypot(X,Y),.35,L1+L2-.02);
+ const phi=Math.atan2(X,Y),al=Math.acos(clamp((L1*L1+D*D-L2*L2)/(2*L1*D),-1,1)),ga=Math.acos(clamp((L1*L1+L2*L2-D*D)/(2*L1*L2),-1,1)),t1=phi-al,e=Math.PI-ga;
+ r.aY.rotation.y=Math.atan2(dz,-dx);r.aS.rotation.z=t1;r.aE.rotation.z=e;r.aW.rotation.set(0,0,Math.PI-t1-e)}
+function hgArmSeq(){const V=(x,y,z)=>new THREE.Vector3(x,y,z),q=[];
+ /* due cucine sul banco: lungo le piastre del cingolo, oppure sopra il rullo */
+ const s=Math.random()<.55?[V(-2.52,.77,-2.47),V(-2.0,.77,-2.47)]:[V(-2.01,.93,-2.7),V(-2.01,.93,-2.4)];if(Math.random()<.5)s.reverse();
+ const up=p=>p.clone().add(V(0,.32,0));
+ q.push({to:up(s[0]),d:1.15},{to:s[0],d:.45},{to:null,d:.25},{to:s[1],d:rnd(2,2.8),w:1},{to:null,d:.2},{to:up(s[1]),d:.45});
+ if(Math.random()<.6)q.push({to:V(-2.25,1.45,-2.25),d:.9},{to:null,d:rnd(.8,1.4)});
+ q.push({to:V(-2.6,1.95,-3.05),d:1.1},{to:null,d:rnd(1,2.4)});return q}
 /* armi montate e armature indossate: la piattaforma lampeggia del colore scelto */
 function hgPulse(col){if(!HNG.ok)return;HNG.r.pc.setHex(col);HNG.r.pulse=1}
 const HGC=new THREE.Color(),HGT=new THREE.Color(),HGV=new THREE.Vector3();
@@ -4030,10 +4042,15 @@ function hgFrame(rdt){const r=HNG.r,t=HNG.t+=rdt,fx=SV.fx!==false;
  r.tt.rotation.y=R.g.rotation.y;r.pulse=Math.max(0,r.pulse-rdt*1.6);const pk=r.pulse*r.pulse;
  HGC.setHex(0x00e5ff).multiplyScalar(.75+.25*Math.sin(t*2.2)).lerp(HGT.copy(r.pc).multiplyScalar(1.6),pk);r.ringM.color.copy(HGC);r.ntM.color.setHex(0xffb000).multiplyScalar(.7+.3*Math.sin(t*3)).lerp(HGT,pk);
  {const n=r.chase.count,h=(t*7)%n;for(let k=0;k<n;k++){const d=(k-h+n)%n,v=d<1?1:d<4?Math.pow(.45,d):.05;HGC.setHex(k%6===0?0xffb000:0x00e5ff).multiplyScalar(v*(1+pk*2));r.chase.setColorAt(k,HGC)}r.chase.instanceColor.needsUpdate=true}
- /* braccio robotico: movimenti lenti, poi salda il cingolo sul banco con scintille e lampi */
- {const cy=t%9,weld=cy>5.2&&cy<7.6,ww=weld?Math.min(1,(cy-5.2)*3,(7.6-cy)*3):0,id=1-ww;
-  r.aY.rotation.y=lerp(.6+.25*Math.sin(t*.4),1.05,ww);r.aS.rotation.z=lerp(-.35+.12*Math.sin(t*.53),-.62,ww);r.aE.rotation.z=lerp(-1.2+.2*Math.sin(t*.47+1),-1.55,ww);r.aW.rotation.z=lerp(-.5+.3*Math.sin(t*.7),-.95,ww);r.aW.rotation.y=t*(weld?6:.4);
-  r.tip.getWorldPosition(HGV);const on=weld&&ww>.6&&Math.random()<.85;const fl=on?.6+Math.random()*.8:0;r.wl.position.copy(HGV);r.wl.intensity=fl*2.2;r.tipG.position.copy(HGV);r.tipG.scale.setScalar(on?.25+Math.random()*.35:.001);
+ /* braccio robotico: la punta della torcia segue un percorso a tappe (hgArmSeq) e la posa si calcola con la cinematica inversa (hgIK):
+    avvicinamento sopra il giunto, discesa, saldatura lungo la cucitura con leggera oscillazione, risalita, controllo, riposo */
+ {const A=HNG.arm||(HNG.arm={i:0,t:0,p:new THREE.Vector3(-2.55,2,-3),a:new THREE.Vector3(-2.55,2,-3),seq:null});
+  if(!A.seq||A.i>=A.seq.length){A.seq=hgArmSeq();A.i=0;A.t=0;A.a.copy(A.p)}
+  const s=A.seq[A.i];A.t+=rdt;const u=Math.min(1,A.t/s.d);if(s.to){A.p.lerpVectors(A.a,s.to,s.w?u:E.ioC(u))}
+  HGV.copy(A.p);if(s.w){HGV.z+=Math.sin(A.t*16)*.014;HGV.x+=Math.sin(A.t*31)*.004}hgIK(HGV);
+  if(u>=1){if(s.to)A.a.copy(s.to);A.i++;A.t=0}
+  const weld=!!s.w&&u>.04&&u<.98;
+  r.tip.getWorldPosition(HGV);const on=weld&&Math.random()<.85;const fl=on?.6+Math.random()*.8:0;r.wl.position.copy(HGV);r.wl.intensity=fl*1.1;r.tipG.position.copy(HGV);r.tipG.scale.setScalar(on?.25+Math.random()*.35:.001);
   const S=r.spk;if(on&&fx)for(let k=0;k<3;k++){const i=S.i;S.i=(S.i+1)%S.n;S.a[i*3]=HGV.x;S.a[i*3+1]=HGV.y;S.a[i*3+2]=HGV.z;S.v[i*3]=rnd(-1.6,1.6);S.v[i*3+1]=rnd(.2,2.4);S.v[i*3+2]=rnd(-1.2,1.8);S.l[i]=rnd(.35,.8)}
   for(let i=0;i<S.n;i++){if(S.l[i]<=0){S.a[i*3+1]=-9;continue}S.l[i]-=rdt;S.v[i*3+1]-=9*rdt;S.a[i*3]+=S.v[i*3]*rdt;S.a[i*3+1]+=S.v[i*3+1]*rdt;S.a[i*3+2]+=S.v[i*3+2]*rdt;if(S.a[i*3+1]<.72&&S.v[i*3+1]<0&&Math.abs(S.a[i*3]+2.25)<.4&&Math.abs(S.a[i*3+2]+2.55)<.28){S.a[i*3+1]=.72;S.v[i*3+1]*=-.3}else if(S.a[i*3+1]<.01){S.a[i*3+1]=.01;S.v[i*3+1]*=-.25;S.v[i*3]*=.6;S.v[i*3+2]*=.6}}S.m.geometry.attributes.position.needsUpdate=true;
   r.bcnA+=rdt*5;r.bcn.color.setHex(0xffb000).multiplyScalar(.35+.65*Math.max(0,Math.sin(r.bcnA)))}
