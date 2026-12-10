@@ -3842,27 +3842,42 @@ function tspBuild(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x0
   for(let k=0;k<500;k++){const r=.25+rnd()*.7,a=k%2,th=arm(r,a)+Math.PI*.5+gs()*.25,R=r*RR*.95;put(A,Ac,Math.cos(th)*R,gs()*.6,Math.sin(th)*R,0x6478d0)}
   for(let c=0;c<16;c++){const r=.25+rnd()*.65,a=c%2,th0=arm(r,a);for(let k=0;k<7;k++){const th=th0+gs()*.06,R=r*RR+gs()*1.2;put(B,Bc,Math.cos(th)*R,gs()*.4,Math.sin(th)*R,k<2?0xffd0e4:0xff5a9a)}}
   for(let k=0;k<420;k++){const r=Math.abs(gs())*.16,th=rnd()*6.283,R=r*RR;{const L=rnd()<.25;put(L?B:A,L?Bc:Ac,Math.cos(th)*R,gs()*R*.55,Math.sin(th)*R,rnd()<.5?0xffe2a8:0xffc070)}}
+  /* polvere: puntini scuri opachi sul bordo interno dei bracci, appena davanti al disco (verso la camera): danno profondita' alla spirale */
+  const D=[],Dc=[];for(let k=0;k<760;k++){const r=.12+Math.pow(rnd(),.9)*.75,a=k%2,th=arm(r,a)-.3+gs()*.07,R=r*RR;put(D,Dc,Math.cos(th)*R,.55+gs()*.25,Math.sin(th)*R,rnd()<.5?0x070912:0x0d1124)}
   const mk=(P,Q,sz)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Q,3));return new THREE.Points(g,new THREE.PointsMaterial({size:sz,sizeAttenuation:false,vertexColors:true,fog:false}))};
-  const gx=new THREE.Group();gx.position.set(6,-26,-160);gx.rotation.set(.98,0,-.34);sc.add(gx);TSP.gx=gx;TSP.gal=new THREE.Group();gx.add(TSP.gal);TSP.gal.add(mk(A,Ac,1));TSP.galB=mk(B,Bc,2);TSP.gal.add(TSP.galB);
+  const gx=new THREE.Group();gx.position.set(6,-23,-160);gx.rotation.set(.98,0,-.34);sc.add(gx);TSP.gx=gx;TSP.gal=new THREE.Group();gx.add(TSP.gal);TSP.gal.add(mk(A,Ac,1));TSP.galB=mk(B,Bc,2);TSP.gal.add(TSP.galB);TSP.gal.add(mk(D,Dc,2));
   const sm=(c0,c1)=>new THREE.SpriteMaterial({map:gxTex(c0,c1),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false});
   const disk=new THREE.Sprite(sm('rgba(70,100,200,.55)','rgba(30,45,120,.25)'));disk.position.copy(gx.position);disk.scale.set(96,50,1);disk.material.rotation=.34;sc.add(disk);TSP.disk=disk;
   const core=new THREE.Sprite(sm('rgba(255,236,200,1)','rgba(255,150,80,.4)'));core.position.copy(gx.position);core.scale.set(22,15,1);core.material.rotation=.34;sc.add(core);TSP.core=core}
  /* nebulose */
  TSP.neb=[['rgba(60,110,220,.85)','rgba(20,40,120,.45)',-70,46,-190,170,3],['rgba(210,40,90,.7)','rgba(90,10,50,.4)',90,10,-210,150,4],['rgba(80,220,200,.45)','rgba(20,80,100,.28)',-30,-60,-230,140,5],['rgba(150,70,220,.5)','rgba(50,20,90,.3)',60,70,-250,120,6]].map(d=>{
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gxTex(d[0],d[1],d[6]),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sp.position.set(d[2],d[3],d[4]);sp.scale.setScalar(d[5]);sp.userData.s=d[5];sp.userData.x=d[2];sc.add(sp);return sp});
- /* stelle cadenti: nastro sottile additivo, testa chiara */
- TSP.met=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xdff4ff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false,side:THREE.DoubleSide}));m.visible=false;sc.add(m);return{m,t:0,d:1,x:0,y:0,vx:0,vy:0,L:0}});TSP.mT=2.2;
+ /* galassie lontane: due macchie ellittiche inclinate (profondita' oltre la galassia principale) */
+ for(const [c0,c1,x,y,z,sx,sy,ro] of [['rgba(255,230,200,.9)','rgba(160,120,200,.3)',-62,44,-300,30,9,.62],['rgba(200,220,255,.8)','rgba(80,110,200,.28)',72,-70,-320,20,7,-.42]]){
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gxTex(c0,c1),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sp.position.set(x,y,z);sp.scale.set(sx,sy,1);sp.material.rotation=ro;sc.add(sp)}
+ /* scintille a quattro punte (texture fatta una volta), figlie della camera e piazzate in coordinate di schermo ai bordi, lontano dalle scritte */
+ const s4=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=32;const x=cv.getContext('2d');for(const v of[0,1]){const g=v?x.createLinearGradient(16,0,16,32):x.createLinearGradient(0,16,32,16);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;v?x.fillRect(15,0,2,32):x.fillRect(0,15,32,2)}
+  const r=x.createRadialGradient(16,16,0,16,16,6);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,32,32);const t=new THREE.CanvasTexture(cv);return t})();TSP.s4=s4;
+ TSP.spk=[[-.84,.86,3.2,0xffffff],[.86,.5,2.4,0x9fd0f0],[-.8,-.06,1.8,0xffd9a0],[.78,-.42,2.8,0xffffff],[-.7,-.86,2.2,0x9fd0f0],[.44,.93,1.7,0xffd9a0],[.9,-.9,1.6,0xffffff]].map(([nx,ny,s,c],i)=>{
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:s4,color:c,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sp.userData={nx,ny,s,ph:i*1.9,sp:.5+((i*37)%10)/14};cam.add(sp);return sp});
+ /* stelle cadenti: scia affusolata (texture che sfuma verso la coda) e testa a quattro punte */
+ const tr=(()=>{const cv=document.createElement('canvas');cv.width=64;cv.height=8;const x=cv.getContext('2d'),g=x.createLinearGradient(0,0,64,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.85,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,1)');x.fillStyle=g;x.fillRect(0,2,64,4);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(40,1,24,1);x.fillRect(40,6,24,1);return new THREE.CanvasTexture(cv)})();
+ TSP.met=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tr,color:0xdff4ff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false,side:THREE.DoubleSide}));m.visible=false;sc.add(m);
+  const h=new THREE.Sprite(new THREE.SpriteMaterial({map:s4,color:0xeaf6ff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));h.visible=false;sc.add(h);return{m,h,t:0,d:1,x:0,y:0,vx:0,vy:0,L:0}});TSP.mT=2.2;
  TSP.ok=true}
 function tspFrame(rdt){if(!TSP.ok)tspBuild();
  if(curPal!==GALPAL){setPal(GALPAL);curPal=GALPAL}PP.tint.setRGB(1,1,1);PP.sat=1.18;PP.low=0;PP.ca=damp(PP.ca,0,4,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);PP.fade=damp(PP.fade,0,4,rdt);
  const t=TSP.t+=rdt,still=SV.fx===false;
  TSP.lay.forEach((p,i)=>{p.rotation.z+=rdt*p.userData.w*.35;p.rotation.y+=rdt*p.userData.w*.12;if(i>=2)p.material.color.copy(p.userData.c).multiplyScalar(.72+.28*Math.sin(t*(1.7+i*.6)+i))});
- TSP.gal.rotation.y+=rdt*.05;TSP.core.material.opacity=.82+.18*Math.sin(t*.9);TSP.disk.material.opacity=.75+.12*Math.sin(t*.37);TSP.galB.material.color.setScalar(.85+.15*Math.sin(t*1.3));
+ TSP.gal.rotation.y+=rdt*.05;TSP.gx.rotation.z=-.34+.025*Math.sin(t*.11);TSP.gx.rotation.x=.98+.02*Math.sin(t*.07);TSP.core.material.opacity=.82+.18*Math.sin(t*.9);TSP.disk.material.opacity=.75+.12*Math.sin(t*.37);TSP.galB.material.color.setScalar(.85+.15*Math.sin(t*1.3));
  TSP.neb.forEach((n,i)=>{n.scale.setScalar(n.userData.s*(1+.05*Math.sin(t*.23+i*1.7)));n.position.x=n.userData.x+Math.sin(t*.05+i)*6;n.material.opacity=.82+.18*Math.sin(t*.31+i*2.3)});
  /* stelle cadenti nella meta' alta, dirette in basso e di lato */
  if(!still){TSP.mT-=rdt;if(TSP.mT<=0){TSP.mT=rnd(3,7);const M=TSP.met.find(o=>!o.m.visible);if(M){const sd=Math.random()<.5?-1:1;M.x=-sd*rnd(10,60);M.y=rnd(20,70);M.vx=sd*rnd(70,110);M.vy=-rnd(25,45);M.t=0;M.d=rnd(.55,.9);M.L=rnd(16,28);M.m.visible=true}}}
- for(const M of TSP.met){if(!M.m.visible)continue;M.t+=rdt;const u=M.t/M.d;if(u>=1){M.m.visible=false;continue}const x=M.x+M.vx*M.t,y=M.y+M.vy*M.t,a=Math.atan2(M.vy,M.vx);
-  M.m.position.set(x-Math.cos(a)*M.L*.5,y-Math.sin(a)*M.L*.5,-200);M.m.rotation.set(0,0,a);M.m.scale.set(M.L*Math.min(1,u*4),.45,1);M.m.material.opacity=Math.sin(Math.PI*u)}
+ for(const M of TSP.met){if(!M.m.visible)continue;M.t+=rdt;const u=M.t/M.d;if(u>=1){M.m.visible=false;M.h.visible=false;continue}const x=M.x+M.vx*M.t,y=M.y+M.vy*M.t,a=Math.atan2(M.vy,M.vx);
+  const ln=M.L*Math.min(1,u*4);M.m.position.set(x-Math.cos(a)*ln*.5,y-Math.sin(a)*ln*.5,-200);M.m.rotation.set(0,0,a);M.m.scale.set(ln,.7,1);const o=Math.sin(Math.PI*u);M.m.material.opacity=o;M.h.visible=true;M.h.position.set(x,y,-199);M.h.scale.setScalar(4.5*(.7+.3*o));M.h.material.opacity=o}
+ for(const M of TSP.met)if(!M.m.visible)M.h.visible=false;
+ /* scintille: posizione in coordinate di schermo (a 60 di distanza), brillio lento con un lampo ogni tanto */
+ {const hh=Math.tan(27.5*Math.PI/180)*60,hw=hh*APP.w/APP.h;for(const sp of TSP.spk){const d=sp.userData,w=Math.sin(t*d.sp+d.ph),f=Math.max(0,Math.sin(t*.37*d.sp+d.ph*2.3))**24;sp.position.set(d.nx*hw,d.ny*hh,-60);sp.scale.setScalar(d.s*1.3*(.55+.3*w+.9*f));sp.material.opacity=.55+.3*w+.15*f;sp.material.rotation=f*.6}}
  /* camera: deriva lenta e respiro; al tocco (TSP.go) vola dentro la galassia e sfuma al nero, poi la base entra (tspGoEnd) */
  const c=TSP.cam;let gz=0,gf=0;if(TSP.go){TSP.go+=rdt;const u=Math.min(1,TSP.go/TSP.GO),e=E.ioC(u);gz=-108*e;gf=16*E.inC(u);if(u>=1){tspGoEnd();return}}
  c.position.set(Math.sin(t*.07)*3*(1-Math.min(1,-gz/60)),Math.sin(t*.05)*2-gz*.17,gz);c.rotation.set(Math.sin(t*.04)*.025,Math.sin(t*.06)*.035,Math.sin(t*.03)*.02);c.aspect=APP.w/APP.h;c.fov=55+gf;c.updateProjectionMatrix();c.updateMatrixWorld();
