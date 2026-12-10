@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.3 · 2026-12-09';
+const VERSION='1.1.4 · 2026-12-10';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -3674,39 +3674,93 @@ function gxLabels(){const hide=!!GX.warp;GX.lab.forEach((el,i)=>{const o=GX.pl[i
 function gxHit(px,py){let best=-1,bd=1e9;GX.pl.forEach((o,i)=>{GX.v.copy(o.S.position).project(GX.cam);if(GX.v.z>1)return;const x=(GX.v.x*.5+.5)*APP.w,y=(-GX.v.y*.5+.5)*APP.h;
  GX.w.copy(o.S.position).addScaledVector(GX.u.setFromMatrixColumn(GX.cam.matrixWorld,0),GXS[i]).project(GX.cam);const rp=Math.abs((GX.w.x-GX.v.x)*.5*APP.w),d=Math.hypot(px-x,py-y);if(d<Math.max(34,rp*1.3)&&d<bd){bd=d;best=i}});return best}
 /* ---------- volo del rover fino al pianeta ---------- */
+/* Volo verso il pianeta, in 5 fasi (tempi in GXW): accensione sul posto, spinta con onda d'urto, crociera in curva con scia e banco,
+   avvicinamento col pianeta che riempie lo schermo e scheda di rotta, ingresso in atmosfera (scudo di plasma, braci, scossa, tinta, lampo).
+   Pezzi costruiti UNA volta (gxRig) e riusati a ogni volo: una scia a nastro (1 draw call), un anello, getti, scudo. */
+const GXW={T:4.6,P1:.75,P2:1.05,P3:2.85,P4:3.45};
+function gxRig(){if(GX.wr)return GX.wr;const A=(c,o)=>new THREE.MeshBasicMaterial({color:c,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:o==null?1:o});
+ const X={jets:[],jm:A(0x00e5ff),jw:new THREE.MeshBasicMaterial({color:0xffffff}),cone:new THREE.ConeGeometry(.17,.9,8),cone2:new THREE.ConeGeometry(.08,.45,6)};
+ for(const sx of[-.42,.42]){const j=new THREE.Group();j.position.set(sx,.32,.75);const c=new THREE.Mesh(X.cone,X.jm);c.rotation.x=Math.PI/2;c.position.z=.45;j.add(c);const k=new THREE.Mesh(X.cone2,X.jw);k.rotation.x=Math.PI/2;k.position.z=.22;j.add(k);X.jets.push(j)}
+ X.pl=new THREE.Mesh(new THREE.SphereGeometry(1,12,8,0,Math.PI*2,0,Math.PI/2),A(0xffb000,0));X.pl.rotation.x=-Math.PI/2;X.pl.position.set(0,.5,-.9);X.pl.scale.set(1.1,1.4,1.1);
+ /* scia a nastro: N punti, 2 vertici ciascuno rivolti alla camera, colori che sfumano (additivo: nero = invisibile) */
+ const N=36,g=new THREE.BufferGeometry(),pos=new Float32Array(N*2*3),col=new Float32Array(N*2*3),idx=[];
+ for(let k=0;k<N;k++){const f=Math.pow(1-k/(N-1),2.2);for(const e of[0,1]){const o=(k*2+e)*3;col[o]=0;col[o+1]=f*.9;col[o+2]=f}if(k<N-1){const a=k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx);
+ X.tr=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide}));X.tr.frustumCulled=false;X.N=N;X.h=new Float32Array(N*3);
+ /* onda d'urto della spinta */X.ring=new THREE.Mesh(new THREE.RingGeometry(.82,1,40),A(0x9fefff,0));X.ring.material.side=THREE.DoubleSide;
+ X.t1=new THREE.Vector3();X.t2=new THREE.Vector3();X.t3=new THREE.Vector3();X.f0=new THREE.Vector3();X.hf=new THREE.Vector3();X.qb=new THREE.Quaternion();X.qt=new THREE.Quaternion();X.up=new THREE.Vector3(0,1,0);
+ GX.sc.add(X.tr,X.ring);X.tr.visible=X.ring.visible=false;return GX.wr=X}
+/* camera in orbita attorno al rover: a = angolo dal muso (0) verso il lato, d distanza, y altezza */
+function gxOrb(p,f,a,d,y){const X=GX.wr;X.t3.set(f.z,0,-f.x).normalize();GX.gp.copy(p).addScaledVector(f,Math.cos(a)*d).addScaledVector(X.t3,Math.sin(a)*d).y+=y}
 function gxLaunch(){const i=GX.f;if(i>=SV.planets||GX.warp)return;audio();SND.home('launch');if(SV.planet!==i){SV.planet=i;save()}
- const P=GX.pl[i].S.position,r=GXS[i],here=gxHere(),W={t:0,T:3.7,i,A:new THREE.Vector3(),B:new THREE.Vector3(),C:new THREE.Vector3(),P:P.clone(),r,q:new THREE.Vector3(),ent:0};
- /* il rover vero (armatura e arma comprese), fuori dal batcher, con due getti ciano */
+ const X=gxRig(),P=GX.pl[i].S.position,r=GXS[i],here=gxHere(),W={t:0,T:GXW.T,i,A:new THREE.Vector3(),B:new THREE.Vector3(),C:new THREE.Vector3(),P:P.clone(),r,q:new THREE.Vector3(),ent:0,pun:0,roll:0,sh:0,fov:52,crd:0};
+ /* il rover vero (armatura e arma comprese), fuori dal batcher; getti e scudo riusati */
  if(GX.rv)GX.sc.remove(GX.rv);const rv=new THREE.Group(),body=gxClone(R.g);body.position.set(0,0,0);body.rotation.set(0,0,0);rv.add(body);
- const jm=new THREE.MeshBasicMaterial({color:0x00e5ff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),jw=new THREE.MeshBasicMaterial({color:0xffffff});W.jets=[];
- for(const sx of[-.42,.42]){const j=new THREE.Group();j.position.set(sx,.32,.75);const c=new THREE.Mesh(new THREE.ConeGeometry(.17,.9,8),jm);c.rotation.x=Math.PI/2;c.position.z=.45;j.add(c);const k=new THREE.Mesh(new THREE.ConeGeometry(.08,.45,6),jw);k.rotation.x=Math.PI/2;k.position.z=.22;j.add(k);rv.add(j);W.jets.push(j)}
- /* scudo di plasma davanti al rover quando entra in atmosfera */W.pl=new THREE.Mesh(new THREE.SphereGeometry(1,12,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0xffb000,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:0}));W.pl.rotation.x=-Math.PI/2;W.pl.position.set(0,.5,-.9);W.pl.scale.set(1.1,1.4,1.1);rv.add(W.pl);
+ for(const j of X.jets){j.scale.set(1,1,.05);rv.add(j)}X.pl.material.opacity=0;X.pl.visible=false;rv.add(X.pl);
  rv.scale.setScalar(.14);GX.sc.add(rv);GX.rv=rv;
  if(here!==i){W.A.copy(GX.pl[here].S.position);W.A.y+=GXS[here]*1.4}else W.A.copy(GX.cp).lerp(P,.18);
- const dir=GX.v.subVectors(W.A,P);dir.y=Math.max(dir.y,dir.length()*.25);dir.normalize();W.B.copy(P).addScaledVector(dir,r*1.25);
- W.C.copy(W.A).lerp(W.B,.5);W.C.y+=W.A.distanceTo(W.B)*.22+1.2;rv.position.copy(W.A);W.q.copy(W.A).lerp(W.B,-.01);
+ const dir=GX.v.subVectors(W.A,P);dir.y=Math.max(dir.y,dir.length()*.25);dir.normalize();W.B.copy(P).addScaledVector(dir,r*2.1);
+ /* curva piu' ampia: il punto di controllo esce di lato (verso fisso per pianeta) oltre che in alto */
+ const d=W.A.distanceTo(W.B),sd=X.t1.subVectors(W.B,W.A).cross(X.up).normalize().multiplyScalar(d*.28*(i%2?1:-1));
+ W.C.copy(W.A).lerp(W.B,.5).add(sd);W.C.y+=d*.2+1.2;rv.position.copy(W.A);W.q.copy(W.A).lerp(W.B,-.01);
+ const f=X.t2.subVectors(W.C,W.A).normalize();X.f0.copy(f);X.hf.set(f.x,0,f.z).normalize();rv.lookAt(X.t3.copy(W.A).sub(X.hf));X.qb.copy(rv.quaternion);
+ for(let k=0;k<X.N;k++)X.h.set([W.A.x,W.A.y,W.A.z],k*3);X.tr.visible=true;X.ring.visible=false;
+ /* camera: stacco netto di tre quarti davanti al rover (non attraversa il pianeta di partenza) */gxOrb(W.A,X.hf,.75,1.25,.2);GX.gl.copy(W.A);GX.k=4;GX.cp.copy(GX.gp);GX.cl.copy(GX.gl);GX.cam.fov=44;
+ const P_=PLANETS[i];ui('gxCard').innerHTML=`<small>${$t('ROTTA','COURSE')} · RA-07</small><b>${P_.name.toUpperCase()}</b><span>${$t('Pianeta','Planet')} ${i+1}</span>`;ui('gxCard').className='';
  GX.warp=W;state='warp';show(null);cinOn(true);SND.ar('gxGo',0,W.T)}
 /* copia leggera del rover per il volo: niente userData (Object3D.clone lo serializza in JSON) e niente livelli del batcher */
 function gxClone(s){let c;if(s.isInstancedMesh){c=new THREE.InstancedMesh(s.geometry,s.material,s.count);c.instanceMatrix.array.set(s.instanceMatrix.array);if(s.instanceColor)c.instanceColor=s.instanceColor.clone()}
  else if(s.isMesh)c=new THREE.Mesh(s.geometry,s.material);else if(s.isPoints)c=new THREE.Points(s.geometry,s.material);else if(s.isLineSegments)c=new THREE.LineSegments(s.geometry,s.material);else if(s.isLight||s.isCamera)return null;else c=new THREE.Group();
  c.position.copy(s.position);c.quaternion.copy(s.quaternion);c.scale.copy(s.scale);c.visible=s.visible;c.frustumCulled=s.frustumCulled;c.renderOrder=s.renderOrder;for(const ch of s.children){const k=gxClone(ch);if(k)c.add(k)}return c}
 function gxBez(W,s,o){const a=(1-s)*(1-s),b=2*(1-s)*s,c=s*s;return o.set(W.A.x*a+W.C.x*b+W.B.x*c,W.A.y*a+W.C.y*b+W.B.y*c,W.A.z*a+W.C.z*b+W.B.z*c)}
-function gxWarp(rdt){const W=GX.warp,rv=GX.rv;W.t=Math.min(W.T,W.t+rdt);const t=W.t,T1=.5,T2=2.7;
- let s,pos=GX.v;if(t<T1)s=.015*E.inC(t/T1);else if(t<T2)s=.015+.985*E.ioC((t-T1)/(T2-T1));else s=1;
- gxBez(W,s,pos);if(t>=T2){/* tuffo: dal bordo dell'atmosfera verso la superficie */const k=E.inC(Math.min(1,(t-T2)/(W.T-T2)));pos.lerp(W.P,k*.34)}
- const hk=t<T2?0:Math.min(1,(t-T2)/.45);W.pl.material.opacity=hk*(.55+Math.random()*.25);W.pl.visible=hk>.01;
- const fwd=GX.w.subVectors(pos,W.q);if(fwd.lengthSq()<1e-6)fwd.subVectors(W.B,W.A);fwd.normalize();W.q.copy(pos);
- rv.position.copy(pos);GX.u.copy(pos).sub(fwd);rv.lookAt(GX.u);rv.rotateZ(Math.sin(t*2.3)*.08*(t<T2?1:0));
- const sp=t<T1?t/T1:t<T2?1:1.2;for(const j of W.jets)j.scale.set(1,1,.4+sp*.9+Math.random()*.25);
- /* camera all'inseguimento */
- GX.gp.copy(pos).addScaledVector(fwd,-1.05).y+=.34;GX.gl.copy(pos).addScaledVector(fwd,2.2);if(t>=T2)GX.gl.lerp(W.P,.6);GX.k=t<T1?3.2:9;
- /* scie di velocita' */
- const on=t>T1+.2,lv=on?Math.min(1,(t-T1-.2)*2)*(t>W.T-.3?0:1):0;GX.spd.visible=lv>.02;if(GX.spd.visible){const a=GX.spd.geometry.attributes.position.array,vz=(t<T2?26:40)*rdt;
-  GX.sp.forEach((q,k)=>{q.z-=vz;if(q.z<.4)q.z=10+Math.random()*4;const x=Math.cos(q.a)*q.r,y=Math.sin(q.a)*q.r,l=q.l*lv*(t>=T2?2:1);a.set([x,y,-q.z,x,y,-q.z-l],k*6)});GX.spd.geometry.attributes.position.needsUpdate=true}
- if(t>=T2&&!W.ent){W.ent=1;SND.ar('gxEntry',0);flashScreen(hex(PVC[W.i].atm),.45,.5)}
- if(t>=W.T-.65)PP.fade=Math.min(1,PP.fade+rdt*1.9);
+function gxWarp(rdt){const W=GX.warp,rv=GX.rv,X=GX.wr;W.t=window.__gxT!=null?window.__gxT:Math.min(W.T,W.t+rdt);const t=W.t,{P1,P2,P3,P4}=GXW;
+ /* avanzamento sulla curva: fermo nell'accensione, scatto nella spinta, crociera, frenata d'avvicinamento */
+ let s;if(t<P1)s=0;else if(t<P3)s=.96*E.ioC((t-P1)/(P3-P1));else s=.96+.04*E.outC(Math.min(1,(t-P3)/(P4-P3)));
+ const pos=gxBez(W,s,GX.v);if(t>=P4){/* tuffo: dal bordo dell'atmosfera verso la superficie */const k=E.inC(Math.min(1,(t-P4)/(W.T-P4)));pos.lerp(W.P,k*.46)}
+ if(t<P1){const k=t/P1;pos.y+=Math.sin(k*Math.PI)*.05+(Math.random()-.5)*.006*k}
+ const fwd=GX.w.subVectors(pos,W.q);if(fwd.lengthSq()<1e-7)fwd.copy(X.f0);fwd.normalize();W.q.copy(pos);
+ /* banco: rollio verso l'interno della curva, dalla variazione di direzione */
+ const turn=X.t1.crossVectors(X.f0,fwd).y;X.f0.copy(fwd);W.roll=damp(W.roll,clamp(turn*-60,-.75,.75),6,rdt);
+ rv.position.copy(pos);/* orientamento smorzato: in accensione resta in piano col muso che si alza, poi segue la rotta */
+ if(t<P1){GX.u.copy(pos).sub(X.hf);GX.u.y-=.35*E.inC(t/P1)}else GX.u.copy(pos).sub(fwd);rv.lookAt(GX.u);X.qt.copy(rv.quaternion);X.qb.slerp(X.qt,1-Math.exp(-(t<P1?6:10)*rdt));rv.quaternion.copy(X.qb);
+ rv.rotateZ(W.roll+(t>=P4?(Math.random()-.5)*.08:0));
+ /* getti: si accendono tremolando, piena potenza dalla spinta, piu' lunghi in crociera */
+ const jp=t<P1?.15+.55*(t/P1)*(.6+Math.random()*.4):t<P3?1.25:t<P4?.7:1;for(const j of X.jets)j.scale.set(1,1,.3+jp*1.1+Math.random()*.25);
+ X.jm.color.setHex(t>=P4?0xffd27a:0x00e5ff);
+ /* scia a nastro: storia delle posizioni (la piu' recente in 0), larghezza rivolta alla camera */
+ const h=X.h;h.copyWithin(3,0,h.length-3);const tl=X.t2.copy(pos).addScaledVector(fwd,-.11);h[0]=tl.x;h[1]=tl.y;h[2]=tl.z;
+ const a=X.tr.geometry.attributes.position.array,cam=GX.cam.position,trOn=t>P1,TL=t>=P4?.4:.5;let dist=0;for(let k=0;k<X.N;k++){const o=k*3,px=h[o],py=h[o+1],pz=h[o+2];if(k)dist+=Math.hypot(px-h[o-3],py-h[o-2],pz-h[o-1]);
+  const k2=Math.min(X.N-1,k+1),dx=h[k2*3]-px||fwd.x,dy=h[k2*3+1]-py||fwd.y,dz=h[k2*3+2]-pz||fwd.z;
+  let sx=dy*(cam.z-pz)-dz*(cam.y-py),sy=dz*(cam.x-px)-dx*(cam.z-pz),sz=dx*(cam.y-py)-dy*(cam.x-px);const L=Math.hypot(sx,sy,sz)||1,w=(trOn?.016:0)*Math.max(0,1-dist/TL)*(t>=P4?1.4:1)/L;
+  a[k*6]=px+sx*w;a[k*6+1]=py+sy*w;a[k*6+2]=pz+sz*w;a[k*6+3]=px-sx*w;a[k*6+4]=py-sy*w;a[k*6+5]=pz-sz*w}
+ X.tr.geometry.attributes.position.needsUpdate=true;
+ /* spinta: onda d'urto perpendicolare alla rotta, piccolo lampo, scossa e campo visivo che si apre */
+ if(t>=P1&&!W.pun){W.pun=1;for(let k=0;k<X.N;k++)X.h.set([pos.x,pos.y,pos.z],k*3);X.ring.visible=true;X.ring.position.copy(pos);X.ring.lookAt(X.t3.copy(pos).add(fwd));flashScreen('#9fefff',.25,.25);W.sh=.06;if(SND.home)SND.home('toggle',true);HAPT.play([18,30,8])}
+ if(X.ring.visible){const k=(t-P1)/.6;if(k>=1)X.ring.visible=false;else{X.ring.scale.setScalar(.05+E.outC(k)*.55);X.ring.material.opacity=(1-k)*.9}}
+ W.sh=Math.max(t>=P4?.05*E.inC(Math.min(1,(t-P4)/(W.T-P4)))+.01:0,W.sh-rdt*.12);
+ /* campo visivo: chiuso sul rover all'accensione, aperto in crociera, ancora piu' aperto nel tuffo */
+ W.fov=t<P1?44:t<P3?72:t<P4?58:62;
+ /* scudo di plasma: dall'ambra al bianco mentre scende */const hk=t<P4?0:Math.min(1,(t-P4)/.45);X.pl.visible=hk>.01&&!window.__nopl;const wh=t>W.T-.35;X.pl.material.opacity=hk*(wh?.3:.12+Math.random()*.08);X.pl.material.color.setHex(wh?0xffd890:0xff6a10);
+ /* camera */
+ if(t<P1){/* tre quarti davanti, la camera gli gira attorno (distanza fissa) mentre i getti si accendono */const k=E.ioC(t/P1);gxOrb(pos,X.hf,.75+2.39*k,1.25-.2*k,.2+.14*k);GX.gl.copy(pos);GX.k=6}
+ else if(t<P3){GX.gp.copy(pos).addScaledVector(fwd,-1.05).y+=.34;GX.gl.copy(pos).addScaledVector(fwd,2.2);GX.k=t<P2?14:9}
+ else if(t<P4){/* avvicinamento: la camera si sposta di lato e indietro, il rover passa davanti al disco del pianeta */const k=E.ioC((t-P3)/(P4-P3));const sd=X.t3.set(fwd.z,0,-fwd.x).normalize();
+  GX.gp.copy(pos).addScaledVector(fwd,-1.05-.45*k).addScaledVector(sd,.15*k).y+=.34+.3*k;GX.gl.copy(pos).lerp(W.P,.1+.06*k);GX.k=6}
+ else{/* tuffo: dietro e di lato, quasi in piano, per non guardare il dorso illuminato */GX.gp.copy(pos).addScaledVector(fwd,-1.1).addScaledVector(X.t3.set(fwd.z,0,-fwd.x).normalize(),.16).y+=.04;GX.gl.copy(pos).lerp(W.P,.22);GX.k=12}
+ /* scie di velocita': ciano in crociera, braci ambra nel tuffo */
+ const on=t>P1+.1,lv=on?Math.min(1,(t-P1-.1)*2.5)*(t>W.T-.25?0:1)*(t>=P3&&t<P4?.45:1):0;GX.spd.visible=lv>.02;GX.spd.material.color.setHex(t>=P4?0xffb060:0x9fd0f0);
+ if(GX.spd.visible){const a2=GX.spd.geometry.attributes.position.array,vz=(t<P3?30:t<P4?14:46)*rdt;
+  GX.sp.forEach((q,k)=>{q.z-=vz;if(q.z<.4)q.z=10+Math.random()*4;const x=Math.cos(q.a)*q.r,y=Math.sin(q.a)*q.r,l=q.l*lv*(t>=P4?2.4:1.2);a2.set([x,y,-q.z,x,y,-q.z-l],k*6)});GX.spd.geometry.attributes.position.needsUpdate=true}
+ /* scheda di rotta nella banda in basso: compare in crociera, diventa INGRESSO IN ATMOSFERA nel tuffo */
+ const cd=ui('gxCard');if(t>P2+.2&&W.crd===0){W.crd=1;cd.className='in'}
+ if(t>=P4&&W.crd===1){W.crd=2;cd.className='in ent';cd.querySelector('small').textContent=$t('INGRESSO IN ATMOSFERA','ATMOSPHERIC ENTRY')}
+ /* tinta dell'atmosfera che sale, poi lampo e nero */
+ if(t>=P4){const k=Math.min(1,(t-P4)/(W.T-P4)),ac=PVC[W.i].atm;PP.tint.setRGB(1+((ac>>16&255)/255-1)*k*.55,1+((ac>>8&255)/255-1)*k*.55,1+((ac&255)/255-1)*k*.55)}
+ if(t>=P4&&!W.ent){W.ent=1;SND.ar('gxEntry',0);HAPT.play([12,40,20,40,30])}
+ if(t>=W.T-.55&&W.ent===1){W.ent=2;flashScreen(hex(PVC[W.i].atm),.5,.45)}
+ if(t>=W.T-.5)PP.fade=Math.min(1,PP.fade+rdt*2.2);
  if(t>=W.T)gxWarpEnd()}
-function gxWarpEnd(){const W=GX.warp;if(!W)return;GX.warp=null;if(GX.rv){GX.sc.remove(GX.rv);GX.rv=null}GX.spd.visible=false;cinOn(false);GX.on=false;SV.here=W.i;GX.ap=SV.planet;state='menu';startRun()}
+function gxWarpEnd(){const W=GX.warp;if(!W)return;GX.warp=null;if(GX.rv){GX.sc.remove(GX.rv);GX.rv=null}GX.spd.visible=false;if(GX.wr){GX.wr.tr.visible=GX.wr.ring.visible=false}GX.spd.material.color.setHex(0x9fd0f0);ui('gxCard').className='';cinOn(false);GX.on=false;SV.here=W.i;GX.ap=SV.planet;state='menu';startRun()}
 function gxFrame(rdt){
  if(curPal!==GALPAL){setPal(GALPAL);curPal=GALPAL}PP.tint.setRGB(1,1,1);PP.sat=1.18;PP.low=0;PP.ca=damp(PP.ca,0,4,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);if(!GX.warp)PP.fade=damp(PP.fade,0,5,rdt);
  GX.t+=rdt;const t=GX.t;
@@ -3714,7 +3768,7 @@ function gxFrame(rdt){
  if(GX.warp)gxWarp(rdt);else{gxCamFor(GX.f,GX.gp,GX.gl);GX.k=damp(GX.k,3.2,.8,rdt)}
  const c=GX.cam;GX.cp.x=damp(GX.cp.x,GX.gp.x,GX.k,rdt);GX.cp.y=damp(GX.cp.y,GX.gp.y,GX.k,rdt);GX.cp.z=damp(GX.cp.z,GX.gp.z,GX.k,rdt);
  GX.cl.x=damp(GX.cl.x,GX.gl.x,GX.k*1.2,rdt);GX.cl.y=damp(GX.cl.y,GX.gl.y,GX.k*1.2,rdt);GX.cl.z=damp(GX.cl.z,GX.gl.z,GX.k*1.2,rdt);
- c.position.copy(GX.cp);c.lookAt(GX.cl);c.aspect=APP.w/APP.h;c.fov=GX.warp?damp(c.fov,GX.warp.t>2.7?68:58,3,rdt):damp(c.fov,50,3,rdt);c.updateProjectionMatrix();c.updateMatrixWorld();
+ c.position.copy(GX.cp);const Wv=GX.warp;if(Wv&&Wv.sh>0&&SV.fx!==false){c.position.x+=(Math.random()-.5)*Wv.sh;c.position.y+=(Math.random()-.5)*Wv.sh}c.lookAt(GX.cl);c.aspect=APP.w/APP.h;c.fov=Wv?damp(c.fov,Wv.fov,Wv.t<GXW.P2&&Wv.t>GXW.P1?9:3,rdt):damp(c.fov,50,3,rdt);c.updateProjectionMatrix();c.updateMatrixWorld();
  /* mirino, rover sulla mappa, rotta */
  const fp=GX.pl[GX.f].S.position,fr=GXS[GX.f];GX.ret.visible=!GX.warp;if(GX.ret.visible){GX.ret.position.copy(fp);GX.ret.quaternion.copy(c.quaternion);GX.ret.scale.setScalar(fr*(1.42+.04*Math.sin(t*3)));GX.retI.rotation.z=t*.35}
  const h=gxHere(),hp=GX.pl[h].S.position,hr=GXS[h],a=t*.7;GX.ship.visible=!GX.warp;GX.ship.position.set(hp.x+Math.cos(a)*hr*1.75,hp.y+hr*.35,hp.z+Math.sin(a)*hr*1.75);GX.ship.lookAt(hp.x+Math.cos(a+.3)*hr*1.75,hp.y+hr*.35,hp.z+Math.sin(a+.3)*hr*1.75);
@@ -3917,7 +3971,7 @@ ui('gxPips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
   const r=ui('app').getBoundingClientRect(),k=APP.w/r.width,i=gxHit((e.clientX-r.left)*k,(e.clientY-r.top)*k);if(i>=0&&i!==GX.f)gxFocus(i)});
  addEventListener('pointercancel',()=>{on=false})}
 addEventListener('keydown',e=>{if(state==='menu'&&GX.on&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();gxStep(e.key==='ArrowLeft'?-1:1)}});
-ui('app').addEventListener('pointerdown',()=>{const W=GX.warp;if(state==='warp'&&W&&W.t>.6&&W.t<W.T-.6)W.t=W.T-.6});
+ui('app').addEventListener('pointerdown',()=>{const W=GX.warp;if(state==='warp'&&W&&W.t>.6&&W.t<W.T-.6)W.t=W.T-.6});/* un tocco salta al lampo finale */
 ui('muteB').addEventListener('click',()=>{audio();/* audio rapido: tutto muto / ripristina gli ultimi volumi */if(SV.mvol||SV.svol){SV.lastVol=[SV.mvol,SV.svol];SV.mvol=SV.svol=0}else{const l=SV.lastVol||[80,100];SV.mvol=l[0]||80;SV.svol=l[1]||100}volSync();save();renderMenu();renderOpts();if(SV.svol)SND.home('toggle',1);toast(SV.svol||SV.mvol?$t(`Audio attivo · musica ${SV.mvol} · effetti ${SV.svol}`,`Audio on · music ${SV.mvol} · effects ${SV.svol}`):$t('Audio spento','Audio off'))});
 ui('startAt').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b||state!=='menu')return;audio();SV.adv=SV.adv||{};SV.adv[SV.planet]=b.dataset.st==='1';save();renderStartAt(true);SND.home('toggle',SV.adv[SV.planet])});
 ui('runSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(!b||state!=='menu'||b.disabled)return;const v=+b.dataset.speed;if(v!==1&&v!==1.5||v===1.5&&!canFast(SV.planet)||v===selectedSpeed(SV.planet))return;audio();SV.runSpeeds[SV.planet]=v;save();renderRunSpeed();SND.home('toggle',v===1.5)});
