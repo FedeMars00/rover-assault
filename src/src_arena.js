@@ -97,46 +97,83 @@ function vsSky(k){if(!SKYF.h)return;for(const m of[SKYF.h,SKYF.c]){const t=m.mat
    lassu' la stella batte sempre piu' in fretta e i filamenti si accendono; il cielo tace di colpo; la stella precipita come un meteorite
    con una scia di luce; impatto sul mare cremisi; si rialza, si apre, gli occhi si aprono uno alla volta, poi la scheda col nome.
    Completa la prima volta e nelle Ascese, breve negli altri giri (SV.vsN = volte in cui e' stata vista). */
-const VSI={L:[['Il cielo ti ha sempre guardato.','The sky has always been watching you.'],['Ora scende a prenderti.','Now it is coming down for you.']],
+const VSI={L:[['Hai mai guardato le stelle troppo a lungo?','Have you ever looked at the stars for too long?'],['Una di loro ha guardato te.','One of them was looking back.'],['Ora scende a cancellarti.','Now it descends to unmake you.']],
  F:[["Nessuno l'ha mai vista due volte.",'No one has ever seen her twice.'],['Si ricorda di te.','She remembers you.'],['Ha contato ogni tua corsa.','She has counted every one of your runs.'],['Stavolta non chiude gli occhi.','This time she will not close her eyes.']],
  FI:['Ha aperto tutti gli occhi.','She has opened every eye.']};
 function cinOn(v){const c=ui('cin');if(v){c.hidden=false;void c.offsetWidth;c.classList.add('on');ui('app').classList.add('cinO')}
- else{if(c.hidden)return;c.classList.remove('on','card');ui('app').classList.remove('cinO');ui('cinL').innerHTML='';setTimeout(()=>{if(!c.classList.contains('on'))c.hidden=true},600)}}
-function cinLine(it,en){const el=ui('cinL');el.classList.remove('out');let h='',d=0;/* lettera per lettera, ogni parola intera su una riga */for(const w of $t(it,en).split(' ')){h+='<span class="w">';for(const ch of w){d+=.02+Math.random()*.035;h+=`<i style="animation-delay:${d.toFixed(2)}s"${Math.random()<.14?' class="j"':''}>${ch}</i>`}h+='</span> ';d+=.05}el.innerHTML=h}
+ else{if(c.hidden)return;c.classList.remove('on','card','sk');ui('app').classList.remove('cinO');ui('cinL').innerHTML='';setTimeout(()=>{if(!c.classList.contains('on'))c.hidden=true},600)}}
+/* testo lettera per lettera (ogni parola intera su una riga); restituisce i tempi di ogni lettera per il suono dedicato (vsType) */
+function cinLine(it,en,snd){const el=ui('cinL');el.classList.remove('out');let h='',d=0;const ds=[],js=[];for(const w of $t(it,en).split(' ')){h+='<span class="w">';for(const ch of w){d+=.045+Math.random()*.06;const j=Math.random()<.14;ds.push(d);js.push(j);h+=`<i style="animation-delay:${d.toFixed(2)}s"${j?' class="j"':''}>${ch}</i>`}h+='</span> ';d+=.16}el.innerHTML=h;if(snd!==false)SND.ar('vsType',0,{d:ds,j:js});return d}
 function cinCard(e,on){const c=ui('cin');if(!on){c.classList.remove('card');return}const b=e.bs,f=b.imp?VSI.FI:VSI.F[Math.min(SV.vsN||0,VSI.F.length-1)];
  ui('cinK').textContent=b.imp?$t('ASCESA · BOSS FINALE','ASCENSION · FINAL BOSS'):$t('BOSS FINALE · UMBRA','FINAL BOSS · UMBRA');ui('cinN').textContent=BOSS[4].name;ui('cinS').textContent=b.vt||BOSS[4].sub;ui('cinF').textContent=$t(f[0],f[1]);c.classList.add('card')}
+/* LA DISCESA — sceneggiatura dell'ingresso di Vespera (tempi di fine di ogni scena; orologio proprio b.ct in tempo reale, il mondo intanto va al rallentatore).
+   0 SILENZIO: la musica e' gia' muta (arena di Umbra), il mondo rallenta, le bande si chiudono, calo di pressione; camera bassa dietro il rover.
+   1 LO SGUARDO: la camera alza lentamente gli occhi dalla strada al cielo, fino alla stella. Prima frase.
+   2 IL RICHIAMO: zoom lento sulla stella; batte come un cuore, sempre piu' in fretta, e i filamenti del cielo si accendono a ogni battito. Seconda frase. Coro che si gonfia.
+   3 IL CIELO TACE: stacco netto su un campo lungo, rover minuscolo sotto il cielo spento. Silenzio totale: si sentono solo le lettere della terza frase.
+   4 LA CADUTA: la stella precipita (prima piano, poi come un meteorite), la camera la segue fino al mare.
+   5 L'IMPATTO: lampo, onde, scossa; un attimo sospeso con le orecchie che fischiano.
+   6 SI RIALZA: inquadratura dal basso, come davanti a un idolo; gli occhi si aprono uno alla volta, ognuno col suo schiocco.
+   7 LO SGUARDO DI LEI: carrello sul grande occhio, che si apre e ti fissa; respiro enorme.
+   8 IL NOME: la camera arretra, scheda col nome; poi si combatte (senza musica).
+   Completa la prima volta e nelle Ascese (dalla seconda volta si puo' saltare con un tocco), breve e senza testi negli altri giri. */
+const VSQ={full:{L0:1.1,LK:4.6,CL:8.2,HU:9.7,FA:11.8,FZ:.4,RI:14.3,GZ:16.2,CD:19.2},short:{L0:.3,LK:1.1,CL:1.7,HU:1.95,FA:2.95,FZ:.18,RI:4,GZ:4.6,CD:6.2}};
+const VSV=new THREE.Vector3(),VSP=new THREE.Vector3(),VSL=new THREE.Vector3();
+function vsSkip(){const e=AR.boss;if(!e||!e.bs||e.bs.st!=='enter')return;const b=e.bs,q=b.iq;if(!q.skip||b.ct<.8||b.ct>=q.HU)return;
+ b.ct=q.HU;Object.assign(q.s,{l1:1,l2:1,call:1,snap:1,l3:1,hush:1});b.isk=0;b.istar=.15;ui('cinL').classList.add('out');ui('cin').classList.remove('sk');AR.dk=0;SND.ar('vsSnap',0)}
 function vsIntroStart(e){const b=e.bs,full=!SV.vsN||!!b.imp;
- b.iq=full?{full,H:2.4,P:2.75,I:3.9,Rr:1.6,C:2.7,s:{}}:{full,H:.55,P:.65,I:1.5,Rr:1.05,C:1.7,s:{}};
- e.z=-72;b.iy=34;b.isk=1;b.istar=.5;b.isc=1;b.ilift=0;b.ieye=0;b.ceO=0;b.ilegs=0;e.r.legK=0;ui('bossH').hidden=true;CIN.k=0;
- cinOn(true);SND.musFilter(520,.22);SND.ar(full?'vsCall':'vsDesc',0);
- if(full)setTimeout(()=>{if(AR.boss===e&&b.st==='enter')cinLine(VSI.L[0][0],VSI.L[0][1])},200)}
-function vsIntro(e,dt){const b=e.bs,q=b.iq,t=b.t,s=q.s,once=k=>!s[k]&&(s[k]=1),Z0=-72,Y0=34;
- CIN.k=damp(CIN.k,1,3,dt);
- if(t<q.P){/* lassu' */
-  const u=Math.min(1,t/q.H),hb=Math.pow(Math.max(0,Math.sin(t*(4+u*11))),8);e.z=Z0;b.iy=Y0+Math.sin(t*1.7)*.4;b.isc=1;b.ilift=0;
-  if(t<q.H){b.isk=1+.9*u;b.istar=.5+u*.7+hb*.9}
-  else{if(once('snap')){/* il cielo tace di colpo */b.isk=0;SND.ar('vsSnap',0);flashScreen('#d8fff0',.35,.25);shake(.15);
-    if(q.full){ui('cinL').classList.add('out');setTimeout(()=>{if(AR.boss===e&&b.st==='enter')cinLine(VSI.L[1][0],VSI.L[1][1])},280)}}
-   b.istar=.15;b.iy=Y0+rnd(-.3,.3)}
-  CIN.p.set(R.x*.1,2.4,8.4);CIN.l.set(0,21,-58);CIN.f=64}
- else if(t<q.I){/* la caduta: accelera come un meteorite, scia di luce */
-  if(once('pl')){SND.ar('vsPlunge',0,q.I-q.P);b.ipx=e.x;b.ipy=b.iy;b.ipz=e.z;b.itr=0}
-  const u=(t-q.P)/(q.I-q.P),k=u*u*u;e.z=lerp(Z0,-16,k);b.iy=lerp(Y0,0,k);b.isc=1+.35*Math.min(1,u*2);b.ilift=1;b.istar=1.3;
-  const wy=b.iy+3.2;b.itr-=dt;if(b.itr<=0){b.itr=.03;SG.beam(e.x,b.ipy+3.2,b.ipz,e.x,wy,e.z,0xff7a2a,1.1,.45,1);SG.beam(e.x,b.ipy+3.2,b.ipz,e.x,wy,e.z,0xfff4e0,.26,.35,1.25);b.ipy=b.iy;b.ipz=e.z}
+ b.iq=Object.assign({full,skip:full&&(SV.vsN||0)>0,s:{}},full?VSQ.full:VSQ.short);b.ct=0;b.hph=0;b.hbk=0;b.eyN=0;
+ e.z=-72;b.iy=34;b.isk=1;b.istar=.5;b.isc=1;b.ilift=0;b.ieye=0;b.ceO=0;b.ilegs=0;e.r.legK=0;ui('bossH').hidden=true;CIN.k=0;CIN.lk=0;
+ cinOn(true);AR.dk=full?.5:.4;timeScale=.2;esClear();R.inv=Math.max(R.inv||0,1);SND.ar('vsHushIn',0);
+ if(b.iq.skip){ui('cin').classList.add('sk');setTimeout(()=>window.addEventListener('pointerdown',vsSkip,{once:true}),700)}}
+function vsIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),Z0=-72,Y0=34,ss=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+ const rd=dt/Math.max(.05,timeScale);b.ct+=rd;const t=b.ct;R.inv=Math.max(R.inv||0,.5);
+ const SY=Y0+3.2;/* la stella */
+ if(t<q.HU){e.z=Z0;b.iy=Y0+Math.sin(t*1.3)*.35;b.isc=1;b.ilift=0}
+ if(t<q.L0){/* 0 SILENZIO */const u=ss(t/q.L0);CIN.k=u;CIN.lk=u*.6;
+  CIN.p.set(R.x*.3,1.5,5.4);CIN.l.set(R.x*.2,1.9,-12);CIN.f=60}
+ else if(t<q.LK){/* 1 LO SGUARDO: dalla strada al cielo */const u=ss((t-q.L0)/(q.LK-q.L0));CIN.k=1;CIN.lk=Math.min(1,CIN.lk+rd*.8);
+  if(q.full&&t>q.L0+.25&&once('l1'))cinLine(VSI.L[0][0],VSI.L[0][1]);
+  CIN.p.set(R.x*.3,lerp(1.5,1.05,u),lerp(5.4,4.7,u));CIN.l.set(lerp(R.x*.2,e.x,u),lerp(1.9,SY,u*u),lerp(-12,Z0,u));CIN.f=lerp(60,55,u);
+  b.istar=.5+u*.3;b.isk=1+u*.2}
+ else if(t<q.CL){/* 2 IL RICHIAMO: zoom sulla stella che batte come un cuore */const u=(t-q.LK)/(q.CL-q.LK),ue=ss(u);CIN.lk=1;
+  if(once('call')){SND.ar('vsCall',0,q.CL-q.LK);AR.dk=q.full?.45:.35}
+  if(q.full&&t>q.LK+.5&&once('l2')){ui('cinL').classList.add('out');setTimeout(()=>{if(AR.boss===e&&b.st==='enter')cinLine(VSI.L[1][0],VSI.L[1][1])},420)}
+  b.hph+=rd*(q.full?.85+u*u*3.6:2.2);if(b.hph>=1){b.hph-=1;b.hbk=1;SND.ar('vsBeat',0,.45+u*.75);if(u>.55)trauma=Math.max(trauma,.12+u*.18)}
+  b.hbk=Math.max(0,b.hbk-rd*4.5);b.istar=.8+ue*.55+b.hbk*1;b.isk=1.2+ue*.75+b.hbk*.35;
+  const sw=.06*ue;CIN.p.set(R.x*.3,1.05,4.7);CIN.l.set(e.x+Math.sin(t*1.7)*sw*6,SY+Math.sin(t*2.3)*sw*4,Z0);CIN.f=lerp(55,q.full?27:36,ue)}
+ else if(t<q.HU){/* 3 IL CIELO TACE: stacco su un campo lungo, silenzio */const u=(t-q.CL)/(q.HU-q.CL);
+  if(once('snap')){b.isk=0;b.istar=.12;SND.ar('vsSnap',0);AR.dk=0;SND.dread(0,1);flashScreen('#d8fff0',.22,.2);CIN.cut=1;ui('cinL').classList.add('out');ui('cin').classList.remove('sk')}
+  if(q.full&&t>q.CL+.55&&once('l3'))cinLine(VSI.L[2][0],VSI.L[2][1]);
+  b.istar=.12+Math.max(0,u-.7)*1.2;/* la stella si riaccende appena prima di cadere */
+  CIN.p.set(R.x*.15,2.4+u*.5,10.8);CIN.l.set(0,13+u*1.5,-40);CIN.f=63}
+ else if(t<q.FA){/* 4 LA CADUTA */const d=q.FA-q.HU,u=(t-q.HU)/d,k=u<.3?.035*u/.3:.035+.965*Math.pow((u-.3)/.7,2.6);
+  if(once('pl')){SND.ar('vsPlunge',0,d);b.ipx=e.x;b.ipy=b.iy;b.ipz=e.z;b.itr=0;ui('cinL').classList.add('out')}
+  e.z=lerp(Z0,-16,k);b.iy=lerp(Y0,0,k);b.isc=1+.35*Math.min(1,u*2);b.ilift=1;b.istar=1.3;
+  const wy=b.iy+3.2;b.itr-=rd;if(b.itr<=0){b.itr=.03;SG.beam(e.x,b.ipy+3.2,b.ipz,e.x,wy,e.z,0xff7a2a,1.1,.45,1);SG.beam(e.x,b.ipy+3.2,b.ipz,e.x,wy,e.z,0xfff4e0,.26,.35,1.25);b.ipy=b.iy;b.ipz=e.z}
   for(let i=0;i<(SV.fx?4:2);i++)SG.add({x:e.x+rnd(-1.2,1.2),y:wy+rnd(-1,1.5),z:e.z+rnd(-1,1),vx:rnd(-.8,.8),vy:rnd(2,6),vz:rnd(-1.5,0),g:0,life:rnd(.4,.8),s0:rnd(.1,.22),s1:0,c:CC(Math.random()<.5?0xff9a2f:0x6ae0c0),k:1,scroll:0});
-  CIN.p.set(R.x*.1,2.4+k*2.2,8.4+k*.6);CIN.l.set(0,lerp(21,3.5,Math.sqrt(u)),lerp(-58,-16,Math.sqrt(u)));CIN.f=lerp(64,56,k)}
- else{/* impatto sul mare, poi si rialza e si apre */
-  if(once('imp')){e.z=-16;b.ilegs=1;shake(1);fovKick=9;flashScreen('#fff4e0',.9,.55);SND.ar('vsImpact',0);HAPT.bossFinal();
+  trauma=Math.max(trauma,k*.55);
+  CIN.p.set(R.x*.1,lerp(2.9,4.6,k),lerp(11,9,k));CIN.l.set(e.x,lerp(wy,3.6,Math.sqrt(k)),e.z);CIN.f=lerp(63,52,k)}
+ else{/* 5 IMPATTO, 6 SI RIALZA, 7 LO SGUARDO DI LEI, 8 IL NOME */
+  if(once('imp')){e.z=-16;b.ilegs=1;shake(1);fovKick=9;flashScreen('#fff4e0',.9,.55);SND.ar('vsImpact',0);SND.ar('vsRing',0);HAPT.bossFinal();AR.dk=0;
    for(let i=0;i<4;i++)setTimeout(()=>{if(AR.boss===e)fx.ring(e.x,.08,e.z,i%2?0x6ae0c0:0xfff4e0,7+i*4.5,.9)},i*110);
    SG.cross(e.x,3.2,e.z+.4,0xfff4e0,10,.55,.85,1.4);SG.cross(e.x,3.2,e.z+.4,0xff7a2a,6,.3,.7,1.2);fx.flash(e.x,1.5,e.z,0xfff4e0,9,.4);
    for(let i=0;i<(SV.fx?64:32);i++){const a=rnd(0,6.28),v=rnd(3,11);SG.add({x:e.x+Math.cos(a)*1.4,y:.3,z:e.z+Math.sin(a)*1.4,vx:Math.cos(a)*v,vy:rnd(3,9),vz:Math.sin(a)*v*.6,g:-14,dr:1.2,life:rnd(.7,1.4),s0:rnd(.1,.24),s1:0,c:CC(Math.random()<.6?0x8a1420:0xff7a2a),k:1,scroll:0})}}
-  const v=(t-q.I)/q.Rr,vc=Math.min(1,v);b.iy=-2.4*(1-E.outB(vc));b.isc=1-.45*Math.exp(-4*vc)*Math.cos(9*vc);b.ilift=Math.max(0,1-vc*1.5);b.istar=.15+vc*.35;b.ieye=vc*1.25;
-  if(v>=1&&once('eye')){b.ceO=1;SND.ar('vsOpen',0)}
-  if(t>=q.I+q.Rr+.15&&once('card')){ui('cinL').classList.add('out');cinCard(e,true);SND.ar('vsName',0);setTimeout(()=>{if(AR.boss===e)SND.ar('bossRoar',0)},380);shake(.35)}
-  /* dal basso, come davanti a un idolo */const ka=Math.min(1,(t-q.I)/.8);CIN.p.set(R.x*.1,lerp(4.4,2.1,ka),lerp(9,7.2,ka));CIN.l.set(0,lerp(3,4.4,ka),-16);CIN.f=lerp(56,60,ka);
-  if(t>=q.I+q.Rr+.15+q.C){cinCard(e,false);vsIntroEnd(e)}}
+  const r0=q.FA+q.FZ,v=Math.max(0,(t-r0)/(q.RI-r0)),vc=Math.min(1,v);
+  b.iy=-2.4*(1-E.outB(vc));b.isc=1-.45*Math.exp(-4*vc)*Math.cos(9*vc);b.ilift=Math.max(0,1-vc*1.5);b.istar=.15+vc*.35;b.ieye=vc*1.25;
+  if(t>r0)AR.dk=Math.min(.75,(t-r0)*.35);
+  const N=e.r.weyes?e.r.weyes.length:0,no=Math.min(N,Math.floor(Math.min(1,b.ieye)*N+.5));if(no>b.eyN){b.eyN=no;SND.ar('vsEye',0,no)}
+  if(t<q.RI){/* 6 dal basso, come davanti a un idolo */const k2=ss(Math.min(1,(t-q.FA)/1.2));CIN.p.set(lerp(R.x*.1,R.x*.1+2.6,k2),lerp(4.6,1.1,k2),lerp(9,6.4,k2));CIN.l.set(e.x,lerp(3.6,4.9,k2),-16);CIN.f=lerp(52,58,k2)}
+  else if(t<q.GZ){/* 7 carrello sul grande occhio */const g=ss((t-q.RI)/(q.GZ-q.RI));
+   if(once('eye')){b.ceO=1;SND.ar('vsOpen',0);SND.ar('vsGaze',0);AR.dk=.9}
+   e.r.ce.getWorldPosition(VSV);VSP.set(R.x*.1+2.6,1.1,6.4);VSL.set(e.x,4.9,-16);
+   CIN.p.set(lerp(VSP.x,VSV.x,g*.85),lerp(VSP.y,VSV.y-.25,g),lerp(VSP.z,VSV.z+5.4,g));CIN.l.set(lerp(VSL.x,VSV.x,g),lerp(VSL.y,VSV.y,g),lerp(VSL.z,VSV.z,g));CIN.f=lerp(58,36,g);trauma=Math.max(trauma,.05+g*.05)}
+  else{/* 8 il nome: la camera arretra */const g=ss(Math.min(1,(t-q.GZ)/.9));
+   if(once('card')){cinCard(e,true);SND.ar('vsName',0);setTimeout(()=>{if(AR.boss===e)SND.ar('bossRoar',0)},420);shake(.35);AR.dk=1}
+   e.r.ce.getWorldPosition(VSV);CIN.p.set(lerp(VSV.x,R.x*.1,g),lerp(VSV.y-.25,2.1,g),lerp(VSV.z+5.4,7.6,g));CIN.l.set(lerp(VSV.x,e.x,g),lerp(VSV.y,4.4,g),-16);CIN.f=lerp(36,60,g);
+   if(t>=q.CD){cinCard(e,false);vsIntroEnd(e)}}}
  return 0}
-function vsIntroEnd(e){const b=e.bs;b.st='idle';e.inv=false;b.cd=1.2;b.iy=0;b.isc=1;b.ilift=0;b.ceO=0;b.istar=0;CIN.k=0;cinOn(false);SND.musFilter(20000);bhArm(.3);b.cd=Math.max(b.cd,bhDur(b.imp)+.3);SV.vsN=(SV.vsN||0)+1;save();
+function vsIntroEnd(e){const b=e.bs;b.st='idle';e.inv=false;b.cd=1.2;b.iy=0;b.isc=1;b.ilift=0;b.ceO=0;b.istar=0;CIN.k=0;CIN.lk=0;AR.dk=null;if(!dying)timeScale=1;window.removeEventListener('pointerdown',vsSkip);cinOn(false);bhArm(.3);b.cd=Math.max(b.cd,bhDur(b.imp)+.3);SV.vsN=(SV.vsN||0)+1;save();
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>bsModName(m)+': '+bsModText(m)).join(' · '),'warn')},600)}
 /* filamento che ricade: anello rosso di preavviso, poi una curva di luce dalla stella fino a terra (8 tratti SG disegnati in .22 s), croce di luce all'impatto */
 function vfTick(dt){for(let i=VF.length-1;i>=0;i--){const f=VF[i];f.t+=dt;if(f.t<f.W-.24)continue;
@@ -670,5 +707,5 @@ function arTick(dt){
    if(c.n<=0){AR.chain=null;explode(c.x,1.5,c.z,ARACC[c.pl],2,{debris:BOSS[c.pl].deb});fx.ring(c.x,.06,c.z,0xffffff,9,.7);fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
     for(let i=0;i<24;i++)spawnCoin(c.x+rnd(-2,2),c.z+rnd(-1,1)+6,coinVal()*2,true);banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.imp){impUnlock();/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4);flashScreen('#3a0004',.55,1);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
 }
-function arClear(){wormClear();vineClear();vfClear();vsSky(1);if(!ui('cin').hidden){CIN.k=0;cinOn(false);SND.musFilter(20000)}for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
+function arClear(){wormClear();vineClear();vfClear();vsSky(1);if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsSkip);if(!dying)timeScale=1}AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
 function arRings(){vsRings();for(const h of AR.hz){if(h.t<0)continue;const u=h.u||0,bl=Math.abs(Math.sin(u*u*Math.PI*7))>.35;ring(h.x,h.z,1.1*(1.25-.25*u),0xff2a2a);if(bl||u>.8)ring(h.x,h.z,1.32*(1.25-.25*u),0xff2a2a);ring(h.x,h.z,Math.max(.08,1.05*u),0xff2a2a);warnAt(h.x,1.35+Math.sin(T*9)*.1,h.z)}}

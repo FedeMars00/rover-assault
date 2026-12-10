@@ -103,7 +103,24 @@ function ambience(kind){
  a.g.gain.setTargetAtTime(p.v,ctx.currentTime,1.2);L.amb=a;
 }
 let ambNext=0;
+/* Tappeto d'angoscia (arena di Umbra, al posto della musica): due sub che battono, vento che respira, aria acuta; eventi rari (campane stonate, sussurri, coro a cluster, scricchiolii, battiti lontani). Bus musica: segue il volume della musica. */
+const DRD={k:0,tk:0,n:null,next:0,off:0};
+function dread(k,fast){if(!ready)return;k=Math.max(0,+k||0);if(Math.abs(k-DRD.tk)<.01&&!fast)return;const t=ctx.currentTime,up=k>DRD.tk;DRD.tk=k;
+ if(k>0&&!DRD.n){const g=G(0,busM),lp=bq('lowpass',130,.7);lp.connect(g);const o1=loopOsc('sine',36.7),o2=loopOsc('sine',37.35),o3=loopOsc('sine',77.8),g1=G(.1,lp),g2=G(.085,lp),g3=G(.045,g);o1.connect(g1);o2.connect(g2);o3.connect(g3);const o4=loopOsc('triangle',146.8),f4=bq('lowpass',420,.7),g4=G(.03,g),tr=loopOsc('sine',.21),tg=G(.02);o4.connect(f4);f4.connect(g4);tr.connect(tg);tg.connect(g4.gain);
+  const nz=loopNoise(),bf=bq('bandpass',380,1.6),ng=G(.2,g),lf=loopOsc('sine',.047),lg=G(240);nz.connect(bf);bf.connect(ng);lf.connect(lg);lg.connect(bf.frequency);
+  const hf=bq('bandpass',5400,9),hg=G(.02,g),lf2=loopOsc('sine',.13),lg2=G(900);nz.connect(hf);hf.connect(hg);lf2.connect(lg2);lg2.connect(hf.frequency);
+  DRD.n={g,src:[o1,o2,o3,o4,tr,nz,lf,lf2]};DRD.next=t+2}
+ if(DRD.n){const gg=DRD.n.g.gain;gg.cancelScheduledValues(t);gg.setValueAtTime(gg.value,t);gg.setTargetAtTime(k*.9,t,fast?.025:up?1.1:.45)}
+ DRD.k=k;if(k===0&&DRD.n){const n=DRD.n,id=++DRD.off;setTimeout(()=>{if(DRD.tk===0&&DRD.off===id&&DRD.n===n){n.src.forEach(o=>{try{o.stop()}catch(e){}});try{n.g.disconnect()}catch(e){}DRD.n=null}},fast?1500:4500)}}
+function dreadTick(){if(!DRD.n||DRD.tk<.15)return;const t=ctx.currentTime;if(t<DRD.next)return;const k=DRD.tk,r=Math.random(),pn=rnd(-.9,.9);DRD.next=t+rnd(2.4,6)/Math.min(1.6,k);
+ if(r<.2){const f=mf(rint(44,56));MT({f,d:4.5,v:.022*k,rev:.95,bus:'m',pan:pn,rat:[1,2.76,5.4]});MT({f:f*1.013,d:4.2,v:.015*k,rev:.95,bus:'m',pan:-pn,rat:[1,2.76]})}
+ else if(r<.42){const d=rnd(.8,1.5);N({d,v:.045*k,a:d*.35,q:['bandpass',rnd(500,800),rnd(1700,2600),10],bus:'m',pan:pn,rev:.5});N({t:.05,d:d*.9,v:.03*k,a:d*.4,q:['bandpass',rnd(2200,2800),rnd(900,1300),12],bus:'m',pan:pn*.7,rev:.5})}
+ else if(r<.6){const b=rint(58,66);[0,1,2].forEach((s,i)=>T({t:i*.2,type:'triangle',f:mf(b+s),d:3.6,v:.009*k,a:1.7,vib:[3+i*.7,mf(b+s)*.01],q:['lowpass',1300],rev:.95,bus:'m',pan:pn*(i-1)}))}
+ else if(r<.75){const f=rnd(65,105);T({type:'sawtooth',f,f2:f*.72,d:rnd(.9,1.6),v:.012*k,a:.2,q:['bandpass',rnd(700,1100),0,14],bus:'m',pan:pn,rev:.4})}
+ else if(r<.9){[0,.3].forEach((d,i)=>T({t:d,type:'sine',f:52-i*4,f2:30,d:.3,v:(.15-i*.05)*k,bus:'m'}))}
+ else{N({d:2,v:.035*k,a:1.85,q:['highpass',2200],bus:'m',rev:.3,pan:pn})}}
 function ambTick(){
+ if(ready)dreadTick();
  if(!ready||!L.amb)return;const t=ctx.currentTime;if(t<ambNext)return;const k=L.amb.kind;
  if(k==='snow'){ambNext=t+rnd(1.2,3.5);const m=[84,88,91,95,96][Math.floor(Math.random()*5)];T({type:'sine',f:mf(m),d:1.4,v:.012,bus:'a',rev:.7,pan:rnd(-.8,.8)})}
  else if(k==='spore'){ambNext=t+rnd(.4,1.4);if(Math.random()<.6)for(let i=0;i<rint(3,6);i++)N({t:i*.07,d:.04,v:.012,q:['bandpass',rnd(4000,6500),0,8],bus:'a',pan:rnd(-1,1)});else T({type:'sine',f:rnd(180,260),f2:rnd(120,160),d:.12,v:.02,bus:'a',pan:rnd(-1,1)})}
@@ -785,11 +802,23 @@ const ARS={
  gxGo(p,d){d=d||3.6;N({d:.5,v:.12,q:['lowpass',900,200],dst:true});T({type:'sawtooth',f:55,f2:150,d:d*.8,v:.06,a:.3,q:['lowpass',700,2400],dst:true});N({t:.3,d:d*.7,v:.045,a:d*.5,q:['bandpass',600,3500,1.4]});T({type:'sine',f:110,f2:440,d:d*.75,v:.05,a:.4,vib:[7,6]});[0,7,12].forEach((s,i)=>T({t:.2+i*.15,type:'triangle',f:mf(55+s),d:1.6,v:.025,a:.3,rev:.7}))},
  gxEntry(p){N({d:1.1,v:.2,a:.15,q:['lowpass',1400,120],dst:true,rev:.4});T({type:'sine',f:80,f2:30,d:1,v:.35});N({t:.05,d:.6,v:.04,q:['highpass',3000],rev:.5})},
  /* ingresso cinematico di Vespera */
- vsCall(p){/* il cielo chiama: coro che si gonfia a semitoni, battito che accelera */[0,1,7,12].forEach((s,i)=>T({t:i*.12,type:'triangle',f:mf(50+s),d:2.3,v:.028,a:1.2,vib:[3.5,mf(50+s)*.01],q:['lowpass',2000],rev:.9}));[0,.62,1.1,1.45,1.68].forEach((t,i)=>{T({t,type:'sine',f:62,f2:34,d:.18,v:.2+i*.04});T({t:t+.13,type:'sine',f:54,f2:30,d:.14,v:.12+i*.03})});tinkle(10,1.8,p,.01)},
+ vsCall(p,d){d=d||2.3;/* il cielo chiama: un coro che si gonfia a semitoni per tutta la durata e un vetro che sale (il battito e' a parte: vsBeat, a tempo con la stella) */
+  [0,1,7,12,13].forEach((s,i)=>T({t:i*d*.14,type:'triangle',f:mf(50+s),f2:mf(50+s)*1.012,d:d+.5-i*d*.1,v:.024,a:d*.7,vib:[3.2+i*.4,mf(50+s)*.012],q:['lowpass',900,2600],rev:.9}));
+  T({type:'sine',f:mf(86),f2:mf(98),d:d+.3,v:.007,a:d*.9,rev:.9,vib:[6,9]});N({d:d+.2,v:.03,a:d*.9,q:['bandpass',1200,4200,6],rev:.6});tinkle(Math.round(d*5),d,p,.007)},
+ vsBeat(p,k){k=k||1;/* un battito del cielo, sordo, a tempo con la pulsazione della stella */T({type:'sine',f:60,f2:31,d:.24,v:.24*k});T({t:.15,type:'sine',f:52,f2:29,d:.2,v:.15*k});N({d:.09,v:.08*k,q:['lowpass',180]})},
+ vsHushIn(p){/* calo di pressione: il mondo trattiene il fiato */T({type:'sine',f:72,f2:23,d:1.5,v:.32});N({d:1.3,v:.11,a:.02,q:['lowpass',170,60]});T({t:.15,type:'sine',f:4300,f2:4150,d:1.2,v:.0045,a:.3})},
+ vsType(p,a){/* scrittura: ogni lettera un ticchettio di vetro stonato, sotto un mormorio che sembra una voce ma non lo e' */if(!a||!a.d)return;const H=[mf(80),mf(86),mf(87),mf(93),mf(92)];
+  a.d.forEach((d,i)=>{const t=d+.03;N({t,d:.016,v:.034,q:['bandpass',rnd(2600,4300),0,3],pan:rnd(-.45,.45)});T({t,type:'sine',f:H[(i*3+(i>>1))%H.length]*(1+rnd(-.006,.006)),d:.22,v:.0075,a:.004,rev:.75,pan:rnd(-.6,.6)});
+   if(a.j[i]){T({t,type:'sine',f:700,f2:2600,d:.1,v:.012,pan:rnd(-.8,.8)});N({t:t+.02,d:.05,v:.02,a:.045,q:['highpass',3500]})}});
+  const tot=(a.d[a.d.length-1]||0)+.9;T({type:'sawtooth',f:93,f2:88,d:tot,v:.011,a:.5,vib:[5.3,2.4],q:['bandpass',640,0,11],rev:.5});T({type:'sawtooth',f:98.5,f2:92,d:tot,v:.007,a:.7,vib:[4.1,3.1],q:['bandpass',1150,0,13],rev:.5,pan:.3});N({d:tot,v:.012,a:.6,q:['bandpass',1700,900,7],rev:.4,pan:-.3})},
+ vsRing(p){/* dopo l'impatto: le orecchie fischiano */T({type:'sine',f:3160,f2:3020,d:3.8,v:.017,a:.04});T({type:'sine',f:3185,f2:3050,d:3.4,v:.008,a:.06})},
+ vsEye(p,i){i=i|0;/* un occhio si apre: schiocco umido */N({d:.035,v:.055,q:['bandpass',rnd(650,1050),0,4],pan:rnd(-.6,.6)});T({type:'sine',f:240-i*9,f2:88,d:.08,v:.032,pan:rnd(-.5,.5)});N({t:.03,d:.06,v:.018,q:['bandpass',2500,0,7],pan:rnd(-.6,.6)})},
+ vsGaze(p){/* il grande occhio ti guarda: respiro enorme, sub che sale, due vetri a un semitono */N({d:2.4,v:.06,a:.9,q:['bandpass',800,1600,5],rev:.6});T({type:'sine',f:38,f2:44,d:2.6,v:.15,a:1});MT({t:.3,f:mf(96),d:2.2,v:.009,rev:.9});MT({t:.3,f:mf(97),d:2.2,v:.008,rev:.9,pan:.4})},
+
  vsSnap(p){/* il cielo tace: vetro che si spezza, poi un vuoto */T({type:'sine',f:3400,f2:900,d:.12,v:.04,pan:p});N({d:.08,v:.25,q:['highpass',4000],pan:p});T({type:'sine',f:48,f2:30,d:.6,v:.3});MT({t:.02,f:mf(91),d:1.6,v:.02,rev:.9})},
  vsPlunge(p,d){d=d||1.1;/* caduta: fischio che precipita, vento, coro che scivola giu' */T({type:'sine',f:2600,f2:140,d:d+.1,v:.045,pan:p,rev:.4});N({d,v:.1,a:d*.8,q:['bandpass',3000,300,1.2],pan:p});[0,3,7].forEach(s=>T({type:'sawtooth',f:mf(62+s),f2:mf(38+s),d:d+.05,v:.018,q:['lowpass',1800],rev:.5}));T({t:d*.6,type:'sine',f:90,f2:40,d:d*.45,v:.25})},
  vsImpact(p){/* impatto: il mare cremisi esplode */N({d:2.6,v:.55,a:.004,q:['lowpass',2200,60],dst:true,rev:.8});T({type:'sine',f:64,f2:18,d:1.8,v:.6});T({type:'sawtooth',f:110,f2:28,d:1.2,v:.12,dst:true,q:['lowpass',900]});N({t:.02,d:.9,v:.18,q:['highpass',5000],rev:.7});tinkle(28,2.2,p,.02);[0,1,6,7].forEach(s=>T({t:.05,type:'triangle',f:mf(43+s),d:2.4,v:.035,a:.02,rev:.9}))},
- vsName(p){/* il nome: coro pieno e campane */[0,3,7,10,14].forEach((s,i)=>T({t:i*.04,type:'triangle',f:mf(50+s),d:2.6,v:.03,a:.25,vib:[4,mf(50+s)*.008],rev:.9}));MT({t:.1,f:mf(74),d:2.2,v:.035,rev:.9});MT({t:.5,f:mf(81),d:1.8,v:.022,rev:.9})},
+ vsName(p){/* il nome: gong stonato, coro a seconde minori, campane; niente accordo consonante */MT({f:mf(38),d:4.2,v:.032,rev:.9,rat:[1,2.4,3.9,5.6]});MT({f:mf(38)*1.021,d:4,v:.02,rev:.9,rat:[1,2.4,3.9],pan:.4});[0,1,6,7].forEach((s,i)=>T({t:.06+i*.05,type:'triangle',f:mf(50+s),d:3.2,v:.02,a:.35,vib:[3.6+i*.5,mf(50+s)*.011],rev:.9}));N({d:1,v:.03,a:.9,q:['highpass',3200],rev:.7});},
  vsDie(p){tinkle(40,2.4,p,.022);[0,4,7,11,14].forEach((s,i)=>T({t:.2+i*.25,type:'triangle',f:mf(60+s),d:2.4,v:.03,a:.4,vib:[4,3],rev:.9}))},
  bossClear(p){[0,4,7,12,16,19,24].forEach((s,i)=>T({t:i*.09,type:'square',f:mf(67+s),d:.5,v:.035,q:['lowpass',5000],rev:.4,dl:.25}));[0,4,7].forEach(s=>T({t:.7,type:'triangle',f:mf(79+s),d:1.6,v:.03,rev:.6}))},
 };
@@ -899,7 +928,7 @@ const S={
    pause(){if(ctx)ctx.suspend().catch(()=>{})},resume(){if(ctx)ctx.resume().catch(()=>{})},
    go(sec,pl){if(!init())return false;ctx.resume().catch(()=>{});music('none');music(sec,{planet:pl});return true}};return LAB},
  _mus(){return SONGS.map(x=>[x.name,x.ch.length,x.bars*x.spb,x.lead.len,x.bch.length,x.blead.len,8*x.spb]).concat([['shop',SHOPS.ch.length,(SHOPS.bars||8)*16,SHOPS.lead.len],['home',HOME.ch.length,HOME.bars*HOME.spb,HOME.lead.len]])},
- bossPl(i){BP=i|0},
+ bossPl(i){BP=i|0},dread,
  edie(type,x,z,size){
   if(!ready)return;const v=att(z),p=P(x);
   if(type==='scarabeo'){N({d:.14,v:.12*v,q:['bandpass',1800,600,1.2],pan:p,dst:true});FM({f:600,f2:80,d:.25,v:.03*v,ratio:7,idx:4,pan:p});grains(6,.25,{v:.03*v,pan:p,q:['highpass',5000]})}
