@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.9 · 2026-12-10';
+const VERSION='1.1.10 · 2026-12-10';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -3822,6 +3822,43 @@ function gxFrame(rdt){
  gxLabels();
  draw(GX.sc,c)}
 
+/* SCHERMATA DEL TITOLO: spazio profondo animato, senza rover. Scena leggera a parte (7 draw call), costruita alla prima apertura,
+   disegnata solo con la vista del titolo (30 fps del menu): strati di stelle che ruotano a velocita' diverse (parallasse), stelle che
+   brillano, galassia a spirale che gira dietro la scritta TOCCA PER INIZIARE, nebulose che respirano, stelle cadenti ogni 3-7 s.
+   Nessuna allocazione per fotogramma. */
+const TSP={ok:false,t:0};
+function tspBuild(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x02030a);const cam=new THREE.PerspectiveCamera(55,1,.1,700);sc.add(cam);TSP.sc=sc;TSP.cam=cam;const rnd=pvRng(9173);
+ const pts=(n,col,sz,r0,r1,flat)=>{const a=new Float32Array(n*3);for(let k=0;k<n;k++){const u=rnd()*2-1,t=rnd()*6.283,r=r0+rnd()*(r1-r0),s=Math.sqrt(1-u*u);a[k*3]=Math.cos(t)*s*r;a[k*3+1]=u*r*(flat||1);a[k*3+2]=Math.sin(t)*s*r}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));return new THREE.Points(g,new THREE.PointsMaterial({color:col,size:sz,sizeAttenuation:false,fog:false}))};
+ /* strati: lontano fitto e fioco, medio, vicino brillante (brillio sul colore), accenti ciano e ambra */
+ TSP.lay=[[1100,0x3a4a6a,1,380,460,.012],[420,0x8a96aa,1,300,360,.02],[130,0xffffff,2,240,290,.03],[30,0x9fd0f0,2,220,260,-.026],[22,0xffb000,2,220,260,.022]].map(([n,c,sz,r0,r1,w])=>{const p=pts(n,c,sz,r0,r1);p.userData.w=w;p.userData.c=new THREE.Color(c);sc.add(p);return p});
+ /* galassia a spirale: due bracci di puntini con colori per vertice, nucleo caldo, inclinata */
+ {const n=1500,a=new Float32Array(n*3),c=new Float32Array(n*3),C=new THREE.Color();for(let k=0;k<n;k++){const arm=k%2,r=Math.pow(rnd(),.7),th=r*7.2+arm*Math.PI+(rnd()-.5)*(.5+.9*(1-r)),sp=(rnd()-.5)*(.2+r*.35);
+   const R=r*38+1.5;a[k*3]=Math.cos(th)*R+sp*9;a[k*3+1]=(rnd()-.5)*(3.2-r*2.4);a[k*3+2]=Math.sin(th)*R+sp*9;
+   if(r<.18)C.setHex(0xffe2a8);else if(rnd()<.18)C.setHex(0xff6a9a);else C.setHex(r<.5?0xb9c8ff:0x5c78d8);c[k*3]=C.r;c[k*3+1]=C.g;c[k*3+2]=C.b}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+  const gx=new THREE.Group();gx.position.set(10,-30,-160);gx.rotation.set(1.08,0,-.38);sc.add(gx);TSP.gal=new THREE.Points(g,new THREE.PointsMaterial({size:2,sizeAttenuation:false,vertexColors:true,fog:false}));gx.add(TSP.gal);
+  const core=new THREE.Sprite(new THREE.SpriteMaterial({map:gxTex('rgba(255,230,180,1)','rgba(255,150,80,.35)'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));core.position.copy(gx.position);core.scale.setScalar(22);sc.add(core);TSP.core=core}
+ /* nebulose */
+ TSP.neb=[['rgba(60,110,220,.85)','rgba(20,40,120,.45)',-70,46,-190,170,3],['rgba(210,40,90,.7)','rgba(90,10,50,.4)',90,10,-210,150,4],['rgba(80,220,200,.45)','rgba(20,80,100,.28)',-30,-60,-230,140,5],['rgba(150,70,220,.5)','rgba(50,20,90,.3)',60,70,-250,120,6]].map(d=>{
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gxTex(d[0],d[1],d[6]),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sp.position.set(d[2],d[3],d[4]);sp.scale.setScalar(d[5]);sp.userData.s=d[5];sp.userData.x=d[2];sc.add(sp);return sp});
+ /* stelle cadenti: nastro sottile additivo, testa chiara */
+ TSP.met=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xdff4ff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false,side:THREE.DoubleSide}));m.visible=false;sc.add(m);return{m,t:0,d:1,x:0,y:0,vx:0,vy:0,L:0}});TSP.mT=2.2;
+ TSP.ok=true}
+function tspFrame(rdt){if(!TSP.ok)tspBuild();
+ if(curPal!==GALPAL){setPal(GALPAL);curPal=GALPAL}PP.tint.setRGB(1,1,1);PP.sat=1.18;PP.low=0;PP.ca=damp(PP.ca,0,4,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);PP.fade=damp(PP.fade,0,4,rdt);
+ const t=TSP.t+=rdt,still=SV.fx===false;
+ TSP.lay.forEach((p,i)=>{p.rotation.z+=rdt*p.userData.w*.35;p.rotation.y+=rdt*p.userData.w*.12;if(i>=2)p.material.color.copy(p.userData.c).multiplyScalar(.72+.28*Math.sin(t*(1.7+i*.6)+i))});
+ TSP.gal.rotation.y+=rdt*.045;TSP.core.material.opacity=.8+.2*Math.sin(t*.9);
+ TSP.neb.forEach((n,i)=>{n.scale.setScalar(n.userData.s*(1+.05*Math.sin(t*.23+i*1.7)));n.position.x=n.userData.x+Math.sin(t*.05+i)*6;n.material.opacity=.82+.18*Math.sin(t*.31+i*2.3)});
+ /* stelle cadenti nella meta' alta, dirette in basso e di lato */
+ if(!still){TSP.mT-=rdt;if(TSP.mT<=0){TSP.mT=rnd(3,7);const M=TSP.met.find(o=>!o.m.visible);if(M){const sd=Math.random()<.5?-1:1;M.x=-sd*rnd(10,60);M.y=rnd(20,70);M.vx=sd*rnd(70,110);M.vy=-rnd(25,45);M.t=0;M.d=rnd(.55,.9);M.L=rnd(16,28);M.m.visible=true}}}
+ for(const M of TSP.met){if(!M.m.visible)continue;M.t+=rdt;const u=M.t/M.d;if(u>=1){M.m.visible=false;continue}const x=M.x+M.vx*M.t,y=M.y+M.vy*M.t,a=Math.atan2(M.vy,M.vx);
+  M.m.position.set(x-Math.cos(a)*M.L*.5,y-Math.sin(a)*M.L*.5,-200);M.m.rotation.set(0,0,a);M.m.scale.set(M.L*Math.min(1,u*4),.45,1);M.m.material.opacity=Math.sin(Math.PI*u)}
+ /* camera: deriva lenta e respiro */
+ const c=TSP.cam;c.position.set(Math.sin(t*.07)*3,Math.sin(t*.05)*2,0);c.rotation.set(Math.sin(t*.04)*.025,Math.sin(t*.06)*.035,Math.sin(t*.03)*.02);c.aspect=APP.w/APP.h;c.fov=55;c.updateProjectionMatrix();c.updateMatrixWorld();
+ draw(TSP.sc,c)}
+
 /* stato a destra di ogni riga dell'arsenale */
 function arsChip(id){if(id==='drone')return `<span class="ach sp">${$t('IN CORSA','IN RUNS')}</span>`;if(SV.sel===id)return `<span class="ach on">${$t('IN USO','EQUIPPED')}</span>`;if(broken(id))return `<span class="ach dr">${$t('SCARICA','EMPTY')}</span>`;return `<span class="ach">${$t('MONTA','EQUIP')}</span>`}
 /* scelta dell'arma dalla home: si monta subito sul rover in vista e la partita parte con quella */
@@ -4094,7 +4131,7 @@ function tPips(){const p=ui('tPips');if(!p)return;p.classList.toggle('fin',!!SV.
  const t=ui('tTag');t.classList.toggle('fin',!!SV.fin);if(SV.fin){const b=t.querySelector('b'),e=t.querySelector('em');b.dataset.it='IL CIELO';b.dataset.en='THE SKY';b.textContent=$t(b.dataset.it,b.dataset.en);e.dataset.it='TACE';e.dataset.en='FALLS SILENT';e.textContent=$t(e.dataset.it,e.dataset.en)}}
 function mNav(v,silent){const prev=MV.v;MV.v=v;SND.homeMix(v);if(v==='pl')gxOpen();else if(prev==='pl')gxClose();const mn=ui('menu');mn.dataset.v=v;
  mn.querySelectorAll('.mv').forEach(e=>{const on=e.dataset.v===v;e.hidden=!on;if(on&&!silent){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}});
- ui('mBar').hidden=v==='title';ui('mBack').hidden=v==='hub';{const t=ui('mTitle');t.classList.toggle('lg',v==='hub');if(v==='hub'){if(!t.querySelector('.lgs'))t.replaceChildren(ui('lgSm').content.cloneNode(true))}else t.textContent=(EN?MVT_EN[v]:MVT[v])||'';if(MVN[v])t.dataset.n=MVN[v]+' //';else delete t.dataset.n}
+ ui('mBar').hidden=v==='title';ui('mBack').hidden=false;ui('mBack').setAttribute('aria-label',v==='hub'?$t('Schermata del titolo','Title screen'):$t('Indietro','Back'));{const t=ui('mTitle');t.classList.toggle('lg',v==='hub');if(v==='hub'){if(!t.querySelector('.lgs'))t.replaceChildren(ui('lgSm').content.cloneNode(true))}else t.textContent=(EN?MVT_EN[v]:MVT[v])||'';if(MVN[v])t.dataset.n=MVN[v]+' //';else delete t.dataset.n}
  if(v==='bx'){bxPl=SV.planet;if(SV.bxNew){SV.bxNew=0;save()}renderBX();renderHub()}
  if(v==='op'){renderOpts();infoRender()}
 
@@ -4108,10 +4145,10 @@ function renderHub(){const P=PLANETS[SV.planet],A=ARMORS[SV.worn],nW=Object.keys
 ui('menu').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&state==='menu'){mNav(g.dataset.go);return}});
 /* B6: scorrere dal bordo sinistro torna alla base (indietro raggiungibile col pollice) */
 {let ex=null,ey=0;const mn=ui('menu');
- mn.addEventListener('pointerdown',e=>{const x=e.clientX-APP.x;ex=(state==='menu'&&MV.v!=='hub'&&MV.v!=='title'&&x<28)?e.clientX:null;ey=e.clientY},true);
- mn.addEventListener('pointermove',e=>{if(ex==null)return;if(e.clientX-ex>70&&Math.abs(e.clientY-ey)<50){ex=null;if(!ui('bxD').hidden||!ui('arD').hidden)return;mNav('hub')}},true);
+ mn.addEventListener('pointerdown',e=>{const x=e.clientX-APP.x;ex=(state==='menu'&&MV.v!=='title'&&x<28)?e.clientX:null;ey=e.clientY},true);
+ mn.addEventListener('pointermove',e=>{if(ex==null)return;if(e.clientX-ex>70&&Math.abs(e.clientY-ey)<50){ex=null;if(!ui('bxD').hidden||!ui('arD').hidden)return;mNav(MV.v==='hub'?'title':'hub')}},true);
  mn.addEventListener('pointerup',()=>{ex=null},true)}
-ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav('hub')});
+ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav(MV.v==='hub'?'title':'hub')});
 {let tx=0,ty=0;const t=ui('mvTitle');t.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY});t.addEventListener('click',e=>{if(state!=='menu'||Math.hypot(e.clientX-tx,e.clientY-ty)>12)return;MV.seen=true;
  /* Anche al primo avvio, il titolo porta sempre alla base; la corsa parte solo dalla scelta del pianeta. */
  mNav('hub')})}
@@ -5591,7 +5628,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!ui('arD').hidden){e.preventDefault();audio();arClose();return}if(!ui('bxD').hidden){e.preventDefault();bxClose();return}}
  if(!ui('bxD').hidden&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!(e.target&&e.target.id==='bxC')){e.preventDefault();bxStep(e.key==='ArrowRight'?1:-1);return}
  if(e.key==='Escape'){
-  if(armOpen){e.preventDefault();armSet(false);return}if(state==='pause'){e.preventDefault();ui('resB').click();return}if(state==='menu'&&MV.v!=='hub'&&MV.v!=='title'){e.preventDefault();if(MV.v==='pl'&&GX.ov){gxOv(false);return}mNav('hub');return}}
+  if(armOpen){e.preventDefault();armSet(false);return}if(state==='pause'){e.preventDefault();ui('resB').click();return}if(state==='menu'&&MV.v!=='title'){e.preventDefault();if(MV.v==='pl'&&GX.ov){gxOv(false);return}mNav(MV.v==='hub'?'title':'hub');return}}
  if((e.key==='Escape'||e.key==='p'||e.key==='P')&&(state==='play'||state==='count'||state==='hold')){e.preventDefault();pauseGame();return}keys[e.key]=true;if(state==='hold'&&(e.key===' '||e.key==='ArrowLeft'||e.key==='ArrowRight'))liftResume();if(e.key===' '){e.preventDefault();if(state==='wait')beginCount();else if(state==='evo'&&evo&&evo.ready)resumeEvo()}const n=+e.key;if(n>0){const o=WORDER.filter(i=>SV.weapons[i]);if(o[n-1])selectW(o[n-1])}});
 addEventListener('keyup',e=>{keys[e.key]=false});
 
@@ -5610,6 +5647,7 @@ function loop(now){
  try{audioTick(rdt)}catch(e){if(!window.__audErr){window.__audErr=1;console.warn('audio',e)}} /* un errore audio non deve mai fermare il gioco */
  if(state==='evo'&&evo){if(curPal!==PALE){setPal(PALE);curPal=PALE}updEvo(rdt);updDN(rdt,0);PP.bs=1.3;PP.th=PP.ldr?.9:2.2;PP.ca=damp(PP.ca,0,4,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);PP.fade=damp(PP.fade,0,7,rdt);PP.sat=1.18;PP.tint.setRGB(1,1,1);PP.low=0;draw(evoScene,evoCam);return}
  if(GX.on&&state==='menu'||state==='warp'){gxFrame(rdt);return}/* mappa stellare e volo: solo la loro scena */
+ if(state==='menu'&&MV.v==='title'){tspFrame(rdt);return}/* titolo: spazio profondo, niente rover */
  if(curPal!==PL.pal){setPal(PL.pal);curPal=PL.pal}
  if(armOpen&&state!=='play')armSet(false);
  let sg=1;if(state==='play'&&!dying&&!armOpen){if(slowT>0){slowT-=rdt;sg=.3}
