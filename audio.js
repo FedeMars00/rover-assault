@@ -805,6 +805,7 @@ const ARS={
  vsCall(p,d){d=d||2.3;/* il cielo chiama: un coro che si gonfia a semitoni per tutta la durata e un vetro che sale (il battito e' a parte: vsBeat, a tempo con la stella) */
   [0,1,7,12,13].forEach((s,i)=>T({t:i*d*.14,type:'triangle',f:mf(50+s),f2:mf(50+s)*1.012,d:d+.5-i*d*.1,v:.024,a:d*.7,vib:[3.2+i*.4,mf(50+s)*.012],q:['lowpass',900,2600],rev:.9}));
   T({type:'sine',f:mf(86),f2:mf(98),d:d+.3,v:.007,a:d*.9,rev:.9,vib:[6,9]});N({d:d+.2,v:.03,a:d*.9,q:['bandpass',1200,4200,6],rev:.6});tinkle(Math.round(d*5),d,p,.007)},
+ vsNext(p){/* il testo avanza: un tocco di vetro basso e un respiro corto */T({type:'sine',f:mf(62),f2:mf(61),d:.5,v:.018,rev:.8});N({d:.18,v:.02,a:.05,q:['bandpass',1400,0,6]})},
  vsBeat(p,k){k=k||1;/* un battito del cielo, sordo, a tempo con la pulsazione della stella */T({type:'sine',f:60,f2:31,d:.24,v:.24*k});T({t:.15,type:'sine',f:52,f2:29,d:.2,v:.15*k});N({d:.09,v:.08*k,q:['lowpass',180]})},
  vsHushIn(p){/* calo di pressione: il mondo trattiene il fiato */T({type:'sine',f:72,f2:23,d:1.5,v:.32});N({d:1.3,v:.11,a:.02,q:['lowpass',170,60]});T({t:.15,type:'sine',f:4300,f2:4150,d:1.2,v:.0045,a:.3})},
  vsType(p,a){/* scrittura: ogni lettera un ticchettio di vetro stonato, sotto un mormorio che sembra una voce ma non lo e' */if(!a||!a.d)return;const H=[mf(80),mf(86),mf(87),mf(93),mf(92)];
