@@ -767,6 +767,11 @@ const ARS={
  bhLock(p,imp){T({type:'sine',f:imp?90:120,f2:imp?34:46,d:.38,v:.24});N({d:.14,v:.07,q:['bandpass',2400,0,1]});
   (imp?[52,53,59,64]:[64,71,76,83]).forEach((m,i)=>T({t:.02+i*.025,type:'triangle',f:mf(m),d:.7,v:imp?.024:.019,a:.01,rev:.55}));
   if(imp)T({type:'sawtooth',f:mf(28),d:.6,v:.05,q:['lowpass',380],dst:true})},
+ /* egida del boss Blindato: montaggio delle piastre, colpo respinto (vetro, nota che cambia), pilone abbattuto, guscio in pezzi */
+ egRaise(p){for(let i=0;i<9;i++)T({t:i*.055,type:'square',f:mf(60+i*2),d:.05,v:.016,pan:p,q:['bandpass',2400,0,3]});T({type:'sawtooth',f:mf(36),f2:mf(43),d:.6,v:.05,q:['lowpass',500],dst:true});T({t:.5,type:'sine',f:mf(79),d:.5,v:.03,rev:.5});N({t:.48,d:.12,v:.05,q:['highpass',3000]})},
+ egDing(p){if(!ok('egd',70))return;const m=88+Math.floor(Math.random()*5)*2;T({type:'sine',f:mf(m),d:.16,v:.028,pan:p,rev:.3});T({type:'triangle',f:mf(m+7),d:.08,v:.012,pan:p})},
+ egPylon(p){N({d:.35,v:.12,pan:p,q:['bandpass',1800,300,1],dst:true});T({type:'square',f:mf(76),f2:mf(52),d:.32,v:.03,pan:p,q:['lowpass',2600]});T({type:'sine',f:110,f2:40,d:.3,v:.16})},
+ egBreak(p){N({d:.9,v:.16,pan:p,q:['highpass',1500,5000],rev:.6});for(let i=0;i<14;i++)T({t:i*.03+Math.random()*.03,type:'sine',f:mf(84+Math.floor(Math.random()*12)),d:.25,v:.014,pan:p,rev:.5});T({type:'sine',f:80,f2:32,d:.55,v:.22});[67,74,79,86].forEach((m,i)=>T({t:.12+i*.04,type:'triangle',f:mf(m),d:.8,v:.016,rev:.6}))},
  bossRise(p){bossVoice('rise',p);N({d:2.8,v:.18,a:1.2,q:['lowpass',200,900],rev:.4,dst:true});T({type:'sawtooth',f:35,f2:70,d:2.8,v:.08,a:1,q:['lowpass',300],dst:true});for(let i=0;i<8;i++)T({t:.3+i*.3,type:'sine',f:60,f2:30,d:.25,v:.18})},
  bossRoar(p){bossVoice('roar',p);N({d:1.2,v:.35,a:.05,q:['bandpass',380,140,.8],pan:p,dst:true,rev:.5});T({type:'sawtooth',f:140,f2:55,d:1.1,v:.12,vib:[9,18],dst:true,pan:p});T({type:'sine',f:55,f2:28,d:1.2,v:.4});[0,3,7].forEach(s=>T({t:.05,type:'square',f:mf(40+s),d:1.2,v:.03,q:['lowpass',1200],rev:.5}))},
  bossPhase(p){bossVoice('roar',p);[0,6,12].forEach((s,i)=>T({t:i*.1,type:'sawtooth',f:mf(52+s),d:.9,v:.05,q:['lowpass',2600],rev:.5,dst:true}));N({d:1,v:.2,q:['lowpass',900,100],rev:.5,dst:true});T({type:'sine',f:50,f2:25,d:1,v:.35})},

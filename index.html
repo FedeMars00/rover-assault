@@ -33,8 +33,8 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=3ace7087f2af" as="script">
-<link rel="preload" href="audio.js?v=f1f22059a382" as="script">
+<link rel="preload" href="game.js?v=74178c921726" as="script">
+<link rel="preload" href="audio.js?v=0276bf66521f" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet"></noscript>
@@ -1068,6 +1068,19 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 .bxVb.imp{grid-column:1/-1;border-color:#5a0008}.bxVb.imp b{color:#ff3048}.bxVb.imp.on{border-color:#ff3048;box-shadow:inset 0 0 0 1px #ff3048}
 .bxVb.base{grid-column:1/-1}
 @media (prefers-reduced-motion:reduce){#bxV.sl-l .bxLore,#bxV.sl-l .bxG,#bxV.sl-r .bxLore,#bxV.sl-r .bxG,#bxT.sw-l,#bxT.sw-r,#bxV.bump{animation:none}}
+
+/* egida del boss Blindato: barra tratteggiata e tre tacche dei piloni; vulnerabile = barra che lampeggia bianca */
+#bossSh{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:10px;font-weight:800;letter-spacing:.14em;color:#ffd27a;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+#bossSh[hidden]{display:none}
+#bossSh span{color:#bba;font-weight:700;letter-spacing:.08em;margin-right:2px}
+#bossSh i{width:14px;height:12px;background:#2a2a2a;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);transition:background .2s steps(2)}
+#bossSh i.on{background:#ffd27a;animation:bShP 1.2s steps(3) infinite}
+@keyframes bShP{50%{filter:brightness(1.35)}}
+#bossH.shd .bb::after{content:'';position:absolute;inset:2px;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(255,226,160,.42) 0 3px,transparent 3px 9px)}
+#bossH.shd #bossI{filter:saturate(.35) brightness(.75)}
+#bossH.vul #bossI{animation:bVul .22s steps(2) infinite}
+@keyframes bVul{50%{filter:brightness(2.2) saturate(.3)}}
+@media (prefers-reduced-motion:reduce){#bossSh i.on,#bossH.vul #bossI{animation:none}}
 </style>
 </head>
 <body>
@@ -1099,7 +1112,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
     </div>
   </div>
   <div id="sub" class="px" hidden></div>
-  <div id="bossH" hidden><div class="bn"><b id="bossN"></b><small id="bossS"></small></div><div class="bb px"><i id="bossTr"></i><i id="bossI"></i><i id="bossHd"></i><span class="qm q1"></span><span class="half q2"></span><span class="qm q3"></span><b class="sh"></b></div></div>
+  <div id="bossH" hidden><div class="bn"><b id="bossN"></b><small id="bossS"></small></div><div class="bb px"><i id="bossTr"></i><i id="bossI"></i><i id="bossHd"></i><span class="qm q1"></span><span class="half q2"></span><span class="qm q3"></span><b class="sh"></b></div><div id="bossSh" hidden><b data-en="AEGIS">EGIDA</b><span data-en="pylons">piloni</span><i></i><i></i><i></i></div></div>
   <div id="crit" hidden data-en="CRITICAL HEALTH">SALUTE CRITICA</div>
   <div id="drT" hidden><span data-en="DRONES">DRONI</span><b>0 s</b><i></i></div>
   <button id="armTab" aria-label="Apri l'arsenale" data-en-aria="Open the arsenal"><span id="armCur"></span><span class="tCh" data-en="GUNS">ARMI</span></button>
@@ -1263,7 +1276,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
-<script src="audio.js?v=f1f22059a382"></script>
-<script src="game.js?v=3ace7087f2af"></script>
+<script src="audio.js?v=0276bf66521f"></script>
+<script src="game.js?v=74178c921726"></script>
 </body>
 </html>

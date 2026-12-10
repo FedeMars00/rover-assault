@@ -400,6 +400,13 @@ Piano completo nel doc "Rover Assault · Piano per i giudici" (https://claude.ai
 - Test: `__cg.ap` (carica della lente, stati divorati, stati attivi, HUD), `__cg.hurtT(d)` per la lente, `__cg.stA(k,t)` per il simbionte (solo a partita avviata); ritratti con `tools/armshot.py out.png id lv pianeta`, prova numerica `tools/aptest.py` (lente e simbionte) e `tools/aptest3.py` (fucina e sudario; il tempo scorre solo a dito premuto, a dito alzato la partita e' in attesa).
 
 
+## Variante Blindato: Egida a tre piloni (rifatta)
+- Al 66% e al 33% della vita (mai sotto la sabbia ne' con lo scudo gia' su) `bsShield`: guscio di piastre esagonali additive (`r.xSh`, `r.egP` per piastra con stato 0 spenta, 1 montaggio a ondate, 2 attiva, 3 in pezzi; geometrie `GEO.hexF/hexR`) attorno al boss, uguale per tutti da y .15 a 3,75 (x1,45) cosi' resta sotto la barra del boss; tre settori con ancore `r.egA`. Banner EGIDA, suono `egRaise`.
+- Tre piloni (`spawnE('nucleo')`, `nuBuild/nuBeh/nuAnim`: cristallo nel colore d'accento dell'arena `ARACC`, gabbia scura, anello, raggio verso il suo settore) in tre corsie diverse 5,6 m davanti al boss; ogni 3-4,5 s saltano in una corsia libera vicina. Vita = max(base, 3% della vita del boss). Pilone abbattuto = il suo settore va in pezzi (`egBreak`, `egPylon`).
+- Con lo scudo il boss continua ad attaccare, piu' lento (ricarica x1/0,7, niente `burrow`/`charge`); i colpi sul guscio rimbalzano (`bsShHit`: lampo della piastra colpita, `egDing`, scritta SCUDO ogni 2,2 s). Tutti giu': guscio in frantumi, croce di luce, boss stordito 1,8 s e VULNERABILE 4 s (+35% danno in `hitE`, `b.vul`).
+- HUD: `#bossH.shd` (barra tratteggiata) e `#bossSh` (EGIDA + 3 esagoni = piloni rimasti, `egShUI`), `#bossH.vul` (lampeggio bianco). Ripuliti in `bsDie`/`arClear`/`bsSpawn`.
+- Test: `window.__bmods=['blindato']` forza le varianti del boss, `__cg.eg` (scudo, vulnerabile, piloni, stato delle piastre), `__cg.egKill(k)`; script `/home/claude/rev/eg.py out.png pianeta`.
+
 ## Arene: scenografie, emblemi e furia
 - Scenografie di fondo dietro il boss (`arSet`/`ARSET`) TOLTE su richiesta dell'utente: coprivano nemici e boss. Non rimetterle davanti al rover.
 - `arEmblem(pl,mt)`: emblema additivo a terra (z -9) per pianeta (ingranaggio, fiocco esagonale, spirale di foglie, sole, stella a quattro punte), gira piano.
