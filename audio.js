@@ -822,6 +822,7 @@ function homeSound(k,arg){
  switch(k){
  case 'boot':
   motor(55,110,.48,.075);air(550,2100,.34,.038);tones([57,64,69,76],.09,.43,.045,.21);break;
+ case 'whoosh': air(380,2600,.55,.034);T({at,type:'sine',f:mf(45),f2:mf(57),d:.7,a:.2,v:.04,rev:.2});break;
  case 'title': air(2100,480,.3,.03);tones([76,69,64,57],.085,.4,.034,.2);break;
  case 'hub': air(1650,550,.12,.028);tones([69,64],.065,.19,.031);break;
  case 'pl': air(500,1800,.17,.028);tones([64,71,76],.065,.23,.034);break;

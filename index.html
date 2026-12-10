@@ -33,8 +33,8 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=f34cbc72e152" as="script">
-<link rel="preload" href="audio.js?v=339c5a971cde" as="script">
+<link rel="preload" href="game.js?v=a48dfad63d8d" as="script">
+<link rel="preload" href="audio.js?v=db90edb27d43" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet"></noscript>
@@ -488,6 +488,18 @@ svg{display:block}
 /* Titolo: sotto c'e' la scena dello spazio profondo (tspFrame), niente fondo pieno */
 #mvTitle{position:relative;isolation:isolate}
 #mvTitle .tstart{position:relative;z-index:1;align-self:center;cursor:pointer}
+/* tocco sul titolo: il logo vola verso chi guarda e sparisce mentre la camera entra nella galassia (tspGo) */
+#mvTitle.out{pointer-events:none}
+#mvTitle.out .tlk{transform:scale(1.16);opacity:0;filter:blur(1px);transition:transform .7s cubic-bezier(.55,0,.8,.3),opacity .5s ease-in .1s,filter .5s}
+#mvTitle.out .tstart{opacity:0;transform:translateY(10px);transition:opacity .25s,transform .3s;animation:none}
+/* ingresso della base dopo il titolo: barra che scende, pannelli a cascata */
+#mBar.boot{animation:barIn .45s cubic-bezier(.2,.8,.25,1) .05s both}
+.mv[data-v=hub].boot :is(#mStat,.roth,.hplay,#hObj,.hb){animation:hubIn .5s cubic-bezier(.2,.8,.25,1) both}
+.mv[data-v=hub].boot #mStat{animation-delay:.12s}.mv[data-v=hub].boot .hplay{animation-delay:.2s}.mv[data-v=hub].boot #hObj{animation-delay:.27s}
+.mv[data-v=hub].boot .hb:nth-child(1){animation-delay:.32s}.mv[data-v=hub].boot .hb:nth-child(2){animation-delay:.36s}.mv[data-v=hub].boot .hb:nth-child(3){animation-delay:.4s}.mv[data-v=hub].boot .hb:nth-child(4){animation-delay:.44s}.mv[data-v=hub].boot .roth{animation-delay:.5s}
+@keyframes hubIn{from{opacity:0;transform:translateY(16px)}}
+@keyframes barIn{from{opacity:0;transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){#mBar.boot,.mv[data-v=hub].boot :is(#mStat,.roth,.hplay,#hObj,.hb){animation:none}#mvTitle.out .tlk{transition:none}}
 @media(prefers-reduced-motion:reduce){#mvTitle .tstart{animation:none}}
 
 /* titolo */
@@ -1276,7 +1288,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
-<script src="audio.js?v=339c5a971cde"></script>
-<script src="game.js?v=f34cbc72e152"></script>
+<script src="audio.js?v=db90edb27d43"></script>
+<script src="game.js?v=a48dfad63d8d"></script>
 </body>
 </html>
