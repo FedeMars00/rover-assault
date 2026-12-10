@@ -702,9 +702,12 @@ html[lang=en] .ar.on::after{content:"EQUIPPED"}
 .st3 span{display:flex;flex-direction:column;font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--dim);background:#111;padding:3px 4px}
 .st3 b{font-size:13px;color:#fff;letter-spacing:0;text-transform:capitalize}
 .bub{cursor:pointer}
-.bst{display:flex;gap:3px;position:absolute;top:5px;left:46px;height:18px;align-items:center;pointer-events:none}.bst[hidden]{display:none}
-.bst .bq{flex:none;box-sizing:border-box;width:18px;height:18px;display:grid;place-items:center;color:var(--bc);border:2px solid var(--bc);background:#000;animation:orb 1.2s steps(2) infinite}
-.bst .bq svg{width:12px;height:12px}
+/* scorte di Zarko: colonna di sole icone a destra, sopra il caricatore delle armi (lato del caricatore) */
+#bst{display:flex;flex-direction:column-reverse;gap:6px;position:absolute;right:6px;bottom:calc(38% + 60px);pointer-events:none;z-index:2}#bst[hidden]{display:none}
+#app:not(.armR) #bst{right:auto;left:6px}
+#app.armO #bst,#app.cinO #bst{opacity:0}
+.bst .bq{flex:none;box-sizing:border-box;width:32px;height:32px;box-shadow:3px 3px 0 0 #000;display:grid;place-items:center;color:var(--bc);border:2px solid var(--bc);background:#000;animation:orb 1.2s steps(2) infinite}
+.bst .bq svg{width:20px;height:20px}
 .items{display:grid;gap:14px;padding:3px}
 .it{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;--b:#4a4a4a;box-shadow:4px 4px 0 0 #000;animation:iup .25s steps(4) backwards}
 .it .ic{width:38px;height:38px;display:grid;place-items:center;background:repeating-conic-gradient(#1a1a1a 0 25%,#000 0 50%) 0 0/4px 4px;color:var(--ic);border:2px solid var(--ic)}
@@ -1123,7 +1126,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
     <div class="hpw px">
       <div class="hpl"><span class="tagp" data-en="HP">PV</span><span id="hpT">100/100</span></div>
       <div class="hp" id="hpBox"><b id="hpTr"></b><i id="hpI"></i><em id="shI"></em><span class="seg"></span></div>
-      <div class="bst" id="bst" hidden></div>
     </div>
     <div id="topR">
       <div class="coinbox px" id="hCw"><i class="cn" id="hCi"></i><span id="hC">0</span></div>
@@ -1141,6 +1143,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
   <div id="sub" class="px" hidden></div>
   <div id="bossH" hidden><div class="bn"><b id="bossN"></b><small id="bossS"></small></div><div class="bb px"><i id="bossTr"></i><i id="bossI"></i><i id="bossHd"></i><span class="qm q1"></span><span class="half q2"></span><span class="qm q3"></span><b class="sh"></b></div><div id="bossArmor" hidden><span id="bossArmorT">CORAZZA</span><div class="baSeg" aria-hidden="true"><b><i></i></b><b><i></i></b><b><i></i></b><b><i></i></b></div><span id="bossArmorP">100%</span></div></div>
   <div id="crit" hidden data-en="CRITICAL HEALTH">SALUTE CRITICA</div>
+  <div class="bst" id="bst" hidden></div>
   <div id="drT" hidden><span data-en="DRONES">DRONI</span><b>0 s</b><i></i></div>
   <button id="armTab" aria-label="Apri l'arsenale" data-en-aria="Open the arsenal"><span id="armCur"></span><span class="tCh" data-en="GUNS">ARMI</span></button>
   <div id="armDr" hidden><div class="drBack"></div><div class="drPan"><div class="drHd"><span class="dT"><b data-en="ARSENAL">ARSENALE</b><small><em id="armCnt">0/20</em> · <span data-en="GAME PAUSED">GIOCO IN PAUSA</span></small></span><button class="ib" id="armX" aria-label="Chiudi" data-en-aria="Close">✕</button></div><div id="armHero"></div><div class="dSec"><span data-en="WEAPON RACK">RASTRELLIERA</span><span data-en="tap to equip">tocca per equipaggiare</span></div><div id="bar"></div></div></div>
