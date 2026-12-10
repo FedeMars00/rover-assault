@@ -8,7 +8,7 @@ const LGEN={
   blaster:{name:'Blaster',desc:'Single straight shot, the toughest of the lot'},
   ventaglio:{name:'Spread',desc:'A fan of shots across every lane'},
   perforante:{name:'Piercer',desc:'A beam that punches through a whole column of enemies'},
-  drone:{name:'Drone',desc:'Flying sidekick: launches alongside your weapon and fires with you'},
+  drone:{name:'Drone',desc:'Flying sidekick: takes off by itself at the start of every loop and fires with you (two drones at Lv.10)'},
   mortaio:{name:'Mortar',desc:'Arcing grenade that bursts on the ground'},
   ricerca:{name:'Seeker',desc:'Missiles that hunt down their target'},
   criogeno:{name:'Cryo',desc:'A spray of ice shards: slows and freezes'},
@@ -45,7 +45,7 @@ const LGEN={
    pas:'Not Yet: once per loop, a hit that would kill you leaves you at 1 HP; for 2.5 s nothing can touch you, and a cross of light bursts around you, striking nearby enemies'}
  },
  GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies, on every planet'}},
- EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{5:'A swarm of two drones',10:'Four drones with explosive missiles'},
+ EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{10:'Two drones with explosive missiles'},
   criogeno:{5:'Wider cone: five shards',10:'Frozen enemies shatter into fragments'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},acido:{5:'Bigger, longer-lasting puddles',10:'Two globs per launch'},boomerang:{5:'Mini-nuke: wider area blast',10:'Nuke: mushroom cloud and twin shockwaves across five lanes'},aculei:{5:'Double row of spines',10:'Poison spines'},mine:{5:'Two mines per throw',10:'Cluster mines'},fiamma:{5:'Longer jet',10:'Wider flame, double burn'},meteora:{5:'Three meteors per call',10:'Four meteors that leave lava behind'},doppietta:{5:'Nine pellets',10:'Incendiary buckshot'},gatling:{5:'Twin rotary barrel',10:'Explosive tracers'},buconero:{5:'Wider, longer pull',10:'Devastating collapse'},prisma:{5:'The beam splits in two',10:'The beam splits in three'},sonico:{5:'Wider wave',10:'A wave across the whole road'},cristallo:{5:'Five fragments per impact',10:'Fragments split again'}},
  WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Crimson Shore'},{n:'Field of Crosses'},{n:'Shattered Sky'},{n:'Floating Archipelago'}]],
  SPEC:{
@@ -206,7 +206,7 @@ LGEN.ZK={
  noKey:['Seen the green gates? With the {pianeta} key you open them and find the rich detours.'],
  pitch:{ventaglio:['The Spread covers every lane. Perfect against swarms.','Five shots in a fan: no swarm gets away.'],
   perforante:['The Piercer punches through entire columns of enemies.','Line them up and the Piercer does the rest. It’s its hobby.'],
-  drone:['A little flying friend: from one up to four drones!','Drones take off on their own when the brawl gets serious. They cost ammo, but what company!'],
+  drone:['A little flying friend: one drone, two at Lv.10!','It takes off by itself at the start of every loop, no ammo needed. What company!'],
   mortaio:['Arcing grenades, perfect against anyone hiding.','The Mortar strikes from above. Armored types hate surprises.'],
   ricerca:['Seeker missiles find their target even if you get distracted.','Fire and think about something else: Seekers aim better than you. No offense.'],
   criogeno:['The Cryo freezes everything. Even my jokes.','It slows enemies and makes them brittle. Cold but effective, like me in the morning.'],

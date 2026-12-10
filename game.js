@@ -31,7 +31,7 @@ const WEAPONS={
  blaster:{name:'Blaster',pl:0,price:0,wear:.05,rep:.5,col:0x37e0ff,rate:.16,dmg:10,desc:'Colpo singolo dritto, il più robusto'},
  ventaglio:{name:'Ventaglio',pl:0,price:300,wear:.15,rep:1,col:0xffc23d,rate:.3,dmg:7,desc:'Raffica a ventaglio su tutte le corsie'},
  perforante:{name:'Perforante',pl:0,price:450,wear:.3,rep:1.4,col:0xff5ad8,rate:.5,dmg:24,desc:'Raggio che trapassa una colonna di nemici'},
- drone:{name:'Drone',pl:1,price:2600,wear:.03,rep:1.6,col:0x7dffb0,rate:.34,dmg:3,desc:'Compagno volante: si attiva insieme alla tua arma e spara con te'},
+ drone:{name:'Drone',pl:1,price:2600,wear:.03,rep:1.6,col:0x7dffb0,rate:.34,dmg:3,desc:'Compagno volante: decolla da solo all’inizio di ogni giro e spara con te (due droni al Lv.10)'},
  mortaio:{name:'Mortaio',pl:1,price:900,wear:.45,rep:1.8,col:0xff8a3d,rate:.7,dmg:32,desc:'Granata ad arco che esplode sul terreno'},
  ricerca:{name:'Ricerca',pl:1,price:1200,wear:.3,rep:2.2,col:0xb48cff,rate:.42,dmg:15,desc:'Missili che inseguono il bersaglio'},
 };
@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.12 · 2026-12-10';
+const VERSION='1.1.13 · 2026-12-10';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -1049,7 +1049,9 @@ const DPOS=[[-1.15,1.5,.4],[1.15,1.5,.4],[-1.9,1.2,.9],[1.9,1.2,.9]];
 const drones=DPOS.map(()=>{const d=buildDrone(1);d.visible=false;scene.add(d);return{m:d,t:0,mt:rnd(0,3),mode:'off',u:0,px:0,rc:{x:0,v:0}}});
 /* drone: si lancia a comando; ogni lancio consuma il 25% delle sue munizioni e i droni restano in volo per un tempo che cresce col livello */
 const DRONE_COST=25,droneDur=L=>14+(L-1)*2;let droneT=0,droneTmax=1;
-function droneCount(){const w=SV.weapons.drone;return droneT>0&&w?(w.lvl>=10?4:w.lvl>=5?2:1):0}
+function droneCount(){const w=SV.weapons.drone;return droneT>0&&w?(w.lvl>=10?2:1):0}
+/* richiesta utente: il drone decolla UNA volta per giro, da solo, all'inizio del giro (un drone, due al Lv.10); niente costo di munizioni */
+let dCyc=0;
 function updateDrones(){
  const n=droneCount(),L=(SV.weapons.drone||{lvl:1}).lvl;
  drones.forEach((d,i)=>{
@@ -1796,10 +1798,10 @@ function renderBar(){
  ui('bar').innerHTML=WORDER.map((k,i)=>{const W=WEAPONS[k],w=SV.weapons[k],st=`--wc:${hex(W.col)};--i:${i}`;
   if(!w)return `<button class="slot lock" data-w="${k}" style="${st}" aria-label="${W.name}: ${$t('da sbloccare','locked')}"><span class="sI">${ICON[k]}</span><span class="sK">${LOCKI}</span></button>`;
   const c=ammoOf(k,w),br=broken(k),dr=k==='drone',on=SV.sel===k;
-  const dst=dr?(droneT>0?'fly':w.cond<DRONE_COST?'emp':'rdy'):'';
+  const dst=dr?(droneT>0?'fly':dCyc?'emp':'rdy'):'';
   return `<button class="slot${on?' on':''}${br&&!dr?' empty hb':''}${dr?' dr hb '+dst:''}${lvupIds.has(k)?' lvup':''}" data-w="${k}" style="${st}" aria-label="${W.name} Lv.${w.lvl}">`+
    `<span class="sL">Lv.${w.lvl}</span><span class="sI">${ICON[k]}</span>`+
-   (dr?`<span class="sB">${dst==='fly'?Math.ceil(droneT)+' s':dst==='emp'?$t('VUOTO','EMPTY'):$t('LANCIA','LAUNCH')}</span>`:br?`<span class="sB">${$t('VUOTA','EMPTY')}</span>`:'')+
+   (dr?`<span class="sB">${dst==='fly'?Math.ceil(droneT)+' s':dst==='emp'?$t('USATO','USED'):$t('PRONTO','READY')}</span>`:br?`<span class="sB">${$t('VUOTA','EMPTY')}</span>`:'')+
    `<span class="sA"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span></button>`}).join('');
  lvupIds.clear();
 }
@@ -1837,21 +1839,18 @@ bar.addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;
  if(e.detail&&(b!==bw||Math.hypot(e.clientX-bx,e.clientY-by)>10||Math.abs(bar.scrollTop-bs)>4||performance.now()-bt>700)){bw=null;return}
  bw=null;const id=b.dataset.w,W=WEAPONS[id];
  if(b.classList.contains('lock')){retrig(b,'no');SND.deny();toast($t(`${W.name}: la vende Zarko${W.pl>0?' da '+PLANETS[W.pl].name+' in poi':''}`,`${W.name}: sold by Zarko${W.pl>0?' from '+PLANETS[W.pl].name+' onward':''}`),null);return}
- const ok=id==='drone'?droneT<=0&&SV.weapons.drone.cond>=DRONE_COST:!broken(id);
+ const ok=id==='drone'?droneT<=0&&!dCyc:!broken(id);
  if(!ok){retrig(b,'no');selectW(id);return}
  HAPT.play([7],1);selectW(id);if(id!=='drone')renderBar();const t=ui('bar').querySelector(`.slot[data-w="${id}"]`);if(t)retrig(t,'pick');
  if(armOpen)setTimeout(()=>armSet(false),id==='drone'?260:200)})}
 function toggleDrone(){const w=SV.weapons.drone;if(!w)return;
- if(droneT>0){toast($t(`Droni già in volo: ancora ${Math.ceil(droneT)} s`,`Drones already flying: ${Math.ceil(droneT)} s left`),null);return}
- if(state!=='play'){toast($t('I droni si lanciano durante la corsa','Drones can only launch during a run'),null);return}
- if(w.cond<DRONE_COST){toast($t('Drone senza munizioni: ricaricalo dal mercante','Drone out of ammo: reload it at the merchant'),'bad');SND.deny();return}
- w.cond=Math.max(0,w.cond-DRONE_COST);droneTmax=droneT=droneDur(w.lvl);barDirty=true;save();SND.select(WORDER.indexOf('drone'));updateDrones();
+ if(droneT>0){toast($t(`Drone in volo: ancora ${Math.ceil(droneT)} s`,`Drone flying: ${Math.ceil(droneT)} s left`),null);return}
+ if(dCyc||state!=='play'){toast($t('Il drone decolla da solo all’inizio di ogni giro','The drone takes off by itself at the start of every loop'),null);SND.deny();return}
+ dCyc=1;w.cond=100;droneTmax=droneT=droneDur(w.lvl);barDirty=true;save();SND.select(WORDER.indexOf('drone'));updateDrones();
  toast($t(`${droneCount()>1?droneCount()+' droni lanciati':'Drone lanciato'}: ${droneTmax} s di volo`,`${droneCount()>1?droneCount()+' drones launched':'Drone launched'}: ${droneTmax} s of flight`),'good')}
 /* B1: con DRONE AUTOMATICO (di serie) i droni decollano da soli quando c'e' un boss o una mischia (>=4 nemici davanti) */
 let dAutoT=0;
-function droneAuto(dt){const w=SV.weapons.drone;if(!w||SV.droneAuto===false||droneT>0||w.cond<DRONE_COST)return;dAutoT-=dt;if(dAutoT>0)return;dAutoT=.5;
- let n=0,b=false;for(const e of enemies){if(e.dead||e.d.crate||e.z<-42||e.z>2)continue;if(e.d.boss)b=true;else n++}
- if(b||n>=4)toggleDrone()}
+function droneAuto(dt){if(dCyc||droneT>0||!SV.weapons.drone||phase!=='run'||state!=='play')return;dAutoT-=dt;if(dAutoT>0)return;toggleDrone()}
 function droneTick(dt){if(droneT<=0)return;const o=Math.ceil(droneT);droneT=Math.max(0,droneT-dt);if(Math.ceil(droneT)!==o)barDirty=true;
  const el=ui('drT');el.hidden=false;el.querySelector('b').textContent=Math.ceil(droneT)+' s';el.querySelector('i').style.transform=`scaleX(${droneT/droneTmax})`;el.classList.toggle('low',droneT<4);
  if(droneT<=0){updateDrones();el.hidden=true;toast($t('Droni rientrati','Drones are back'),null);SND.blip()}}
@@ -1947,11 +1946,11 @@ function impUnlock(){const pl=SV.planet;SV.imp=SV.imp||{};SV.imp[pl]=1;ZS.newP=-
  if(pl===SV.planets-1&&SV.planets<PLANETS.length){SV.planets++;ZS.newP=pl;const p=PLANETS[SV.planets-1];save();
   setTimeout(()=>{banner($t('Nuovo pianeta','New planet'),$t(`${p.name} sbloccato`,`${p.name} unlocked`),1);toast($t(`Rotta per ${p.name} aperta · velocità 1,5× sbloccata su ${PLANETS[pl].name}`,`Route to ${p.name} open · 1.5× speed unlocked on ${PLANETS[pl].name}`),'good');SND.unlock();flashScreen(hex(p.lane),.7,.7)},2200)}
  else save()}
-function startCycle(first){ui('app').classList.toggle('w1',WORDER.filter(k=>SV.weapons[k]).length<2);
+function startCycle(first){dCyc=0;dAutoT=1.2;if(!first&&droneT>0)droneStop();ui('app').classList.toggle('w1',WORDER.filter(k=>SV.weapons[k]).length<2);
  R.nyet=1;/* Veglia di Vespera: "Non ancora" torna pronto a ogni giro */
  phase='run';phaseT=0;runLen=24+2*Math.min(cycle,6);calcDiff();gateAt=rnd(.25,.62);gateDone=false;gateOn=false;branchT=0;spawnT=.25;earlyN=3;peakDone=false;arena=null;gateWarn=false;
  walls.visible=false;groundTintGoal.setHex(0xffffff);
- worldRoll(SV.planet);worldApply(SV.planet);if(!first){PP.fade=1;tks.length=0;TK.count=0;FXD.clear();banner(PL.name,`${$t('Giro','Loop')} ${cycle+1} · ${wvName()}`,1);if(impCyc())setTimeout(()=>toast($t('Giro dell’Ascesa: il boss di questo giro è asceso','Ascension loop: this loop’s boss has ascended'),'warn'),1600)}
+ worldRoll(SV.planet);worldApply(SV.planet);if(!first){if(TUT.on){TUT.on=false;SV.tut=1}tutHint(-1);if(run)run.bn=1;PP.fade=1;tks.length=0;TK.count=0;FXD.clear();banner(PL.name,`${$t('Giro','Loop')} ${cycle+1} · ${wvName()}`,1);if(impCyc())setTimeout(()=>toast($t('Giro dell’Ascesa: il boss di questo giro è asceso','Ascension loop: this loop’s boss has ascended'),'warn'),1600)}
 }
 let waitTx=['',''];
 function toWait(it,en){state='wait';show('wait');ui('hud').hidden=false;waitTx=[it,en||it];ui('waitP').textContent=$t(it,waitTx[1])}
@@ -2388,7 +2387,7 @@ function update(dt){
  R.shield.visible=shield>0;if(shield>0){R.shield.rotation.y+=dt*1.5;R.shield.rotation.x+=dt*.7;R.shield.material.opacity=.18+.1*Math.sin(T*8)}
  arTick(dt);esQTick(dt);esLaserTick(dt);esZoneTick(dt);stTick(dt);updEntities(dt);
  /* G5: la schermata completa solo per i livelli con un potere nuovo (o il primo passaggio di livello); gli altri: lampo sull'arma e avviso, senza fermarsi */
- if(evoQ.length&&!dying){const q=evoQ.shift();if((EVOTXT[q.id]&&EVOTXT[q.id][q.to])||!SV.evoSeen)startEvo(q);else quickEvo(q)}
+ if(evoQ.length&&!dying){const q=evoQ.shift();startEvo(q)}/* richiesta utente: l'evoluzione si vede SEMPRE (quickEvo non si usa piu') */
 }
 /* luce dei colpi nemici: lampi di sparo e d'impatto al 55% della grandezza, cosi' non coprono la strada */
 const EFL=.55,eFlash=(x,y,z,c,sz,l)=>SG.flash(x,y,z,c,sz*EFL,l);/* lampi dei colpi nemici: tondi e sfumati */
@@ -3343,13 +3342,13 @@ function wFill(g,m,L,a){const has=new Set();g.traverse(o=>{if(o.userData.lv)has.
 
 function weaponModel(id,L){
  const g=new THREE.Group(),W=WEAPONS[id],col=new THREE.Color(W.col);
- if(id==='drone'){const n=L>=10?4:L>=5?2:1;const pos=n===1?[[0,0,0]]:n===2?[[-.8,0,0],[.8,0,0]]:[[-.8,.5,0],[.8,.5,0],[-.8,-.5,0],[.8,-.5,0]];
+ if(id==='drone'){const n=L>=10?2:1;const pos=n===1?[[0,0,0]]:n===2?[[-.8,0,0],[.8,0,0]]:[[-.8,.5,0],[.8,.5,0],[-.8,-.5,0],[.8,-.5,0]];
   pos.forEach(p=>{const d=buildDrone(n===1?2:1.25,L);d.userData.tp=p;d.position.set(p[0],p[1],p[2]);d.rotation.y=Math.PI;g.add(d)});g.userData.drones=n;return g}
  const tint=c=>new THREE.Color(c).lerp(col,.1+L*.035);
  const m={col,L,body:M(tint(0x4a5260).getHex(),{emissive:col.clone().multiplyScalar(.015*L).getHex()}),plate:M(tint(0x6c7686).getHex()),dark:MS(0x23262d),metal:MS(0x8a929c),
   glow:new THREE.MeshBasicMaterial({color:col.clone().multiplyScalar(1.05+L*.06)}),acc:M(col.getHex()),gold:M(0xffd27a,{emissive:0x3a2a00})};
  const f=WDES[id]||WDES.blaster,a=f(g,m,L);wKit(g,m,L,a);wFill(g,m,L,a);if(L>=10&&WX10[id])WX10[id](g,m,a);return g}
-const EVOTXT={blaster:{5:'Doppia canna: colpi alternati sinistra e destra',10:'Colpi critici: 15% di danno doppio'},ventaglio:{5:'Sette colpi per raffica',10:'Nove colpi per raffica'},perforante:{6:'Secondo raggio parallelo'},mortaio:{8:'Due granate per lancio'},ricerca:{5:'Due missili per lancio',10:'Tre missili per lancio'},drone:{5:'Sciame di due droni',10:'Quattro droni con missili esplosivi'}};
+const EVOTXT={blaster:{5:'Doppia canna: colpi alternati sinistra e destra',10:'Colpi critici: 15% di danno doppio'},ventaglio:{5:'Sette colpi per raffica',10:'Nove colpi per raffica'},perforante:{6:'Secondo raggio parallelo'},mortaio:{8:'Due granate per lancio'},ricerca:{5:'Due missili per lancio',10:'Tre missili per lancio'},drone:{10:'Due droni con missili esplosivi'}};
 const dirOf=p=>{const v=p.clone();if(v.length()<.15)v.set(rnd(-1,1),rnd(-.4,1),rnd(-1,1));return v.normalize()};
 function quickEvo(q){const W=WEAPONS[q.id];if(SV.sel===q.id||q.id==='drone'){mountWeapon(true);updateDrones()}barDirty=true;lvupIds.add(q.id);
  fx.ring(R.x,.05,0,W.col,2.6,.5);fx.spark(R.x,1,0,W.col,14,5);dmgNum(R.x,2.2,0,`${W.name} Lv.${q.to}`,W.col,'st');SND.blip();HAPT.play([9,30,9])}
@@ -3366,7 +3365,7 @@ function startEvo(q){SV.evoSeen=1;
  const nw=[];b.traverse(o=>{if(o.userData.lv===q.to&&o!==b)nw.push({o,hs:o.scale.clone(),done:false})});
  const nset=new Set(nw.map(n=>n.o));
  const aP=parts(a),bP=parts(b).filter(p=>!nset.has(p.o));
- const split=q.id==='drone'&&((q.from<5&&q.to>=5)||(q.from<10&&q.to>=10));
+ const split=q.id==='drone'&&q.from<10&&q.to>=10;
  bP.forEach((p,i)=>{p.i=i;if(split){const old=a.userData.drones;p.start=old===1?new V3(0,0,0):new V3(p.home.x,0,0);p.srot=p.hr.clone()}else{p.start=p.home.clone().add(p.dir.clone().multiplyScalar(1.7));p.srot=new THREE.Euler(p.hr.x+rnd(-2,2),p.hr.y+rnd(-2,2),p.hr.z+rnd(-2,2))}p.o.scale.setScalar(.0001)});
  nw.forEach(n=>n.o.scale.setScalar(.0001));
  a.scale.setScalar(.6);
@@ -3375,7 +3374,7 @@ function startEvo(q){SV.evoSeen=1;
  const nEl=ui('evoN');nEl.textContent='';[...W.name.toUpperCase()].forEach((ch,i)=>{const s=document.createElement('span');s.style.setProperty('--i',i);s.textContent=ch===' '?'\u00a0':ch;nEl.append(s)});
  ui('evoLv').innerHTML=`<span class="lo">Lv.${q.from}</span><span class="la">→</span><span class="ln">Lv.${q.to}</span>`;ui('evoLv').classList.remove('up');
  let sp=(EVOTXT[q.id]||{})[q.to];if(q.to===10){const boost=Math.round((wDmgScale(q.id,10)/wDmgScale(q.id,q.from)-1)*100);const mastery=$t('Potenza massima: +'+boost+'% danno base','Max power: +'+boost+'% base damage');sp=sp?sp+' · '+mastery:mastery}ui('evoInfo').textContent=sp||'';ui('evoInfo').classList.toggle('new',!!sp);ui('evoInfo').hidden=!sp;
- const isD=q.id==='drone',dm=L=>wDmgScale(q.id,L),rm=L=>1+.06*(L-1),dn=L=>L>=10?4:L>=5?2:1;
+ const isD=q.id==='drone',dm=L=>wDmgScale(q.id,L),rm=L=>1+.06*(L-1),dn=L=>L>=10?2:1;
  const rows=[['Danno',dm(q.from)/dm(10),dm(q.to)/dm(10),`+${Math.round((dm(q.to)/dm(q.from)-1)*100)}%`],['Cadenza',rm(q.from)/1.54,rm(q.to)/1.54,`+${Math.round((rm(q.to)/rm(q.from)-1)*100)}%`]];
  if(isD)rows.push(['Droni',dn(q.from)/4,dn(q.to)/4,`${dn(q.to)}`]);
  ui('evoSt').innerHTML=rows.map((r,i)=>`<div style="--i:${i}"><span>${$t(r[0],{Danno:'Damage',Cadenza:'Fire rate',Droni:'Drones'}[r[0]])}</span><span class="tr"><i style="transform:scaleX(${r[1]})"></i><em style="transform:scaleX(${r[1]});transition-delay:${(.15+i*.12).toFixed(2)}s" data-to="${r[2]}"></em></span><b>${r[0]==='Droni'?dn(q.from):'+0%'}</b></div>`).join('');
@@ -3499,7 +3498,7 @@ function renderShop(stagger){
 }
 function renderRep(stagger){
  /* D1: la scheda MUNIZIONI e' diventata CAPACITA': le munizioni si ricaricano gratis a ogni sosta, qui si allarga il caricatore */
- const ids=WORDER.filter(id=>SV.weapons[id]&&id!=='blaster'),up=ids.filter(id=>capLv(id)<CAPMAX&&SV.coins>=capCost(id));
+ const ids=WORDER.filter(id=>SV.weapons[id]&&id!=='blaster'&&id!=='drone'),up=ids.filter(id=>capLv(id)<CAPMAX&&SV.coins>=capCost(id));
  ui('ofDot').hidden=!up.length;
  ui('rep').innerHTML=`<div class="repall px"><p><b>${$t('Pieno gratis a ogni sosta','Free refill at every pit stop')}</b>${$t('Il blaster non si scarica mai. Qui allarghi il caricatore: +25% di colpi a livello, fino a +75%.','The blaster never runs dry. Here you enlarge the magazine: +25% shots per level, up to +75%.')}</p></div><div class="rows">`+(ids.length?ids.map((id,i)=>{const W=WEAPONS[id],L=capLv(id),cost=capCost(id),mx=L>=CAPMAX;
   return `<div class="wr px" data-r="${id}" style="--ic:${hex(W.col)};${stagger?`animation:iup .3s ${.05+i*.05}s steps(5) backwards`:''}"><span class="ic">${ICON[id]}</span><div><b>${W.name}<em>Lv.${SV.weapons[id].lvl}</em></b><div class="m2"><span>${$t('CAPACITÀ','CAPACITY')}</span><span class="tr"><i style="transform:scaleX(${(L+1)/(CAPMAX+1)});background:#7dffb0"></i></span><span style="color:#7dffb0">${100+25*L}%</span></div><small>${mx?$t('Caricatore al massimo','Magazine maxed'):$t(`Prossimo: ${125+25*L}% di colpi`,`Next: ${125+25*L}% shots`)}</small></div><button class="btn gold rp${!mx&&SV.coins<cost?' poor':''}" data-id="${id}" ${mx?'disabled':''}>${mx?'MAX':`<i class="cn"></i>${NF(cost)}`}</button></div>`}).join(''):`<p class="cap0">${$t('Compra un’arma per allargarne il caricatore.','Buy a weapon to enlarge its magazine.')}</p>`)+`</div>`;
@@ -5470,7 +5469,7 @@ const ZK={
  /* oggetti: piu' frasi per oggetto */
  pitch:{ventaglio:['Il Ventaglio copre tutte le corsie. Ideale contro gli sciami.','Cinque colpi a ventaglio: nessuno sciame scappa.'],
   perforante:['Il Perforante trapassa intere colonne di nemici.','Mettili in fila e il Perforante fa il resto. È il suo hobby.'],
-  drone:['Un piccolo amico volante: da uno a quattro droni!','I droni decollano da soli quando la mischia si fa seria. Costano munizioni, ma che compagnia!'],
+  drone:['Un piccolo amico volante: un drone, due al Lv.10!','Decolla da solo all’inizio di ogni giro, senza munizioni. Che compagnia!'],
   mortaio:['Granate ad arco, perfette contro chi si nasconde.','Il Mortaio colpisce dall’alto. I corazzati odiano le sorprese.'],
   ricerca:['I missili Ricerca trovano il bersaglio anche se ti distrai.','Spara e pensa ad altro: i Ricerca hanno più mira di te. Senza offesa.'],
   criogeno:['Il Criogeno congela tutto. Anche le mie battute.','Rallenta i nemici e li fa fragili. Freddo ma efficace, come me di mattina.'],
@@ -5939,7 +5938,7 @@ function loop(now){
  else if(state==='intro'){introT+=rdt;R.g.rotation.y=damp(R.g.rotation.y,0,4,rdt);if(introT>.4&&introT-rdt<=.4){R.hop=1;SND.intro()}if(introT>1.3){R.g.rotation.y=0;toWait('per partire','to start');camK=8}}
  else if(state==='count'){countT-=rdt;const n=Math.ceil(countT/.5);if(n!==lastN&&n>0){lastN=n;const c=ui('cN');c.classList.remove('via');c.textContent=n;retrig(c,'pop');SND.count(n)}
   R.x=damp(R.x,R.tx,14,rdt);R.rev=1;
-  if(countT<=0){state='play';R.rev=0;const c=ui('cN');c.textContent=$t('VIA!','GO!');c.classList.remove('pop');retrig(c,'via');SND.count(0);ui('hud').hidden=false;setTimeout(()=>{if(state==='play'||state==='count')ui('count').hidden=true},820);if(run&&run.t===0)banner(PL.name,`${$t('Giro','Loop')} 1 · ${wvName()}`,1);fx.ring(R.x,.05,0,0xffffff,2.2,.4);shake(.1)}}
+  if(countT<=0){state='play';R.rev=0;const c=ui('cN');c.textContent=$t('VIA!','GO!');c.classList.remove('pop');retrig(c,'via');SND.count(0);ui('hud').hidden=false;setTimeout(()=>{if(state==='play'||state==='count')ui('count').hidden=true},820);if(run&&run.t===0&&!run.bn){run.bn=1;banner(PL.name,`${$t('Giro','Loop')} ${cycle+1} · ${wvName()}`,1)}fx.ring(R.x,.05,0,0xffffff,2.2,.4);shake(.1)}}
  else if(state==='menu'){const bxo=!ui('bxD').hidden;
   /* scheda del bestiario aperta: la scena della home resta ferma sull'ultimo fotogramma (coperta dal pannello), si anima solo l'anteprima */
   if(bxo&&BXV.drawn>2&&BXV.fw===APP.w&&BXV.fh===APP.h){bxvDraw(rdt);return}
@@ -6082,7 +6081,7 @@ const LGEN={
   blaster:{name:'Blaster',desc:'Single straight shot, the toughest of the lot'},
   ventaglio:{name:'Spread',desc:'A fan of shots across every lane'},
   perforante:{name:'Piercer',desc:'A beam that punches through a whole column of enemies'},
-  drone:{name:'Drone',desc:'Flying sidekick: launches alongside your weapon and fires with you'},
+  drone:{name:'Drone',desc:'Flying sidekick: takes off by itself at the start of every loop and fires with you (two drones at Lv.10)'},
   mortaio:{name:'Mortar',desc:'Arcing grenade that bursts on the ground'},
   ricerca:{name:'Seeker',desc:'Missiles that hunt down their target'},
   criogeno:{name:'Cryo',desc:'A spray of ice shards: slows and freezes'},
@@ -6119,7 +6118,7 @@ const LGEN={
    pas:'Not Yet: once per loop, a hit that would kill you leaves you at 1 HP; for 2.5 s nothing can touch you, and a cross of light bursts around you, striking nearby enemies'}
  },
  GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies, on every planet'}},
- EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{5:'A swarm of two drones',10:'Four drones with explosive missiles'},
+ EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{10:'Two drones with explosive missiles'},
   criogeno:{5:'Wider cone: five shards',10:'Frozen enemies shatter into fragments'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},acido:{5:'Bigger, longer-lasting puddles',10:'Two globs per launch'},boomerang:{5:'Mini-nuke: wider area blast',10:'Nuke: mushroom cloud and twin shockwaves across five lanes'},aculei:{5:'Double row of spines',10:'Poison spines'},mine:{5:'Two mines per throw',10:'Cluster mines'},fiamma:{5:'Longer jet',10:'Wider flame, double burn'},meteora:{5:'Three meteors per call',10:'Four meteors that leave lava behind'},doppietta:{5:'Nine pellets',10:'Incendiary buckshot'},gatling:{5:'Twin rotary barrel',10:'Explosive tracers'},buconero:{5:'Wider, longer pull',10:'Devastating collapse'},prisma:{5:'The beam splits in two',10:'The beam splits in three'},sonico:{5:'Wider wave',10:'A wave across the whole road'},cristallo:{5:'Five fragments per impact',10:'Fragments split again'}},
  WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Crimson Shore'},{n:'Field of Crosses'},{n:'Shattered Sky'},{n:'Floating Archipelago'}]],
  SPEC:{
@@ -6280,7 +6279,7 @@ LGEN.ZK={
  noKey:['Seen the green gates? With the {pianeta} key you open them and find the rich detours.'],
  pitch:{ventaglio:['The Spread covers every lane. Perfect against swarms.','Five shots in a fan: no swarm gets away.'],
   perforante:['The Piercer punches through entire columns of enemies.','Line them up and the Piercer does the rest. It’s its hobby.'],
-  drone:['A little flying friend: from one up to four drones!','Drones take off on their own when the brawl gets serious. They cost ammo, but what company!'],
+  drone:['A little flying friend: one drone, two at Lv.10!','It takes off by itself at the start of every loop, no ammo needed. What company!'],
   mortaio:['Arcing grenades, perfect against anyone hiding.','The Mortar strikes from above. Armored types hate surprises.'],
   ricerca:['Seeker missiles find their target even if you get distracted.','Fire and think about something else: Seekers aim better than you. No offense.'],
   criogeno:['The Cryo freezes everything. Even my jokes.','It slows enemies and makes them brittle. Cold but effective, like me in the morning.'],
