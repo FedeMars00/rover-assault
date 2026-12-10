@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.4 · 2026-12-10';
+const VERSION='1.1.5 · 2026-12-10';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -3647,6 +3647,24 @@ function gxPlanets(){for(const o of GX.pl){GX.sc.remove(o.S);o.S.traverse(n=>{if
 function gxLock(o){const m=GX.lockM||(GX.lockM=new THREE.MeshStandardMaterial({color:0x4a5670,roughness:1,metalness:0,flatShading:true}));
  o.S.traverse(n=>{if(n.isPoints)n.visible=false;else if(n.isMesh){if(n.material.isShaderMaterial){n.material=n.material.clone();n.material.uniforms.col.value.setHex(0x3a4a6a);n.material.uniforms.k.value=.55}else n.material=m}})}
 function gxCamFor(i,P,L){const p=GX.pl[i].S.position,r=GXS[i],u=GX.u.set(p.x,0,p.z).normalize();/* di tre quarti, dalla parte della stella: il pianeta si vede illuminato */P.copy(p).addScaledVector(u,-4.5*r).add(GX.w.set(-u.z,0,u.x).multiplyScalar(9*r));P.y+=9.5*r;L.copy(p);L.y-=4.6*r}
+/* Vista d'insieme del sistema (GX.ov): camera alta che inquadra tutte e cinque le orbite intere nello spazio sopra la scheda,
+   pianeti ingranditi (GXOV.ps) per leggerli da lontano, etichette su tutti. Distanza e spostamento verticale (setViewOffset) calcolati
+   UNA volta per dimensione dello schermo e altezza della scheda (gxOvFit); il passaggio tra le due viste e' smorzato (GX.ovk). */
+const GXOV={el:1.02,az:1.35,ps:2.3};
+function gxOvFit(){const sh=document.querySelector('.mv[data-v=pl] .gxs'),bar=ui('mBar'),r=ui('app').getBoundingClientRect(),k=APP.w/r.width;
+ const top=((bar?bar.getBoundingClientRect().bottom:r.top)-r.top)*k+44,bot=(sh?sh.getBoundingClientRect().top-r.top:r.height*.6)*k-10;
+ const key=APP.w+'|'+APP.h+'|'+Math.round(top)+'|'+Math.round(bot);if(GX.ofk===key)return;GX.ofk=key;
+ const c=GX.oc||(GX.oc=new THREE.PerspectiveCamera(50,1,.05,420)),dir=GX.u.set(Math.cos(GXOV.el)*Math.sin(GXOV.az),Math.sin(GXOV.el),Math.cos(GXOV.el)*Math.cos(GXOV.az)),pts=[],R4=GXR[4]+GXS[4]*GXOV.ps*1.1;
+ for(let a=0;a<48;a++)pts.push(new THREE.Vector3(Math.cos(a/48*Math.PI*2)*R4,0,Math.sin(a/48*Math.PI*2)*R4));for(let i=0;i<5;i++){const q=gxPos(i);q.y+=GXS[i]*GXOV.ps*1.9;pts.push(q)}
+ c.aspect=APP.w/APP.h;c.updateProjectionMatrix();const hN=(bot-top)/APP.h*.94;let lo=20,hi=260,y0=0,y1=0;
+ for(let it=0;it<22;it++){const d=(lo+hi)/2;c.position.copy(dir).multiplyScalar(d);c.lookAt(0,0,0);c.updateMatrixWorld();c.matrixWorldInverse.copy(c.matrixWorld).invert();
+  let xm=0,a0=9,a1=-9;for(const q of pts){GX.w.copy(q).project(c);xm=Math.max(xm,Math.abs(GX.w.x));a0=Math.min(a0,GX.w.y);a1=Math.max(a1,GX.w.y)}
+  if(xm<=.92&&a1-a0<=2*hN){hi=d;y0=a0;y1=a1}else lo=d}
+ GX.od=hi;/* centro del contenuto portato al centro della zona libera */GX.oy=(1-(y0+y1)/2)/2*APP.h-(top+bot)/2}
+function gxOvCam(P,L){P.copy(GX.u.set(Math.cos(GXOV.el)*Math.sin(GXOV.az),Math.sin(GXOV.el),Math.cos(GXOV.el)*Math.cos(GXOV.az))).multiplyScalar(GX.od||120);L.set(0,0,0)}
+function gxOv(v,quiet){v=!!v;if(GX.warp||v===!!GX.ov)return;GX.ov=v;const mv=document.querySelector('.mv[data-v=pl]');mv.classList.toggle('gxo',v);
+ const b=ui('gxOv');b.setAttribute('aria-pressed',v);b.classList.toggle('on',v);
+ if(v)gxOvFit();GX.k=1.6;if(!quiet)SND.home('toggle',v)}
 function gxFocus(i,quiet){i=clamp(i,0,PLANETS.length-1);const ch=i!==GX.f;GX.f=i;gxCamFor(i,GX.gp,GX.gl);
  if(i<SV.planets&&SV.planet!==i){SV.planet=i;save()}
  GX.orb.forEach((o,k)=>{o.material.color.setHex(k===i?0x00e5ff:0x8a96aa);o.material.size=k===i?5:3});gxInfo();if(ch&&!quiet)SND.home(i<SV.planets?'planet':'tick',i)}
@@ -3663,16 +3681,16 @@ function gxInfo(){if(!GX.ok)return;const i=GX.f,p=PLANETS[i],un=i<SV.planets,nx=
  ui('gxPips').innerHTML=PLANETS.map((q,k)=>`<button type="button" class="${k===i?'on ':''}${k>=SV.planets?'lk':''}${k===gxHere()?' here':''}" data-g="${k}" aria-label="${k<SV.planets||k===SV.planets?q.name:'???'}"></button>`).join('')}
 function gxOpen(){if(!GX.ok)gxBuild();else if(GX.pls!==SV.planets)gxPlanets();const was=GX.on;GX.on=true;GX.ap=SV.planet;
  if(SV.here==null)SV.here=SV.planet;if(!was){/* entrata: dall'alto su tutto il sistema, poi giu' fino al pianeta */GX.cp.set(0,64,58);GX.cl.set(0,0,0);GX.k=1.9}
- GX.f=-1;gxFocus(SV.planet,true)}
+ GX.ov=false;GX.ovk=0;GX.ps=1;document.querySelector('.mv[data-v=pl]').classList.remove('gxo');ui('gxOv').setAttribute('aria-pressed','false');ui('gxOv').classList.remove('on');GX.f=-1;gxFocus(SV.planet,true)}
 function gxClose(){if(!GX.on)return;GX.on=false;if(SV.planet!==GX.ap){WV=WV0;applyPlanet(SV.planet);renderMenu()}for(const l of GX.lab)l.style.visibility='hidden';GX.lx.forEach(x=>x[2]=-1)}
 /* etichette: scritte nel DOM solo quando cambiano di almeno mezzo pixel */
-function gxLabels(){const hide=!!GX.warp;GX.lab.forEach((el,i)=>{const o=GX.pl[i],c=GX.lx[i];let vis=!hide&&i!==GX.f,x=0,y=0;
- if(vis){GX.v.copy(o.S.position);GX.v.y+=GXS[i]*1.55;GX.v.project(GX.cam);vis=GX.v.z<1&&Math.abs(GX.v.x)<1.1&&Math.abs(GX.v.y)<1.1;x=(GX.v.x*.5+.5)*APP.w;y=(-GX.v.y*.5+.5)*APP.h}
+function gxLabels(){const hide=!!GX.warp;GX.lab.forEach((el,i)=>{const o=GX.pl[i],c=GX.lx[i];let vis=!hide&&(i!==GX.f||GX.ov),x=0,y=0;
+ if(vis){GX.v.copy(o.S.position);GX.v.y+=GXS[i]*GX.ps*1.55;GX.v.project(GX.cam);vis=GX.v.z<1&&Math.abs(GX.v.x)<1.1&&Math.abs(GX.v.y)<1.1;x=(GX.v.x*.5+.5)*APP.w;y=(-GX.v.y*.5+.5)*APP.h}
  const v=vis?1:0;if(v!==c[2]){c[2]=v;el.style.visibility=vis?'visible':'hidden'}
  if(vis&&(Math.abs(x-c[0])>.5||Math.abs(y-c[1])>.5)){c[0]=x;c[1]=y;el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}
- el.classList.toggle('here',i===gxHere())})}
+ el.classList.toggle('here',i===gxHere());el.classList.toggle('sel',!!GX.ov&&i===GX.f)})}
 function gxHit(px,py){let best=-1,bd=1e9;GX.pl.forEach((o,i)=>{GX.v.copy(o.S.position).project(GX.cam);if(GX.v.z>1)return;const x=(GX.v.x*.5+.5)*APP.w,y=(-GX.v.y*.5+.5)*APP.h;
- GX.w.copy(o.S.position).addScaledVector(GX.u.setFromMatrixColumn(GX.cam.matrixWorld,0),GXS[i]).project(GX.cam);const rp=Math.abs((GX.w.x-GX.v.x)*.5*APP.w),d=Math.hypot(px-x,py-y);if(d<Math.max(34,rp*1.3)&&d<bd){bd=d;best=i}});return best}
+ GX.w.copy(o.S.position).addScaledVector(GX.u.setFromMatrixColumn(GX.cam.matrixWorld,0),GXS[i]*GX.ps).project(GX.cam);const rp=Math.abs((GX.w.x-GX.v.x)*.5*APP.w),d=Math.hypot(px-x,py-y);if(d<Math.max(34,rp*1.3)&&d<bd){bd=d;best=i}});return best}
 /* ---------- volo del rover fino al pianeta ---------- */
 /* Volo verso il pianeta, in 5 fasi (tempi in GXW): accensione sul posto, spinta con onda d'urto, crociera in curva con scia e banco,
    avvicinamento col pianeta che riempie lo schermo e scheda di rotta, ingresso in atmosfera (scudo di plasma, braci, scossa, tinta, lampo).
@@ -3692,7 +3710,7 @@ function gxRig(){if(GX.wr)return GX.wr;const A=(c,o)=>new THREE.MeshBasicMateria
  GX.sc.add(X.tr,X.ring);X.tr.visible=X.ring.visible=false;return GX.wr=X}
 /* camera in orbita attorno al rover: a = angolo dal muso (0) verso il lato, d distanza, y altezza */
 function gxOrb(p,f,a,d,y){const X=GX.wr;X.t3.set(f.z,0,-f.x).normalize();GX.gp.copy(p).addScaledVector(f,Math.cos(a)*d).addScaledVector(X.t3,Math.sin(a)*d).y+=y}
-function gxLaunch(){const i=GX.f;if(i>=SV.planets||GX.warp)return;audio();SND.home('launch');if(SV.planet!==i){SV.planet=i;save()}
+function gxLaunch(){const i=GX.f;if(i>=SV.planets||GX.warp)return;audio();if(GX.ov){gxOv(false,true);GX.ovk=0;GX.ps=1;GX.pl.forEach((o,k)=>o.S.scale.setScalar(GXS[k]));if(GX.cam.view&&GX.cam.view.enabled)GX.cam.clearViewOffset()}SND.home('launch');if(SV.planet!==i){SV.planet=i;save()}
  const X=gxRig(),P=GX.pl[i].S.position,r=GXS[i],here=gxHere(),W={t:0,T:GXW.T,i,A:new THREE.Vector3(),B:new THREE.Vector3(),C:new THREE.Vector3(),P:P.clone(),r,q:new THREE.Vector3(),ent:0,pun:0,roll:0,sh:0,fov:52,crd:0};
  /* il rover vero (armatura e arma comprese), fuori dal batcher; getti e scudo riusati */
  if(GX.rv)GX.sc.remove(GX.rv);const rv=new THREE.Group(),body=gxClone(R.g);body.position.set(0,0,0);body.rotation.set(0,0,0);rv.add(body);
@@ -3765,13 +3783,16 @@ function gxFrame(rdt){
  if(curPal!==GALPAL){setPal(GALPAL);curPal=GALPAL}PP.tint.setRGB(1,1,1);PP.sat=1.18;PP.low=0;PP.ca=damp(PP.ca,0,4,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);if(!GX.warp)PP.fade=damp(PP.fade,0,5,rdt);
  GX.t+=rdt;const t=GX.t;
  GX.pl.forEach((o,i)=>{o.spin.rotation.y+=rdt*(i===GX.f?.3:.16);o.anim.forEach(f=>f(t,rdt))});
- if(GX.warp)gxWarp(rdt);else{gxCamFor(GX.f,GX.gp,GX.gl);GX.k=damp(GX.k,3.2,.8,rdt)}
+ if(GX.warp)gxWarp(rdt);else{if(GX.ov){gxOvFit();gxOvCam(GX.gp,GX.gl)}else gxCamFor(GX.f,GX.gp,GX.gl);GX.k=damp(GX.k,3.2,.8,rdt)}
+ /* vista d'insieme: peso smorzato, pianeti ingranditi, contenuto alzato nella zona libera sopra la scheda */
+ const ok0=GX.ovk||0;GX.ovk=GX.warp?0:damp(ok0,GX.ov?1:0,3.2,rdt);if(GX.ovk<.002&&!GX.ov)GX.ovk=0;
+ if(GX.ovk!==ok0||GX.ovk>0){GX.ps=1+(GXOV.ps-1)*E.ioC(GX.ovk);GX.pl.forEach((o,i)=>o.S.scale.setScalar(GXS[i]*GX.ps))}else GX.ps=1;
  const c=GX.cam;GX.cp.x=damp(GX.cp.x,GX.gp.x,GX.k,rdt);GX.cp.y=damp(GX.cp.y,GX.gp.y,GX.k,rdt);GX.cp.z=damp(GX.cp.z,GX.gp.z,GX.k,rdt);
  GX.cl.x=damp(GX.cl.x,GX.gl.x,GX.k*1.2,rdt);GX.cl.y=damp(GX.cl.y,GX.gl.y,GX.k*1.2,rdt);GX.cl.z=damp(GX.cl.z,GX.gl.z,GX.k*1.2,rdt);
- c.position.copy(GX.cp);const Wv=GX.warp;if(Wv&&Wv.sh>0&&SV.fx!==false){c.position.x+=(Math.random()-.5)*Wv.sh;c.position.y+=(Math.random()-.5)*Wv.sh}c.lookAt(GX.cl);c.aspect=APP.w/APP.h;c.fov=Wv?damp(c.fov,Wv.fov,Wv.t<GXW.P2&&Wv.t>GXW.P1?9:3,rdt):damp(c.fov,50,3,rdt);c.updateProjectionMatrix();c.updateMatrixWorld();
+ c.position.copy(GX.cp);const Wv=GX.warp;if(Wv&&Wv.sh>0&&SV.fx!==false){c.position.x+=(Math.random()-.5)*Wv.sh;c.position.y+=(Math.random()-.5)*Wv.sh}c.lookAt(GX.cl);c.aspect=APP.w/APP.h;if(GX.ovk>0&&GX.oy)c.setViewOffset(APP.w,APP.h,0,GX.oy*E.ioC(GX.ovk),APP.w,APP.h);else if(c.view&&c.view.enabled)c.clearViewOffset();c.fov=Wv?damp(c.fov,Wv.fov,Wv.t<GXW.P2&&Wv.t>GXW.P1?9:3,rdt):damp(c.fov,50,3,rdt);c.updateProjectionMatrix();c.updateMatrixWorld();
  /* mirino, rover sulla mappa, rotta */
- const fp=GX.pl[GX.f].S.position,fr=GXS[GX.f];GX.ret.visible=!GX.warp;if(GX.ret.visible){GX.ret.position.copy(fp);GX.ret.quaternion.copy(c.quaternion);GX.ret.scale.setScalar(fr*(1.42+.04*Math.sin(t*3)));GX.retI.rotation.z=t*.35}
- const h=gxHere(),hp=GX.pl[h].S.position,hr=GXS[h],a=t*.7;GX.ship.visible=!GX.warp;GX.ship.position.set(hp.x+Math.cos(a)*hr*1.75,hp.y+hr*.35,hp.z+Math.sin(a)*hr*1.75);GX.ship.lookAt(hp.x+Math.cos(a+.3)*hr*1.75,hp.y+hr*.35,hp.z+Math.sin(a+.3)*hr*1.75);
+ const fp=GX.pl[GX.f].S.position,fr=GXS[GX.f];GX.ret.visible=!GX.warp;if(GX.ret.visible){GX.ret.position.copy(fp);GX.ret.quaternion.copy(c.quaternion);GX.ret.scale.setScalar(fr*GX.ps*(1.42+.04*Math.sin(t*3)));GX.retI.rotation.z=t*.35}
+ const h=gxHere(),hp=GX.pl[h].S.position,hr=GXS[h]*GX.ps,a=t*.7;GX.ship.visible=!GX.warp;GX.ship.position.set(hp.x+Math.cos(a)*hr*1.75,hp.y+hr*.35,hp.z+Math.sin(a)*hr*1.75);GX.ship.lookAt(hp.x+Math.cos(a+.3)*hr*1.75,hp.y+hr*.35,hp.z+Math.sin(a+.3)*hr*1.75);
  const rt=!GX.warp&&GX.f!==h&&GX.f<SV.planets;GX.route.visible=rt;if(rt){const ar=GX.route.geometry.attributes.position.array,A=hp,B=fp,d=A.distanceTo(B),n=56,o=(t*.9)%1;
   for(let k=0;k<n;k++){const s=(k+o)/n,a2=(1-s)*(1-s),b2=2*(1-s)*s,c2=s*s,my=Math.max(A.y,B.y)+d*.2+1;
    if(s<.07||s>.93){ar[k*3]=0;ar[k*3+1]=-999;ar[k*3+2]=0;continue}ar[k*3]=A.x*a2+(A.x+B.x)*.5*b2+B.x*c2;ar[k*3+1]=A.y*a2+my*b2+B.y*c2;ar[k*3+2]=A.z*a2+(A.z+B.z)*.5*b2+B.z*c2}GX.route.geometry.attributes.position.needsUpdate=true}
@@ -3965,10 +3986,19 @@ function bxvStep(d){if(!BXV.ok||!BXV.m)return;BXV.t+=d;
 /* mappa stellare: frecce, tacche, tocco e trascinamento sulla mappa, tastiera; durante il volo un tocco salta alla fine */
 ui('gxP').addEventListener('click',()=>{audio();gxStep(-1)});ui('gxX').addEventListener('click',()=>{audio();gxStep(1)});
 ui('gxPips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){audio();gxFocus(+b.dataset.g)}});
-{let px=0,py=0,on=false;const t=ui('gxTap');t.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;on=true});
+{let px=0,py=0,on=false,dt0=0;const t=ui('gxTap'),pt=new Map();let pd0=0;
+ /* pizzico: dita che si avvicinano = vista d'insieme, che si allontanano = pianeta; rotella del mouse uguale */
+ t.addEventListener('pointerdown',e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===2){const[a,b]=[...pt.values()];pd0=Math.hypot(a[0]-b[0],a[1]-b[1]);on=false}});
+ t.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===2&&pd0>0){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<pd0*.72){gxOv(true);pd0=0}else if(d>pd0*1.35){gxOv(false);pd0=0}}});
+ const pe=e=>{pt.delete(e.pointerId);if(pt.size<2)pd0=0};addEventListener('pointerup',pe);addEventListener('pointercancel',pe);
+ t.addEventListener('wheel',e=>{if(!GX.on||GX.warp)return;e.preventDefault();if(Math.abs(e.deltaY)>4)gxOv(e.deltaY>0)},{passive:false});
+ ui('gxOv').addEventListener('click',()=>{audio();gxOv(!GX.ov)});
+ t.addEventListener('pointerdown',e=>{if(pt.size>1)return;px=e.clientX;py=e.clientY;on=true});
  addEventListener('pointerup',e=>{if(!on||state!=='menu'||!GX.on)return;/* sulla finestra: la rotazione del rover della home cattura il puntatore */on=false;audio();const dx=e.clientX-px,dy=e.clientY-py;
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){gxStep(dx<0?1:-1);return}if(Math.hypot(dx,dy)>14)return;
-  const r=ui('app').getBoundingClientRect(),k=APP.w/r.width,i=gxHit((e.clientX-r.left)*k,(e.clientY-r.top)*k);if(i>=0&&i!==GX.f)gxFocus(i)});
+  const r=ui('app').getBoundingClientRect(),k=APP.w/r.width,i=gxHit((e.clientX-r.left)*k,(e.clientY-r.top)*k);
+  if(i>=0){if(GX.ov){gxOv(false,true);gxFocus(i,true);SND.home(i<SV.planets?'planet':'tick',i)}else if(i!==GX.f)gxFocus(i);return}
+  /* doppio tocco sullo spazio vuoto: vista d'insieme / pianeta */const n=performance.now();if(n-dt0<320){dt0=0;gxOv(!GX.ov)}else dt0=n});
  addEventListener('pointercancel',()=>{on=false})}
 addEventListener('keydown',e=>{if(state==='menu'&&GX.on&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();gxStep(e.key==='ArrowLeft'?-1:1)}});
 ui('app').addEventListener('pointerdown',()=>{const W=GX.warp;if(state==='warp'&&W&&W.t>.6&&W.t<W.T-.6)W.t=W.T-.6});/* un tocco salta al lampo finale */
