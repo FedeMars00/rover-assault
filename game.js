@@ -4002,10 +4002,10 @@ function hgBuild(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x04
  /* pulviscolo nella luce */
  {const n=110,a=new Float32Array(n*3),b=new Float32Array(n*3);for(let k=0;k<n;k++){b[k*3]=(rn()-.5)*6;b[k*3+1]=rn()*4.2+.2;b[k*3+2]=-rn()*6.2+.5}a.set(b);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0x7c8fb0,size:1,sizeAttenuation:false,fog:false,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.8}));m.frustumCulled=false;sc.add(m);r.dust={m,a,b,n}}
  /* --- luci: emisfera calda e scura, faro principale con ombra (solo il rover la proietta), controluce fredda dall'oblo', lampada ambra, lampo della saldatura --- */
- sc.add(new THREE.HemisphereLight(0x6f7a90,0x3a3028,.75));
+ sc.add(new THREE.HemisphereLight(0x7a86a0,0x3a3028,1));/* luce diffusa senza riflessi: schiarisce il rover senza lucidarlo */
  const key=new THREE.SpotLight(0xffeedd,1.2,30,.42,.75,1);key.position.set(5,8.5,2.2);key.target.position.set(0,.6,-.3);/* di lato e alto: il riflesso dei piani orizzontali del rover non torna verso la camera (niente teste bianche) */
- {const f=new THREE.DirectionalLight(0xc4d2f0,.9);f.position.set(-2,2.2,10);sc.add(f)}/* luce di riempimento frontale, radente */key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=4;key.shadow.camera.far=18;key.shadow.bias=-.0015;sc.add(key,key.target);r.key=key;
- const bl=new THREE.DirectionalLight(0x5f8ae8,.8);bl.position.set(0,3.4,-9);bl.target.position.set(0,1,0);sc.add(bl,bl.target);
+ {const f=new THREE.DirectionalLight(0xc4d2f0,.75);f.position.set(-9,1.6,3.5);sc.add(f)}/* riempimento radente da sinistra: mai dalla direzione della camera, altrimenti le facce piatte rivolte alla camera la riflettono in pieno (scocca bianca) */key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=4;key.shadow.camera.far=18;key.shadow.bias=-.0015;sc.add(key,key.target);r.key=key;
+ const bl=new THREE.DirectionalLight(0x5f8ae8,.38);bl.position.set(0,1.2,-9);bl.target.position.set(0,1,0);/* controluce quasi orizzontale e tenue: se viene dall'alto i piani superiori la riflettono verso la camera alta (scocca bianca) */sc.add(bl,bl.target);
  for(const sd of[-1,1]){const lp=new THREE.PointLight(sd<0?0xffa64d:0xffc98a,2,9,1.5);lp.position.set(sd*3.3,3.6,WZ+1.6);sc.add(lp)}/* lampade da officina che illuminano il muro ai lati dell'oblo' */
  r.wl=new THREE.PointLight(0x9fd8ff,0,4.5,2);sc.add(r.wl);
  /* statici fusi (stesso materiale = una sola mesh) */
