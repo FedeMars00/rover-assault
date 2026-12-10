@@ -18,8 +18,6 @@ Il gioco è pubblicato come artifact "Rover Assault":
 - slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`
 - link https://claude.ai/artifact/3fC4cCctfLUyYaTEaJioZ7
 
-Build per i giudici (tutti i `DEV_*` spenti, stessi file senza `sed`): artifact "Rover Assault · Giudici", slug `ac1d7788-1c9e-44f1-b181-8a871cd804ba`, link https://claude.ai/artifact/NFhoFQ5kmNMwiiShpsdKjF; si aggiorna copiando i file del repo in /home/claude/judge e pubblicando in patch.
-
 Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `game.js`, `audio.js` e (se cambiano) `three.min.js`, `manifest.json`, `sw.js`, icone. Prendi la `base_version` corrente da `get_artifact`. Non creare un artifact nuovo.
 
 ## File
@@ -336,7 +334,7 @@ Piano completo nel doc "Rover Assault · Piano per i giudici" (https://claude.ai
 - I1 livrea di serie del rover (scocca 0x2d5f78, alone ciano). I5 `flashScreen` mai oltre 0,6 (0,3 con `SV.lowFl`).
 - J4 `renderer.compile` 1,2 s dopo l'avvio. J5 three.js r128 servito dal repo (`three.min.js`). J7 registro errori in `localStorage['ra_errlog']`. Misura delle draw call: `__cg.perfSplit()` (in arena ~340 di cui ~140 nel passaggio delle ombre: da indagare).
 - K: `manifest.json`, `sw.js` (registrato solo su https e non in iframe), icone `icon-192/512.png`, `apple-touch-icon.png`; copia del salvataggio in IndexedDB (`IDB`) + `navigator.storage.persist`; Opzioni > INFO (`infoRender`: versione `VERSION`, privacy, ESPORTA/IMPORTA salvataggio, (la modalita' giudici e' stata eliminata del tutto su richiesta dell'utente: non reintrodurla), registro errori); `rotChk`/`#rotO` telefono in orizzontale; opzioni nuove `drone lift steer dmg diff flash txt` (OPTL).
-- Build per i giudici: stessa base con tutti i `DEV_*` spenti, pubblicata come artifact separato (vedi Pubblicazione).
+- Build per i giudici: ELIMINATA su richiesta dell'utente (artifact "Rover Assault · Giudici" cancellato il 10 dicembre 2026). Si pubblica solo l'artifact principale: non ricrearla.
 
 ## Lingue (italiano / inglese)
 - REGOLA: ogni testo nuovo visibile al giocatore si scrive in entrambe le lingue. Nel codice `$t('italiano','english')` (anche dentro i template HTML: `${$t(..)}`); numeri con `NF(n)` (separatori della lingua); i decimali in italiano con la virgola, in inglese col punto.
