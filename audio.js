@@ -996,6 +996,7 @@ const S={
  servo(){if(!ok('sv2',300))return;T({type:'sawtooth',f:180,f2:420,d:.18,v:.01,q:['bandpass',900,0,3]})},
  gateHum(level){},
  shieldUp(){FM({f:300,f2:1200,d:.5,v:.035,ratio:1.5,idx:3,rev:.4});T({t:.3,type:'sine',f:mf(88),d:.6,v:.02,rev:.5})},
+ bossPlate(pl,x,last){const f=[420,1200,260,190,680][pl]||420,p=Math.max(-.7,Math.min(.7,x/6));N({d:last?.24:.12,v:last?.11:.065,q:['bandpass',f*2.7,f*.8,1.7],pan:p,rev:.16});FM({f,f2:f*.32,d:last?.32:.17,v:.04,ratio:pl===1?2.1:1.4,idx:3,idx2:.2,pan:p,rev:.2});if(last){T({type:'sine',f:105,f2:48,d:.3,v:.095,pan:p});T({t:.08,type:'triangle',f:mf(76),f2:mf(69),d:.21,v:.022,pan:p,rev:.3})}},
  debris(x,n){tinkle(n||6,.7,P(x),.01)},
  evo:{
   start(){N({d:2.4,v:.08,a:1.8,q:['bandpass',300,4500,2],qt:2.3,rev:.4});T({type:'sawtooth',f:110,f2:440,ft:2.3,d:2.4,v:.025,a:1.5,q:['lowpass',800,3000],rev:.3})},
