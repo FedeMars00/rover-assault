@@ -2471,7 +2471,7 @@ function updEntities(dt){
    {hurt(s.dmg,!!s.ex);if(s.ex)explode(s.x,.6,0,0xff9a2f,.6);else{eFlash(s.x,.7,0,0xff3b4a,1,.12);fx.spark(s.x,.7,0,0xff6a5a,6,4)}}}
   if(rm){put(s.k,s.m);eshots.splice(i,1)}}
  const vzC=phase==='arena'||phase==='exit'?4.5:Math.max(S,4.5),mag=passive('rottame'),vac=((phase==='exit'&&phaseT>.5)||(phase==='arena'&&AR.vac>0))&&!dying;if(AR.vac>0)AR.vac-=dt;/* raccolta automatica anche a fine di ogni ondata dell'arena (richiesta utente) */
- if(vac&&coins.length){R.vac=(R.vac||0)+dt;if(Math.random()<dt*14)fx.glow(R.x+rnd(-.6,.6),rnd(.3,1.2),rnd(-.4,.4),0xffe27a,.12,.3,{vy:1});if(!R.vacOn){R.vacOn=1;SND.ar&&SND.mk('vac');fx.ring(R.x,.05,0,0xffe27a,3.2,.5);if(phase==='exit')toast($t('Raccolta automatica delle monete','Auto coin pickup'),'good')}}else R.vacOn=0;
+ if(vac&&coins.length){R.vac=(R.vac||0)+dt;if(Math.random()<dt*14)fx.glow(R.x+rnd(-.6,.6),rnd(.3,1.2),rnd(-.4,.4),0xffe27a,.12,.3,{vy:1});if(!R.vacOn){R.vacOn=1;SND.ar&&SND.mk('vac');fx.ring(R.x,.05,0,0xffe27a,3.2,.5);}}else R.vacOn=0;
  for(let i=coins.length-1;i>=0;i--){const c=coins[i];
   if(vac){c.air=false;c.vt=(c.vt||0)+dt;const k=1.5+c.vt*c.vt*14,px=c.x,pz=c.z;c.x=damp(c.x,R.x,k,dt);c.z=damp(c.z,0,k,dt);c.y=.55+Math.sin(Math.min(1,c.vt*1.4)*Math.PI)*1.2;if(Math.random()<.6)FXG.add({x:px,y:c.y,z:pz,vx:0,vy:0,vz:0,life:.22,s0:.1,s1:0,c:CC(0xffe27a),scroll:0});if(Math.random()<dt*3)SND.magnet()}
   else if(c.air){c.vy-=22*dt;c.x+=c.vx*dt;if(c.x>COINX||c.x<-COINX){c.x=clamp(c.x,-COINX,COINX);c.vx*=-.35}c.y+=c.vy*dt;c.z+=(c.vz+S)*dt;if(c.y<.55&&c.vy<0){if(c.vy<-3){c.vy*=-.38;c.vx*=.5;c.vz*=.5;SND.coinBounce()}else{c.air=false;c.y=.55}}}
