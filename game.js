@@ -2373,7 +2373,7 @@ function update(dt){
     const o={w:0},dd=ENEMY[q.ty],dr=q.ty==='torretta'||dd.drop;if(dr)Object.assign(o,{hold:rnd(-17,-10),drop:8,w:1});else if(q.ty==='corazzato')o.hold=rnd(-14,-9);else if(q.ty==='bombarda')o.hold=rnd(-18,-13);else if(dd.holdA)o.hold=rnd(dd.holdA[0],dd.holdA[1]);
     const z=dr?rnd(-17,-10):-40;const e=spawnE(q.ty,q.x,z,o);
     if(dr){e.z=o.hold;fx.marker(q.x,e.z,0xff4d5e,1,.6);SND.fall(q.x)}else{fx.flash(q.x,e.y+.4,z,0xff4fd8,2.2,.35);fx.ring(q.x,.05,z,0xff4fd8,2,.4)}}
-   if(!arena.q.length&&!enemies.some(e=>!e.d.crate&&!e.dead)){if(arena.wave<arena.waves){arena.pause=1.4;banner($t('Ondata superata','Wave cleared'),'')}else if(!arena.bd){arena.bd=1;if(SV.planet===4){/* Umbra: niente cartello, c'e' la cinematica di Vespera (vsIntro) */}else if(impCyc()){banner($t('Ascesa','Ascension'),BOSS[SV.planet].name);flashScreen('#5a0008',.6,.9)}else banner($t('Arriva il boss','Boss incoming'),BOSS[SV.planet].name);SND.ar('bossAlarm',0);spawnE('boss'+SV.planet,0,-46,{w:0})}else if(arena.bd===2){
+   if(!arena.q.length&&!enemies.some(e=>!e.d.crate&&!e.dead)){if(arena.wave<arena.waves){arena.pause=1.4;AR.vac=2.6;banner($t('Ondata superata','Wave cleared'),'')}else if(!arena.bd){arena.bd=1;AR.vac=2.6;if(SV.planet===4){/* Umbra: niente cartello, c'e' la cinematica di Vespera (vsIntro) */}else if(impCyc()){banner($t('Ascesa','Ascension'),BOSS[SV.planet].name);flashScreen('#5a0008',.6,.9)}else banner($t('Arriva il boss','Boss incoming'),BOSS[SV.planet].name);SND.ar('bossAlarm',0);spawnE('boss'+SV.planet,0,-46,{w:0})}else if(arena.bd===2){
      phase='exit';phaseT=0;const b=Math.round(80*PL.coin*(1+cycle*.2));banner($t('Arena superata','Arena cleared'),$t(`+${b} monete bonus`,`+${b} bonus coins`));SV.coins+=b;SV.earned+=b;run.coins+=b;
      for(let i=0;i<10;i++)setTimeout(()=>flyCoin(rnd(-2,2),1,rnd(-6,-2),1),i*60);wallsDown=wallsT;SND.walls(false);save();SND.arenaClear();setTimeout(()=>SND.coinBig(),500);fireworks()}}}
  }else if(phase==='exit'){
@@ -2470,16 +2470,16 @@ function updEntities(dt){
   if(!rm&&!dying&&Math.abs(s.z)<.6&&Math.abs(s.x-R.x)<.6){rm=true;
    {hurt(s.dmg,!!s.ex);if(s.ex)explode(s.x,.6,0,0xff9a2f,.6);else{eFlash(s.x,.7,0,0xff3b4a,1,.12);fx.spark(s.x,.7,0,0xff6a5a,6,4)}}}
   if(rm){put(s.k,s.m);eshots.splice(i,1)}}
- const vzC=phase==='arena'||phase==='exit'?4.5:Math.max(S,4.5),mag=passive('rottame'),vac=phase==='exit'&&phaseT>.5&&!dying;
- if(vac&&coins.length){R.vac=(R.vac||0)+dt;if(Math.random()<dt*14)fx.glow(R.x+rnd(-.6,.6),rnd(.3,1.2),rnd(-.4,.4),0xffe27a,.12,.3,{vy:1});if(!R.vacOn){R.vacOn=1;SND.ar&&SND.mk('vac');fx.ring(R.x,.05,0,0xffe27a,3.2,.5);toast($t('Raccolta automatica delle monete','Auto coin pickup'),'good')}}else R.vacOn=0;
+ const vzC=phase==='arena'||phase==='exit'?4.5:Math.max(S,4.5),mag=passive('rottame'),vac=((phase==='exit'&&phaseT>.5)||(phase==='arena'&&AR.vac>0))&&!dying;if(AR.vac>0)AR.vac-=dt;/* raccolta automatica anche a fine di ogni ondata dell'arena (richiesta utente) */
+ if(vac&&coins.length){R.vac=(R.vac||0)+dt;if(Math.random()<dt*14)fx.glow(R.x+rnd(-.6,.6),rnd(.3,1.2),rnd(-.4,.4),0xffe27a,.12,.3,{vy:1});if(!R.vacOn){R.vacOn=1;SND.ar&&SND.mk('vac');fx.ring(R.x,.05,0,0xffe27a,3.2,.5);if(phase==='exit')toast($t('Raccolta automatica delle monete','Auto coin pickup'),'good')}}else R.vacOn=0;
  for(let i=coins.length-1;i>=0;i--){const c=coins[i];
-  if(vac){c.air=false;c.vt=(c.vt||0)+dt;const k=1.5+c.vt*c.vt*14,px=c.x,pz=c.z;c.x=damp(c.x,R.x,k,dt);c.z=damp(c.z,0,k,dt);c.y=.55+Math.sin(Math.min(1,c.vt*1.4)*Math.PI)*1.2;if(Math.random()<.6)FXG.add({x:px,y:c.y,z:pz,vx:0,vy:0,vz:0,life:.22,s0:.1,s1:0,c:CC(0xffe27a),scroll:0});if(Math.random()<dt*6)SND.magnet()}
+  if(vac){c.air=false;c.vt=(c.vt||0)+dt;const k=1.5+c.vt*c.vt*14,px=c.x,pz=c.z;c.x=damp(c.x,R.x,k,dt);c.z=damp(c.z,0,k,dt);c.y=.55+Math.sin(Math.min(1,c.vt*1.4)*Math.PI)*1.2;if(Math.random()<.6)FXG.add({x:px,y:c.y,z:pz,vx:0,vy:0,vz:0,life:.22,s0:.1,s1:0,c:CC(0xffe27a),scroll:0});if(Math.random()<dt*3)SND.magnet()}
   else if(c.air){c.vy-=22*dt;c.x+=c.vx*dt;if(c.x>COINX||c.x<-COINX){c.x=clamp(c.x,-COINX,COINX);c.vx*=-.35}c.y+=c.vy*dt;c.z+=(c.vz+S)*dt;if(c.y<.55&&c.vy<0){if(c.vy<-3){c.vy*=-.38;c.vx*=.5;c.vz*=.5;SND.coinBounce()}else{c.air=false;c.y=.55}}}
   else{c.z+=vzC*dt;c.y=.55+Math.sin(T*5+c.ph)*.07}
   if(mag&&c.z>-8&&c.z<1&&Math.abs(c.x-R.x)<3&&Math.abs(c.x-R.x)>.2){c.x=damp(c.x,R.x,5,dt);if(Math.random()<dt*10)fx.glow(c.x,c.y,c.z,0x37e0ff,.08,.25)}
   c.m.position.set(c.x,c.y,c.z);c.m.rotation.y+=dt*(c.air?14:4);
   if(Math.random()<dt*.6)fx.glow(c.x+rnd(-.2,.2),c.y+.2,c.z,0xfff3b0,.12,.25,{sq:[1,1,1]});
-  if(!dying&&!c.air&&Math.abs(c.z)<.75&&Math.abs(c.x-R.x)<1&&(!vac||Math.abs(c.y-.55)<.9)){const cv=ZB.active.oro?Math.round(c.v*1.5):c.v;SV.coins+=cv;SV.earned+=cv;run.coins+=cv;objHit('c',null,cv);coinCombo=T-coinT<.7?coinCombo+1:0;coinT=T;SND.coin(coinCombo);coinPop(cv);eFlash(c.x,c.y,c.z,0xffe27a,.8,.15);fx.ring(c.x,c.y,c.z,0xffe27a,.7,.25);fx.spark(c.x,c.y,c.z,0xffe27a,3,3);flyCoin(c.x,c.y,c.z);if(c.t>=2)coinRare(c,cv);put(c.k,c.m);coins.splice(i,1);continue}
+  if(!dying&&!c.air&&Math.abs(c.z)<.75&&Math.abs(c.x-R.x)<1&&(!vac||Math.abs(c.y-.55)<.9)){const cv=ZB.active.oro?Math.round(c.v*1.5):c.v;SV.coins+=cv;SV.earned+=cv;run.coins+=cv;objHit('c',null,cv);coinCombo=T-coinT<.7?coinCombo+1:0;coinT=T;SND.coin(coinCombo,vac?.5:1);coinPop(cv);eFlash(c.x,c.y,c.z,0xffe27a,.8,.15);fx.ring(c.x,c.y,c.z,0xffe27a,.7,.25);fx.spark(c.x,c.y,c.z,0xffe27a,3,3);flyCoin(c.x,c.y,c.z);if(c.t>=2)coinRare(c,cv);put(c.k,c.m);coins.splice(i,1);continue}
   if(c.z>6){put(c.k,c.m);coins.splice(i,1)}}
 }
 const EKC={ei:[0xdff6ff,0x9ff3ff,'oct',.3],ea:[0xd8ff3c,0x8ad62a,'sph',.26],el:[0x2a1a17,0xff6a00,'dode',.5],ev:[0xff7ae0,0xa020ff,'oct',.3]};

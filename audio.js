@@ -953,8 +953,8 @@ const S={
  crate(x,z,rare){const v=att(z),p=P(x),r=rp(.1);N({d:.12,v:.16*v,q:['bandpass',900*r,0,1.5],pan:p});T({type:'triangle',f:260*r,f2:110,d:.1,v:.1*v,pan:p});for(let i=0;i<6;i++)N({t:.04+i*.035+Math.random()*.03,d:.03,v:.05*v,q:['bandpass',rnd(1200,2800),0,3],pan:p+rnd(-.3,.3)});grains(5,.5,{t:.2,v:.02*v,pan:p,q:['bandpass',rnd(600,1200),0,4]});if(rare){MT({f:1800,d:.8,v:.025,rev:.5,rat:[1,2,3.01,4.2]});tinkle(8,.6,p,.012)}if(rare){[0,4,7,12].forEach((s,i)=>T({t:i*.06,type:'square',f:mf(84+s),d:.18,v:.025,rev:.4,q:['lowpass',5000]}))}},
  /* raccolta moneta. Le raccolte nello stesso istante (aspirazione dopo il boss, monete arrivate insieme) non si sommano in un
     solo clic schiacciato dal compressore: si mettono in fila ogni 38 ms (massimo ~0,9 s di coda) e salgono di nota come un arpeggio */
- coin(n){if(!ready)return;const now=ctx.currentTime;if(COINQ.t<now)COINQ.t=now;const d=COINQ.t-now;if(d>.9)return;COINQ.t+=.038;
-  const m=79+(n<=10?COINL[n]:24-(n%2)*3);MT({t:.01+d,f:mf(m+12)*rp(.02),d:.25,v:.008,rat:[1,2.7]});T({t:d,type:'square',f:mf(m),d:.06,v:.028,q:['lowpass',6000]});T({t:.055+d,type:'square',f:mf(m+7),d:.18,v:.028,q:['lowpass',6000],rev:.12})},
+ coin(n,k){if(!ready)return;k=k||1;const now=ctx.currentTime;if(COINQ.t<now)COINQ.t=now;const d=COINQ.t-now;if(d>.9)return;COINQ.t+=.038;
+  const m=79+(n<=10?COINL[n]:24-(n%2)*3);MT({t:.01+d,f:mf(m+12)*rp(.02),d:.25,v:.008*k,rat:[1,2.7]});T({t:d,type:'square',f:mf(m),d:.06,v:.028*k,q:['lowpass',6000]});T({t:.055+d,type:'square',f:mf(m+7),d:.18,v:.028*k,q:['lowpass',6000],rev:.12})},
  /* moneta del premio che arriva al contatore */
  coinIn(){if(!ok('ci',40))return;T({type:'square',f:mf(91+(Math.random()*3|0)*2),d:.05,v:.022,q:['lowpass',7000]});MT({t:.01,f:mf(103),d:.12,v:.006,rat:[1,2.7]})},
  coinRare(t){const st=[[0],[0],[0,7,12],[0,4,7,12],[0,4,7,12,16,19,24]][t]||[0];st.forEach((s,i)=>T({t:i*.05,type:'square',f:mf(84+s),d:.16+.02*t,v:.026,q:['lowpass',6500],rev:.15+t*.04}));if(t>=3)MT({t:st.length*.05,f:mf(96+t),d:.6,v:.012,rat:[1,2.7,5.4],rev:.3})},
