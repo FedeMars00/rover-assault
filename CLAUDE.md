@@ -424,3 +424,7 @@ Piano completo nel doc "Rover Assault · Piano per i giudici" (https://claude.ai
 
 ## Boss Blindato — corazza ablativa
 - Solo il modificatore `blindato`: sostituiti scudi/nuclei a 75% e 35% con una riserva finita pari al 18% degli HP effettivi del boss (dopo l'eventuale x1,7 dell'Ascesa). Il 40% di ogni danno valido viene assorbito finché la riserva dura; il resto colpisce gli HP. Quattro piastre si rompono ai quarti della riserva; nessun blocco, spawn di nuclei, rigenerazione, cambio di attacco o invulnerabilità aggiuntiva. Restano le invulnerabilità originali della specie (es. inabissamento). `bsArmorBuild` aggancia modelli distinti a head/body/mant/tor/cen; `bsArmorInit` ripristina i pool, `bsArmorDamage` smista in `hitE`, `baHUD` mostra quattro segmenti e percentuale, cue `SND.bossPlate`. Bestiario aggiornato IT/EN; ID variante e salvataggi invariati. Eliminato l'extra estetico xPl casuale sui boss non blindati. Cache aggiornata.
+
+
+## Copertina schermata di ingresso
+- Solo `#menu[data-v=title]` usa la copertina `og.png` con lo stesso URL versionato dei metadati social. L'immagine include il logotipo e il sottotitolo, quindi `.tlk` resta come fallback quando l'immagine non carica e viene nascosto solo dopo `onload`. `object-fit:contain` mantiene il quadrato integro e il pulsante TOCCA PER INIZIARE rimane indipendente e localizzato. Nessun cambiamento a `mNav`, sfondo 3D del menu hub e sottoschermate, tutorial o salvataggi. Se si aggiorna la copertina OG, aggiornare anche `src` di `.titleArt` alla stessa versione.

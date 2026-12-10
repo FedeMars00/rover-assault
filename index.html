@@ -485,6 +485,17 @@ svg{display:block}
 .mv .sheet{margin-top:auto}
 .sheet.tall{max-height:calc(var(--vh) * 74)}
 .mhint{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--dim)}
+/* Copertina ufficiale: solo il titolo. L'immagine OG include già logo e sottotitolo.
+   Mantieni l'intero quadrato su display stretti; il resto dello schermo è spazio cosmico scuro.
+   Se l'asset non è disponibile, conserva il titolo HTML originale come fallback. */
+#menu[data-v=title]{background:#05060f}
+#mvTitle{position:relative;isolation:isolate}
+ #mvTitle .titleArt{position:absolute;inset:0 -14px;width:calc(100% + 28px);height:100%;object-fit:contain;object-position:center;pointer-events:none;z-index:-1;opacity:0}
+#mvTitle.artReady .titleArt{opacity:1}
+#mvTitle.artReady .tlk{display:none}
+#mvTitle .tstart{position:relative;z-index:1;align-self:center;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#mvTitle .tstart{animation:none}}
+
 /* titolo */
 .mv[data-v=title]{align-items:center;text-align:center;cursor:pointer}
 .mv[data-v=title] .tlk{margin-top:calc(var(--vh) * 6);width:min(calc(var(--aw) * .88),400px);display:flex;flex-direction:column;align-items:center}
@@ -1148,6 +1159,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
   <!-- 1. TITOLO -->
   <div class="mv" data-v="title" id="mvTitle">
+    <img class="titleArt" src="og.png?v=c3233e3c134d" alt="Rover Assault — Creature tra le stelle, su uno sfondo di galassie" width="1200" height="1200" decoding="async" fetchpriority="high" onload="this.parentElement.classList.add('artReady')" onerror="this.parentElement.classList.remove('artReady')">
     <div class="tlk">
       <div class="tmeta"><span data-en="RA-07 · ASSAULT UNIT">RA-07 · UNITÀ D'ASSALTO</span><span class="pp" id="tPips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
       <svg class="lgo" viewBox="-8 -6 316 132" role="img" aria-label="Rover Assault">
