@@ -4419,7 +4419,7 @@ function vsIntro(e,dt){const b=e.bs,q=b.iq,t=b.t,s=q.s,once=k=>!s[k]&&(s[k]=1),Z
   /* dal basso, come davanti a un idolo */const ka=Math.min(1,(t-q.I)/.8);CIN.p.set(R.x*.1,lerp(4.4,2.1,ka),lerp(9,7.2,ka));CIN.l.set(0,lerp(3,4.4,ka),-16);CIN.f=lerp(56,60,ka);
   if(t>=q.I+q.Rr+.15+q.C){cinCard(e,false);vsIntroEnd(e)}}
  return 0}
-function vsIntroEnd(e){const b=e.bs;b.st='idle';e.inv=false;b.cd=1.2;b.iy=0;b.isc=1;b.ilift=0;b.ceO=0;b.istar=0;CIN.k=0;cinOn(false);SND.musFilter(20000);ui('bossH').hidden=false;SV.vsN=(SV.vsN||0)+1;save();
+function vsIntroEnd(e){const b=e.bs;b.st='idle';e.inv=false;b.cd=1.2;b.iy=0;b.isc=1;b.ilift=0;b.ceO=0;b.istar=0;CIN.k=0;cinOn(false);SND.musFilter(20000);bhArm(.3);b.cd=Math.max(b.cd,bhDur(b.imp)+.3);SV.vsN=(SV.vsN||0)+1;save();
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>BSMOD[m].adj+': '+BSMOD[m].txt).join(' · '),'warn')},600)}
 /* filamento che ricade: anello rosso di preavviso, poi una curva di luce dalla stella fino a terra (8 tratti SG disegnati in .22 s), croce di luce all'impatto */
 function vfTick(dt){for(let i=VF.length-1;i>=0;i--){const f=VF[i];f.t+=dt;if(f.t<f.W-.24)continue;
@@ -4627,13 +4627,13 @@ function nuBeh(e,dt){const B=e.boss;if(!B||B.dead){killE(e,null);return 0}e.ang+
 function nuAnim(e,dt,yy){const r=e.r,B=e.boss;r.ring.rotation.z+=dt*4;e.m.rotation.y+=dt*2;yy+=Math.sin(e.t*3)*.2;
  if(B&&!B.dead){const dx=B.x-e.x,dz=B.z-e.z,dy=(B.y+2.5)-yy,l=Math.hypot(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2);r.beam.scale.set(.08,.08,l);r.beam.lookAt(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2)}return yy}
 function bsSpawn(e){const pl=+e.type.slice(4);if(SND.bossPl)SND.bossPl(pl);/* voce del boss: timbro del suo mondo (audio.js bossVoice) */e.bs={pl,st:'enter',t:0,cd:1.4,ph:1,seq:0,q:[],lanes:[],tt:0,t0:1};e.inv=true;e.z=-46;e.x=e.bx=0;AR.boss=e;const vt0=bsVariant(e),vt=e.bs.imp?$t('Asceso','Ascended')+(vt0?' · '+vt0:''):vt0;e.bs.vt=vt;if(e.bs.imp){e.hp*=1.7;e.hp0=e.hp}
- ui('bossN').textContent=BOSS[pl].name;ui('bossS').textContent=vt||BOSS[pl].sub;ui('bossH').classList.toggle('var',!!vt);ui('bossH').classList.toggle('imp',!!e.bs.imp);ui('bossH').hidden=false;ui('bossH').classList.remove('p2');AR.bhp=1;AR.btr=1;
+ ui('bossN').textContent=BOSS[pl].name;ui('bossS').textContent=vt||BOSS[pl].sub;ui('bossH').classList.toggle('var',!!vt);ui('bossH').classList.toggle('imp',!!e.bs.imp);ui('bossH').classList.remove('p2');AR.bhp=1;AR.btr=1;bhArm(-1);
  shake(.2);if(pl===4){/* Vespera: cinematica d'ingresso (vsIntro) */const r=e.r;r.skyK=1;r.skyL=-1;r.eo=0;r.eoL=0;r.part=0;r.lift=0;r.hwC=0;r.hcC=0;e.bs.cs=null;e.bs.hgX=null;vsIntroStart(e)}else{SND.ar('bossRise',0);fx.portal(0,2,-40,ARACC[pl],1.2)}}
 function bsBeh(e,dt,vz){const b=e.bs,d=e.d,B=BOSS[b.pl];b.t+=dt;
  for(let i=b.q.length-1;i>=0;i--){b.q[i].t-=dt;if(b.q[i].t<=0){const f=b.q[i].f;b.q.splice(i,1);f()}}
  if(b.st==='enter'&&b.pl===4)return vsIntro(e,dt);
  if(b.st==='enter'){const u=Math.min(1,b.t/2.8);e.z=lerp(-46,-16,E.outC(u));if(b.pl!==4&&Math.random()<dt*30)fx.smoke(rnd(-2.5,2.5),.2,e.z+rnd(-1,1),PL.dust,1,1,{scroll:0});
-  if(u>=1){b.st='idle';e.inv=false;b.cd=1;shake(.4);fovKick=3;fx.ring(e.x,.06,e.z,ARACC[b.pl],7,.7);fx.flash(e.x,2,e.z,ARACC[b.pl],5,.35);SND.ar('bossRoar',e.x);banner(B.name,b.vt?$t('Variante: ','Variant: ')+b.vt:B.sub);if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>BSMOD[m].adj+': '+BSMOD[m].txt).join(' · '),'warn')},1400)}return 0}
+  if(u>=1){b.st='idle';e.inv=false;b.cd=1;shake(.4);fovKick=3;fx.ring(e.x,.06,e.z,ARACC[b.pl],7,.7);fx.flash(e.x,2,e.z,ARACC[b.pl],5,.35);SND.ar('bossRoar',e.x);/* niente cartello col nome: lo presenta la barra della vita, che entra col ruggito (bhArm) */bhArm(.12);b.cd=bhDur(b.imp)+.25;if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>BSMOD[m].adj+': '+BSMOD[m].txt).join(' · '),'warn')},1400)}return 0}
  if(b.shield){if(!enemies.some(n=>n.type==='nucleo'&&!n.dead&&n.boss===e)){b.shield=false;e.inv=false;e.r.xSh.visible=false;fx.ring(e.x,2,e.z,0x00e5ff,6,.5);fx.flash(e.x,2.5,e.z,0xffffff,4,.3);shake(.3);SND.ar('bossPhase',e.x);banner($t('Scudo distrutto','Shield down'),'');b.st='rec';b.tt=.8}else{e.r.xSh.rotation.y+=dt*.8;e.r.xSh.material.opacity=.18+.1*Math.sin(T*8);return 0}}
  if(bsHas(b,'blindato')&&!b.sh1&&e.hp<e.hp0*.75&&b.st!=='enter'){b.sh1=1;bsShield(e);return 0}
  if(bsHas(b,'blindato')&&!b.sh2&&e.hp<e.hp0*.35){b.sh2=1;bsShield(e);return 0}
@@ -4849,12 +4849,37 @@ function bsDie(e){const b=e.bs,B=BOSS[b.pl];AR.boss=null;arWarnHide();wormClear(
  AR.chain={x:e.x,z:e.z,n:12,t:0,pl:b.pl,imp:b.imp};AR.slowT=performance.now()+1100;timeScale=.3;SND.ar('bossDie',e.x);flashScreen('#ffffff',.8,.6);shake(.5);hitstop=.12;HAPT.bossBlow();
  for(const o of enemies)if(!o.dead&&!o.d.boss&&!o.d.crate)killE(o,null);for(const q of eshots)put(q.k,q.m);eshots.length=0;
  SV.bossK=(SV.bossK||0)+1;run.boss=(run.boss||0)+1}
-function arBossUI(){const e=AR.boss;if(!e)return;const f=clamp(e.hp/e.hp0,0,1);AR.bhp=f;AR.btr=Math.max(f,damp(AR.btr,f,3,1/60));ui('bossI').style.transform=`scaleX(${f})`;ui('bossTr').style.transform=`scaleX(${AR.btr})`}
+/* Barra della vita del boss: entra DOPO il boss, in quattro tempi (tempi in BHT, scalati per l'Ascesa):
+   attesa (il boss arriva, cartello) -> la cornice si apre dal centro -> il nome si scrive -> la vita si carica da sinistra a destra
+   a scatti, con 12 tacche sonore che salgono di nota e accelerano, una testina bianca sul fronte e le tacche dei quarti che si accendono
+   al passaggio -> aggancio (lampo, sobbalzo, riflesso che corre sulla barra, colpo sordo e accordo, vibrazione). Tutto a tempo di gioco
+   (si ferma in pausa). Se il boss viene colpito mentre la barra si carica, mostra il minimo tra carica e vita reale. */
+const BHT={open:.22,name:.42,fill:1.25,lock:.5,n:12},BH={t:0,on:0,ph:0,tk:0,q:0,k:-1,i:'',tr:'',hd:''};
+const BHRM=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bhDur=imp=>(BHT.open+BHT.name+BHT.fill)*(imp?1.3:1);
+function bhArm(d){const h=ui('bossH');h.classList.remove('go','fl','lk','q1','q2','q3');h.hidden=true;BH.on=d>=0?1:0;BH.t=-Math.max(0,d);BH.ph=0;BH.tk=0;BH.q=0;BH.k=-1;BH.i=BH.tr=BH.hd='';
+ if(BHRM&&BH.on){BH.t=99}}
+function bhStep(dt,imp){const T=BHT,s=imp?1.3:1,t0=T.open*s,t1=t0+T.name*s,t2=t1+T.fill*s,h=ui("bossH");BH.t=window.__bhT!=null?window.__bhT:BH.t+dt;const t=BH.t;
+ if(t<0)return 0;
+ if(BH.ph===0){BH.ph=1;h.hidden=false;h.style.setProperty('--bs',s);void h.offsetWidth;h.classList.add('go');if(t<t2)SND.ar('bhOpen',0,imp?1:0)}
+ if(t<t1)return 0;
+ if(BH.ph===1){BH.ph=2;h.classList.add('fl');if(t<t2)SND.ar('bhCharge',0,T.fill*s)}
+ if(t<t2){const u=(t-t1)/(T.fill*s),k=Math.pow(u,1.35),n=Math.floor(k*T.n);
+  for(;BH.tk<n;BH.tk++)SND.ar('bhTick',0,BH.tk/T.n,imp?1:0);
+  const q=Math.floor(k*4);if(q>BH.q){BH.q=q;if(q<4)h.classList.add('q'+q)}
+  return Math.floor(k*48)/48}
+ if(BH.ph===2){BH.ph=3;h.classList.remove('fl');h.classList.add('lk','q1','q2','q3');if(t<t2+.5){SND.ar('bhLock',0,imp?1:0);HAPT.play(imp?[16,40,12]:[10],1);if(imp)shake(.12)}}
+ if(t>t2+T.lock){BH.on=0;h.classList.remove('lk')}
+ return 1}
+function arBossUI(dt){const e=AR.boss;if(!e)return;const f=clamp(e.hp/e.hp0,0,1);AR.bhp=f;let k=1;if(BH.on)k=bhStep(dt||0,!!e.bs.imp);if(BH.on&&BH.ph===0)return;
+ const v=Math.min(f,k);AR.btr=k<1?v:Math.max(f,damp(AR.btr,f,3,dt||1/60));
+ const si=`scaleX(${v.toFixed(4)})`,st=`scaleX(${AR.btr.toFixed(4)})`,sh=`translateX(${(v*100).toFixed(2)}%)`;
+ if(si!==BH.i){BH.i=si;ui('bossI').style.transform=si}if(st!==BH.tr){BH.tr=st;ui('bossTr').style.transform=st}if(k<1&&sh!==BH.hd){BH.hd=sh;ui('bossHd').style.transform=sh}}
 function arTick(dt){
  if(AR.slowT&&performance.now()>AR.slowT){AR.slowT=0;if(!dying)timeScale=1}
  if(phase==='arena'&&arena&&!dying&&state==='play'){
   if(!AR.boss&&!arena.bd&&arena.pause<=0&&arena.wave>0){AR.hzT-=dt;if(AR.hzT<=0){AR.hzT=rnd(3.4,5.6)/(1+.1*cycle);arHazard(Math.random()<.6?R.x:LANES[rint(0,4)],0)}}}
- arHzUpd(dt);wormTick(dt);vineTick(dt);vfTick(dt);arBossUI();
+ arHzUpd(dt);wormTick(dt);vineTick(dt);vfTick(dt);arBossUI(dt);
  const c=AR.chain;if(c){c.t+=dt;if(c.t>=.11){c.t=0;c.n--;const x=c.x+rnd(-2,2),y=rnd(.5,3.5),z=c.z+rnd(-1.2,1.2),k=rnd(.6,1.2);explode(x,y,z,pick(BOSS[c.pl].lane),k,{debris:BOSS[c.pl].deb});SND.boom(x,z,1,true);shake(.12);if(c.n>0)HAPT.bossPop((k-.6)/.6);
    if(c.n<=0){AR.chain=null;explode(c.x,1.5,c.z,ARACC[c.pl],2,{debris:BOSS[c.pl].deb});fx.ring(c.x,.06,c.z,0xffffff,9,.7);fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
     for(let i=0;i<24;i++)spawnCoin(c.x+rnd(-2,2),c.z+rnd(-1,1)+6,coinVal()*2,true);banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.imp){impUnlock();/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4);flashScreen('#3a0004',.55,1);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}

@@ -760,6 +760,13 @@ const ARS={
  column3(p){N({d:.7,v:.2,q:['lowpass',1800,240],pan:p,dst:true,rev:.3});T({type:'sine',f:110,f2:38,d:.5,v:.3});grains(12,.6,{v:.04,pan:p,q:['highpass',3500]})},
  column4(p){FM({f:220,f2:1400,d:.5,v:.05,ratio:1.5,idx:5,pan:p,rev:.4});N({d:.45,v:.12,q:['bandpass',1500,0,1],pan:p,dst:true});T({type:'sine',f:70,d:.4,v:.25})},
  bossAlarm(p){for(let i=0;i<4;i++){T({t:i*.32,type:'sawtooth',f:mf(57),f2:mf(64),d:.28,v:.05,q:['lowpass',2400],rev:.3});T({t:i*.32,type:'square',f:mf(45),d:.28,v:.04,q:['lowpass',900]})}},
+ /* entrata della barra del boss (src_arena bhStep): apertura, carica sotto le tacche, tacca (k 0..1 sale di nota), aggancio */
+ bhOpen(p,imp){T({type:'square',f:imp?180:320,f2:imp?700:1250,d:.13,v:.018,q:['lowpass',2600]});N({d:.05,v:.05,q:['bandpass',3200,0,2]});T({t:.11,type:'sine',f:imp?mf(40):mf(52),d:.09,v:.07})},
+ bhCharge(p,dur){T({type:'sawtooth',f:mf(36),f2:mf(48),d:dur,v:.018,a:dur*.6,q:['lowpass',260,1300]});N({d:dur,v:.025,a:dur*.8,q:['bandpass',600,2400,3]})},
+ bhTick(p,k,imp){const m=(imp?50:62)+Math.round(k*15);T({type:'square',f:mf(m),d:.035,v:.02,q:['lowpass',3800]});T({type:'sine',f:mf(m-12),d:.05,v:.03})},
+ bhLock(p,imp){T({type:'sine',f:imp?90:120,f2:imp?34:46,d:.38,v:.24});N({d:.14,v:.07,q:['bandpass',2400,0,1]});
+  (imp?[52,53,59,64]:[64,71,76,83]).forEach((m,i)=>T({t:.02+i*.025,type:'triangle',f:mf(m),d:.7,v:imp?.024:.019,a:.01,rev:.55}));
+  if(imp)T({type:'sawtooth',f:mf(28),d:.6,v:.05,q:['lowpass',380],dst:true})},
  bossRise(p){bossVoice('rise',p);N({d:2.8,v:.18,a:1.2,q:['lowpass',200,900],rev:.4,dst:true});T({type:'sawtooth',f:35,f2:70,d:2.8,v:.08,a:1,q:['lowpass',300],dst:true});for(let i=0;i<8;i++)T({t:.3+i*.3,type:'sine',f:60,f2:30,d:.25,v:.18})},
  bossRoar(p){bossVoice('roar',p);N({d:1.2,v:.35,a:.05,q:['bandpass',380,140,.8],pan:p,dst:true,rev:.5});T({type:'sawtooth',f:140,f2:55,d:1.1,v:.12,vib:[9,18],dst:true,pan:p});T({type:'sine',f:55,f2:28,d:1.2,v:.4});[0,3,7].forEach(s=>T({t:.05,type:'square',f:mf(40+s),d:1.2,v:.03,q:['lowpass',1200],rev:.5}))},
  bossPhase(p){bossVoice('roar',p);[0,6,12].forEach((s,i)=>T({t:i*.1,type:'sawtooth',f:mf(52+s),d:.9,v:.05,q:['lowpass',2600],rev:.5,dst:true}));N({d:1,v:.2,q:['lowpass',900,100],rev:.5,dst:true});T({type:'sine',f:50,f2:25,d:1,v:.35})},
