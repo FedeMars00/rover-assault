@@ -33,7 +33,7 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=8e2d66c48942" as="script">
+<link rel="preload" href="game.js?v=77bc51b0a95c" as="script">
 <link rel="preload" href="audio.js?v=db90edb27d43" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -702,9 +702,9 @@ html[lang=en] .ar.on::after{content:"EQUIPPED"}
 .st3 span{display:flex;flex-direction:column;font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--dim);background:#111;padding:3px 4px}
 .st3 b{font-size:13px;color:#fff;letter-spacing:0;text-transform:capitalize}
 .bub{cursor:pointer}
-.bst{display:flex;gap:4px;margin-top:4px}
-.bst .bc{width:20px;height:20px;display:grid;place-items:center;color:var(--bc);border:2px solid var(--bc);background:#000;animation:orb 1.2s steps(2) infinite}
-.bst .bc svg{width:14px;height:14px}
+.bst{display:flex;gap:3px;position:absolute;top:5px;left:46px;height:18px;align-items:center;pointer-events:none}.bst[hidden]{display:none}
+.bst .bq{flex:none;box-sizing:border-box;width:18px;height:18px;display:grid;place-items:center;color:var(--bc);border:2px solid var(--bc);background:#000;animation:orb 1.2s steps(2) infinite}
+.bst .bq svg{width:12px;height:12px}
 .items{display:grid;gap:14px;padding:3px}
 .it{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;--b:#4a4a4a;box-shadow:4px 4px 0 0 #000;animation:iup .25s steps(4) backwards}
 .it .ic{width:38px;height:38px;display:grid;place-items:center;background:repeating-conic-gradient(#1a1a1a 0 25%,#000 0 50%) 0 0/4px 4px;color:var(--ic);border:2px solid var(--ic)}
@@ -1049,6 +1049,8 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 #over #oDeath{margin:0 0 4px}#over #oDeath p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 #over .btn.go{margin-top:9px;padding:calc(var(--vh) * 1.6) 6px calc(var(--vh) * 1.4);flex:none}
 #over #revB{white-space:nowrap;letter-spacing:.08em;font-size:15px}#over .stats.sm{margin-top:10px}#over .stats.sm div{padding:6px 9px 5px}#over .stats.sm b{font-size:20px}
+/* SALUTE CRITICA sotto la barra del percorso (prima finiva sopra GIRO) */
+#crit{top:calc(var(--pt) + 98px);z-index:1}
 #app{overflow:hidden}
 
 /* scheda di rotta del volo, nella banda nera in basso */
@@ -1302,6 +1304,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
 <script src="audio.js?v=db90edb27d43"></script>
-<script src="game.js?v=8e2d66c48942"></script>
+<script src="game.js?v=77bc51b0a95c"></script>
 </body>
 </html>
