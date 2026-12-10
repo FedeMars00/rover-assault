@@ -33,7 +33,7 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=e2740a45fe3d" as="script">
+<link rel="preload" href="game.js?v=14d68c2e6ce7" as="script">
 <link rel="preload" href="audio.js?v=db90edb27d43" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -509,7 +509,7 @@ svg{display:block}
 
 /* titolo */
 .mv[data-v=title]{align-items:center;text-align:center;cursor:pointer}
-.mv[data-v=title] .tlk{margin-top:calc(var(--vh) * 14.5);width:min(calc(var(--aw) * .88),400px);display:flex;flex-direction:column;align-items:center}
+.mv[data-v=title] .tlk{margin-top:calc(var(--vh) * 7);width:min(calc(var(--aw) * .92),440px);display:flex;flex-direction:column;align-items:center}
 /* logotipo: lettere su misura (smussi a 45 gradi), estrusione retinata come il rendering del gioco, la O e' la visiera del rover */
 .lgo{display:block;width:100%;height:auto;overflow:visible}
 .tmeta{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4% 6px;padding-bottom:4px;border-bottom:2px solid #fff;font-size:10px;font-weight:800;letter-spacing:.22em;color:#fff;text-shadow:0 2px 0 #000;box-shadow:0 2px 0 #000}
@@ -1294,6 +1294,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
 <script src="audio.js?v=db90edb27d43"></script>
-<script src="game.js?v=e2740a45fe3d"></script>
+<script src="game.js?v=14d68c2e6ce7"></script>
 </body>
 </html>

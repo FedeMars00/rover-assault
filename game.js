@@ -3846,7 +3846,7 @@ function tspBuild(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x0
   /* polvere: puntini scuri opachi sul bordo interno dei bracci, appena davanti al disco (verso la camera): danno profondita' alla spirale */
   const D=[],Dc=[];for(let k=0;k<760;k++){const r=.12+Math.pow(rnd(),.9)*.75,a=k%2,th=arm(r,a)-.3+gs()*.07,R=r*RR;put(D,Dc,Math.cos(th)*R,.55+gs()*.25,Math.sin(th)*R,rnd()<.5?0x070912:0x0d1124)}
   const mk=(P,Q,sz)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Q,3));return new THREE.Points(g,new THREE.PointsMaterial({size:sz,sizeAttenuation:false,vertexColors:true,fog:false}))};
-  const gx=new THREE.Group();gx.position.set(6,-23,-160);gx.rotation.set(.98,0,-.34);sc.add(gx);TSP.gx=gx;TSP.gal=new THREE.Group();gx.add(TSP.gal);TSP.gal.add(mk(A,Ac,1));TSP.galB=mk(B,Bc,2);TSP.gal.add(TSP.galB);TSP.gal.add(mk(D,Dc,2));
+  const gx=new THREE.Group();gx.position.set(6,-14,-160);gx.rotation.set(.98,0,-.34);sc.add(gx);TSP.gx=gx;TSP.gal=new THREE.Group();gx.add(TSP.gal);TSP.gal.add(mk(A,Ac,1));TSP.galB=mk(B,Bc,2);TSP.gal.add(TSP.galB);TSP.gal.add(mk(D,Dc,2));
   const sm=(c0,c1)=>new THREE.SpriteMaterial({map:gxTex(c0,c1),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false});
   const disk=new THREE.Sprite(sm('rgba(70,100,200,.55)','rgba(30,45,120,.25)'));disk.position.copy(gx.position);disk.scale.set(96,50,1);disk.material.rotation=.34;sc.add(disk);TSP.disk=disk;
   const core=new THREE.Sprite(sm('rgba(255,236,200,1)','rgba(255,150,80,.4)'));core.position.copy(gx.position);core.scale.set(22,15,1);core.material.rotation=.34;sc.add(core);TSP.core=core}
