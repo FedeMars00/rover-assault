@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.8 · 2026-12-10';
+const VERSION='1.1.9 · 2026-12-10';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -3860,30 +3860,73 @@ const bxIcon=role=>`<svg viewBox="0 0 24 24" fill="currentColor">${BXIC[role]||B
 let bxPl=null;
 function bxPips(v,th){let n=1;for(const t of th)if(v>t)n++;return Math.min(5,n)}
 function renderBX(){if(DEV_BX&&!SV.devBx){SV.devBx=1;for(let p=0;p<5;p++)for(const id of bxList(p))SV.bx[id]={k:1e6};save()}
+ if(DEV_BX&&!SV.devBxv){SV.devBxv=1;SV.bxv=SV.bxv||{};for(let p=0;p<5;p++){const o=SV.bxv['boss'+p]||(SV.bxv['boss'+p]={});for(const k of BXVO)o[k]=1;o.imp=1}save()}
  if(bxPl==null)bxPl=SV.planet;const pl=bxPl,P0=PLANETS[pl],list=bxList(pl);
- const chips=PLANETS.map((p,i)=>`<button class="bxc${i===pl?' on':''}" data-pl="${i}"${i<SV.planets?'':' disabled'}>${i<SV.planets?p.name.toUpperCase():'???'}</button>`).join('');
+ const chips=PLANETS.map((p,i)=>{const un=i<SV.planets,L=bxList(i),sn=L.filter(id=>SV.bx[id]).length,dn=L.filter(id=>{const r=SV.bx[id],q=bxInfo(id);return r&&r.k>=q.k}).length;
+  return `<button class="bxc${i===pl?' on':''}${un&&dn===L.length?' ok':''}" data-pl="${i}"${un?'':' disabled'} aria-label="${un?p.name+' '+sn+'/'+L.length:'???'}">${un?p.name.toUpperCase():'???'}<span class="bp"><i style="width:${un?Math.round(sn/L.length*100):0}%"></i></span></button>`}).join('');
  const seen=list.filter(id=>SV.bx[id]).length;
  const cards=list.map(id=>{const i=bxInfo(id),rec=SV.bx[id],boss=id.startsWith('boss'),c=hex(i.d.acc);
   if(!rec)return `<button class="bc un${boss?' boss':''}" disabled><span class="ic">${bxIcon(boss?'Boss':'_')}</span><b>???</b><small>${$t('Non ancora avvistato','Not yet sighted')}</small></button>`;
   const full=rec.k>=i.k,pct=Math.min(100,Math.round(rec.k/i.k*100));
   return `<button class="bc${full?' ok':''}${boss?' boss':''}" data-id="${id}" style="--c:${c}"><span class="ic">${bxIcon(i.role)}</span><b>${i.name}</b><small>${roleT(i.role)}</small><span class="pg"><i style="width:${pct}%"></i></span></button>`}).join('');
- ui('bxV').innerHTML=`<div class="bxPl">${chips}</div><div class="bxLore"><b>${P0.name} · ${$t('come si vive','life here')}</b>${PLORE[pl]}<span class="bxCnt">${seen} / ${list.length} ${$t('specie avvistate','species sighted')}</span></div><div class="bxG">${cards}</div>`;
+ const dots=SV.planets>1?`<div class="bxSw" aria-hidden="true">${PLANETS.slice(0,SV.planets).map((p,i)=>`<i class="${i===pl?'on':''}"></i>`).join('')}<span>${$t('SCORRI PER CAMBIARE PIANETA','SWIPE TO CHANGE PLANET')}</span></div>`:'';
+ ui('bxV').innerHTML=`<div class="bxPl">${chips}</div>${dots}<div class="bxLore"><b>${P0.name} · ${$t('come si vive','life here')}</b>${PLORE[pl]}<span class="bxCnt">${seen} / ${list.length} ${$t('specie avvistate','species sighted')}</span></div><div class="bxG">${cards}</div>`;
 }
-ui('bxV').addEventListener('click',e=>{const c=e.target.closest('.bxc');if(c&&!c.disabled){audio();SND.home('planet',+c.dataset.pl);bxPl=+c.dataset.pl;renderBX();return}
+/* cambio pianeta: scheda in alto o scorrimento orizzontale sulla lista (con scivolata nel verso del gesto; ai bordi un piccolo urto) */
+function bxGoPl(j,dir){const v=ui('bxV');if(j<0||j>=SV.planets||j===bxPl){v.style.setProperty('--bx',(dir>0?-10:10)+'px');retrig(v,'bump');return false}
+ audio();SND.home('planet',j);dir=dir||(j>bxPl?1:-1);bxPl=j;renderBX();v.classList.remove('sl-l','sl-r');void v.offsetWidth;v.classList.add(dir>0?'sl-l':'sl-r');
+ const sc=v.closest('.tp');if(sc)sc.scrollTop=0;return true}
+{let sx=0,sy=0,st=0,on=false,sw=false;const v=ui('bxV');
+ v.addEventListener('pointerdown',e=>{if(e.target.closest('.bxPl'))return;sx=e.clientX;sy=e.clientY;st=performance.now();on=true;sw=false});
+ v.addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!sw&&Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx))on=false;else if(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)*1.4)sw=true});
+ const end=e=>{if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(sw&&Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4){bxSwiped=performance.now();bxGoPl(bxPl+(dx<0?1:-1),dx<0?1:-1)}};
+ v.addEventListener('pointerup',end);v.addEventListener('pointercancel',()=>{on=false})}
+let bxSwiped=0;
+ui('bxV').addEventListener('click',e=>{if(performance.now()-bxSwiped<350)return;const c=e.target.closest('.bxc');if(c&&!c.disabled){bxGoPl(+c.dataset.pl);return}
  const b=e.target.closest('.bc');if(b&&b.dataset.id){audio();SND.home('dossier');bxOpen(b.dataset.id)}});
-function bxOpen(id){const i=bxInfo(id),rec=SV.bx[id];if(!i||!rec)return;const full=rec.k>=i.k,c=hex(i.d.acc),boss=id.startsWith('boss');
+/* dossier sfogliabile: creature avvistate dello stesso pianeta, nell'ordine della lista (frecce sul riquadro 3D, scorrimento sul testo, frecce da tastiera) */
+let bxCur=null;const bxNav=pl=>bxList(pl).filter(id=>SV.bx[id]);
+function bxStep(d){if(!bxCur)return;const L=bxNav(bxInfo(bxCur).pl),k=L.indexOf(bxCur);if(L.length<2)return;audio();SND.home('dossier');bxOpen(L[(k+d+L.length)%L.length],d)}
+/* varianti dei boss: descrizioni e anteprima sul modello 3D (gruppi xPl/xOrb/xHorn/xSpk/xImp di bsExtras) */
+const BXVD={blindato:['Si chiude in uno scudo e richiama tre nuclei: finche’ non li distruggi e’ invulnerabile.','Shields itself and calls three cores: it can’t be hurt until you destroy them.'],
+ vorticoso:['Raffiche a spirale in tutte le direzioni: muoviti seguendo il giro dei colpi.','Spiral volleys in every direction: move with the rotation of the shots.'],
+ evocatore:['I rinforzi che chiama sono d’élite, con piu’ del doppio della vita.','The reinforcements it calls are elite, with more than double health.'],
+ tempestoso:['La pioggia di colpi dall’alto e’ raddoppiata, con un colpo in piu’ sulla tua corsia.','Twice the rain from above, with an extra hit on your lane.'],
+ martellante:['Piu’ grande e pesante: colpisce a ondate.','Bigger and heavier: it strikes in waves.'],
+ impetuoso:['Piu’ piccolo e rapido: carica di lato.','Smaller and faster: it charges sideways.'],
+ rabbioso:['Entra in furia prima, gia’ a due terzi della vita.','Goes into rage early, at two thirds of its health.'],
+ imp:['Ogni 5 giri. Vita x1,7, sempre rabbioso, attacco Nova e colpi dell’abisso che accecano. Battuto la prima volta, apre il pianeta successivo.','Every 5 loops. Health x1.7, always enraged, Nova attack and abyss shots that blind. Beat it once to open the next planet.']};
+const BXVO=['blindato','vorticoso','evocatore','tempestoso','martellante','impetuoso','rabbioso'];
+function bxVarLook(key){const m=BXV.m,r=m&&m.userData.r;if(!r||!r.xImp)return;const d=BXV.e.d;
+ for(const k of['xSpk','xPl','xOrb','xHorn','xSh','xImp'])r[k].visible=false;r.bM.color.setHex(d.col);r.accM.color.setHex(d.acc).multiplyScalar(HG);r.g.scale.setScalar(1.45);
+ if(key==='imp'){r.xImp.visible=true;r.xImp.position.set(0,BSAN[+BXV.id.slice(4)].top+.8,0);r.impT.rotation.x=.22;r.xImp.scale.setScalar(.85);r.bM.color.multiplyScalar(.5);r.accM.color.setHex(0xc0001a).multiplyScalar(HG)}
+ else if(key&&BSMOD[key]){const M2=BSMOD[key];if(M2.look)r[M2.look].visible=true;if(M2.sc)r.g.scale.setScalar(1.45*M2.sc);if(key==='blindato')r.xSh.visible=true}
+ BXV.piv.scale.setScalar(BXV.f.k*(key==='imp'?.8:key==='martellante'?.92:1));/* l'aureola dell'Ascesa resta dentro il riquadro */BXV.drawn=0;const t=ui('bxVt');t.textContent=key?(key==='imp'?$t('ASCESO','ASCENDED'):BSMOD[key].adj.toUpperCase()):''}
+function bxVars(id){const o=(SV.bxv||{})[id]||{},n=BXVO.filter(k=>o[k]).length+(o.imp?1:0);
+ const b=(k,cls)=>{const seen=!!o[k],nm=k==='imp'?$t('Asceso','Ascended'):BSMOD[k].adj,ds=BXVD[k];
+  return seen?`<button type="button" class="bxVb ${cls||''}" data-var="${k}"><b>${nm}</b><small>${$t(ds[0],ds[1])}</small></button>`
+   :`<button type="button" class="bxVb lk ${cls||''}" disabled><b>???</b><small>${k==='imp'?$t('Compare al giro 5','Appears on loop 5'):$t('Non ancora incontrata · dal giro 2','Not met yet · from loop 2')}</small></button>`};
+ return `<div class="bxSec"><h4>${$t('Varianti','Variants')} · ${n} / ${BXVO.length+1}</h4><p>${$t('Dal giro 2 il boss arriva con 1-3 modifiche, colori e pezzi nuovi. Tocca una variante vista per mostrarla sul modello.','From loop 2 the boss comes with 1-3 modifiers, new colours and parts. Tap a variant you have met to show it on the model.')}</p><div class="bxVar"><button type="button" class="bxVb base on" data-var=""><b>${$t('Forma base','Base form')}</b><small>${$t('Come appare al primo giro.','As it appears on loop 1.')}</small></button>${BXVO.map(k=>b(k)).join('')}${b('imp','imp')}</div></div>`}
+function bxOpen(id,dir){const i=bxInfo(id),rec=SV.bx[id];if(!i||!rec)return;bxCur=id;const full=rec.k>=i.k,c=hex(i.d.acc),boss=id.startsWith('boss');const NL=bxNav(i.pl),nk=NL.indexOf(id);
  const d=i.d,st=[[$t('Resistenza','Toughness'),boss?5:bxPips(d.hp,[12,30,70,150])],[$t('Danno','Damage'),bxPips(d.dmg,[10,16,22,28])],[$t('Velocità','Speed'),boss?2:bxPips(d.spd+(d.zig?3:0),[.5,2.5,4,6])]];
  const pane=ui('bxD').querySelector('.pn');pane.style.setProperty('--c',c);
- ui('bxT').innerHTML=`<div class="bxH"><span class="bxTag">${PLANETS[i.pl].name} · ${roleT(i.role)}</span><h3>${i.name}</h3></div><p class="bxS">${i.short}</p>`+
-  (full?`<div class="bxSt">${st.map(s=>`<div><span>${s[0]}</span><span class="pp">${[1,2,3,4,5].map(n=>`<i class="${n<=s[1]?'on':''}"></i>`).join('')}</span></div>`).join('')}</div>${bxAtk(d)}<div class="bxSec"><h4>${$t('Origine','Origin')}</h4><p>${i.lore}</p></div><div class="bxSec"><h4>${$t('Come affrontarlo','How to beat it')}</h4><p>${i.tip}</p></div><p class="bxKc">${rec.k} ${$t('esemplari abbattuti','taken down')}</p>`
+ ui('bxT').innerHTML=`<div class="bxH"><span class="bxTag">${PLANETS[i.pl].name} · ${roleT(i.role)}<em>${nk+1} / ${NL.length}</em></span><h3>${i.name}</h3></div><p class="bxS">${i.short}</p>`+
+  (full?`<div class="bxSt">${st.map(s=>`<div><span>${s[0]}</span><span class="pp">${[1,2,3,4,5].map(n=>`<i class="${n<=s[1]?'on':''}"></i>`).join('')}</span></div>`).join('')}</div>${bxAtk(d)}${boss?bxVars(id):''}<div class="bxSec"><h4>${$t('Origine','Origin')}</h4><p>${i.lore}</p></div><div class="bxSec"><h4>${$t('Come affrontarlo','How to beat it')}</h4><p>${i.tip}</p></div><p class="bxKc">${rec.k} ${$t('esemplari abbattuti','taken down')}</p>`
    :`<div class="bxLk"><b>${$t('Dossier incompleto','Incomplete dossier')}</b>${$t(`Abbatti ancora ${i.k-rec.k} ${i.k-rec.k===1?'esemplare':'esemplari'} per scoprire origine, statistiche e come affrontarlo.`,`Take down ${i.k-rec.k} more to unlock its origin, stats and how to beat it.`)}<span class="pg"><i style="width:${Math.round(rec.k/i.k*100)}%"></i></span><small>${rec.k} / ${i.k}</small></div>`);
- ui('bxD').hidden=false;retrig(pane,'in');bxvShow(id)}
+ const wasOpen=!ui('bxD').hidden;ui('bxD').hidden=false;if(dir&&wasOpen){const t=ui('bxT');t.classList.remove('sw-l','sw-r');void t.offsetWidth;t.classList.add(dir>0?'sw-l':'sw-r');pane.scrollTop=0}else retrig(pane,'in');
+ for(const b of[ui('bxPrev'),ui('bxNext')])b.hidden=NL.length<2;bxvShow(id);BXV.id=id;if(boss)bxVarLook('');ui('bxVt').textContent=''}
+ui('bxPrev').addEventListener('click',e=>{e.stopPropagation();bxStep(-1)});ui('bxNext').addEventListener('click',e=>{e.stopPropagation();bxStep(1)});
+ui('bxT').addEventListener('click',e=>{const v=e.target.closest('.bxVb');if(!v||v.disabled)return;audio();SND.home('toggle',1);ui('bxT').querySelectorAll('.bxVb').forEach(x=>x.classList.toggle('on',x===v));bxVarLook(v.dataset.var);
+ const st=ui('bxStage');if(st&&v.dataset.var){const pn=ui('bxD').querySelector('.pn');pn.scrollTo({top:0,behavior:'smooth'})}});
+{let sx=0,sy=0,st=0,on=false;const t=ui('bxT');t.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sx=e.clientX;sy=e.clientY;st=performance.now();on=true});
+ t.addEventListener('pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)bxStep(dx<0?1:-1)});
+ t.addEventListener('pointercancel',()=>{on=false})}
 /* dossier: il colpo dedicato del nemico e il suo effetto sul rover */
 const ESEF={nota:'torpore',lacrima:'buio',grido:'fuoco',baccello:'spine',inchiostro:'acido',ferraglia:'spinta',abisso:'buio',gemma:'gelo',bullone:'spinta',tracciante:'emp',colata:'fuoco',zanna:'gelo',fiocco:'gelarma',aurora:'abbaglio',seme:'veleno',aculeo:'spine',bolla:'acido',linfa:'visco',masso:'spinta',lapillo:'fuoco',cenere:'cenere',meteora:'fuoco',gravita:'buio',rifrazione:'abbaglio',ombra:'risucchio',lamento:'torpore',pungiglione:'veleno',grandine:'gelo',sporamadre:'acido',fuocodrago:'fuoco',frammento:'buio'};
 function bxAtk(d){const f=d&&d.sk&&ES[d.sk];if(!f)return '';const k=ESEF[d.sk],st=STX[k];
  const chip=st?`<span class="bxEf" style="--e:${hex(st.c)}"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="currentColor">${STIC[st.ic]}</svg>${st.n}</span>`:k==='spinta'?`<span class="bxEf" style="--e:#ffb000">${$t('SPINTA','KNOCKBACK')}</span>`:'';
  return `<div class="bxSec"><h4>${$t('Attacco','Attack')} · ${f.n}</h4><p>${f.d}</p>${chip}</div>`}
-function bxClose(){ui('bxD').hidden=true;audio();SND.home('close')}
+function bxClose(){ui('bxD').hidden=true;bxCur=null;audio();SND.home('close')}
 ui('bxD').addEventListener('click',e=>{if(e.target.closest('#bxX')||e.target.classList.contains('bk'))bxClose()});
 /* USCIRE SENZA LA X: le schede (dossier del bestiario, scheda dell'armatura) si chiudono anche toccando fuori (velo .bk, gia' sopra),
    trascinando il pannello verso il basso dalla cima (il pannello segue il dito e torna su se il gesto e' corto) e con Esc.
@@ -4695,7 +4738,7 @@ function nuBuild(g,r,d){P('oct',GL(0x00e5ff),.5,.8,.5,0,0,0,g);P('oct',MS(0x2b2f
 function nuBeh(e,dt){const B=e.boss;if(!B||B.dead){killE(e,null);return 0}e.ang+=dt*(.55+(B.bs.ph>1?.25:0));const R2=BSAN[B.bs.pl].w*1.45+2.2;e.x=e.bx=B.x+Math.cos(e.ang)*R2;e.z=B.z+1.2+Math.sin(e.ang)*1.4;return 0}
 function nuAnim(e,dt,yy){const r=e.r,B=e.boss;r.ring.rotation.z+=dt*4;e.m.rotation.y+=dt*2;yy+=Math.sin(e.t*3)*.2;
  if(B&&!B.dead){const dx=B.x-e.x,dz=B.z-e.z,dy=(B.y+2.5)-yy,l=Math.hypot(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2);r.beam.scale.set(.08,.08,l);r.beam.lookAt(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2)}return yy}
-function bsSpawn(e){const pl=+e.type.slice(4);if(SND.bossPl)SND.bossPl(pl);/* voce del boss: timbro del suo mondo (audio.js bossVoice) */e.bs={pl,st:'enter',t:0,cd:1.4,ph:1,seq:0,q:[],lanes:[],tt:0,t0:1};e.inv=true;e.z=-46;e.x=e.bx=0;AR.boss=e;const vt0=bsVariant(e),vt=e.bs.imp?$t('Asceso','Ascended')+(vt0?' · '+vt0:''):vt0;e.bs.vt=vt;if(e.bs.imp){e.hp*=1.7;e.hp0=e.hp}
+function bsSpawn(e){const pl=+e.type.slice(4);if(SND.bossPl)SND.bossPl(pl);/* voce del boss: timbro del suo mondo (audio.js bossVoice) */e.bs={pl,st:'enter',t:0,cd:1.4,ph:1,seq:0,q:[],lanes:[],tt:0,t0:1};e.inv=true;e.z=-46;e.x=e.bx=0;AR.boss=e;const vt0=bsVariant(e);{/* bestiario: varianti viste di questo boss (SV.bxv) */const o=(SV.bxv||(SV.bxv={}))['boss'+pl]||(SV.bxv['boss'+pl]={});for(const m of e.bs.mods)o[m]=1;if(e.bs.imp)o.imp=1}const vt=e.bs.imp?$t('Asceso','Ascended')+(vt0?' · '+vt0:''):vt0;e.bs.vt=vt;if(e.bs.imp){e.hp*=1.7;e.hp0=e.hp}
  ui('bossN').textContent=BOSS[pl].name;ui('bossS').textContent=vt||BOSS[pl].sub;ui('bossH').classList.toggle('var',!!vt);ui('bossH').classList.toggle('imp',!!e.bs.imp);ui('bossH').classList.remove('p2');AR.bhp=1;AR.btr=1;bhArm(-1);
  shake(.2);if(pl===4){/* Vespera: cinematica d'ingresso (vsIntro) */const r=e.r;r.skyK=1;r.skyL=-1;r.eo=0;r.eoL=0;r.part=0;r.lift=0;r.hwC=0;r.hcC=0;e.bs.cs=null;e.bs.hgX=null;vsIntroStart(e)}else{SND.ar('bossRise',0);fx.portal(0,2,-40,ARACC[pl],1.2)}}
 function bsBeh(e,dt,vz){const b=e.bs,d=e.d,B=BOSS[b.pl];b.t+=dt;
@@ -5477,7 +5520,9 @@ const HOMEOUT=new Set(['ha','ar','bx','op']);
   if(e.type==='pointerup'&&state==='menu'&&HOMEOUT.has(MV.v)&&ROT.tm<10&&Math.hypot(e.clientX-ROT.tx,e.clientY-ROT.ty)<10&&performance.now()-ROT.tt<450&&ui('bxD').hidden&&ui('arD').hidden){ROT.v=0;mNav('hub');return}if(performance.now()-ROT.lt>90)ROT.v=0;ROT.v=clamp(ROT.v,-14,14)};
  mn.addEventListener('pointerup',end);mn.addEventListener('pointercancel',end)}
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!ui('arD').hidden){e.preventDefault();audio();arClose();return}if(!ui('bxD').hidden){e.preventDefault();bxClose();return}
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!ui('arD').hidden){e.preventDefault();audio();arClose();return}if(!ui('bxD').hidden){e.preventDefault();bxClose();return}}
+ if(!ui('bxD').hidden&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!(e.target&&e.target.id==='bxC')){e.preventDefault();bxStep(e.key==='ArrowRight'?1:-1);return}
+ if(e.key==='Escape'){
   if(armOpen){e.preventDefault();armSet(false);return}if(state==='pause'){e.preventDefault();ui('resB').click();return}if(state==='menu'&&MV.v!=='hub'&&MV.v!=='title'){e.preventDefault();if(MV.v==='pl'&&GX.ov){gxOv(false);return}mNav('hub');return}}
  if((e.key==='Escape'||e.key==='p'||e.key==='P')&&(state==='play'||state==='count'||state==='hold')){e.preventDefault();pauseGame();return}keys[e.key]=true;if(state==='hold'&&(e.key===' '||e.key==='ArrowLeft'||e.key==='ArrowRight'))liftResume();if(e.key===' '){e.preventDefault();if(state==='wait')beginCount();else if(state==='evo'&&evo&&evo.ready)resumeEvo()}const n=+e.key;if(n>0){const o=WORDER.filter(i=>SV.weapons[i]);if(o[n-1])selectW(o[n-1])}});
 addEventListener('keyup',e=>{keys[e.key]=false});
