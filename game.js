@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.7 · 2026-12-10';
+const VERSION='1.1.8 · 2026-12-10';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -3885,6 +3885,18 @@ function bxAtk(d){const f=d&&d.sk&&ES[d.sk];if(!f)return '';const k=ESEF[d.sk],s
  return `<div class="bxSec"><h4>${$t('Attacco','Attack')} · ${f.n}</h4><p>${f.d}</p>${chip}</div>`}
 function bxClose(){ui('bxD').hidden=true;audio();SND.home('close')}
 ui('bxD').addEventListener('click',e=>{if(e.target.closest('#bxX')||e.target.classList.contains('bk'))bxClose()});
+/* USCIRE SENZA LA X: le schede (dossier del bestiario, scheda dell'armatura) si chiudono anche toccando fuori (velo .bk, gia' sopra),
+   trascinando il pannello verso il basso dalla cima (il pannello segue il dito e torna su se il gesto e' corto) e con Esc.
+   Il canvas 3D del bestiario e i controlli dentro il pannello non avviano il gesto. */
+function sheetSwipe(root,close){const pn=root.querySelector('.pn');let y0=null,x0=0,dy=0,id=null,t0=0,on=false;
+ pn.addEventListener('pointerdown',e=>{const g=!!e.target.closest('.grab');if(!g&&(e.target.closest('canvas,input,button')||pn.scrollTop>2))return;y0=e.clientY;x0=e.clientX;dy=0;id=e.pointerId;t0=performance.now();on=false});
+ pn.addEventListener('pointermove',e=>{if(e.pointerId!==id||y0==null)return;const d=e.clientY-y0;
+  if(!on){if(Math.abs(e.clientX-x0)>14&&Math.abs(e.clientX-x0)>Math.abs(d)){y0=null;return}if(d>10&&(pn.scrollTop<=2||e.target.closest('.grab'))){on=true;try{pn.setPointerCapture(id)}catch(_){}pn.style.transition='none'}else return}
+  dy=Math.max(0,d);pn.style.transform=`translateY(${dy}px)`;const bk=root.querySelector('.bk');if(bk)bk.style.opacity=String(Math.max(.25,1-dy/400))});
+ const end=e=>{if(e.pointerId!==id)return;id=null;if(!on){y0=null;return}on=false;y0=null;const fast=dy>40&&performance.now()-t0<260,bk=root.querySelector('.bk');
+  pn.style.transition='transform .16s steps(4)';if(dy>110||fast){pn.style.transform=`translateY(${Math.max(dy,pn.offsetHeight)}px)`;setTimeout(()=>{close();pn.style.transform='';pn.style.transition='';if(bk)bk.style.opacity=''},140)}else{pn.style.transform='';if(bk)bk.style.opacity='';setTimeout(()=>{pn.style.transition=''},170)}};
+ pn.addEventListener('pointerup',end);pn.addEventListener('pointercancel',end)}
+sheetSwipe(ui('bxD'),bxClose);sheetSwipe(ui('arD'),()=>{audio();if(state==='menu')SND.home('close');else SND.tab();arClose()});
 
 /* anteprima 3D della creatura (giradischi): retinatura e tavolozza del suo pianeta, si ruota col dito.
    Tutte le creature hanno la stessa grandezza apparente (area media della sagoma misurata sulla GPU una volta
@@ -4101,12 +4113,16 @@ ui('againB').addEventListener('click',startRun);
 ui('menuB').addEventListener('click',toMenu);
 /* pausa: si apre al primo contatto (pointerdown), anche mentre l'altro dito tiene premuto per sparare:
    con due dita il browser non genera il click, per questo prima il tasto in alto a destra non rispondeva */
-function pauseGame(){if(state!=='play'&&state!=='count'&&state!=='hold')return;if(armOpen)armSet(false);
+let pauseT0=0;
+function pauseGame(){if(state!=='play'&&state!=='count'&&state!=='hold')return;if(armOpen)armSet(false);pauseT0=performance.now();
  if(dragId!=null){try{canvas.releasePointerCapture(dragId)}catch(_){}}renderOpts();SND.pause(true);state='pause';ui('hold').hidden=true;touching=false;dragId=null;keys[' ']=false;show('pause');ui('hud').hidden=true}
 ui('pauseB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();pauseGame()});
 ui('pauseB').addEventListener('click',pauseGame);
 ui('resB').addEventListener('click',()=>{SND.pause(false);toWait('per riprendere','to resume')});
 ui('quitB').addEventListener('click',()=>{save();toMenu()});
+/* pausa: un tocco fuori dal pannello riprende la corsa come RIPRENDI (pressione e rilascio entrambi fuori, e non il tocco che l'ha aperta) */
+{let dn=false;const pz=ui('pause');pz.addEventListener('pointerdown',e=>{dn=state==='pause'&&!e.target.closest('.sheet')&&performance.now()-pauseT0>300});
+ pz.addEventListener('click',e=>{if(!dn||state!=='pause'||e.target.closest('.sheet'))return;dn=false;audio();SND.tab();ui('resB').click()})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.suspend();if(document.hidden&&state==='play'){state='pause';touching=false;dragId=null;show('pause');ui('hud').hidden=true}save()});
 
 /*AX_CODE*/
@@ -5449,16 +5465,21 @@ function menuRot(dt){
  if(window.__yaw!=null)ROT.yaw=window.__yaw;R.g.rotation.y=ROT.yaw;
  const sp=Math.abs(ROT.v);if(sp>2.5&&ROT.drag!=null)SND.home('rotate');
 }
+const HOMEOUT=new Set(['ha','ar','bx','op']);
 {const mn=ui('menu');
  mn.addEventListener('pointerdown',e=>{if(state!=='menu'||ROT.drag!=null||e.target.closest('.sheet,button,.coinbox,.st2,#bxD,.mbar,.hub,#mvTitle'))return;audio();
-  ROT.foc=null;ROT.drag=e.pointerId;ROT.lx=e.clientX;ROT.ly=e.clientY;ROT.lt=performance.now();ROT.v=0;ROT.idle=0;try{mn.setPointerCapture(e.pointerId)}catch(_){}
+  ROT.foc=null;ROT.drag=e.pointerId;ROT.lx=e.clientX;ROT.ly=e.clientY;ROT.lt=performance.now();ROT.v=0;ROT.idle=0;ROT.tx=e.clientX;ROT.ty=e.clientY;ROT.tt=ROT.lt;ROT.tm=0;try{mn.setPointerCapture(e.pointerId)}catch(_){}
   if(!SV.rotHint){SV.rotHint=1;save();ui('rotH').classList.add('gone')}});
  mn.addEventListener('pointermove',e=>{if(e.pointerId!==ROT.drag)return;const now=performance.now(),dx=e.clientX-ROT.lx,dy=e.clientY-ROT.ly,dts=Math.max(8,now-ROT.lt)/1000,k=6.2/Math.min(APP.w,520);
-  ROT.yaw+=dx*k;ROT.pitch=clamp(ROT.pitch+dy*.0045,-.34,.5);ROT.v=lerp(ROT.v,dx*k/dts,.5);ROT.lx=e.clientX;ROT.ly=e.clientY;ROT.lt=now;ROT.spun+=Math.abs(dx*k);if(ROT.spun>.5){ROT.spun=0;if(SND.ready)SND.home('rotate')}});
- const end=e=>{if(e.pointerId!==ROT.drag)return;ROT.drag=null;ROT.idle=0;if(performance.now()-ROT.lt>90)ROT.v=0;ROT.v=clamp(ROT.v,-14,14)};
+  ROT.tm=Math.max(ROT.tm,Math.hypot(e.clientX-ROT.tx,e.clientY-ROT.ty));ROT.yaw+=dx*k;ROT.pitch=clamp(ROT.pitch+dy*.0045,-.34,.5);ROT.v=lerp(ROT.v,dx*k/dts,.5);ROT.lx=e.clientX;ROT.ly=e.clientY;ROT.lt=now;ROT.spun+=Math.abs(dx*k);if(ROT.spun>.5){ROT.spun=0;if(SND.ready)SND.home('rotate')}});
+ const end=e=>{if(e.pointerId!==ROT.drag)return;ROT.drag=null;ROT.idle=0;
+  /* tocco secco fuori dal pannello in una schermata della home (Hangar, Arsenale, Bestiario, Opzioni) = indietro alla base, come la freccia */
+  if(e.type==='pointerup'&&state==='menu'&&HOMEOUT.has(MV.v)&&ROT.tm<10&&Math.hypot(e.clientX-ROT.tx,e.clientY-ROT.ty)<10&&performance.now()-ROT.tt<450&&ui('bxD').hidden&&ui('arD').hidden){ROT.v=0;mNav('hub');return}if(performance.now()-ROT.lt>90)ROT.v=0;ROT.v=clamp(ROT.v,-14,14)};
  mn.addEventListener('pointerup',end);mn.addEventListener('pointercancel',end)}
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='p'||e.key==='P')&&(state==='play'||state==='count'||state==='hold')){e.preventDefault();pauseGame();return}keys[e.key]=true;if(state==='hold'&&(e.key===' '||e.key==='ArrowLeft'||e.key==='ArrowRight'))liftResume();if(e.key===' '){e.preventDefault();if(state==='wait')beginCount();else if(state==='evo'&&evo&&evo.ready)resumeEvo()}const n=+e.key;if(n>0){const o=WORDER.filter(i=>SV.weapons[i]);if(o[n-1])selectW(o[n-1])}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!ui('arD').hidden){e.preventDefault();audio();arClose();return}if(!ui('bxD').hidden){e.preventDefault();bxClose();return}
+  if(armOpen){e.preventDefault();armSet(false);return}if(state==='pause'){e.preventDefault();ui('resB').click();return}if(state==='menu'&&MV.v!=='hub'&&MV.v!=='title'){e.preventDefault();if(MV.v==='pl'&&GX.ov){gxOv(false);return}mNav('hub');return}}
+ if((e.key==='Escape'||e.key==='p'||e.key==='P')&&(state==='play'||state==='count'||state==='hold')){e.preventDefault();pauseGame();return}keys[e.key]=true;if(state==='hold'&&(e.key===' '||e.key==='ArrowLeft'||e.key==='ArrowRight'))liftResume();if(e.key===' '){e.preventDefault();if(state==='wait')beginCount();else if(state==='evo'&&evo&&evo.ready)resumeEvo()}const n=+e.key;if(n>0){const o=WORDER.filter(i=>SV.weapons[i]);if(o[n-1])selectW(o[n-1])}});
 addEventListener('keyup',e=>{keys[e.key]=false});
 
 /* ================= CICLO ================= */

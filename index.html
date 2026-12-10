@@ -33,7 +33,7 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=675f13251d2c" as="script">
+<link rel="preload" href="game.js?v=af04ac85a2ca" as="script">
 <link rel="preload" href="audio.js?v=f1f22059a382" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1031,6 +1031,11 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 .mv[data-v=pl].gxo :is(#gxD,#runSpeed,#startAt,.gxpips){display:none}
 #gxL .gxt.sel{z-index:2;border-color:#00e5ff;box-shadow:0 0 0 1px #000}#gxL .gxt.sel span{color:#00e5ff}
 @media(prefers-reduced-motion:reduce){#gxOv{transition:none}}
+
+/* maniglia dei pannelli a scomparsa: si trascina in giu' per chiudere (anche toccando fuori o con Esc; la X resta per chi la cerca) */
+:is(#bxD,#arD) .pn .grab{position:sticky;top:-14px;display:block;height:22px;margin:-14px -16px 0;z-index:3;cursor:grab;touch-action:none}
+:is(#bxD,#arD) .pn .grab::before{content:'';position:absolute;left:50%;top:7px;width:44px;height:4px;margin-left:-22px;background:var(--b,#fff);opacity:.55;box-shadow:0 0 0 1px #000}
+:is(#bxD,#arD) .pn .grab:active::before{opacity:1}
 </style>
 </head>
 <body>
@@ -1178,8 +1183,8 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
   </div>
 </div>
 
-<div id="arD" hidden><div class="bk"></div><div class="pn px"><button class="ib px" id="arX" aria-label="Chiudi" data-en-aria="Close">✕</button><div id="arT"></div></div></div>
-<div id="bxD" hidden><div class="bk"></div><div class="pn px"><button class="ib px" id="bxX" aria-label="Chiudi" data-en-aria="Close">✕</button><div id="bxStage"><canvas id="bxC" width="200" height="150" tabindex="0" role="img"></canvas><div id="bxSz" aria-hidden="false"><span data-en="SIZE">TAGLIA</span><span class="br"><i></i><i></i><i></i><i></i><i></i></span><b>M</b></div><div id="bxHint" aria-hidden="true"><svg viewBox="0 0 16 8" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/><rect x="12" y="1" width="1" height="6"/><rect x="13" y="2" width="1" height="4"/><rect x="14" y="3" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/></svg><span data-en="DRAG TO ROTATE">TRASCINA PER RUOTARE</span></div></div><div id="bxT"></div></div></div>
+<div id="arD" hidden><div class="bk"></div><div class="pn px"><i class="grab" aria-hidden="true"></i><button class="ib px" id="arX" aria-label="Chiudi" data-en-aria="Close">✕</button><div id="arT"></div></div></div>
+<div id="bxD" hidden><div class="bk"></div><div class="pn px"><i class="grab" aria-hidden="true"></i><button class="ib px" id="bxX" aria-label="Chiudi" data-en-aria="Close">✕</button><div id="bxStage"><canvas id="bxC" width="200" height="150" tabindex="0" role="img"></canvas><div id="bxSz" aria-hidden="false"><span data-en="SIZE">TAGLIA</span><span class="br"><i></i><i></i><i></i><i></i><i></i></span><b>M</b></div><div id="bxHint" aria-hidden="true"><svg viewBox="0 0 16 8" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/><rect x="12" y="1" width="1" height="6"/><rect x="13" y="2" width="1" height="4"/><rect x="14" y="3" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/></svg><span data-en="DRAG TO ROTATE">TRASCINA PER RUOTARE</span></div></div><div id="bxT"></div></div></div>
 
 <div id="shop" class="scr" hidden>
   <div class="ztop"><span class="zsg"><i></i><span data-en="PIT STOP · LOOP">SOSTA · GIRO</span>&nbsp;<span id="sCyc">1</span></span><div class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></div></div>
@@ -1227,6 +1232,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
 <script src="audio.js?v=f1f22059a382"></script>
-<script src="game.js?v=675f13251d2c"></script>
+<script src="game.js?v=af04ac85a2ca"></script>
 </body>
 </html>
