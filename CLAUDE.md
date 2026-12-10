@@ -428,3 +428,7 @@ Piano completo nel doc "Rover Assault · Piano per i giudici" (https://claude.ai
 
 ## Copertina schermata di ingresso
 - Solo `#menu[data-v=title]` usa la copertina `og.png` con lo stesso URL versionato dei metadati social. L'immagine include il logotipo e il sottotitolo, quindi `.tlk` resta come fallback quando l'immagine non carica e viene nascosto solo dopo `onload`. `object-fit:contain` mantiene il quadrato integro e il pulsante TOCCA PER INIZIARE rimane indipendente e localizzato. Nessun cambiamento a `mNav`, sfondo 3D del menu hub e sottoschermate, tutorial o salvataggi. Se si aggiorna la copertina OG, aggiornare anche `src` di `.titleArt` alla stessa versione.
+
+
+## Navigazione al primo avvio
+- La schermata titolo porta sempre alla base (`mNav('hub')`), anche con salvataggio nuovo. Nessuna partenza automatica. Il tutorial di Ferrox resta attivo quando si avvia volontariamente la prima corsa dalla schermata Pianeti.

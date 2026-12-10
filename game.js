@@ -4113,9 +4113,8 @@ ui('menu').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if
  mn.addEventListener('pointerup',()=>{ex=null},true)}
 ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav('hub')});
 {let tx=0,ty=0;const t=ui('mvTitle');t.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY});t.addEventListener('click',e=>{if(state!=='menu'||Math.hypot(e.clientX-tx,e.clientY-ty)>12)return;MV.seen=true;
- /* A4: al primissimo avvio TOCCA PER INIZIARE porta subito sulla strada di Ferrox; base e mappa dopo la prima partita */
- if(firstPlay()){audio();SND.home('launch');SV.planet=0;mNav('hub',true);startRun();return}mNav('hub')})}
-function firstPlay(){return !SV.tut&&!(SV.best[0]>0)&&!SV.met&&!DEV_PL}
+ /* Anche al primo avvio, il titolo porta sempre alla base; la corsa parte solo dalla scelta del pianeta. */
+ mNav('hub')})}
 
 function toMenu(){ui('hold').hidden=true;ui('stCard').hidden=true;tutHint(-1);TUT.on=false;PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
 function countUp(el,to,pre){const t0=performance.now();const f=now=>{const u=Math.min(1,(now-t0)/700);el.textContent=(pre||'')+NF(to*E.outC(u));if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
