@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.15 · 2026-12-10';
+const VERSION='1.1.16 · 2026-12-10';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -5970,7 +5970,7 @@ function loop(now){
  if(curPal!==PL.pal&&!HNG.on){setPal(PL.pal);curPal=PL.pal}
  if(armOpen&&state!=='play')armSet(false);
  let sg=1;if(state==='play'&&!dying&&!armOpen){if(slowT>0){slowT-=rdt;sg=.3}
-  if(SV.liftP!==false&&!touching&&!keys[' ']&&!keys.ArrowLeft&&!keys.ArrowRight&&(phase==='run'||phase==='arena')&&CIN.k<.01&&!ui('app').classList.contains('cinO')&&!window.__nolift){liftT+=rdt;if(liftT>.12)sg=Math.min(sg,.35);if(liftT>1.6)liftPause()}else liftT=0}
+  if(SV.liftP===true&&!touching&&!keys[' ']&&!keys.ArrowLeft&&!keys.ArrowRight&&(phase==='run'||phase==='arena')&&CIN.k<.01&&!ui('app').classList.contains('cinO')&&!window.__nolift){liftT+=rdt;if(liftT>.12)sg=Math.min(sg,.35);if(liftT>1.6)liftPause()}else liftT=0}
  slowF=state==='play'?slowF+(sg-slowF)*Math.min(1,rdt*12):1;
  let dt=armOpen?0:rdt*timeScale*slowF*(state==='play'&&!dying&&timeScale===1?runSpeed:1);if(hitstop>0&&!armOpen){hitstop-=rdt;dt=0}
  shN=0;
@@ -6074,7 +6074,7 @@ function fxTick(rdt,dt,play){
 const YN=v=>v?$t('SÌ','ON'):$t('NO','OFF');
 const OPTL={fx:()=>$t('EFFETTI VISIVI ','VISUAL EFFECTS ')+YN(SV.fx),eco:()=>'FPS '+(SV.eco?'30':'60'),side:()=>$t('ARMI: ','WEAPONS: ')+(armRight()?$t('A DESTRA','RIGHT'):$t('A SINISTRA','LEFT')),vib:()=>$t('VIBRAZIONE ','VIBRATION ')+YN(SV.vib!==0),
  drone:()=>$t('DRONE: ','DRONE: ')+(SV.droneAuto===false?$t('A COMANDO','MANUAL'):$t('AUTOMATICO','AUTO')),
- lift:()=>$t('PAUSA AL RILASCIO ','PAUSE ON RELEASE ')+YN(SV.liftP!==false),
+ lift:()=>$t('PAUSA AL RILASCIO ','PAUSE ON RELEASE ')+YN(SV.liftP===true),
  steer:()=>$t('STERZO: ','STEERING: ')+[$t('DOLCE','GENTLE'),$t('NORMALE','NORMAL'),$t('RAPIDO','FAST')][SV.steer??1],
  dmg:()=>$t('NUMERI DI DANNO ','DAMAGE NUMBERS ')+YN(!!SV.dmgN),
  diff:()=>$t('DIFFICOLTÀ: ','DIFFICULTY: ')+(SV.relax?$t('RILASSATA','RELAXED'):$t('NORMALE','NORMAL')),
@@ -6107,7 +6107,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b
  else if(o==='side'){SV.armR=!armRight();armSide()}
  else if(o==='vib'){SV.vib=SV.vib===0?1:0;if(SV.vib)HAPT.play([22,40,9])}
  else if(o==='drone')SV.droneAuto=SV.droneAuto===false
- else if(o==='lift')SV.liftP=SV.liftP===false
+ else if(o==='lift')SV.liftP=SV.liftP!==true
  else if(o==='steer')SV.steer=((SV.steer??1)+1)%3
  else if(o==='dmg')SV.dmgN=!SV.dmgN
  else if(o==='diff'){SV.relax=!SV.relax;toast(SV.relax?$t('Difficoltà rilassata: i nemici fanno metà danno','Relaxed difficulty: enemies deal half damage'):$t('Difficoltà normale','Normal difficulty'),'good')}
