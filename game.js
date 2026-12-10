@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.16 · 2026-12-10';
+const VERSION='1.1.17 · 2026-12-10';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2550,7 +2550,7 @@ const STDESC={steer:[$t0('Sterzi più piano per qualche secondo.','You steer slo
  ammo:[$t0('L’arma in uso perde munizioni (il blaster no).','Your current weapon loses ammo (not the blaster).'),$t0('Non restare sulle pozze verdi e viola.','Don’t stay on green and purple puddles.')],
  jam:[$t0('L’arma spara più lentamente.','Your weapon fires slower.'),$t0('Schiva i colpi gialli e quelli di ghiaccio.','Dodge yellow and icy shots.')],
  eye:[$t0('Vedi meno ai bordi dello schermo.','You see less at the edges of the screen.'),$t0('Resta al centro e segui i cerchi rossi a terra.','Stay central and follow the red rings on the ground.')]};
-let slowT=0,slowF=1,liftT=0;
+let slowT=0,slowF=1;
 /* D5: la prima volta che scatta il potere di un'armatura al Lv.3: rallentatore e scheda col nome */
 function powFirst(id){SV.powSeen=SV.powSeen||{};if(SV.powSeen[id])return;SV.powSeen[id]=1;save();const A=ARMORS[id];if(!A||!A.pas)return;
  const i=A.pas.indexOf(':'),nm=i>0?A.pas.slice(0,i):A.pas,ds=i>0?A.pas.slice(i+1).trim():'',c=ui('stCard');c.style.setProperty('--c','#00e5ff');
@@ -4430,9 +4430,9 @@ ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav(MV.v==='hub'?'t
  /* Anche al primo avvio, il titolo porta sempre alla base; la corsa parte solo dalla scelta del pianeta. */
  tspGo()})}
 
-function toMenu(){ui('hold').hidden=true;ui('stCard').hidden=true;tutHint(-1);TUT.on=false;PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
+function toMenu(){ui('stCard').hidden=true;tutHint(-1);TUT.on=false;PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
 function countUp(el,to,pre){const t0=performance.now();const f=now=>{const u=Math.min(1,(now-t0)/700);el.textContent=(pre||'')+NF(to*E.outC(u));if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function gameOver(){ui('hold').hidden=true;ui('stCard').hidden=true;tutHint(-1);TUT.on=false;
+function gameOver(){ui('stCard').hidden=true;tutHint(-1);TUT.on=false;
  state='over';SND.overTheme();timeScale=1;runSpeed=1;syncRunSpeedHUD();PP.fadeG=.55;const c=cycle+1;const rec=c>(SV.best[SV.planet]||0);SV.best[SV.planet]=Math.max(SV.best[SV.planet]||0,c);save();
  ui('oSub').textContent=$t(`${PL.name} · arrivato al giro ${c}${rec?' · NUOVO RECORD':''}`,`${PL.name} · reached loop ${c}${rec?' · NEW RECORD':''}`);
  const st=[[$t('MONETE RACCOLTE','COINS COLLECTED'),run.coins,1],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),run.kills],[$t('GIRI COMPLETATI','LOOPS COMPLETED'),cycle],[$t('RECORD PIANETA','PLANET RECORD'),SV.best[SV.planet],0,$t('giro ','loop ')]];
@@ -4470,8 +4470,8 @@ ui('menuB').addEventListener('click',toMenu);
 /* pausa: si apre al primo contatto (pointerdown), anche mentre l'altro dito tiene premuto per sparare:
    con due dita il browser non genera il click, per questo prima il tasto in alto a destra non rispondeva */
 let pauseT0=0;
-function pauseGame(){if(state!=='play'&&state!=='count'&&state!=='hold')return;if(armOpen)armSet(false);pauseT0=performance.now();
- if(dragId!=null){try{canvas.releasePointerCapture(dragId)}catch(_){}}renderOpts();SND.pause(true);state='pause';ui('hold').hidden=true;touching=false;dragId=null;keys[' ']=false;show('pause');ui('hud').hidden=true}
+function pauseGame(){if(state!=='play'&&state!=='count')return;if(armOpen)armSet(false);pauseT0=performance.now();
+ if(dragId!=null){try{canvas.releasePointerCapture(dragId)}catch(_){}}renderOpts();SND.pause(true);state='pause';touching=false;dragId=null;keys[' ']=false;show('pause');ui('hud').hidden=true}
 ui('pauseB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();pauseGame()});
 ui('pauseB').addEventListener('click',pauseGame);
 ui('resB').addEventListener('click',()=>{SND.pause(false);toWait('per riprendere','to resume')});
@@ -5917,7 +5917,6 @@ canvas.addEventListener('pointerdown',e=>{
  audio();if(dragId!==null)return;
  if(state==='evo'){if(!evo||!evo.ready)return;resumeEvo()}
  else if(state==='wait')beginCount();
- else if(state==='hold')liftResume();
  if(state==='play'||state==='count'){dragId=e.pointerId;touching=true;sx=e.clientX;srx=R.tx;try{canvas.setPointerCapture(e.pointerId)}catch(_){}}
 });
 canvas.addEventListener('pointermove',e=>{if(e.pointerId!==dragId)return;R.tx=clamp(srx+(e.clientX-sx)*sens(),-XMAX,XMAX);if(R.tx===XMAX||R.tx===-XMAX){sx=e.clientX;srx=R.tx}});
@@ -5947,17 +5946,15 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!ui('arD').hidden){e.prev
  if(!ui('bxD').hidden&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!(e.target&&e.target.id==='bxC')){e.preventDefault();bxStep(e.key==='ArrowRight'?1:-1);return}
  if(e.key==='Escape'){
   if(armOpen){e.preventDefault();armSet(false);return}if(state==='pause'){e.preventDefault();ui('resB').click();return}if(state==='menu'&&MV.v!=='title'){e.preventDefault();if(MV.v==='pl'&&GX.ov){gxOv(false);return}mNav(MV.v==='hub'?'title':'hub');return}}
- if((e.key==='Escape'||e.key==='p'||e.key==='P')&&(state==='play'||state==='count'||state==='hold')){e.preventDefault();pauseGame();return}keys[e.key]=true;if(state==='hold'&&(e.key===' '||e.key==='ArrowLeft'||e.key==='ArrowRight'))liftResume();if(e.key===' '){e.preventDefault();if(state==='wait')beginCount();else if(state==='evo'&&evo&&evo.ready)resumeEvo()}const n=+e.key;if(n>0){const o=WORDER.filter(i=>SV.weapons[i]);if(o[n-1])selectW(o[n-1])}});
+ if((e.key==='Escape'||e.key==='p'||e.key==='P')&&(state==='play'||state==='count')){e.preventDefault();pauseGame();return}keys[e.key]=true;if(e.key===' '){e.preventDefault();if(state==='wait')beginCount();else if(state==='evo'&&evo&&evo.ready)resumeEvo()}const n=+e.key;if(n>0){const o=WORDER.filter(i=>SV.weapons[i]);if(o[n-1])selectW(o[n-1])}});
 addEventListener('keyup',e=>{keys[e.key]=false});
 
 /* ================= CICLO ================= */
 let last=performance.now(),hudT=0,lastN=-1;
 /* frame rate per stato: 60 in gioco e nelle animazioni (30 con "risparmio batteria"), 30 nei menu e al mercante, 20 in pausa.
  Sugli schermi a 90/120 Hz evita di disegnare piu' di quanto serva (batteria). */
-const FPSCAP={menu:30,shop:30,over:30,pause:20,hold:20};
+const FPSCAP={menu:30,shop:30,over:30,pause:20};
 /* B3: dito alzato in corsa = il tempo rallenta al 35%; dopo 1,5 s il gioco si ferma finche' non si tocca di nuovo */
-function liftPause(){state='hold';liftT=0;slowF=1;ui('hold').hidden=false;retrig(ui('hold'),'in')}
-function liftResume(){if(state!=='hold')return;state='play';ui('hold').hidden=true}
 function loop(now){
  requestAnimationFrame(loop);
  if(now-last<1000/((TSP.go?0:FPSCAP[state])||(SV.eco?30:60))-2.5)return;
@@ -5970,7 +5967,7 @@ function loop(now){
  if(curPal!==PL.pal&&!HNG.on){setPal(PL.pal);curPal=PL.pal}
  if(armOpen&&state!=='play')armSet(false);
  let sg=1;if(state==='play'&&!dying&&!armOpen){if(slowT>0){slowT-=rdt;sg=.3}
-  if(SV.liftP===true&&!touching&&!keys[' ']&&!keys.ArrowLeft&&!keys.ArrowRight&&(phase==='run'||phase==='arena')&&CIN.k<.01&&!ui('app').classList.contains('cinO')&&!window.__nolift){liftT+=rdt;if(liftT>.12)sg=Math.min(sg,.35);if(liftT>1.6)liftPause()}else liftT=0}
+  }
  slowF=state==='play'?slowF+(sg-slowF)*Math.min(1,rdt*12):1;
  let dt=armOpen?0:rdt*timeScale*slowF*(state==='play'&&!dying&&timeScale===1?runSpeed:1);if(hitstop>0&&!armOpen){hitstop-=rdt;dt=0}
  shN=0;
@@ -6041,13 +6038,13 @@ function musicState(){
  let sec='none';
  if(state==='menu'||state==='warp')sec='menu';/* nel volo il tema della home sfuma (filtro sotto) */
  else if(state==='shop')sec='shop';
- else if(['play','count','wait','pause','evo','intro','hold'].includes(state))sec=phase==='arena'||phase==='toArena'&&S<2?'arena':phase==='exit'?'shop':'run';
+ else if(['play','count','wait','pause','evo','intro'].includes(state))sec=phase==='arena'||phase==='toArena'&&S<2?'arena':phase==='exit'?'shop':'run';
  if(dying||state==='over')sec='none';
  /* Umbra: nell'arena della Vespera niente musica, solo il tappeto d'angoscia (AR.dk lo comanda la cinematica d'ingresso) */
  const umb=sec==='arena'&&SV.planet===4&&!VS_MUSIC;if(umb)sec='none';
  SND.dread(umb?(AR.dk!=null?AR.dk:AR.boss&&!AR.boss.dead&&AR.boss.bs&&AR.boss.bs.ph>1?1.3:1):0);
  SND.music(sec,{planet:SV.planet,cycle});
- if(state==='pause'||state==='hold'||armOpen)SND.musFilter(700,.2);else if(state==='evo')SND.musFilter(900,.14);else if(dying&&state!=='over')SND.musFilter(380,.3);else if(state==='warp')SND.musFilter(500,0);else SND.musFilter(20000);
+ if(state==='pause'||armOpen)SND.musFilter(700,.2);else if(state==='evo')SND.musFilter(900,.14);else if(dying&&state!=='over')SND.musFilter(380,.3);else if(state==='warp')SND.musFilter(500,0);else SND.musFilter(20000);
 }
 function audioTick(rdt){
  if(!SND.ready)return;
@@ -6074,7 +6071,6 @@ function fxTick(rdt,dt,play){
 const YN=v=>v?$t('SÌ','ON'):$t('NO','OFF');
 const OPTL={fx:()=>$t('EFFETTI VISIVI ','VISUAL EFFECTS ')+YN(SV.fx),eco:()=>'FPS '+(SV.eco?'30':'60'),side:()=>$t('ARMI: ','WEAPONS: ')+(armRight()?$t('A DESTRA','RIGHT'):$t('A SINISTRA','LEFT')),vib:()=>$t('VIBRAZIONE ','VIBRATION ')+YN(SV.vib!==0),
  drone:()=>$t('DRONE: ','DRONE: ')+(SV.droneAuto===false?$t('A COMANDO','MANUAL'):$t('AUTOMATICO','AUTO')),
- lift:()=>$t('PAUSA AL RILASCIO ','PAUSE ON RELEASE ')+YN(SV.liftP===true),
  steer:()=>$t('STERZO: ','STEERING: ')+[$t('DOLCE','GENTLE'),$t('NORMALE','NORMAL'),$t('RAPIDO','FAST')][SV.steer??1],
  dmg:()=>$t('NUMERI DI DANNO ','DAMAGE NUMBERS ')+YN(!!SV.dmgN),
  diff:()=>$t('DIFFICOLTÀ: ','DIFFICULTY: ')+(SV.relax?$t('RILASSATA','RELAXED'):$t('NORMALE','NORMAL')),
@@ -6083,7 +6079,7 @@ const OPTL={fx:()=>$t('EFFETTI VISIVI ','VISUAL EFFECTS ')+YN(SV.fx),eco:()=>'FP
 /* K1/K3/J7/L1: scheda INFO */
 function infoRender(){const v=ui('verT');if(v)v.textContent=$t('Versione ','Version ')+VERSION;}
 /* K4: telefono in orizzontale = avviso "ruota il telefono" e pausa (su computer resta il formato con le bande) */
-function rotChk(){const ph=matchMedia('(pointer:coarse)').matches,land=innerWidth>innerHeight&&innerHeight<560;const on=ph&&land;const r=document.getElementById('rotO');if(!r)return;r.hidden=!on;if(on&&(state==='play'||state==='count'||state==='hold'))pauseGame()}
+function rotChk(){const ph=matchMedia('(pointer:coarse)').matches,land=innerWidth>innerHeight&&innerHeight<560;const on=ph&&land;const r=document.getElementById('rotO');if(!r)return;r.hidden=!on;if(on&&(state==='play'||state==='count'))pauseGame()}
 addEventListener('resize',()=>setTimeout(rotChk,80));addEventListener('orientationchange',()=>setTimeout(rotChk,200));setTimeout(rotChk,500);
 {const g=id=>document.getElementById(id);
  g('expB').addEventListener('click',()=>{audio();save();const c=btoa(unescape(encodeURIComponent(JSON.stringify(SV))));const tx=g('saveTx');tx.hidden=false;tx.value=c;tx.select();g('impGo').hidden=true;
@@ -6107,7 +6103,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b
  else if(o==='side'){SV.armR=!armRight();armSide()}
  else if(o==='vib'){SV.vib=SV.vib===0?1:0;if(SV.vib)HAPT.play([22,40,9])}
  else if(o==='drone')SV.droneAuto=SV.droneAuto===false
- else if(o==='lift')SV.liftP=SV.liftP!==true
  else if(o==='steer')SV.steer=((SV.steer??1)+1)%3
  else if(o==='dmg')SV.dmgN=!SV.dmgN
  else if(o==='diff'){SV.relax=!SV.relax;toast(SV.relax?$t('Difficoltà rilassata: i nemici fanno metà danno','Relaxed difficulty: enemies deal half damage'):$t('Difficoltà normale','Normal difficulty'),'good')}
