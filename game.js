@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.6 · 2026-12-10';
+const VERSION='1.1.7 · 2026-12-10';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -1078,7 +1078,9 @@ function rigDrones(dt,fire){
 }
 
 /* ================= NEMICI ================= */
-function charge(par,z){const c=new THREE.Mesh(GEO.sph,ADDM(0xff4d5e));c.position.z=z;c.scale.setScalar(.001);c.visible=false;par.add(c);return c}
+/* sfera di carica davanti alla bocca prima dello sparo: TOLTA su richiesta dell'utente (palla bianca che pulsava). Resta un oggetto staccato
+   dalla scena (nessun costo) perche' i modelli la referenziano; il preavviso resta nelle animazioni di carica di ogni specie (e.chg). */
+function charge(par,z){const c=new THREE.Mesh(GEO.sph,ADDM(0xff4d5e));c.position.z=z;c.visible=false;c.userData.off=1;return c}
 function buildEnemy(t){
  const d=ENEMY[t],g=new THREE.Group(),b=M(d.col),dk=MS(0x24262d),mid=MS(0x8b93a1),red=GL(0xff3b4a),r={};g.userData.b=b;g.userData.r=r;
  if(t==='scarabeo'){
@@ -2430,7 +2432,7 @@ function updEntities(dt){
    else if(e.type==='crate'){e.wob=Math.max(0,(e.wob||0)-dt*4);r.box.rotation.z=Math.sin(e.t*40)*.18*e.wob;r.box.rotation.x=Math.cos(e.t*33)*.12*e.wob}
    else{r.box.rotation.y+=dt*1.2;yy+=Math.sin(e.t*3)*.12;r.glow.forEach(g=>g.material.opacity=.6+.4*Math.sin(e.t*5));if(Math.random()<dt*6)fx.glow(e.x+rnd(-.5,.5),yy+rnd(-.3,.6),e.z,0xd9b8ff,.1,.6,{vy:1.2})}
    m.position.set(e.x,yy,e.z);
-   if(r.ch){const c=e.chg;r.ch.visible=c>0;r.ch.scale.setScalar(.06+c*.42*(1+.2*Math.sin(e.t*60)))}
+   
    if(e.aim){const c=e.chg;e.aim.visible=c>0&&!dying;if(c>0){const sx=e.x,sz=e.z,dx=R.x-sx,dz=-sz,l=Math.hypot(dx,dz);e.aim.position.set(sx+dx/2,.72,sz+dz/2);e.aim.rotation.set(0,Math.atan2(dx,dz),0);e.aim.scale.set(.06+c*.07,.05,l);e.aim.material.opacity=c*c*.85}}
    if(e.chg>maxChg&&e.z>-30)maxChg=e.chg;
    if(e.dacc>0){e.dt2=(e.dt2||0)+dt;if(e.dt2>.1){dmgNum(e.x,e.y+1.1,e.z,Math.round(e.dacc),e.dcol,false);e.dacc=0;e.dt2=0}}
@@ -3998,7 +4000,7 @@ function bxvStep(d){if(!BXV.ok||!BXV.m)return;BXV.t+=d;
  if(BXV.frz){BXV.yaw=BXV.frz.y;BXV.pitch=BXV.frz.p}
  const e=BXV.e,r=e.r;e.t+=d;e.chg=Math.pow(Math.max(0,Math.sin(BXV.t*1.3)),4);let yy=0;
  if(BXV.s)yy=BXV.s.an(e,d,0,2.5);else yy=Math.sin(BXV.t*2)*.08;
- if(r&&r.ch){r.ch.visible=e.chg>.05;r.ch.scale.setScalar(.06+e.chg*.42)}
+ 
  BXV.m.position.y=BXV.oy+yy;BXV.piv.rotation.y=BXV.yaw;BXV.turn.rotation.y=BXV.yaw;BXV.ring.scale.setScalar(1+.04*Math.sin(BXV.t*3));
  bxCamAt(BXV.cam,BXV.pitch,BXV.f.ty);
  if(BXV.mat){BXV.r.setRenderTarget(BXV.rt);BXV.r.render(BXV.sc,BXV.cam);BXV.r.setRenderTarget(null);BXV.mat.uniforms.pal.value.forEach((c,j)=>c.setHex(BXV.pal[j]));BXV.mat.uniforms.time.value=BXV.t;BXV.r.render(BXV.qs,BXV.qc)}
