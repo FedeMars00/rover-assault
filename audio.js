@@ -845,6 +845,15 @@ const ARS={
   MT({f:mf(52),d:3.8,v:.05,rev:.95,rat:[1,2,2.76,3.5,5.4]});MT({t:.03,f:mf(64),d:3,v:.03,rev:.95});tinkle(30,2.2,p,.015);N({d:1.3,v:.08,a:.05,q:['highpass',3500],rev:.6});T({type:'sine',f:52,f2:30,d:1.3,v:.34})},
  niHymn(p){[47,55,59,62,67].forEach((m,i)=>T({type:'triangle',f:mf(m),d:1.8,a:.08,v:.02,q:['lowpass',2200],vib:[5,2.5],rev:.8,pan:(i-2)*.2}));N({d:1.1,v:.13,a:.05,q:['bandpass',2200,500,1],rev:.4});tinkle(18,1.3,p,.012)},
  /* IL RITO DELLA PALUDE (ingresso della Strangoliana, src_arena vrIntro): uccelli in fuga, tamburi rituali, bolle, sonaglio, conchiglia, occhio, grido */
+ /* LA CARCASSA (ingresso del Drago Scuoiato, src_arena dsIntro): lava che ribolle, cuore sotto la lava, bracci che sfondano, strappi d'ossa, occhi, scatto, urlo (niente voci) */
+ dsBoil(p,d){d=d||8;T({type:'sine',f:36,f2:42,d,v:.16,a:.6});N({d,v:.06,a:.5,q:['lowpass',180]});for(let i=0;i<Math.round(d*5);i++){const f=rnd(90,240);N({t:rnd(0,d-.2),d:.09,v:.06,q:['bandpass',f,f*.6,3],pan:rnd(-.6,.6)})}},
+ dsBeat(p,i){i=i|0;const v=.4+i*.08;T({type:'sine',f:58,f2:33,d:.28,v});N({d:.2,v:.12,q:['lowpass',160]});T({t:.22,type:'sine',f:50,f2:30,d:.3,v:v*.7});N({t:.22,d:.2,v:.09,q:['lowpass',140]});N({d:.6,v:.05,q:['bandpass',300,120,2],rev:.4})},
+ dsBurst(p){N({d:.7,v:.32,q:['lowpass',2600,200],dst:true,rev:.3});for(let i=0;i<3;i++)N({t:i*.025,d:.025,v:.22,q:['bandpass',rnd(2500,3500),0,4]});T({type:'sine',f:130,f2:42,d:.25,v:.24})},
+ dsSlam(p){T({type:'sine',f:72,f2:30,d:.45,v:.42});N({d:.25,v:.22,q:['lowpass',900]});grains(8,.08,{v:.06,q:['bandpass',3000,0,4]})},
+ dsPull(p,i){T({type:'sawtooth',f:52-i*3,f2:38,d:.45,v:.05,vib:[11,6],q:['lowpass',420]});N({d:.025,v:.16,q:['bandpass',2600,0,4]});N({t:.05,d:.025,v:.12,q:['bandpass',3200,0,4]});N({t:.03,d:.4,v:.1,q:['lowpass',700,200]})},
+ dsEye(p,i){i=i|0;N({d:.035,v:.05,q:['bandpass',rnd(700,1100),0,4],pan:rnd(-.6,.6)});T({type:'sine',f:220-i*14,f2:90,d:.08,v:.03})},
+ dsSnap(p){N({d:.02,v:.26,q:['bandpass',2600,0,3]});N({t:.012,d:.02,v:.18,q:['bandpass',3400,0,3]});T({type:'sine',f:170,f2:60,d:.12,v:.2})},
+ dsScream(p){N({d:1.5,v:.26,a:.02,q:['bandpass',1900,600,3],dst:true,rev:.4});T({type:'sawtooth',f:230,f2:70,d:1.3,v:.06,vib:[12,14],dst:true,q:['lowpass',2400]});T({type:'sawtooth',f:117,f2:48,d:1.4,v:.05,vib:[9,8],dst:true,q:['lowpass',900]});T({type:'sine',f:48,f2:26,d:1.3,v:.38});N({t:.1,d:1,v:.07,q:['highpass',3800]})},
  vrHush(p){for(let i=0;i<14;i++){const f=rnd(1800,3600);T({t:rnd(0,.6),type:'sine',f,f2:f*rnd(1.2,1.6),d:rnd(.06,.14),v:.012,pan:rnd(-.9,.9),rev:.4})}for(let i=0;i<10;i++)N({t:rnd(0,.7),d:.12,v:.05,q:['bandpass',rnd(500,900),0,2],pan:rnd(-.9,.9)});T({t:.9,type:'sine',f:60,f2:34,d:.6,v:.14})},
  vrDrum(p,i){i=i|0;T({type:'sine',f:96,f2:44,d:.36,v:.36});N({d:.12,v:.14,q:['lowpass',420]});T({type:'triangle',f:mf(i%2?62:55),d:.13,v:.05,q:['lowpass',1800]});N({t:.02,d:.3,v:.06,q:['bandpass',1100,350,1.4],pan:rnd(-.5,.5)});if(i>=6)T({t:.06,type:'sine',f:70,f2:38,d:.3,v:.2})},
  vrBubble(p){for(let i=0;i<12;i++){const f=rnd(260,620);T({t:rnd(0,.9),type:'sine',f,f2:f*1.8,d:.06,v:.022,pan:rnd(-.5,.5)})}},
