@@ -219,8 +219,8 @@ svg{display:block}
 #bossH.imp.lk .bn b{animation-name:bhNmI}
 @keyframes bhNmI{0%{color:#ff3048}100%{color:#fff}}
 /* con la barra del boss in vista gli avvisi scendono sotto la barra (prima la coprivano) */
-#app:not(.armO):has(#bossH:not([hidden])) #toasts{transform:translate(-50%,46px)}
-#app:not(.armO):has(#bossH.var:not([hidden])) #toasts{transform:translate(-50%,60px)}
+#app:not(.armO):has(#bossH:not([hidden])) #toasts{transform:translate(-50%,-24px)}
+#app:not(.armO):has(#bossH.var:not([hidden])) #toasts{transform:translate(-50%,-24px)}
 @media (prefers-reduced-motion:reduce){#bossH.go .bb,#bossH.go #bossN,#bossH.go #bossS,#bossH.lk .sh,#bossH.lk .bb,#bossH.lk .bn b,#bossH .qm,#bossH .half{animation:none!important}}
 
 #sub .pip{display:inline-flex;gap:2px}
@@ -1036,6 +1036,16 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 #drT{top:calc(62% + 66px);width:56px}
 #banner{top:13.5%}#banner span{font-size:clamp(24px,calc(var(--vw) * 7.4),36px)}#banner .bb{padding:8px 0 7px}
 #tutH{top:calc(var(--vh)*34)}
+/* Scritte fuori dalla strada (richiesta utente): banner sottile sopra la barra del percorso, avvisi e suggerimenti nel cielo sopra l'orizzonte, fondi semitrasparenti */
+#banner,#banner.pl{top:calc(var(--pt) + 52px);z-index:3}
+#banner .bb{padding:4px 0 5px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.78) 16% 84%,transparent);border:0}
+#banner .bb::before,#banner .bb::after{height:2px;left:16%;right:16%;background:var(--red);opacity:.8}#banner .bb::before{top:0}#banner .bb::after{bottom:0}
+#banner span{font-size:22px;letter-spacing:.1em;text-shadow:0 2px 0 #000}
+#banner small{font-size:10px;margin-top:2px}
+#toasts{top:calc(var(--pt) + 118px);gap:6px;transition:transform .2s}
+.toast{font-size:13px;padding:4px 9px 3px 4px;gap:7px;background:rgba(0,0,0,.72);box-shadow:none}.toast::before{width:5px}
+#app:not(.armO):has(#sub:not([hidden])) #toasts{transform:translate(-50%,16px)}
+#tutH{top:calc(var(--pt) + 104px);font-size:15px;padding:5px 12px;background:rgba(0,0,0,.75)}
 #load::after{content:"";display:block;width:120px;height:4px;margin:10px auto 0;background:linear-gradient(90deg,#00e5ff 0 30%,#222 30%);background-size:200% 100%;animation:ldb 1s linear infinite}
 @keyframes ldb{to{background-position:-200% 0}}
 
