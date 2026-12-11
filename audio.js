@@ -875,6 +875,11 @@ const MKS={
  sold(){T({type:'square',f:mf(84),d:.06,v:.025,q:['lowpass',5000]});T({t:.06,type:'square',f:mf(91),d:.18,v:.025,q:['lowpass',5000],rev:.3})},
  vac(){T({type:'sine',f:300,f2:1400,d:.6,v:.03,a:.1,vib:[12,30]});N({d:.6,v:.05,a:.2,q:['bandpass',800,3000,2]})},
  show(){T({type:'triangle',f:mf(79),f2:mf(86),d:.12,v:.025,rev:.3});N({d:.12,v:.02,q:['highpass',5000]})},
+ /* sfuriata di Zarko */
+ rage(){T({type:'sawtooth',f:70,f2:120,d:.5,a:.08,v:.05,vib:[18,14],q:['lowpass',700]});T({type:'square',f:140,f2:230,d:.45,a:.1,v:.015,q:['bandpass',900,0,3]});N({t:.1,d:.4,a:.15,v:.03,q:['bandpass',2600,4200,2]})},
+ slam(){T({type:'sine',f:130,f2:42,d:.22,v:.11});N({d:.09,v:.09,q:['lowpass',900]});N({d:.04,v:.04,q:['bandpass',2400,0,3]});MT({t:.03,f:rnd(2300,2900),d:.25,v:.012,rat:[1,2.7,5.1]});MT({t:.07,f:rnd(3100,3600),d:.2,v:.008,rat:[1,2.3]})},
+ hiss(){N({d:.75,a:.04,v:.075,q:['highpass',3200,5200,1]});T({type:'sawtooth',f:62,f2:48,d:.6,a:.05,v:.03,q:['lowpass',500],vib:[30,8]})},
+ huff(){N({d:.28,a:.03,v:.035,q:['bandpass',1100,500,1.5]})},
 };
 /* ---------- HOME: linguaggio sonoro originale del terminale Rover ---------- 
    Tutte le voci sono one-shot, sui bus esistenti: nessun asset, timer o loop audio extra.

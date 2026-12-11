@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.25 · 2026-12-11';
+const VERSION='1.1.26 · 2026-12-11';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -3521,7 +3521,7 @@ ui('rep').addEventListener('click',e=>{
  const row=ui('rep').querySelector(`[data-r="${id}"]`);if(row)retrig(row,'fix');SND.repair(0);
  retrig(ui('sCw'),'pop');toast($t(`${WEAPONS[id].name}: caricatore ${100+25*capLv(id)}%`,`${WEAPONS[id].name}: magazine ${100+25*capLv(id)}%`),'good');
 });
-ui('items').addEventListener('click',zClick);ui('zbar').addEventListener('click',e=>{if(e.target.closest('#rrB'))zReroll()});{const pk=()=>{if(state==='shop'){audio();zAct();ZS.poke++;shopM.userData.r.lz.userData.r.st.poke=.45;/* chi insiste lo irrita: normale, poi seccato, poi gli fai storcere gli occhialoni */zSay(zPick(ZS.poke>=7?ZK.pokeMax:ZS.poke>=4?ZK.pokeMore:ZK.poke),ZS.poke>=4?'sad':'laugh');SND.blip()}};document.querySelector('#shop .bub').addEventListener('click',pk);ui('shop').addEventListener('click',e=>{if(!e.target.closest('.sheet,.bub,button,a')&&zarkoHit(e.clientX,e.clientY))pk()})}
+ui('items').addEventListener('click',zClick);ui('zbar').addEventListener('click',e=>{if(e.target.closest('#rrB'))zReroll()});{const pk=()=>{if(state==='shop'){audio();zAct();if(ZS.rg>0)return;ZS.poke++;/* chi insiste lo irrita: normale, poi seccato, al 7o colpetto la sfuriata (zRageGo), poi resta offeso */if(ZS.poke===7){zRageGo();zSay(zPick(ZK.pokeMax))}else if(ZS.poke>7){shopM.userData.r.lz.userData.r.st.poke=.45;ZS.sulk=Math.max(ZS.sulk,5);zSay(zPick(ZK.pokeSulk));SND.mk('huff')}else{shopM.userData.r.lz.userData.r.st.poke=.45;zSay(zPick(ZS.poke>=4?ZK.pokeMore:ZK.poke),ZS.poke>=4?'sad':'laugh');SND.blip()}}};document.querySelector('#shop .bub').addEventListener('click',pk);ui('shop').addEventListener('click',e=>{if(!e.target.closest('.sheet,.bub,button,a')&&zarkoHit(e.clientX,e.clientY))pk()})}
 function armCards(){
  return AORDER.filter(id=>SV.armors[id]!=null).map(id=>{const A=ARMORS[id],l=SV.armors[id];
   return `<div class="ar px${SV.worn===id?' on':''}" data-a="${id}" role="button" tabindex="0" aria-pressed="${SV.worn===id}" style="--ag:${hex(A.glow)}"><button class="ai" data-i="${id}" aria-label="${$t(`Scheda di ${A.name}: potere e statistiche`,`${A.name} card: power and stats`)}"><svg viewBox="0 0 8 10" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="0" width="2" height="2"/><rect x="2" y="3" width="3" height="1"/><rect x="3" y="4" width="2" height="5"/><rect x="2" y="9" width="4" height="1"/></svg></button><span class="sw"><i style="background:${hex(A.col[0])}"></i><i style="background:${hex(A.col[1])}"></i><i style="background:${hex(A.glow)}"></i></span><b>${A.name}</b>${A.tag?`<i class="tg">${A.tag}</i>`:''}${id==='telaio'?`<small>${$t('Base, non evolve','Stock, no upgrades')}</small>`:`<span class="pr"><em>Lv.${l}</em><span class="pips">${[1,2,3].map(k=>`<i class="${k<=l?'f':''}"></i>`).join('')}</span></span><small class="pz${l>=3?' ok':''}">${l>=3?(SV.worn===id?$t('Potere attivo','Power active'):$t('Potere pronto','Power ready')):$t('Potere al Lv.3','Power at Lv.3')}: <u>${A.pas.split(':')[0]}</u></small>`}</div>`}).join('');
@@ -5892,6 +5892,7 @@ const ZK={
   'Sì? Hai bisogno? Il bancone è da quella parte.','Sto lucidando il bicchiere. Il cliente può aspettare. Scherzo: il cliente ha sempre ragione. Quasi.'],
  pokeMore:['Tocca ancora e ti faccio pagare il contatto.','Ok, ho capito: sono affascinante. Adesso compra qualcosa.','Hai finito? Questi occhialoni valgono più di tutta la tua scocca.'],
  pokeMax:['Basta! Mi hai storto gli occhialoni. La prossima ricarica costa uguale. Ma sono offeso.'],
+ pokeSulk:['Non ti parlo. Compra in silenzio.','Hmpf. Gli occhialoni sono ancora storti, sai?','Il geco è chiuso per offesa. Riapre quando compri qualcosa.','Ancora? Guarda che mordo. In senso commerciale.'],
  loyal:['','Cliente Bronzo! Da oggi ti faccio il 5% di sconto.','Cliente Argento! Il 10% di sconto, solo per te.','Cliente Oro! Il 15%... non dirlo agli altri clienti.'],
  tierHi:['','Il mio cliente Bronzo! Ti tengo da parte la merce migliore. La seconda migliore.','Cliente Argento, che piacere. Ti ho lucidato il bancone.','Cliente Oro! Ti stendo il tappeto rosso. Questa volta gratis.'],
 };
@@ -5938,7 +5939,7 @@ function zPitch(it){const key=it.k==='weapon'||it.k==='boost'?it.id:it.k,a=ZK.pi
  else if(it.k==='armor'&&ARMORS[it.id].pl===SV.planet&&Math.random()<.5)t+=' '+zPick(ZK.pitchHome);
  return t}
 const ZTIER=[[0,'Nuovo cliente',0],[1500,'Bronzo',.05],[6000,'Argento',.1],[20000,'Oro',.15]];
-const ZS={sel:-1,rr:0,mood:'',mt:0,talk:0,ped:null,pv:null,pvT:0,sold:0,idle:0,nIdle:0,q:[],poke:0,tabs:{}};
+const ZS={sel:-1,rr:0,mood:'',mt:0,talk:0,ped:null,pv:null,pvT:0,sold:0,idle:0,nIdle:0,q:[],poke:0,tabs:{},rg:0,rgT:0,rgN:0,sulk:0,crook:0,huf:0};
 const ZB={pend:{},active:{}};
 function zTier(){const s=SV.spent||0;let t=0;for(let i=0;i<ZTIER.length;i++)if(s>=ZTIER[i][0])t=i;return t}
 function zDisc(){return ZTIER[zTier()][2]}
@@ -5997,7 +5998,7 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
 function zReroll(){audio();zAct();const c=zRerollCost(),btn=ui('rrB');if(SV.coins<c){retrig(btn,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:c-SV.coins});return}
  spendC(c);shownCoins=SV.coins;zSpend(c);ZS.rr++;const heal=shopItems.find(x=>x.k==='heal'&&!x.done);shopItems=zItems();if(!heal)shopItems=shopItems.filter(x=>x.k!=='heal');ZS.sel=-1;zPreview(null);
  zSay(zPick(ZS.rr>=3?ZK.rerollMany:ZK.reroll),ZS.rr>=3?'laugh':'think');SND.mk('reroll');renderShop(true);retrig(ui('sCw'),'pop')}
-function zOpen(){ZB.active={};zBst();ZS.sel=-1;ZS.rr=0;ZS.idle=0;ZS.nIdle=0;ZS.poke=0;ZS.tabs={};zInit();zPreview(null);const g=zGreet();ZS.q=Array.isArray(g[2])?g[2].slice():[];
+function zOpen(){ZB.active={};zBst();ZS.sel=-1;ZS.rr=0;ZS.idle=0;ZS.nIdle=0;ZS.poke=0;ZS.tabs={};ZS.rg=0;ZS.sulk=0;ZS.crook=0;zInit();zPreview(null);const g=zGreet();ZS.q=Array.isArray(g[2])?g[2].slice():[];
  setTimeout(()=>{if(state==='shop')zSay(g[0],g[1])},350)}
 function zLeave(){ZB.active=ZB.pend;ZB.pend={};if(ZB.active.scudo){shield=Math.max(shield,Math.round(maxHP()*.45));SND.shieldUp();fx.ring(R.x,.05,0,0xffd76a,2.5,.6)}zBst();zPreview(null);
  /* congedo: avvisa se riparti malconcio o con l'arma in uso scarica, altrimenti saluta (o commenta le scorte prese) */
@@ -6021,6 +6022,46 @@ function zPreview(it,sold){if(!ZS.pv)return;while(ZS.pv.children.length)ZS.pv.re
  const m=zMark(castAll(zModel(it)));ZS.pv.add(m);ZS.pvT=0;ZS.sold=sold?1:0;ZS.beam.visible=true;ZS.beam.material.color.setHex(it.col);ZS.rim.material.color.setHex(it.col).multiplyScalar(HG);
  const p=new V3();ZS.pv.getWorldPosition(p);fx.flash(p.x,p.y,p.z,sold?0xffffff:it.col,sold?2.2:1.2,.25);fx.spark(p.x,p.y,p.z,sold?0xffe23a:it.col,sold?16:8,sold?5:3,{scroll:0});if(sold){fx.ring(p.x,p.y-.55,p.z,0xffe23a,1.4,.4);shopM.userData.r.regT=1.1}SND.mk(sold?'sold':'show')}
 function zConfetti(){if(!ZS.ped)return;const p=new V3();ZS.ped.getWorldPosition(p);for(let i=0;i<40;i++)FXG.add({x:p.x-1+rnd(-1,1),y:p.y+1.5,z:p.z,vx:rnd(-3,3),vy:rnd(2,6),vz:rnd(-1,2),g:9,drag:1,life:rnd(.8,1.4),s0:.1,s1:.06,c:CC(pick([0xffe23a,0xff6ec7,0xff9a2a,0x9ad86a,0xfff0c8])),scroll:0})}
+/* SFURIATA (richiesta utente): al 7o colpetto Zarko si arrabbia. Carica (gonfia la gola, cresta e collare dritti), 4 pugni sul bancone
+ (occhialoni che saltano e restano storti, sbuffi di vapore dalla testa), soffio da geco verso la camera, poi si gira dall'altra parte
+ a braccia conserte e resta offeso (ZS.sulk). Scrive per ultimo sulle pose (dopo rigLizard e gli umori). */
+const ZRV=new THREE.Vector3(),ZRT=3.6;
+function zRageGo(){ZS.rg=ZRT;ZS.rgT=0;ZS.rgN=0;ZS.crook=1;ZS.sulk=9;ZS.mt=0;ZS.mood='';SND.mk('rage');HAPT.play&&HAPT.play([12,40,12])}
+function zSteam(r,n,k){r.head.getWorldPosition(ZRV);for(let i=0;i<n;i++){const sd=i%2?1:-1;FXG.add({x:ZRV.x+sd*rnd(.22,.34),y:ZRV.y+rnd(.1,.25),z:ZRV.z+rnd(-.05,.1),vx:sd*rnd(.5,1.2)*k,vy:rnd(.8,1.5)*k,vz:rnd(0,.3),life:rnd(.4,.6),s0:.05*k,s1:.15*k,str:.2,c:CC(0xa8a29a)})}}
+function zAngry(r,dt,k){const D=(o,q,v,sp)=>o[q]=damp(o[q],v,sp||12,dt);
+ r.brows.forEach((b,i)=>{const sd=i?1:-1;D(b.rotation,'z',-sd*.5*k);D(b.position,'y',.45-.035*k)});
+ r.lids.forEach(l=>D(l.position,'y',.075-.04*k,14));r.eyes.forEach(e=>e.scale.y=1-.38*k);
+ r.crest.forEach((c,i)=>c.rotation.x=-.5-.55*k+Math.sin(T*9-i)*.05*k)}
+function zRage(dt,lz,r){
+ const D=(o,q,v,sp)=>o[q]=damp(o[q],v,sp||10,dt),A=r.arms,F=r.fore;
+ if(ZS.rg>0){ZS.rg-=dt;ZS.rgT+=dt;const t=ZS.rgT;zAngry(r,dt,1);ZS.mt=0;
+  r.tail.forEach((q,i)=>{q.rotation.y=Math.sin(T*17-i*.8)*.85;q.rotation.x=-.1});
+  if(t<.45){const u=t/.45;r.torso.scale.set(1+.07*u,1+.05*u,1+.09*u);D(r.head.rotation,'x',-.32);D(r.head.rotation,'y',0);D(lz.rotation,'y',0);
+   A.forEach((a,i)=>{D(a.rotation,'x',-2.5,9);D(a.rotation,'z',(i?1:-1)*.3,9)});F.forEach(f=>D(f.rotation,'x',-.5,9));
+   r.frills.forEach((f,i)=>{f.scale.setScalar(.85+1.05*u);f.rotation.y=(i?-1:1)*.55*u})}
+  else if(t<1.85){const q=(t-.45)/.35,n=Math.floor(q),ph=q-n,up=ph<.45;
+   if(n>ZS.rgN-1&&!up&&n<4&&ZS.rgN<=n){ZS.rgN=n+1;SND.mk('slam');shake(.18);zSteam(r,6,1);if(n===0)ZS.gp=.5;HAPT.play&&HAPT.play([18])}
+   const s=up?0:Math.exp(-(ph-.45)*14);lz.position.y=1.75+(up?.06*Math.sin(ph/.45*Math.PI):-.07*s);
+   A.forEach((a,i)=>{D(a.rotation,'x',up?-2.35:-.5,up?9:30);D(a.rotation,'z',(i?1:-1)*(up?.3:.18),14)});F.forEach(f=>D(f.rotation,'x',up?-.6:-.15,up?9:30));
+   r.head.rotation.x=up?-.25:.2*s;r.head.rotation.z=Math.sin(T*31)*.05;r.jaw.position.y=.03-.06*Math.abs(Math.sin(T*12));
+   r.torso.scale.set(1.07,1.05,1.09);r.frills.forEach((f,i)=>{f.scale.setScalar(1.9);f.rotation.y=(i?-1:1)*.55})}
+  else if(t<2.6){const u=(t-1.85)/.75;if(ZS.rgN<5){ZS.rgN=5;SND.mk('hiss');zSteam(r,10,1.4)}
+   D(lz.position,'z',.68,8);D(r.torso.rotation,'x',.32,8);D(r.head.rotation,'x',-.08,8);r.head.rotation.z=Math.sin(T*40)*.04;
+   A.forEach((a,i)=>{D(a.rotation,'x',-1.15,10);D(a.rotation,'z',(i?1:-1)*1.05,10)});F.forEach(f=>D(f.rotation,'x',-.9,10));
+   r.jaw.position.y=.03-.1*Math.min(1,u*5);r.tongue.scale.z=Math.max(.001,Math.abs(Math.sin(T*26))*1.1);
+   r.torso.scale.set(1.07,1.05,1.09);r.frills.forEach((f,i)=>{f.scale.setScalar(2.1+.1*Math.sin(T*30));f.rotation.y=(i?-1:1)*.65})}
+  else{if(ZS.rgN<6){ZS.rgN=6;SND.mk('huff')}D(r.torso.scale,'x',1);D(r.torso.scale,'y',1);D(r.torso.scale,'z',1);D(lz.position,'z',.45,6);D(r.torso.rotation,'x',0,6)}
+  if(ZS.rg<=0){ZS.rg=0}}
+ if(!ZS.rg&&ZS.sulk>0){const cut=ZS.mt>0&&ZS.mood&&ZS.mood!=='sad';ZS.sulk-=dt;if(cut)ZS.sulk=0;
+  const k=Math.min(1,ZS.sulk/.6);zAngry(r,dt,.75*k);
+  /* offeso: si gira, braccia conserte, mento in su, ogni tanto uno sbuffo */
+  D(lz.rotation,'y',.72*k,4);D(r.head.rotation,'y',.38*k,5);D(r.head.rotation,'x',-.28*k,5);
+  if(k>.05){A.forEach((a,i)=>{D(a.rotation,'x',-1.05,7);D(a.rotation,'z',(i?-1:1)*.62,7)});F.forEach(f=>D(f.rotation,'x',-1.75,7));
+   r.tail.forEach((q,i)=>q.rotation.y=Math.sin(T*6-i*.7)*.35);ZS.huf-=dt;if(ZS.huf<=0){ZS.huf=rnd(1.6,2.8);zSteam(r,2,.7);SND.mk('huff')}}}
+ else if(!ZS.rg)D(lz.rotation,'y',0,5);
+ /* occhialoni: saltano al primo pugno e ricadono storti */
+ if(ZS.crook){ZS.gp=Math.max(0,(ZS.gp||0)-dt);const j=ZS.gp>0?Math.sin((1-ZS.gp/.5)*Math.PI):0;r.gog.rotation.x+=-.35*j;r.gog.rotation.z=damp(r.gog.rotation.z,ZS.gp>0?.45*j:.17,10,dt)}
+}
 function zkRig(dt){const lz=shopM.userData.r.lz,r=lz.userData.r;zIdle(dt);
  if(ZS.pv&&ZS.pv.children[0]){ZS.pvT+=dt;const m=ZS.pv.children[0],u=Math.min(1,ZS.pvT/.4);ZS.pv.scale.setScalar(Math.max(.001,E.outB(u)));ZS.pv.rotation.y+=dt*1.1;ZS.pv.position.y=.62+Math.sin(T*2.4)*.04;if(ZS.sold&&ZS.pvT<.6)ZS.pv.scale.multiplyScalar(1+.25*Math.sin(ZS.pvT*30)*(1-ZS.pvT/.6))}
  if(ZS.beam&&ZS.beam.visible)ZS.beam.material.opacity=.12+.08*Math.sin(T*6);
@@ -6033,6 +6074,7 @@ function zkRig(dt){const lz=shopM.userData.r.lz,r=lz.userData.r;zIdle(dt);
   else if(m==='wave'){r.arms[1].rotation.z=lerp(r.arms[1].rotation.z,2.3+Math.sin(T*13)*.35,k);r.arms[1].rotation.x=-.2}
   if(ZS.mt<=0)ZS.mood=''}
  else{r.torso.rotation.y=damp(r.torso.rotation.y,0,6,dt);r.torso.rotation.z=damp(r.torso.rotation.z,0,8,dt);r.eyes.forEach(e=>{if(e.scale.y<.5)e.scale.y=1})}
+ zRage(dt,lz,r);
 }
 /*MK_CODE_END*/
 /*BX_CODE*/
@@ -6700,6 +6742,7 @@ LGEN.ZK={
   'Yes? Need something? The counter is that way.','I’m polishing a glass. The customer can wait. Kidding: the customer is always right. Almost.'],
  pokeMore:['Touch me again and I’ll charge for contact.','Okay, I get it: I’m charming. Now buy something.','Done yet? These goggles are worth more than your whole hull.'],
  pokeMax:['Enough! You knocked my goggles crooked. Your next reload costs the same. But I’m offended.'],
+ pokeSulk:['I’m not talking to you. Shop in silence.','Hmph. My goggles are still crooked, you know.','The gecko is closed due to offense. Reopens when you buy something.','Again? I bite. Commercially speaking.'],
  loyal:['','Bronze customer! From today you get 5% off.','Silver customer! 10% off, just for you.','Gold customer! 15%... don’t tell the other customers.'],
  tierHi:['','My Bronze customer! I saved the best goods for you. The second best.','Silver customer, what a pleasure. I polished the counter for you.','Gold customer! Rolling out the red carpet. Free, this time.'],
 };
@@ -6766,7 +6809,7 @@ window.__cg={get gx(){return GX},get rsv(){return {rs:SV.rs,rc:SV.rc||0,coins:SV
   const rt=new V3().setFromMatrixColumn(cam.matrixWorld,0),up=new V3().setFromMatrixColumn(cam.matrixWorld,1);
   ids.forEach((id,r)=>lvs.forEach((L,k)=>{const m=weaponModel(id,L),h=m.userData.halo;if(h)m.remove(h);const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new V3()),ce=b.getCenter(new V3()),s=.82/Math.max(sz.x,sz.y,sz.z);
    const g=new THREE.Group();m.position.copy(ce).multiplyScalar(-1);g.add(m);g.scale.setScalar(s);g.position.copy(rt).multiplyScalar(k-(lvs.length-1)/2).addScaledVector(up,(ids.length-1)/2-r);sc.add(g)}));
-  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},perfSplit(){return perfSplit()},get ship(){return ship.st}};
+  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},perfSplit(){return perfSplit()},get ship(){return ship.st}};
 
 resize();applyLang();applyPlanet(SV.planet);applyLook();mountWeapon();renderMenu();mNav('title',true);tPips();show('menu');ui('hud').hidden=true;ui('load').remove();window.__ready=performance.now();
 /* J4: shader della scena di gioco e dell'evoluzione compilati subito dopo l'avvio, a menu fermo, invece che al primo uso */
