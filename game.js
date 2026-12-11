@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.22 · 2026-12-10';
+const VERSION='1.1.23 · 2026-12-10';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -1925,10 +1925,18 @@ function clearWorld(){
  for(const e of efx){e.m.parent&&e.m.parent.remove(e.m);efxPool[e.m.userData.type].push(e.m)}efx.length=0;for(const k in IFX){IFX[k].a.length=0;IFX[k].m.count=0}
  gate.visible=false;walls.visible=false;shopM.visible=false;ship.st='off';groundTintGoal.setHex(0xffffff);
 }
+/* Corsa sospesa (richiesta utente): uscendo a meta' corsa la si riprende dall'inizio del giro in cui si era (punto di ripresa SV.rs, salvato a ogni inizio giro
+   e all'apertura della sosta); la corsa finisce solo con la sconfitta. Le monete raccolte nella corsa (SV.rc, gia' dentro SV.coins) si spendono da Zarko
+   durante la corsa ma arrivano nel portafoglio della home (bankC) solo a corsa finita (runEnd). */
+const bankC=()=>Math.max(0,SV.coins-(SV.rc||0));
+function spendC(c){SV.coins-=c;SV.rc=Math.max(0,(SV.rc||0)-c)}
+function runEnd(){if(!SV.rs&&!SV.rc)return;SV.rs=null;SV.rc=0;save()}
+function runCk(cyc){if(!run)return;SV.rs={pl:SV.planet,cyc:cyc==null?cycle:cyc,hp:Math.max(1,Math.round(hp)),sh:Math.round(shield||0),run:{coins:run.coins|0,kills:run.kills|0,t:run.t||0,rev:run.rev?1:0},zb:JSON.parse(JSON.stringify(ZB.active||{})),rc:SV.rc||0,sp:runSpeed||1,obj:SV.obj?JSON.parse(JSON.stringify(SV.obj)):null};save()}
 function startRun(){
+ if(SV.rs&&SV.rs.dead)runEnd();const rs=SV.rs;if(rs){SV.planet=rs.pl;const d=(SV.rc||0)-(rs.rc||0);if(d>0){SV.coins-=d;SV.rc=rs.rc||0}if(rs.obj)SV.obj=JSON.parse(JSON.stringify(rs.obj));shownCoins=SV.coins}else runEnd();
  audio();clearWorld();applyPlanet(SV.planet);applyLook();
  if(DEV_AMMO)for(const id in SV.weapons)SV.weapons[id].cond=100;
- SV.here=SV.planet;cycle=DEV_CYC||(advOn(SV.planet)?advLoop(SV.planet)-1:0);hp=maxHP();lastHp=hp;shield=0;ZB.active={};ZB.pend={};zBst();R.x=R.tx=0;run={coins:0,kills:0,t:0};evoQ=[];dying=0;timeScale=1;runSpeed=selectedSpeed(SV.planet);syncRunSpeedHUD();
+ SV.here=SV.planet;cycle=rs?rs.cyc:DEV_CYC||(advOn(SV.planet)?advLoop(SV.planet)-1:0);hp=rs?Math.min(maxHP(),rs.hp||maxHP()):maxHP();lastHp=hp;shield=rs?rs.sh||0:0;ZB.active=rs?JSON.parse(JSON.stringify(rs.zb||{})):{};ZB.pend={};zBst();R.x=R.tx=0;run=rs?Object.assign({},rs.run):{coins:0,kills:0,t:0};evoQ=[];dying=0;timeScale=1;runSpeed=rs?rs.sp||1:selectedSpeed(SV.planet);syncRunSpeedHUD();
  /* si parte con l'arma scelta nella home; se e' scarica col ripiego. Tutto scarico: riserva d'emergenza del blaster
     (25%), cosi' una partita non comincia mai senza colpi */
  if(!SV.weapons.blaster)SV.weapons.blaster={lvl:1,xp:0,cond:100};SV.weapons.blaster.cond=100;
@@ -1951,6 +1959,7 @@ function startCycle(first){dCyc=0;dAutoT=1.2;if(!first&&droneT>0)droneStop();ui(
  phase='run';phaseT=0;runLen=24+2*Math.min(cycle,6);calcDiff();gateAt=rnd(.25,.62);gateDone=false;gateOn=false;branchT=0;spawnT=.25;earlyN=3;peakDone=false;arena=null;gateWarn=false;
  walls.visible=false;groundTintGoal.setHex(0xffffff);
  worldRoll(SV.planet);worldApply(SV.planet);if(!first){if(TUT.on){TUT.on=false;SV.tut=1}tutHint(-1);if(run)run.bn=1;PP.fade=1;tks.length=0;TK.count=0;FXD.clear();banner(PL.name,`${$t('Giro','Loop')} ${cycle+1} · ${wvName()}`,1);if(impCyc())setTimeout(()=>toast($t('Giro dell’Ascesa: il boss di questo giro è asceso','Ascension loop: this loop’s boss has ascended'),'warn'),1600)}
+ runCk();
 }
 let waitTx=['',''];
 function toWait(it,en){state='wait';show('wait');ui('hud').hidden=false;waitTx=[it,en||it];ui('waitP').textContent=$t(it,waitTx[1])}
@@ -2303,7 +2312,7 @@ function objNew(ex){const L=OBJT.filter(o=>!ex.some(x=>x.t===o.t&&x.r===o.r)),o=
 function objFill(){SV.obj=(SV.obj||[]).filter(o=>o&&OBJT[o.i]);while(SV.obj.length<3)SV.obj.push(objNew(SV.obj))}
 const objTxt=o=>{const T=OBJT[o.i];return(EN?T.en:T.it).replace('{n}',NF(o.n))};
 function objHit(t,r,v){if(!SV.obj||state==='menu')return;for(const o of SV.obj){if(o.done||o.t!==t||(o.r&&o.r!==r))continue;o.p=Math.min(o.n,o.p+(v||1));
- if(o.p>=o.n){o.done=1;SV.coins+=o.rw;SV.earned+=o.rw;toast($t(`Obiettivo completato: ${objTxt(o)} · +${NF(o.rw)} monete`,`Goal complete: ${objTxt(o)} · +${NF(o.rw)} coins`),'good');SND.coinIn&&SND.coinIn()}}}
+ if(o.p>=o.n){o.done=1;SV.coins+=o.rw;if(run&&state!=='menu')SV.rc=(SV.rc||0)+o.rw;SV.earned+=o.rw;toast($t(`Obiettivo completato: ${objTxt(o)} · +${NF(o.rw)} monete`,`Goal complete: ${objTxt(o)} · +${NF(o.rw)} coins`),'good');SND.coinIn&&SND.coinIn()}}}
 function objRender(){objFill();SV.obj=SV.obj.filter(o=>!o.done);objFill();const el=ui('hObj');if(!el)return;
  el.innerHTML=SV.obj.map((o,k)=>`<div class="ob"><span>${objTxt(o)}</span><div class="ft"><i><b style="transform:scaleX(${(o.p/o.n).toFixed(3)})"></b></i><em><i class="cn"></i>${NF(o.rw)}</em></div></div>`).join('')}
 function hitSrc(){let b=null,d0=1e9;for(const e of enemies){if(e.dead||e.d.crate)continue;if(e.d.boss)return e;const d=(e.x-R.x)**2+e.z*e.z;if(d<d0){d0=d;b=e}}return b}
@@ -2339,7 +2348,7 @@ function update(dt){
  if(Math.abs(R.vx)>5.5&&S>1){const sg=Math.sign(R.vx);if(Math.random()<dt*45)FXG.add({x:R.x-sg*.5,y:.06,z:rnd(-.4,.5),vx:-sg*rnd(2,4),vy:rnd(1,3),vz:rnd(1,3),g:10,life:.3,s0:.06,s1:0,str:2,c:CC(0xffb347),scroll:1});SND.tread()}
  if((S>9.3||branchT>0)&&Math.random()<dt*(branchT>0?40:(S-9)*16))FXG.add({x:(Math.random()<.5?-1:1)*rnd(4.6,9),y:rnd(.3,4),z:-26,vx:0,vy:0,vz:S*2.4,life:.6,s0:.035,s1:.035,str:7,c:CC(branchT>0?0x7a5ad0:0x58667e),scroll:1});
  const th=nearest(R.x,0,-2);R.look=th?clamp(Math.atan2(-(th.x-R.x),-th.z)*.5,-.4,.4):0;
- fireT-=dt;const firing=(touching||keys[' '])&&!AR.cin;
+ fireT-=dt;const firing=(touching||keys[' '])&&!AR.cin&&!(phase==='exit'||AR.chain||arena&&arena.bd===2);/* boss battuto: fino al giro dopo si guida soltanto (richiesta utente) */
  if(firing&&fireT<=0)fireT=fire()/(ZB.active.over?1.25:1)*STM.jam;
  rigDrones(dt,firing);droneTick(dt);droneAuto(dt);
 
@@ -2374,7 +2383,7 @@ function update(dt){
     const z=dr?rnd(-17,-10):-40;const e=spawnE(q.ty,q.x,z,o);
     if(dr){e.z=o.hold;fx.marker(q.x,e.z,0xff4d5e,1,.6);SND.fall(q.x)}else{fx.flash(q.x,e.y+.4,z,0xff4fd8,2.2,.35);fx.ring(q.x,.05,z,0xff4fd8,2,.4)}}
    if(!arena.q.length&&!enemies.some(e=>!e.d.crate&&!e.dead)){if(arena.wave<arena.waves){arena.pause=1.4;AR.vac=2.6;banner($t('Ondata superata','Wave cleared'),'')}else if(!arena.bd){arena.bd=1;AR.vac=2.6;if(SV.planet===4||SV.planet<4){/* Umbra e Ferrox: niente cartello, c'e' la cinematica d'ingresso (vsIntro, wfIntro) */}else if(impCyc()){banner($t('Ascesa','Ascension'),BOSS[SV.planet].name);flashScreen('#5a0008',.6,.9)}else banner($t('Arriva il boss','Boss incoming'),BOSS[SV.planet].name);if(SV.planet>3)SND.ar('bossAlarm',0);spawnE('boss'+SV.planet,0,-46,{w:0})}else if(arena.bd===2){
-     phase='exit';phaseT=0;const b=Math.round(80*PL.coin*(1+cycle*.2));banner($t('Arena superata','Arena cleared'),$t(`+${b} monete bonus`,`+${b} bonus coins`));SV.coins+=b;SV.earned+=b;run.coins+=b;
+     phase='exit';phaseT=0;const b=Math.round(80*PL.coin*(1+cycle*.2));banner($t('Arena superata','Arena cleared'),$t(`+${b} monete bonus`,`+${b} bonus coins`));SV.coins+=b;SV.rc=(SV.rc||0)+b;SV.earned+=b;run.coins+=b;
      for(let i=0;i<10;i++)setTimeout(()=>flyCoin(rnd(-2,2),1,rnd(-6,-2),1),i*60);wallsDown=wallsT;SND.walls(false);save();SND.arenaClear();setTimeout(()=>SND.coinBig(),500);fireworks()}}}
  }else if(phase==='exit'){
   tS=0;
@@ -2479,7 +2488,7 @@ function updEntities(dt){
   if(mag&&c.z>-8&&c.z<1&&Math.abs(c.x-R.x)<3&&Math.abs(c.x-R.x)>.2){c.x=damp(c.x,R.x,5,dt);if(Math.random()<dt*10)fx.glow(c.x,c.y,c.z,0x37e0ff,.08,.25)}
   c.m.position.set(c.x,c.y,c.z);c.m.rotation.y+=dt*(c.air?14:4);
   if(Math.random()<dt*.6)fx.glow(c.x+rnd(-.2,.2),c.y+.2,c.z,0xfff3b0,.12,.25,{sq:[1,1,1]});
-  if(!dying&&!c.air&&Math.abs(c.z)<.75&&Math.abs(c.x-R.x)<1&&(!vac||Math.abs(c.y-.55)<.9)){const cv=ZB.active.oro?Math.round(c.v*1.5):c.v;SV.coins+=cv;SV.earned+=cv;run.coins+=cv;objHit('c',null,cv);coinCombo=T-coinT<.7?coinCombo+1:0;coinT=T;SND.coin(coinCombo,vac?.5:1);coinPop(cv);eFlash(c.x,c.y,c.z,0xffe27a,.8,.15);fx.ring(c.x,c.y,c.z,0xffe27a,.7,.25);fx.spark(c.x,c.y,c.z,0xffe27a,3,3);flyCoin(c.x,c.y,c.z);if(c.t>=2)coinRare(c,cv);put(c.k,c.m);coins.splice(i,1);continue}
+  if(!dying&&!c.air&&Math.abs(c.z)<.75&&Math.abs(c.x-R.x)<1&&(!vac||Math.abs(c.y-.55)<.9)){const cv=ZB.active.oro?Math.round(c.v*1.5):c.v;SV.coins+=cv;SV.rc=(SV.rc||0)+cv;SV.earned+=cv;run.coins+=cv;objHit('c',null,cv);coinCombo=T-coinT<.7?coinCombo+1:0;coinT=T;SND.coin(coinCombo,vac?.5:1);coinPop(cv);eFlash(c.x,c.y,c.z,0xffe27a,.8,.15);fx.ring(c.x,c.y,c.z,0xffe27a,.7,.25);fx.spark(c.x,c.y,c.z,0xffe27a,3,3);flyCoin(c.x,c.y,c.z);if(c.t>=2)coinRare(c,cv);put(c.k,c.m);coins.splice(i,1);continue}
   if(c.z>6){put(c.k,c.m);coins.splice(i,1)}}
 }
 const EKC={ei:[0xdff6ff,0x9ff3ff,'oct',.3],ea:[0xd8ff3c,0x8ad62a,'sph',.26],el:[0x2a1a17,0xff6a00,'dode',.5],ev:[0xff7ae0,0xa020ff,'oct',.3]};
@@ -3483,7 +3492,7 @@ function sayText(t){if(window.__txtLog)window.__txtLog.push('Z:'+t);const p=ui('
  p.className='';for(const c of['l2','l3']){const cs=getComputedStyle(p);if(p.offsetHeight<=parseFloat(cs.lineHeight)*2.4)break;p.className=c}
  sayTO=setInterval(()=>{i++;a.textContent=t.slice(0,i);g.textContent=t.slice(i);if(i%2===0&&/[a-zà-ù]/i.test(t[i-1]))SND.blip();if(i>=t.length)clearInterval(sayTO)},24)}
 function openShop(){
- state='shop';touching=false;dragId=null;
+ runCk(cycle+1);state='shop';touching=false;dragId=null;
  /* D1: a ogni sosta Zarko ricarica gratis tutte le armi */
  let rl=0;for(const id in SV.weapons){const w=SV.weapons[id];if(w.cond<100){w.cond=100;rl++}}if(rl){barDirty=true;setTimeout(()=>toast($t('Zarko ha fatto il pieno a tutte le armi','Zarko refilled every weapon'),'good'),900)}
  if(SV.tut===1)SV.tut=2;tabsUnlock();save();shopItems=zItems();
@@ -3507,7 +3516,7 @@ ui('rep').addEventListener('click',e=>{
  const one=e.target.closest('.rp');if(!one||one.disabled)return;audio();
  const id=one.dataset.id;if(capLv(id)>=CAPMAX)return;const cost=capCost(id);
  zAct();if(SV.coins<cost){retrig(one,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:cost-SV.coins});toast($t('Monete insufficienti','Not enough coins'),'warn');return}
- SV.coins-=cost;shownCoins=SV.coins;SV.cap[id]=capLv(id)+1;SV.weapons[id].cond=100;barDirty=true;zSpend(cost);zSay(zPick(ZK.rep),'happy');save();
+ spendC(cost);shownCoins=SV.coins;SV.cap[id]=capLv(id)+1;SV.weapons[id].cond=100;barDirty=true;zSpend(cost);zSay(zPick(ZK.rep),'happy');save();
  shopM.userData.r.lz.userData.r.st.happy=.7;renderShop(false);
  const row=ui('rep').querySelector(`[data-r="${id}"]`);if(row)retrig(row,'fix');SND.repair(0);
  retrig(ui('sCw'),'pop');toast($t(`${WEAPONS[id].name}: caricatore ${100+25*capLv(id)}%`,`${WEAPONS[id].name}: magazine ${100+25*capLv(id)}%`),'good');
@@ -3766,10 +3775,12 @@ function gxInfo(){if(!GX.ok)return;const i=GX.f,p=PLANETS[i],un=i<SV.planets,nx=
  const lockT=nx?`<p class="gxlk">${$t(`Batti il boss asceso del giro 5 su ${PLANETS[i-1].name} (record: giro ${SV.best[i-1]||0})`,`Beat the ascended loop 5 boss on ${PLANETS[i-1].name} (best: loop ${SV.best[i-1]||0})`)}</p>`:!un?`<p class="gxlk off">${$t('Segnale assente: sblocca prima i pianeti precedenti','No signal: unlock the previous planets first')}</p>`:'';
  ui('gxD').innerHTML=`<div class="gxr">${chip}<span class="dz"><em>${$t('PERICOLO','DANGER')}</em>${pips}</span>${un||nx?`<span class="cm"><i class="cn"></i>×${EN?String(p.coin):String(p.coin).replace('.',',')}</span>`:''}</div>${un?`<span class="sg"><i class="nt"></i>${EN?PV_SONG_EN[i]:PV_SONG[i]}</span>`:''}${lockT}`;
  ui('runSpeed').hidden=!un;if(un)renderRunSpeed();renderStartAt(un);
- const g=ui('goB');g.disabled=!un;g.dataset.it=un?`ATTERRA SU ${p.name.toUpperCase()} ▶`:'BLOCCATO';g.dataset.en=un?`LAND ON ${p.name.toUpperCase()} ▶`:'LOCKED';g.textContent=EN?g.dataset.en:g.dataset.it;
+ const g=ui('goB'),rs=SV.rs&&!SV.rs.dead?SV.rs:null;g.disabled=!un||!!rs&&rs.pl!==i;
+ if(rs){g.dataset.it=rs.pl===i?`RIPRENDI · GIRO ${rs.cyc+1} ▶`:`CORSA IN SOSPESO SU ${PLANETS[rs.pl].name.toUpperCase()}`;g.dataset.en=rs.pl===i?`RESUME · LOOP ${rs.cyc+1} ▶`:`RUN PAUSED ON ${PLANETS[rs.pl].name.toUpperCase()}`}
+ else{g.dataset.it=un?`ATTERRA SU ${p.name.toUpperCase()} ▶`:'BLOCCATO';g.dataset.en=un?`LAND ON ${p.name.toUpperCase()} ▶`:'LOCKED'}g.textContent=EN?g.dataset.en:g.dataset.it;
  ui('gxP').disabled=i===0;ui('gxX').disabled=i===PLANETS.length-1;
  ui('gxPips').innerHTML=PLANETS.map((q,k)=>`<button type="button" class="${k===i?'on ':''}${k>=SV.planets?'lk':''}${k===gxHere()?' here':''}" data-g="${k}" aria-label="${k<SV.planets||k===SV.planets?q.name:'???'}"></button>`).join('')}
-function gxOpen(){if(!GX.ok)gxBuild();else if(GX.pls!==SV.planets)gxPlanets();const was=GX.on;GX.on=true;GX.ap=SV.planet;
+function gxOpen(){if(SV.rs&&!SV.rs.dead&&SV.planet!==SV.rs.pl){SV.planet=SV.rs.pl;applyPlanet(SV.planet)}if(!GX.ok)gxBuild();else if(GX.pls!==SV.planets)gxPlanets();const was=GX.on;GX.on=true;GX.ap=SV.planet;
  if(SV.here==null)SV.here=SV.planet;if(!was){/* entrata: dall'alto su tutto il sistema, poi giu' fino al pianeta */GX.cp.set(0,64,58);GX.cl.set(0,0,0);GX.k=1.9}
  GX.ov=false;GX.ovk=0;GX.ps=1;document.querySelector('.mv[data-v=pl]').classList.remove('gxo');ui('gxOv').setAttribute('aria-pressed','false');ui('gxOv').classList.remove('on');GX.f=-1;gxFocus(SV.planet,true)}
 function gxClose(){if(!GX.on)return;GX.on=false;if(SV.planet!==GX.ap){WV=WV0;applyPlanet(SV.planet);renderMenu()}for(const l of GX.lab)l.style.visibility='hidden';GX.lx.forEach(x=>x[2]=-1)}
@@ -4151,7 +4162,7 @@ function arsPick(id,row){const W=WEAPONS[id],w=SV.weapons[id];if(!w)return;audio
 {const ma=ui('mArs');ma.addEventListener('click',e=>{const r=e.target.closest('.wr[data-w]');if(r&&state==='menu')arsPick(r.dataset.w,r)});
  ma.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('.wr.pk');if(r){e.preventDefault();arsPick(r.dataset.w,r)}})}
 function renderMenu(){
- renderRunSpeed();ui('mC').textContent=NF(SV.coins);shownCoins=SV.coins;
+ renderRunSpeed();if(SV.rs&&SV.rs.dead&&state!=='over')runEnd();ui('mC').textContent=NF(bankC());shownCoins=SV.coins;
  {const dp=Math.round(defense()*100);ui('mStat').innerHTML=`<span class="tc lv"><small>${$t('LIVELLO','LEVEL')}</small><b>Lv.${rLvl()}</b></span><span class="tc"><small>${$t('PV','HP')}</small><b>${maxHP()}</b></span><span class="tc"><small>${$t('DIFESA','DEFENSE')}</small><b>${dp}<em>%</em></b></span><span class="tc"><small>${$t('ARMI','GUNS')}</small><b>${Object.keys(SV.weapons).length}<em>/20</em></b></span>`}
  gxInfo();ui('rotH').classList.toggle('gone',!!SV.rotHint);
  ui('mArm').innerHTML=armCards();renderBX();renderHub();
@@ -4414,7 +4425,8 @@ function mNav(v,silent){const prev=MV.v;MV.v=v;SND.homeMix(v);if(v==='pl')gxOpen
 
  if(!silent&&prev!==v){audio();SND.home(prev==='title'&&v==='hub'?'boot':v)}}
 function renderHub(){const P=PLANETS[SV.planet],A=ARMORS[SV.worn],nW=Object.keys(SV.weapons).length;let seen=0,tot=0;for(let i=0;i<SV.planets;i++)for(const id of bxList(i)){tot++;if(SV.bx[id])seen++}
- ui('hPl').textContent=`${P.name.toUpperCase()} · ${$t('PIANETA','PLANET')} ${SV.planet+1}`;ui('hHa').textContent=A.name+(SV.worn!=='telaio'?` · Lv.${SV.armors[SV.worn]||0}`:'');ui('hAr').textContent=$t(`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} in uso · ${nW}/20`,`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} equipped · ${nW}/20`);ui('hBx').textContent=$t(`${seen} su ${tot} specie`,`${seen} of ${tot} species`);
+ {const rs=SV.rs&&!SV.rs.dead?SV.rs:null,pb=document.querySelector('.hplay .hpL b');if(pb){const tx=rs?$t('RIPRENDI','RESUME'):$t('GIOCA','PLAY');if(pb.textContent!==tx)pb.textContent=tx}
+  ui('hPl').textContent=rs?`${PLANETS[rs.pl].name.toUpperCase()} · ${$t('GIRO','LOOP')} ${rs.cyc+1}`:`${P.name.toUpperCase()} · ${$t('PIANETA','PLANET')} ${SV.planet+1}`}ui('hHa').textContent=A.name+(SV.worn!=='telaio'?` · Lv.${SV.armors[SV.worn]||0}`:'');ui('hAr').textContent=$t(`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} in uso · ${nW}/20`,`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} equipped · ${nW}/20`);ui('hBx').textContent=$t(`${seen} su ${tot} specie`,`${seen} of ${tot} species`);
  objRender();
  /* C7: tacche dell'Ascesa del pianeta e prossimo acquisto sul pulsante GIOCA */
  {const b=Math.min(5,SV.best[SV.planet]||0),dn=SV.imp&&SV.imp[SV.planet];ui('hAsc').innerHTML=`<span>${dn?$t('ASCESA ✓','ASCENT ✓'):$t('ASCESA','ASCENT')}</span>`+[0,1,2,3,4].map(i=>`<i class="${i<b||dn?'f':''}"></i>`).join('')}
@@ -4430,9 +4442,9 @@ ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav(MV.v==='hub'?'t
  /* Anche al primo avvio, il titolo porta sempre alla base; la corsa parte solo dalla scelta del pianeta. */
  tspGo()})}
 
-function toMenu(){ui('stCard').hidden=true;tutHint(-1);TUT.on=false;PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
+function toMenu(){if(state==='over')runEnd();ui('stCard').hidden=true;tutHint(-1);TUT.on=false;PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
 function countUp(el,to,pre){const t0=performance.now();const f=now=>{const u=Math.min(1,(now-t0)/700);el.textContent=(pre||'')+NF(to*E.outC(u));if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function gameOver(){ui('stCard').hidden=true;tutHint(-1);TUT.on=false;
+function gameOver(){ui('stCard').hidden=true;tutHint(-1);TUT.on=false;if(SV.rs)SV.rs.dead=1;
  state='over';SND.overTheme();timeScale=1;runSpeed=1;syncRunSpeedHUD();PP.fadeG=.55;const c=cycle+1;const rec=c>(SV.best[SV.planet]||0);SV.best[SV.planet]=Math.max(SV.best[SV.planet]||0,c);save();
  ui('oSub').textContent=$t(`${PL.name} · arrivato al giro ${c}${rec?' · NUOVO RECORD':''}`,`${PL.name} · reached loop ${c}${rec?' · NEW RECORD':''}`);
  const st=[[$t('MONETE RACCOLTE','COINS COLLECTED'),run.coins,1],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),run.kills],[$t('GIRI COMPLETATI','LOOPS COMPLETED'),cycle],[$t('RECORD PIANETA','PLANET RECORD'),SV.best[SV.planet],0,$t('giro ','loop ')]];
@@ -4458,7 +4470,7 @@ function overExtras(c,rec){
  const cost=Math.max(50,Math.ceil(run.coins*.1)),rb=ui('revB'),ok=!run.rev&&!impCyc()&&SV.coins>=cost;rb.hidden=!ok;
  if(ok){rb.innerHTML=`${$t('RIPARTI DA QUI','CONTINUE FROM HERE')} · <i class="cn"></i>${NF(cost)}`;rb.dataset.c=cost}
  save()}
-function reviveRun(){const cost=+ui('revB').dataset.c||50;if(SV.coins<cost||run.rev)return;SV.coins-=cost;shownCoins=SV.coins;run.rev=1;
+function reviveRun(){const cost=+ui('revB').dataset.c||50;if(SV.coins<cost||run.rev)return;spendC(cost);shownCoins=SV.coins;run.rev=1;if(SV.rs)SV.rs.dead=0;
  /* si torna in corsa: il giro riparte dal punto in cui si era, strada sgombra davanti, mezza salute e 2 s di invulnerabilita' */
  const f=SV.fl&&SV.fl[SV.planet];if(f&&f.c===cycle&&f.n>0)f.n--;
  for(const e of enemies)if(!e.dead&&!e.d.boss&&e.z>-24){e.dead=true;fx.spark(e.x,e.y+.4,e.z,0x7dffb0,6,4)}
@@ -5968,7 +5980,7 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
  if(!b){if(ZS.sel!==i){ZS.sel=i;SND.tab();zPreview(it);zAct();zSay(zPitch(it),'show');renderShop(false);const c=ui('items').querySelector(`.it[data-i="${i}"]`);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
  if(it.done)return;const pr=zPrice(it);
  zAct();if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:pr-SV.coins});toast($t('Monete insufficienti','Not enough coins'),'warn');return}
- SV.coins-=pr;shownCoins=SV.coins;SND.buy();SND.mk('cash');
+ spendC(pr);shownCoins=SV.coins;SND.buy();SND.mk('cash');
  if(it.k==='heal'){hp=Math.min(maxHP(),hp+maxHP()*.5);it.done=true}
  else if(it.k==='weapon'){SV.weapons[it.id]={lvl:1,xp:0,cond:100};it.done=true;toast($t(`${it.name} aggiunta alla barra armi`,`${it.name} added to your weapons`),'good');lvupIds.add(it.id)}
  else if(it.k==='armor'){SV.armors[it.id]=0;const r=hp/maxHP();SV.worn=it.id;hp=maxHP()*r;applyLook();armorFx();it.done=true;toast($t(`Indossi ${ARMORS[it.id].name}`,`Now wearing ${ARMORS[it.id].name}`),'good')}
@@ -5981,7 +5993,7 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
   zSay(t,pr>2000?'laugh':'happy')}SND.mercHappy();
  save();barDirty=true;renderShop(false);const nb=ui('items').querySelector(`.buy[data-i="${i}"]`);if(nb)retrig(nb,'ok');retrig(ui('sCw'),'pop')}
 function zReroll(){audio();zAct();const c=zRerollCost(),btn=ui('rrB');if(SV.coins<c){retrig(btn,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:c-SV.coins});return}
- SV.coins-=c;shownCoins=SV.coins;zSpend(c);ZS.rr++;const heal=shopItems.find(x=>x.k==='heal'&&!x.done);shopItems=zItems();if(!heal)shopItems=shopItems.filter(x=>x.k!=='heal');ZS.sel=-1;zPreview(null);
+ spendC(c);shownCoins=SV.coins;zSpend(c);ZS.rr++;const heal=shopItems.find(x=>x.k==='heal'&&!x.done);shopItems=zItems();if(!heal)shopItems=shopItems.filter(x=>x.k!=='heal');ZS.sel=-1;zPreview(null);
  zSay(zPick(ZS.rr>=3?ZK.rerollMany:ZK.reroll),ZS.rr>=3?'laugh':'think');SND.mk('reroll');renderShop(true);retrig(ui('sCw'),'pop')}
 function zOpen(){ZB.active={};zBst();ZS.sel=-1;ZS.rr=0;ZS.idle=0;ZS.nIdle=0;ZS.poke=0;ZS.tabs={};zInit();zPreview(null);const g=zGreet();ZS.q=Array.isArray(g[2])?g[2].slice():[];
  setTimeout(()=>{if(state==='shop')zSay(g[0],g[1])},350)}
@@ -6718,7 +6730,7 @@ function setLang(l){if(l===SV.lang)return;SV.lang=l;EN=l==='en';save();applyLang
 /*LG_CODE_END*/
 
 /* debug per i test */
-window.__cg={get gx(){return GX},get br(){return AR.boss&&AR.boss.r},wfN(n){SV.wfN=n},niN(n){SV.niN=n},vrN(n){SV.vrN=n},dsN(n){SV.dsN=n},get wf(){const e=AR.boss,b=e&&e.bs;return b?{st:b.st,ct:+(b.ct||0).toFixed(2),full:b.iq?b.iq.full:null,vis:b.ivis,dv:+(b.idv||0).toFixed(2),eyes:b.eyN,cin:AR.cin|0,mk:AR.mk,z:e.z,hp:+(e.hp/e.hp0).toFixed(3),bh:BH.on?BH.ph:9}:null},get cst(){return {state,phase,n:coins.length,air:coins.filter(c=>c.air).length,vac:R.vacOn|0,bd:arena&&arena.bd,z:coins.slice(0,3).map(c=>[+c.x.toFixed(1),+c.y.toFixed(1),+c.z.toFixed(1)])}},heroDbg(k){if(k==='noenv'){for(const m of HERO.mats){m.envMap=null;m.needsUpdate=true}for(const b of BT.bk.values())if(b.mat.userData.hero){b.mat.envMap=null;b.mat.needsUpdate=true}}if(k==='nobatch'){for(const e of BT.ents)e.o.layers.set(0);for(const b of BT.bk.values())b.im.visible=false;BT.ents.length=0}return HERO.env?HERO.env.mapping+' '+HERO.env.image+' '+(HERO.rt.width):'noenv'},get arms(){return JSON.stringify(SV.armors)+' '+SV.worn},zpv(id,k){zPreview({k:k||'armor',id,col:ARMORS[id].glow})},zm(id,k){const g=zModel({k:k||'armor',id});g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);return b.getSize(new V3()).toArray().map(v=>+v.toFixed(2))},get boltOn(){return BOLT.on||0},get pvbm(){return !!PVW.bm+" "+PVW.cv.map(c=>c&&c.constructor.name).join(",")},perfDraw(){const L=new Map([[R.g,'rover'],[shopM,'shop'],[gate,'gate'],[walls,'walls']]);props.forEach(p=>L.set(p,'props'));enemies.forEach(e=>L.set(e.m,'nemico'));shots.forEach(c=>L.set(c.m,'colpo'));eshots.forEach(c=>L.set(c.m,'colpoN'));
+window.__cg={get gx(){return GX},get rsv(){return {rs:SV.rs,rc:SV.rc||0,coins:SV.coins,bank:bankC(),cyc:cycle,st:state,ph:phase,run:run&&run.coins,shots:shots.length}},get br(){return AR.boss&&AR.boss.r},wfN(n){SV.wfN=n},niN(n){SV.niN=n},vrN(n){SV.vrN=n},dsN(n){SV.dsN=n},get wf(){const e=AR.boss,b=e&&e.bs;return b?{st:b.st,ct:+(b.ct||0).toFixed(2),full:b.iq?b.iq.full:null,vis:b.ivis,dv:+(b.idv||0).toFixed(2),eyes:b.eyN,cin:AR.cin|0,mk:AR.mk,z:e.z,hp:+(e.hp/e.hp0).toFixed(3),bh:BH.on?BH.ph:9}:null},get cst(){return {state,phase,n:coins.length,air:coins.filter(c=>c.air).length,vac:R.vacOn|0,bd:arena&&arena.bd,z:coins.slice(0,3).map(c=>[+c.x.toFixed(1),+c.y.toFixed(1),+c.z.toFixed(1)])}},heroDbg(k){if(k==='noenv'){for(const m of HERO.mats){m.envMap=null;m.needsUpdate=true}for(const b of BT.bk.values())if(b.mat.userData.hero){b.mat.envMap=null;b.mat.needsUpdate=true}}if(k==='nobatch'){for(const e of BT.ents)e.o.layers.set(0);for(const b of BT.bk.values())b.im.visible=false;BT.ents.length=0}return HERO.env?HERO.env.mapping+' '+HERO.env.image+' '+(HERO.rt.width):'noenv'},get arms(){return JSON.stringify(SV.armors)+' '+SV.worn},zpv(id,k){zPreview({k:k||'armor',id,col:ARMORS[id].glow})},zm(id,k){const g=zModel({k:k||'armor',id});g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);return b.getSize(new V3()).toArray().map(v=>+v.toFixed(2))},get boltOn(){return BOLT.on||0},get pvbm(){return !!PVW.bm+" "+PVW.cv.map(c=>c&&c.constructor.name).join(",")},perfDraw(){const L=new Map([[R.g,'rover'],[shopM,'shop'],[gate,'gate'],[walls,'walls']]);props.forEach(p=>L.set(p,'props'));enemies.forEach(e=>L.set(e.m,'nemico'));shots.forEach(c=>L.set(c.m,'colpo'));eshots.forEach(c=>L.set(c.m,'colpoN'));
  const agg={};for(const c of scene.children){c.traverseVisible(o=>{if(!(o.isMesh||o.isPoints)||o.layers.mask!==1)return;const m=o.material,k=(L.get(c)||(o.isInstancedMesh?'ISTANZE':c.type))+' '+m.type.replace('Mesh','').replace('Material','')+(m.transparent?' T':'')+(m.blending===2?' ADD':'')+(m.map?' map':'')+(m.vertexColors?' vc':'');agg[k]=(agg[k]||0)+1})}
  return Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,25).map(e=>e[1]+' '+e[0]).join('\n')},btCompare(){const gl=renderer.getContext(),W=PP.lowW,H=PP.lowH,rd=()=>{const a=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,a);return a};
  const T0=T;scene.updateMatrixWorld();btSync();draw(scene,camera);const A=rd();

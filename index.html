@@ -33,7 +33,7 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=3c4513fafc94" as="script">
+<link rel="preload" href="game.js?v=ce43ca17145e" as="script">
 <link rel="preload" href="audio.js?v=406a5caea111" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1291,7 +1291,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
     <div class="otitle"><span data-en="PAUSE">PAUSA</span><small data-en="The run is on hold">La corsa è ferma</small></div>
     <button class="btn go" id="resB" data-en="RESUME ▶">RIPRENDI ▶</button>
     <div class="opts"><button class="btn alt" id="oVis" hidden>VISTA</button><div class="vol" data-vol="mus"><span class="vl" data-en="MUSIC">MUSICA</span><input type="range" min="0" max="100" step="5" aria-label="MUSICA" data-en-aria="MUSIC"><output class="vv">100</output></div><div class="vol" data-vol="sfx"><span class="vl" data-en="SOUND EFFECTS">EFFETTI SONORI</span><input type="range" min="0" max="100" step="5" aria-label="EFFETTI SONORI" data-en-aria="SOUND EFFECTS"><output class="vv">100</output></div><button class="btn alt" id="oEco" data-o="eco">FPS</button><button class="btn alt" id="oFx" data-o="fx">EFFETTI VISIVI</button><button class="btn alt" data-o="vib">VIBRAZIONE</button><button class="btn alt" data-o="side">LISTA ARMI</button><button class="btn alt" data-o="steer">STERZO</button><button class="btn alt" data-o="diff">DIFFICOLTÀ</button><button class="btn alt" data-o="dmg">NUMERI DI DANNO</button><button class="btn alt" data-o="flash">RIDUCI LAMPI</button><button class="btn alt" data-o="txt">TESTO</button><div class="lsel" role="radiogroup" aria-label="Lingua / Language"><span class="lsl"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="4" y="0" width="4" height="1"/><rect x="2" y="1" width="2" height="1"/><rect x="8" y="1" width="2" height="1"/><rect x="1" y="2" width="1" height="2"/><rect x="10" y="2" width="1" height="2"/><rect x="0" y="4" width="1" height="4"/><rect x="11" y="4" width="1" height="4"/><rect x="1" y="8" width="1" height="2"/><rect x="10" y="8" width="1" height="2"/><rect x="2" y="10" width="2" height="1"/><rect x="8" y="10" width="2" height="1"/><rect x="4" y="11" width="4" height="1"/><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/><rect x="3" y="2" width="1" height="8"/><rect x="8" y="2" width="1" height="8"/></svg><b>LINGUA</b><small>LANGUAGE</small></span><button class="btn alt" data-lang="it" role="radio" lang="it">ITALIANO</button><button class="btn alt" data-lang="en" role="radio" lang="en">ENGLISH</button></div></div>
-    <button class="btn alt go" id="quitB" style="font-size:15px" data-en="Quit the run (you keep the coins)">Abbandona la corsa (le monete restano)</button>
+    <button class="btn alt go" id="quitB" style="font-size:15px" data-en="Back to base (resume from the start of this loop)">Torna alla base (riprendi dall’inizio del giro)</button>
   </section>
 </div>
 
@@ -1313,6 +1313,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
 <script src="audio.js?v=406a5caea111"></script>
-<script src="game.js?v=3c4513fafc94"></script>
+<script src="game.js?v=ce43ca17145e"></script>
 </body>
 </html>
