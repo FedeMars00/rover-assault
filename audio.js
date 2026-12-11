@@ -832,6 +832,18 @@ const ARS={
  wfEye(p,i){i=i|0;/* sensore che si accende: servo, clic, bip */N({d:.05,v:.035,q:['bandpass',1300,0,3]});T({type:'sine',f:320,f2:140,d:.07,v:.03});T({t:.05,type:'square',f:mf(74+i*2),d:.09,v:.016,q:['lowpass',3200]})},
  wfVent(p){/* sfiati idraulici */N({d:.7,v:.07,a:.02,q:['highpass',3800]});N({t:.12,d:.5,v:.05,q:['highpass',4500]});T({type:'sine',f:90,f2:50,d:.3,v:.08})},
  wfRoar(p){/* urlo di metallo sopra il ruggito */T({type:'sawtooth',f:190,f2:72,d:1.3,v:.07,vib:[13,22],dst:true,q:['lowpass',2600]});T({type:'sawtooth',f:283,f2:105,d:1.1,v:.035,vib:[11,18],det:-14,q:['lowpass',3200]});N({d:1.3,v:.2,a:.04,q:['bandpass',900,260,1],dst:true,rev:.5});N({t:.2,d:.9,v:.05,q:['highpass',4200]})},
+ /* IL CANTO DEL GHIACCIO (ingresso del Serafino, src_arena niIntro): vento che cade, campanelle che salgono, coro, schegge che si incastrano in scala, corona, battito, apertura, inno */
+ niFreeze(p){N({d:1,v:.09,a:.01,q:['bandpass',700,180,1.2]});T({type:'sine',f:mf(100),d:2.8,v:.006,a:.4,rev:.9});T({type:'sine',f:mf(107),d:2.6,v:.004,a:.7,rev:.9,pan:.4});MT({t:.15,f:mf(88),d:1.8,v:.013,rev:.95})},
+ niCall(p,d){d=d||2.5;[76,79,81,83,86,88,91,93,95,98].forEach((m,i)=>MT({t:i*d/11,f:mf(m),d:1.3,v:.008+i*.0012,rev:.9,pan:i%2?.45:-.45,rat:[1,2.76,5.4]}));
+  [52,59,64,67,71].forEach((m,i)=>T({type:'triangle',f:mf(m),d:d+.6,a:d*.8,v:.017,q:['lowpass',700,2400],qt:d,vib:[4.5+i*.3,2.5],rev:.75,pan:(i-2)*.2}));N({d:d+.3,v:.04,a:d*.7,q:['bandpass',1100,0,6],rev:.6})},
+ niForm(p){grains(34,1.4,{v:.018,q:['highpass',6000]});T({type:'sine',f:1800,f2:3400,d:.5,v:.006,rev:.7})},
+ niBase(p){N({d:.55,v:.14,q:['lowpass',1900,380],dst:true});T({type:'sine',f:84,f2:40,d:.45,v:.2});grains(14,.45,{v:.03,q:['bandpass',3000,0,5]})},
+ niShard(p,i){i=i|0;const sc=[64,67,71,74,76,79,83,86,88,91,95,98];MT({f:mf(sc[i%12]),d:1.1,v:.016,rev:.85,pan:i%2?.35:-.35,rat:[1,2.76,5.4]});N({d:.02,v:.03,q:['highpass',5200]})},
+ niCrown(p){MT({f:mf(52),d:3.4,v:.045,rev:.95,rat:[1,2,2.76,3.5,5.4]});MT({t:.02,f:mf(64),d:2.6,v:.02,rev:.95});T({type:'sine',f:mf(40),d:2.2,v:.1})},
+ niPulse(p){T({type:'sine',f:56,f2:32,d:.6,v:.32});MT({f:mf(83),d:1.5,v:.012,rev:.9});T({t:.3,type:'sine',f:50,f2:30,d:.45,v:.16})},
+ niOpen(p){[40,52,59,64,66,67,71].forEach((m,i)=>T({type:'sawtooth',f:mf(m),d:2.6,a:.18,v:.016,q:['lowpass',900,2600],qt:.6,vib:[4.8+i*.2,3],rev:.85,pan:(i-3)*.15}));
+  MT({f:mf(52),d:3.8,v:.05,rev:.95,rat:[1,2,2.76,3.5,5.4]});MT({t:.03,f:mf(64),d:3,v:.03,rev:.95});tinkle(30,2.2,p,.015);N({d:1.3,v:.08,a:.05,q:['highpass',3500],rev:.6});T({type:'sine',f:52,f2:30,d:1.3,v:.34})},
+ niHymn(p){[47,55,59,62,67].forEach((m,i)=>T({type:'triangle',f:mf(m),d:1.8,a:.08,v:.02,q:['lowpass',2200],vib:[5,2.5],rev:.8,pan:(i-2)*.2}));N({d:1.1,v:.13,a:.05,q:['bandpass',2200,500,1],rev:.4});tinkle(18,1.3,p,.012)},
  vsName(p){/* il nome: gong stonato, coro a seconde minori, campane; niente accordo consonante */MT({f:mf(38),d:4.2,v:.032,rev:.9,rat:[1,2.4,3.9,5.6]});MT({f:mf(38)*1.021,d:4,v:.02,rev:.9,rat:[1,2.4,3.9],pan:.4});[0,1,6,7].forEach((s,i)=>T({t:.06+i*.05,type:'triangle',f:mf(50+s),d:3.2,v:.02,a:.35,vib:[3.6+i*.5,mf(50+s)*.011],rev:.9}));N({d:1,v:.03,a:.9,q:['highpass',3200],rev:.7});},
  vsDie(p){tinkle(40,2.4,p,.022);[0,4,7,11,14].forEach((s,i)=>T({t:.2+i*.25,type:'triangle',f:mf(60+s),d:2.4,v:.03,a:.4,vib:[4,3],rev:.9}))},
  bossClear(p){[0,4,7,12,16,19,24].forEach((s,i)=>T({t:i*.09,type:'square',f:mf(67+s),d:.5,v:.035,q:['lowpass',5000],rev:.4,dl:.25}));[0,4,7].forEach(s=>T({t:.7,type:'triangle',f:mf(79+s),d:1.6,v:.03,rev:.6}))},
