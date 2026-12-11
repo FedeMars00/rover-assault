@@ -972,6 +972,8 @@ function bsDie(e){const b=e.bs,B=BOSS[b.pl];AR.boss=null;baHUD(null);arWarnHide(
 const BHT={open:.22,name:.42,fill:1.25,lock:.5,n:12},BH={t:0,on:0,ph:0,tk:0,q:0,k:-1,i:'',tr:'',hd:''};
 const BHRM=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const bhDur=imp=>(BHT.open+BHT.name+BHT.fill)*(imp?1.3:1);
+/* il boss non prende danni durante l'ingresso e finche' la barra della vita non si e' agganciata (richiesta utente); ai colpi respinti un lampo bianco leggero */
+function bsShield(e){if(e!==AR.boss||!e.bs)return false;const on=e.bs.st==='enter'||BH.on&&BH.ph<3;if(on&&T-(e.shT||0)>.14){e.shT=T;SG.flash(e.x+rnd(-.6,.6),(e.y||0)+rnd(1.5,3),e.z+1.2,0xffffff,.9,.1)}return on}
 function bhArm(d){const h=ui('bossH');h.classList.remove('go','fl','lk','q1','q2','q3');h.hidden=true;BH.on=d>=0?1:0;BH.t=-Math.max(0,d);BH.ph=0;BH.tk=0;BH.q=0;BH.k=-1;BH.i=BH.tr=BH.hd='';
  if(BHRM&&BH.on){BH.t=99}}
 function bhStep(dt,imp){const T=BHT,s=imp?1.3:1,t0=T.open*s,t1=t0+T.name*s,t2=t1+T.fill*s,h=ui("bossH");BH.t=window.__bhT!=null?window.__bhT:BH.t+dt;const t=BH.t;
