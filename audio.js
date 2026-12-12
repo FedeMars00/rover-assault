@@ -1,4 +1,6 @@
 /* Rover Assault · motore audio procedurale (Web Audio): mixer, loop, musica adattiva, effetti */
+/* Richiesta utente (dicembre 2026): in gioco nessuna melodia principale (lead/blead di ogni tema, boss e Zarko): restano accompagnamento, bassi, pad, arpeggi, percussioni e contromelodie. Il laboratorio musicale (_lab) le riaccende per poterle ancora scrivere. */
+let NOLEAD=true;
 (function(){
 'use strict';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
@@ -287,7 +289,7 @@ const SONGS=[
     if(s===0){MI.reese(at,40,sp*15,q==='Q'?1:.85);MI.throat(at,40,sp*16,.8)}
     DR(at,s,{K:'X.....X...X.....',y:'........X.......',G:q==='Q'?'x..x..x.x..x..x.':'',g:q==='Q'?(b%8>=6?'xoxoxoxoxoxoxoxo':'..o...o...o...o.'):''},1);
     if(c.first)MI.pad(at,chT(c,2),sp*16,.7,600);
-    PM(this.blead,ab,(m,d)=>{MI.wail(at,m,sp*d,q==='Q'?1:.8,this._bw);this._bw=m;if(q==='P')MI.cello(at,m-12,sp*d,.6)});
+    NOLEAD||PM(this.blead,ab,(m,d)=>{MI.wail(at,m,sp*d,q==='Q'?1:.8,this._bw);this._bw=m;if(q==='P')MI.cello(at,m-12,sp*d,.6)});
     if(b%8===7&&s===0)MI.swell(at,sp*16,.9);if(s===0&&b%8===0)MI.crash(at,.5);return}
    const c=this.ch[a],sec=SECB(b),full=sec==='C';
    if(s===0&&b%2===0)MI.throat(at,40,sp*32,sec==='I'?.6:.75);
@@ -300,7 +302,7 @@ const SONGS=[
    if(cy>=2&&sec!=='I')DR(at,s,{m:'..x...x...x...x.'},.8);if(cy>=4&&sec==='A'&&s===0)MI.taiko(at,.7);
    if(full&&hit('x..x..x.x..x..x.',s))MI.pluck(at,cn(c,[0,2,1,3,2,1,3,2][(s>>1)%8],4),.7,s%4?.4:-.4);
    if(sec==='R'&&s===0)MI.swell(at,sp*16,.6+(b%4)*.15);if(s===0&&(b===12||b===20||b===28))MI.crash(at,.6);
-   PM(this.lead,a,(m,d)=>{if(sec==='B')MI.ocar(at,m,sp*d,1,this._pl);else MI.wail(at,m,sp*d,sec==='I'?.7:1,this._pl);this._pl=m;if(cy>=6&&sec!=='I')MI.flute(at,m+12,sp*d,.35)})}},
+   NOLEAD||PM(this.lead,a,(m,d)=>{if(sec==='B')MI.ocar(at,m,sp*d,1,this._pl);else MI.wail(at,m,sp*d,sec==='I'?.7:1,this._pl);this._pl=m;if(cy>=6&&sec!=='I')MI.flute(at,m+12,sp*d,.35)})}},
 /* NIVALIS — "Il silenzio dei ghiacci": malinconia nordica (atmosfera ispirata alle musiche di neve dei JRPG anni '90, nessuna citazione).
    Mi minore, 84 BPM, 4/4 (piu' avventuroso e misterioso che triste, richiesta utente). Arpeggio d'arpa come un pianoforte lontano, pad freddi, sub morbido, campane di vetro rade, flauto
    che canta il tema; nel tema B il violoncello porta la melodia un'ottava sotto e entrano gli archi; nella ripresa il flauto
@@ -329,7 +331,7 @@ const SONGS=[
     DR(at,s,{K:q==='P'?'X...............':'',y:q==='Q'?'X.......X.......':'',R:q==='Q'?'x...x...x...x...':''},1);
     if(s===0&&b%4===0)MI.crash(at,.45);
     if(s%4===2)MI.glass(at,cn(c,[2,1,3,4][(s>>2)%4],5),.2,s%8?.5:-.5);
-    PM(this.blead,ab,(m,d)=>{UMI.voice(at,m,sp*d,1);MI.glass(at,m+12,.35,0)});return}
+    NOLEAD||PM(this.blead,ab,(m,d)=>{UMI.voice(at,m,sp*d,1);MI.glass(at,m+12,.35,0)});return}
    const c=this.ch[a],sec=SECB(b);
    if(c.first)MI.pad(at,chT(c,3),sp*16*1.3,.6,900);
    if(s===0)MI.sub(at,cn(c,0,2),sp*12,.6);
@@ -348,7 +350,7 @@ const SONGS=[
      r:'....x.......x.o.',z:'x.ox.ox.x.ox.ox.',y:sec==='C'?'X.......X.......':sec==='B'&&b%2===0?'X...............':'',
      h:sec==='C'?'..x...x...x...x.':''},.6)}
    if(cy>=2&&sec!=='I')DR(at,s,{R:'x...x...x...x...'},.45);if(cy>=4&&sec==='A'&&s===0)MI.taiko(at,.5);
-   PM(this.lead,a,(m,d)=>{if(sec==='B'){MI.cello(at,m-12,sp*d,.85);MI.flute(at,m,sp*d,.35)}else{MI.flute(at,m,sp*d,sec==='C'?1:.9);MI.glass(at,m+12,sec==='C'||cy>=6?.28:.18,0)}})}},
+   NOLEAD||PM(this.lead,a,(m,d)=>{if(sec==='B'){MI.cello(at,m-12,sp*d,.85);MI.flute(at,m,sp*d,.35)}else{MI.flute(at,m,sp*d,sec==='C'?1:.9);MI.glass(at,m+12,sec==='C'||cy>=6?.28:.18,0)}})}},
 /* VIRIDIA — "Respiro della palude": rito della giungla di sapore azteco (solo atmosfera, nessuna citazione), sol dorico, 100 BPM, quasi dritto.
    Teponaztli (tamburo a fessura a due toni = MI.log su sol e re), huehuetl (taiko e tom gravi), sonagli alle caviglie (shaker,
    tamburello), conchiglia che chiama all'inizio delle sezioni (MI.conch), flauto d'argilla (ocarina col portamento) che canta il tema
@@ -384,7 +386,7 @@ const SONGS=[
     if(c.first)MI.choir(at,chT(c,3),sp*16,P?.6:.45);
     if(!P&&hit('x..x..x...x.....',s))MI.choir(at,chT(c,4),sp*2,.9);
     tep(at,s,'x..x..x.x.......','........x..x..x.',.85);
-    PM(this.blead,ab,(m,d)=>{MI.clar(at,m-12,sp*d,1.1);if(!P){MI.ocar(at,m,sp*d,.75,this._bp);this._bp=m}});
+    NOLEAD||PM(this.blead,ab,(m,d)=>{MI.clar(at,m-12,sp*d,1.1);if(!P){MI.ocar(at,m,sp*d,.75,this._bp);this._bp=m}});
     if(Math.random()<.04)MI.croak(at,.8);if(Math.random()<.02)MI.bird(at,.7);return}
    const c=this.ch[a],sec=SECB(b),I=sec==='I',R=sec==='R';
    if(c.first)MI.pad(at,chT(c,3),sp*16*1.3,soft?1.4:R?.75:.5,soft?900:R?650:850);
@@ -407,7 +409,7 @@ const SONGS=[
    if(R&&b%2===0&&(s===0||s===6||s===10))MI.ocar(at,cn(c,s===0?2:s===6?1:0,5),sp*(s===10?6:4),.85);
    if(Math.random()<(soft?.02:.035))MI.croak(at,.6);
    if(Math.random()<(I||R?.05:.025))MI.bird(at,.8);
-   PM(this.lead,a,(m,d)=>{if(soft){MI.clar(at,m,sp*d,.7);return}
+   NOLEAD||PM(this.lead,a,(m,d)=>{if(soft){MI.clar(at,m,sp*d,.7);return}
     MI.ocar(at,m,sp*d,1,this._pl);this._pl=m;MI.clar(at,m-12,sp*d,.45);
     if(sec==='B'||(cy>=6&&sec==='A'))MI.whistle(at,m+12,sp*d,.3)})}},
 
@@ -446,7 +448,7 @@ const SONGS=[
     if(c.first)UMI.strings(at,chT(c,3),sp*16,P?.6:.85,false);
     if(!P&&hit('x......x..x.....',s))clus(at,cn(c,0,3),sp*2,.75);
     if(s===8&&b%4===2)MI.scrape(at,.9);
-    PM(this.blead,ab,(m,d)=>{UMI.horn(at,m-12,sp*d,1);if(!P)MI.cello(at,m-24,sp*d,.8)});return}
+    NOLEAD||PM(this.blead,ab,(m,d)=>{UMI.horn(at,m-12,sp*d,1);if(!P)MI.cello(at,m-24,sp*d,.8)});return}
    const c=this.ch[a],sec=SECB(b),I=sec==='I',R=sec==='R';
    /* fondo: organo grave, archi scuri tenuti, bordone di gola, gong */
    if(c.first){UMI.organ(at,cn(c,0,2),sp*16,I?.6:.85);if(!I)UMI.strings(at,chT(c,3),sp*16,R?.5:.55,false)}
@@ -463,7 +465,7 @@ const SONGS=[
    /* catene trascinate e braci che crepitano */
    if(!soft&&s===4&&(I||R?b%2===1:b%8===6))MI.scrape(at,I||R?.8:.6);
    if(Math.random()<.04)MI.glitch(at,.45);
-   PM(this.lead,a,(m,d)=>{if(soft){UMI.horn(at,m-12,sp*d,.6);return}
+   NOLEAD||PM(this.lead,a,(m,d)=>{if(soft){UMI.horn(at,m-12,sp*d,.6);return}
     if(sec==='B')MI.cello(at,m-12,sp*d,1);else UMI.horn(at,m-12,sp*d,sec==='C'?1:.9);
     if(sec==='C'||(cy>=6&&sec==='A'))MI.cello(at,m-24,sp*d,.8)})}},
 
@@ -499,7 +501,7 @@ const SONGS=[
     if(s%2===0)MI.vsyn(at,MOT[(s/2)%4]+(P?0:12),sp*2,.55,.7);
     DR(at,s,{K:P?'X.......X.......':'X..x..X.X..x..X.',y:P?'X...............':'X.......X.......',T:b%8===7?'........x.x.xxxx':''},1);
     if(s===0&&b%4===0)MI.crash(at,.55);
-    PM(this.blead,ab,(m,d)=>{UMI.horn(at,m-12,sp*d,1);UMI.voice(at,m,sp*d,.8);UMI.voice(at,m+12,sp*d,.35)});return}
+    NOLEAD||PM(this.blead,ab,(m,d)=>{UMI.horn(at,m-12,sp*d,1);UMI.voice(at,m,sp*d,.8);UMI.voice(at,m+12,sp*d,.35)});return}
    const c=this.ch[a],sec=SECB(b),I=sec==='I',R=sec==='R',B=sec==='B',C=sec==='C';
    /* fondo: bordone enorme, sub, pad scuro che si apre lungo il brano */
    if(s===0&&b%2===0){MI.throat(at,38,sp*32,I?.45:.65);MI.sub(at,26,sp*30,.8)}
@@ -516,7 +518,7 @@ const SONGS=[
    if(!soft&&!I&&!R)DR(at,s,{y:C?'X.......x.......':B?'X...............':'',K:'X.........x.....'},.8);
    if(s===0&&b%4===0&&!I)MI.bell(at,38,sp*16,R?.7:1);
    if(s===0&&b%4===3)MI.swell(at,sp*16,.6);
-   PM(this.lead,a,(m,d)=>{UMI.horn(at,m-12,sp*d,C?1:.85);if(cy>=6)UMI.horn(at,m-24,sp*d,.6)})}},
+   NOLEAD||PM(this.lead,a,(m,d)=>{UMI.horn(at,m-12,sp*d,C?1:.85);if(cy>=6)UMI.horn(at,m-24,sp*d,.6)})}},
 ];
 
 
@@ -544,7 +546,7 @@ const HOME={g:.92,name:'Profondità',tempo:76,arena:76,swing:0,div:4,spb:16,bars
   if(s===0&&b%4===0)MI.glass(at,cn(c,0,6),map?.5:.32,b%8?.5:-.5);
   /* battito morbido, mai batteria piena */
   if(!map&&sec!=='I'&&sec!=='R'){DR(at,s,{k:'x.......x.......',z:sec==='B'?'..o...o...o...o.':''},.5);if(sec==='B'&&s===12)MI.rim(at,.35)}
-  PM(this.lead,a,(m,d)=>{MI.flute(at,m,sp*d,map?.7:.85);if(sec==='C')MI.cello(at,m-12,sp*d,.35)})}};
+  NOLEAD||PM(this.lead,a,(m,d)=>{MI.flute(at,m,sp*d,map?.7:.85);if(sec==='C')MI.cello(at,m-12,sp*d,.35)})}};
 /* fine partita: frase breve e malinconica in re minore (il motivo comune al contrario, che scende e si posa), suonata una volta */
 function overTheme(){if(!ready)return;const t0=ctx.currentTime+.1,sp=60/66/4,pad=[[50,57,60,65],[46,53,57,62],[45,52,55,61],[50,57,62,65]];
  MG=.9;pad.forEach((p,i)=>{MI.pad(t0+i*sp*8,p,sp*12,1,800);MI.sub(t0+i*sp*8,p[0]-12,sp*9,.7)});
@@ -567,7 +569,7 @@ const SHOP={tempo:104,swing:.22,
   if(hit('x..x..x...x..x..',s))chT(c,3).slice(1,4).forEach((m,i)=>MI.pluck(at+i*.012,m,.42,i%2?.3:-.3));
   if(s===2||s===10)MI.vibe(at,chT(c,4).slice(0,3),B?.45:.6);
   if(B&&c.first)MI.pad(at,chT(c,4),sp*c.d*1.2,.5,1400);
-  PM(SHOPS.lead,a,(m,d)=>{if(B){MI.vibe(at,[m],.8);MI.flute(at,m,sp*d,.4)}else MI.marimba(at,m,.9);if(L>=1)MI.vibe(at,[m+12],.3)});
+  NOLEAD||PM(SHOPS.lead,a,(m,d)=>{if(B){MI.vibe(at,[m],.8);MI.flute(at,m,sp*d,.4)}else MI.marimba(at,m,.9);if(L>=1)MI.vibe(at,[m+12],.3)});
   if(s===15&&b%4===3)MI.bird(at,.7);else if(Math.random()<.012)MI.bird(at,.45)}};
 
 function playStep(at){
@@ -969,7 +971,7 @@ const S={
  bx(n,x,z){if(!ready||!BXS[n])return;BXS[n](P(x),att(z),x,z)},
  es(n,x,z){if(!ready||!ESX[n])return;ESX[n](P(x),att(z),x,z)},
  /* laboratorio musicale (tools/musiclab): espone partiture e strumenti, avvolge gli strumenti per muto/solo/volume. Nel gioco non viene chiamato. */
- _lab(){if(LAB)return LAB;
+ _lab(){if(LAB)return LAB;NOLEAD=false;
   LAB={SONGS,HOME,SHOPS,SHOP,MI,UMI,DRK,CQ,NN,M,solo:new Set(),seen:{},orig:MIXO,
    H:{CH,MEL,DR,PM,cn,chT,hit,acc,SECB,BSEC,FILL,drumFill,deg,chord,mf,rnd,clamp,MI,UMI,SHOPS,T,N,MT,FM},
    loop(r){LABL=r||null},seek(b){M.bar=b;M.step=0},now(){return ctx?ctx.currentTime:0},
