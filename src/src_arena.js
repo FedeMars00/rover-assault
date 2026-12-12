@@ -385,7 +385,7 @@ function vrIntroEnd(e){const b=e.bs,r=e.r;b.st='idle';e.inv=false;b.ivis=1;e.m.v
    Completo la prima volta (SV.dsN) e nelle Ascese; breve negli altri giri (un tocco salta alla risalita). */
 const DSQ={full:{PO:1.5,BT:3.75,MA:5.15,RS:6.95,VO:8.45,UR:10},short:{PO:.45,BT:1.25,MA:1.85,RS:3.05,VO:3.75,UR:5.3}};
 const DSV=new THREE.Vector3(),DSD=2.7;let DSL=null;/* lava del pozzo durante l'ingresso: un disco luminoso, costruito una volta */
-function dsLava(v,k){if(!DSL){DSL=new THREE.Mesh(GEO.cyl6,new THREE.MeshBasicMaterial({color:0xff6a00,fog:false}));DSL.scale.set(5,.02,5);DSL.position.set(0,.2,-16);scene.add(DSL)}DSL.visible=v;if(v){DSL.material.color.setHex(AR.boss&&AR.boss.bs&&AR.boss.bs.imp?0x8a0010:0xff6a00).multiplyScalar(k);}}
+function dsLava(v,k){if(!DSL){DSL=new THREE.Mesh(GEO.cyl6,new THREE.MeshBasicMaterial({color:0xff6a00,fog:false}));DSL.scale.set(5.8,.02,5.8);DSL.position.set(0,.2,-16);scene.add(DSL)}DSL.visible=v;if(v){DSL.material.color.setHex(AR.boss&&AR.boss.bs&&AR.boss.bs.imp?0x8a0010:0xff6a00).multiplyScalar(k);}}
 function dsTap(){const e=AR.boss;if(!e||!e.bs||e.bs.st!=='enter'||!e.bs.iq||e.bs.iq.full||bsNoSkip()||e.bs.pl!==3)return;const b=e.bs;if(b.ct<b.iq.RS-.05){b.ct=b.iq.RS+.01;b.skip=1}}
 function dsIntroStart(e){const b=e.bs,full=!SV.dsN||!!b.imp,q=Object.assign({full,s:{}},full?DSQ.full:DSQ.short);
  b.iq=q;b.ct=0;b.ipit=.001;b.idep=DSD;b.iar=[0,0];b.ihang=1;b.ihx=0;b.itz=0;b.ijaw=0;b.irib=0;b.iwg=1;b.ihb=0;b.eyN=0;b.skip=0;b.pullN=0;
@@ -521,32 +521,92 @@ function bsBuild(t,g0,b,dk,mid,r,d){const pl=+t.slice(4),acc=GL(d.acc).clone(),g
     if(j%2===1){const l=P('oct',j%4===1?leaf:lf2,.42,.05,.7,(k%2?.22:-.22),.06,.24,sg);l.rotation.set(0,k%2?.5:-.5,k%2?-.6:.6)}segs.push(sg);par=sg}
    P('cone',pink,.12,.36,.12,0,0,.56,par).rotation.x=Math.PI/2;r.ten.push({segs,a,front:Math.abs(Math.sin(a))<.6&&Math.cos(a)>0})}}
  else if(pl===3){
-  /* Drago Scuoiato: carcassa di drago che esce dal pozzo di lava. Gabbia toracica che si chiude sul cuore (r.ribs, r.core), ali scuoiate a brandelli
-     con vene di brace (r.wings), braccia da ragno aggrappate al bordo (r.arms), collo di vertebre con una fila di occhi che sbattono fuori tempo (r.neyes),
-     cranio lungo con orbite vuote e un grappolo di occhietti, mandibola che si divide in due (r.mand) e in fondo alla gola un volto pallido (r.face) */
-  const ob=MS(0x2a1a17),bone=MS(0x8a7a68),bdk=MS(0x4a3a3a),mem=MS(0x7a1a12),pale=MS(0xfff07a),blk=MS(0x0a0605),vein=GL(0xff6a00),V=THREE.Vector3;
+  /* Drago Scuoiato (rifatto, dicembre 2026). Idea: un drago morto da secoli che il NUCLEO di Pyros ha riportato in vita. E' mozzato in vita
+     (niente zampe posteriori ne' coda: dietro c'e' un moncone strappato con la colonna spezzata), scuoiato (muscoli scoperti, brandelli di pelle
+     che pendono), e resta attaccato al pianeta da cordoni ombelicali di magma che escono dal moncone e dal ventre aperto e affondano nella lava.
+     Il cuore e' un pezzo del nucleo incastrato nel petto (r.core): magma vivo in un guscio di crosta crepata, con aorte di lava che salgono lungo
+     il collo fino al cranio e scendono nei cordoni; tutte le vene pulsano col battito (r.veinM) e l'onda risale il collo (r.nvm, una per vertebra).
+     Le ali sono da pipistrello, leggibili (omero, avambraccio, quattro dita, artiglio del pollice) ma inutili: la destra e' a brandelli, la sinistra
+     e' spezzata e si trascina a terra con l'osso che buca la membrana. Il collo e' una colonna di vertebre scuoiate con i fasci muscolari ai lati e
+     le due arterie di magma davanti: gli occhi (r.neyes) sono vesciche di lava sulle arterie, gli occhi del nucleo, che si aprono fuori tempo.
+     Si trascina con le braccia (r.arms, invariate): sotto le mani i solchi degli artigli, attorno al pozzo le crepe del suolo da cui e' uscito. */
+  /* luce del magma dal basso: emissivo caldo sulle parti grandi, altrimenti con la luce alle spalle il davanti diventa una macchia nera */
+  const EM=(c,e,k)=>M(c,{emissive:e,emissiveIntensity:k,roughness:.85,metalness:.04});
+  const ob=EM(0x3a2420,0x2a0c06,.6),bone=EM(0xc8b89a,0x5a2a12,.3),bdk=EM(0x8a7462,0x4a200c,.4),meat=EM(0x9a2418,0x6a0e06,.7),meat2=EM(0xb8402a,0x7a1a0a,.6),hide=EM(0xa88270,0x4a2416,.55),pale=MS(0xfff07a),blk=MS(0x0a0605),
+   lav=GL(0xff6a00),V=THREE.Vector3,vm=GL(0xff6a00).clone();vm.userData.c0=vm.color.clone();r.veinM=vm;
   if(!GEO.tri3)GEO.tri3=new THREE.ConeGeometry(.5,1,3);
   const sgm=(a,c,rr,m,par)=>{const d=new V(c[0]-a[0],c[1]-a[1],c[2]-a[2]),L=d.length(),o=P('cyl6',m,rr,L,rr,(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2,par);o.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());return o};
   const memb=(T,A,B,m,par,k)=>{const t=new V(...T),a=new V(...A),c=new V(...B),mid=a.clone().add(c).multiplyScalar(.5),y=t.clone().sub(mid),h=y.length();y.normalize();const x=c.clone().sub(a),w=x.length();x.addScaledVector(y,-x.dot(y)).normalize();const z=new V().crossVectors(x,y);
    const o=P('tri3',m,w/.87*k,h,.05,(t.x+mid.x)/2,(t.y+mid.y)/2,(t.z+mid.z)/2,par);o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));return o};
-  P('cyl6',ob,4.6,.2,4.6,0,.02,0,g);P('cyl6',GL(0xff6a00),3.4,.06,3.4,0,.06,0,g);for(let k=0;k<8;k++){const a=k*.8;P('dode',bdk,.7,.45,.7,Math.cos(a)*2.15,.16,Math.sin(a)*2.15,g)}
-  r.tor=new THREE.Group();r.tor.position.y=-.3;r.tor.scale.setScalar(1.2);g.add(r.tor);
-  for(let k=0;k<6;k++){P('dode',k%2?bone:bdk,.3,.26,.36,0,1.95+Math.sin(k/5*Math.PI)*.12,-1.05+k*.38,r.tor);P('cone',bone,.09,.42,.09,0,2.3+Math.sin(k/5*Math.PI)*.12,-1.05+k*.38,r.tor).rotation.x=-.5}
-  r.core=P('sph',acc,1.05,1.2,1,0,1.05,-.2,r.tor);r.coreH=esHalo(r.tor,0xff6a00,.6,2.6,2.6,2.6,0,1.05,-.2,0);delete r.tor.userData.sgl;r.coreH.userData.i=.2;SG.ext.push(r.coreH);P('sph',mem,1.15,.55,1.1,0,.55,-.2,r.tor);
-  r.ribs=[];for(let k=0;k<5;k++)for(const sd of[-1,1]){const rb=new THREE.Group(),z=-.95+k*.4,sp=1-Math.abs(k-1.8)*.12;rb.position.set(sd*.1,1.9,z);r.tor.add(rb);
-   const A=[0,0,0],B=[sd*.75*sp,-.3,.05],C=[sd*.92*sp,-.95,.1],D=[sd*.5*sp,-1.5,.12];sgm(A,B,.11,bone,rb);sgm(B,C,.09,bone,rb);sgm(C,D,.07,bdk,rb);P('cone',pale,.06,.22,.06,D[0]-sd*.06,D[1]-.08,D[2],rb).rotation.z=Math.PI-sd*.9;
+  const L3=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];
+  let sd0=11;const rr=()=>(sd0=(sd0*16807)%2147483647)/2147483647;
+  /* cordone di magma: curva per 4 punti (Catmull-Rom), tratti alternati crosta / magma pulsante, si assottiglia verso il fondo */
+  const cord=(pts,r0,r1,par,n)=>{const cv=new THREE.CatmullRomCurve3(pts.map(p=>new V(...p))),N=n||9;let pa=cv.getPoint(0);for(let i=1;i<=N;i++){const pb=cv.getPoint(i/N),rad=r0+(r1-r0)*i/N;sgm([pa.x,pa.y,pa.z],[pb.x,pb.y,pb.z],i%2?rad:rad*1.12,i%2?vm:ob,par);pa=pb}};
+  /* il pozzo: bordo basso, lava, crepe del suolo che si irradiano (niente sassi: il suolo si e' spaccato quando e' uscito) */
+  P('cyl6',ob,5,.16,5,0,.02,0,g);P('cyl6',GL(0x9a2a06),3.9,.06,3.9,0,.07,0,g);P('cyl6',lav,4.15,.04,4.15,0,.06,0,g);P('cyl6',MS(0x1a0d0a),5.3,.04,5.3,0,.005,0,g);
+  for(let k=0;k<13;k++){const a=k/13*Math.PI*2+rr()*.3,r0=2.5,Lc=.7+rr()*1.3,mx=Math.cos(a),mz=Math.sin(a);const c=P('box',lav,.05,.02,Lc,mx*(r0+Lc/2),.03,mz*(r0+Lc/2),g);c.rotation.y=Math.atan2(mx,mz);
+   if(k%3===0){const a2=a+.25,L2=Lc*.6,x0=mx*(r0+Lc*.55),z0=mz*(r0+Lc*.55);const c2=P('box',lav,.035,.02,L2,x0+Math.cos(a2)*L2/2,.03,z0+Math.sin(a2)*L2/2,g);c2.rotation.y=Math.atan2(Math.cos(a2),Math.sin(a2))}}
+  r.tor=new THREE.Group();r.tor.position.y=-.3;r.tor.scale.setScalar(1.2);g.add(r.tor);const T0=r.tor;
+  /* solchi degli artigli: dalle mani verso il pozzo (si e' tirato avanti), con la lava che trasuda */
+  for(const sd of[-1,1]){const hx=sd*2.4,hz=2.05,dx=-hx,dz=-hz,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,px=-uz,pz=ux;for(let f=-1;f<=1;f++){const L=1.05-Math.abs(f)*.2,cx=hx+ux*L/2+px*f*.16,cz=hz+uz*L/2+pz*f*.16;
+   const s=P('box',blk,.1,.03,L,cx,.035,cz,g);s.rotation.y=Math.atan2(ux,uz);const s2=P('box',lav,.03,.035,L*.8,cx,.04,cz,g);s2.rotation.y=s.rotation.y}}
+  /* colonna sul dorso: vertebre con spine, l'ultima spezzata nel moncone */
+  for(let k=0;k<6;k++){const z=-1.0+k*.38,y=1.95+Math.sin(k/5*Math.PI)*.12;P('cyl6',k%2?bone:bdk,.26,.22,.3,0,y,z,T0).rotation.x=Math.PI/2;P('cone',bone,.08,.44,.08,0,y+.3,z-.05,T0).rotation.x=-.55;
+   for(const sd of[-1,1])P('cone',bdk,.05,.26,.05,sd*.17,y-.02,z,T0).rotation.z=-sd*1.25;P('cyl6',meat,.42,.14,.34,0,y-.14,z,T0).rotation.x=Math.PI/2}
+  sgm([0,1.92,-1.15],[0,1.85,-1.62],.13,bone,T0);P('cone',pale,.12,.3,.12,0,1.83,-1.78,T0).rotation.x=-Math.PI/2;P('cone',pale,.06,.18,.06,.07,1.9,-1.72,T0).rotation.set(-1.4,0,.5);
+  /* moncone: anello di carne strappata dietro il torace, brandelli che pendono, cordoni di magma che scendono nella lava */
+  const st=new THREE.Group();st.position.set(0,1.15,-1.32);T0.add(st);P('sph',meat,1.25,1.05,.45,0,0,0,st);P('sph',lav,.7,.55,.3,0,-.05,-.12,st);P('tor',meat2,1.5,1.25,2.2,0,0,-.08,st);
+  for(let k=0;k<9;k++){const a=k/9*Math.PI*2,rad=.62;const t=P('tri3',k%3?meat:hide,.2,.3+rr()*.35,.06,Math.cos(a)*rad,Math.sin(a)*rad*.85,-.18,st);t.rotation.set(-Math.PI/2+.3,0,a-Math.PI/2)}
+  r.cords=[];[[-.45,-.1,.95],[.4,-.2,1.05],[-.1,-.35,1.2],[.2,.25,.85]].forEach(([x,y,s],i)=>{const sx=x*1.0;cord([[sx,1.15+y,-1.42],[sx*1.5,.95+y*.5,-1.85],[sx*1.7,.55,-1.95],[sx*1.4,.28,-1.6]],.12*s,.07*s,T0,8)});
+  /* cuore: frammento del nucleo. Magma vivo (colore della variante) in un guscio di crosta crepata, due atri, aorta e cordone che lo tiene piantato nel pianeta */
+  r.core=new THREE.Group();r.core.position.set(0,1.05,-.2);T0.add(r.core);P('sph',acc,.72,.84,.68,0,0,0,r.core);
+  /* guscio di crosta: piastre su una sfera di Fibonacci (coprono quasi tutto, il magma si vede dalle crepe) */
+  for(let k=0;k<14;k++){const u=1-2*(k+.5)/14,a=k*2.39996,q=Math.sqrt(1-u*u),x=q*Math.cos(a)*.4,y=u*.46,z=q*Math.sin(a)*.38;const pz=P('dode',k%4?ob:bdk,.3,.27,.14,x,y,z,r.core);pz.quaternion.setFromUnitVectors(new V(0,0,1),new V(x,y,z).normalize())}
+  for(const sd of[-1,1]){P('sph',ob,.32,.3,.3,sd*.18,.42,-.05,r.core);P('sph',acc,.14,.12,.14,sd*.18,.5,.06,r.core)}
+  P('tor',ob,.62,.62,1.4,0,.05,0,r.core).rotation.x=Math.PI/2;
+  r.coreH=esHalo(T0,0xff6a00,.6,2.6,2.6,2.6,0,1.05,-.2,0);delete T0.userData.sgl;r.coreH.userData.i=.2;SG.ext.push(r.coreH);
+  cord([[0,1.3,-.25],[0,1.75,.05],[0,1.95,.4],[0,2.0,.62]],.11,.09,T0,6);/* aorta verso il collo */
+  for(const sd of[-1,1])cord([[sd*.1,1.3,-.3],[sd*.35,1.75,-.55],[sd*.42,2.0,-.72],[sd*.45,2.05,-.75]],.07,.05,T0,5);/* arterie delle ali */
+  cord([[-.12,.6,-.2],[-.2,.45,-.1],[-.15,.32,.05],[-.05,.28,.15]],.15,.12,T0,5);cord([[.15,.6,-.3],[.3,.42,-.45],[.32,.3,-.4],[.25,.28,-.25]],.12,.1,T0,5);/* cordoni nel ventre aperto */
+  /* gabbia toracica: costole con muscoli strappati e lembi di pelle */
+  r.ribs=[];for(let k=0;k<5;k++)for(const sd of[-1,1]){const rb=new THREE.Group(),z=-.95+k*.4,sp=1-Math.abs(k-1.8)*.12;rb.position.set(sd*.1,1.9,z);T0.add(rb);
+   const A=[0,0,0],B=[sd*.75*sp,-.3,.05],C=[sd*.92*sp,-.95,.1],D=[sd*.5*sp,-1.5,.12];sgm(A,B,.1,bone,rb);sgm(B,C,.085,bone,rb);sgm(C,D,.065,bdk,rb);P('cone',pale,.055,.2,.055,D[0]-sd*.06,D[1]-.08,D[2],rb).rotation.z=Math.PI-sd*.9;
+   if((k+(sd>0?1:0))%2===0)sgm(L3(B,C,.2),[B[0]*.9,-.9-rr()*.35,.2],.05,meat,rb);
+   if(k%2===1&&sd>0||k===2&&sd<0){const fl=P('tri3',hide,.22,.55+rr()*.35,.05,C[0]+sd*.05,C[1]-.25,C[2]+.05,rb);fl.rotation.z=Math.PI+sd*.15}
    rb.userData.sd=sd;rb.userData.z0=0;r.ribs.push(rb)}
-  r.wings=[-1,1].map(sd=>{const w=new THREE.Group();w.position.set(sd*.4,2.05,-.8);r.tor.add(w);const E=[sd*1,1.15,-.25],T=[sd*2.3,1.75,-.45],F=[[sd*3,.15,-.35],[sd*2.45,-.35,-.3],[sd*1.6,-.15,-.25],[sd*.85,.35,-.2]];
-   sgm([0,0,0],E,.11,bone,w);sgm(E,T,.08,bone,w);P('cone',bone,.09,.5,.09,T[0]+sd*.1,T[1]+.25,T[2],w).rotation.z=-sd*.5;F.slice(0,3).forEach((f,i)=>{sgm(T,f,.05-i*.006,bdk,w);P('cone',pale,.05,.2,.05,f[0],f[1]-.08,f[2],w).rotation.z=Math.PI});
-   memb(T,F[0],F[1],mem,w,.95);memb(T,F[1],F[2],mem,w,.8);memb(E,F[2],F[3],mem,w,.7);memb(T,F[0],F[1],vein,w,.06).scale.z=.07;memb(T,F[1],F[2],vein,w,.05).scale.z=.07;return w});
-  r.arms=[-1,1].map(sd=>{const a=new THREE.Group();a.position.set(sd*.7,1.55,.4);r.tor.add(a);const E=[sd*.95,.75,.45],W=[sd*1.35,-1.35,1.25];sgm([0,0,0],E,.15,bdk,a);sgm(E,W,.11,bone,a);P('cone',bone,.1,.45,.1,E[0]+sd*.1,E[1]+.25,E[2]-.1,a).rotation.z=-sd*.4;
+  /* ali da pipistrello: omero, avambraccio, artiglio del pollice, quattro dita, membrana a brandelli (bordo strappato a denti) con vene di brace.
+     La destra e' mezza alzata e lacera, la sinistra e' spezzata al polso, l'osso esce dalla membrana e le dita strisciano a terra */
+  r.wstr=[];
+  const rag=(T,A,B,par,n,lo)=>{for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n,f=lo+(1-lo)*rr();if(rr()<.07)continue;memb(T,L3(T,L3(A,B,u0),f),L3(T,L3(A,B,u1),f*(.8+rr()*.2)),i%2?meat:meat2,par,.98)}};
+  const strip=(p,par,len)=>{const s=new THREE.Group();s.position.set(...p);par.add(s);P('tri3',i3%2?meat:hide,.12,len,.04,0,-len/2,0,s).rotation.z=Math.PI;s.userData.ph=rr()*6;r.wstr.push(s);i3++};let i3=0;
+  r.wings=[-1,1].map(sd=>{const w=new THREE.Group();w.position.set(sd*.45,2.0,-.72);T0.add(w);const brk=sd<0;
+   const E=brk?[sd*1.35,1.15,-.35]:[sd*1.25,.95,-.35],T=brk?[sd*2.35,.15,-.6]:[sd*2.7,2.1,-.65];
+   const F=brk?[[sd*3.3,-1.55,-.9],[sd*2.85,-1.65,-.7],[sd*2.3,-1.65,-.5],[sd*1.7,-1.35,-.35]]:[[sd*4.15,1.0,-.95],[sd*3.9,-.15,-.85],[sd*3.0,-.8,-.7],[sd*1.95,-.6,-.5]];
+   sgm([0,0,0],E,.13,bone,w);P('sph',bdk,.24,.22,.24,...E,w);sgm(E,T,.1,bone,w);P('sph',bdk,.2,.2,.2,...T,w);
+   P('cone',pale,.09,.42,.09,T[0]+sd*.05,T[1]+.24,T[2]+.12,w).rotation.set(.4,0,-sd*.5);/* artiglio del pollice */
+   if(brk){const m=L3(E,T,.45);P('cone',pale,.09,.45,.09,m[0]+sd*.18,m[1]+.12,m[2]+.05,w).rotation.set(-.3,0,-sd*.9);P('cone',pale,.05,.22,.05,m[0]+sd*.05,m[1]+.18,m[2]+.12,w).rotation.set(.2,0,-sd*.5);P('sph',meat,.16,.12,.16,...m,w)}/* osso spezzato che buca la membrana */
+   F.forEach((f,i)=>{const kn=L3(T,f,.45);sgm(T,kn,.06-i*.006,bone,w);sgm(kn,f,.05-i*.006,bdk,w);P('sph',bdk,.1,.1,.1,...kn,w);P('cone',pale,.05,.18,.05,f[0],f[1]-.07,f[2],w).rotation.z=Math.PI;sgm(L3(T,f,.05),L3(T,f,.85),.018,vm,w)});
+   rag(T,F[0],F[1],w,4,brk?.6:.55);rag(T,F[1],F[2],w,4,.6);rag(T,F[2],F[3],w,3,brk?.7:.68);rag(E,T,F[3],w,3,.8);rag([0,0,0],E,F[3],w,2,.7);
+   [[F[0],F[1],.3],[F[1],F[2],.5],[F[2],F[3],.4]].forEach(([a,b2,u],i)=>{if(brk&&i===0)return;strip(L3(T,L3(a,b2,u),.6),w,.35+rr()*.45)});
+   return w});
+  /* braccia da ragno aggrappate al bordo (invariate) */
+  r.arms=[-1,1].map(sd=>{const a=new THREE.Group();a.position.set(sd*.7,1.55,.4);T0.add(a);const E=[sd*.95,.75,.45],W=[sd*1.35,-1.35,1.25];sgm([0,0,0],E,.15,bdk,a);sgm(E,W,.11,bone,a);P('cone',bone,.1,.45,.1,E[0]+sd*.1,E[1]+.25,E[2]-.1,a).rotation.z=-sd*.4;
+   sgm(L3([0,0,0],E,.1),L3(E,W,.35),.07,meat,a);
    const h=new THREE.Group();h.position.set(...W);a.add(h);for(let f=0;f<4;f++){const an=(f-1.5)*.45+sd*.2,F=[Math.sin(an)*.75,-.15,Math.cos(an)*.75];sgm([0,0,0],F,.05,bone,h);P('cone',pale,.05,.22,.05,F[0]*1.12,F[1]-.06,F[2]*1.12,h).rotation.x=2.2}a.userData.h=h;return a});
-  r.neck=[];r.neyes=[];const nb=[.35,.3,.2,.05,-.15,-.3];let par=r.tor;for(let k=0;k<6;k++){const sg=new THREE.Group();if(k)sg.position.y=.32;else sg.position.set(0,1.95,.6);sg.userData.b0=nb[k];sg.rotation.x=nb[k];par.add(sg);
-   P('dode',k%2?bone:MS(0x6a5a4a),.46-k*.03,.34,.46-k*.03,0,.16,0,sg);P('cone',bone,.07,.34,.07,0,.36,-.18,sg).rotation.x=-.7;
-   if(k>0){const sd=k%2?1:-1,ey=new THREE.Group();ey.position.set(sd*.17,.18,.19);ey.rotation.y=sd*.3;sg.add(ey);P('sph',pale,.27,.23,.15,0,0,0,ey);const pu=P('sph',blk,.07,.18,.06,0,0,.065,ey);const lid=P('sph',ob,.3,.26,.18,0,.02,0,ey);const gl=esHalo(ey,0xfff07a,.5,.55,.55,.55,0,0,.1,0);delete ey.userData.sgl;gl.userData.i=0;SG.ext.push(gl);
-    r.neyes.push({gl,ey,pu,lid,ph:rnd(0,9),sp:rnd(.18,.42)})}r.neck.push(sg);par=sg}
+  /* collo: vertebre scuoiate (corpo, disco, apofisi), fasci muscolari ai lati (uno strappato che pende), due arterie di magma davanti con l'onda del
+     battito che risale (r.nvm), occhi = vesciche di lava sulle arterie (r.neyes), lembi di pelle che pendono */
+  r.neck=[];r.neyes=[];r.nvm=[];const nb=[.35,.3,.2,.05,-.15,-.3];let par=T0;for(let k=0;k<6;k++){const sg=new THREE.Group();if(k)sg.position.y=.32;else sg.position.set(0,1.95,.6);sg.userData.b0=nb[k];sg.rotation.x=nb[k];par.add(sg);
+   const w=1-k*.06,am=GL(0xff6a00).clone();am.userData.c0=am.color.clone();r.nvm.push(am);
+   P('cyl6',k%2?bone:bdk,.22*w,.22,.22*w,0,.13,0,sg);P('cyl6',meat2,.25*w,.06,.25*w,0,.27,0,sg);P('cone',bone,.06,.3,.06,0,.27,-.15,sg).rotation.x=-.85;
+   for(const sd of[-1,1]){P('cone',bdk,.045,.2,.045,sd*.15,.13,-.02,sg).rotation.z=-sd*1.3;if(!(k===3&&sd>0))P('cyl6',meat,.075*w,.34,.075*w,sd*.13,.17,.06,sg).rotation.x=.06;P('cyl6',am,.055*w,.34,.055*w,sd*.065,.17,.15,sg)}
+   if(k===3){const t=new THREE.Group();t.position.set(.14,.32,.06);sg.add(t);P('cyl6',meat,.07,.42,.07,0,-.21,0,t);t.rotation.z=.5;t.userData.ph=1;r.wstr.push(t)}
+   if(k===1||k===4){const s=new THREE.Group();s.position.set(k===1?-.17:.17,.25,-.04);sg.add(s);P('tri3',hide,.16,.45,.04,0,-.22,0,s).rotation.z=Math.PI;s.userData.ph=k;r.wstr.push(s)}
+   if(k>0){const sd=k%2?1:-1,ey=new THREE.Group();ey.position.set(sd*.075,.18,.22);ey.rotation.y=sd*.25;sg.add(ey);P('sph',ob,.25,.25,.16,0,0,-.03,ey);P('sph',pale,.19,.17,.12,0,0,0,ey);const pu=P('sph',blk,.05,.15,.05,0,0,.05,ey);const lid=P('sph',ob,.23,.21,.15,0,.02,.005,ey);
+    const gl=esHalo(ey,0xfff07a,.5,.5,.5,.5,0,0,.1,0);delete ey.userData.sgl;gl.userData.i=0;SG.ext.push(gl);lid.userData.s0=lid.scale.clone();pu.userData.s0=pu.scale.clone();r.neyes.push({gl,ey,pu,lid,ph:rnd(0,9),sp:rnd(.18,.42)})}r.neck.push(sg);par=sg}
+  /* cranio scuoiato: osso scoperto sopra, orbite vuote con una brace rossa, corna, grappolo di occhietti, arterie che entrano alla base */
   r.head=new THREE.Group();r.head.position.set(0,.38,.05);r.head.rotation.x=-.25;par.add(r.head);
-  P('sph',ob,.75,.6,.85,0,.05,0,r.head);P('box',ob,.42,.26,1,0,-.02,.75,r.head);P('box',bone,.1,.08,1.15,0,.17,.55,r.head);P('box',bone,.78,.1,.18,0,.26,.22,r.head).rotation.x=-.3;
+  P('sph',bdk,.72,.58,.82,0,.05,0,r.head);P('sph',bone,.62,.36,.7,0,.2,-.02,r.head);P('cone',bdk,.44,1.05,.28,0,-.02,.72,r.head).rotation.x=Math.PI/2;P('box',bone,.1,.08,1.15,0,.17,.55,r.head);P('box',bone,.78,.1,.18,0,.26,.22,r.head).rotation.x=-.3;
+  P('sph',meat,.5,.34,.4,0,-.16,-.22,r.head);for(const sd of[-1,1])sgm([sd*.07,-.36,-.3],[sd*.12,-.05,-.28],.06,vm,r.head);
   for(const sd of[-1,1]){P('sph',blk,.22,.17,.17,sd*.23,.1,.38,r.head);P('sph',GL(0xff2a2a),.05,.05,.05,sd*.23,.1,.46,r.head);P('cone',bone,.13,.95,.13,sd*.26,.32,-.42,r.head).rotation.set(-1.15,0,sd*.35);P('cone',bdk,.08,.5,.08,sd*.36,.12,-.38,r.head).rotation.set(-1.3,0,sd*.8)}
   [[-.13,.3,.2],[.02,.36,.14],[.15,.31,.22],[-.05,.27,.32],[.09,.25,.36]].forEach(q=>P('sph',pale,.08,.08,.06,q[0],q[1],q[2],r.head));
   for(let k=0;k<6;k++)for(const sd of[-1,1])P('cone',pale,.045,.24-k*.02,.045,sd*.16,-.2,.35+k*.16,r.head).rotation.x=Math.PI;
@@ -786,6 +846,13 @@ function wormTick(dt){for(let i=WM.length-1;i>=0;i--){const o=WM[i];o.t+=dt;if(o
   if(u>1.2){put('wjaw',o.j);WM.splice(i,1)}}}}
 function wormClear(){for(const o of WM){if(o.m)put('wmnd',o.m);if(o.j)put('wjaw',o.j);const w=AR.warn[o.wi];if(w)w.visible=false}WM.length=0}
 function bsMinions(){return enemies.filter(e=>!e.dead&&!e.d.boss&&!e.d.crate).length}
+/* Drago Scuoiato: le vene di magma pulsano col cuore; l'onda del battito risale le arterie del collo una vertebra dopo l'altra; brandelli che oscillano */
+/* palpebra di crosta che si apre sulla vescica (scala relativa a quella di costruzione: prima veniva portata a 1 e gli occhi diventavano sfere nere enormi) */
+function dsLid(o,open,px,py){const l=o.lid.userData.s0,p=o.pu.userData.s0;o.lid.scale.set(l.x,l.y*(1-open*.85),l.z);o.lid.position.y=.02+open*.09;o.pu.scale.set(p.x*px,p.y*py,p.z)}
+const dsBp=x=>{const u=((x%1)+1)%1;return u<.1?1-u*3:u<.2?.7-(u-.1)*3:u<.28?.85:Math.max(0,.85-(u-.28)*6)};
+function dsVeins(r,t,rate,bp,dt){if(r.veinM){const k=bp==null?dsBp(t*rate):bp;r.veinM.color.copy(r.veinM.userData.c0).multiplyScalar(.45+.8*k);
+  r.nvm.forEach((m,i)=>{const q=bp==null?dsBp(t*rate-.09*(i+1)):bp*(1-i*.08);m.color.copy(m.userData.c0).multiplyScalar(.38+.95*q)})}
+ if(r.wstr)for(const s of r.wstr){s.rotation.z=Math.sin(t*1.6+s.userData.ph)*.2+(s.userData.ph===1?.5:0);s.rotation.x=Math.sin(t*1.1+s.userData.ph*2)*.12}}
 function bsPick(e){const b=e.bs,seq=b.pl===4?(b.imp?['fall','nova','hug','stars','nova','summon','lull','hug']:['fall','lull','hug','stars','volley','fall','summon','hug','lull','stars']):b.pl===3?(b.imp?['gaze','nova','scream','gaze','nova','summon','scream','lanes']:['gaze','scream','heart','volley','gaze','summon','scream','lanes']):b.pl===2?(b.imp?['whip','nova','grab','whip','nova','summon','grab','whip']:['whip','grab','ink','summon','whip','volley','grab','whip']):b.pl===0?(b.imp?['grind','nova','burrow','volley','nova','burrow','summon','grind']:['grind','burrow','volley','summon','burrow','lanes','rain','grind']):b.pl===1?(b.imp?['beam','nova','spin','summon','beam','nova','spin','beam']:['beam','summon','spin','beam','rain','spin','summon','beam']):b.imp?['volley','nova','lanes','rain','volley','nova','summon','lanes']:['volley','lanes','rain','summon','lanes','volley','rain','lanes'];if(bsHas(b,'impetuoso')&&b.pl!==1&&b.pl!==4){seq[2]='charge';seq[6]='charge'}if(bsHas(b,'evocatore'))seq[5]='summon';let a=b.forced||seq[b.seq++%seq.length];b.forced=0;if(a==='summon'&&bsMinions()>=(bsHas(b,'evocatore')?6:4))a='volley';
  const pli=LANES.reduce((bi,v,i)=>Math.abs(v-R.x)<Math.abs(LANES[bi]-R.x)?i:bi,0);if(a==='charge'){a='lanes';b.dash=clamp(R.x,-XMAX+1,XMAX-1);b.lanes=[LANES[pli]];b.chg=1}else b.chg=0;
  b.atk=a;b.st='tele';b.t0=b.tt=(b.chg?.65:a==='lanes'?(b.ph>1?1:1.25):a==='beam'?(b.ph>1?1.05:1.3):a==='spin'?.7:a==='fall'?(b.ph>1?.85:1):a==='lull'?.8:a==='hug'?(b.ph>1?.9:1.05):a==='stars'?.7:a==='gaze'?(b.ph>1?1.05:1.3):a==='scream'?.9:a==='heart'?.85:a==='whip'?(b.ph>1?.95:1.15):a==='grab'?.7:a==='ink'?.9:a==='grind'?.85:a==='burrow'?.95:a==='volley'?.75:a==='summon'?.9:a==='nova'?.85:.45)*(b.imp?.82:1);
@@ -904,18 +971,19 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(r.xOrb.visi
    const cs=1+b.ihb*.2+b.irib*.22;r.core.scale.set(1.05*cs,1.2*cs,cs);r.coreH.userData.i=.1+b.ihb*.5+b.irib*.35;
    r.wings.forEach((w,i)=>{w.rotation.x=Math.sin(e.t*1.3+i)*.04;w.rotation.z=(i?-1:1)*(-.1+b.iwg)});
    r.arms.forEach((a,i)=>{a.rotation.x=b.iar?b.iar[i]:0;a.userData.h.rotation.x=Math.sin(e.t*2.3+i)*.12});
-   r.neyes.forEach((o,k)=>{const open=k<b.eyN?.95:0;o.lid.scale.set(1,1-open*.85,1);o.lid.position.y=.02+open*.1;o.pu.scale.set(1,1,1);o.gl.userData.i=open*.22});
-   return yy}
+   r.neyes.forEach((o,k)=>{const open=k<b.eyN?.95:0;dsLid(o,open,1,1);o.gl.userData.i=open*.22});
+   dsVeins(r,e.t,1,.15+b.ihb*.85+b.irib*.4,dt);return yy}
   const tl=b.st==='tele',rc=b.st==='rec',gz=b.atk==='gaze',sc=b.atk==='scream',ht=b.atk==='heart',ln=b.atk==='lanes';
   b.twT=(b.twT||0)-dt;if(b.twT<=0){b.twT=rnd(1,3.5);b.twx=rnd(-.18,.18);b.twy=rnd(-.35,.35);b.twz=rnd(-.45,.45)}
   r.neck.forEach((sg,i)=>{sg.rotation.x=damp(sg.rotation.x,sg.userData.b0+Math.sin(e.t*1.1-i*.6)*.05+(i>2?b.twx*.4:0)-(tl&&sc?c*.07:0),9,dt);sg.rotation.y=damp(sg.rotation.y,b.twy*.18+Math.sin(e.t*.7-i*.4)*.06,7,dt)});
   r.head.rotation.z=damp(r.head.rotation.z,gz&&tl?0:b.twz,6,dt);r.head.rotation.x=damp(r.head.rotation.x,-.25+(sc?(tl?-c*.45:rc&&b.tt>.4?.3:0):0)+(b.twT>(b.twT0||0)?0:0),sc&&rc?14:6,dt);r.head.rotation.y=damp(r.head.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z)*.8,-.6,.6),gz?8:3,dt);
   const jo=sc&&(tl||rc&&b.tt>.4)?(tl?c:1):(b.st==='idle'?.08+.05*Math.sin(e.t*3):.15);r.jaw.rotation.x=jo*.9;r.mand.forEach((m,i)=>m.rotation.y=(i?-1:1)*jo*.55);r.face.scale.setScalar(.01+Math.max(0,jo-.35)*1.5);
   const ro=ht&&(tl||rc&&b.tt>.3)?(tl?c:1):0;r.ribs.forEach(rb=>rb.rotation.z=rb.userData.z0+rb.userData.sd*ro*.7);
-  const beat=(e.t*(ph2?1.7:1.2))%1,bp=beat<.1?1:beat<.2?.4:beat<.28?.85:0;const cs=1+bp*.15+ro*.22;r.core.scale.set(1.05*cs,1.2*cs,cs);r.coreH.userData.i=.12+bp*.3+ro*.35;
+  const beat=(e.t*(ph2?1.7:1.2))%1,bp=beat<.1?1:beat<.2?.4:beat<.28?.85:0;const cs=1+bp*.15+ro*.22;r.core.scale.set(1.05*cs,1.2*cs,cs);r.coreH.userData.i=.12+bp*.3+ro*.35;dsVeins(r,e.t,ph2?1.7:1.2,ro>.5?1:null,dt);
+  /* si trascina: ogni tanto si tira avanti con le braccia e ricade indietro */const lr=b.st==='idle'&&!ln?Math.max(0,Math.sin(e.t*.85))**3:0;r.tor.position.z=damp(r.tor.position.z,lr*.12,6,dt);
   r.wings.forEach((w,i)=>{w.rotation.x=Math.sin(e.t*1.3+i)*.06+(Math.random()<dt*2?rnd(-.12,.12):0);w.rotation.z=(i?-1:1)*(-.1+(sc&&tl?c*.35:0)+(ht&&(tl||rc)?.2:0))});
-  r.arms.forEach((a,i)=>{a.rotation.x=damp(a.rotation.x,(ln?(tl?-c*.9:rc?.12:0):0)+Math.sin(e.t*1.7+i*2)*.04,ln&&rc?18:6,dt);a.userData.h.rotation.x=Math.sin(e.t*2.3+i)*.12});
-  const op=gz&&(tl||rc&&b.tt>.3);r.neyes.forEach((o,k)=>{const bl=((e.t*o.sp+o.ph)%1)<.06,open=op?1:bl?0:.9-.4*Math.sin(e.t*.5+o.ph);o.lid.scale.set(1,1-open*.85,1);o.lid.position.y=.02+open*.1;o.pu.scale.set(op?.6:1,op?1.3:1,1);o.gl.userData.i=open*(op?.5:.16)});
+  r.arms.forEach((a,i)=>{a.rotation.x=damp(a.rotation.x,(ln?(tl?-c*.9:rc?.12:0):0)+Math.sin(e.t*1.7+i*2)*.04-lr*.18,ln&&rc?18:6,dt);a.userData.h.rotation.x=Math.sin(e.t*2.3+i)*.12});
+  const op=gz&&(tl||rc&&b.tt>.3);r.neyes.forEach((o,k)=>{const bl=((e.t*o.sp+o.ph)%1)<.06,open=op?1:bl?0:.9-.4*Math.sin(e.t*.5+o.ph);dsLid(o,open,op?.6:1,op?1.3:1);o.gl.userData.i=open*(op?.5:.16)});
   if(gz&&tl){b.gzT=(b.gzT||0)-dt;if(b.gzT<=0){b.gzT=.05;const lock=c>.75;if(!lock)b.gzX=damp(b.gzX==null?R.x:b.gzX,R.x,10,.05);for(const o of r.neyes){const w=o.ey.matrixWorld.elements;SG.beam(w[12],w[13],w[14],b.gzX,.4,.4,0xff2a2a,lock?.1:.04,.07,lock?1.2:.7)}}}
   if(Math.random()<dt*(SV.fx?7:3)){const a=rnd(0,6.28),q=rnd(.5,2.3);SG.add({x:e.x+Math.cos(a)*q,y:.3,z:e.z+Math.sin(a)*q,vx:rnd(-.3,.3),vy:rnd(1.2,2.6),vz:rnd(-.2,.2),g:-.4,life:rnd(1,1.8),s0:rnd(.05,.09),s1:0,c:CC(0xff9a2f),k:1,scroll:0})}}
  else{/* Vespera: fluttua sopra il mare; l'anello gira piano, i petali respirano, gli occhi sbattono fuori tempo, il grande occhio segue il rover,
