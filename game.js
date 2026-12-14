@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.34 · 2026-12-14';
+const VERSION='1.1.35 · 2026-12-14';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -478,9 +478,10 @@ const skyRing=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:0xffffff
 const props=[];
 function buildProps(p){
  for(const o of props){scene.remove(o);btUnreg(o)}props.length=0;
+ if(p===PLANETS[4])return;/* Umbra: il bordo (stelle, mare, pietre lunari) basta; le vecchie croci e le sfere rosse confondevano */
  const m=M(p.pc),gm=GL(p.lane),dkc=(c,f)=>new THREE.Color(c).multiplyScalar(f).getHex(),mix=WV.mix||{[p.props]:1},ks=Object.keys(mix),tw=ks.reduce((a,k)=>a+mix[k],0);
  const kind=()=>{let r=Math.random()*tw;for(const k of ks){r-=mix[k];if(r<=0)return k}return ks[0]};
- const ferro=PLANETS.indexOf(p)<=2,n=ferro?Math.max(14,Math.min(28,Math.round(22*WV.pk))):Math.max(14,Math.round(46*WV.pk));
+ const ferro=true,n=ferro?Math.max(14,Math.min(28,Math.round(22*WV.pk))):Math.max(14,Math.round(46*WV.pk));
  for(let i=0;i<n;i++){
   const g=new THREE.Group(),s=rnd(WV.ps[0],WV.ps[1]),k=kind();
   if(k==='rock'){P('dode',m,s*1.3,s*.8,s,0,s*.3,0,g);if(Math.random()<.4)P('dode',m,s*.6,s*.5,s*.6,s*.7,s*.2,.3,g)}
@@ -1023,7 +1024,105 @@ function pyTick(dt){const on=PL===PLANETS[3];if(!on){if(MET.on){for(const m of M
    _mv.copy(m.v).normalize().negate();_mq.setFromUnitVectors(_mu,_mv);m.g.quaternion.copy(_mq);m.g.visible=true}}
  for(const m of MET.a){if(!m.g.visible)continue;m.t+=dt;if(m.t>=m.life){m.g.visible=false;continue}m.g.position.addScaledVector(m.v,dt);const f=Math.min(1,m.t*3,(m.life-m.t)*2);m.m[0].opacity=.7*f;m.m[1].opacity=.85*f;
   if(SV.fx&&Math.random()<dt*14)SG.add({x:m.g.position.x,y:m.g.position.y,z:m.g.position.z,vx:m.v.x*.2,vy:m.v.y*.2-2,vz:m.v.z*.2,g:4,life:.7,s0:.9,s1:0,c:CC(0xffb000),k:1})}}
-function buildBorder(p){const bdL=(t,...a)=>bdLayer(...a,t);if(PYB.bk){for(const m of PYB.bk)scene.remove(m);PYB.bk=null;PYB.vol=null}for(const L of BD){scene.remove(L.m);if(L.m.userData.fh&&L.m.dispose)L.m.dispose()}BD.length=0;
+/* UMBRA — bordo rifatto (dicembre 2026, richiesta utente): mare rossastro con onde, distesa di luci verde fluo a stella a quattro punte
+   lunghissime con un leggero bagliore, e ogni tanto una barca di pietre lunari, organica e aliena, che salpa tra le stelle.
+   - Mare: piastrelle di griglia (UMB.sea / UMB.far) affiancate senza fessure, onde nello shader (onBeforeCompile) calcolate nelle
+     coordinate del suolo (z - UMB.U.uO.value, accumulato in bdUpd): scorrono col mondo e combaciano tra le piastrelle; colore dall'altezza
+     (fondo, corpo, creste schiumose). Ombreggiatura a facce (flatShading usa le derivate: le facce spostate si illuminano giuste).
+   - Verde fluo: Umbra non ha verdi in palette; il marcatore alfa 0.25 (lo stesso dei santuari di Viridia) qui usa FLUOPAL (uniform `op`
+     impostata per pianeta in buildBorder). Marcati: stelle, venature, lanterna della barca e il mare (cosi' i bagliori additivi sul mare
+     cadono sui verdi fluo e non sul menta).
+   - Stelle: nucleo (MeshBasic con colori per vertice, marcato) + alone additivo (quad con texture di stella sfumata fatta una volta),
+     rivolte verso la camera (+z): viste di taglio sarebbero sparite.
+   - Barca (umBoat/umTick): costruita una volta, salpa ogni 9-16 s da lontano, avanza piu' lenta del mondo, beccheggia e rolla sulle
+     stesse onde del mare (umWave in JS = shader), scia di SG. */
+const FLUOPAL=[0x0c2a14,0x1f7a3a,0x2fd25a,0x39ff6a,0x9dff5a,0xd6ffe0];
+const UMB={U:{uT:{value:0},uO:{value:0}},sea:null,gm:null,hm:null,hl:null,boat:null,bt:6,zone:-1};
+const umWave=(x,z,t)=>{const ax=Math.abs(x),am=Math.min(1,Math.max(0,(ax-4.8)/3.2))*(.6+.4*Math.min(1,Math.max(0,(ax-8)/12)));
+ return am*(.22*Math.sin(.55*x+.42*z+1.3*t)+.13*Math.sin(.95*z-.38*x+1.9*t)+.06*Math.sin(1.8*x+1.4*z+2.7*t))};
+function umSeaMat(){if(UMB.sea)return UMB.sea;const m=new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.85,metalness:0,opacity:.25});
+ m.onBeforeCompile=s=>{s.uniforms.uT=UMB.U.uT;s.uniforms.uO=UMB.U.uO;
+  s.vertexShader='uniform float uT,uO;varying float vH;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vec4 wq=modelMatrix*instanceMatrix*vec4(position,1.);float zz=wq.z-uO,ax=abs(wq.x),am=clamp((ax-4.8)/3.2,0.,1.)*(.6+.4*clamp((ax-8.)/12.,0.,1.));
+   float h=am*(.22*sin(.55*wq.x+.42*zz+1.3*uT)+.13*sin(.95*zz-.38*wq.x+1.9*uT)+.06*sin(1.8*wq.x+1.4*zz+2.7*uT));transformed.y+=h;vH=h+.04*sin(3.1*wq.x+2.3*zz+3.*uT);`);
+  s.fragmentShader='varying float vH;\n'+s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
+   'vec4 diffuseColor=vec4(mix(mix(vec3(.02,.002,.006),vec3(.11,.01,.024),smoothstep(-.32,.08,vH)),vec3(.3,.12,.17),smoothstep(.2,.34,vH)),opacity);')};
+ return UMB.sea=m}
+/* texture dell'alone: stella sfumata a quattro punte lunghissime (canvas 128, una volta) */
+function umHaloTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,40);
+ g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.25,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+ x.globalCompositeOperation='lighter';for(const [w,h] of[[3,64],[64,3]]){const gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=gr;x.beginPath();x.ellipse(64,64,w,h,0,0,Math.PI*2);x.fill()}const t=new THREE.CanvasTexture(c);return t}
+function umBorder(p){
+ const MS1=0xe4e0ea,MS2=0xbab4c6,MS3=0x8e889c,MS4=0x4e4860,WET=0x1e0810,SHR=0x3a1020,FOAM=0xe8b8c0,F1=0x2fd25a,F2=0x39ff6a,F3=0xd6ffe0,F0=0x1f7a3a;
+ if(!GEO.nvLow)GEO.nvLow=new THREE.SphereGeometry(.5,8,5);if(!GEO.tri3)GEO.tri3=new THREE.ConeGeometry(.5,1,3);
+ const {B,CY,S,G,sm,edge,rr}=fhTools(41),PI=Math.PI,lit=(a,fn)=>{a.G=1;fn();a.G=0};
+ const stone=(a,c,x,y,z,sx,sy,sz)=>a(rr()<.5?'ico':'dode',c,x,y,z,sx,sy,sz,rr()*3,rr()*3,rr()*3);
+ /* filo di pietre fuse lungo una curva (base delle forme organiche) */
+ const chain=(a,pts,r0,r1,cs)=>{for(let i=0;i<pts.length;i++){const u=i/(pts.length-1),r=r0+(r1-r0)*u,p=pts[i];stone(a,cs[i%cs.length],p[0],p[1],p[2],r*1.15,r,r*1.05)}};
+ const vein=(a,pts)=>lit(a,()=>{for(let i=1;i<pts.length;i++)S(a,i%2?F2:F1,pts[i-1],pts[i],.05)});
+ const models={
+  /* 1. riva: ciottoli bagnati, pietre lunari, linea di schiuma dove il mare comincia */
+  edge(a){a(fhField(2.6,11,8,12,(u,v)=>{const s=2*v-1,x=(u-.4)/.6,r=Math.max(0,1-x*x-s*s*.9),h=.32*Math.pow(r,.8)-.08+.02*Math.sin(v*40);return[h,u>.86?FOAM:u>.7?SHR:Math.sin(u*25+v*31)>.6?MS4:WET]}),0xffffff,0,0,0,1,1,1);
+   for(let k=0;k<5;k++)stone(a,k%2?MS2:MS3,.4+rr()*1.4,.08,-4.5+k*2.2+rr(),.3+rr()*.3,.18,.26+rr()*.2);lit(a,()=>{for(let k=0;k<3;k++)a('ico',F2,.9+rr(),.12,-3+k*3,.07,.07,.07)})},
+  /* 2. scogli di pietra lunare fusa, con venature verde fluo */
+  rocks(a){const x0=1.5;for(let k=0;k<7;k++){const t=k/7*PI*2,r=rr()*1.2;stone(a,[MS1,MS2,MS3][k%3],x0+Math.cos(t)*r,.2+rr()*.5,Math.sin(t)*r,.9+rr()*.9,.7+rr()*.8,.9+rr()*.7)}
+   chain(a,[[x0,.6,0],[x0+.3,1.4,.2],[x0+.1,2.2,.5],[x0-.3,2.8,.4]],.6,.22,[MS1,MS2]);vein(a,[[x0-.5,.3,.6],[x0-.2,1,.5],[x0+.1,1.7,.7],[x0-.1,2.4,.6]]);lit(a,()=>a('ico',F3,x0-.32,2.95,.4,.16,.16,.16))},
+  /* 3. arco organico che emerge dal mare, gocce di pietra appese, una luce fluo nel cuore */
+  arch(a){const pts=[];for(let i=0;i<=12;i++){const t=i/12*PI;pts.push([2+Math.sin(t*2)*.3,Math.sin(t)*4.2-.3,-3.4+i/12*6.8])}chain(a,pts,.9,.7,[MS2,MS1,MS3]);
+   for(let k=0;k<4;k++){const p=pts[3+k*2];stone(a,MS3,p[0],p[1]-.7,p[2],.24,.5,.24)}vein(a,pts.slice(2,11).map(p=>[p[0]-.5,p[1]-.3,p[2]]));lit(a,()=>a('oct',F3,2,1.9,0,.3,.6,.3));
+   for(let k=0;k<3;k++)stone(a,MS4,1.2+rr(),.1,-3.6+k*3.6,.8,.4,.8)},
+  /* 4. guglie lontane a spirale, cave come conchiglie, con occhi di luce */
+  spire(a){for(let s=0;s<2;s++){const x0=2+s*3,z0=s?2:-1.5,h=8+s*3;const pts=[];for(let i=0;i<=10;i++){const u=i/10;pts.push([x0+Math.sin(u*7+s)*.6*(1-u),u*h,z0+Math.cos(u*7+s)*.6*(1-u)])}
+   chain(a,pts,1.3,.25,[MS2,MS3,MS1]);lit(a,()=>{for(const u of[.35,.62])a('ico',F2,pts[Math.round(u*10)][0]-.55,u*h,pts[Math.round(u*10)][2],.14,.2,.14)})}},
+  /* 5. isolette sospese (solo nell'Arcipelago): sasso lunare capovolto con radici che pendono */
+  float(a){a('dode',MS2,1.5,0,0,1.6,.9,1.4);a('nvLow',MS1,1.5,.35,0,1.4,.4,1.2);for(let k=0;k<4;k++)S(a,MS3,[1.2+k*.2,-.3,-.4+k*.25],[1.1+k*.25,-1.1-rr()*.6,-.5+k*.3],.07);lit(a,()=>a('ico',F2,1.5,.62,0,.12,.12,.12))}
+ };
+ /* stella a quattro punte: raggi lunghissimi e sottili (punta = ottaedro allungato), nucleo caldo, in piano x-y (verso la camera) */
+ const starM=(a,H,W,col,k)=>{const y0=H;for(const [sx,sy,rz] of[[.3*k,H*2,0],[.3*k,W*2,PI/2]])a('oct',col,0,y0,0,sx,sy,.08,0,0,rz);
+  for(const [sx,sy,rz] of[[.55*k,H*.6,0],[.55*k,W*.6,PI/2]])a('oct',F2,0,y0,0,sx,sy,.12,0,0,rz);a('oct',F3,0,y0,0,.5,.5,.16,0,0,PI/4);a('ico',F3,0,y0,0,.3,.3,.3)};
+ const stars={star:a=>starM(a,4,2.6,F1,1),starF:a=>starM(a,5.5,3.2,F1,1.6)};
+ if(!FHB.mat)FHB.mat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.96,metalness:0});
+ if(!UMB.gm)UMB.gm=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,opacity:.25,fog:false});
+ if(!UMB.hm){UMB.hm=new THREE.MeshBasicMaterial({map:umHaloTex(),color:0x39ff6a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:.5});UMB.hl=new THREE.PlaneGeometry(1,1)}
+ const zone=WV.src?WVAR[4].indexOf(WV.src):-1;UMB.zone=zone;
+ /* conteggi per zona: base, Riva cremisi, Campo delle croci, Cielo spezzato, Arcipelago sospeso (edge, rocks, arch, spire, float, star, starF) */
+ const L=[[30,12,3,4,0,18,16],[30,12,3,4,0,18,16],[30,8,2,3,0,34,30],[30,10,3,6,0,16,14],[30,18,4,5,12,14,12]][zone+1]||[30,12,3,4,0,18,16];
+ const lay=(id,build,its,mats)=>{if(!its.length)return;const geo=fhGeometry(id,build);for(const [g,m] of[[geo,mats[0]],[geo.userData.glow,mats[1]]]){if(!g)continue;bdLayer(g,m,its.length,i=>({...its[i]}),'=fh');BD[BD.length-1].m.userData.fh=1}};
+ const wrap=z=>((z+154)%170+170)%170-154;
+ /* mare: 10 piastrelle per lato ogni 17 m (vicino: 5,3..25,3; lontano: 25,3..69) */
+ if(!GEO.umSea){const g=new THREE.PlaneGeometry(20,17.6,20,16);g.rotateX(-PI/2);g.translate(10,0,0);GEO.umSea=g;const f=new THREE.PlaneGeometry(44,17.6,10,8);f.rotateX(-PI/2);f.translate(22,0,0);GEO.umFar=f}
+ for(const [g,x] of[[GEO.umSea,5.3],[GEO.umFar,25.2]]){const its=[];for(let i=0;i<20;i++){const side=i%2?1:-1;its.push({side,x,z:wrap(-154+(i>>1)*17),y:-.08,sx:1,sy:1,sz:1,ry:side<0?PI:0})}
+  bdLayer(g,umSeaMat(),its.length,i=>({...its[i]}),'=fh');BD[BD.length-1].m.userData.fh=1}
+ const fam=(k,n,lo,hi,s0,s1,rj,face)=>{const per=Math.ceil(n/2),its=[];for(let i=0;i<n;i++){const side=i%2?1:-1,j=i>>1,s=rnd(s0,s1);
+  its.push({side,x:rnd(lo,hi),z:wrap(-154+(j+rnd(.1,.9))*170/per+(side>0?85/per:0)),y:k==='float'?rnd(1.6,3):0,sx:s,sy:s,sz:s,ry:face?rnd(-rj,rj):rnd(-rj,rj)+(side<0?PI:0),bob:k==='float'?.25:0})}return its};
+ const keys=['edge','rocks','arch','spire','float'],bands={edge:[4.72,5.05,.85,1.2,.12],rocks:[6.5,13,.7,1.3,3],arch:[10,16,.9,1.2,.4],spire:[20,34,1,1.5,3],float:[8,14,.8,1.2,3]};
+ keys.forEach((k,j)=>{const b=bands[k];lay('um_'+k,models[k],fam(k,L[j],...b),[FHB.mat,UMB.gm])});
+ /* stelle: nucleo + alone con le stesse posizioni (bdUpd le fa scorrere insieme) */
+ for(const [k,n,lo,hi,s0,s1] of[['star',L[5],6.2,14,.55,1.05],['starF',L[6],16,40,1.1,2]]){const its=fam(k,n,lo,hi,s0,s1,.25,1);
+  bdLayer(fhGeometry('um_'+k,stars[k]),UMB.gm,its.length,i=>({...its[i],y:-.1}),'=fh');BD[BD.length-1].m.userData.fh=1;
+  const H=k==='star'?4:5.5;bdLayer(UMB.hl,UMB.hm,its.length,i=>{const o=its[i];return{...o,y:(H-.1)*o.sy,sx:o.sx*7,sy:o.sy*H*2.6,sz:1}},'=fh');BD[BD.length-1].m.userData.fh=1}
+ UMB.bt=rnd(3,7)}
+/* barca di pietre lunari: scafo di pietre fuse con prua a ricciolo che sale, costole d'osso, albero di sassi con una vela-membrana, lanterna fluo a prua */
+function umBoat(){if(UMB.boat)return UMB.boat;const {B,S,rr}=fhTools(53),PI=Math.PI,MS1=0xe4e0ea,MS2=0xbab4c6,MS3=0x8e889c,MS4=0x4e4860;
+ const geo=fhGeometry('um_boat',a=>{const st=(c,x,y,z,sx,sy,sz)=>a(rr()<.5?'ico':'dode',c,x,y,z,sx,sy,sz,rr(),rr(),rr());
+  for(let i=0;i<=10;i++){const u=i/10,z=-3+u*6,w=.9*Math.sin(Math.PI*Math.min(1,u*1.1+.05));st(i%2?MS2:MS1,0,.15+.1*Math.cos(u*PI*2),z,w*1.6+.2,.55,.75)}
+  let p=[0,.4,-3];for(let i=1;i<=7;i++){const t=i/7,q=[0,.4+2.2*Math.sin(t*1.4),-3-1.1*Math.sin(t*2)+.4*t];S(a,i%2?MS1:MS2,p,q,.32-.03*i);p=q}a('ico',MS1,p[0],p[1],p[2],.3,.3,.3);
+  p=[0,.4,3];for(let i=1;i<=4;i++){const t=i/4,q=[0,.4+1.1*t,3+.6*Math.sin(t*2.4)];S(a,MS2,p,q,.26-.04*i);p=q}
+  for(let i=0;i<5;i++){const z=-1.8+i*.9;for(const s of[-1,1]){S(a,MS3,[s*.75,.35,z],[s*.95,1.05,z+.1],.09);S(a,MS3,[s*.95,1.05,z+.1],[s*.7,1.5,z+.2],.07)}}
+  for(let i=0;i<6;i++)st(i%2?MS3:MS2,0,.7+i*.55,.3,.34-.03*i,.32,.34-.03*i);S(a,MS4,[0,3.9,.3],[0,1.3,2.3],.03);
+  a('tri3',0xc8c0d4,0,2.3,1.05,1.3,2.6,.04,0,PI/2,-.35);a.G=1;a('ico',0xd6ffe0,0,2.45,-3.35,.2,.2,.2);a('oct',0x39ff6a,0,3.95,.3,.12,.28,.12);a.G=0;
+  for(let k=0;k<4;k++)st(MS4,(rr()-.5)*.8,-.2,-2+k*1.3,.6,.3,.5)});
+ const g=new THREE.Group(),m1=new THREE.Mesh(geo,FHB.mat),m2=new THREE.Mesh(geo.userData.glow,UMB.gm);g.add(m1,m2);g.visible=false;scene.add(g);
+ const h=new THREE.Mesh(UMB.hl,UMB.hm);h.scale.set(2.2,2.2,1);h.position.set(0,2.45,-3.35);g.add(h);UMB.boat={g,on:0,z:0,x:0,v:0,s:1};return UMB.boat}
+function umTick(dt,S){const on=PL===PLANETS[4];UMB.U.uT.value=T;if(!on){if(UMB.boat&&UMB.boat.g.visible)UMB.boat.g.visible=false;return}
+ UMB.U.uO.value+=S*dt;if(UMB.gm)UMB.gm.color.setScalar(.86+.14*Math.sin(T*1.6));if(UMB.hm)UMB.hm.opacity=.42+.1*Math.sin(T*1.6);
+ const b=umBoat();if(!b.on){UMB.bt-=dt;if(UMB.bt<=0&&state==='play'){const sd=Math.random()<.5?-1:1;b.on=1;b.x=sd*rnd(8.5,14);b.z=-150;b.v=rnd(2,4.5);b.s=rnd(.9,1.2);b.g.visible=true;b.g.scale.setScalar(b.s)}return}
+ b.z+=(S-b.v)*dt;if(b.z>18){b.on=0;b.g.visible=false;UMB.bt=rnd(9,16);return}
+ const zg=b.z-UMB.U.uO.value,h=umWave(b.x,zg,T),hf=umWave(b.x,zg-2.5,T),hs=umWave(b.x+1,zg,T);
+ b.g.position.set(b.x+Math.sin(T*.3)*.4,h+.2,b.z);b.g.rotation.set((h-hf)*.45,Math.sin(T*.4)*.08,(hs-h)*.6);
+ if(SV.fx&&Math.random()<dt*10)SG.add({x:b.x+rnd(-.5,.5),y:.05,z:b.z+3*b.s,vx:rnd(-.6,.6),vz:-b.v*.3,life:rnd(.8,1.3),s0:.35,s1:.9,c:CC(0xe8b8c0),k:.35,fade:1,scroll:1})}
+function buildBorder(p){const bdL=(t,...a)=>bdLayer(...a,t);if(PP.mC){const xp=p.props==='cross'?FLUOPAL:OCEANPAL0;PP.mC.uniforms.op.value.forEach((c,i)=>c.setHex(xp[i]))}if(PYB.bk){for(const m of PYB.bk)scene.remove(m);PYB.bk=null;PYB.vol=null}for(const L of BD){scene.remove(L.m);if(L.m.userData.fh&&L.m.dispose)L.m.dispose()}BD.length=0;
  const dk=(c,f)=>new THREE.Color(c).multiplyScalar(f).getHex(),Z=()=>rnd(-154,16),pr=p.props,BM=c=>new THREE.MeshBasicMaterial({color:c});
  const spots=(n,x0,x1)=>Array.from({length:n},(_,i)=>({side:i%2?1:-1,x:rnd(x0,x1),z:Z(),s:rnd(.8,1.25),r:rnd(0,6)}));
  const posts=n=>{n=Math.round(n/2)*2;const gap=336/Math.max(n,2);return Array.from({length:n},(_,i)=>({side:i%2?1:-1,x:5.05,z:-154+Math.floor(i/2)*gap+(i%2)*gap/2}))};
@@ -1031,13 +1130,7 @@ function buildBorder(p){const bdL=(t,...a)=>bdLayer(...a,t);if(PYB.bk){for(const
  else if(pr==='ice'){nvBorder(p)}
  else if(pr==='tree'){vrBorder(p)}
  else if(pr==='lava'){pyBorder(p)}
- else{/* Umbra: mare cremisi e campo di croci di luce (2 InstancedMesh: aste e traverse), croci alte sul fondo, increspature chiare, isole sospese, stelle a quattro punte */
-  const cr=spots(bdN('fine',90),4.9,8.2).map(o=>({...o,h:rnd(.35,.95)*o.s,t:rnd(-.18,.18)})),cm=BM(0xd8fff0);
-  bdL('=fine',GEO.box,cm,cr.length,i=>{const o=cr[i];return{...o,y:o.h*.5,sx:.045,sy:o.h,sz:.045,rz:o.t,ry:o.r}});bdL('=fine',GEO.box,cm,cr.length,i=>{const o=cr[i];return{...o,x:o.x-Math.sin(o.t)*o.h*.24,y:o.h*.74,sx:o.h*.34,sy:.04,sz:.04,rz:o.t,ry:o.r}});
-  const fc=spots(bdN('far',14),7.5,11).map(o=>({...o,h:rnd(2,3.6)*o.s,t:rnd(-.1,.1)}));bdL('=far',GEO.box,BM(0xb8f5e0),fc.length,i=>({...fc[i],y:fc[i].h*.5,sx:.14,sy:fc[i].h,sz:.14,rz:fc[i].t}));bdL('=far',GEO.box,BM(0xb8f5e0),fc.length,i=>({...fc[i],y:fc[i].h*.74,sx:fc[i].h*.32,sy:.13,sz:.13,rz:fc[i].t}));
-  const rf=spots(bdN('patch',10),5.4,8.5);bdL('=patch',GEO.tor,BM(0x8a1420),rf.length,i=>({...rf[i],y:.02,sx:1.1*rf[i].s,sy:1.1*rf[i].s,sz:.12,rx:Math.PI/2}));bdL('=patch',GEO.tor,BM(0x6ae0c0),rf.length,i=>({...rf[i],y:.025,sx:.55*rf[i].s,sy:.55*rf[i].s,sz:.1,rx:Math.PI/2}));
-  bdL('float',GEO.dode,M(0x2a1a3a),12,()=>{const s=rnd(.4,.9);return{x:rnd(6.5,10),y:rnd(1.4,2.6),z:Z(),sx:s,sy:s*.8,sz:s,ry:rnd(0,6),bob:.25,spin:.2}});
-  const sp=spots(bdN('spark',14),5.4,8);bdL('=spark',GEO.box,BM(0xffffff),sp.length*2,i=>{const o=sp[i>>1];return{...o,y:1.2+(o.s-1)*1.5,sx:i&1?.04:.36,sy:i&1?.36:.04,sz:.04,bob:.12}})}
+ else{umBorder(p)}
  bdUpd(0)}
 /* ================= VARIANTI DEL MONDO: a ogni giro il pianeta cambia zona =================
  Ogni variante e' coerente col bioma: densita' dei dettagli di bordo (bd per tag), altezze (h), tipi di sfondo (mix),
@@ -2772,7 +2865,7 @@ function update(dt){
  phaseT+=dt;run.t+=dt;
  S=lerp(S,tS,1-Math.exp(-(phase==='exit'?3:2.2)*dt));if(tS===0&&S<.05)S=0;
  gtex.offset.y+=S*dt*REP/LEN;
- bdUpd(S*dt);pyTick(dt);for(const p of props){p.position.z+=S*dt;if(p.position.z>16){p.position.z-=170;p.position.x=(p.position.x>0?1:-1)*(PLANETS.indexOf(PL)<=2?rnd(18,30):rnd(WV.px[0],WV.px[1]))}}
+ bdUpd(S*dt);pyTick(dt);umTick(dt,S);for(const p of props){p.position.z+=S*dt;if(p.position.z>16){p.position.z-=170;p.position.x=(p.position.x>0?1:-1)*(true?rnd(18,30):rnd(WV.px[0],WV.px[1]))}}
  if(keys.ArrowLeft)R.tx-=9*dt;if(keys.ArrowRight)R.tx+=9*dt;R.tx=clamp(R.tx,-XMAX,XMAX);
  if(dying){dying-=dt/timeScale;tS=0;updEntities(dt);if(dying<=0)gameOver();return}
  const ox=R.x;R.x=damp(R.x,R.tx,STM.steer,dt);R.vx=(R.x-ox)/Math.max(dt,1e-4);
@@ -7351,7 +7444,7 @@ window.__cg={get gx(){return GX},get rsv(){return {rs:SV.rs,rc:SV.rc||0,coins:SV
   const rt=new V3().setFromMatrixColumn(cam.matrixWorld,0),up=new V3().setFromMatrixColumn(cam.matrixWorld,1);
   ids.forEach((id,r)=>lvs.forEach((L,k)=>{const m=weaponModel(id,L),h=m.userData.halo;if(h)m.remove(h);const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new V3()),ce=b.getCenter(new V3()),s=.82/Math.max(sz.x,sz.y,sz.z);
    const g=new THREE.Group();m.position.copy(ce).multiplyScalar(-1);g.add(m);g.scale.setScalar(s);g.position.copy(rt).multiplyScalar(k-(lvs.length-1)/2).addScaledVector(up,(ids.length-1)/2-r);sc.add(g)}));
-  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},fhAt(id,z0=-70,z1=-8){for(const L of BD){if(!L.m.userData.fh)continue;const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);if(!e||e[0]!==id)continue;const o=L.it.filter(o=>o.z>z0&&o.z<z1).sort((a,b)=>b.z-a.z)[0];return o?[o.side*o.x,o.z,o.side,o.sx]:null}return null},fhSolo(id){for(const L of BD){const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);L.m.visible=!id||!!(e&&(e[0]===id||e[0]===id+'_g'||e[0]===id+'_o'))}for(const o of props)o.visible=!id;return id},erupt(){PYB.et=0;PYB.mt=0;return !!PYB.vol},fhStats(){return BD.filter(L=>L.m.userData.fh).map(L=>[[...FHB.geo].find(e=>e[1]===L.m.geometry)[0],L.m.geometry.attributes.position.count/3,L.it.length,+L.m.geometry.boundingSphere.radius.toFixed(1)])},zoneSet(k){const v=WVAR[SV.planet][k];WV={...WV0,...v,g:{...WV0.g,...(v.g||{})},rnd:0,src:v};worldApply(SV.planet);return WV.n},nxOffer(){nxAsked=-1;return nxOffer()},get rsv2(){return {st:state,rs:SV.rs,rc:SV.rc,coins:SV.coins,pl:SV.planet,pls:SV.planets,cyc:cycle,ask:!ui('ask').hidden,mv:MV.v,gx:GX.warp}},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},perfSplit(){return perfSplit()},get ship(){return ship.st}};
+  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},fhAt(id,z0=-70,z1=-8){for(const L of BD){if(!L.m.userData.fh)continue;const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);if(!e||e[0]!==id)continue;const o=L.it.filter(o=>o.z>z0&&o.z<z1).sort((a,b)=>b.z-a.z)[0];return o?[o.side*o.x,o.z,o.side,o.sx]:null}return null},fhSolo(id){for(const L of BD){const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);L.m.visible=!id||!!(e&&(e[0]===id||e[0]===id+'_g'||e[0]===id+'_o'))}for(const o of props)o.visible=!id;return id},erupt(){PYB.et=0;PYB.mt=0;return !!PYB.vol},umBoatNow(){const b=umBoat();b.on=1;b.x=9;b.z=-34;b.v=0;b.s=1;b.g.scale.setScalar(1);b.g.visible=true;return 1},fhStats(){return BD.filter(L=>L.m.userData.fh).map(L=>[[...FHB.geo].find(e=>e[1]===L.m.geometry)[0],L.m.geometry.attributes.position.count/3,L.it.length,+L.m.geometry.boundingSphere.radius.toFixed(1)])},zoneSet(k){const v=WVAR[SV.planet][k];WV={...WV0,...v,g:{...WV0.g,...(v.g||{})},rnd:0,src:v};worldApply(SV.planet);return WV.n},nxOffer(){nxAsked=-1;return nxOffer()},get rsv2(){return {st:state,rs:SV.rs,rc:SV.rc,coins:SV.coins,pl:SV.planet,pls:SV.planets,cyc:cycle,ask:!ui('ask').hidden,mv:MV.v,gx:GX.warp}},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},perfSplit(){return perfSplit()},get ship(){return ship.st}};
 
 resize();applyLang();applyPlanet(SV.planet);applyLook();mountWeapon();renderMenu();mNav('title',true);tPips();show('menu');ui('hud').hidden=true;ui('load').remove();window.__ready=performance.now();
 /* J4: shader della scena di gioco e dell'evoluzione compilati subito dopo l'avvio, a menu fermo, invece che al primo uso */
