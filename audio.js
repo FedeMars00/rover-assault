@@ -1090,6 +1090,11 @@ const S={
   boom(){N({d:2,v:.35,q:['lowpass',4000,80],rev:.6});T({type:'sine',f:70,f2:25,d:1.6,v:.35});T({type:'square',f:mf(48),d:1.4,v:.03,rev:.6});T({type:'square',f:mf(55),d:1.4,v:.025,rev:.6})},
   part(j){T({type:'square',f:mf(76+j*2),d:.08,v:.022,q:['lowpass',5000]});N({d:.03,v:.04,q:['highpass',4000]});MT({f:rnd(900,1300),d:.2,v:.015,rat:[1,2.3]});T({t:.04,type:'sine',f:120,f2:70,d:.06,v:.05})},
   pop(j){T({type:'triangle',f:mf(88+j*2),d:.25,v:.04,rev:.4});tinkle(3,.15,0,.012);FM({f:mf(76+j*2),d:.2,v:.02,ratio:2,idx:4,rev:.3})},
+  lock(){T({type:'sine',f:mf(93),d:.12,v:.025,rev:.4});T({t:.06,type:'sine',f:mf(100),d:.3,v:.02,rev:.5});N({d:.04,v:.04,q:['highpass',5000]});MT({t:.02,f:mf(81),d:.5,v:.018,rev:.4,rat:[1,2.76,5.4]})},
+  beat(k){T({type:'sine',f:72+30*k,f2:38,d:.16,v:.09+.08*k});N({d:.05,v:.03+.04*k,q:['lowpass',500+900*k]})},
+  ghost(j){N({d:.32,v:.03,a:.16,q:['bandpass',4200+j*300,1800,6],rev:.3});FM({f:mf(84+j*2),d:.35,v:.012,ratio:3.01,idx:2,a:.1,rev:.5})},
+  glint(){T({type:'sine',f:mf(98),f2:mf(105),d:.4,v:.014,rev:.6});tinkle(4,.3,0,.007)},
+  milestone(L){const r=L>=10?[0,7,12,16,19,24]:[0,7,12,16];r.forEach((s,i)=>MT({t:.12+i*.07,f:mf(64+s),d:1.6,v:.022,rev:.6,rat:[1,2.01,3.98]}));T({t:.1,type:'sawtooth',f:mf(40),d:1.8,v:.03,a:.05,q:['lowpass',900,200],rev:.5})},
   done(){[0,4,7,12,16].forEach((s,i)=>T({t:i*.08,type:'square',f:mf(72+s),d:.5,v:.035,q:['lowpass',5000],rev:.35,dl:.25}));T({t:.4,type:'triangle',f:mf(96),d:1,v:.03,rev:.5})}
  }
 };

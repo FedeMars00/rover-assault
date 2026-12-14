@@ -33,8 +33,8 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=962c3c931ebd" as="script">
-<link rel="preload" href="audio.js?v=62eb616e184b" as="script">
+<link rel="preload" href="game.js?v=8ced92a21d58" as="script">
+<link rel="preload" href="audio.js?v=371f7fb94f16" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet"></noscript>
@@ -739,6 +739,7 @@ html[lang=en] .ar.on::after{content:"EQUIPPED"}
 #evoLv.up .lo{color:#8a8a8a;text-shadow:none}#evoLv.up .la{display:inline-block;animation:laIn .18s steps(3) backwards}@keyframes laIn{from{opacity:0;transform:translateX(-8px)}}
 #evoLv.up .ln{display:inline-block;font-family:var(--disp);font-size:30px;line-height:.8;color:var(--yel);text-shadow:0 3px 0 var(--ext),0 5px 0 #000;animation:lvPop .5s .1s steps(7) backwards}@keyframes lvPop{0%{opacity:0;transform:scale(2.6)}55%{opacity:1;transform:scale(.88)}100%{transform:none}}
 .evobot{margin-top:auto;display:grid;gap:14px;justify-items:center;text-align:center}
+#evoLv.mx.up .ln::after{content:"MAX";display:inline-block;margin-left:.35em;padding:2px 5px 1px;font-family:inherit;font-size:11px;letter-spacing:.14em;color:#000;background:var(--yel);text-shadow:none;vertical-align:6px;animation:stamp .42s .55s steps(6) backwards}
 #evoInfo{margin:0;font-size:15px;font-weight:800;max-width:340px;color:#000;background:var(--yel);padding:3px 8px 2px;opacity:0}
 #evoInfo.on{animation:infIn .3s steps(5) forwards}@keyframes infIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 html[lang=en] #evoInfo.new::before{content:"NEW"}
@@ -1348,7 +1349,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
-<script src="audio.js?v=62eb616e184b"></script>
-<script src="game.js?v=962c3c931ebd"></script>
+<script src="audio.js?v=371f7fb94f16"></script>
+<script src="game.js?v=8ced92a21d58"></script>
 </body>
 </html>
