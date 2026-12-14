@@ -39,7 +39,7 @@ const WEAPONS={
 Object.assign(WEAPONS,{
  criogeno:{name:'Criogeno',pl:1,price:1000,wear:.1,rep:1.6,col:0x9ff3ff,rate:.11,dmg:5,desc:'Getto di schegge di ghiaccio: rallenta e congela'},
  fulmine:{name:'Fulmine',pl:1,price:1400,wear:.25,rep:2,col:0xfff07a,rate:.46,dmg:26,desc:'Scarica che percorre tutta la corsia e salta da un nemico all’altro'},
- acido:{name:'Acido',pl:2,price:2000,wear:.28,rep:2.2,col:0xc6ff3d,rate:.55,dmg:20,desc:'Globi corrosivi che lasciano pozze acide'},
+ acido:{name:'Acido',pl:2,price:2000,wear:.05,rep:2.2,col:0xc6ff3d,rate:.1,dmg:4,desc:'Getto continuo che macchia di acido tutta la corsia'},
  boomerang:{name:'Lanciatestate',pl:2,price:2400,wear:.38,rep:2.2,col:0xffb000,rate:1.55,dmg:54,desc:'Bombe ad area, poi testate nucleari a cinque corsie'},
  aculei:{name:'Aculei',pl:2,price:2600,wear:.05,rep:1.8,col:0xd8ff3c,rate:.07,dmg:9,desc:'Mitraglia di spine a cadenza altissima'},
  mine:{name:'Mine',pl:2,price:3000,wear:.3,rep:2.6,col:0xff2a2a,rate:.9,dmg:75,desc:'Mine di prossimità lanciate sulle corsie'},
@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.38 · 2026-12-14';
+const VERSION='1.1.39 · 2026-12-14';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2258,7 +2258,7 @@ const WMAXDMG=Object.freeze({"blaster":1,"ventaglio":1.35,"perforante":1.45,"dro
 /* Forza di partenza delle armi acquistate: al Lv.1 un'arma vale quanto il blaster al livello che si ha di solito quando si sblocca il suo
    pianeta (piu' cara = un po' piu' forte dentro lo stesso pianeta); il vantaggio [Lv.1, Lv.10] si riduce salendo di livello; il danno non
    cala mai da un livello al successivo (la cadenza sale comunque del 6% a livello). Tarato con __cg.dps (bersaglio singolo e 5 bersagli su corsie diverse). Blaster invariato. */
-const WTIER={ventaglio:[5.16,4.4],perforante:[4.15,3.54],drone:[2.2,1.3],mortaio:[2.89,1.15],ricerca:[6.29,2.76],criogeno:[3.25,1.87],fulmine:[2.84,2.06],acido:[2.94,1.25],boomerang:[6.09,3.19],aculei:[2.4,1.18],mine:[3.1,1.32],fiamma:[2.99,1.0],meteora:[1.91,1.0],doppietta:[5.33,1.79],gatling:[2.17,1.02],buconero:[1.75,1.0],prisma:[2.26,1.0],sonico:[2.85,1.06],cristallo:[3.6,1.33]};
+const WTIER={ventaglio:[5.16,4.4],perforante:[4.15,3.54],drone:[2.2,1.3],mortaio:[2.89,1.15],ricerca:[6.29,2.76],criogeno:[3.25,1.87],fulmine:[2.84,2.06],acido:[8.4,3.56],boomerang:[6.09,3.19],aculei:[2.4,1.18],mine:[3.1,1.32],fiamma:[2.99,1.0],meteora:[1.91,1.0],doppietta:[5.33,1.79],gatling:[2.17,1.02],buconero:[1.75,1.0],prisma:[2.26,1.0],sonico:[2.85,1.06],cristallo:[3.6,1.33]};
 const WTF={};for(const id in WTIER){const [a,b]=WTIER[id];let p=0;WTF[id]=[...Array(10)].map((_,i)=>{const r=(1+.16*i)*(a+(b-a)*i/9),v=Math.max(r,p);p=v;return v})}
 /* blaster (richiesta utente, 14 dicembre 2026): cresce poco (+4% di danno a livello) perche' le armi acquistate restino piu' forti; solo al Lv.10 si avvicina a quelle di Ferrox */
 const wDmgScale=(id,L)=>(WTF[id]?WTF[id][clamp(L,1,10)-1]:id==='blaster'?1+.04*(L-1):1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
@@ -3770,11 +3770,18 @@ const WDES={
   wXa(g,P('oct',m.glow,.1,.1,.2,0,0,-.5,B),'rz',6);
   wXa(g,P('box',m.glow,.3,.028,.028,0,0,-.99,B),'flick',23);if(L>=5)wXa(g,P('box',m.glow,.028,.3,.028,0,0,-.99,B,5),'flick',19,1.3);
   return{B,bz:-.95,br:.1,top:.3,w:.3,h:.44,z0:-.45,z1:.55,skip:'69',ox:-.21}},
- acido(g,m,L){P('box',m.body,.76,.44,.9,0,0,.05,g);wGrip(g,m,.28);const tk=P('sph',m.glow,.56,.56,.56,0,.46,.12,g);P('tor',m.dark,.6,.6,.6,0,.46,.12,g).rotation.x=Math.PI/2;P('tor',m.dark,.6,.6,.6,0,.46,.12,g);
-  P('cyl',m.dark,.06,.3,.06,.18,.28,-.15,g).rotation.x=.9;
-  const xs=L>=10?[-.17,.17]:[0];let B0=null;xs.forEach((x,i)=>{const B=wGroup(g,x,0,-.4,i===1?10:0);wBarrel(B,0,0,-.25,.15,.55,m.dark);wBore(B,0,0,-.55,.2,.1,m.acc,0,.12,.09);P('box',m.glow,.05,.12,.05,.08,-.14,-.56,B);if(!B0)B0=B});
+ acido(g,m,L){/* irroratore chimico: serbatoio di vetro in gabbia con bolle che salgono, pompa a pistone, manometro, tubo, ugello a ventaglio */
+  P('box',m.body,.7,.42,.92,0,0,.06,g);P('box',m.plate,.56,.06,.6,0,.24,.2,g);wGrip(g,m,.28);
+  const tk=P('sph',m.glow,.5,.5,.5,0,.5,.16,g);wXa(g,tk,'pulse',3);for(const a of[0,1.05,2.1]){const c=P('tor',m.dark,.56,.56,.56,0,.5,.16,g);c.rotation.y=a}P('tor',m.dark,.6,.6,.6,0,.5,.16,g).rotation.x=Math.PI/2;
+  P('cyl',m.dark,.22,.08,.22,0,.78,.16,g);P('cyl',m.metal,.08,.1,.08,0,.85,.16,g);
+  for(let i=0;i<3;i++){const b=P('sph',GL(0xf2ffc4),.06-i*.012,.06-i*.012,.06-i*.012,(i-1)*.08,.36,.16+(i-1)*.05,g);wXa(g,b,'rise',.9+i*.2,i/3)}
+  for(const s of[-1,1]){P('cyl',m.dark,.12,.34,.12,s*.39,.12,.24,g);const pi=P('cyl',m.metal,.06,.2,.06,s*.39,.32,.24,g);wXa(g,pi,'bob',8,s>0?0:3.1)}
+  const gg=wGroup(g,.36,.06,-.12);ZR(P('cyl',m.dark,.2,.05,.2,0,0,0,gg)).rotation.set(0,0,Math.PI/2);P('cyl',m.glow,.16,.02,.16,.03,0,0,gg).rotation.z=Math.PI/2;const nd=P('box',m.dark,.012,.012,.07,.05,0,-.02,gg);wXa(g,nd,'swx',5,0);
+  const xs=L>=10?[-.17,.17]:[0];let B0=null;xs.forEach((x,i)=>{const B=wGroup(g,x,0,-.4,i===1?10:0);wBarrel(B,0,0,-.25,.13,.55,m.dark);for(const z of[-.12,-.34])ZR(P('cyl',m.acc,.3,.05,.3,0,0,z,B));
+   P('box',m.metal,.3,.1,.14,0,0,-.58,B);P('box',m.dark,.34,.04,.06,0,0,-.67,B);P('box',m.glow,.26,.025,.03,0,0,-.7,B);wXa(g,P('sph',m.glow,.05,.07,.05,.06,-.08,-.66,B),'rise',1.6,.3);if(!B0)B0=B});
+  P('cyl',m.dark,.07,.42,.07,-.2,.32,-.12,g).rotation.x=1;P('cyl',m.dark,.1,.06,.1,-.2,.45,0,g);
   if(L>=5)for(const s of[-1,1]){const c=ZR(P('cyl',m.glow,.2,.4,.2,s*.46,-.02,.1,g,5));ZR(P('cyl',m.dark,.24,.06,.24,s*.46,-.02,-.12,g,5))}
-  return{B:B0,bz:-.6,br:.16,top:.22,w:.38,h:.44,z0:-.4,z1:.5,skip:'7',ox:-.26}},
+  return{B:B0,bz:-.62,br:.14,top:.22,w:.36,h:.42,z0:-.4,z1:.52,skip:'79',ox:-.26}},
  boomerang(g,m,L){P('box',m.body,.92,.44,.98,0,0,.12,g);P('box',m.dark,.8,.14,.82,0,.28,.13,g);wGrip(g,m,.3);
   const B=wGroup(g,0,.08,-.38),r=.22;wBarrel(B,0,0,-.31,r,.78,m.dark);wBarrel(B,0,0,-.7,.3,.14,m.acc);wBore(B,0,0,-.76,.19,.04,m.dark,0,.15,.036);
   for(const s of[-1,1]){P('box',m.plate,.18,.27,.68,s*.48,0,.05,g);P('box',m.acc,.03,.13,.36,s*.58,.05,.12,g);for(let i=0;i<3;i++)P('box',m.dark,.04,.16,.045,s*.6,.05,.0+i*.12,g).rotation.x=.45}
@@ -5162,7 +5169,7 @@ Object.assign(ICON,{
 Object.assign(EVOTXT,{
  criogeno:{5:'Cono più ampio: cinque schegge',10:'I nemici congelati esplodono in frammenti'},
  fulmine:{5:'La scarica rimbalza su cinque nemici',10:'Sette rimbalzi e nemici storditi'},
- acido:{5:'Pozze più grandi e durature',10:'Due globi per lancio'},
+ acido:{5:'Macchie più larghe e durature',10:'Doppio getto: le macchie rallentano i nemici'},
  boomerang:{5:'Mini-nuke: esplosione più ampia',10:'Nuke: fungo atomico e due onde su cinque corsie'},
  aculei:{5:'Doppia fila di spine',10:'Spine velenose'},
  mine:{5:'Due mine per lancio',10:'Mine a grappolo'},
@@ -5204,12 +5211,12 @@ function axZonesUpd(dt){const sc=phase==='run'||phase==='toArena'?S:0;
   if(Math.random()<dt*q.r*14){const a=rnd(0,6.28),rr=Math.sqrt(Math.random())*q.r;FXG.add({x:q.x+Math.cos(a)*rr,y:.05,z:q.z+Math.sin(a)*rr,vx:0,vy:rnd(.6,1.6),vz:0,life:rnd(.3,.6),s0:rnd(.06,.12),s1:0,c:CC(Math.random()<.3?0xffffff:q.col),scroll:1})}
   if(q.acc>=.2){q.acc-=.2;for(const e of enemies)if(axOk(e)&&!e.d.crate&&e.y<1.6&&!(e.zcd>0)&&Math.hypot(e.x-q.x,e.z-q.z)<q.r+e.d.r*.5){e.zcd=.19;hitE(e,q.dps*.2,q.wid);if(q.kind==='lava')axDot(e,q.dps*.5,1.2,0xff6a00,q.wid)}}
   if(q.t>=q.life||q.z>8){q.m.visible=false;AX.zpool.push(q.m);AX.zones.splice(i,1)}}}
-function axTick(dt){
+function axTick(dt){ACD.update(dt);
  if(AX.spinT>0)AX.spinT-=dt;else AX.spin=Math.max(0,AX.spin-dt*1.1);
  if(R.wm&&R.wm.children[0]&&R.wm.children[0].userData.spin)R.wm.children[0].userData.spin.rotation.z+=dt*(2+AX.spin*46);
  axZonesUpd(dt);
 }
-function axClear(sh){if(sh)for(const s of sh)if(s.mk){s.mk.parent&&s.mk.parent.remove(s.mk);(efxPool.ring||(efxPool.ring=[])).push(s.mk);s.mk=null}for(const q of AX.zones){q.m.visible=false;AX.zpool.push(q.m)}AX.zones.length=0;AX.spin=0;AX.spinT=0}
+function axClear(sh){if(sh)for(const s of sh)if(s.mk){s.mk.parent&&s.mk.parent.remove(s.mk);(efxPool.ring||(efxPool.ring=[])).push(s.mk);s.mk=null}for(const q of AX.zones){q.m.visible=false;AX.zpool.push(q.m)}AX.zones.length=0;AX.spin=0;AX.spinT=0;ACD.clear()}
 /* proiettili: forme */
 const AXB={
  /* scheggia di ghiaccio: punta centrale + due schegge laterali, guaina e scia */
@@ -5341,6 +5348,57 @@ const ZAP=(()=>{/* + contorno scuro sotto (fusione normale, mezza opacita'): la 
    for(const m of[shade,glow,core]){m.geometry.attributes.position.needsUpdate=true;m.geometry.attributes.color.needsUpdate=true;m.visible=live>0}},
   clear(){for(const b of B)b.on=false;dirty=live>0;live=0},
   get n(){return live},hit:new Set(),ln:[],st:[]}})();
+/* ACIDO: getto continuo di gocce (2 InstancedMesh: goccia luminosa + contorno scuro sul retro, si legge su ogni suolo) che
+   arrivano fino in fondo alla corsia e lasciano macchie corrosive a terra (1 InstancedMesh con shader: macchia irregolare
+   da texture fatta una volta, bordo scuro, centro acceso, bolle, si asciuga). Pool fissi, niente allocazioni per fotogramma. */
+const ACD=(()=>{const NG=56,NS=110,G=[],SP=[],D=new THREE.Object3D(),v=new V3();let gm=null,go=null,sm=null,ns=0,bub=0,tick=0;
+ for(let i=0;i<NG;i++)G.push({on:false,x:0,y:0,z:0,vx:0,vy:0,vz:0,g:0,t:0,T:1,big:false,dmg:0,wid:'',L:1,col:0});
+ for(let i=0;i<NS;i++)SP.push({on:false,x:0,z:0,r:.5,t:0,life:2,dps:0,wid:'',L:1,rot:0,sd:0});
+ const tex=()=>{const N=64,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),d=x.createImageData(N,N),B=[];
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  B.push([0,.05,.26]);for(let i=0;i<6;i++){const a=i*1.047+r()*.6,q=.2+r()*.2;B.push([Math.cos(a)*q,Math.sin(a)*q*1.25,.13+r()*.12])}
+  for(let i=0;i<14;i++){const a=r()*6.28,q=.5+r()*.4;B.push([Math.cos(a)*q*.85,Math.sin(a)*q,.025+r()*.045])}
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const px=(i+.5)/N*2-1,py=(j+.5)/N*2-1;let f=0;for(const b of B){const dx=px-b[0],dy=py-b[1];f+=b[2]*b[2]/(dx*dx+dy*dy+.002)}
+   const a=Math.max(0,Math.min(1,(f-.9)*3)),ed=Math.max(0,Math.min(1,(f-.9)*.9)),o=(j*N+i)*4;d.data[o]=255;d.data[o+1]=Math.round(ed*255);d.data[o+2]=0;d.data[o+3]=Math.round(a*255)}
+  x.putImageData(d,0,0);return new THREE.CanvasTexture(c)};
+ function mk(){const sg=new THREE.SphereGeometry(.5,8,6);
+  gm=new THREE.InstancedMesh(sg,new THREE.MeshBasicMaterial({color:0xffffff}),NG);go=new THREE.InstancedMesh(sg,new THREE.MeshBasicMaterial({color:0x0f2406,side:THREE.BackSide}),NG);
+  for(const m of[gm,go]){m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m)}
+  const pg=new THREE.PlaneGeometry(1,1);pg.rotateX(-Math.PI/2);const aF=new THREE.InstancedBufferAttribute(new Float32Array(NS),1),aS=new THREE.InstancedBufferAttribute(new Float32Array(NS),1);
+  aF.setUsage(THREE.DynamicDrawUsage);pg.setAttribute('aF',aF);pg.setAttribute('aS',aS);
+  sm=new THREE.InstancedMesh(pg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+   uniforms:{map:{value:tex()},c:{value:new THREE.Color()},k:{value:1},t:{value:0}},
+   vertexShader:'attribute float aF;attribute float aS;varying vec2 vU;varying float vF;varying float vS;void main(){vU=uv;vF=aF;vS=aS;gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}',
+   fragmentShader:'uniform sampler2D map;uniform vec3 c;uniform float k,t;varying vec2 vU;varying float vF;varying float vS;void main(){vec4 m=texture2D(map,vU);float a=m.a*smoothstep(0.,.25,vF);if(a<.02)discard;'+
+    'float e=m.g;vec2 q=vU*7.+vS*13.;float b=smoothstep(.82,.97,sin(q.x+t*2.1+vS*6.)*sin(q.y-t*1.7));vec3 dk=c*.16;vec3 col=mix(dk,c*(.45+.45*vF),smoothstep(.25,.85,e))+(c*.5+.35)*b*vF;col=mix(col,dk,smoothstep(.4,.05,e)*.8);gl_FragColor=vec4(col*k,a*(.7+.25*vF));}'}),NS);
+  sm.count=0;sm.frustumCulled=false;sm.renderOrder=1;sm.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(sm)}
+ function splat(x,z,r,life,dps,wid,L,col){if(!sm)mk();let s=null;for(const q of SP)if(!q.on){s=q;break}if(!s){s=SP[0];for(const q of SP)if(q.t/q.life>s.t/s.life)s=q}
+  s.on=true;s.x=x;s.z=z;s.r=r;s.t=0;s.life=life;s.dps=dps;s.wid=wid;s.L=L;s.rot=rnd(0,6.28);s.sd=Math.random();sm.material.uniforms.c.value.setHex(col)}
+ function land(g,hit){const big=hit||g.big;splat(g.x,g.z,(g.L>=5?.7:.55)*(big?1.3:1)*rnd(.85,1.15),g.L>=5?3:2.2,g.dmg*(g.L>=5?2.4:2),g.wid,g.L,g.col);
+  if(SV.fx||Math.random()<.5)for(let i=0;i<(hit?6:3);i++)SG.add({x:g.x,y:.12,z:g.z,vx:rnd(-2,2),vy:rnd(1.5,3.5),vz:rnd(-2,2),g:14,drag:1,life:rnd(.2,.36),s0:rnd(.05,.09),s1:0,c:CC(g.col),k:.8,scroll:1})}
+ return{
+  shoot(x,y,z,tx,tz,o){if(!gm)mk();let g=null;for(const q of G)if(!q.on){g=q;break}if(!g)return;
+   const d=Math.hypot(tx-x,tz-z),big=!!o.big,T=big?.25+d/24:.06+d/40,h=big?rnd(1.8,2.8):rnd(.25,.6),y1=.06;
+   g.on=true;g.big=big;g.x=x;g.y=y;g.z=z;g.T=T;g.t=0;g.g=8*h/(T*T);g.vx=(tx-x)/T;g.vz=(tz-z)/T;g.vy=(y1-y)/T+g.g*T/2;g.dmg=o.dmg;g.wid=o.wid;g.L=o.L;g.col=o.col;
+   gm.material.color.setHex(o.col).multiplyScalar(HG*.6)},
+  update(dt){if(!gm)return;const sc=phase==='run'||phase==='toArena'?S:0;let n=0;tick+=dt;
+   for(const g of G){if(!g.on)continue;g.t+=dt;g.x+=g.vx*dt;g.z+=g.vz*dt;g.vy-=g.g*dt;g.y+=g.vy*dt;let hit=null;
+    if(!g.big||g.vy<0)for(const e of enemies){if(!axOk(e)||e.d.crate&&g.big)continue;const r=(e.d.r||.5)+.18;if(Math.abs(e.x-g.x)<r&&Math.abs(e.z-g.z)<r+.25&&g.y<e.y+1.5){hit=e;break}}
+    if(hit){hitE(hit,g.dmg,g.wid);if(g.L>=10)hit.slow=Math.max(hit.slow||0,.35);g.x=hit.x;g.z=hit.z+(hit.d.r||.5)*.6;land(g,true);g.on=false;continue}
+    if(g.t>=g.T||g.y<=.05){land(g,false);g.on=false;continue}
+    if(Math.random()<dt*(SV.fx?18:7))SG.add({x:g.x+rnd(-.08,.08),y:g.y,z:g.z,vx:g.vx*.25+rnd(-.6,.6),vy:g.vy*.2-.5,vz:g.vz*.25,g:6,drag:2,life:rnd(.16,.28),s0:rnd(.07,.12),s1:0,c:CC(g.col),k:.55});
+    const sp=Math.hypot(g.vx,g.vy,g.vz),st=1+Math.min(1.6,sp*.035);D.position.set(g.x,g.y,g.z);v.set(g.x+g.vx,g.y+g.vy,g.z+g.vz);D.lookAt(v);D.scale.set(.25,.25,.25*st);D.updateMatrix();
+    gm.setMatrixAt(n,D.matrix);D.scale.multiplyScalar(1.35);D.updateMatrix();go.setMatrixAt(n,D.matrix);n++}
+   gm.count=go.count=n;if(n){gm.instanceMatrix.needsUpdate=true;go.instanceMatrix.needsUpdate=true}
+   if(!sm)return;const aF=sm.geometry.attributes.aF,aS=sm.geometry.attributes.aS;let m=0;const dmgT=tick>=.2;if(dmgT)tick-=.2;bub-=dt;
+   for(const s of SP){if(!s.on)continue;s.t+=dt;s.z+=sc*dt;if(s.t>=s.life||s.z>6){s.on=false;continue}const u=s.t/s.life,f=1-u*u,gr=s.t<.12?.55+.45*E.outB(s.t/.12):1;
+    if(dmgT)for(const e of enemies){if(!axOk(e)||e.d.crate||e.y>1.4)continue;if(Math.abs(e.x-s.x)<s.r+(e.d.r||.5)*.5&&Math.abs(e.z-s.z)<s.r+(e.d.r||.5)*.5&&!(e.acT>0)){e.acT=.19;hitE(e,s.dps*.2,s.wid);if(s.L>=10)e.slow=Math.max(e.slow||0,.3)}}
+    if(bub<=0&&SV.fx&&Math.random()<.3){bub=.05;SG.add({x:s.x+rnd(-s.r,s.r)*.6,y:.06,z:s.z+rnd(-s.r,s.r)*.6,vx:0,vy:rnd(.3,.8),vz:0,life:rnd(.25,.45),s0:.0001,s1:rnd(.07,.12),ease:E.bell,c:CC(0xe8ff9a),k:.6,scroll:1})}
+    D.position.set(s.x,.035,s.z);D.rotation.set(0,s.rot,0);D.scale.set(s.r*2.2*gr,1,s.r*2.2*gr);D.updateMatrix();sm.setMatrixAt(m,D.matrix);aF.setX(m,f);aS.setX(m,s.sd);m++}
+   sm.count=m;if(m){sm.instanceMatrix.needsUpdate=true;aF.needsUpdate=true;aS.needsUpdate=true}sm.material.uniforms.t.value+=dt;sm.material.uniforms.k.value=1;
+   for(const e of enemies)if(e.acT>0)e.acT-=dt},
+  clear(){for(const g of G)g.on=false;for(const s of SP)s.on=false;if(gm){gm.count=go.count=0;sm.count=0}},
+  get n(){let a=0,b=0;for(const g of G)if(g.on)a++;for(const s of SP)if(s.on)b++;return[a,b]},k:0}})();
 /* fuoco */
 const AXF={
  criogeno(o){const n=o.L>=5?5:3,sp=o.L>=5?.3:.2;for(let i=0;i<n;i++){const a=(i/(n-1)-.5)*2*sp+rnd(-.05,.05),v=rnd(22,27);addShot('i',o.W.col,o.x,o.y,o.z,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{life:rnd(.4,.5),onHit:axFreeze})}
@@ -5365,9 +5423,13 @@ const AXF={
   while(left>0&&st.length){let bs=null,bt=null,bd=5.5;for(const e of enemies){if(!axOk(e)||e.inv||hit.has(e)||e.d.crate)continue;for(const s of st){const dd=Math.hypot(e.x-s.x,e.z-s.z);if(dd<bd){bd=dd;bs=s;bt=e}}}
    if(!bt)break;ZAP.bolt(bs.x,bs.y+.45,bs.z,bt.x,bt.y+.45,bt.z,col,{w:.08,life:.22,jag:.32,n:14});strike(bt);st.push(bt)}
   lightX(X,1.4,-4,col,2.6);PP.ca=Math.max(PP.ca,.3);SND.shot('fulmine',o.x,o.L)},
- acido(o){const n=o.L>=10?2:1,ts=axTargets(n,-22,-5);for(let i=0;i<n;i++){const tg=ts[i];const tx=tg?clamp(tg.x,-XMAX,XMAX):clamp(o.x+(i?rnd(-1.6,1.6):0),-XMAX,XMAX),tz=tg?clamp(tg.z+(tg.d.ground?S*.3:0),-21,-5):-12;
-   addShot('g',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg,o.id,{fn:axLob,sx:o.x,sz:o.z,tx,tz,u:0,dur:.5,h:2.6,y0:o.y,life:4,land:axAcidLand,L:o.L})}
-  SND.shot('acido',o.x,o.L)},
+ acido(o){/* getto continuo lungo la corsia: gocce basse e veloci (si fermano sul primo nemico) e, una su tre, gocce alte che
+  scavalcano e ricadono piu' lontano: le macchie arrivano fino in fondo alla corsia. Lv.10: due getti affiancati */
+  const X=clamp(o.x,-XMAX,XMAX),k=ACD.k=(ACD.k+1)%997,xs=o.L>=10?[X-.42,X+.42]:[X];
+  for(let i=0;i<xs.length;i++){const u=((k*.618034+i*.5)%1),big=k%3===0,tz=-5-u*41,tx=clamp(xs[i]+rnd(-.28,.28),-XMAX,XMAX);
+   ACD.shoot(o.x+(xs[i]-X)*.3,o.y-.04,o.z-.35,tx,tz,{dmg:o.st.dmg,wid:o.id,L:o.L,col:o.W.col,big})}
+  SG.add({x:o.x,y:o.y,z:o.z-.5,vx:rnd(-.5,.5),vy:rnd(0,.6),vz:-rnd(2,4),drag:3,life:.18,s0:.14,s1:0,c:CC(o.W.col),k:.7});
+  if(k%3===0)SND.shot('acido',o.x,o.L)},
  boomerang(o){const big=o.L>=10,mini=o.L>=5,tg=nearest(o.x,-13,-5),dur=big?.74:mini?.64:.52,rad=big?4.65:mini?2.75+.09*(o.L-5):1.55+.12*(o.L-1);
   const tx=big?0:tg?clamp(tg.x,-XMAX,XMAX):o.x,tz=tg?clamp(tg.z+(tg.d.ground?S*dur*.55:0),-24,-5):-12;
   const s=addShot('nb',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg*o.cm,o.id,{fn:axLob,sx:o.x,sz:o.z,tx,tz,u:0,dur,h:big?4.1:3.1,y0:o.y,life:2,land:axNukeLand,L:o.L,rad});s.m.scale.setScalar(big?1.65:mini?1.3:1);
@@ -6580,7 +6642,7 @@ const ZK={
   ricerca:['I missili Ricerca trovano il bersaglio anche se ti distrai.','Spara e pensa ad altro: i Ricerca hanno più mira di te. Senza offesa.'],
   criogeno:['Il Criogeno congela tutto. Anche le mie battute.','Rallenta i nemici e li fa fragili. Freddo ma efficace, come me di mattina.'],
   fulmine:['Una scarica, tanti bersagli. Il Fulmine non fa preferenze.','Il Fulmine salta da un nemico all’altro. Gli sciami non hanno scampo.'],
-  acido:['Le pozze d’Acido lavorano anche quando non spari.','Pozze d’acido sulla corsia: i nemici ci passano sopra e si sciolgono. Rilassante.'],
+  acido:['Getto continuo fino in fondo alla corsia: le macchie d’Acido lavorano anche quando smetti di sparare.','Spruzzi la corsia da cima a fondo e i nemici ci passano sopra sciogliendosi. Rilassante.'],
   boomerang:['Una testata, un’intera orda in meno. Questa sì che è efficienza.','Al livello dieci, cinque corsie ricevono una sorpresa luminosa.'],
   aculei:['Gli Aculei sparano così veloci che non vedrai il grilletto.','Raffica di aculei: perfetta per chi non ha pazienza. Tipo te.'],
   mine:['Semina le Mine e lascia che i nemici ci passino sopra.','Le Mine aspettano al posto tuo. Le più pazienti del negozio.'],
@@ -7254,7 +7316,7 @@ const LGEN={
   ricerca:{name:'Seeker',desc:'Missiles that hunt down their target'},
   criogeno:{name:'Cryo',desc:'A spray of ice shards: slows and freezes'},
   fulmine:{name:'Lightning',desc:'A bolt that runs down the whole lane and jumps from enemy to enemy'},
-  acido:{name:'Acid',desc:'Corrosive globs that leave acid puddles behind'},
+  acido:{name:'Acid',desc:'A continuous jet that splatters acid all the way down the lane'},
   boomerang:{name:'Warhead Launcher',desc:'Area bombs evolve into nuclear blasts spanning five lanes'},
   aculei:{name:'Needler',desc:'Spine machine gun with a blistering fire rate'},
   mine:{name:'Mines',desc:'Proximity mines tossed onto the lanes'},
@@ -7287,7 +7349,7 @@ const LGEN={
  },
  GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies, on every planet'}},
  EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{10:'Two drones with explosive missiles'},
-  criogeno:{5:'Wider cone: five shards',10:'Frozen enemies shatter into fragments'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},acido:{5:'Bigger, longer-lasting puddles',10:'Two globs per launch'},boomerang:{5:'Mini-nuke: wider area blast',10:'Nuke: mushroom cloud and twin shockwaves across five lanes'},aculei:{5:'Double row of spines',10:'Poison spines'},mine:{5:'Two mines per throw',10:'Cluster mines'},fiamma:{5:'Longer jet',10:'Wider flame, double burn'},meteora:{5:'Three meteors per call',10:'Four meteors that leave lava behind'},doppietta:{5:'Nine pellets',10:'Incendiary buckshot'},gatling:{5:'Twin rotary barrel',10:'Explosive tracers'},buconero:{5:'Wider, longer pull',10:'Devastating collapse'},prisma:{5:'The beam splits in two',10:'The beam splits in three'},sonico:{5:'Wider wave',10:'A wave across the whole road'},cristallo:{5:'Five fragments per impact',10:'Fragments split again'}},
+  criogeno:{5:'Wider cone: five shards',10:'Frozen enemies shatter into fragments'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},acido:{5:'Wider, longer-lasting splats',10:'Twin jet: the splats slow enemies down'},boomerang:{5:'Mini-nuke: wider area blast',10:'Nuke: mushroom cloud and twin shockwaves across five lanes'},aculei:{5:'Double row of spines',10:'Poison spines'},mine:{5:'Two mines per throw',10:'Cluster mines'},fiamma:{5:'Longer jet',10:'Wider flame, double burn'},meteora:{5:'Three meteors per call',10:'Four meteors that leave lava behind'},doppietta:{5:'Nine pellets',10:'Incendiary buckshot'},gatling:{5:'Twin rotary barrel',10:'Explosive tracers'},buconero:{5:'Wider, longer pull',10:'Devastating collapse'},prisma:{5:'The beam splits in two',10:'The beam splits in three'},sonico:{5:'Wider wave',10:'A wave across the whole road'},cristallo:{5:'Five fragments per impact',10:'Fragments split again'}},
  WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Crimson Shore'},{n:'Field of Crosses'},{n:'Shattered Sky'},{n:'Floating Archipelago'}]],
  SPEC:{
   ferrocola:{name:'Buzzer',info:{short:'Mine survey drone, with a claw and a red eye.',lore:'It mapped iron seams for the Halvar company. The security system repurposed it: now it spots intruders and throws itself at them.',tip:'It flies low and straight down its lane: shoot it before it arrives, or dodge at the last second.'}},
@@ -7452,7 +7514,7 @@ LGEN.ZK={
   ricerca:['Seeker missiles find their target even if you get distracted.','Fire and think about something else: Seekers aim better than you. No offense.'],
   criogeno:['The Cryo freezes everything. Even my jokes.','It slows enemies and makes them brittle. Cold but effective, like me in the morning.'],
   fulmine:['One bolt, many targets. Lightning doesn’t play favorites.','Lightning jumps from one enemy to the next. Swarms don’t stand a chance.'],
-  acido:['Acid puddles keep working even when you’re not firing.','Acid puddles on the lane: enemies roll over them and melt. Relaxing.'],
+  acido:['A steady jet all the way down the lane: the Acid splats keep working even after you stop firing.','Hose the lane end to end and watch enemies melt as they roll over it. Relaxing.'],
   boomerang:['One shell, a whole crowd gone. That is efficient.','At level ten, five lanes get a very bright surprise.'],
   aculei:['The Needler fires so fast you won’t even see the trigger.','A hail of needles: perfect for the impatient. Like you.'],
   mine:['Sow the Mines and let the enemies drive over them.','Mines do the waiting for you. The most patient items in the shop.'],

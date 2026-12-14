@@ -92,7 +92,7 @@ const ZK={
   ricerca:['I missili Ricerca trovano il bersaglio anche se ti distrai.','Spara e pensa ad altro: i Ricerca hanno più mira di te. Senza offesa.'],
   criogeno:['Il Criogeno congela tutto. Anche le mie battute.','Rallenta i nemici e li fa fragili. Freddo ma efficace, come me di mattina.'],
   fulmine:['Una scarica, tanti bersagli. Il Fulmine non fa preferenze.','Il Fulmine salta da un nemico all’altro. Gli sciami non hanno scampo.'],
-  acido:['Le pozze d’Acido lavorano anche quando non spari.','Pozze d’acido sulla corsia: i nemici ci passano sopra e si sciolgono. Rilassante.'],
+  acido:['Getto continuo fino in fondo alla corsia: le macchie d’Acido lavorano anche quando smetti di sparare.','Spruzzi la corsia da cima a fondo e i nemici ci passano sopra sciogliendosi. Rilassante.'],
   boomerang:['Una testata, un’intera orda in meno. Questa sì che è efficienza.','Al livello dieci, cinque corsie ricevono una sorpresa luminosa.'],
   aculei:['Gli Aculei sparano così veloci che non vedrai il grilletto.','Raffica di aculei: perfetta per chi non ha pazienza. Tipo te.'],
   mine:['Semina le Mine e lascia che i nemici ci passino sopra.','Le Mine aspettano al posto tuo. Le più pazienti del negozio.'],
