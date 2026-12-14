@@ -12,7 +12,7 @@ const LGEN={
   mortaio:{name:'Mortar',desc:'Arcing grenade that bursts on the ground'},
   ricerca:{name:'Seeker',desc:'Missiles that hunt down their target'},
   criogeno:{name:'Cryo',desc:'A spray of ice shards: slows and freezes'},
-  fulmine:{name:'Lightning',desc:'A bolt that jumps from one enemy to the next'},
+  fulmine:{name:'Lightning',desc:'A bolt that runs down the whole lane and jumps from enemy to enemy'},
   acido:{name:'Acid',desc:'Corrosive globs that leave acid puddles behind'},
   boomerang:{name:'Warhead Launcher',desc:'Area bombs evolve into nuclear blasts spanning five lanes'},
   aculei:{name:'Needler',desc:'Spine machine gun with a blistering fire rate'},
