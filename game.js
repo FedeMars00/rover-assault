@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.31 · 2026-12-14';
+const VERSION='1.1.32 · 2026-12-14';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2134,7 +2134,9 @@ function camGoal(){
  const a=APP.w/APP.h,fov=a<.8?58:48,d=clamp(4.7/(Math.tan(fov*Math.PI/360)*a),9,24);
  if(window.__cam){const c=window.__cam;gP.set(c[0],c[1],c[2]);gL.set(c[3],c[4],c[5]);return c[6]}
  if(camMode==='menu'){const H=HNG.on&&MVCAM_H[MV.v],mc=H||MVCAM[MV.v]||MVCAM.hub;MV.cy=damp(MV.cy,mc[0],5,1/60);MV.cd=damp(MV.cd,mc[1],5,1/60);const el=H?(MV.ce=damp(MV.ce==null?H[2]:MV.ce,H[2],5,1/60),Math.max(.03,MV.ce+ROT.pitch*.6)):.615+ROT.pitch,sw=clamp(ROT.idle-2,0,1),cy=MV.cy,cd=MV.cd;gP.set(Math.sin(T*.2)*1.4*sw,cy+cd*Math.sin(el),cd*Math.cos(el));gL.set(0,cy,0);return a<.8?50:40}
- if(camMode==='shop'){if(state==='shop'){const c=window.__sc;if(c){gP.set(c[0],c[1],c[2]);gL.set(c[3],c[4],c[5]);return c[6]}gP.set(.2,4.3,-9.6);gL.set(.2,.9,-20);return a<.8?48:41}gP.set(0,d*.42,-4+d*.25);gL.set(0,-3.2,-21);return fov}
+ if(camMode==='shop'){if(state==='shop'){const c=window.__sc;if(c){gP.set(c[0],c[1],c[2]);gL.set(c[3],c[4],c[5]);return c[6]}
+  /* bancone in vista (piano, cassa, cocktail, vassoio); con un oggetto scelto la camera si avvicina al vassoio (ZS.fk) */
+  const f=E.ioC(clamp(ZS.fk||0,0,1)),sx=shopM.position.x,sz=shopM.position.z;gP.set(sx+.3+.3*f,7-.6*f,sz+9.7-1.3*f);gL.set(sx+.3+.36*f,.55+.15*f,sz);return (a<.8?45:40)-3*f}gP.set(0,d*.42,-4+d*.25);gL.set(0,-3.2,-21);return fov}
  if(camMode==='death'){gP.set(R.x*.6,d*.35,d*.42);gL.set(R.x,.4,-1);return fov-6}
  /* boss asceso: la camera alza un po' lo sguardo e allarga il campo, cosi' l'aureola sopra la testa resta sotto la barra del boss */CAMI=damp(CAMI,AR.boss&&AR.boss.bs&&AR.boss.bs.imp&&!AR.boss.dead?1:0,1.5,1/60);
  /* E4: camera un po' piu' vicina e sguardo piu' avanti: nemici lontani piu' grandi */gP.set(R.x*.12,d*.57,d*.76+.5);gL.set(R.x*.1,CAMI*1.5,-9.6-CAMI*3);const f0=fov+(S-8)*.35+(branchT>0?3:0)+CAMI*6;
@@ -6324,18 +6326,27 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
 function zReroll(){audio();zAct();const c=zRerollCost(),btn=ui('rrB');if(SV.coins<c){retrig(btn,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:c-SV.coins});return}
  spendC(c);shownCoins=SV.coins;zSpend(c);ZS.rr++;const heal=shopItems.find(x=>x.k==='heal'&&!x.done);shopItems=zItems();if(!heal)shopItems=shopItems.filter(x=>x.k!=='heal');ZS.sel=-1;zPreview(null);
  zSay(zPick(ZS.rr>=3?ZK.rerollMany:ZK.reroll),ZS.rr>=3?'laugh':'think');SND.mk('reroll');renderShop(true);retrig(ui('sCw'),'pop')}
-function zOpen(){ZB.active={};zBst();ZS.sel=-1;ZS.rr=0;ZS.idle=0;ZS.nIdle=0;ZS.poke=0;ZS.tabs={};ZS.rg=0;ZS.sulk=0;ZS.crook=0;zInit();zPreview(null);const g=zGreet();ZS.q=Array.isArray(g[2])?g[2].slice():[];
+function zOpen(){ZB.active={};ZS.fk=0;ZS.tk='';ZS.bubB=0;zBst();ZS.sel=-1;ZS.rr=0;ZS.idle=0;ZS.nIdle=0;ZS.poke=0;ZS.tabs={};ZS.rg=0;ZS.sulk=0;ZS.crook=0;zInit();zPreview(null);const g=zGreet();ZS.q=Array.isArray(g[2])?g[2].slice():[];
  setTimeout(()=>{if(state==='shop')zSay(g[0],g[1])},350)}
 function zLeave(){ZB.active=ZB.pend;ZB.pend={};if(ZB.active.scudo){shield=Math.max(shield,Math.round(maxHP()*.45));SND.shieldUp();fx.ring(R.x,.05,0,0xffd76a,2.5,.6)}zBst();zPreview(null);
  /* congedo: avvisa se riparti malconcio o con l'arma in uso scarica, altrimenti saluta (o commenta le scorte prese) */
  const bl=hp<maxHP()*.35&&shopItems.some(x=>x.k==='heal'&&!x.done)?ZK.byeLow:SV.sel!=='drone'&&broken(SV.sel)?ZK.byeDry:Object.keys(ZB.active).some(k=>ZB.active[k])&&Math.random()<.6?ZK.byeBoost:ZK.bye;
  toast('Zarko: '+$t('«','“')+zFmt(zPick(bl))+$t('»','”'))}
 function zBst(){const el=ui('bst');if(!el)return;const ks=Object.keys(ZB.active).filter(k=>ZB.active[k]);el.innerHTML=ks.map(k=>`<span class="bq" style="--bc:${hex(ZBD[k].col)}" title="${ZBD[k].name}">${ICON[k]}</span>`).join('');el.hidden=!ks.length}
-/* --- bancone: piedistallo con anteprima 3D --- */
-function zInit(){if(ZS.ped)return;const r=shopM.userData.r,p=new THREE.Group();p.position.set(1.12,1.77,1.08);r.body.add(p);
- P('cyl6',ZM(0x55301c,.45,.05),.62,.12,.62,0,0,0,p);P('cyl6',ZM(0xffc83d,.32,.4),.68,.03,.68,0,-.05,0,p);ZS.rim=P('cyl6',new THREE.MeshBasicMaterial({color:new THREE.Color(0xff9a2a).multiplyScalar(HG),opacity:ZMK}),.66,.03,.66,0,.06,0,p);
- const beam=new THREE.Mesh(new THREE.CylinderGeometry(.26,.34,1.4,10,1,true),new THREE.MeshBasicMaterial({color:0x37e0ff,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.y=.75;p.add(beam);ZS.beam=beam;
- ZS.pv=new THREE.Group();ZS.pv.position.y=.62;p.add(ZS.pv);ZS.ped=p;castAll(p)}
+/* --- bancone: vassoio di velluto con l'oggetto scelto (richiesta utente: si deve vedere bene sul bancone) ---
+   Vassoio di noce con bordo d'ottone e velluto prugna sul piano del bancone, a destra di Zarko; l'oggetto ci cade sopra
+   con un rimbalzo, gira piano, ha una luce del suo colore sotto e una cartellina col prezzo (#zTag) che lo segue sullo schermo.
+   Con un oggetto scelto la camera si avvicina un poco al vassoio (ZS.fk, in camGoal). */
+const ZDISP={x:.92,y:1.73,z:1.1,s:1.22,h:.6};
+function zInit(){if(ZS.ped)return;const r=shopM.userData.r,p=new THREE.Group();p.position.set(ZDISP.x,ZDISP.y,ZDISP.z);r.body.add(p);
+ const brass=ZM(0xffc83d,.32,.4);P('cyl',ZM(0x2e1810,.6),.8,.06,.8,0,.03,0,p);P('cyl',ZM(0x55301c,.45,.05),.74,.04,.74,0,.07,0,p);
+ const ring=P('tor',brass,.78,.78,1.6,0,.09,0,p);ring.rotation.x=Math.PI/2;P('cyl',ZM(0x6a2238,.95),.66,.02,.66,0,.095,0,p);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;P('sph',brass,.05,.04,.05,Math.cos(a)*.39,.09,Math.sin(a)*.39,p)}
+ ZS.rim=P('tor',new THREE.MeshBasicMaterial({color:new THREE.Color(0xff9a2a).multiplyScalar(HG),opacity:ZMK}),.7,.7,1,0,.108,0,p);ZS.rim.rotation.x=Math.PI/2;
+ ZS.glow=P('cyl',ADDM(0xff9a2a),.62,.004,.62,0,.112,0,p);ZS.glow.material.opacity=.3;ZS.glow.visible=false;
+ ZS.turn=new THREE.Group();ZS.turn.position.y=.1;p.add(ZS.turn);P('cyl',brass,.3,.03,.3,0,.012,0,ZS.turn);for(let i=0;i<4;i++)P('box',ZM(0x2e1810,.6),.02,.032,.1,Math.cos(i*1.57)*.1,.014,Math.sin(i*1.57)*.1,ZS.turn).rotation.y=-i*1.57;
+ ZS.beam={visible:false,material:{color:{setHex(){}}}};
+ ZS.pv=new THREE.Group();ZS.pv.position.y=ZDISP.h;p.add(ZS.pv);ZS.ped=p;castAll(p)}
 function zModel(it){const g=new THREE.Group();
  if(it.k==='weapon'){const m=weaponModel(it.id,1),b=new THREE.Box3().setFromObject(m),sz=b.getSize(new V3()),c=b.getCenter(new V3()),k=.85/Math.max(sz.x,sz.y,sz.z);m.position.sub(c);g.add(m);g.scale.setScalar(k);g.rotation.y=.6;return g}
  if(it.k==='armor'||it.k==='evo'){const A=ARMORS[it.id],c0=M(A.col[0]),c1=M(A.col[1]),gl=GL(A.glow);P('box',c0,.5,.42,.32,0,0,0,g);P('box',c1,.38,.14,.34,0,.1,.02,g);for(const s of[-1,1])P('box',c1,.2,.14,.36,s*.33,.17,0,g);P('box',gl,.3,.04,.05,0,-.08,.17,g);
@@ -6344,8 +6355,8 @@ function zModel(it){const g=new THREE.Group();
  if(it.k==='scanner'){P('box',MS(0x2b2f36),.5,.3,.22,0,0,0,g);P('box',MS(0x8b93a1),.56,.06,.26,0,.17,0,g);P('cyl',MS(0x8b93a1),.2,.08,.2,0,0,.13,g).rotation.x=Math.PI/2;P('cyl',GL(0x37e0ff),.13,.1,.13,0,0,.15,g).rotation.x=Math.PI/2;P('box',GL(0xffd76a),.3,.04,.03,0,-.1,.12,g);P('box',MS(0x8b93a1),.04,.22,.04,.2,.28,0,g);return g}
  if(it.k==='gadget'){P('tor',GL(0x37e0ff),.36,.36,1.2,-.14,0,0,g).rotation.y=Math.PI/2;P('box',MS(0x8b93a1),.42,.07,.07,.1,0,0,g);P('box',MS(0x8b93a1),.07,.12,.07,.22,-.06,0,g);return g}
  const col=ZBD[it.id].col;P('cyl',MS(0xdfe6f2),.3,.46,.3,0,0,0,g);P('cyl',GL(col),.32,.12,.32,0,.02,0,g);P('cyl',MS(0x2b2f36),.2,.08,.2,0,.27,0,g);P('sph',GL(col),.12,.12,.12,0,.34,0,g);return g}
-function zPreview(it,sold){if(!ZS.pv)return;while(ZS.pv.children.length)ZS.pv.remove(ZS.pv.children[0]);ZS.cur=it;if(!it){ZS.beam.visible=false;return}
- const m=zMark(castAll(zModel(it)));ZS.pv.add(m);ZS.pvT=0;ZS.sold=sold?1:0;ZS.beam.visible=true;ZS.beam.material.color.setHex(it.col);ZS.rim.material.color.setHex(it.col).multiplyScalar(HG);
+function zPreview(it,sold){if(!ZS.pv)return;while(ZS.pv.children.length)ZS.pv.remove(ZS.pv.children[0]);ZS.cur=it;ZS.land=0;if(!it){ZS.glow.visible=false;ZS.rim.material.color.setHex(0xff9a2a).multiplyScalar(HG);return}
+ const m=zMark(castAll(zModel(it)));ZS.pv.add(m);ZS.pvT=sold?.7:0;ZS.sold=sold?1:0;ZS.glow.visible=true;ZS.glow.material.color.setHex(it.col);ZS.rim.material.color.setHex(it.col).multiplyScalar(HG);
  const p=new V3();ZS.pv.getWorldPosition(p);fx.flash(p.x,p.y,p.z,sold?0xffffff:it.col,sold?2.2:1.2,.25);fx.spark(p.x,p.y,p.z,sold?0xffe23a:it.col,sold?16:8,sold?5:3,{scroll:0});if(sold){fx.ring(p.x,p.y-.55,p.z,0xffe23a,1.4,.4);shopM.userData.r.regT=1.1}SND.mk(sold?'sold':'show')}
 function zConfetti(){if(!ZS.ped)return;const p=new V3();ZS.ped.getWorldPosition(p);for(let i=0;i<40;i++)FXG.add({x:p.x-1+rnd(-1,1),y:p.y+1.5,z:p.z,vx:rnd(-3,3),vy:rnd(2,6),vz:rnd(-1,2),g:9,drag:1,life:rnd(.8,1.4),s0:.1,s1:.06,c:CC(pick([0xffe23a,0xff6ec7,0xff9a2a,0x9ad86a,0xfff0c8])),scroll:0})}
 /* SFURIATA (richiesta utente): al 7o colpetto Zarko si arrabbia. Carica (gonfia la gola, cresta e collare dritti), 4 pugni sul bancone
@@ -6388,9 +6399,20 @@ function zRage(dt,lz,r){
  /* occhialoni: saltano al primo pugno e ricadono storti */
  if(ZS.crook){ZS.gp=Math.max(0,(ZS.gp||0)-dt);const j=ZS.gp>0?Math.sin((1-ZS.gp/.5)*Math.PI):0;r.gog.rotation.x+=-.35*j;r.gog.rotation.z=damp(r.gog.rotation.z,ZS.gp>0?.45*j:.17,10,dt)}
 }
+/* cartellina del prezzo che segue l'oggetto sul vassoio (scrive nel DOM solo se cambia) */
+function zTagUpd(){const el=ui('zTag');if(!el)return;const it=ZS.cur,on=!!it&&ZS.fk>.45&&state==='shop'&&ZS.pvT>.35;
+ if(el.hidden===on)el.hidden=!on;if(!on)return;
+ const key=it.name+'|'+(it.done?1:0)+'|'+zPrice(it)+'|'+SV.lang;if(ZS.tk!==key){ZS.tk=key;const pr=zPrice(it),full=it.sale?it.base0:it.base;
+  el.className='ztag'+(it.done?' zd':'')+(SV.coins<pr&&!it.done?' pr':'');el.style.setProperty('--ic',hex(it.col));
+  el.innerHTML=`<i class="hole"></i><b>${it.name}</b><span>${it.done?$t('PRESO ✓','BOUGHT ✓'):`${pr<full?`<s>${full}</s>`:''}<i class="cn"></i>${pr}`}</span>`}
+ const p=ZS.tv||(ZS.tv=new V3());ZS.pv.getWorldPosition(p);p.y+=.5;p.project(camera);
+ const bb=ZS.bubB||(ZS.bubB=document.querySelector('#shop .bub').getBoundingClientRect().bottom-APP.y),x=Math.round(clamp((p.x+1)/2*APP.w,78,APP.w-78)),y=Math.round(Math.max((1-p.y)/2*APP.h,bb+64));if(ZS.tx!==x||ZS.ty!==y){ZS.tx=x;ZS.ty=y;el.style.transform=`translate(${x}px,${y}px)`}}
 function zkRig(dt){const lz=shopM.userData.r.lz,r=lz.userData.r;zIdle(dt);
- if(ZS.pv&&ZS.pv.children[0]){ZS.pvT+=dt;const m=ZS.pv.children[0],u=Math.min(1,ZS.pvT/.4);ZS.pv.scale.setScalar(Math.max(.001,E.outB(u)));ZS.pv.rotation.y+=dt*1.1;ZS.pv.position.y=.62+Math.sin(T*2.4)*.04;if(ZS.sold&&ZS.pvT<.6)ZS.pv.scale.multiplyScalar(1+.25*Math.sin(ZS.pvT*30)*(1-ZS.pvT/.6))}
- if(ZS.beam&&ZS.beam.visible)ZS.beam.material.opacity=.12+.08*Math.sin(T*6);
+ if(ZS.pv&&ZS.pv.children[0]){ZS.pvT+=dt;const t=ZS.pvT,u=Math.min(1,t/.62),ob=u<.36?7.56*u*u:u<.73?7.56*(u-.545)**2+.75:u<.91?7.56*(u-.82)**2+.94:7.56*(u-.955)**2+.985;
+  ZS.pv.position.y=ZDISP.h+1.5*(1-ob)+(u>=1?Math.sin(T*2.2)*.035:0);ZS.pv.scale.setScalar(ZDISP.s*Math.max(.001,Math.min(1,.55+t*3)));ZS.pv.rotation.y+=dt*(ZS.sold&&t<1.2?6:.9);ZS.turn.rotation.y=ZS.pv.rotation.y;
+  if(!ZS.land&&t>.22){ZS.land=1;if(!ZS.sold){const p=ZS.tv||(ZS.tv=new V3());ZS.ped.getWorldPosition(p);fx.spark(p.x,p.y+.15,p.z,ZS.cur?ZS.cur.col:0xffc83d,7,2.2,{scroll:0});SND.mk('tap')}}
+  if(ZS.sold&&t<.6)ZS.pv.scale.multiplyScalar(1+.25*Math.sin(t*30)*(1-t/.6));ZS.glow.material.opacity=.22+.1*Math.sin(T*3)}
+ ZS.fk=damp(ZS.fk||0,ZS.cur&&!ZS.rg?1:0,3.2,dt);zTagUpd();
  if(ZS.talk>0){ZS.talk-=dt;r.jaw.position.y=.03-.05*Math.abs(Math.sin(T*22));}else{}
  if(ZS.mt>0){ZS.mt-=dt;const k=1-Math.exp(-12*dt),m=ZS.mood;
   if(m==='sad'){r.head.rotation.x=lerp(r.head.rotation.x,.38,k);r.head.rotation.y=Math.sin(T*5)*.3;r.arms.forEach((a,i)=>{a.rotation.z=lerp(a.rotation.z,(i?.05:-.05),k);a.rotation.x=lerp(a.rotation.x,.2,k)});r.eyes.forEach(e=>e.scale.y=.45);r.tail.forEach(t=>t.rotation.x=-.25)}

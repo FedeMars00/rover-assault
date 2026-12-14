@@ -33,8 +33,8 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=6e69b6186bb1" as="script">
-<link rel="preload" href="audio.js?v=2667c4f6dbf1" as="script">
+<link rel="preload" href="game.js?v=14d9972e6015" as="script">
+<link rel="preload" href="audio.js?v=62eb616e184b" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet"></noscript>
@@ -802,7 +802,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 #shop .bub p.l2{font-size:13.2px}#shop .bub p.l3{font-size:12.4px;line-height:1.36}
 #shop .bub:active{transform:translate(1px,1px)}#shop .bub:focus-visible{outline:2px solid var(--gld);outline-offset:3px}
 @keyframes bubIn{from{opacity:0;transform:translateY(-8px) scale(.96)}}
-#shop .sheet{--b:var(--brs);height:calc(var(--vh) * 52);max-height:calc(var(--vh) * 52);padding:14px 14px 14px;background:repeating-linear-gradient(180deg,var(--wd) 0 9px,#211309 9px 10px);box-shadow:0 0 0 2px var(--shd),6px 6px 0 2px var(--shd)}
+#shop .sheet{--b:var(--brs);height:calc(var(--vh) * 47);max-height:calc(var(--vh) * 47);padding:14px 14px 14px;background:repeating-linear-gradient(180deg,var(--wd) 0 9px,#211309 9px 10px);box-shadow:0 0 0 2px var(--shd),6px 6px 0 2px var(--shd)}
 #shop .sheet::before{left:-2px;right:-2px;top:-14px;height:12px;background:linear-gradient(#ffd27a,var(--brs) 55%,#6a3a18);-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
 #shop .sheet::after{content:"";position:absolute;left:10px;right:10px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--gld) 0 4px,transparent 4px 8px);opacity:.55}
 #shop .tabs button{background:var(--wd2);color:var(--crd);border-color:var(--wd3)}
@@ -818,7 +818,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 #shop .loy .lt{background:#140b06}
 #shop .ar,#shop .wr,#shop .repall{--b:var(--wd3)}
 #shop .empty{color:var(--dim)}
-@media(max-height:700px){#shop .sheet{height:calc(var(--vh) * 53);max-height:calc(var(--vh) * 53)}#shop .bub p{font-size:13.5px}}
+@media(max-height:700px){#shop .sheet{height:calc(var(--vh) * 48);max-height:calc(var(--vh) * 48)}#shop .bub p{font-size:13.5px}}
 /* ================= SISTEMA UI "RA-07" =================
    Lo stesso linguaggio del logotipo: lastre nere con angoli smussati a 45 gradi (in alto a sinistra e in basso a destra),
    bordo luminoso che segue lo smusso, spessore retinato sul fondo, micro-codici tecnici. Solo CSS statico: niente filtri,
@@ -1139,6 +1139,17 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 .ask .btn{width:100%;margin:0}
 @keyframes askIn{from{transform:translateY(10px);opacity:0}}
 #shop .zgo{display:flex;gap:8px;align-items:stretch}#shop .zgo #leaveB{flex:1;margin:0}#shop .zgo #endB{flex:0 0 auto;margin:0;font-size:12px;padding-left:10px;padding-right:10px;white-space:nowrap}
+
+/* cartellina del prezzo sull'oggetto del vassoio (zTagUpd): carta crema appesa a un filo, bordo del colore dell'oggetto */
+#shop .ztag{position:absolute;left:0;top:0;z-index:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:74px;max-width:150px;padding:9px 9px 5px;margin:0;background:var(--crm);color:#2a170e;border:2px solid #2a170e;box-shadow:3px 3px 0 0 rgba(12,6,4,.8),inset 0 -3px 0 0 var(--ic,#ff9a2a);translate:-50% -100%;font:700 11px/1.1 "Chakra Petch",sans-serif;text-align:center;animation:ztagIn .32s steps(4) both}
+#shop .ztag::before{content:"";position:absolute;left:50%;top:-16px;width:2px;height:16px;background:#2a170e;translate:-1px 0}
+#shop .ztag .hole{position:absolute;left:50%;top:3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#2a170e}
+#shop .ztag b{display:block;font-size:11px;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:132px}
+#shop .ztag span{display:flex;align-items:center;gap:4px;font-size:14px;color:#2a170e}#shop .ztag span s{font-size:10px;opacity:.55}
+#shop .ztag .cn{width:11px;height:11px}#shop .ztag.zd span{color:#2f7a32}#shop .ztag.pr span{color:#8a6a50}
+@keyframes ztagIn{from{opacity:0;margin-top:-8px}to{opacity:1;margin-top:0}}
+@media (prefers-reduced-motion:reduce){#shop .ztag{animation:none}}
+#shop .zgo #leaveB{font-size:clamp(15px,calc(var(--vh) * 2.9),20px);padding:calc(var(--vh) * 1.3) 8px calc(var(--vh) * 1.1);letter-spacing:.1em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1291,6 +1302,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <div id="shop" class="scr" hidden>
   <div class="ztop"><span class="zsg"><i></i><span data-en="PIT STOP · LOOP">SOSTA · GIRO</span>&nbsp;<span id="sCyc">1</span></span><div class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></div></div>
+  <div id="zTag" class="ztag" hidden aria-hidden="true"></div>
   <div class="merch"><div class="bub" role="button" tabindex="0" aria-label="Parla con Zarko" data-en-aria="Talk to Zarko"><b>ZARKO</b><p id="say" aria-live="polite"></p></div></div>
   <section class="sheet px zsh">
     <nav class="tabs"><button data-t="me" class="on" data-en="GOODS">MERCE</button><button data-t="of"><span data-en="CAPACITY">CAPACITÀ</span><i class="dot" id="ofDot" hidden></i></button><button data-t="am" data-en="ARMOR">ARMATURE</button></nav>
@@ -1336,7 +1348,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
-<script src="audio.js?v=2667c4f6dbf1"></script>
-<script src="game.js?v=6e69b6186bb1"></script>
+<script src="audio.js?v=62eb616e184b"></script>
+<script src="game.js?v=14d9972e6015"></script>
 </body>
 </html>
