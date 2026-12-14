@@ -13,7 +13,7 @@ async def main():
     await ev("()=>document.getElementById('goB').click()"); await pg.wait_for_timeout(9000)
     await ev("()=>{window.__god=1}")
     await pg.mouse.move(195,560); await pg.mouse.down(); await pg.wait_for_timeout(4500)
-    await ev("(l)=>{__cg.setLvl('fulmine',l);__cg.killAll()}",LV)
+    await ev("(w)=>{window.__W=w}",os.environ.get('W','fulmine'));await ev("(l)=>{__cg.setLvl(window.__W||'fulmine',l);__cg.killAll()}",LV)
     await pg.wait_for_timeout(600)
     await ev("()=>{__cg.killAll();for(const [x,z] of [[0,-10],[0,-19],[0,-30],[1.6,-14],[-1.6,-22],[3.2,-12]])__cg.spawn(window.__ST||'corazzato',x,z);window.__frz=1}")
     shots=[]
