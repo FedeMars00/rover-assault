@@ -5,7 +5,7 @@ from PIL import Image
 OUT=sys.argv[1];Z=int(os.environ.get('Z','-1'))
 FAM=os.environ.get('F','sanct,pagoda,hokora,tree,palm,bamboo,fern,roots,wall,canopy,pond,edge').split(',')
 # distanza camera, altezza camera, altezza mira, avanzamento della mira verso l'esterno
-V={'fern':(5,2,.6,1),'roots':(6,2.2,.6,1.5),'tree':(12,4,5,1.5),'palm':(9,3,3.5,.5),'bamboo':(9,3,3.5,1.4),'wall':(12,3,3.5,3),'canopy':(30,5,4,8),'pond':(7,3,0,2.5),'hokora':(4,1.6,.8,1),'sanct':(13,4.5,1.8,7),'pagoda':(15,5,4,8),'edge':(5,2,.3,1),'shards':(6,2.2,1.2,1.5),'stele':(5,2,1.6,.8),'cols':(7,2.5,1.8,1.5),'head':(8,2.5,1.6,1.5),'runewall':(7,2.2,2,.5),'drift':(9,4,0,4),
+V={'rocks':(6,2.2,.6,1.5),'stream':(7,4,0,1.9),'falls':(10,3,1.8,3),'columns':(9,3,2,2),'vents':(6,2.5,.6,1.6),'bones':(9,3.5,1.2,2.5),'ridge':(14,5,1,5),'volcano':(40,8,7,14),'fern':(5,2,.6,1),'roots':(6,2.2,.6,1.5),'tree':(12,4,5,1.5),'palm':(9,3,3.5,.5),'bamboo':(9,3,3.5,1.4),'wall':(12,3,3.5,3),'canopy':(30,5,4,8),'pond':(7,3,0,2.5),'hokora':(4,1.6,.8,1),'sanct':(13,4.5,1.8,7),'pagoda':(15,5,4,8),'edge':(5,2,.3,1),'shards':(6,2.2,1.2,1.5),'stele':(5,2,1.6,.8),'cols':(7,2.5,1.8,1.5),'head':(8,2.5,1.6,1.5),'runewall':(7,2.2,2,.5),'drift':(9,4,0,4),
  'arch':(10,2.5,3,1),'glacier':(14,4,2.5,3),'seracs':(10,3,2.5,2),'henge':(11,4,1,3.5),'temple':(16,5,3.5,4),'colossus':(18,4,7,3),'range':(30,4,4,10)}
 async def main():
   async with async_playwright() as p:
