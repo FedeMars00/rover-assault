@@ -5,8 +5,8 @@ async def main():
   async with async_playwright() as p:
     b,pg=await page_ctx(p,390,693);ev=lambda s,a=None: pg.evaluate(s,a)
     await pg.mouse.click(200,400);await pg.wait_for_timeout(1000)
-    await ev("()=>{__cg.unlock(5);__cg.setPl(0);__cg.god=1;window.__god=1}")
-    await ev("()=>{document.querySelector('[data-go=pl]').click();document.getElementById('goB').click()}"); await pg.wait_for_timeout(6500)
+    await ev("()=>{__cg.unlock(5);__cg.setPl(0);__cg.god=1;window.__god=1;__cg.drop('drone')}")
+    await ev("()=>{document.querySelector('[data-go=pl]').click();document.getElementById('goB').click()}"); await pg.wait_for_timeout(11000)
     await pg.mouse.move(195,560); await pg.mouse.down(); await pg.wait_for_timeout(300); await pg.mouse.up(); await pg.wait_for_timeout(200); await pg.mouse.down(); await pg.wait_for_timeout(4500)
     r=await ev("""()=>{const o={};const ids=Object.keys(__cg.W||{});return 0}""")
     ids=await ev("()=>window.__WIDS||null")

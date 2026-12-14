@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.35 · 2026-12-14';
+const VERSION='1.1.36 · 2026-12-14';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2254,13 +2254,14 @@ function breakWeapon(id){
 let dryT=-99;
 
 /* Bonus di maestria Lv.10: calibrato sul ruolo e sul moltiplicatore di danno già presente nelle evoluzioni. */
-const WMAXDMG=Object.freeze({"blaster":1.4,"ventaglio":1.35,"perforante":1.45,"drone":1.25,"mortaio":1.4,"ricerca":1.35,"criogeno":1.35,"fulmine":1.45,"acido":1.35,"boomerang":1.5,"aculei":1.3,"mine":1.4,"fiamma":1.3,"meteora":1.25,"doppietta":1.4,"gatling":1.3,"buconero":1.25,"prisma":1.25,"sonico":1.35,"cristallo":1.4});
+const WMAXDMG=Object.freeze({"blaster":1,"ventaglio":1.35,"perforante":1.45,"drone":1.25,"mortaio":1.4,"ricerca":1.35,"criogeno":1.35,"fulmine":1.45,"acido":1.35,"boomerang":1.5,"aculei":1.3,"mine":1.4,"fiamma":1.3,"meteora":1.25,"doppietta":1.4,"gatling":1.3,"buconero":1.25,"prisma":1.25,"sonico":1.35,"cristallo":1.4});
 /* Forza di partenza delle armi acquistate: al Lv.1 un'arma vale quanto il blaster al livello che si ha di solito quando si sblocca il suo
    pianeta (piu' cara = un po' piu' forte dentro lo stesso pianeta); il vantaggio [Lv.1, Lv.10] si riduce salendo di livello; il danno non
    cala mai da un livello al successivo (la cadenza sale comunque del 6% a livello). Tarato con __cg.dps (bersaglio singolo e 5 bersagli su corsie diverse). Blaster invariato. */
-const WTIER={ventaglio:[2.58,2.2],perforante:[1.64,1.4],drone:[2.2,1.3],mortaio:[2.51,1],ricerca:[3.4,1.49],criogeno:[1.77,1.02],fulmine:[1.71,1.24],acido:[2.35,1],boomerang:[4.2,2.2],aculei:[2.03,1],mine:[2.35,1],fiamma:[2.99,1],meteora:[1.91,1],doppietta:[4.2,1.41],gatling:[2.17,1.02],buconero:[1.75,1],prisma:[2.26,1],sonico:[2.69,1],cristallo:[3.6,1.33]};
+const WTIER={ventaglio:[5.16,4.4],perforante:[4.15,3.54],drone:[2.2,1.3],mortaio:[2.89,1.15],ricerca:[6.29,2.76],criogeno:[3.25,1.87],fulmine:[2.84,2.06],acido:[2.94,1.25],boomerang:[6.09,3.19],aculei:[2.4,1.18],mine:[3.1,1.32],fiamma:[2.99,1.0],meteora:[1.91,1.0],doppietta:[5.33,1.79],gatling:[2.17,1.02],buconero:[1.75,1.0],prisma:[2.26,1.0],sonico:[2.85,1.06],cristallo:[3.6,1.33]};
 const WTF={};for(const id in WTIER){const [a,b]=WTIER[id];let p=0;WTF[id]=[...Array(10)].map((_,i)=>{const r=(1+.16*i)*(a+(b-a)*i/9),v=Math.max(r,p);p=v;return v})}
-const wDmgScale=(id,L)=>(WTF[id]?WTF[id][clamp(L,1,10)-1]:1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
+/* blaster (richiesta utente, 14 dicembre 2026): cresce poco (+4% di danno a livello) perche' le armi acquistate restino piu' forti; solo al Lv.10 si avvicina a quelle di Ferrox */
+const wDmgScale=(id,L)=>(WTF[id]?WTF[id][clamp(L,1,10)-1]:id==='blaster'?1+.04*(L-1):1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
 const wst=id=>{const L=(SV.weapons[id]||{lvl:1}).lvl,W=WEAPONS[id];return{L,dmg:W.dmg*wDmgScale(id,L),rate:W.rate/(1+.06*(L-1))}};
 let D={hp:1,dmg:1,fire:1,rate:1};
 function calcDiff(){D={hp:PL.hp*(1+.35*cycle),dmg:PL.dmg*(1+.12*cycle),fire:1+.15*cycle,rate:1+.22*cycle};
@@ -2711,7 +2712,7 @@ function fire(){
    if(cr){sh.m.scale.setScalar(1.5);fx.flash(x+sd*.14,y,z,0xffffff,1,.1)}
    if(bars&&bars.length>1)bars[sd<0?0:1].userData.k=1;
    wearW('blaster',WEAPONS.blaster.wear*.7);/* doppia canna: ogni colpo consuma un po' meno */
-   fx.muzzle(R.bar,sd*.15*(R.wk||.5),0,R.muzZ,WEAPONS.blaster.col,.4);SND.shot('blaster',x+sd*.3,bs.L);casing();return rt/2}
+   fx.muzzle(R.bar,sd*.15*(R.wk||.5),0,R.muzZ,WEAPONS.blaster.col,.4);SND.shot('blaster',x+sd*.3,bs.L);casing();return rt/1.25}/* doppia canna: +25% di cadenza (prima raddoppiava) */
   addShot('b',WEAPONS.blaster.col,x,y,z,0,-28,bs.dmg*cm,'blaster');wearW('blaster',WEAPONS.blaster.wear);
   fx.muzzle(R.bar,0,0,R.muzZ,WEAPONS.blaster.col,.45);
   SND.shot('blaster',x,bs.L);casing();return rt;
