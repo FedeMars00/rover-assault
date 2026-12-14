@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.29 · 2026-12-14';
+const VERSION='1.1.30 · 2026-12-14';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -516,58 +516,144 @@ const bdN=(t,n)=>Math.max(0,Math.round(n*(WV.bd[t]??1)));
 function bdLayer(geo,mat,n,gen,tag){const t=(tag||'').replace('=','');if(tag&&tag[0]!=='=')n=bdN(t,n);if(n<1)return;const hh=WV.h[t]||1,hw=Math.sqrt(hh);const m=new THREE.InstancedMesh(geo,mat,n);m.frustumCulled=false;const it=[];for(let i=0;i<n;i++){const o=gen(i);if(hh!==1){o.y*=hh;o.sy*=hh;o.sx*=hw;o.sz*=hw}if(!o.side)o.side=i%2?1:-1;it.push(o)}scene.add(m);BD.push({m,it})}
 function bdUpd(dz){for(const L of BD){const m=L.m;for(let i=0;i<L.it.length;i++){const o=L.it[i];o.z+=dz;if(o.z>16)o.z-=170;
  dummy.position.set(o.side*o.x,o.y+(o.bob?Math.sin(T*1.7+o.z*.3)*o.bob:0),o.z);dummy.rotation.set(o.rx||0,(o.ry||0)+(o.spin?T*o.spin:0),(o.rz||0)*o.side);dummy.scale.set(o.sx,o.sy,o.sz);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)}m.instanceMatrix.needsUpdate=true}}
-/* FERROX — miniera Halvar: diorami opachi, colori per vertice, una draw call per famiglia. */
+/* FERROX — bordo rifatto (dicembre 2026, richiesta utente): deserto di dune con le rovine sepolte della miniera Halvar.
+   Ogni famiglia e' UN modello con colori per vertice (fhGeometry) disegnato in UN InstancedMesh: 14 draw call per tutto il bordo.
+   Convenzione dei modelli: x locale = distanza dalla strada (0 = lato strada, cresce verso l'esterno), y in alto, z lungo la strada;
+   a sinistra si ruotano di PI (ry) cosi' il fronte guarda sempre la strada. Quello che sta sotto y=0 e' "sepolto" dal suolo.
+   Dune e cumuli sono campi di altezza (fhField) con cresta, faccia sopravvento chiara e faccia di frana in ombra, increspature del vento. */
 const FHB={geo:new Map(),mat:null};
 function fhGeometry(id,build){
  if(FHB.geo.has(id))return FHB.geo.get(id);
  const p=[],n=[],c=[],d=new THREE.Object3D();
  const add=(key,col,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{
-  const src=GEO[key],q=src.index?src.toNonIndexed():src.clone();
-  d.position.set(x,y,z);d.rotation.set(rx,ry,rz);d.scale.set(sx,sy,sz);d.updateMatrix();q.applyMatrix4(d.matrix);
-  const pa=q.getAttribute('position'),na=q.getAttribute('normal'),cc=new THREE.Color(col);
-  for(let i=0;i<pa.count;i++){p.push(pa.getX(i),pa.getY(i),pa.getZ(i));n.push(na.getX(i),na.getY(i),na.getZ(i));c.push(cc.r,cc.g,cc.b)}q.dispose();
+  const src=typeof key==='string'?GEO[key]:key,q=src.index?src.toNonIndexed():src.clone();
+  d.position.set(x,y,z);d.rotation.set(rx,ry,rz);d.scale.set(sx,sy,sz);d.updateMatrix();q.applyMatrix4(d.matrix);if(add.M)q.applyMatrix4(add.M);
+  const pa=q.getAttribute('position'),na=q.getAttribute('normal'),ca=q.getAttribute('color'),cc=new THREE.Color(col);
+  for(let i=0;i<pa.count;i++){p.push(pa.getX(i),pa.getY(i),pa.getZ(i));n.push(na.getX(i),na.getY(i),na.getZ(i));if(ca)c.push(ca.getX(i)*cc.r,ca.getY(i)*cc.g,ca.getZ(i)*cc.b);else c.push(cc.r,cc.g,cc.b)}q.dispose();
  };
- build(add);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));geo.computeBoundingSphere();FHB.geo.set(id,geo);return geo;
+ add.M=null;build(add);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));geo.computeBoundingSphere();FHB.geo.set(id,geo);return geo;
 }
+/* campo di altezza w x d (x da 0 a w, z centrato), f(u,v) -> [altezza, colore] */
+function fhField(w,d,nx,nz,f){const g=new THREE.PlaneGeometry(w,d,nx,nz);g.rotateX(-Math.PI/2);g.translate(w/2,0,0);const pa=g.attributes.position,col=[],C=new THREE.Color();
+ for(let i=0;i<pa.count;i++){const u=pa.getX(i)/w,v=pa.getZ(i)/d+.5,r=f(u,v);pa.setY(i,r[0]);C.setHex(r[1]);col.push(C.r,C.g,C.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();return g}
 function fhBorder(p){
- const rust=0x8a3a1a,oxide=0x5a2a12,iron=0x3b302b,dark=0x2a2420,ochre=0xc45a1a,dust=0xa9612f,ore=0x7d4426,amber=0xe6a022,cream=0xba8450;
- const box=(a,c,x,y,z,w,h,d,ry=0,rz=0,rx=0)=>a('box',c,x,y,z,w,h,d,rx,ry,rz);
- const cyl=(a,c,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>a('cyl6',c,x,y,z,w,h,d,rx,ry,rz);
- const rock=(a,c,x,y,z,w,h,d,ry=0)=>a('dode',c,x,y,z,w,h,d,0,ry,0);
- const foot=(a,x,z,w=.45)=>box(a,oxide,x,.08,z,w,.16,w);
- const beam=(a,x,y,z,h,rz=0)=>box(a,iron,x,y,z,.16,h,.16,0,rz);
+ const SAND=0x8e562e,SANDL=0x9e6236,SANDM=0x804c28,SANDD=0x6c3e20,SLIP=0x552e16,GRD=0x7e4a28,
+  rust=0x8a3a1a,rustL=0xa04a22,oxide=0x5a2a12,iron=0x3b302b,dark=0x1c1512,amber=0xe6a022,amberF=0xb8701e,red=0x6a2414,
+  conc=0x7a5640,concD=0x4e3424,brick=0x7a3424,brickD=0x5a2618;
+ if(!GEO.fhTap)GEO.fhTap=new THREE.CylinderGeometry(.36,.5,1,10);if(!GEO.fhDome)GEO.fhDome=new THREE.SphereGeometry(.5,10,4,0,Math.PI*2,0,Math.PI/2);if(!GEO.tri3)GEO.tri3=new THREE.ConeGeometry(.5,1,3);if(!GEO.fhRing)GEO.fhRing=new THREE.TorusGeometry(.5,.05,4,16);
+ const V3=THREE.Vector3,_q=new THREE.Quaternion(),_e=new THREE.Euler(),UP=new V3(0,1,0);
+ const B=(a,c,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>a('box',c,x,y,z,w,h,d,rx,ry,rz);
+ const CY=(a,c,x,y,z,dia,h,rx=0,ry=0,rz=0,k='cyl')=>a(k,c,x,y,z,dia,h,dia,rx,ry,rz);
+ /* trave da A a B (sezione t), anche tubi con k='cyl' */
+ const S=(a,c,A,Bp,t,k='box')=>{const dv=new V3(Bp[0]-A[0],Bp[1]-A[1],Bp[2]-A[2]),L=dv.length();_q.setFromUnitVectors(UP,dv.normalize());_e.setFromQuaternion(_q);a(k,c,(A[0]+Bp[0])/2,(A[1]+Bp[1])/2,(A[2]+Bp[2])/2,t,L,t,_e.x,_e.y,_e.z)};
+ /* gruppo: tutti i pezzi di fn trasformati insieme (relitti ribaltati, torri inclinate) */
+ const G=(a,x,y,z,rx,ry,rz,fn)=>{const pv=a.M,m=new THREE.Matrix4().compose(new V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new V3(1,1,1));a.M=pv?pv.clone().multiply(m):m;fn();a.M=pv};
+ const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t),edge=(u,v,k=.12)=>sm(Math.min(u,1-u,v,1-v)/k);
+ let sd0=7;const rr=()=>(sd0=(sd0*16807)%2147483647)/2147483647;
+ /* cumulo di sabbia generico (spinto dal vento contro gli oggetti) */
+ const pile=(w,d,h)=>fhField(w,d,8,8,(u,v)=>{const s=2*v-1,x=2*u-1,t=Math.max(0,1-x*x-s*s),hh=h*Math.pow(t,.8)-.1,rp=Math.sin(u*26+v*5)>.55;return[hh,hh>h*.6?SANDL:rp?SANDD:SANDM]});
+ const PILE={a:pile(3.2,3.2,.55),b:pile(6,6,2.2),c:pile(4,8,1.2)};
  const models={
-  scree(a){rock(a,ore,-.27,.09,-.13,.48,.25,.38,.8);rock(a,oxide,.18,.07,.2,.3,.19,.3,1.9);rock(a,ochre,.32,.045,-.2,.19,.13,.2,.4);box(a,rust,-.04,.04,.32,.43,.045,.18,.53,.06)},
-  tracks(a){box(a,oxide,0,.015,0,1.35,.025,3.8);for(let i=0;i<7;i++)box(a,iron,0,.065,(i-3)*.51,1.17,.09,.19);for(const x of[-.4,.4])box(a,rust,x,.14,0,.11,.095,3.8);box(a,dark,.4,.19,1.63,.15,.05,.22,.07)},
-  beacon(a){foot(a,0,0,.37);cyl(a,iron,0,.48,0,.12,.8,.12);box(a,rust,0,.83,0,.27,.15,.28);box(a,amber,0,.89,0,.22,.08,.23);box(a,dark,0,.97,0,.28,.05,.29);for(const x of[-.09,.09])box(a,cream,x,.49,0,.025,.17,.13,0,.5)},
-  barrier(a){for(const x of[-.57,.57]){foot(a,x,0,.31);beam(a,x,.38,0,.66)}box(a,iron,0,.59,0,1.48,.21,.17);for(let i=0;i<5;i++)box(a,amber,(i-2)*.24,.61,-.095,.12,.16,.025,0,-.52);box(a,rust,.62,.34,0,.14,.5,.16,0,-.15)},
-  pipes(a){for(const x of[-.55,.55]){foot(a,x,0,.37);box(a,oxide,x,.29,0,.32,.38,.42)}for(const x of[-.31,.31]){cyl(a,rust,x,.55,0,.33,2.4,.33,Math.PI/2);for(const z of[-.93,.89])cyl(a,iron,x,.55,z,.43,.14,.43,Math.PI/2);cyl(a,dark,x,.55,-1.23,.25,.035,.25,Math.PI/2)}box(a,amber,0,.74,.57,.62,.035,.12)},
-  salvage(a){box(a,oxide,0,.1,0,1.65,.18,1.2,.1);box(a,iron,-.29,.34,.12,.81,.41,.81,.2,.1);box(a,rust,.33,.41,-.16,.58,.2,.93,-.33,.25);cyl(a,dark,.31,.23,.47,.58,.2,.58,Math.PI/2);cyl(a,oxide,-.68,.22,-.27,.42,.67,.42,Math.PI/2,.45);box(a,ochre,-.27,.58,.12,.75,.05,.18,.2);rock(a,dust,.59,.12,.46,.6,.35,.5,.8)},
-  cart(a){for(const x of[-.56,.56])for(const z of[-.48,.48]){cyl(a,dark,x,.24,z,.48,.19,.48,0,0,Math.PI/2);cyl(a,rust,x*1.14,.24,z,.23,.06,.23,0,0,Math.PI/2)}box(a,iron,0,.43,0,1.22,.19,1.46);box(a,rust,0,.72,0,1.25,.43,1.48);box(a,dark,0,.95,0,1.05,.08,1.25);for(const x of[-.57,.57])for(const z of[-.42,.42])box(a,oxide,x,.77,z,.08,.38,.1);for(let j=0;j<4;j++)rock(a,j%2?ore:ochre,(j%2-.5)*.49,.97,(Math.floor(j/2)-.5)*.66,.47,.34,.46,j);box(a,amber,0,.77,-.75,.72,.08,.025)},
-  vent(a){box(a,oxide,0,.12,0,1.35,.22,1.35);cyl(a,iron,0,.56,0,.79,.92,.79);cyl(a,rust,0,1.02,0,.96,.16,.96);cyl(a,dark,0,1.11,0,.68,.04,.68);for(const x of[-.48,.48]){beam(a,x,.46,0,.68);box(a,amber,x,.75,0,.13,.06,.16)}cyl(a,ochre,.5,.38,0,.26,.7,.26,0,0,Math.PI/2)},
-  hauler(a){box(a,iron,0,.46,0,2.5,.48,1.48);box(a,rust,-.3,.83,.03,1.55,.44,1.24,0,.08);box(a,oxide,-.65,1.12,-.04,.82,.59,1.1);box(a,dark,-.65,1.22,-.61,.64,.26,.055);for(const z of[-.78,.78]){box(a,dark,0,.25,z,2.7,.45,.43);for(const x of[-.85,0,.85])cyl(a,oxide,x,.27,z+(z>0?.23:-.23),.39,.09,.39,Math.PI/2)}box(a,ochre,.84,.76,0,.23,.61,1.22,0,.18);for(let j=0;j<4;j++)box(a,amber,-.92+j*.23,.79,-.67,.11,.15,.035,0,.45);box(a,rust,1.31,.42,.07,.52,.14,.86,0,-.3)},
-  conveyor(a){for(const x of[-1.35,1.35]){foot(a,x,0,.56);beam(a,x,.83,0,1.54);beam(a,x,1.03,.44,1.94,.18)}box(a,iron,0,1.65,0,3.5,.23,.8,0,.17);box(a,dark,0,1.81,0,3.45,.09,.58,0,.17);for(let j=0;j<7;j++){const x=(j-3)*.45;box(a,rust,x,1.86+x*.17,0,.12,.06,.57)}for(const z of[-.43,.43])box(a,oxide,0,1.72,z,3.55,.18,.08,0,.17);box(a,amber,-1.49,1.54,-.48,.38,.11,.06)},
-  derrick(a){for(const x of[-.93,.93])for(const z of[-.7,.7]){foot(a,x,z,.5);beam(a,x*.83,1.45,z*.84,2.85,x<0?-.09:.09)}box(a,iron,0,2.9,0,2.28,.21,1.75);box(a,rust,0,3.18,0,1.12,.42,1.05);cyl(a,oxide,0,3.5,0,.57,.31,.57);for(const z of[-.62,.62]){box(a,rust,0,1.5,z,.12,2.55,.13,0,.64);box(a,iron,0,1.5,z,.12,2.55,.13,0,-.64)}cyl(a,dark,0,1.31,0,.17,2.75,.17);a('cone',ochre,0,.34,0,.64,.68,.64,Math.PI,0,0);box(a,amber,0,2.86,-.9,.76,.08,.06)},
-  hopper(a){for(const x of[-.85,.85])for(const z of[-.7,.7]){foot(a,x,z,.42);beam(a,x,.85,z,1.62)}box(a,iron,0,1.63,0,2.24,.22,1.76);a('cone',rust,0,1.92,0,1.86,1.2,1.86,Math.PI,0,0);cyl(a,oxide,0,2.5,0,1.86,.48,1.86);cyl(a,dark,0,2.77,0,1.63,.06,1.63);for(let j=0;j<4;j++)rock(a,j%2?ore:ochre,(j%2-.5)*.58,2.84,(Math.floor(j/2)-.5)*.63,.55,.37,.52,j);box(a,amber,0,1.64,-.91,.73,.11,.045);cyl(a,iron,0,.93,0,.37,.7,.37)},
-  strata(a){rock(a,oxide,0,.82,0,2.8,2.2,2.2,.5);rock(a,ore,.6,1.95,-.16,2.35,2.25,1.85,1.2);rock(a,rust,-.43,2.8,.17,1.8,1.7,1.65,.4);rock(a,dust,-1.04,.25,.33,1.3,.65,1.2,1.5);box(a,ochre,.4,1.42,-.75,1.95,.13,.12,0,.18);box(a,ore,.12,2.43,-.65,1.52,.1,.13,0,-.16)},
-  dune(a){a('ico',dust,0,.2,0,3.9,.88,2.05,0,.3,0);a('ico',ore,.6,.12,.38,2.5,.52,1.3,0,.1,0);rock(a,oxide,-.72,.1,-.38,.54,.32,.46,.4)}
+  /* 1. ciglio: argine basso di sabbia lungo la strada, increspato dal vento */
+  edge(a){a(fhField(2.6,11,8,12,(u,v)=>{const s=2*v-1,x=(u-.45)/.55,r=Math.max(0,1-x*x-s*s*.9),h=.48*Math.pow(r,.9)+.03*Math.sin(u*30+v*9)*r-.12,rp=Math.sin(u*30+v*9)>.35;
+   return[h,h<.05?GRD:rp?SANDM:x>.1?SAND:SANDM]}),0xffffff,0,0,0,1,1,1)},
+  /* 2. fusti: tre in piedi, uno rovesciato, uno mezzo sepolto, uno schiacciato; cumulo che li abbraccia */
+  drums(a){a(PILE.a,0xffffff,.2,0,0,1,1,1);
+   const drum=(x,y,z,col,rx,ry,rz,k=1)=>G(a,x,y,z,rx,ry,rz,()=>{CY(a,col,0,.45,0,.62*k,.9,0,0,0,'cyl6');for(const yy of[.2,.7])CY(a,dark,0,yy,0,.66*k,.05,0,0,0,'cyl6');CY(a,iron,0,.905,0,.56*k,.03,0,0,0,'cyl6');B(a,dark,.14,.93,.1,.09,.04,.09)});
+   drum(.7,0,-.55,rust,0,.3,0);drum(1.3,0,.2,amberF,0,1.2,0);drum(1.15,0,-1.2,red,0,.5,0);drum(1.9,.31,.9,rust,Math.PI/2,.5,0);drum(.45,-.25,1.05,amberF,0,0,.55);drum(2.15,0,-.4,oxide,0,.2,0,.8);
+   B(a,dark,.2,.01,-.1,.9,.02,.6,0,.3,0);B(a,amber,1.32,.45,.52,.3,.08,.02,0,1.2,0)},
+  /* 3. rottami: trave a doppia T che esce dalla sabbia, lamiere storte, cartello di pericolo, ingranaggio mezzo sepolto */
+  scrap(a){a(PILE.a,0xffffff,0,0,.2,1.3,.8,1.3);
+   G(a,1.2,0,-.8,.25,.3,-.75,()=>{B(a,rust,0,.9,0,.07,3.2,.34);for(const z of[-.17,.17])B(a,rustL,0,.9,z,.28,3.2,.05)});
+   B(a,rust,1.7,.35,.95,.06,1.3,1.6,.2,.5,-.55);B(a,oxide,.6,.05,1.4,1.5,.05,1.05,0,.4,.06);
+   G(a,.4,.35,-1.6,0,.3,.42,()=>{B(a,dark,0,0,0,.05,.9,1.3);for(let i=0;i<4;i++)B(a,amber,-.03,0,-.45+i*.3,.02,.95,.12,.6,0,0)});
+   G(a,2.5,.5,.25,.15,1.15,.3,()=>{CY(a,iron,0,0,0,1.25,.18,Math.PI/2);CY(a,rust,0,0,0,.42,.3,Math.PI/2);for(let i=0;i<12;i++){const t=i/12*Math.PI*2;B(a,iron,Math.cos(t)*.68,Math.sin(t)*.68,0,.2,.17,.16,0,0,t)}});
+   for(let i=0;i<5;i++)B(a,dark,.3+rr()*2.4,.04,-1.5+rr()*3,.12,.08,.18,0,rr()*3,0)},
+  /* 4. condotta spezzata: tubo enorme mezzo sepolto con flange, bocca nera, volantino della valvola, tronco rotolato via */
+  pipe(a){CY(a,rust,1.6,.5,-.3,1.6,5.4,Math.PI/2);for(const z of[-2.95,-1,1])CY(a,iron,1.6,.5,z,1.86,.22,Math.PI/2);CY(a,dark,1.6,.5,2.36,1.36,.06,Math.PI/2);
+   for(let i=0;i<7;i++){const t=i/7*Math.PI+.2;B(a,iron,1.6+Math.cos(t)*.86,.5+Math.sin(t)*.86,2.42,.22,.18,.16,0,0,t)}
+   CY(a,iron,1.6,1.42,-1.6,.12,.42);a('fhRing',amber,1.6,1.62,-1.6,.6,.6,.6,Math.PI/2,0,0);B(a,amber,1.6,1.62,-1.6,.5,.04,.04);B(a,amber,1.6,1.62,-1.6,.04,.04,.5);
+   B(a,iron,1.6,.12,-2.2,2.2,.3,.36);a(PILE.a,0xffffff,.6,0,3.1,1,1,1);
+   G(a,3,.42,4.4,0,.55,.08,()=>{CY(a,rustL,0,0,0,1.5,1.9,Math.PI/2);CY(a,dark,0,0,.96,1.25,.04,Math.PI/2);CY(a,dark,0,0,-.96,1.25,.04,Math.PI/2);CY(a,iron,0,0,.7,1.7,.16,Math.PI/2)})},
+  /* 5. ruota di un camion da miniera, dritta e mezza sepolta, con tasselli e mozzo; una seconda distesa dietro */
+  tire(a){G(a,1.3,1.05,0,0,0,0,()=>{CY(a,dark,0,0,0,2.8,.95,0,0,Math.PI/2);for(let i=0;i<18;i++){const t=i/18*Math.PI*2;B(a,iron,0,Math.sin(t)*1.43,Math.cos(t)*1.43,1,.2,.34,-t,0,0)}
+    CY(a,rust,0,0,0,1.35,1,0,0,Math.PI/2);CY(a,amberF,-.52,0,0,.55,.06,0,0,Math.PI/2);for(let i=0;i<6;i++){const t=i/6*Math.PI*2;B(a,dark,-.52,Math.sin(t)*.42,Math.cos(t)*.42,.06,.1,.1)}});
+   G(a,2.9,.05,1.8,.22,0,.12,()=>{CY(a,dark,0,0,0,2.6,.8);CY(a,SANDD,0,.41,0,1.05,.02);CY(a,rust,0,.3,0,1.2,.3)});a(PILE.a,0xffffff,.1,0,-.9,1,.9,1)},
+  /* 6. duna a mezzaluna: faccia lunga e chiara verso la strada, cresta curva, faccia di frana in ombra, corna sottovento */
+  dune(a){a(fhField(13,12,14,11,(u,v)=>{const s=2*v-1,H=3.4*Math.pow(Math.max(0,1-s*s),.75),uc=.42+.3*s*s;let h,c;
+   if(u<uc){const t=u/uc;h=H*Math.pow(t,1.7)+.045*H*Math.sin(u*40+v*9)*t;c=t>.9?SANDL:Math.sin(u*40+v*9)>.4?SANDM:t<.25?GRD:SAND}else{const t=(u-uc)/.17;h=H*Math.pow(Math.max(0,1-t),1.3);c=t<.15?SANDL:SLIP}
+   return[h*edge(u,v,.1)-.16,c]}),0xffffff,0,0,0,1,1,1)},
+  /* 7. dumper della miniera ribaltato sul fianco e mezzo sepolto: cabina coi vetri neri, cassone, ruote al cielo */
+  wreck(a){a(PILE.c,0xffffff,-.3,0,1,1,1,1);
+   G(a,1.8,.85,0,0,.25,1.32,()=>{B(a,iron,0,.9,0,2.1,.5,5.4);B(a,rust,0,1.9,.7,2.7,1.3,3.4);for(const x of[-1.33,1.33])B(a,rustL,x,2.1,.7,.06,1.6,3.4);B(a,rustL,0,2.1,2.4,2.7,1.6,.06);
+    B(a,oxide,0,1.95,-1.75,2.3,1.5,1.5);B(a,dark,0,2.25,-2.52,1.9,.6,.04);for(const x of[-1.16,1.16])B(a,dark,x,2.25,-1.7,.04,.55,1.1);B(a,amber,0,1.35,-2.52,1.5,.18,.04);
+    for(const x of[-1.25,1.25])for(const z of[-1.7,1.6]){CY(a,dark,x,.75,z,1.75,.7,0,0,Math.PI/2);CY(a,rust,x*1.12,.75,z,.75,.12,0,0,Math.PI/2)}
+    CY(a,iron,1.05,3,-1.2,.22,1.6);B(a,amber,0,2.65,2.42,1.8,.2,.03)});
+   for(let i=0;i<4;i++)B(a,i%2?rust:oxide,3.6+rr()*1.4,.06,-2+rr()*4,.5+rr()*.6,.06,.4,0,rr()*3,0)},
+  /* 8. gru crollata: cavalletto ancora in piedi, braccio reticolare abbattuto nella sabbia, gancio e contrappeso */
+  crane(a){const T=[1.7,6.2,0];for(const P of[[.9,0,-1.6],[.9,0,1.6],[3.9,0,0]])S(a,iron,P,T,.24);B(a,oxide,1.7,6.4,0,1.4,.6,1.1);B(a,dark,1.25,6.45,0,.05,.35,.7);B(a,rust,3.4,1,0,1.4,1.6,1.4);
+   const P0=[1.8,6,-.2],P1=[10.5,-.4,-3.4],L=(u,o)=>[P0[0]+(P1[0]-P0[0])*u+o[0],P0[1]+(P1[1]-P0[1])*u+o[1],P0[2]+(P1[2]-P0[2])*u+o[2]];const OF=[[0,.32,.4],[0,.32,-.4],[0,-.32,0]];
+   for(const o of OF)S(a,amberF,L(0,o),L(1,o),.13);for(let i=0;i<12;i++){const u0=i/12,u1=(i+1)/12;S(a,rust,L(u0,OF[i%2]),L(u1,OF[2]),.07);S(a,rust,L(u0,OF[(i+1)%2]),L(u1,OF[(i+1)%2]),.06)}
+   for(let i=0;i<4;i++)B(a,i%2?dark:amber,...L(.93+i*.018,[0,0,0]),.5,.5,.5);B(a,amber,10.2,.25,-1.8,.6,.7,.4,0,.4,.3);S(a,dark,[10,.6,-1.8],L(.95,[0,0,0]),.04);a(PILE.a,0xffffff,8.6,0,-3.2,1.2,1,1.2)},
+  /* 9. capannone: telai a portale senza muri, arcarecci, lamiere ondulate rimaste e una che penzola, l'ultimo telaio crollato, sabbia dentro */
+  shed(a){a(fhField(7,11,10,10,(u,v)=>{const h=(1.5*(1-u)+.25)*edge(u,v,.15)+.04*Math.sin(v*30)-.05;return[h,u<.3?SANDL:Math.sin(v*30)>.4?SANDD:SAND]}),0xffffff,0,0,0,1,1,1);
+   const Z=[-4.5,-1.5,1.5];for(const z of Z){B(a,iron,.3,2.2,z,.3,4.4,.3);B(a,iron,6.3,2.2,z,.3,4.4,.3);S(a,rust,[.3,4.4,z],[3.3,5.7,z],.26);S(a,rust,[6.3,4.4,z],[3.3,5.7,z],.26);S(a,iron,[.3,3.6,z],[1.2,4.8,z],.1);S(a,iron,[6.3,3.6,z],[5.4,4.8,z],.1)}
+   for(const P of[[.3,4.4],[3.3,5.7],[6.3,4.4],[1.8,5.05],[4.8,5.05]])S(a,iron,[P[0],P[1],-4.5],[P[0],P[1],1.5],.14);
+   for(let i=0;i<3;i++){const z=-3+i*.95;G(a,1.8,5.08,z,0,0,.41,()=>{B(a,i===1?rustL:rust,0,0,0,3.3,.05,.9);for(let k=0;k<4;k++)B(a,oxide,0,.03,-.33+k*.22,3.3,.03,.05)})}
+   G(a,4.9,4.95,-3.6,0,0,-.41,()=>B(a,rust,0,0,0,3.2,.05,.9));G(a,6.35,3.2,-1,0,0,0,()=>{B(a,rust,0,0,0,.05,2.4,2.2);for(let k=0;k<6;k++)B(a,oxide,.03,0,-.9+k*.36,.03,2.4,.05)});
+   G(a,.2,3.1,-.3,.15,0,-.08,()=>B(a,rustL,0,0,0,.05,2.6,.9));
+   S(a,iron,[.3,0,4.5],[1.3,3.6,5.6],.3);S(a,iron,[6.3,0,4.5],[5.6,1.2,6.4],.3);S(a,rust,[1.3,3.6,5.6],[5.8,-.2,4],.26);B(a,rust,3.5,.1,6,2.4,.05,1.8,.1,.4,.08)},
+  /* 10. stabilimento in rovina: facciata a finestre su due piani, angolo crollato con ferri che spuntano, tetto a shed, insegna, duna che lo inghiotte */
+  factory(a){const W=12,P=8,bw=W/(P-1);B(a,concD,.3,.6,0,.7,1.2,W+.4);
+   for(let i=0;i<P;i++){const z=-W/2+i*bw,top=i<5?6:2.6+rr()*1.8;B(a,conc,.3,top/2,z,.55,top,.42);if(i>=5)for(let k=0;k<2;k++)B(a,iron,.3,top+.35,z-.1+k*.2,.04,.7,.04,0,0,(k-.5)*.4)}
+   B(a,concD,.3,3.1,-W/2+2*bw,.6,.6,4*bw+.4);B(a,conc,.3,5.7,-W/2+2*bw,.65,.6,4*bw+.4);B(a,concD,.3,3.1,-W/2+5*bw,.6,.6,bw*1.1);
+   for(let i=0;i<P-1;i++){const z=-W/2+(i+.5)*bw;for(const [y0,h] of[[2,1.6],[4.4,1.6]]){if(i>=5&&y0>3)continue;if(i===4&&y0>3)continue;B(a,(i+y0|0)%3===0?0x6a3a1e:dark,.6,y0,z,.05,h,bw-.42);B(a,iron,.42,y0,z,.05,h,.06);B(a,iron,.42,y0,z,.05,.06,bw-.42)}}
+   B(a,dark,.02,5.45,-3.6,.05,.95,3.2);for(let i=0;i<6;i++)B(a,amber,-.01,5.45,-4.9+i*.52,.02,.9,.2,.55,0,0);B(a,amber,.02,4.85,-3.6,.04,.12,3.2);
+   B(a,conc,3,3,-W/2,6,6,.45);B(a,dark,2.4,4.4,-W/2+.25,1.4,1.4,.05);B(a,dark,4.6,4.4,-W/2+.25,1.4,1.4,.05);
+   for(let k=0;k<3;k++){const x=1.4+k*1.6;B(a,rust,x,6.55,-2.4,1.75,.07,7,0,0,.55);B(a,dark,x+.75,6.5,-2.4,.06,1.05,7)}
+   for(let i=0;i<9;i++)a('dode',i%2?conc:brick,-.4-rr()*1.2,.25+rr()*.3,2.6+rr()*3.2,.5+rr()*.7,.4+rr()*.5,.5+rr()*.7,rr(),rr(),rr());
+   a(PILE.b,0xffffff,-2.3,0,-4.6,1,1.25,1.2)},
+  /* 11. ciminiere: una alta con scala e fasce di pericolo, una spezzata e inclinata, un moncone; sala caldaie mezza sepolta */
+  stacks(a){B(a,brick,3.5,1.4,0,5,2.8,9);for(let i=0;i<4;i++)B(a,dark,1,1.1,-3+i*2,.05,1.5,1);B(a,brickD,3.5,2.9,0,5.2,.25,9.2);a(PILE.b,0xffffff,0,0,3,1,.8,1);
+   G(a,2.2,0,-2.6,0,0,0,()=>{a('fhTap',brick,0,7.5,0,1.9,15,1.9);for(const y of[3.5,7,10.5])CY(a,dark,0,y,0,1.95-y*.033,.22);CY(a,amber,0,13.6,0,1.42,.4);CY(a,dark,0,14.15,0,1.38,.4);CY(a,amber,0,14.7,0,1.36,.4);CY(a,dark,0,15.05,0,1.42,.12);
+    for(const z of[-.18,.18])B(a,iron,-.9,7.2,z,.04,13,.04,0,0,.033);for(let i=0;i<16;i++)B(a,iron,-.92+i*.0215,1+i*.8,0,.04,.04,.36)});
+   G(a,4.8,0,1.4,0,0,-.09,()=>{a('fhTap',brick,0,4.6,0,1.7,9.2,1.7);for(const y of[2.5,5.5])CY(a,dark,0,y,0,1.66-y*.03,.2);for(let i=0;i<6;i++){const t=i/6*Math.PI*2;a('tri3',brick,Math.cos(t)*.52,9.25+rr()*.35,Math.sin(t)*.52,.35,.6+rr()*.6,.2,0,t,0)}});
+   G(a,3.2,0,4.6,0,0,0,()=>{a('fhTap',brickD,0,1.6,0,1.8,3.2,1.8);for(let i=0;i<5;i++){const t=i/5*Math.PI*2;B(a,brick,Math.cos(t)*.62,3.3+rr()*.4,Math.sin(t)*.62,.35,.6+rr()*.5,.3,0,t,0)}})},
+  /* 12. serbatoi: uno intero con cupola, fasce e scala a chiocciola, uno accartocciato e inclinato con la cupola caduta; tubo del ponte spezzato */
+  tanks(a){a(PILE.b,0xffffff,-.6,0,.6,1,.7,1.4);
+   G(a,3,0,-2.6,0,0,0,()=>{CY(a,rustL,0,2.1,0,4.4,4.2);a('fhDome',rust,0,4.2,0,4.4,1.3,4.4);for(const y of[1.05,2.1,3.15])CY(a,dark,0,y,0,4.46,.08);B(a,amber,-2.2,2.8,0,.04,.5,1.6);
+    for(let i=0;i<14;i++){const t=Math.PI*.55+i*.32,y=.3+i*.3;B(a,iron,Math.cos(t)*2.42,y,Math.sin(t)*2.42,.7,.06,.3,0,-t,0)}});
+   G(a,3.4,-.3,3.2,0,.6,.22,()=>{CY(a,rust,0,1.5,0,4,3.4);for(const y of[.8,1.9])CY(a,dark,0,y,0,4.06,.08);B(a,dark,-1.95,1.7,.4,.1,1.6,1.1,0,0,.2);B(a,oxide,-1.9,2.6,-.6,.2,.9,1.4,.3,0,.4)});
+   G(a,6.2,.6,5.2,.5,.3,.9,()=>a('fhDome',rust,0,0,0,3.8,1.1,3.8));
+   CY(a,iron,2.6,3.6,.2,.4,2.6,Math.PI/2);CY(a,iron,2.6,3.6,-1.1,.5,.12,Math.PI/2);S(a,iron,[2.6,3.6,1.5],[2.4,1.2,2.3],.4,'cyl');B(a,iron,2.6,1.8,.2,.25,3.6,.25)},
+  /* 13. castello della miniera: traliccio con controventi, ruote dei cavi, puntone inclinato, argano mezzo sepolto */
+  tower(a){G(a,0,0,0,0,0,.04,()=>{const top=[[1.6,10,-.8],[2.8,10,-.8],[1.6,10,.8],[2.8,10,.8]],bot=[[.5,0,-1.9],[3.9,0,-1.9],[.5,0,1.9],[3.9,0,1.9]];
+    for(let i=0;i<4;i++)S(a,rust,bot[i],top[i],.3);const lv=[2.5,5,7.5],at=(i,y)=>{const u=y/10;return[bot[i][0]+(top[i][0]-bot[i][0])*u,y,bot[i][2]+(top[i][2]-bot[i][2])*u]};
+    for(const [i,j] of[[0,1],[2,3],[0,2],[1,3]])for(let k=0;k<3;k++){const y0=[0,2.5,5,7.5][k],y1=lv[k];S(a,iron,at(i,y0),at(j,y1),.1);S(a,iron,at(j,y0),at(i,y1),.1);S(a,rustL,at(i,y1),at(j,y1),.12)}
+    B(a,iron,2.2,10.15,0,2.6,.3,2.4);for(const z of[-.55,.55]){G(a,2.2,11.2,z,0,0,0,()=>{a('fhRing',amber,0,0,0,2.3,2.3,4,0,0,0);for(let k=0;k<6;k++)B(a,rust,0,0,0,.08,2.1,.08,0,0,k/6*Math.PI);CY(a,dark,0,0,0,.3,.3,Math.PI/2)})}
+    S(a,rust,[2.6,10,0],[8,0,0],.36);S(a,iron,[5.3,5,0],[4,0,-1.5],.16);S(a,iron,[3.3,11.1,.55],[8.2,2.6,.3],.035);S(a,iron,[3.3,11.1,-.55],[8.2,2.6,-.3],.035);S(a,dark,[1.1,11.1,0],[1.6,0,0],.035)});
+   B(a,brick,8.6,1.2,0,3,2.4,3.4);B(a,dark,7.08,1.2,0,.04,1.2,1.1);B(a,brickD,8.6,2.5,0,3.2,.2,3.6);a(PILE.c,0xffffff,7.8,0,.5,.8,.9,.8)},
+  /* 14. mare di dune all'orizzonte: tre creste sfalsate con le facce di frana in ombra */
+  sea(a){a(fhField(40,36,18,13,(u,v)=>{let h=0,c=SAND;for(let k=0;k<3;k++){const ck=.2+k*.28+.06*Math.sin(v*6+k*2),A=(3.6-k*.5)*(.7+.3*Math.sin(v*4.5+k)),t=u-ck;const hh=t<0?A*Math.pow(Math.max(0,1+t/.22),2):A*Math.pow(Math.max(0,1-t/.08),1.6);
+    if(hh>h){h=hh;c=t<0?(t>-.03?SANDL:Math.sin(u*60+v*4)>.5?SANDM:SAND):SLIP}}return[h*edge(u,v,.12)-.2,h<.4?GRD:c]}),0xffffff,0,0,0,1,1,1)}
  };
  if(!FHB.mat)FHB.mat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.96,metalness:0});
  const zone=WV.src?WVAR[0].indexOf(WV.src):-1;
- const layouts=[
-  [34,16,14,8,7,11,7,5,4,4,5,3,7,18],
-  [28,12,12,6,5,7,4,4,3,3,4,2,5,32],
-  [34,12,14,8,8,8,5,5,3,3,5,4,22,7],
-  [32,16,14,9,11,24,12,5,10,5,5,5,5,9],
-  [22,12,18,7,6,9,5,4,3,3,4,2,5,19]
- ];
+ /* conteggi per zona: base, Dune di ruggine, Canyon rosso, Cimitero di rottami, Tempesta di sabbia */
+ const keys=Object.keys(models),layouts=[
+  [30,8,10,5,5,14,4,3,4,5,4,4,3,8],
+  [32,4,6,3,3,22,2,2,2,3,3,2,2,12],
+  [28,6,8,4,4,9,3,3,4,6,5,4,4,5],
+  [28,14,18,7,8,8,7,4,5,4,3,3,2,5],
+  [32,6,8,4,4,18,3,2,3,5,4,3,3,11]];
  const counts=layouts[zone+1]||layouts[0];
- const bands=[[4.75,6.45,.65,1.1],[5.58,5.62,.82,.88],[4.86,4.96,.85,1.05],[5.4,6.25,.74,.94],[6.5,8,.72,1.04],[6.1,8.9,.7,1.24],[6.85,9.3,.7,1.04],[7.2,9.7,.8,1.2],[9.7,14,.9,1.28],[10.7,14,.9,1.3],[11,18,1.05,1.65],[10.2,15,.9,1.28],[13,22,1.15,1.85],[8.9,16,.85,1.35]];
- Object.keys(models).forEach((k,j)=>{
-  const n=counts[j],geo=fhGeometry(k,models[k]),[lo,hi,s0,s1]=bands[j];
-  bdLayer(geo,FHB.mat,n,i=>{const s=rnd(s0,s1),side=i%2?1:-1,gap=170/Math.ceil(n/2),z=-154+(i>>1)*gap+(i%2)*gap*.47;
-   const aligned=k==='tracks'||k==='beacon',jitter=aligned?0:gap*.29,ry=aligned?0:k==='barrier'?rnd(-.2,.2):rnd(-.85,.85)+(side<0?Math.PI:0);
-   return{side,x:rnd(lo,hi),z:((z+rnd(-jitter,jitter)+154)%170+170)%170-154,y:0,sx:s,sy:s,sz:s,ry}},'=fh');
+ /* [x minima, x massima, scala minima, scala massima, rotazione casuale] */
+ const bands={edge:[4.72,5.05,.85,1.2,.12],drums:[5.5,7.5,.9,1.2,3],scrap:[5.6,8.4,.9,1.25,3],pipe:[6.2,8.6,.9,1.15,.5],tire:[6.6,9.5,.75,.95,.7],dune:[7.6,10.5,.85,1.3,.35],wreck:[7.8,10.5,.9,1.1,.6],crane:[9.5,12,.9,1.1,.5],
+  shed:[9.5,12.5,.9,1.1,.25],factory:[12,15.5,.95,1.15,.2],stacks:[15,20,1,1.2,.3],tanks:[10.5,14,.9,1.1,.4],tower:[13.5,18,1,1.15,.25],sea:[21,28,1,1.5,.2]};
+ keys.forEach((k,j)=>{
+  const n=counts[j],geo=fhGeometry('fx_'+k,models[k]),[lo,hi,s0,s1,rj]=bands[k];
+  bdLayer(geo,FHB.mat,n,i=>{const s=rnd(s0,s1),side=i%2?1:-1,gap=170/Math.ceil(n/2),z=-154+(i>>1)*gap+(i%2)*gap*.47,jit=gap*.3;
+   return{side,x:rnd(lo,hi),z:((z+rnd(-jit,jit)+154)%170+170)%170-154,y:0,sx:s*(k==='edge'?rnd(.9,1.15):1),sy:s*(k==='edge'||k==='dune'||k==='sea'?rnd(.75,1.2):1),sz:s,ry:rnd(-rj,rj)+(side<0?Math.PI:0)}},'=fh');
   const m=BD[BD.length-1].m;m.userData.fh=1;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  });
 }
@@ -6900,7 +6986,7 @@ window.__cg={get gx(){return GX},get rsv(){return {rs:SV.rs,rc:SV.rc||0,coins:SV
   const rt=new V3().setFromMatrixColumn(cam.matrixWorld,0),up=new V3().setFromMatrixColumn(cam.matrixWorld,1);
   ids.forEach((id,r)=>lvs.forEach((L,k)=>{const m=weaponModel(id,L),h=m.userData.halo;if(h)m.remove(h);const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new V3()),ce=b.getCenter(new V3()),s=.82/Math.max(sz.x,sz.y,sz.z);
    const g=new THREE.Group();m.position.copy(ce).multiplyScalar(-1);g.add(m);g.scale.setScalar(s);g.position.copy(rt).multiplyScalar(k-(lvs.length-1)/2).addScaledVector(up,(ids.length-1)/2-r);sc.add(g)}));
-  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},nxOffer(){nxAsked=-1;return nxOffer()},get rsv2(){return {st:state,rs:SV.rs,rc:SV.rc,coins:SV.coins,pl:SV.planet,pls:SV.planets,cyc:cycle,ask:!ui('ask').hidden,mv:MV.v,gx:GX.warp}},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},perfSplit(){return perfSplit()},get ship(){return ship.st}};
+  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},fhStats(){return BD.filter(L=>L.m.userData.fh).map(L=>[[...FHB.geo].find(e=>e[1]===L.m.geometry)[0],L.m.geometry.attributes.position.count/3,L.it.length])},zoneSet(k){const v=WVAR[SV.planet][k];WV={...WV0,...v,g:{...WV0.g,...(v.g||{})},rnd:0,src:v};worldApply(SV.planet);return WV.n},nxOffer(){nxAsked=-1;return nxOffer()},get rsv2(){return {st:state,rs:SV.rs,rc:SV.rc,coins:SV.coins,pl:SV.planet,pls:SV.planets,cyc:cycle,ask:!ui('ask').hidden,mv:MV.v,gx:GX.warp}},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},perfSplit(){return perfSplit()},get ship(){return ship.st}};
 
 resize();applyLang();applyPlanet(SV.planet);applyLook();mountWeapon();renderMenu();mNav('title',true);tPips();show('menu');ui('hud').hidden=true;ui('load').remove();window.__ready=performance.now();
 /* J4: shader della scena di gioco e dell'evoluzione compilati subito dopo l'avvio, a menu fermo, invece che al primo uso */
