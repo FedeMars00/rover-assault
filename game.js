@@ -176,7 +176,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.28 · 2026-12-12';
+const VERSION='1.1.29 · 2026-12-14';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -3558,7 +3558,7 @@ function wearId(id){if(state==='menu'){audio();if(SV.worn===id||SV.armors[id]==n
 function wear(e){const i=e.target.closest('.ai');if(i){e.stopPropagation();audio();if(state==='menu')SND.home('dossier');else SND.tab();arOpen(i.dataset.i);return}const b=e.target.closest('.ar');if(b)wearId(b.dataset.a)}
 function wearKey(e){if(e.target.classList.contains('ar')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wearId(e.target.dataset.a)}}
 for(const k of['sArm','mArm']){ui(k).addEventListener('click',wear);ui(k).addEventListener('keydown',wearKey)}
-ui('leaveB').addEventListener('click',()=>{audio();zLeave();cycle++;startCycle();S=0;ship.st='lift';ship.v=1;ship.t=0;camMode='game';camK=2.5;SND.shipLift();toWait('per ripartire','to restart');barDirty=true});
+ui('leaveB').addEventListener('click',()=>{audio();if(state!=='shop'||nxOffer())return;zLeave();cycle++;startCycle();S=0;ship.st='lift';ship.v=1;ship.t=0;camMode='game';camK=2.5;SND.shipLift();toWait('per ripartire','to restart');barDirty=true});
 
 /* ================= MENU / FINE ================= */
 /* ---------- anteprime pianeti 3D (card del menu) ---------- */
@@ -4444,30 +4444,32 @@ ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav(MV.v==='hub'?'t
 
 function toMenu(){if(state==='over')runEnd();ui('stCard').hidden=true;tutHint(-1);TUT.on=false;PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
 function countUp(el,to,pre){const t0=performance.now();const f=now=>{const u=Math.min(1,(now-t0)/700);el.textContent=(pre||'')+NF(to*E.outC(u));if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function gameOver(){ui('stCard').hidden=true;tutHint(-1);TUT.on=false;if(SV.rs)SV.rs.dead=1;
- state='over';SND.overTheme();timeScale=1;runSpeed=1;syncRunSpeedHUD();PP.fadeG=.55;const c=cycle+1;const rec=c>(SV.best[SV.planet]||0);SV.best[SV.planet]=Math.max(SV.best[SV.planet]||0,c);save();
- ui('oSub').textContent=$t(`${PL.name} · arrivato al giro ${c}${rec?' · NUOVO RECORD':''}`,`${PL.name} · reached loop ${c}${rec?' · NEW RECORD':''}`);
+/* done = corsa chiusa dal giocatore (pausa, sosta da Zarko, rotta per il pianeta successivo): monete incassate subito, niente causa di morte ne' seconda possibilita' */
+function gameOver(done){ui('stCard').hidden=true;tutHint(-1);TUT.on=false;ui('ask').hidden=true;const paid=SV.rc||0;if(done)runEnd();else if(SV.rs)SV.rs.dead=1;
+ ui('oT').textContent=done?$t('CORSA CONCLUSA','RUN COMPLETE'):$t('CORSA FINITA','RUN OVER');
+ state='over';if(!done)SND.overTheme();timeScale=1;runSpeed=1;syncRunSpeedHUD();PP.fadeG=.55;const c=cycle+1;const rec=c>(SV.best[SV.planet]||0);SV.best[SV.planet]=Math.max(SV.best[SV.planet]||0,c);save();
+ ui('oSub').textContent=done?$t(`${PL.name} · giro ${c} · ${NF(paid)} monete incassate${rec?' · NUOVO RECORD':''}`,`${PL.name} · loop ${c} · ${NF(paid)} coins cashed in${rec?' · NEW RECORD':''}`):$t(`${PL.name} · arrivato al giro ${c}${rec?' · NUOVO RECORD':''}`,`${PL.name} · reached loop ${c}${rec?' · NEW RECORD':''}`);
  const st=[[$t('MONETE RACCOLTE','COINS COLLECTED'),run.coins,1],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),run.kills],[$t('GIRI COMPLETATI','LOOPS COMPLETED'),cycle],[$t('RECORD PIANETA','PLANET RECORD'),SV.best[SV.planet],0,$t('giro ','loop ')]];
  ui('oStats').innerHTML=st.map((s,i)=>`<div class="px" style="animation-delay:${.15+i*.08}s"><small>${s[0]}</small>${s[2]?'<i class="cn"></i>':''}<b>0</b></div>`).join('');
  ui('oStats').querySelectorAll('b').forEach((b,i)=>setTimeout(()=>countUp(b,st[i][1],st[i][3]),200+i*90));
  const np=PLANETS[SV.planets];
  const bq=SV.best[SV.planets-1]||0;ui('oNext').innerHTML=np?`${$t('Prossimo pianeta','Next planet')}: <b>${np.name}</b> · ${$t(`batti il boss del giro 5 su ${PLANETS[SV.planets-1].name}`,`beat the loop 5 boss on ${PLANETS[SV.planets-1].name}`)} · ${$t('record giro','best loop')} ${Math.min(bq,5)}/5<div class="tr"><i style="transform:scaleX(0)"></i></div>`:$t('Tutti i pianeti sbloccati: completa l’arsenale e porta ogni armatura a Lv.3.','Every planet unlocked: complete the arsenal and bring every armor to Lv.3.');
  if(np)setTimeout(()=>{const i=ui('oNext').querySelector('.tr i');if(i)i.style.transform=`scaleX(${clamp(bq/5,0,1)})`},80);
- overExtras(c,rec);
- show('over');ui('hud').hidden=true;ui('lowV').classList.remove('on');SND.over();if(rec)SND.record();
+ overExtras(c,rec,done);
+ show('over');ui('hud').hidden=true;ui('lowV').classList.remove('on');if(done)SND.unlock();else SND.over();if(rec)SND.record();
 }
-function overExtras(c,rec){
+function overExtras(c,rec,fin){
  /* F4: sconfitte di fila allo stesso giro */
- SV.fl=SV.fl||{};const f=SV.fl[SV.planet];if(f&&f.c===cycle)f.n++;else SV.fl[SV.planet]={c:cycle,n:1};
+ SV.fl=SV.fl||{};const f=SV.fl[SV.planet];if(fin)delete SV.fl[SV.planet];else if(f&&f.c===cycle)f.n++;else SV.fl[SV.planet]={c:cycle,n:1};
  /* C3: un solo obiettivo grande (Ascesa del pianeta) + la ricompensa piu' vicina */
  const best=Math.min(5,SV.best[SV.planet]||0),done=SV.imp&&SV.imp[SV.planet];
  const nx=WORDER.filter(id=>!SV.weapons[id]&&WEAPONS[id].pl<=SV.planets-1).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price)[0];
  const rw=nx?(SV.coins>=WEAPONS[nx].price?$t(`Hai le monete per <em>${WEAPONS[nx].name}</em>: comprala da Zarko`,`You can afford <em>${WEAPONS[nx].name}</em>: buy it at Zarko’s`):$t(`Mancano <em>${NF(WEAPONS[nx].price-SV.coins)}</em> monete per ${WEAPONS[nx].name}`,`<em>${NF(WEAPONS[nx].price-SV.coins)}</em> coins to go for the ${WEAPONS[nx].name}`)):'';
  ui('oGoal').innerHTML=`<small>${done?$t('ASCESA SUPERATA','ASCENT CLEARED'):$t('ASCESA','ASCENT')} · ${PL.name.toUpperCase()}</small><b>${done?$t(`Record: giro ${SV.best[SV.planet]}`,`Best: loop ${SV.best[SV.planet]}`):$t(`Giro ${best} su 5`,`Loop ${best} of 5`)}</b><div class="gp">${[0,1,2,3,4].map(i=>`<i class="${i<best?'f':''}${rec&&i===best-1?' n':''}"></i>`).join('')}</div>${rw?`<p>${rw}</p>`:''}`;
  /* G3: causa della sconfitta + consiglio del bestiario */
- const k=hitName(lastHit),od=ui('oDeath');od.hidden=!k;if(k)od.innerHTML=`<div><small>${$t('DISTRUTTO DA','DESTROYED BY')}</small><b>${k.n}</b>${k.tip?`<p>${k.tip}</p>`:''}</div>`;
+ const k=fin?null:hitName(lastHit),od=ui('oDeath');od.hidden=!k;if(k)od.innerHTML=`<div><small>${$t('DISTRUTTO DA','DESTROYED BY')}</small><b>${k.n}</b>${k.tip?`<p>${k.tip}</p>`:''}</div>`;
  /* C5: seconda possibilita' una volta per partita (mai durante l'Ascesa), costa il 10% delle monete della corsa (minimo 50) */
- const cost=Math.max(50,Math.ceil(run.coins*.1)),rb=ui('revB'),ok=!run.rev&&!impCyc()&&SV.coins>=cost;rb.hidden=!ok;
+ const cost=Math.max(50,Math.ceil(run.coins*.1)),rb=ui('revB'),ok=!fin&&!run.rev&&!impCyc()&&SV.coins>=cost;rb.hidden=!ok;
  if(ok){rb.innerHTML=`${$t('RIPARTI DA QUI','CONTINUE FROM HERE')} · <i class="cn"></i>${NF(cost)}`;rb.dataset.c=cost}
  save()}
 function reviveRun(){const cost=+ui('revB').dataset.c||50;if(SV.coins<cost||run.rev)return;spendC(cost);shownCoins=SV.coins;run.rev=1;if(SV.rs)SV.rs.dead=0;
@@ -4488,6 +4490,27 @@ ui('pauseB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDef
 ui('pauseB').addEventListener('click',pauseGame);
 ui('resB').addEventListener('click',()=>{SND.pause(false);toWait('per riprendere','to resume')});
 ui('quitB').addEventListener('click',()=>{save();toMenu()});
+/* scelta esplicita a due pulsanti (#ask) */
+const ASK={y:null,n:null};
+function ask(o){ui('askK').textContent=o.k||'';ui('askT').textContent=o.t;ui('askP').innerHTML=o.p;ui('askY').innerHTML=o.y;ui('askN').innerHTML=o.n;
+ const a=ui('ask');a.className='ask'+(o.cls?' '+o.cls:'');a.hidden=false;ASK.y=o.onY;ASK.n=o.onN||null;SND.tab&&SND.tab()}
+function askEnd(w){const a=ui('ask');if(a.hidden)return;a.hidden=true;const f=w?ASK.y:ASK.n;ASK.y=ASK.n=null;f&&f()}
+ui('askY').addEventListener('click',()=>{audio();askEnd(1)});ui('askN').addEventListener('click',()=>{audio();askEnd(0)});
+/* chiudere la corsa senza morire (richiesta utente): dalla pausa o dalla sosta di Zarko, con conferma; le monete della corsa vengono incassate */
+function endAsk(){ask({k:$t('CHIUDI LA CORSA','END THE RUN'),t:$t(`Chiudere la corsa su ${PL.name}?`,`End the run on ${PL.name}?`),
+ p:$t(`Incassi subito <em>${NF(SV.rc||0)}</em> monete raccolte e il record del pianeta resta. La prossima corsa ripartirà dal giro 1.`,`You cash in the <em>${NF(SV.rc||0)}</em> coins you collected right away and keep your planet record. Your next run starts again from loop 1.`),
+ y:$t('CHIUDI E INCASSA','END AND CASH OUT'),n:$t('ANNULLA','CANCEL'),onY:()=>gameOver(true)})}
+ui('endRunB').addEventListener('click',()=>{audio();endAsk()});
+ui('endB').addEventListener('click',()=>{audio();if(state==='shop')endAsk()});
+/* dopo il boss dell'Ascesa, se il pianeta dopo e' aperto, Zarko non basta: si dice chiaro che si puo' partire per il pianeta successivo */
+let nxAsked=-1;
+function nxOffer(){const nx=SV.planet+1;if(nxAsked===cycle||!impCyc()||nx>=SV.planets||nx>=PLANETS.length)return false;nxAsked=cycle;const P2=PLANETS[nx];
+ ask({cls:'nx',k:$t('ROTTA APERTA','ROUTE OPEN'),t:$t(`Puoi partire per ${P2.name}`,`You can head to ${P2.name}`),
+  p:$t(`Hai battuto il boss dell'Ascesa: la rotta per <em>${P2.name}</em> è aperta. Puoi chiudere qui la corsa su ${PL.name}, incassare <em>${NF(SV.rc||0)}</em> monete e volare subito su ${P2.name}, oppure continuare su ${PL.name} coi giri sempre più duri.`,
+   `You beat the Ascent boss: the route to <em>${P2.name}</em> is open. You can end this run on ${PL.name}, cash in <em>${NF(SV.rc||0)}</em> coins and fly to ${P2.name} right now, or keep going on ${PL.name} with ever harder loops.`),
+  y:$t(`VAI SU ${P2.name.toUpperCase()} ▶`,`GO TO ${P2.name.toUpperCase()} ▶`),n:$t(`CONTINUA SU ${PL.name.toUpperCase()}`,`STAY ON ${PL.name.toUpperCase()}`),
+  onY:()=>nxGo(nx),onN:()=>{if(state==='shop')ui('leaveB').click()}});return true}
+function nxGo(nx){runEnd();SV.planet=nx;save();toMenu();mNav('pl');setTimeout(()=>{if(state==='menu'&&MV.v==='pl'){gxFocus(nx,1);gxLaunch()}},650)}
 /* pausa: un tocco fuori dal pannello riprende la corsa come RIPRENDI (pressione e rilascio entrambi fuori, e non il tocco che l'ha aperta) */
 {let dn=false;const pz=ui('pause');pz.addEventListener('pointerdown',e=>{dn=state==='pause'&&!e.target.closest('.sheet')&&performance.now()-pauseT0>300});
  pz.addEventListener('click',e=>{if(!dn||state!=='pause'||e.target.closest('.sheet'))return;dn=false;audio();SND.tab();ui('resB').click()})}
@@ -6356,7 +6379,7 @@ const HOMEOUT=new Set(['ha','ar','bx','op']);
   if(e.type==='pointerup'&&state==='menu'&&HOMEOUT.has(MV.v)&&ROT.tm<10&&Math.hypot(e.clientX-ROT.tx,e.clientY-ROT.ty)<10&&performance.now()-ROT.tt<450&&ui('bxD').hidden&&ui('arD').hidden){ROT.v=0;mNav('hub');return}if(performance.now()-ROT.lt>90)ROT.v=0;ROT.v=clamp(ROT.v,-14,14)};
  mn.addEventListener('pointerup',end);mn.addEventListener('pointercancel',end)}
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!ui('arD').hidden){e.preventDefault();audio();arClose();return}if(!ui('bxD').hidden){e.preventDefault();bxClose();return}}
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!ui('ask').hidden){e.preventDefault();e.stopImmediatePropagation();askEnd(0);return}if(!ui('arD').hidden){e.preventDefault();audio();arClose();return}if(!ui('bxD').hidden){e.preventDefault();bxClose();return}}
  if(!ui('bxD').hidden&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!(e.target&&e.target.id==='bxC')){e.preventDefault();bxStep(e.key==='ArrowRight'?1:-1);return}
  if(e.key==='Escape'){
   if(armOpen){e.preventDefault();armSet(false);return}if(state==='pause'){e.preventDefault();ui('resB').click();return}if(state==='menu'&&MV.v!=='title'){e.preventDefault();if(MV.v==='pl'&&GX.ov){gxOv(false);return}mNav(MV.v==='hub'?'title':'hub');return}}
@@ -6877,7 +6900,7 @@ window.__cg={get gx(){return GX},get rsv(){return {rs:SV.rs,rc:SV.rc||0,coins:SV
   const rt=new V3().setFromMatrixColumn(cam.matrixWorld,0),up=new V3().setFromMatrixColumn(cam.matrixWorld,1);
   ids.forEach((id,r)=>lvs.forEach((L,k)=>{const m=weaponModel(id,L),h=m.userData.halo;if(h)m.remove(h);const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new V3()),ce=b.getCenter(new V3()),s=.82/Math.max(sz.x,sz.y,sz.z);
    const g=new THREE.Group();m.position.copy(ce).multiplyScalar(-1);g.add(m);g.scale.setScalar(s);g.position.copy(rt).multiplyScalar(k-(lvs.length-1)/2).addScaledVector(up,(ids.length-1)/2-r);sc.add(g)}));
-  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},perfSplit(){return perfSplit()},get ship(){return ship.st}};
+  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},nxOffer(){nxAsked=-1;return nxOffer()},get rsv2(){return {st:state,rs:SV.rs,rc:SV.rc,coins:SV.coins,pl:SV.planet,pls:SV.planets,cyc:cycle,ask:!ui('ask').hidden,mv:MV.v,gx:GX.warp}},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},perfSplit(){return perfSplit()},get ship(){return ship.st}};
 
 resize();applyLang();applyPlanet(SV.planet);applyLook();mountWeapon();renderMenu();mNav('title',true);tPips();show('menu');ui('hud').hidden=true;ui('load').remove();window.__ready=performance.now();
 /* J4: shader della scena di gioco e dell'evoluzione compilati subito dopo l'avvio, a menu fermo, invece che al primo uso */

@@ -1,0 +1,41 @@
+import asyncio,sys,os
+sys.path.insert(0,'/home/claude/tools')
+from h import *
+async def main():
+  async with async_playwright() as p:
+    b,pg=await page_ctx(p,390,693);ev=lambda s,a=None: pg.evaluate(s,a)
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    async def start(pl):
+      await ev("(p)=>{__cg.setPl(p);document.querySelector('[data-go=pl]').click()}",pl); await pg.wait_for_timeout(700)
+      await ev("()=>document.getElementById('goB').click()"); await pg.wait_for_timeout(9000)
+      await pg.mouse.move(200,560); await pg.mouse.down(); await pg.wait_for_timeout(1500);await pg.mouse.up()
+    await pg.wait_for_timeout(1200)
+    await ev("()=>document.getElementById('mvTitle').dispatchEvent(new MouseEvent('click'))"); await pg.wait_for_timeout(1500)
+    await start(0)
+    await ev("()=>{window.__god=1;__cg.setCyc(4);__cg.shopNow()}");await pg.wait_for_timeout(3500)
+    print('shop',await ev("()=>__cg.rsv2"))
+    await ev("()=>document.getElementById('leaveB').click()");await pg.wait_for_timeout(500)
+    print('after leave',await ev("()=>__cg.rsv2"))
+    await pg.screenshot(path='/tmp/e1.png')
+    await ev("()=>document.getElementById('askY').click()");await pg.wait_for_timeout(1500)
+    print('after go',await ev("()=>__cg.rsv2"))
+    await pg.screenshot(path='/tmp/e2.png')
+    await pg.wait_for_timeout(8000)
+    print('landed',await ev("()=>__cg.rsv2"))
+    # run 2: pause -> end
+    await pg.mouse.move(200,560); await pg.mouse.down(); await pg.wait_for_timeout(2500);await pg.mouse.up()
+    await ev("()=>document.getElementById('pauseB').click()");await pg.wait_for_timeout(500)
+    await ev("()=>document.getElementById('endRunB').click()");await pg.wait_for_timeout(500)
+    await pg.screenshot(path='/tmp/e3.png')
+    await ev("()=>document.getElementById('askY').click()");await pg.wait_for_timeout(1500)
+    print('after end',await ev("()=>__cg.rsv2"))
+    await pg.screenshot(path='/tmp/e4.png')
+    # shop end + continue path
+    await ev("()=>document.getElementById('againB').click()");await pg.wait_for_timeout(6000)
+    await pg.mouse.move(200,560); await pg.mouse.down(); await pg.wait_for_timeout(1500);await pg.mouse.up()
+    await ev("()=>{__cg.setCyc(1);__cg.shopNow()}");await pg.wait_for_timeout(3500)
+    await ev("()=>document.getElementById('leaveB').click()");await pg.wait_for_timeout(500)
+    print('cyc2 leave (no offer expected)',await ev("()=>__cg.rsv2"))
+    await pg.screenshot(path='/tmp/e5.png')
+    print('errs',errs[:3]);await b.close()
+asyncio.run(main())
