@@ -11,7 +11,7 @@ async def main():
     await pg.wait_for_timeout(1200)
     await ev("()=>{window.__PL=}") if False else None
     await ev("()=>document.getElementById('mvTitle').dispatchEvent(new MouseEvent('click'))"); await pg.wait_for_timeout(1500)
-    await ev("()=>{__cg.setPl(1);document.querySelector('[data-go=pl]').click()}"); await pg.wait_for_timeout(700)
+    await ev("(pl)=>{__cg.setPl(pl);document.querySelector('[data-go=pl]').click()}",int(os.environ.get('PL','1'))); await pg.wait_for_timeout(700)
     await ev("()=>document.getElementById('goB').click()"); await pg.wait_for_timeout(9000)
     await ev("()=>{window.__god=1}")
     await pg.mouse.move(200,560); await pg.mouse.down(); await pg.wait_for_timeout(3000)
