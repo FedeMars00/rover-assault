@@ -1,0 +1,28 @@
+import asyncio,sys,os
+sys.path.insert(0,'/home/claude/tools')
+from h import *
+async def main():
+  async with async_playwright() as p:
+    b,pg=await page_ctx(p,390,693);ev=lambda s,a=None: pg.evaluate(s,a)
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.wait_for_timeout(1200)
+    await ev("()=>__cg.lang('it')")
+    await ev("()=>document.getElementById('mvTitle').dispatchEvent(new MouseEvent('click'))"); await pg.wait_for_timeout(2000)
+    print('hub0',await ev("()=>JSON.stringify(__cg.tourS)"))
+    await ev("()=>{document.querySelector('[data-go=pl]').click()}"); await pg.wait_for_timeout(800)
+    await ev("()=>document.getElementById('goB').click()"); await pg.wait_for_timeout(9000)
+    await pg.mouse.move(195,560); await pg.mouse.down(); await pg.wait_for_timeout(2500);await pg.mouse.up()
+    print('run',await ev("()=>JSON.stringify(__cg.tourS)"))
+    await ev("()=>__cg.menu()");await pg.wait_for_timeout(600)
+    print('menu+.6',await ev("()=>JSON.stringify(__cg.tourS)"))
+    await pg.wait_for_timeout(1400)
+    print('menu+2',await ev("()=>JSON.stringify(__cg.tourS)"))
+    await pg.screenshot(path='/tmp/tf.png')
+    await pg.mouse.click(200,300);await pg.wait_for_timeout(100);await pg.mouse.click(200,300)
+    print('dbl',await ev("()=>JSON.stringify(__cg.tourS)"))
+    await pg.wait_for_timeout(600);await pg.mouse.click(200,300);await pg.wait_for_timeout(600)
+    print('end',await ev("()=>JSON.stringify(__cg.tourS)"),await ev("()=>document.getElementById('tour').hidden"))
+    await ev("()=>__cg.menu()");await pg.wait_for_timeout(2000)
+    print('again',await ev("()=>JSON.stringify(__cg.tourS)"))
+    print('errs',errs[:3]);await b.close()
+asyncio.run(main())
