@@ -1,0 +1,19 @@
+# Prestazioni, batteria e batcher
+
+Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
+
+## Prestazioni e batteria
+- `mergeLeaves/optModel`: unisce le mesh foglia sorelle con lo stesso materiale (o, con `vc`, stesso tipo di superficie tramite colori per vertice: solo decorazioni statiche come sfondo e chiosco). Restano separate le parti citate in qualunque `userData`/riferimento (rig), quelle con userData proprio, nascoste, specchiate o istanziate. Applicato a rover (`refSet(R)`), nemici/specie/boss (`buildEnemy` avvolto), sfondo, chiosco, arma montata (`ignLv`). `pruneShadows`: i pezzi piccoli non proiettano ombra. Verifica: `__cg.mergeTest()` (stessi triangoli e stesso ingombro).
+- REGOLA: una parte animata singolarmente deve essere salvata in un riferimento del rig (`r.*`, `userData.*`), altrimenti puo' venire fusa.
+- Cingoli: tacchetti in `InstancedMesh` (`makeTread`). Monete: segnaposto `Object3D` + `COINI` (2 mesh istanziate). Lampi/anelli senza genitore: `IFX` istanziati (additivi, opacita' nel colore).
+- Pool: gli oggetti inattivi escono dalla scena (`put`) e rientrano con `get`.
+- `FPSCAP`: menu/mercante/fine 30 fps, pausa 20, gioco 60 (30 con opzione "BATTERIA RISPARMIO", `SV.eco`, con due sotto-passi di fisica). HUD: `hs()` scrive nel DOM solo se il valore cambia. Anteprime pianeti: solo schede visibili, non selezionate a meta' frequenza.
+- Misure: `__cg.perf()`, `__cg.perfTop()`, `__cg.perfRover()`.
+
+## Batcher (seconda passata di ottimizzazione)
+- `btReg(root)`: le mesh restano nella scena (logica, rig, visibilita' invariate) ma su `layer 31`; `btSync()` (nel loop, dopo `scene.updateMatrixWorld()`; `scene.autoUpdate=false`) copia matrice mondo, colore ed emissivo (x intensita') del materiale originale in `InstancedMesh` condivise per (geometria, classe di superficie). Classi: Standard opaco (`S`, emissivo per istanza via `iEm`), Basic opaco (`B`), Basic additivo senza depthWrite (`A`, opacita' moltiplicata nel colore). Restano normali: texture, colori per vertice, trasparenze non additive, parti specchiate (determinante <= 0), altri tipi di materiale.
+- Registrati: rover (+ arma montata), nemici/boss/colpi (tutto cio' che passa da `get`), sfondo (`btUnreg` al cambio zona), chiosco, varco, muri e pilastri d'arena, efx additivi. NON fondere (`mergeLeaves`) i modelli registrati: le geometrie condivise sono cio' che li raggruppa.
+- Nuovi modelli: costruirli con le primitive `GEO` e i materiali `M/MS/GL/ADDM`, poi `btReg`. Le parti che cambiano colore/emissivo/opacita' funzionano da sole (letti ogni fotogramma).
+- Verifica visiva numerica: `__cg.btCompare()` disegna con e senza batcher e conta i pixel diversi (atteso ~0). Draw call: menu ~60, corsa ~90-160, arena ~110, mercante ~85.
+- Anteprime pianeti: OffscreenCanvas + `transferToImageBitmap` verso contesti `bitmaprenderer` (niente copie GPU->CPU), con ripiego su canvas 2D.
+- Caricamento: preload di three.js/game.js/audio.js, preconnect, font Google non bloccanti.

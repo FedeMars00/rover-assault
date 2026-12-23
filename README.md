@@ -49,7 +49,8 @@ python3 -m http.server 8000
 | `audio.js` | Musica procedurale ed effetti sonori |
 | `src/` | Armi, bestiario, arene e mercante (inseriti in `game.js` da `build.py`) |
 | `build.py` | Rigenera `game.js` dopo aver modificato un file in `src/` |
-| `CLAUDE.md` | Note tecniche di sviluppo |
+| `CLAUDE.md` | Regole di sviluppo e indice |
+| `docs/` | Note tecniche di dettaglio, per argomento |
 
 Dopo aver modificato un file in `src/` esegui `python3 build.py`.
 
