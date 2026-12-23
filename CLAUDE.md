@@ -323,6 +323,9 @@ Per orientarsi basta cercare questi nomi con grep.
   5. (Laboratorio musicale: artifact ELIMINATO il 12 dicembre 2026 su richiesta dell'utente, non ripubblicarlo ne' ricrearlo.)
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`, i tre file da /home/claude/dev). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
+- Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
+- STATO AL 23 DICEMBRE 2026: versione 1.1.40 su `main` e nell'artifact, nessun lavoro a meta'. Ultimi lavori (dettagli nelle sezioni in fondo): bordi rifatti dei 5 pianeti, vetrina di Zarko, blaster ridimensionato, evoluzione delle armi v2, Fulmine e Acido rifatti, giro della base per i giocatori nuovi. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
+- Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Stato al 9 dicembre 2026 (sera): eseguita la revisione per i giudici (vedi sezione omonima). Prima: colonna sonora completa (home, 5 pianeti con boss, Zarko, sconfitta, intensita' ai giri alti) e volumi bilanciati. In attesa del parere dell'utente sui brani nuovi (Pyros, Umbra, Zarko in particolare). Prove musicali: `tools/must.py` (lunghezze ed errori di tutti i temi), `tools/loud2.py '[[pianeta,"run"|"arena"|"menu"|"shop",giro,battuta],...]' ms` (volume), `tools/lab2.py` (laboratorio).
 
 

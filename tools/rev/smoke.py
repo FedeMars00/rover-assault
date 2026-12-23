@@ -1,0 +1,36 @@
+import asyncio,sys,json
+sys.path.insert(0,'/home/claude/tools')
+from h import *
+O='/home/claude/rev/s_'
+async def main():
+  async with async_playwright() as p:
+    b,pg=await page_ctx(p);ev=lambda s,a=None: pg.evaluate(s,a)
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.wait_for_timeout(1500)
+    await pg.mouse.click(200,400); await pg.wait_for_timeout(2500)
+    print('state0',await ev("()=>__cg.s"), await ev("()=>document.querySelector('#menu')&&document.querySelector('#menu').dataset.v"))
+    await pg.screenshot(path=O+'1.png')
+    st=await ev("()=>__cg.s")
+    if st=='menu':
+      await ev("()=>{document.querySelector('[data-go=pl]').click();}");await pg.wait_for_timeout(800)
+      await ev("()=>document.getElementById('goB').click()")
+    await pg.wait_for_timeout(7000)
+    print('state1',await ev("()=>__cg.s"))
+    await pg.screenshot(path=O+'2.png')
+    await pg.mouse.move(200,560); await pg.mouse.down(); await pg.wait_for_timeout(3000)
+    await pg.mouse.move(120,560,steps=6); await pg.wait_for_timeout(1500)
+    await pg.screenshot(path=O+'3.png')
+    await ev("()=>__cg.stA('gelo',3)"); await pg.wait_for_timeout(400)
+    await pg.screenshot(path=O+'4.png')
+    print('card',await ev("()=>!document.getElementById('stCard').hidden"))
+    await pg.mouse.up(); await pg.wait_for_timeout(2200)
+    print('afterlift',await ev("()=>__cg.s"))
+    await pg.screenshot(path=O+'5.png')
+    await pg.mouse.move(200,560); await pg.mouse.down(); await pg.wait_for_timeout(500)
+    print('resumed',await ev("()=>__cg.s"))
+    await ev("()=>__cg.kill()"); await pg.mouse.up(); await pg.wait_for_timeout(3500)
+    print('over',await ev("()=>__cg.s"))
+    await pg.screenshot(path=O+'6.png')
+    print('errors',errs[:6])
+    await b.close()
+asyncio.run(main())
