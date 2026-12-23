@@ -61,7 +61,7 @@ const ARMORS={
  rottame:{name:'Scocca Rottamaia',pl:0,price:500,def:.08,hp:20,col:[0x504b46,0xd9822b],glow:0xffb347,
   tag:'Lamiere di guerra saldate a mano',
   lore:'Gli scavatori di Ferrox la saldano con le lamiere dei mezzi caduti nella guerra delle miniere. Ogni pezza porta inciso un nome: chi la indossa si porta dietro tutto il convoglio.',
-  pas:'Elettrocalamita: la bobina sul retro attira le monete dalle corsie vicine'},
+  pas:'Elettrocalamita: la bobina sul retro strappa più monete ai nemici (+20%)'},
  brina:{name:'Rifrattore Boreale',pl:1,price:1400,def:.1,hp:30,col:[0xd8e6f4,0x1f4a8a],glow:0x9ff3ff,
   tag:'Lenti d’osservatorio tagliate nel ghiaccio eterno',
   lore:'Gli astronomi di Nivalis tagliavano le lenti dei telescopi nel ghiaccio eterno, che non si scioglie e non si scheggia. Quando gli osservatori finirono sotto la neve, le squadre di soccorso smontarono le lenti e le montarono sui loro mezzi: imbottiture contro il gelo, fari da bufera e, davanti al muso, un prisma che raccoglie la luce dell’aurora finché non diventa abbastanza densa da fermare qualunque cosa. Una volta sola. Poi bisogna aspettare.',
@@ -134,7 +134,7 @@ const RGI={
   ic:'<path d="M7 3v7a5 5 0 0 0 10 0V3M12 15v6"/><path d="m13 5-3 4h3l-2 3"/>'},
  nocciolo:{f:'r',col:0xff8a3d,w:1,p:190,n:['Nocciolo instabile','Unstable Core'],d:['I nemici distrutti esplodono e feriscono i vicini.','Destroyed enemies explode and hurt those nearby.'],q:['Non agitare.','Do not shake.'],
   ic:'<circle cx="12" cy="12" r="3.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'},
- salvadanaio:{f:'b',col:0xffb3c6,w:1,p:160,n:['Salvadanaio armato','Loaded Piggy Bank'],d:['Ogni moneta raccolta spara una scheggia al nemico più vicino.','Every coin you grab fires a shard at the nearest foe.'],q:['Il risparmio è una cosa seria.','Saving is serious business.'],
+ salvadanaio:{f:'b',col:0xffb3c6,w:1,p:160,n:['Salvadanaio armato','Loaded Piggy Bank'],d:['Le monete dei nemici distrutti diventano schegge contro il più vicino.','Coins from destroyed enemies turn into shards aimed at the nearest foe.'],q:['Il risparmio è una cosa seria.','Saving is serious business.'],
   ic:'<path d="M4 12c0-3.500 3.500-5.500 8-5.500 5 0 8 2.500 8 5.500 0 2-1 3.500-2.500 4.500V20h-3v-2h-5v2h-3v-3C5 16 4 14 4 12z"/><path d="M10 6.500h4M20 11h2"/><circle cx="8" cy="11" r=".6"/>'},
  custodi:{f:'c',col:0xdff6ff,w:.9,p:210,n:['Luci custodi','Guardian Lights'],d:['Due luci ti girano attorno: fermano i colpi e feriscono chi si avvicina.','Two lights orbit you: they stop shots and hurt anyone close.'],q:['Non dormono mai.','They never sleep.'],
   ic:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5"/><circle cx="3" cy="10" r="1.800" fill="currentColor"/><circle cx="21" cy="14" r="1.800" fill="currentColor"/>'},
@@ -159,7 +159,7 @@ const RGI={
 const RGC=[
  {a:'brace',b:'nocciolo',n:['Reazione a catena','Chain Reaction'],d:['le esplosioni sono più larghe e incendiano','explosions are wider and set fires']},
  {a:'lacrima',b:'tuono',n:['Superconduttore','Superconductor'],d:['i fulmini fanno il doppio ai nemici rallentati e ne colpiscono 5','lightning deals double to slowed foes and hits 5']},
- {a:'salvadanaio',b:'paperella',n:['Stormo d’oro','Golden Flock'],d:['ogni 12 monete parte una paperella','every 12 coins launch a duck']},
+ {a:'salvadanaio',b:'paperella',n:['Stormo d’oro','Golden Flock'],d:['ogni 8 nemici distrutti parte una paperella','every 8 kills launch a duck']},
  {a:'palla',b:'prisma',n:['Sala degli specchi','Hall of Mirrors'],d:['al primo rimbalzo la pallina si sdoppia','the ball splits in two on its first bounce']},
  {a:'custodi',b:'silenzio',n:['Veglia','Vigil'],d:['mentre carichi le luci si allargano e raddoppiano il danno','while you charge, the lights spread and deal double']},
  {a:'sterzata',b:'cartello',n:['Testacoda','Spin-out'],d:['ogni sterzata lancia tre onde invece di una','every swerve launches three waves instead of one']},
@@ -239,7 +239,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='2.0.0-prova1 · 2026-12-23';
+const VERSION='2.0.0-prova2 · 2026-12-23';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2326,7 +2326,7 @@ const WTF={};for(const id in WTIER){const [a,b]=WTIER[id];let p=0;WTF[id]=[...Ar
 const wDmgScale=(id,L)=>(WTF[id]?WTF[id][clamp(L,1,10)-1]:id==='blaster'?1+.04*(L-1):1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
 const wst=id=>{const L=(SV.weapons[id]||{lvl:1}).lvl,W=WEAPONS[id];return{L,dmg:W.dmg*wDmgScale(id,L),rate:W.rate/(1+.06*(L-1))}};
 let D={hp:1,dmg:1,fire:1,rate:1};
-const RGH=[[1,1],[.85,1.08],[.8,1.18],[.68,1.28],[.6,1.4]],RGDM=[[1,1],[.76,1.06],[.72,1.14],[.62,1.22],[.55,1.32]],rgPl=(A,P)=>{const a=A[P];return a[0]+(a[1]-a[0])*Math.min(1,cycle/4)},/* vita e danno dei nemici per giro: il primo (solo blaster) e' piu' morbido, poi salgono in fretta */RGHC=[.85,1.4,1.95,2.6,3.4],RGDC=[.78,1,1.2,1.42,1.65];
+const RGCOIN=2.3,RGH=[[1,1],[.85,1.08],[.8,1.18],[.68,1.28],[.6,1.4]],RGDM=[[1,1],[.76,1.06],[.72,1.14],[.62,1.22],[.55,1.32]],rgPl=(A,P)=>{const a=A[P];return a[0]+(a[1]-a[0])*Math.min(1,cycle/4)},/* vita e danno dei nemici per giro: il primo (solo blaster) e' piu' morbido, poi salgono in fretta */RGHC=[.85,1.4,1.95,2.6,3.4],RGDC=[.78,1,1.2,1.42,1.65];
 function calcDiff(){const m=RGM[run&&run.md]||RGM.normale,P=SV.planet;D={hp:rgPl(RGH,P)*(RGHC[cycle]||3.1+.6*(cycle-4))*m.hp,dmg:rgPl(RGDM,P)*(RGDC[cycle]||1.55+.2*(cycle-4))*m.dmg,fire:1+.15*cycle,rate:1+.22*cycle};
  /* F2: primo giro di un pianeta mai giocato = giro di ambientamento */
  if(cycle===0&&!(SV.best[SV.planet]>0)){D.hp*=.85;D.dmg*=.9}
@@ -2335,15 +2335,12 @@ function calcDiff(){const m=RGM[run&&run.md]||RGM.normale,P=SV.planet;D={hp:rgPl
  /* F7: difficolta' rilassata = meta' danno nemico */
  if(SV.relax)D.dmg*=.5}
 /* monete a 5 rarita': il valore medio resta quello di prima (economia invariata), cambia solo come e' distribuito */
-const coinVal=()=>Math.max(1,2*PL.coin*(1+.12*cycle)*(RGM[run&&run.md]||RGM.normale).coin);
-const COINT=[{v:1,n:'Comune'},{v:5,n:'Non comune'},{v:10,n:'Rara'},{v:20,n:'Super rara'},{v:50,n:'Ultra rara'}],COINB=[1,.18,.05,.012,.0025],COINP=new Map();
-function coinProbs(mean){const key=Math.round(mean*20);let p=COINP.get(key);if(p)return p;const m=key/20;
- const P=t=>{const w=COINB.map((b,k)=>b*t**k),s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)},E=t=>P(t).reduce((a,x,k)=>a+x*COINT[k].v,0);
- let lo=1e-3,hi=60;for(let i=0;i<50;i++){const mid=(lo+hi)/2;if(E(mid)<m)lo=mid;else hi=mid}p=P(lo);COINP.set(key,p);return p}
-function rollCoin(mean){const p=coinProbs(mean);let r=Math.random();for(let k=0;k<4;k++){if((r-=p[k])<0)return k}return 4}
+/* roguelite: niente monete da raccogliere. Ogni nemico ucciso vale coinVal() x le sue monete (d.coin); si accreditano subito, a schermo arrivano come scie di luce (SOUL) */
+const coinVal=()=>Math.max(1,RGCOIN*PL.coin*(1+.03*cycle)*(RGM[run&&run.md]||RGM.normale).coin);
+const COINT=[{v:1,n:'Comune'},{v:5,n:'Non comune'},{v:10,n:'Rara'},{v:20,n:'Super rara'},{v:50,n:'Ultra rara'}];
 
 /* ================= AUDIO ================= */
-let hbN=0,lastShot=0,coinCombo=0,coinT=0,hbT=0;
+let hbN=0,lastShot=0,hbT=0;
 function audio(){const was=SND.ready;if(SND.init()){volSync();if(!was)SND.ambience(PL.amb)}}
 
 /* ================= UI ================= */
@@ -2448,7 +2445,7 @@ function hud(){
  hs(ui('hpT'),'t',Math.ceil(hp)+'/'+m);const hb=ui('hpBox');hb.classList.toggle('low',r<.3);hb.classList.toggle('mid',r>=.3&&r<.6);
  ui('lowV').classList.toggle('on',r<.3&&!dying);ui('crit').hidden=!(r<.3&&!dying);
  hs(ui('shI'),'transform',`scaleX(${clamp(shield/60,0,1).toFixed(3)})`);
- if(shownCoins!==SV.coins){const d=SV.coins-shownCoins;shownCoins+=Math.sign(d)*Math.max(1,Math.ceil(Math.abs(d)*.18))}
+ {const d=SV.coins-SOUL.pend-shownCoins;if(d)shownCoins+=Math.sign(d)*Math.max(1,Math.ceil(Math.abs(d)*.18))}
  hs(ui('hC'),'t',NF(shownCoins));
  let pr=0,node=0,sub='';
  if(phase==='run'||phase==='toArena'){pr=.5*clamp(phaseT/runLen,0,1);node=0;if(branchT>0)sub=`<span style="color:#c9b8ff">${$t('DIRAMAZIONE','DETOUR')}</span> ${Math.ceil(branchT)}s`}
@@ -2458,16 +2455,7 @@ function hud(){
  if(hud.node!==node){hud.node=node;document.querySelectorAll('#route .nd').forEach((n,i)=>{n.classList.toggle('done',i<node);n.classList.toggle('cur',i===node)})}
  const sb=ui('sub');if(sub){if(sb.innerHTML!==sub)sb.innerHTML=sub;sb.hidden=false}else sb.hidden=true;
 }
-/* monete che volano al contatore */
-let flyN=0;const PV=new V3();
-function flyCoin(x,y,z,snd){
- const box=ui('hCi').getBoundingClientRect();if(!box.width||flyN>14){retrig(ui('hCw'),'pop');return}
- PV.set(x,y,z).project(camera);const sx=(PV.x*.5+.5)*APP.w,sy=(-PV.y*.5+.5)*APP.h,tx=box.left-APP.x+box.width/2,ty=box.top-APP.y+box.height/2;
- const el=document.createElement('i');el.className='flyc';ui('fly').appendChild(el);flyN++;
- const mx=lerp(sx,tx,.35)+rnd(-50,50),my=Math.min(sy,ty)+(sy-ty)*.3-50;
- try{const a=el.animate([{transform:`translate(${sx-8}px,${sy-8}px) scale(1.4)`,opacity:1},{transform:`translate(${mx-8}px,${my-8}px) scale(1.1) rotate(180deg)`,offset:.45},{transform:`translate(${tx-8}px,${ty-8}px) scale(.6) rotate(360deg)`,opacity:.9}],{duration:rnd(480,600),easing:'cubic-bezier(.45,0,.7,1)'});a.onfinish=()=>{el.remove();flyN--;retrig(ui('hCw'),'pop');if(snd)SND.coinIn()}}catch(e){el.remove();flyN--}
-}
-
+const PV=new V3();
 /* ================= CAMERA ================= */
 const camP=new V3(0,3.3,6.8),camL=new V3(0,-1.5,0),gP=new V3(),gL=new V3();
 let camK=8,camMode='menu';
@@ -2501,8 +2489,8 @@ addEventListener('resize',resize);
 /* ================= GIOCO ================= */
 function clearWorld(){
  R.ward=1;R.wardBrk=0;R.symN=0;R.symK=0;R.symCd=0;R.heat=0;R.heatBl=0;R.nyet=1;R.inv=0;axClear(shots);bxClear();arClear();esClear();stReset();
- for(const e of enemies){put(e.pk,e.m);if(e.aim)e.aim.visible=false}for(const s of shots)put(s.k,s.m);for(const s of eshots)put(s.k,s.m);for(const c of coins)put(c.k,c.m);
- for(const d of DN){d.el.style.display='none';DNP.push(d.el)}DN.length=0;coinAcc=0;
+ for(const e of enemies){put(e.pk,e.m);if(e.aim)e.aim.visible=false}for(const s of shots)put(s.k,s.m);for(const s of eshots)put(s.k,s.m);
+ for(const d of DN){d.el.style.display='none';DNP.push(d.el)}DN.length=0;coinAcc=0;SOUL.clear();
  enemies=[];shots=[];eshots=[];coins=[];tks.length=0;TK.count=0;FXG.clear();SG.clear();ZAP.clear();FXS.clear();FXD.clear();emitters.length=0;
  for(const e of efx){e.m.parent&&e.m.parent.remove(e.m);efxPool[e.m.userData.type].push(e.m)}efx.length=0;for(const k in IFX){IFX[k].a.length=0;IFX[k].m.count=0}
  gate.visible=false;walls.visible=false;shopM.visible=false;ship.st='off';groundTintGoal.setHex(0xffffff);
@@ -2640,41 +2628,42 @@ const sgGlow=(x,y,z,col,s,life,o)=>{const q={x,y,z,vx:0,vy:0,vz:0,life,s0:s,s1:0
 function sgSpark(x,y,z,col,n,sp){if(!SV.fx)n=Math.ceil(n*.5);const c=CC(col);for(let i=0;i<n;i++){const d=runit(),v=sp*rnd(.35,1);SG.add({x,y,z,vx:d.x*v,vy:Math.abs(d.y)*v*.8+v*.2,vz:d.z*v,g:10,drag:1.5,life:rnd(.22,.45),s0:rnd(.05,.08),s1:0,c,k:1.3,scroll:1})}}
 /* A1: prima corsa guidata su Ferrox (giocata, non letta): scarabei, monete, cassa; poi la corsa normale */
 const TUT={on:false,st:0,t:0,n:0,k0:0,c0:0,e:null};
-const TUTH=[[$t0('SPARA AGLI SCARABEI','SHOOT THE BEETLES')],[$t0('PRENDI LE MONETE','GRAB THE COINS')],[$t0('DISTRUGGI LA CASSA','SMASH THE CRATE')],[$t0('PERFETTO! ORA TOCCA A TE','PERFECT! NOW IT’S YOUR TURN')]];
+const TUTH=[[$t0('SPARA AGLI SCARABEI','SHOOT THE BEETLES')],[$t0('OGNI NEMICO UCCISO TI DÀ MONETE','EVERY KILL EARNS YOU COINS')],[$t0('DISTRUGGI LA CASSA','SMASH THE CRATE')],[$t0('PERFETTO! ORA TOCCA A TE','PERFECT! NOW IT’S YOUR TURN')]];
 function tutHint(i){const h=ui('tutH');if(i<0){h.hidden=true;return}h.textContent=$t(...TUTH[i][0]);h.hidden=false;retrig(h,'in')}
 function tutStart(){TUT.on=SV.tut!==1&&SV.tut!==2&&SV.planet===0&&!DEV_CYC;if(TUT.on&&!SV.tourD)SV.tourP=1;TUT.h0=0;TUT.st=0;TUT.t=0;TUT.n=0;TUT.e=null;if(!TUT.on)tutHint(-1)}
 function tutNext(){TUT.st++;TUT.t=0;TUT.n=0;TUT.k0=run.kills;TUT.c0=run.coins;tutHint(TUT.st);SND.blip();if(TUT.st===3)fx.ring(R.x,.05,0,0x00e5ff,3,.6)}
 function tutTick(dt){TUT.t+=dt;const st=TUT.st;
  if(st===0){if(TUT.t>1.3&&!TUT.h0){TUT.h0=1;tutHint(0)}if(TUT.n===0)TUT.k0=run.kills;const L=[2,1,3];if(TUT.n<3&&TUT.t>.6+TUT.n*1.7){spawnE('scarabeo',LANES[L[TUT.n]],-40);TUT.n++}if(run.kills-TUT.k0>=3||TUT.t>11)tutNext()}
- else if(st===1){if(TUT.n===0){coinRow(LANES[3],6,-38);TUT.n=1}if(run.coins-TUT.c0>=3||TUT.t>7)tutNext()}
+ else if(st===1){if(TUT.n===0){spawnE('scarabeo',LANES[1],-38);spawnE('scarabeo',LANES[3],-41);TUT.n=1}if(run.kills-TUT.k0>=2&&!SOUL.n||TUT.t>8)tutNext()}
  else if(st===2){if(!TUT.e){TUT.e=spawnE('crate',LANES[1],-38)}if(TUT.e.dead||TUT.t>7)tutNext()}
  else if(st===3&&TUT.t>1.8){TUT.on=false;SV.tut=1;save();tutHint(-1);spawnT=.8}}
-function coinRow(x,n,z0,gap){for(let i=0;i<n;i++)spawnCoin(x,z0-i*(gap||1.3),coinVal())}
-const COINS=[1,1,1,1,1],COINC=[0xd9921a,0xdfe6ee,0x3cd35a,0x9a4dff,0xff4fd8];if(PP.mC)PP.mC.uniforms.cp.value=COINC.map(c=>new THREE.Color(c));
-/* tutte identiche alla moneta standard: cambia solo il colore del disco interno (oro, argento, verde, viola, magenta) */
-/* monete istanziate: ogni moneta e' un segnaposto (posizione/rotazione/scala), il disegno avviene con 2 mesh istanziate in tutto */
-function buildCoin(t){const o=new THREE.Object3D();o.userData.coin=t||0;return o}
-const COINI=(()=>{const N=160,rim=new THREE.InstancedMesh(GEO.cyl,M(0xffc23d,{emissive:0x553300,shininess:60}),N),inn=new THREE.InstancedMesh(GEO.cyl,new THREE.MeshBasicMaterial({color:0xffffff,opacity:.5}),N);/* opaco ma alfa 0.5 = marcatore per il post-process (colore di rarita' fuori palette) */
- /* buffer colori creato a piena capacita': con count=0 setColorAt lo creerebbe vuoto (centro nero) */inn.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(N*3),3);inn.instanceColor.setUsage(THREE.DynamicDrawUsage);
- for(const m of[rim,inn]){m.frustumCulled=false;m.castShadow=true;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m)}
- const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0)),lr=new THREE.Matrix4().compose(new V3(),q,new V3(.5,.09,.5)),li=new THREE.Matrix4().compose(new V3(),q,new V3(.32,.11,.32)),T4=new THREE.Matrix4(),cc=COINC.map(c=>new THREE.Color(c));
- return{sync(){let n=0;for(const c of coins){if(n>=N)break;const o=c.m;if(!o.visible)continue;o.updateMatrix();rim.setMatrixAt(n,T4.multiplyMatrices(o.matrix,lr));inn.setMatrixAt(n,T4.multiplyMatrices(o.matrix,li));inn.setColorAt(n,cc[c.t||0]);n++}
-  rim.count=inn.count=n;if(n){rim.instanceMatrix.needsUpdate=inn.instanceMatrix.needsUpdate=true;inn.instanceColor.needsUpdate=true}}}})();
-/* le monete restano sempre dentro le corsie percorribili dal rover (|x| <= COINX) */
-const COINX=3.3;
-function spawnCoin(x,z,mean,burst){x=clamp(x,-COINX,COINX);const t=rollCoin(mean),k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:burst?.9:.55,z,v:COINT[t].v,vx:burst?rnd(-2.4,2.4):0,vy:burst?rnd(4,7):0,vz:burst?rnd(-2,.4):0,air:!!burst,ph:rnd(0,6)};m.position.set(c.x,c.y,c.z);coins.push(c)}
+const COINC=[0xd9921a,0xdfe6ee,0x3cd35a,0x9a4dff,0xff4fd8];if(PP.mC)PP.mC.uniforms.cp.value=COINC.map(c=>new THREE.Color(c));
+/* SCIE DI MONETE: alla morte di un nemico alcune luci dorate si staccano da lui, si allargano e corrono dentro il rover.
+   Pool fisso, disegno con SG (una sola draw call gia' esistente). Il valore e' gia' accreditato: SOUL.pend e' la parte che il contatore mostra solo all'arrivo. */
+const SOUL=(()=>{const N=26,A=[];for(let i=0;i<N;i++)A.push({on:0,t:0,T:1,x0:0,y0:0,z0:0,x1:0,y1:0,z1:0,v:0,s:1,e:0});const CW=new THREE.Color(0xffe9a8),CG=new THREE.Color(0xffc23d);let n=0;
+ return{pend:0,get n(){return n},
+  give(x,y,z,v,k){let first=1;for(let i=0;i<k;i++){let o=null;for(const q of A)if(!q.on){o=q;break}if(!o)break;const a=rnd(0,6.283),d=rnd(.8,2);n++;o.on=1;o.t=-i*.045;o.T=rnd(.62,.86);o.x0=x;o.y0=y+.3;o.z0=z;o.x1=x+Math.cos(a)*d;o.y1=y+rnd(1.2,2.8);o.z1=z+Math.sin(a)*d+1;o.s=k>6?1.5:k>3?1.2:1;o.e=0;o.v=first?v:0;if(first){this.pend+=v;first=0}}
+   if(first)coinPop(v)},
+  update(dt){if(!n)return;for(const o of A){if(!o.on)continue;o.t+=dt;if(o.t<0)continue;const u=Math.min(1,o.t/o.T),e=u*u*(1.6-.6*u),b=1-e;
+    const x=b*b*o.x0+2*b*e*o.x1+e*e*R.x,y=b*b*o.y0+2*b*e*o.y1+e*e*.85,z=b*b*o.z0+2*b*e*o.z1;
+    o.e-=dt;if(o.e<=0){o.e=.02;SG.add({x,y,z,vx:0,vy:.15,vz:0,life:.2,s0:.15*o.s*(.7+.5*u),s1:.02,c:(o.w=!o.w)?CW:CG,k:.95,scroll:0})}
+    if(u>=1){o.on=0;n--;if(o.v){this.pend-=o.v;coinPop(o.v);o.v=0}SND.rg('soul');sgGlow(R.x,.85,0,0xffd98a,.5*o.s,.16,{scroll:0});retrig(ui('hCw'),'pop')}}},
+  clear(){for(const o of A){o.on=0;o.v=0}n=0;this.pend=0}}})();
+/* monete di un'uccisione: k = moltiplicatore (diramazione x3, contratto d'oro x1,5) */
+function coinKill(e,mul){const d=e.d,m=(mul||1)*(branchT>0?3:1)*(ZB.active.oro?1.5:1)*(passive('rottame')?1.2:1),v=Math.max(1,Math.round(rnd(Math.max(.5,d.coin[0]),d.coin[1])*coinVal()*m));
+ SV.coins+=v;SV.rc=(SV.rc||0)+v;SV.earned+=v;run.coins+=v;objHit('c',null,v);SOUL.give(e.x,e.y,e.z,v,d.boss?16:d.xp>=4?5:d.xp>=2?3:v>=coinVal()*1.2?2:1);rgCoin(d.boss?6:d.xp>=4?3:d.xp>=2?2:1)}
 function freeLanes(n){return[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,n)}
 let earlyN=0,peakDone=false;
-const SETS=(()=>{const X=(i,m)=>LANES[m?4-i:i],E=(t,i,z,m,o)=>spawnE(t,X(i,m),z,o||{}),CR=(i,n,z,m)=>coinRow(X(i,m),n,z);
+const SETS=(()=>{const X=(i,m)=>LANES[m?4-i:i],E=(t,i,z,m,o)=>spawnE(t,X(i,m),z,o||{});
  return[
- (z,m)=>{E('corazzato',1,z,m);CR(1,7,z-2.5,m);E('scarabeo',3,z-1,m)},/* monete dietro un corazzato */
- (z,m)=>{E('torretta',0,z,m);E('torretta',4,z-9,m);CR(1,4,z,m);CR(3,4,z-9,m)},/* corridoio a zig-zag tra le torrette */
+ (z,m)=>{E('corazzato',1,z,m);E('scarabeo',1,z-4,m);E('scarabeo',3,z-1,m)},/* scarabeo nascosto dietro un corazzato */
+ (z,m)=>{E('torretta',0,z,m);E('torretta',4,z-9,m);E('sciame',2,z-4,m)},/* corridoio a zig-zag tra le torrette */
  (z,m)=>{for(let i=0;i<5;i++)E('sciame',i,z-i*2.4,m,{bx:X(i,m),t:i*.35})},/* sciame che taglia in diagonale */
  (z,m)=>{E('crate',2,z-4,m);E('scarabeo',1,z,m);E('scarabeo',3,z,m)},/* cassa protetta */
- (z,m)=>{const g=rint(0,4);for(let i=0;i<5;i++)if(i!==g)E('scarabeo',i,z,false);coinRow(LANES[g],5,z-1)},/* muro con un varco e monete nel varco */
+ (z,m)=>{const g=rint(0,4);for(let i=0;i<5;i++)if(i!==g)E('scarabeo',i,z,false);},/* muro con un varco */
  (z,m)=>{E('bombarda',2,z-2,m);E('scarabeo',1,z,m);E('scarabeo',3,z,m)},/* bombardiere scortato */
- (z,m)=>{for(let k=0;k<4;k++)coinRow(X([0,1,2,3][k],m),3,z-k*4.2)},/* serpente di monete */
- (z,m)=>{E('corazzato',1,z,m);E('corazzato',3,z,m);CR(2,6,z-1,m)},/* corridoio tra due corazzati */
+ (z,m)=>{for(let k=0;k<4;k++)E('sciame',k,z-k*3.4,m,{bx:X(k,m),t:k*.5})},/* serpente di sciami */
+ (z,m)=>{E('corazzato',1,z,m);E('corazzato',3,z,m);E('scarabeo',2,z-6,m)},/* corridoio tra due corazzati */
  (z,m)=>{E('torretta',0,z,m);const x=X(3,m);for(let i=0;i<5;i++)spawnE('sciame',x,z-i*1.4,{bx:x,t:i*.35})},/* torretta + sciame */
  (z,m)=>{E('crate',0,z,m);E('crate',2,z,m);E('crate',4,z,m);E('scarabeo',2,z-3,m)},/* tris di casse */
  (z,m)=>{for(let i=0;i<5;i++)E('scarabeo',i,z-i*3,m)},/* scala di scarabei */
@@ -2683,7 +2672,7 @@ const SETS=(()=>{const X=(i,m)=>LANES[m?4-i:i],E=(t,i,z,m,o)=>spawnE(t,X(i,m),z,
 function pattern(){
  /* G1: i primi 3 schemi di ogni giro nascono piu' vicini e ravvicinati: azione entro 2 secondi */
  const z=earlyN>0?-32:-48,c=cycle,br=branchT>0;
- const opts=br?[['coins',4],['crate',3],['rare',1],['line',2]]:[['line',5],['swarm',3+c],['tank',1+c*.6],['turret',3],['coins',3],['crate',2],['bomber',(c>=1||SV.planet>0)?1+c*.4:0]];
+ const opts=br?[['line',4],['swarm',4],['crate',1],['rare',.6]]:[['line',5],['swarm',3+c],['tank',1+c*.6],['turret',3.5],['crate',2],['bomber',(c>=1||SV.planet>0)?1+c*.4:0]];
  if(!br)bxOpts(opts,c);
  /* G2: 40% delle volte una sequenza disegnata a mano, a rischio e ricompensa (stessa struttura su ogni pianeta, specie diverse) */
  if(!br&&!window.__nosets&&Math.random()<.4){SETS[rint(0,SETS.length-1)](z,Math.random()<.5);return}
@@ -2693,8 +2682,7 @@ function pattern(){
   case 'line':for(const i of freeLanes(rint(2,3)))spawnE('scarabeo',LANES[i],z-rnd(0,3));break;
   case 'swarm':{const x=L(),n=rint(5,7+c);for(let i=0;i<n;i++)spawnE('sciame',x,z-i*1.4,{bx:x,t:i*.35});break}
   case 'tank':spawnE('corazzato',L(),z);break;
-  case 'turret':{const li=Math.random()<.5?0:4,ci=li===0?1:3;spawnE('torretta',LANES[li],z);coinRow(LANES[ci],rint(6,9),z+2);break}
-  case 'coins':coinRow(L(),rint(5,8),z);break;
+  case 'turret':{spawnE('torretta',LANES[Math.random()<.5?0:4],z);if(Math.random()<.5)spawnE('scarabeo',LANES[2],z-3);break}
   case 'crate':for(const i of freeLanes(rint(1,2)))spawnE(Math.random()<.08?'rare':'crate',LANES[i],z);break;
   case 'rare':spawnE('rare',L(),z);break;
   case 'bomber':spawnE('bombarda',L(),z);break;
@@ -2813,7 +2801,8 @@ function killE(e,wid){
  if(d.cus)bxDie(e);
  if(wid&&!d.crate&&!d.nuc)forgeKill(d.boss?3:1);
  rgKill(e,wid);
- const nc=rint(d.coin[0],d.coin[1]);for(let i=0;i<nc;i++)spawnCoin(e.x+rnd(-.3,.3),e.z+rnd(-.3,.3),coinVal(),true);
+ if(!d.crate&&!d.nuc&&!e.ram)coinKill(e,d.boss?3:1);/* chi si schianta sul rover non e' stato ucciso: niente monete */
+ else if(d.crate){addXP(SV.sel,e.type==='rare'?14:4);if(e.type!=='rare')dmgNum(e.x,1.4,e.z,$t('ESP','XP')+' +4',0x7dffb0,'st')}/* cassa: esperienza per l'arma in uso */
  if(e.type==='rare'){const m=maxHP(),k=Math.min(m-hp,m*.08);if(k>0){hp+=k;dmgNum(R.x,1.6,0,'+'+Math.round(k)+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,2,.5)}}/* roguelite: la cassa rara ripara un po' (prima dava munizioni) */
  if(!d.crate&&!d.nuc)bxKill(e.bid);
  objHit(d.crate?'r':d.boss?'b':'k',e.type,1);
@@ -2889,11 +2878,11 @@ let lastHit=null;
 /* C6: tre obiettivi brevi sempre attivi, mostrati nella base; completati danno monete e vengono sostituiti */
 const OBJT=[{t:'k',r:'sciame',n:[30,60],it:'Distruggi {n} sciami',en:'Destroy {n} swarm drones'},{t:'k',r:'scarabeo',n:[25,50],it:'Distruggi {n} scarabei',en:'Destroy {n} beetles'},
  {t:'k',r:'corazzato',n:[4,8],it:'Distruggi {n} corazzati',en:'Destroy {n} armored foes'},{t:'k',r:'torretta',n:[6,12],it:'Distruggi {n} torrette',en:'Destroy {n} turrets'},
- {t:'c',n:[400,900],it:'Raccogli {n} monete',en:'Collect {n} coins'},{t:'r',n:[6,12],it:'Apri {n} casse',en:'Open {n} crates'},
+ {t:'c',n:[400,900],it:'Guadagna {n} monete',en:'Earn {n} coins'},{t:'r',n:[6,12],it:'Apri {n} casse',en:'Open {n} crates'},
  {t:'b',n:[1,2],it:'Sconfiggi {n} boss',en:'Defeat {n} bosses'},{t:'g',n:[1,3],it:'Attraversa {n} varchi',en:'Go through {n} gates'}];
-function objNew(ex){const L=OBJT.filter(o=>!ex.some(x=>x.t===o.t&&x.r===o.r)),o=L[Math.floor(Math.random()*L.length)],k=(SV.planets-1)*.35+1;
- let n=Math.round(rnd(o.n[0],o.n[1])*(o.t==='c'?PL.coin*k:1));if(o.t==='c')n=Math.round(n/50)*50;return{t:o.t,r:o.r||null,n,p:0,i:OBJT.indexOf(o),rw:Math.round((o.t==='b'?220:o.t==='c'?120:150)*PLANETS[SV.planets-1].coin)}}
-function objFill(){SV.obj=(SV.obj||[]).filter(o=>o&&OBJT[o.i]);while(SV.obj.length<3)SV.obj.push(objNew(SV.obj))}
+function objNew(ex){const L=OBJT.filter(o=>!ex.some(x=>x.t===o.t&&x.r===o.r)),o=L[Math.floor(Math.random()*L.length)],k=1;/* roguelite: premio nella valuta del pianeta scelto (prima contava il piu' avanzato: con tutti i pianeti aperti regalava centinaia di monete) */
+ let n=Math.round(rnd(o.n[0],o.n[1])*(o.t==='c'?PL.coin*k:1));if(o.t==='c')n=Math.round(n/50)*50;return{t:o.t,r:o.r||null,n,p:0,i:OBJT.indexOf(o),rw:Math.round((o.t==='b'?110:o.t==='c'?60:75)*PL.coin)}}
+function objFill(){SV.obj=(SV.obj||[]).filter(o=>o&&OBJT[o.i]&&o.rw<=111*PL.coin);while(SV.obj.length<3)SV.obj.push(objNew(SV.obj))}
 const objTxt=o=>{const T=OBJT[o.i];return(EN?T.en:T.it).replace('{n}',NF(o.n))};
 function objHit(t,r,v){if(!SV.obj||state==='menu')return;for(const o of SV.obj){if(o.done||o.t!==t||(o.r&&o.r!==r))continue;o.p=Math.min(o.n,o.p+(v||1));
  if(o.p>=o.n){o.done=1;SV.coins+=o.rw;if(run&&state!=='menu')SV.rc=(SV.rc||0)+o.rw;SV.earned+=o.rw;toast($t(`Obiettivo completato: ${objTxt(o)} · +${NF(o.rw)} monete`,`Goal complete: ${objTxt(o)} · +${NF(o.rw)} coins`),'good');SND.coinIn&&SND.coinIn()}}}
@@ -2942,14 +2931,14 @@ function update(dt){
   if(!peakDone&&!TUT.on&&phaseT>runLen-6&&branchT<=0){peakDone=true;if(Math.random()<.5){for(let i=0;i<5;i++)spawnE('crate',LANES[i],-44)}else for(const li of[0,4]){const x=LANES[li];for(let i=0;i<7;i++)spawnE('sciame',x,-44-i*1.4,{bx:x,t:i*.35})}SND.wave();dmgNum(0,3,-20,$t('RAFFICA FINALE','FINAL RUSH'),0xffb000,'st')}
   if(TUT.on){tutTick(dt);phaseT-=dt}else{spawnT-=dt;if(spawnT<=0&&phaseT<runLen&&!window.__nosp){pattern();spawnT=earlyN>0?(earlyN--,.6):(branchT>0?rnd(1.6,2.3):rnd(.85,1.5))/Math.sqrt(D.rate)/* nella diramazione del varco circa meta' dei nemici */}}
   if(!gateDone&&phaseT>runLen*gateAt){gateDone=true;const gx=LANES[rint(0,4)];gate.visible=true;gate.position.set(gx,0,-60);GT.bar.scale.set(1,1,1);GT.open=0;gateOn=false;gateWarn=false;
-   if(hasKey()){coinRow(gx,5,-51,1.3);toast($t('Varco in arrivo: entra nella corsia segnata','Gate ahead: drive into the marked lane'),'good')}}
+   if(hasKey()){toast($t('Varco in arrivo: entra nella corsia segnata','Gate ahead: drive into the marked lane'),'good')}}
   if(gate.visible){const pz=gate.position.z;gate.position.z+=S*dt;const z=gate.position.z,gx=gate.position.x,inLane=Math.abs(R.x-gx)<.8;
    for(const e of enemies)if(!e.dead&&!e.d.crate&&!e.d.boss&&!e.gnud&&e.z<-40&&e.z>z&&e.z<z+14&&Math.abs(e.x-gx)<.8){e.gnud=1;e.x=e.bx=gx+(gx<0?1.6:-1.6)}
    if(!hasKey()&&z>-24&&!gateWarn){gateWarn=true;SV.gateSeen=1;dmgNum(gx,2.6,z,$t('CHIAVE: DA ZARKO','KEY: AT ZARKO’S'),0xffb000,'st');toast($t(`Varco chiuso: serve la ${keyName()} del mercante`,`Gate locked: you need the merchant’s ${keyName()}`),'warn')}
    if(pz<0&&z>=0&&!gateOn&&!dying){
     if(inLane&&hasKey()){gateOn=true;objHit('g',null,1);GT.open=.001;branchT=7;fx.flash(gx,1.3,0,0x7dffb0,3,.35);fx.ring(gx,.05,0,0x7dffb0,3.4,.55);fx.spark(gx,1.3,0,0x7dffb0,22,7);shake(.14);fovKick=2.5;SND.gate();setTimeout(()=>SND.branch(),180);lightX(gx,1.5,0,0x7dffb0,3);
      for(const e of enemies)if(!e.dead&&!e.d.crate&&!e.d.boss&&e.z<-6&&Math.random()<.5){e.dead=true;fx.spark(e.x,e.y+.4,e.z,0xc9b8ff,6,4)}/* entrando nel varco si dirada la strada */
-     groundTintGoal.setHex(0xc9b8ff);banner($t('Diramazione','Detour'),$t('Più monete, meno nemici','More coins, fewer enemies'));flashScreen('#c9b8ff',.45,.5)}
+     groundTintGoal.setHex(0xc9b8ff);banner($t('Diramazione','Detour'),$t('I nemici valgono il triplo','Enemies are worth triple'));flashScreen('#c9b8ff',.45,.5)}
     else if(inLane){SND.deny();shake(.06);fx.spark(gx,1.2,0,0xffb000,8,4)}
     else if(hasKey())toast($t('Varco mancato','Gate missed'),'warn')}
    if(z>14)gate.visible=false}
@@ -2966,14 +2955,14 @@ function update(dt){
     const o={w:0},dd=ENEMY[q.ty],dr=q.ty==='torretta'||dd.drop;if(dr)Object.assign(o,{hold:rnd(-17,-10),drop:8,w:1});else if(q.ty==='corazzato')o.hold=rnd(-14,-9);else if(q.ty==='bombarda')o.hold=rnd(-18,-13);else if(dd.holdA)o.hold=rnd(dd.holdA[0],dd.holdA[1]);
     const z=dr?rnd(-17,-10):-40;const e=spawnE(q.ty,q.x,z,o);
     if(dr){e.z=o.hold;fx.marker(q.x,e.z,0xff4d5e,1,.6);SND.fall(q.x)}else{fx.flash(q.x,e.y+.4,z,0xff4fd8,2.2,.35);fx.ring(q.x,.05,z,0xff4fd8,2,.4)}}
-   if(!arena.q.length&&!enemies.some(e=>!e.d.crate&&!e.dead)){if(arena.wave<arena.waves){arena.pause=1.4;AR.vac=2.6;banner($t('Ondata superata','Wave cleared'),'')}else if(!arena.bd){arena.bd=1;AR.vac=2.6;if(SV.planet===4||SV.planet<4){/* Umbra e Ferrox: niente cartello, c'e' la cinematica d'ingresso (vsIntro, wfIntro) */}else if(impCyc()){banner($t('Ascesa','Ascension'),BOSS[SV.planet].name);flashScreen('#5a0008',.6,.9)}else banner($t('Arriva il boss','Boss incoming'),BOSS[SV.planet].name);if(SV.planet>3)SND.ar('bossAlarm',0);spawnE('boss'+SV.planet,0,-46,{w:0})}else if(arena.bd===2){
-     phase='exit';phaseT=0;const b=Math.round(80*PL.coin*(1+cycle*.2));banner($t('Arena superata','Arena cleared'),$t(`+${b} monete bonus`,`+${b} bonus coins`));SV.coins+=b;SV.rc=(SV.rc||0)+b;SV.earned+=b;run.coins+=b;
-     for(let i=0;i<10;i++)setTimeout(()=>flyCoin(rnd(-2,2),1,rnd(-6,-2),1),i*60);wallsDown=wallsT;SND.walls(false);save();SND.arenaClear();setTimeout(()=>SND.coinBig(),500);fireworks()}}}
+   if(!arena.q.length&&!enemies.some(e=>!e.d.crate&&!e.dead)){if(arena.wave<arena.waves){arena.pause=1.4;banner($t('Ondata superata','Wave cleared'),'')}else if(!arena.bd){arena.bd=1;if(SV.planet===4||SV.planet<4){/* Umbra e Ferrox: niente cartello, c'e' la cinematica d'ingresso (vsIntro, wfIntro) */}else if(impCyc()){banner($t('Ascesa','Ascension'),BOSS[SV.planet].name);flashScreen('#5a0008',.6,.9)}else banner($t('Arriva il boss','Boss incoming'),BOSS[SV.planet].name);if(SV.planet>3)SND.ar('bossAlarm',0);spawnE('boss'+SV.planet,0,-46,{w:0})}else if(arena.bd===2){
+     phase='exit';phaseT=0;banner($t('Arena superata','Arena cleared'),'');
+     wallsDown=wallsT;SND.walls(false);save();SND.arenaClear();fireworks()}}}
  }else if(phase==='exit'){
   tS=0;
   /* roguelite: al giro 5 la corsa e' vinta; negli altri il boss lascia 1 oggetto su 3, poi atterra Zarko */
-  if(cycle>=RGN-1){if(phaseT>5&&state==='play'&&!evoQ.length&&(!coins.length||phaseT>9))rgWin();}
-  else if(RG.got!==cycle){if(phaseT>2.3&&!evoQ.length&&(!coins.length||phaseT>6))rgReward()}
+  if(cycle>=RGN-1){if(phaseT>5&&state==='play'&&!evoQ.length&&(!SOUL.n||phaseT>9))rgWin();}
+  else if(RG.got!==cycle){if(phaseT>2.3&&!evoQ.length&&(!SOUL.n||phaseT>6))rgReward()}
   else if(phaseT>.6&&ship.st==='off'){ship.st='land';ship.t=0;shopM.visible=true;shopM.position.set(0,14,-20);shopM.rotation.set(0,0,0);camMode='shop';camK=2.2}
   if(ship.st==='idle'&&ship.t>1.1&&state==='play'&&RG.got===cycle&&cycle<RGN-1)openShop();
  }
@@ -3011,7 +3000,7 @@ function updEntities(dt){
    e.vx=(e.x-ox)/Math.max(dt,1e-4);
    if(d.shoot&&e.z>-34&&e.z<-3&&!e.drop&&e.w>=1&&!e.inv){e.st-=dt*D.fire;e.chg=e.st<.6?1-e.st/.6:0;if(e.st<=0){e.st=d.shoot*rnd(.8,1.25);fireEnemy(e)}}else e.chg=0;
    if(!e.dead&&!d.crate&&e.z>-20&&e.z<2&&Math.random()<dt*2.2)SND.idle(e.type,e.x,e.z);
-   if(!e.passed&&e.z>.2){e.passed=true;if(!d.crate&&Math.abs(e.x-R.x)>=d.r+.5&&Math.abs(e.x-R.x)<3.5)SND.whoosh(e.x,e.type);if(Math.abs(e.x-R.x)<d.r+.5&&!dying){if(d.crate){e.dead=true;fx.debris(e.x,e.y,e.z,[0xb07a3a,0x3a2a18],8,3,.14)}else{hurt(d.dmg,true);killE(e,null)}}}
+   if(!e.passed&&e.z>.2){e.passed=true;if(!d.crate&&Math.abs(e.x-R.x)>=d.r+.5&&Math.abs(e.x-R.x)<3.5)SND.whoosh(e.x,e.type);if(Math.abs(e.x-R.x)<d.r+.5&&!dying){if(d.crate){e.dead=true;fx.debris(e.x,e.y,e.z,[0xb07a3a,0x3a2a18],8,3,.14)}else{e.ram=1;hurt(d.dmg,true);killE(e,null)}}}
    // animazione
    e.pu=Math.max(0,e.pu-dt*5);e.w=Math.min(1,e.w+dt*2.6);
    const k=E.outB(e.w),pu=Math.sin(Math.min(1,e.pu)*Math.PI)*.22*Math.min(1,e.pu+.2);
@@ -3066,17 +3055,6 @@ function updEntities(dt){
   if(!rm&&!dying&&Math.abs(s.z)<.6&&Math.abs(s.x-R.x)<.6){rm=true;
    {hurt(s.dmg,!!s.ex);if(s.ex)explode(s.x,.6,0,0xff9a2f,.6);else{eFlash(s.x,.7,0,0xff3b4a,1,.12);fx.spark(s.x,.7,0,0xff6a5a,6,4)}}}
   if(rm){put(s.k,s.m);eshots.splice(i,1)}}
- const vzC=phase==='arena'||phase==='exit'?4.5:Math.max(S,4.5),mag=passive('rottame'),vac=((phase==='exit'&&phaseT>.5)||(phase==='arena'&&AR.vac>0))&&!dying;if(AR.vac>0)AR.vac-=dt;/* raccolta automatica anche a fine di ogni ondata dell'arena (richiesta utente) */
- if(vac&&coins.length){R.vac=(R.vac||0)+dt;if(Math.random()<dt*14)fx.glow(R.x+rnd(-.6,.6),rnd(.3,1.2),rnd(-.4,.4),0xffe27a,.12,.3,{vy:1});if(!R.vacOn){R.vacOn=1;SND.ar&&SND.mk('vac');fx.ring(R.x,.05,0,0xffe27a,3.2,.5);}}else R.vacOn=0;
- for(let i=coins.length-1;i>=0;i--){const c=coins[i];
-  if(vac){c.air=false;c.vt=(c.vt||0)+dt;const k=1.5+c.vt*c.vt*14,px=c.x,pz=c.z;c.x=damp(c.x,R.x,k,dt);c.z=damp(c.z,0,k,dt);c.y=.55+Math.sin(Math.min(1,c.vt*1.4)*Math.PI)*1.2;if(Math.random()<.6)FXG.add({x:px,y:c.y,z:pz,vx:0,vy:0,vz:0,life:.22,s0:.1,s1:0,c:CC(0xffe27a),scroll:0});if(Math.random()<dt*3)SND.magnet()}
-  else if(c.air){c.vy-=22*dt;c.x+=c.vx*dt;if(c.x>COINX||c.x<-COINX){c.x=clamp(c.x,-COINX,COINX);c.vx*=-.35}c.y+=c.vy*dt;c.z+=(c.vz+S)*dt;if(c.y<.55&&c.vy<0){if(c.vy<-3){c.vy*=-.38;c.vx*=.5;c.vz*=.5;SND.coinBounce()}else{c.air=false;c.y=.55}}}
-  else{c.z+=vzC*dt;c.y=.55+Math.sin(T*5+c.ph)*.07}
-  if(mag&&c.z>-8&&c.z<1&&Math.abs(c.x-R.x)<3&&Math.abs(c.x-R.x)>.2){c.x=damp(c.x,R.x,5,dt);if(Math.random()<dt*10)fx.glow(c.x,c.y,c.z,0x37e0ff,.08,.25)}
-  c.m.position.set(c.x,c.y,c.z);c.m.rotation.y+=dt*(c.air?14:4);
-  if(Math.random()<dt*.6)fx.glow(c.x+rnd(-.2,.2),c.y+.2,c.z,0xfff3b0,.12,.25,{sq:[1,1,1]});
-  if(!dying&&!c.air&&Math.abs(c.z)<.75&&Math.abs(c.x-R.x)<1&&(!vac||Math.abs(c.y-.55)<.9)){const cv=ZB.active.oro?Math.round(c.v*1.5):c.v;SV.coins+=cv;SV.rc=(SV.rc||0)+cv;SV.earned+=cv;run.coins+=cv;rgCoin();objHit('c',null,cv);coinCombo=T-coinT<.7?coinCombo+1:0;coinT=T;SND.coin(coinCombo,vac?.5:1);coinPop(cv);eFlash(c.x,c.y,c.z,0xffe27a,.8,.15);fx.ring(c.x,c.y,c.z,0xffe27a,.7,.25);fx.spark(c.x,c.y,c.z,0xffe27a,3,3);flyCoin(c.x,c.y,c.z);if(c.t>=2)coinRare(c,cv);put(c.k,c.m);coins.splice(i,1);continue}
-  if(c.z>6){put(c.k,c.m);coins.splice(i,1)}}
 }
 const EKC={ei:[0xdff6ff,0x9ff3ff,'oct',.3],ea:[0xd8ff3c,0x8ad62a,'sph',.26],el:[0x2a1a17,0xff6a00,'dode',.5],ev:[0xff7ae0,0xa020ff,'oct',.3]};
 const BLKM=()=>MC.blk||(MC.blk=new THREE.MeshBasicMaterial({color:0x140808}));
@@ -3604,7 +3582,6 @@ function shadowsPass(){
  RNG.count=rgN;RNG.instanceMatrix.needsUpdate=true;if(RNG.instanceColor)RNG.instanceColor.needsUpdate=true;WARN.count=wnN;WARN.instanceMatrix.needsUpdate=true;
  if(R.g.visible&&state!=='menu')shadow(R.x,0,.85,R.y);
  for(const e of enemies)if(!e.dead&&e.m.visible)shadow(e.x,e.z,e.d.r*1.25*Math.min(1,e.m.scale.x),e.y+e.drop);
- for(const c of coins)shadow(c.x,c.z,.22*COINS[c.t||0],c.y);
  for(const s of shots)if(s.mort)shadow(s.x,s.z,.35,s.y);
  for(const s of eshots)shadow(s.x,s.z,s.ex?.3:.22,s.y);
 }
@@ -5185,7 +5162,7 @@ function gameOver(how){const win=how==='win',quit=how==='quit',R0=run,pl=SV.plan
  ui('oGoal').innerHTML=`<small>${$t('LA TUA CORSA','YOUR RUN')}</small><div class="gp">${[...Array(RGN)].map((_,i)=>`<i class="${i<c-(win?0:1)?'f':''}${!win&&i===c-1?' n':''}"></i>`).join('')}</div><div class="bld">${rgBuild()||`<p>${$t('Solo il blaster: il primo oggetto arriva col primo boss.','Just the blaster: the first item comes with the first boss.')}</p>`}</div>`;
  const k=how?null:hitName(lastHit),od=ui('oDeath');od.hidden=!k;if(k)od.innerHTML=`<div><small>${$t('DISTRUTTO DA','DESTROYED BY')}</small><b>${k.n}</b>${k.tip?`<p>${k.tip}</p>`:''}</div>`;
  const mm=Math.floor(R0.t/60),ss=String(Math.floor(R0.t%60)).padStart(2,'0');
- const st=[[$t('TEMPO','TIME'),mm+':'+ss],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),R0.kills],[$t('MONETE RACCOLTE','COINS COLLECTED'),R0.coins,1],[$t('OGGETTI','ITEMS'),(R0.it||[]).length]];
+ const st=[[$t('TEMPO','TIME'),mm+':'+ss],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),R0.kills],[$t('MONETE OTTENUTE','COINS EARNED'),R0.coins,1],[$t('OGGETTI','ITEMS'),(R0.it||[]).length]];
  ui('oStats').innerHTML=st.map((s,i)=>`<div class="px" style="animation-delay:${.15+i*.08}s"><small>${s[0]}</small>${s[2]?'<i class="cn"></i>':''}<b>${i?0:s[1]}</b></div>`).join('');
  ui('oStats').querySelectorAll('b').forEach((b,i)=>{if(i)setTimeout(()=>countUp(b,st[i][1],''),200+i*90)});
  /* vittoria: si puo' volare subito al pianeta dopo */
@@ -6618,7 +6595,7 @@ function arTick(dt){
  arHzUpd(dt);wormTick(dt);vineTick(dt);vfTick(dt);arBossUI(dt);
  const c=AR.chain;if(c){c.t+=dt;if(c.t>=.11){c.t=0;c.n--;const x=c.x+rnd(-2,2),y=rnd(.5,3.5),z=c.z+rnd(-1.2,1.2),k=rnd(.6,1.2);explode(x,y,z,pick(BOSS[c.pl].lane),k,{debris:BOSS[c.pl].deb});SND.boom(x,z,1,true);shake(.12);if(c.n>0)HAPT.bossPop((k-.6)/.6);
    if(c.n<=0){AR.chain=null;explode(c.x,1.5,c.z,ARACC[c.pl],2,{debris:BOSS[c.pl].deb});fx.ring(c.x,.06,c.z,0xffffff,9,.7);fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
-    for(let i=0;i<24;i++)spawnCoin(c.x+rnd(-2,2),c.z+rnd(-1,1)+6,coinVal()*2,true);banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.imp){impUnlock();/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4);flashScreen('#3a0004',.55,1);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
+    banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.imp){impUnlock();/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4);flashScreen('#3a0004',.55,1);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
 }
 function arClear(){wormClear();vineClear();vfClear();vsSky(1);if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
 function arRings(){vsRings();for(const h of AR.hz){if(h.t<0)continue;const u=h.u||0,bl=Math.abs(Math.sin(u*u*Math.PI*7))>.35;ring(h.x,h.z,1.1*(1.25-.25*u),0xff2a2a);if(bl||u>.8)ring(h.x,h.z,1.32*(1.25-.25*u),0xff2a2a);ring(h.x,h.z,Math.max(.08,1.05*u),0xff2a2a);warnAt(h.x,1.35+Math.sin(T*9)*.1,h.z)}}
@@ -6627,7 +6604,7 @@ function arRings(){vsRings();for(const h of AR.hz){if(h.t<0)continue;const u=h.u
 /* ================= MERCANTE ZARKO: dialoghi, anteprima, fedeltà, scorte ================= */
 const ZBD={
  scudo:{name:'Scudo d’emergenza',desc:'Riparti con uno scudo che assorbe i colpi',price:110,col:0xffd76a},
- oro:{name:'Contratto d’oro',desc:'Monete raccolte ×1,5 per tutto il prossimo giro',price:150,col:0xffe23a},
+ oro:{name:'Contratto d’oro',desc:'I nemici distrutti valgono ×1,5 monete per tutto il prossimo giro',price:150,col:0xffe23a},
  kit:{name:'Kit di salvataggio',desc:'Sotto il 20% di salute ti ripara del 40%, una volta',price:130,col:0x7dffb0},
  over:{name:'Overclock',desc:'Cadenza di fuoco +25% per tutto il prossimo giro',price:170,col:0xff6ec7},
 };
@@ -6655,7 +6632,7 @@ const ZK={
    'Le macchine di Halvar non vanno mai in pensione. Tu però puoi andare in vantaggio.','La sabbia di Ferrox entra dappertutto. Nei miei prezzi no: quelli sono sigillati.',
    'Ho un debole per Ferrox: qui la ruggine fa tendenza.','Un rover tutto intero su Ferrox? Raro come un mio sconto.','Le trivelle qui sotto non dormono mai. Neanche io, se c’è da vendere.'],
   ['Brrr! Su Nivalis la merce si conserva benissimo. Anche i clienti.','Scaglie congelate, prezzi caldi. Dai un’occhiata!','Il ghiaccio rallenta tutto, tranne i miei affari.',
-   'Tieni il motore acceso: qui il freddo morde più delle bestie.','Il ghiaccio fa scivolare tutto. Soprattutto le monete verso di me.',
+   'Tieni il motore acceso: qui il freddo morde più delle bestie.','Il ghiaccio fa scivolare tutto. Soprattutto le tue monete verso di me.',
    'Ho lasciato le bibite fuori dal frigo. Su Nivalis bastano trenta secondi.','Hai la brina sui fari. Ti dona, ma ci vedi meglio senza.','Sono un rettile: sotto zero divento lento. Per i resti, intendo.'],
   ['Attento alle spore, cingolato. Qui si respirano solo affari.','Viridia: qui tutto morde, tranne i miei sconti.','Le piante carnivore odiano i mercanti. Io odio i saldi.',
    'Non accarezzare niente: qui tutto ha i denti. Anche i fiori. Soprattutto i fiori.','Stamattina ho dovuto potare il bancone tre volte.',
@@ -6752,7 +6729,7 @@ const ZK={
   boost:['Scorta caricata. Si attiva appena riparti.','Pronta per il prossimo giro. Te ne accorgerai.']},
  big:['Che acquisto! Stasera il mio cocktail avrà l’ombrellino.','Grazie! Con questo ci pago la manutenzione dell’astronave. E una lente nuova per gli occhialoni.'],
  lastCoins:['Ti restano {monete} monete. Coraggioso. O incosciente.','Hai speso quasi tutto. Mi piaci, cingolato.'],
- poor:['Niente monete, niente merce. Le regole sono regole.','Il tuo portafoglio piange, cingolato.','Ti mancano {manca} monete. Vai a raccoglierle, ti aspetto.',
+ poor:['Niente monete, niente merce. Le regole sono regole.','Il tuo portafoglio piange, cingolato.','Ti mancano {manca} monete. I nemici là fuori ne sono pieni.',
   'Mancano {manca} monete. Non faccio credito: l’ultimo cliente a credito è nel cimitero di rottami.','Sono un mercante, non un ente benefico. Mancano {manca} monete.'],
  reroll:['Vediamo cosa c’è in fondo alla stiva...','Merce nuova, appena scaricata!','Ho trovato altra roba sotto il bancone.','Rimescolo tutto. Anche le offerte.'],
  rerollMany:['Ancora? La stiva non è infinita. Il tuo portafoglio nemmeno.','Stai cercando qualcosa di preciso, eh? Lo vedo dagli occhi. Dai fari.','A questo ritmo mi svuoti la nave. Continua pure.'],
@@ -6775,7 +6752,7 @@ const ZK={
   'La tendina a lato mette in pausa: dentro ci sono le armi e gli oggetti che hai.','Le armi crescono sparando: più colpi a segno, più livelli.',
   'Al Lv.5 e al Lv.10 ogni arma si evolve. Vale la pena insistere.','Certi oggetti insieme fanno scintille. Se vedi scritto COMBO, pensaci.',
   'I nemici distrutti dagli oggetti fanno crescere la tua arma lo stesso.','Lo scudo d’emergenza si ricarica solo qui. Pensaci prima del boss.',
-  'Le monete rare hanno il centro colorato. Valgono di più: inseguile.','Il giro duro paga di più: +50% monete. Se sei messo bene, conviene.',
+  'Ogni nemico che distruggi ti lascia le sue monete. Se ti sbatte addosso, no.','Il giro duro paga di più: +50% monete. Se sei messo bene, conviene.',
   'Più spendi da me, più sconto ottieni. È la mia unica debolezza.','Se ti colpisce qualcosa di strano, guarda in basso a sinistra: c’è scritto cosa ti ha fatto.'],
  chat:['Mio nipote voleva fare il mercante. Ora fa il pilota. Gli ho venduto io la nave, ovviamente.','Gli occhialoni? Li porto da quando ho parcheggiato in un anello di asteroidi. Lui era più duro.',
   'Sai perché ho la camicia a fiori? Perché le macchie di olio non si vedono.','Una volta ho venduto un buco nero a un buco nero. Non ha più pagato.',
@@ -6783,7 +6760,7 @@ const ZK={
   'Ho un concorrente su Umbra. Vende le stesse cose al doppio. Lui però è un’ombra: non lo vede nessuno.','Lucido questo bicchiere da tre anni. Un giorno ci verserò qualcosa.',
   'Il mio motto: chi spende sorride, chi risparmia… risparmia. Anche quello va bene.','Lo sai che le mie scaglie cambiano colore quando faccio un affare? Guarda bene. Visto? No? Compra qualcosa.',
   'Questa nave ha quattro motori, una cassa e un mercante. In ordine di importanza: la cassa.','Non dormo mai. Dormire costa ore, e le ore costano monete.'],
- bye:['Buona caccia, cingolato!','Torna vivo: i clienti morti non pagano.','Ci vediamo alla prossima sosta!','Vai e fai rumore. Io conto le monete.','Accendi i motori. E ricordati di me quando trovi le monete rare.'],
+ bye:['Buona caccia, cingolato!','Torna vivo: i clienti morti non pagano.','Ci vediamo alla prossima sosta!','Vai e fai rumore. Io conto le monete.','Accendi i motori. E ricordati di me a ogni nemico che cade.'],
  byeLow:['Riparti così malconcio? Coraggioso. Io avrei comprato la riparazione.','Vai pure, ma la salute è bassa. Non dire che non te l’avevo detto.'],
  byeDry:['Riparti con un’arma scarica? Fidati: torna indietro e ricarica.'],
  byeBoost:['Scorte caricate: il prossimo giro parti avvantaggiato.','Con quello che hai preso, il prossimo giro sarà una passeggiata. Quasi.'],
@@ -7009,7 +6986,7 @@ function bxPat(p,z){const L=()=>LANES[rint(0,4)],c=cycle;
  switch(p){
   case 'mantis':for(const i of freeLanes(rint(2,3)))spawnE('mantide',LANES[i],z-rnd(0,4),{ht:rnd(.3,1.4)});break;
   case 'spore':for(const i of freeLanes(c>=2?2:rint(1,2)))spawnE('sporangio',LANES[i],z-rnd(0,3));break;
-  case 'plant':{const li=Math.random()<.5?rint(0,1):rint(3,4),ci=li<2?li+2:li-2;spawnE('carnivora',LANES[li],z);coinRow(LANES[ci],rint(6,8),z+2);break}
+  case 'plant':{spawnE('carnivora',LANES[Math.random()<.5?rint(0,1):rint(3,4)],z);break}
   case 'magma':for(const i of freeLanes(rint(2,3)))spawnE('magmite',LANES[i],z-rnd(0,4),{bt:rnd(.2,1)});break;
   case 'golem':spawnE('golem',LANES[rint(1,3)],z);break;
   case 'phoenix':for(const i of freeLanes(c>=1?2:rint(1,2)))spawnE('fenice',LANES[i],z-rnd(0,4));break;
@@ -7224,8 +7201,9 @@ function rgBoom(q){const wide=rgCombo('brace','nocciolo'),r=q.ice?2:wide?2.9:2.1
  if(q.ice){fx.debris(q.x,q.y,q.z,[0xdff6ff,0x9ff3ff,0xffffff],SV.fx?9:4,5,.13);fx.ring(q.x,.06,q.z,0x9ff3ff,r,.3);SND.rg('ice',q.x,q.z)}
  else{fx.flash(q.x,q.y,q.z,0xff8a3d,r*1.3,.2);fx.ring(q.x,.06,q.z,0xffb347,r,.3);fx.fire(q.x,q.y,q.z,r*.5);fx.spark(q.x,q.y,q.z,0xffb347,7,6);SND.boom(q.x,q.z,.45)}
  for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.hypot(e.x-q.x,e.z-q.z)<r+e.d.r){if(wide&&!e.d.crate)axDot(e,9*u,2,0xff6a00,'@fuoco');hitE(e,dm,'@scoppio')}}
-function rgCoin(){if(!RG.n)return;if(rgHas('salvadanaio')){const e=rgNear(R.x,-2,null,34);if(e&&shots.length<120)addShot('cs',0xffe23a,R.x+rnd(-.3,.3),1,-.4,rnd(-8,8),-8,8*rgU(),'@moneta',{hom:1,tg:e,life:2,tr:9});
-  if(rgHas('paperella')&&++RG.cc>=12){RG.cc=0;rgDuck()}}}
+function rgCoin(n){if(!RG.n||!rgHas('salvadanaio'))return;/* n = schegge secondo la taglia del nemico */
+ for(let i=0;i<n&&shots.length<120;i++){const e=rgNear(R.x,-2,null,34);if(!e)break;addShot('cs',0xffe23a,R.x+rnd(-.3,.3),1,-.4,rnd(-8,8),-8,11*rgU(),'@moneta',{hom:1,tg:e,life:2,tr:9})}
+ if(rgHas('paperella')&&++RG.cc>=8){RG.cc=0;rgDuck()}}
 function rgHurt(){if(!RG.n||dying)return;if(rgHas('cartello')&&!(RG.cd.cart>0)){RG.cd.cart=1.4;const u=rgU();for(let i=0;i<14;i++){const a=i/14*Math.PI*2;addShot('b',0xffb000,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,24*u,'@cartello')}
   RG.clr=Math.max(RG.clr,4);fx.ring(R.x,.06,0,0xffb000,4,.35);dmgNum(R.x,2,0,$t('NON TOCCARE','DO NOT TOUCH'),0xffb000,'st');SND.rg('sign')}}
 /* cuore di riserva: vero = il colpo mortale e' stato annullato */
@@ -7473,12 +7451,11 @@ function loop(now){
  skyOrb.rotation.y+=rdt*.02;skyRing.rotation.z+=rdt*.01;
  if(turn.visible)turn.userData.ring.scale.setScalar(1+.015*Math.sin(T*3));
  efxUpd(vdt,play?S:0);ifxUpd(vdt,play?S:0);emitUpd(vdt);
- FXG.update(vdt,play?S:0);SG.update(vdt,play?S:0);ZAP.update(vdt,play?S:0);FXS.update(vdt,play?S:0);FXD.update(vdt,play?S:0);
+ FXG.update(vdt,play?S:0);SG.update(vdt,play?S:0);ZAP.update(vdt,play?S:0);SOUL.update(vdt);FXS.update(vdt,play?S:0);FXD.update(vdt,play?S:0);
  shadowsPass();SH.count=shN;SH.instanceMatrix.needsUpdate=true;
  if(play||state==='count'||state==='wait'){hudT-=rdt;if(hudT<=0){hudT=.05;hud()}if(barDirty){barDirty=false;renderTab();if(armOpen)renderBar()}}
  updCam(rdt);
  fxTick(rdt,dt,play);
- COINI.sync();
  scene.updateMatrixWorld();HPB.sync();SG.sync(vdt);ZAP.sync();btSync();shopPalTick(rdt);
  window.__fr=(window.__fr||0)+1;if(HNG.on)hgFrame(rdt);else draw(scene,camera);if(window.__fr===1)window.__f1=performance.now();
 }
@@ -7497,7 +7474,6 @@ function dmgNum(x,y,z,v,col,big){if(typeof v==='number'&&!SV.dmgN)return;
  DN.push({el,x:x+(big==='st'||big==='coin'?0:rnd(-.25,.25)),y:yy,y0:yy,z,t:0,lb:big==='st'||big==='coin',big:big==='st'?true:big})}
 function updDN(dt,S){for(let i=DN.length-1;i>=0;i--){const d=DN[i];d.t+=dt;d.y+=dt*(1.5-d.t*1.9);d.z+=S*dt*.6;if(d.t>.85){d.el.style.display='none';DNP.push(d.el);DN.splice(i,1);continue}PV.set(d.x,d.y,d.z).project(camera);const sx=(PV.x*.5+.5)*APP.w,sy=(-PV.y*.5+.5)*APP.h,sc=(d.t<.1?.5+d.t/.1*.8:1.3-Math.min(.3,(d.t-.1)*1.4))*(d.big===true?1.2:1);d.el.style.transform=`translate(${sx|0}px,${sy|0}px) translate(-50%,-50%) scale(${sc.toFixed(2)})`;d.el.style.opacity=d.t>.6?(1-(d.t-.6)/.25).toFixed(2):1}}
 function coinPop(v){coinAcc+=v;coinAccT=.3}
-function coinRare(c,cv){const t=c.t;SND.coinRare(t);if(t>=3)dmgNum(c.x,c.y+.9,c.z,COINT[t].n.toUpperCase()+' +'+cv,0xffe27a,'coin')}
 function casing(){if(++casN%2)return;const p=new V3(.3,.05,-.15).applyMatrix4(R.gun.matrixWorld);FXD.add({x:p.x,y:p.y,z:p.z,vx:rnd(1.5,3),vy:rnd(2.5,4),vz:rnd(.5,2),g:18,life:1.1,s0:.055,s1:0,ease:E.late,vr:rnd(10,20),c:CC(0xd9a441),scroll:1,bounce:1,floor:.02,sq:[1,1,2.4]});SND.casing()}
 function backfire(){const p=R.exh.clone().applyMatrix4(R.ch.matrixWorld);fx.flash(p.x,p.y+.1,p.z,0xff9a2f,.6,.12);fx.spark(p.x,p.y+.1,p.z,0xffb347,5,3,{scroll:0});FXS.add({x:p.x,y:p.y+.1,z:p.z,vx:0,vy:2,vz:.5,drag:1,life:.6,s0:0,s1:.3,ease:E.bell,vr:3,c:CC(0x26282d),scroll:0});LM.position.copy(p);LM.color.setHex(0xff9a2f);LM.intensity=.8;SND.backfire()}
 function fireworks(){for(let i=0;i<6;i++)setTimeout(()=>{if(state!=='play'&&state!=='shop')return;const x=rnd(-4,4),z=rnd(-24,-12),y0=.5,y1=rnd(6,9),col=pick([0xff4d5e,0xffc23d,0x37e0ff,0x7dffb0,0xc6a8ff,0xff8a3d]);
@@ -7621,7 +7597,7 @@ const LGEN={
   telaio:{name:'Bare Frame'},
   rottame:{name:'Scrapyard Shell',tag:'War scrap, welded by hand',
    lore:'Ferrox’s diggers weld it from the plating of vehicles lost in the mine wars. Every patch has a name carved into it: whoever wears it carries the whole convoy along.',
-   pas:'Electromagnet: the coil on the back pulls in coins from the nearby lanes'},
+   pas:'Electromagnet: the coil on the back rips more coins out of enemies (+20%)'},
   brina:{name:'Boreal Refractor',tag:'Observatory lenses cut from eternal ice',
    lore:'Nivalis’ astronomers cut their telescope lenses from eternal ice, which never melts and never chips. When the observatories were buried under the snow, the rescue crews took the lenses down and mounted them on their vehicles: quilted padding against the frost, blizzard lamps and, above the nose, a prism that gathers the aurora’s light until it’s dense enough to stop anything. Just once. Then you wait.',
    pas:'Guard Lens: an aurora prism charges up in 7 s and completely cancels the next hit (shots, explosions, rams)'},
@@ -7727,7 +7703,7 @@ const LGEN={
  },
  BOSS:[{name:'Ironmaw',sub:'Tyrant of Ferrox'},{name:'Crystal Seraph',sub:'Warden of Nivalis'},{name:'Stranglevine',sub:'Heart of Viridia'},{name:'Flayed Wyrm',sub:'Lord of Pyros'},{name:'Vespera',sub:'The Falling Star'}],
  BSMOD:{blindato:{adj:'Armored',txt:'core shields'},vorticoso:{adj:'Whirling',txt:'spiral volleys'},evocatore:{adj:'Summoner',txt:'elite reinforcements'},tempestoso:{adj:'Stormy',txt:'double rain'},martellante:{adj:'Hammering',txt:'wave shots'},impetuoso:{adj:'Reckless',txt:'side charges'},rabbioso:{adj:'Rabid',txt:'early rage'}},
- ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'},oro:{name:'Golden Contract',desc:'Coins collected ×1.5 for the whole next loop'},kit:{name:'Rescue Kit',desc:'Below 20% health it repairs you by 40%, once'},over:{name:'Overclock',desc:'Fire rate +25% for the whole next loop'}},
+ ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'},oro:{name:'Golden Contract',desc:'Destroyed enemies are worth ×1.5 coins for the whole next loop'},kit:{name:'Rescue Kit',desc:'Below 20% health it repairs you by 40%, once'},over:{name:'Overclock',desc:'Fire rate +25% for the whole next loop'}},
  ZTIER:['New customer','Bronze','Silver','Gold'],
 };
 /* Battute di Zarko in inglese: stessa forma di ZK (stessi elenchi, stesse posizioni, stessi segnaposto). */
@@ -7837,7 +7813,7 @@ LGEN.ZK={
   boost:['Supply loaded. It kicks in as soon as you head out.','Ready for the next loop. You’ll notice.']},
  big:['What a purchase! Tonight my cocktail gets the little umbrella.','Thanks! That covers the ship’s maintenance. And a new lens for my goggles.'],
  lastCoins:['You’ve got {monete} coins left. Brave. Or reckless.','You spent almost everything. I like you, tread-head.'],
- poor:['No coins, no goods. Rules are rules.','Your wallet is crying, tread-head.','You’re {manca} coins short. Go collect them, I’ll wait.',
+ poor:['No coins, no goods. Rules are rules.','Your wallet is crying, tread-head.','You’re {manca} coins short. The enemies out there are full of them.',
   'You’re {manca} coins short. I don’t do credit: my last customer on credit is in the scrap graveyard.','I’m a merchant, not a charity. You’re {manca} coins short.'],
  reroll:['Let’s see what’s at the bottom of the hold...','Fresh goods, just unloaded!','Found more stuff under the counter.','I’ll shuffle everything. The deals too.'],
  rerollMany:['Again? The hold isn’t bottomless. Neither is your wallet.','Looking for something specific, huh? I can see it in your eyes. Your headlights.','At this rate you’ll empty my ship. Keep going.'],
@@ -7859,7 +7835,7 @@ LGEN.ZK={
   'The side drawer pauses the game: your weapons and items are in there.','Weapons grow as you shoot: more hits, more levels.',
   'At Lv.5 and Lv.10 every weapon evolves. It’s worth sticking with it.','Some items throw sparks together. When you read COMBO, think it over.',
   'Enemies destroyed by your items still level up your weapon.','The emergency shield can only be restocked here. Think about it before the boss.',
-  'Rare coins have a colored center. They’re worth more: chase them.','A hard loop pays better: +50% coins. Worth it if you’re in good shape.',
+  'Every enemy you destroy leaves you its coins. If it crashes into you, it doesn’t.','A hard loop pays better: +50% coins. Worth it if you’re in good shape.',
   'The more you spend with me, the bigger your discount. It’s my only weakness.','If something weird hits you, look bottom left: it says what it did to you.'],
  chat:['My nephew wanted to be a merchant. Now he’s a pilot. I sold him the ship, of course.','The goggles? I’ve worn them ever since I parked in an asteroid belt. It was harder than me.',
   'Know why I wear a floral shirt? Oil stains don’t show.','Once I sold a black hole to a black hole. Never got paid.',
@@ -7867,7 +7843,7 @@ LGEN.ZK={
   'I’ve got a competitor on Umbra. Sells the same stuff at twice the price. But he’s a shadow: nobody ever sees him.','I’ve been polishing this glass for three years. Someday I’ll pour something into it.',
   'My motto: those who spend, smile. Those who save... save. That’s fine too.','Did you know my scales change color when I close a deal? Look closely. See? No? Buy something.',
   'This ship has four engines, one cash register and one merchant. In order of importance: the register.','I never sleep. Sleep costs hours, and hours cost coins.'],
- bye:['Happy hunting, tread-head!','Come back alive: dead customers don’t pay.','See you at the next pit stop!','Go make some noise. I’ll count the coins.','Fire up the engines. And think of me when you find the rare coins.'],
+ bye:['Happy hunting, tread-head!','Come back alive: dead customers don’t pay.','See you at the next pit stop!','Go make some noise. I’ll count the coins.','Fire up the engines. And think of me whenever an enemy falls.'],
  byeLow:['Heading out that banged up? Brave. I’d have bought the repair.','Off you go, but your health is low. Don’t say I didn’t warn you.'],
  byeDry:['Heading out with an empty gun? Trust me: come back and reload.'],
  byeBoost:['Supplies loaded: you start the next loop with an edge.','With what you bought, the next loop will be a walk in the park. Almost.'],
@@ -7942,15 +7918,15 @@ window.__cg={get gx(){return GX},get rsv(){return {rs:SV.rs,rc:SV.rc||0,coins:SV
   const rt=new V3().setFromMatrixColumn(cam.matrixWorld,0),up=new V3().setFromMatrixColumn(cam.matrixWorld,1);
   ids.forEach((id,r)=>lvs.forEach((L,k)=>{const m=weaponModel(id,L),h=m.userData.halo;if(h)m.remove(h);const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new V3()),ce=b.getCenter(new V3()),s=.82/Math.max(sz.x,sz.y,sz.z);
    const g=new THREE.Group();m.position.copy(ce).multiplyScalar(-1);g.add(m);g.scale.setScalar(s);g.position.copy(rt).multiplyScalar(k-(lvs.length-1)/2).addScaledVector(up,(ids.length-1)/2-r);sc.add(g)}));
-  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},fhAt(id,z0=-70,z1=-8){for(const L of BD){if(!L.m.userData.fh)continue;const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);if(!e||e[0]!==id)continue;const o=L.it.filter(o=>o.z>z0&&o.z<z1).sort((a,b)=>b.z-a.z)[0];return o?[o.side*o.x,o.z,o.side,o.sx]:null}return null},fhSolo(id){for(const L of BD){const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);L.m.visible=!id||!!(e&&(e[0]===id||e[0]===id+'_g'||e[0]===id+'_o'))}for(const o of props)o.visible=!id;return id},erupt(){PYB.et=0;PYB.mt=0;return !!PYB.vol},umBoatNow(){const b=umBoat();b.on=1;b.x=9;b.z=-34;b.v=0;b.s=1;b.g.scale.setScalar(1);b.g.visible=true;return 1},tour(){SV.tourD=0;SV.tourP=1;tourOpen();return 1},tourNext(){TOUR.t0=0;tourNext();return TOUR.st},get tourS(){return {on:TOUR.on,st:TOUR.st,P:SV.tourP,D:SV.tourD}},evoGo(id,f,t){SV.weapons[id]={lvl:t,xp:0,cond:100};SV.sel=id;startEvo({id,from:f,to:t});return 1},fhStats(){return BD.filter(L=>L.m.userData.fh).map(L=>[[...FHB.geo].find(e=>e[1]===L.m.geometry)[0],L.m.geometry.attributes.position.count/3,L.it.length,+L.m.geometry.boundingSphere.radius.toFixed(1)])},zoneSet(k){const v=WVAR[SV.planet][k];WV={...WV0,...v,g:{...WV0.g,...(v.g||{})},rnd:0,src:v};worldApply(SV.planet);return WV.n},nxOffer(){nxAsked=-1;return nxOffer()},get rsv2(){return {st:state,rs:SV.rs,rc:SV.rc,coins:SV.coins,pl:SV.planet,pls:SV.planets,cyc:cycle,ask:!ui('ask').hidden,mv:MV.v,gx:GX.warp}},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},get evo(){return evo},evoCalls(){renderer.info.autoReset=false;renderer.info.reset();draw(evoScene,evoCam);const c=renderer.info.render.calls;renderer.info.autoReset=true;return c},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},
+  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},fhAt(id,z0=-70,z1=-8){for(const L of BD){if(!L.m.userData.fh)continue;const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);if(!e||e[0]!==id)continue;const o=L.it.filter(o=>o.z>z0&&o.z<z1).sort((a,b)=>b.z-a.z)[0];return o?[o.side*o.x,o.z,o.side,o.sx]:null}return null},fhSolo(id){for(const L of BD){const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);L.m.visible=!id||!!(e&&(e[0]===id||e[0]===id+'_g'||e[0]===id+'_o'))}for(const o of props)o.visible=!id;return id},erupt(){PYB.et=0;PYB.mt=0;return !!PYB.vol},umBoatNow(){const b=umBoat();b.on=1;b.x=9;b.z=-34;b.v=0;b.s=1;b.g.scale.setScalar(1);b.g.visible=true;return 1},tour(){SV.tourD=0;SV.tourP=1;tourOpen();return 1},tourNext(){TOUR.t0=0;tourNext();return TOUR.st},get tourS(){return {on:TOUR.on,st:TOUR.st,P:SV.tourP,D:SV.tourD}},evoGo(id,f,t){SV.weapons[id]={lvl:t,xp:0,cond:100};SV.sel=id;startEvo({id,from:f,to:t});return 1},fhStats(){return BD.filter(L=>L.m.userData.fh).map(L=>[[...FHB.geo].find(e=>e[1]===L.m.geometry)[0],L.m.geometry.attributes.position.count/3,L.it.length,+L.m.geometry.boundingSphere.radius.toFixed(1)])},zoneSet(k){const v=WVAR[SV.planet][k];WV={...WV0,...v,g:{...WV0.g,...(v.g||{})},rnd:0,src:v};worldApply(SV.planet);return WV.n},nxOffer(){nxAsked=-1;return nxOffer()},get rsv2(){return {st:state,rs:SV.rs,rc:SV.rc,coins:SV.coins,pl:SV.planet,pls:SV.planets,cyc:cycle,ask:!ui('ask').hidden,mv:MV.v,gx:GX.warp}},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},get evo(){return evo},evoCalls(){renderer.info.autoReset=false;renderer.info.reset();draw(evoScene,evoCam);const c=renderer.info.render.calls;renderer.info.autoReset=true;return c},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},
  /* roguelite: stato, regali e simulazione veloce senza disegno (bot che guida) */
  get rg(){return {st:state,ph:phase,cyc:cycle,it:run&&run.it,w:Object.keys(SV.weapons).map(k=>k+SV.weapons[k].lvl),co:SV.coins,hp:Math.round(hp),k:run&&run.kills,kind:RG.kind,list:RG.list&&RG.list.map(o=>o.id+(o.md?':'+o.md:'')+(o.pr?':'+o.pr:'')),cb:RG.cb.map(c=>c.n[0]),wins:SV.wins,rs:SV.rs&&{cyc:SV.rs.cyc,nx:SV.rs.nx}}},rgGive(...a){for(const id of a)rgGive(id,1);return RG.has},
  rgCheck(){const bad=[];for(const k in RGI){const I=RGI[k];for(const f of['n','d','q'])if(!I[f]||!I[f][0]||!I[f][1])bad.push(k+'.'+f);if(!RGD[k])bad.push(k+' modello')}for(const c of RGC)if(!RGI[c.a]||!RGI[c.b])bad.push('combo '+c.a);return bad.length?bad:'ok'},
- rgSet(o){if(o.cyc!=null)cycle=o.cyc;if(o.coins!=null)SV.coins=o.coins;if(o.hp!=null)hp=o.hp;if(o.x!=null)R.x=R.tx=o.x;return 1},rgPath(){rgPath()},rgPlace(i){clearWorld();rgPlace(i)},rgReward(){rgReward()},rgWin(){rgWin()},
+ rgSet(o){if(o.cyc!=null)cycle=o.cyc;if(o.coins!=null)SV.coins=o.coins;if(o.hp!=null)hp=o.hp;if(o.x!=null)R.x=R.tx=o.x;return 1},rgPath(){rgPath()},rgPlace(i){clearWorld();rgPlace(i)},rgReward(){rgReward()},rgWin(){rgWin()},hitAll(d){for(const e of enemies.slice())hitE(e,d,'blaster')},
  rgStep(sec,skill){const n=Math.round(sec*60);let i=0;const s=skill==null?1:skill;for(;i<n&&state==='play';i++){
    /* bot: sta sulla corsia del nemico piu' vicino e scansa colpi e nemici in arrivo; skill 0..1 = quanto spesso se ne accorge */
    if(i%6===0){let best=0,bs=-1e9;for(const x of LANES){let v=-Math.abs(x-R.x)*.35;for(const e of enemies){if(e.dead||e.inv)continue;const dx=Math.abs(e.x-x);if(dx<.75&&e.z<-3)v+=(e.d.crate?.6:e.d.boss?1.5:1.4)*Math.max(.25,1+e.z/40);if(!e.d.crate&&!e.d.boss&&dx<e.d.r+.7&&e.z>-5&&e.z<1&&Math.random()<s)v-=9}
-      for(const q of eshots){const lx=q.lob&&q.tx!=null?q.tx:q.x+(q.vz>0?q.vx*(-q.z/q.vz):0);if(q.z>-7&&q.z<1&&Math.abs(lx-x)<.95&&Math.random()<s)v-=8}for(const z of EZ)if(Math.abs((z.x||0)-x)<(z.r||1)+.4&&z.z>-3&&z.z<2)v-=5;for(const c of coins)if(Math.abs(c.x-x)<.8&&c.z>-14)v+=.12;if(v>bs){bs=v;best=x}}R.tx=best}
+      for(const q of eshots){const lx=q.lob&&q.tx!=null?q.tx:q.x+(q.vz>0?q.vx*(-q.z/q.vz):0);if(q.z>-7&&q.z<1&&Math.abs(lx-x)<.95&&Math.random()<s)v-=8}for(const z of EZ)if(Math.abs((z.x||0)-x)<(z.r||1)+.4&&z.z>-3&&z.z<2)v-=5;if(v>bs){bs=v;best=x}}R.tx=best}
    touching=true;update(1/60)}touching=false;return [i/60,state]},rgAuto(sel){if(state!=='pick')return state;RG.sel=sel==null?0:sel;const o=RG.list[RG.sel];RG.busy=1;RG.ok(o);return state},rgLeave(){const f=RG.skip&&RG.skip.f;if(f)f();return state},rgPlayNow(){state='play';show(null);S=8},rgStart(){SV.tut=2;SV.rs=null;startRun()},rgEvo(){resumeEvo()},rgHeal(){const it=shopItems.find(i=>i.k==='item'&&zPrice(i)<=SV.coins)||null;const h=shopItems.find(i=>i.k==='heal'&&zPrice(i)<=SV.coins);if(h&&hp<maxHP()*.6){spendC(zPrice(h));hp=Math.min(maxHP(),hp+maxHP()*.5)}else if(it){spendC(zPrice(it));rgGive(it.id,1)}return SV.coins},rgShip(){ship.st='idle';ship.t=2;shopM.visible=true;shopM.position.set(0,0,-20)},perfSplit(){return perfSplit()},get ship(){return ship.st}};
 
 resize();applyLang();applyPlanet(SV.planet);applyLook();mountWeapon();renderMenu();mNav('title',true);tPips();show('menu');ui('hud').hidden=true;ui('load').remove();window.__ready=performance.now();

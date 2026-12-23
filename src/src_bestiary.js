@@ -27,7 +27,7 @@ function bxPat(p,z){const L=()=>LANES[rint(0,4)],c=cycle;
  switch(p){
   case 'mantis':for(const i of freeLanes(rint(2,3)))spawnE('mantide',LANES[i],z-rnd(0,4),{ht:rnd(.3,1.4)});break;
   case 'spore':for(const i of freeLanes(c>=2?2:rint(1,2)))spawnE('sporangio',LANES[i],z-rnd(0,3));break;
-  case 'plant':{const li=Math.random()<.5?rint(0,1):rint(3,4),ci=li<2?li+2:li-2;spawnE('carnivora',LANES[li],z);coinRow(LANES[ci],rint(6,8),z+2);break}
+  case 'plant':{spawnE('carnivora',LANES[Math.random()<.5?rint(0,1):rint(3,4)],z);break}
   case 'magma':for(const i of freeLanes(rint(2,3)))spawnE('magmite',LANES[i],z-rnd(0,4),{bt:rnd(.2,1)});break;
   case 'golem':spawnE('golem',LANES[rint(1,3)],z);break;
   case 'phoenix':for(const i of freeLanes(c>=1?2:rint(1,2)))spawnE('fenice',LANES[i],z-rnd(0,4));break;

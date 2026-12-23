@@ -13,12 +13,13 @@ Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri d
 - Strade: 2-3 a ogni giro. Luoghi: armeria (arma A PAGAMENTO), santuario celestiale (cura + 1 oggetto su 3), sfida a rischio, patto oscuro (a volte dopo un boss, piu' probabile se non ti ha colpito: oggetto fortissimo per vita massima).
 - Oggetti dopo ogni boss e nei luoghi. Passivi (cambiano gli spari, l'aspetto del rover, regole strane: NON semplici numeri) e attivi (uno solo, si ricarica uccidendo). Descrizione breve sempre visibile. Tono: relitti alieni, celestiali, buffi. 100 oggetti nella prima versione completa, trasformazioni con 3 oggetti della stessa famiglia.
 - Zarko non vende armi: oggetti, cure, scorte, chiavi e informazioni; raramente suggerisce una combinazione ("ho sentito dire che sono forti").
+- Le monete NON si raccolgono (23 dicembre 2026): si ottengono uccidendo i nemici, come le anime di Dark Souls.
 - Due valute: monete (solo in corsa) e una seconda risorsa da boss e traguardi per la base. Alla base si sbloccano oggetti e armi trovabili (valuta) e nuovi rover (imprese). Le 5 armature diventano rover-personaggio con potere e oggetto iniziale.
 - Seconda vita solo con un oggetto raro. Salvataggi vecchi azzerati per tutti. Schermata d'evoluzione sempre completa, x2 tenendo premuto.
 - Si costruisce a tappe giocabili, provate dall'utente una alla volta.
 
 ## Tappe
-1. FATTA (2.0.0-prova1): corsa di 5 giri, strade, armeria, santuario, convoglio, blaster + 1 arma, 15 oggetti passivi, 8 combinazioni. In attesa del parere dell'utente.
+1. FATTA (2.0.0-prova2): corsa di 5 giri, strade, armeria, santuario, convoglio, blaster + 1 arma, 15 oggetti passivi, 8 combinazioni. In attesa del parere dell'utente.
 2. Zarko nuovo, patto oscuro, sfida a rischio, chiavi e informazioni, oggetti attivi, circa 50 oggetti.
 3. Base: seconda valuta, rover-personaggio, sblocchi.
 4. 100 oggetti, trasformazioni, equilibrio finale, rilascio.
@@ -29,6 +30,8 @@ Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri d
 - Flusso: boss -> `rgReward` (fase `exit`, `RG.got`) -> Zarko -> RIPARTI -> `rgPath` -> `rgPlace` -> `rgNext`. Al giro 5 `rgWin` -> `gameOver('win')`. `gameOver()` distrutto, `gameOver('quit')` abbandonata.
 - Stato `pick` + `#pick`: schede in basso, piedistalli 3D in alto (`rgStageOn/Off`, `rgTick`, basi in `RGS.b` costruite alla prima visita, materiali ZM/ZG).
 - Effetti: `rgHit` (da `hitE`), `rgKill` (da `killE`), `rgCoin`, `rgHurt`, `rgLethal`, `rgPlay` (ogni passo). Regole: il danno e' in unita' `rgU()` = `D.hp` (vita dei nemici del giro), gli effetti partono A TEMPO (`RG.cd`) e non a ogni colpo, i danni degli oggetti hanno `wid` che comincia con `@` e fanno scattare solo fuoco e gelo (niente catene infinite). MAI togliere elementi da `eshots` dentro `hurt`: usare `RG.clr`.
+- Monete (game.js): nessuna moneta a terra (tolti `spawnCoin`, `coinRow`, `COINI`, aspirazione, monete a rarita'). `coinKill(e,mul)` in `killE` accredita subito `d.coin` x `coinVal()` (`RGCOIN`; boss x3, diramazione x3, contratto d'oro x1,5) e `SOUL.give` fa volare scie di luce dorate nel rover (pool di 26, disegno con `SG`); `SOUL.pend` = parte che il contatore mostra solo all'arrivo. Un nemico che si schianta sul rover (`e.ram`) non da' niente. Casse: esperienza per l'arma (4, rare 14) e le rare riparano l'8%. Gli schemi che erano file di monete ora hanno nemici. Il vecchio capitolo "Monete" di `docs/corsa.md` non vale piu'. Suono `SND.rg('soul')`. Test: `soul.py out.png`.
+- Obiettivi della base: premio in monete della corsa, proporzionato al pianeta scelto (`objNew`).
 - Aspetto: `RGD[id]` modello (stesso sul piedistallo e sul rover), `RGA[id]` posto sul rover, `rgLook`. Per un oggetto nuovo: `RGI`, `RGD`, `RGA`, effetto; controllo `__cg.rgCheck()`.
 - Equilibrio (game.js): `RGH/RGDM` (vita e danno per pianeta, dal primo all'ultimo giro), `RGHC/RGDC` (per giro), `RGXP` (esperienza), `rgPrice`, `runLen`, ondate `[1,1,2,2,3]`. CORROSO = +25% di danno subito. La cassa rara ripara l'8%.
 - Misure (bot, non persone): corsa vinta 7-8 minuti di gioco puro, piu' scelte, soste ed evoluzioni; con abilita' media il bot vince circa 1 corsa su 6 su Ferrox.

@@ -871,6 +871,8 @@ const ARS={
 for(let k=0;k<5;k++)ARS['bossSlam'+k]=function(p){N({d:.6,v:.3,q:['lowpass',2200,120],pan:p,dst:true,rev:.4});T({type:'sine',f:90-k*6,f2:30,d:.5,v:.4});MT({f:[300,1400,600,240,800][k],d:.6,v:.03,pan:p,rev:.4,rat:[1,2.3,3.9]});if(k===1||k===4)tinkle(10,.6,p,.016);if(k===3)grains(10,.6,{v:.04,pan:p,q:['highpass',3500]})};
 
 const RGX={
+ /* scia di monete che entra nel rover: soffio d'aria e nota morbida che sale di poco se ne arrivano molte di fila */
+ soul(){if(!ok('rgs',55))return;const n=performance.now(),k=RGX._t&&n-RGX._t<420?Math.min(9,(RGX._k||0)+1):0;RGX._t=n;RGX._k=k;const s=[0,3,5,7,10,12,15,17,19,22][k];T({type:'sine',f:mf(69+s),d:.22,a:.01,v:.028,rev:.45});T({type:'triangle',f:mf(81+s),d:.12,v:.008,rev:.5});N({d:.14,a:.03,v:.022,q:['bandpass',1500,3200,2]})},
  show(){[0,5,12].forEach((s,i)=>T({t:i*.07,type:'triangle',f:mf(67+s),d:.35,v:.03,rev:.4}));N({d:.3,v:.03,a:.1,q:['bandpass',900,2600,2]})},
  sel(){T({type:'triangle',f:mf(74),f2:mf(79),d:.09,v:.035,rev:.2})},
  take(){[0,7,12,16].forEach((s,i)=>T({t:i*.055,type:'triangle',f:mf(69+s),d:.4,v:.035,rev:.5}));MT({t:.2,f:mf(93),d:.8,v:.012,rev:.5,rat:[1,2,3.01]});T({type:'sine',f:120,f2:55,d:.18,v:.08})},

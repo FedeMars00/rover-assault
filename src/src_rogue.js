@@ -12,7 +12,7 @@ const RGI={
   ic:'<path d="M7 3v7a5 5 0 0 0 10 0V3M12 15v6"/><path d="m13 5-3 4h3l-2 3"/>'},
  nocciolo:{f:'r',col:0xff8a3d,w:1,p:190,n:['Nocciolo instabile','Unstable Core'],d:['I nemici distrutti esplodono e feriscono i vicini.','Destroyed enemies explode and hurt those nearby.'],q:['Non agitare.','Do not shake.'],
   ic:'<circle cx="12" cy="12" r="3.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'},
- salvadanaio:{f:'b',col:0xffb3c6,w:1,p:160,n:['Salvadanaio armato','Loaded Piggy Bank'],d:['Ogni moneta raccolta spara una scheggia al nemico più vicino.','Every coin you grab fires a shard at the nearest foe.'],q:['Il risparmio è una cosa seria.','Saving is serious business.'],
+ salvadanaio:{f:'b',col:0xffb3c6,w:1,p:160,n:['Salvadanaio armato','Loaded Piggy Bank'],d:['Le monete dei nemici distrutti diventano schegge contro il più vicino.','Coins from destroyed enemies turn into shards aimed at the nearest foe.'],q:['Il risparmio è una cosa seria.','Saving is serious business.'],
   ic:'<path d="M4 12c0-3.500 3.500-5.500 8-5.500 5 0 8 2.500 8 5.500 0 2-1 3.500-2.500 4.500V20h-3v-2h-5v2h-3v-3C5 16 4 14 4 12z"/><path d="M10 6.500h4M20 11h2"/><circle cx="8" cy="11" r=".6"/>'},
  custodi:{f:'c',col:0xdff6ff,w:.9,p:210,n:['Luci custodi','Guardian Lights'],d:['Due luci ti girano attorno: fermano i colpi e feriscono chi si avvicina.','Two lights orbit you: they stop shots and hurt anyone close.'],q:['Non dormono mai.','They never sleep.'],
   ic:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5"/><circle cx="3" cy="10" r="1.800" fill="currentColor"/><circle cx="21" cy="14" r="1.800" fill="currentColor"/>'},
@@ -37,7 +37,7 @@ const RGI={
 const RGC=[
  {a:'brace',b:'nocciolo',n:['Reazione a catena','Chain Reaction'],d:['le esplosioni sono più larghe e incendiano','explosions are wider and set fires']},
  {a:'lacrima',b:'tuono',n:['Superconduttore','Superconductor'],d:['i fulmini fanno il doppio ai nemici rallentati e ne colpiscono 5','lightning deals double to slowed foes and hits 5']},
- {a:'salvadanaio',b:'paperella',n:['Stormo d’oro','Golden Flock'],d:['ogni 12 monete parte una paperella','every 12 coins launch a duck']},
+ {a:'salvadanaio',b:'paperella',n:['Stormo d’oro','Golden Flock'],d:['ogni 8 nemici distrutti parte una paperella','every 8 kills launch a duck']},
  {a:'palla',b:'prisma',n:['Sala degli specchi','Hall of Mirrors'],d:['al primo rimbalzo la pallina si sdoppia','the ball splits in two on its first bounce']},
  {a:'custodi',b:'silenzio',n:['Veglia','Vigil'],d:['mentre carichi le luci si allargano e raddoppiano il danno','while you charge, the lights spread and deal double']},
  {a:'sterzata',b:'cartello',n:['Testacoda','Spin-out'],d:['ogni sterzata lancia tre onde invece di una','every swerve launches three waves instead of one']},
@@ -110,8 +110,9 @@ function rgBoom(q){const wide=rgCombo('brace','nocciolo'),r=q.ice?2:wide?2.9:2.1
  if(q.ice){fx.debris(q.x,q.y,q.z,[0xdff6ff,0x9ff3ff,0xffffff],SV.fx?9:4,5,.13);fx.ring(q.x,.06,q.z,0x9ff3ff,r,.3);SND.rg('ice',q.x,q.z)}
  else{fx.flash(q.x,q.y,q.z,0xff8a3d,r*1.3,.2);fx.ring(q.x,.06,q.z,0xffb347,r,.3);fx.fire(q.x,q.y,q.z,r*.5);fx.spark(q.x,q.y,q.z,0xffb347,7,6);SND.boom(q.x,q.z,.45)}
  for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.hypot(e.x-q.x,e.z-q.z)<r+e.d.r){if(wide&&!e.d.crate)axDot(e,9*u,2,0xff6a00,'@fuoco');hitE(e,dm,'@scoppio')}}
-function rgCoin(){if(!RG.n)return;if(rgHas('salvadanaio')){const e=rgNear(R.x,-2,null,34);if(e&&shots.length<120)addShot('cs',0xffe23a,R.x+rnd(-.3,.3),1,-.4,rnd(-8,8),-8,8*rgU(),'@moneta',{hom:1,tg:e,life:2,tr:9});
-  if(rgHas('paperella')&&++RG.cc>=12){RG.cc=0;rgDuck()}}}
+function rgCoin(n){if(!RG.n||!rgHas('salvadanaio'))return;/* n = schegge secondo la taglia del nemico */
+ for(let i=0;i<n&&shots.length<120;i++){const e=rgNear(R.x,-2,null,34);if(!e)break;addShot('cs',0xffe23a,R.x+rnd(-.3,.3),1,-.4,rnd(-8,8),-8,11*rgU(),'@moneta',{hom:1,tg:e,life:2,tr:9})}
+ if(rgHas('paperella')&&++RG.cc>=8){RG.cc=0;rgDuck()}}
 function rgHurt(){if(!RG.n||dying)return;if(rgHas('cartello')&&!(RG.cd.cart>0)){RG.cd.cart=1.4;const u=rgU();for(let i=0;i<14;i++){const a=i/14*Math.PI*2;addShot('b',0xffb000,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,24*u,'@cartello')}
   RG.clr=Math.max(RG.clr,4);fx.ring(R.x,.06,0,0xffb000,4,.35);dmgNum(R.x,2,0,$t('NON TOCCARE','DO NOT TOUCH'),0xffb000,'st');SND.rg('sign')}}
 /* cuore di riserva: vero = il colpo mortale e' stato annullato */
