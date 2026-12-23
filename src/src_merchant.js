@@ -147,7 +147,7 @@ const ZK={
    'La nube di cenere del Cenerario ti toglie la vista. Esci dal cerchio, non aspettare.','La meteora del Golem fa un’onda larga quasi tre corsie. Vai sul bordo opposto.'],
   ['La sfera del Monolite ti attira verso di sé. Allontanati presto, che più è vicina più tira.','Il cristallo del Prisma rimbalza sul bordo e torna sulla tua corsia. Non fidarti dell’angolo.',
    'La crepa dell’Ombra ti risucchia energia e ti rende fragile. Girale intorno.','Lo Spettro serpeggia e sparisce a tratti: segui il cerchio rosso, lui non mente.']],
- tipGen:['I cerchi rossi a terra dicono dove arriva il colpo. Sono i tuoi migliori amici. Dopo di me.','Il bivio dice anche che giro ti aspetta: calmo, normale o duro. Leggilo bene.',
+ tipGen:['I cerchi rossi a terra dicono dove arriva il colpo. Sono i tuoi migliori amici. Dopo di me.','Se vedi un arco sulla strada, passaci sotto: armerie, santuari, resti di chi è caduto. Se non ti va, scansalo.',
   'La tendina a lato mette in pausa: dentro ci sono le armi e gli oggetti che hai.','Le armi crescono sparando: più colpi a segno, più livelli.',
   'Al Lv.5 e al Lv.10 ogni arma si evolve. Vale la pena insistere.','Certi oggetti insieme fanno scintille. Se vedi scritto COMBO, pensaci.',
   'I nemici distrutti dagli oggetti fanno crescere la tua arma lo stesso.','Lo scudo d’emergenza si ricarica solo qui. Pensaci prima del boss.',

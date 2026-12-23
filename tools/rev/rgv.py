@@ -1,4 +1,4 @@
-# schermate del roguelite: python3 rgv.py out.png vista,vista... (premio bivio armeria santuario run drawer shop over hub ar) PL=pianeta LANG2=it
+# schermate del roguelite: python3 rgv.py out.png vista,vista... (premio strada strada2 armeria santuario run drawer shop over hub ar) PL=pianeta LANG2=it
 import asyncio,sys,os
 sys.path.insert(0,'/home/claude/tools')
 from h import *
@@ -21,8 +21,10 @@ async def main():
         await pg.wait_for_timeout(2500);await shot();continue
       if first:await ev("p=>{__cg.setPl(p);__cg.rgStart()}",PL);first=0;await pg.wait_for_timeout(400)
       await ev("()=>{window.__god=1;__cg.rgSet({coins:640,hp:62})}")
-      if v in('premio','bivio','armeria','santuario'):
-        await ev("v=>{v==='premio'?__cg.rgReward():v==='bivio'?(__cg.rgSet({cyc:2}),__cg.rgPath()):__cg.rgPlace(v)}",v);await pg.wait_for_timeout(1700);
+      if v in('strada','strada2'):
+        await ev("v=>{__cg.rgPlayNow();document.getElementById('pick').hidden=true;__cg.killAll();window.__nosp=1;__cg.rgArcs(v==='strada'?['santuario']:['armeria','caduti'])}",v);await pg.wait_for_function("()=>__cg.arcs.length&&__cg.arcs[0][2]>-13",timeout=30000);await shot();await ev("()=>{window.__nosp=0;__cg.rgArcs([])}")
+      elif v in('premio','armeria','santuario'):
+        await ev("v=>{v==='premio'?__cg.rgReward():__cg.rgPlace(v)}",v);await pg.wait_for_timeout(1700);
         if os.environ.get('SEL','1')!='0':await pg.click('.pkr[data-i="1"]')
         await pg.wait_for_timeout(900);await shot()
       elif v.startswith('run'):

@@ -1,4 +1,4 @@
-# flusso vero con i comandi dell'interfaccia: boss -> oggetto -> Zarko -> bivio -> luogo -> giro 2, ripresa della corsa, morte
+# flusso vero con i comandi dell'interfaccia: boss -> oggetto -> Zarko -> giro 2 -> ripresa della corsa -> armeria sotto l'arco, morte
 import asyncio,sys,os
 sys.path.insert(0,'/home/claude/tools')
 from h import *
@@ -21,17 +21,20 @@ async def main():
       elif s=='play':await ev("()=>{__cg.killAll();if(__cg.phase==='arena')__cg.bossKill&&__cg.bossKill()}")
       await pg.wait_for_timeout(1000);t+=1
     print('premio',await st());await pg.mouse.up();await pg.click('.pkr[data-i="0"]');await pg.click('#pkB');await until("()=>__cg.s==='play'");print('preso',await st())
-    await until("()=>__cg.s==='shop'",60000);await pg.wait_for_timeout(800);print('zarko',await st(),await ev("()=>__cg.zit()"));await pg.click('#leaveB');await until("()=>__cg.s==='pick'");print('bivio',await st(),await ev("()=>__cg.rg.list"))
-    # chiusura dell'app al bivio e ripresa
+    await until("()=>__cg.s==='shop'",60000);await pg.wait_for_timeout(800);print('zarko',await st(),await ev("()=>__cg.zit()"));await pg.click('#leaveB');await until("()=>__cg.s==='wait'");print('dopo zarko',await st(),await ev("()=>JSON.stringify(__cg.plan)"))
+    # chiusura dell'app a inizio giro e ripresa: stesso giro, stessi incontri
     await pg.reload();await pg.wait_for_timeout(2500);print('ricaricato',await ev("()=>JSON.stringify(__cg.rsv)"));await ev("()=>{window.__god=1;__cg.lang('it');document.querySelector('[data-go=pl]').click()}");await pg.wait_for_timeout(900);print('goB',await ev("()=>document.getElementById('goB').textContent"));await ev("()=>document.getElementById('goB').click()")
-    await until("()=>__cg.s==='pick'",30000);print('ripresa',await st(),await ev("()=>__cg.rg.list"))
-    i=await ev("()=>__cg.rg.list.findIndex(x=>x.startsWith('armeria'))");await pg.wait_for_timeout(500);await pg.click(f'.pkr[data-i="{i}"]');await pg.click('#pkB');await until("()=>__cg.rg.kind==='armeria'");await pg.wait_for_timeout(600);print('armeria',await ev("()=>__cg.rg.list"),await st())
+    await until("()=>__cg.s==='wait'||__cg.s==='play'",30000);print('ripresa',await st(),await ev("()=>JSON.stringify(__cg.plan)"))
+    # arco dell'armeria preso guidando, con due archi affiancati
+    await pg.mouse.move(195,560);await pg.mouse.down();await until("()=>__cg.s==='play'",20000);await ev("()=>{window.__nosp=1;__cg.killAll()}");await pg.wait_for_timeout(1500)
+    while await ev("()=>__cg.s")=='evo':await ev("()=>__cg.rgEvo()");await pg.wait_for_timeout(600)
+    await ev("()=>{__cg.rgPlayNow();__cg.rgArcs(['caduti','armeria'])}");await until("()=>__cg.arcs.length&&__cg.arcs[0][2]>-25",30000);await pg.screenshot(path='/tmp/fl0.png');await pg.mouse.move(265,560,steps=6);await until("()=>__cg.rg.kind==='armeria'&&__cg.s==='pick'",30000);await pg.mouse.up();await pg.wait_for_timeout(700);print('armeria',await ev("()=>__cg.rg.list"),await st())
     await pg.click('.pkr[data-i="0"]');await pg.click('.pkr[data-i="1"]')
     j=await ev("()=>{const r=__cg.rg;return r.list.findIndex(x=>+x.split(':')[1]<=r.co)}");await pg.click(f'.pkr[data-i="{j}"]');await pg.wait_for_timeout(100)
     if await ev("()=>__cg.s")=='pick':
       try:await pg.click('#pkB',timeout=1500)
       except Exception:pass
-    await until("()=>__cg.s==='wait'");await pg.wait_for_timeout(700);await pg.screenshot(path='/tmp/fl1.png');print('giro2',await st())
+    await until("()=>__cg.s==='wait'");await pg.wait_for_timeout(700);await pg.screenshot(path='/tmp/fl1.png');print('di nuovo in strada',await st())
     await pg.mouse.move(195,560);await pg.mouse.down();await until("()=>__cg.s==='play'");await pg.wait_for_timeout(1500)
     await ev("()=>{window.__god=0;__cg.kill()}");await pg.mouse.up();await until("()=>__cg.s==='over'");await pg.wait_for_timeout(1300);await pg.screenshot(path='/tmp/fl2.png');print('morte',await st());await pg.click('#menuB');await pg.wait_for_timeout(1500);print('base',await st(),await ev("()=>JSON.stringify(__cg.rsv)"))
     print('errs',errs[:5]);await b.close()

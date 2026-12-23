@@ -263,7 +263,7 @@ LGEN.ZK={
    'The Ash Ray’s cloud takes away your sight. Get out of the circle, don’t wait.','The Golem’s meteor sends a wave almost three lanes wide. Go to the far edge.'],
   ['The Monolith’s sphere pulls you in. Get away early: the closer it is, the harder it pulls.','The Prism’s crystal bounces off the edge and comes back to your lane. Don’t trust the angle.',
    'The Shade’s rift drains your energy and leaves you fragile. Drive around it.','The Specter weaves and fades in and out: follow the red circle, it never lies.']],
- tipGen:['The red circles on the ground show where the shot will land. They’re your best friends. After me.','The fork also tells you what loop comes next: calm, normal or hard. Read it well.',
+ tipGen:['The red circles on the ground show where the shot will land. They’re your best friends. After me.','See an arch on the road? Drive under it: armories, shrines, what’s left of the fallen. Don’t feel like it? Go around.',
   'The side drawer pauses the game: your weapons and items are in there.','Weapons grow as you shoot: more hits, more levels.',
   'At Lv.5 and Lv.10 every weapon evolves. It’s worth sticking with it.','Some items throw sparks together. When you read COMBO, think it over.',
   'Enemies destroyed by your items still level up your weapon.','The emergency shield can only be restocked here. Think about it before the boss.',
