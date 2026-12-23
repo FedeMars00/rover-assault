@@ -18,16 +18,16 @@ Object.assign(ICON,{
    Ogni elenco e' una scelta casuale che evita le ultime frasi dette (zPick). */
 const ZK={
  first:['Benvenuto a bordo! Sono Zarko, mercante stellare. Tocca un oggetto e te lo metto sul bancone.',
-  'Le scorte, come lo scudo, valgono per tutto il giro dopo. Le munizioni te le ricarico gratis a ogni sosta.',
+  'Le scorte, come lo scudo, valgono per tutto il giro dopo. Gli oggetti ti restano fino alla fine della corsa.',
   'Più spendi, più sconto ti faccio. Lo so: sono troppo buono per questo mestiere.'],
  /* prima sosta su ogni pianeta: cosa aspettarsi dai nemici del posto */
  plFirst:['Ferrox, la vecchia miniera Halvar. Le macchine lavorano ancora: solo che adesso lavorano contro di te.',
   'Nivalis! Qui tutto quello che ti colpisce ti gela qualcosa: i cingoli, l’arma, l’umore.',
-  'Viridia: ogni pianta vuole morderti o scioglierti. Occhio alle munizioni, l’acido le divora.',
+  'Viridia: ogni pianta vuole morderti o scioglierti. Occhio all’acido: ti corrode la corazza.',
   'Pyros scotta. Guarda i cerchi rossi a terra: lì cadrà qualcosa di incandescente, e presto.',
   'Umbra. Qui il vuoto ti ruba la vista e l’energia. Io resto dietro al bancone, grazie.'],
  hello:[
-  ['Ferrox! Ruggine ovunque, ma i miei prezzi brillano.','Polvere rossa negli ingranaggi? Ho proprio quello che ti serve.','Il deserto ti ha messo sete di armi nuove, vero?',
+  ['Ferrox! Ruggine ovunque, ma i miei prezzi brillano.','Polvere rossa negli ingranaggi? Ho proprio quello che ti serve.','Le armi non le vendo più: per quelle cerca l’armeria.',
    'Le macchine di Halvar non vanno mai in pensione. Tu però puoi andare in vantaggio.','La sabbia di Ferrox entra dappertutto. Nei miei prezzi no: quelli sono sigillati.',
    'Ho un debole per Ferrox: qui la ruggine fa tendenza.','Un rover tutto intero su Ferrox? Raro come un mio sconto.','Le trivelle qui sotto non dormono mai. Neanche io, se c’è da vendere.'],
   ['Brrr! Su Nivalis la merce si conserva benissimo. Anche i clienti.','Scaglie congelate, prezzi caldi. Dai un’occhiata!','Il ghiaccio rallenta tutto, tranne i miei affari.',
@@ -38,7 +38,7 @@ const ZK={
    'L’aria di Viridia fa bene ai polmoni. Ai cingoli un po’ meno.','Se senti un fruscio, non è il vento. Comunque: cosa ti serve?','Ho spruzzato il diserbante sul ponte. Le piante si sono offese a morte.'],
   ['Fa caldo, eh? Il bancone è ignifugo. Il tuo portafoglio no.','Su Pyros si fonde tutto, tranne la mia reputazione.','Lava fuori, affari dentro. Entra, entra!',
    'Ho cotto un uovo sul bancone. Vuoi assaggiare? Costa poco.','Qui la lava scorre come il denaro: veloce e sempre verso il basso.',
-   'Il mio cocktail bolle da solo. Vantaggi del posto.','Su Pyros ogni goccia di sudore costa cara. Le mie armi un po’ meno.','Gli occhialoni si appannano col caldo. Guido a memoria. Più o meno.'],
+   'Il mio cocktail bolle da solo. Vantaggi del posto.','Su Pyros ogni goccia di sudore costa cara. I miei prezzi un po’ meno.','Gli occhialoni si appannano col caldo. Guido a memoria. Più o meno.'],
   ['Nel vuoto nessuno ti sente contrattare. Meglio così.','Umbra mi fa venire i brividi alla coda. Compra in fretta!','Qui persino le ombre hanno debiti con me.',
    'Parla piano: su Umbra anche il silenzio ascolta.','Ho acceso tutte le lucine. Il buio di Umbra le odia, io le adoro.',
    'Qualcosa mi ha fatto l’occhiolino dal vuoto. Spero fosse un cliente.','Su Umbra i conti tornano sempre. Anche quando non dovrebbero.','Le ombre qui hanno fame. Io ho merce. Coincidenze.']],
@@ -48,7 +48,7 @@ const ZK={
   'Distese di brina':'Le distese di brina sembrano tranquille. Sembrano.','Bufera':'Bufera! Ho legato il bancone al ponte. E me al bancone.',
   'Ghiacciaio':'Il ghiacciaio scricchiola. Non è un buon segno, ma fa atmosfera.','Bosco di ghiaccioli':'Nel bosco di ghiaccioli ogni ramo è una lancia. Guida dritto.',
   'Sottobosco':'Nel sottobosco le spore si attaccano a tutto. Pure alle battute.','Giungla profonda':'Giungla profonda: liane, felci e cose che ti guardano dal buio. Se qualcosa brilla, non toccarlo.',
-  'Palude acida':'Palude acida: qui le munizioni si sciolgono a guardarle. Ricarica, ricarica!','Foresta fitta':'Foresta fitta: le cose ti arrivano addosso dai lati. Tieni le corsie libere.',
+  'Palude acida':'Palude acida: qui si sciolgono pure le lamiere. Non fermarti nelle pozze!','Foresta fitta':'Foresta fitta: le cose ti arrivano addosso dai lati. Tieni le corsie libere.',
   'Campi di basalto':'Campi di basalto: i massi qui rotolano da soli. A volte verso di te.','Fiumi di lava':'Fiumi di lava, panorama splendido. Non sporgerti per la foto.',
   'Bocche vulcaniche':'Le bocche vulcaniche sputano lapilli. Dove vedi il cerchio rosso, non restare.','Colonnato nero':'Il colonnato nero: pietra antica, fuoco nuovo. Io vendo entrambi.',
   'Riva cremisi':'Il mare qui è rosso e caldo. Non chiedermi di cosa è fatto: non lo voglio sapere nemmeno io.','Campo delle croci':'Tutte quelle croci di luce... Non toccarle, non contarle, e soprattutto non venderle. Ci ho provato.',
@@ -68,7 +68,7 @@ const ZK={
  crit:['Sei quasi a pezzi! Prima la riparazione, poi gli acquisti. Fidati.','Quella spia rossa lampeggia per te. Riparazione della scocca, adesso.'],
  status:{gelo:'Hai ancora il ghiaccio nei cingoli: sterzerai tardi per un po’.',torpore:'Sei ancora intorpidito. Uscirai lento dalle curve, attento.',visco:'Hai la linfa sui cingoli. Che schifo. Si stacca da sola, tranquillo.',
   fuoco:'Stai ancora fumando! Spegniti prima di toccare la merce.',veleno:'Il veleno è ancora in circolo. Durerà poco, ma ti farà male.',spine:'Hai degli aculei piantati nella scocca. Te li togli tu o te li faccio pagare?',
-  acido:'L’acido ti sta ancora mangiando le munizioni. Ricaricale dopo, non prima.',risucchio:'Il vuoto ti succhia ancora energia. Le munizioni scendono da sole, per ora.',
+  acido:'L’acido ti sta ancora mangiando la corazza. Per ora ogni colpo fa più male.',risucchio:'Il vuoto ti succhia ancora energia. Per ora sei più fragile.',
   emp:'L’EMP ti ha inceppato l’arma. Passa presto, ma intanto spari piano.',gelarma:'Hai l’arma gelata. Spara lenta finché non si scongela.',
   buio:'Hai ancora il buio negli occhi? Strizza i fari, passa.',cenere:'Sei coperto di cenere. Ti presto uno straccio? No, si vende anche quello.',abbaglio:'Sei ancora abbagliato. Guardami bene: sono io, Zarko. Il bello.'},
  rich:['Quante monete! Il mio cuore di rettile batte forte.','Con quel gruzzolo potresti comprarti mezzo negozio. Comincia dalla metà migliore.','{monete} monete? Ti stendo il tappeto rosso. Si paga a parte.'],
@@ -76,10 +76,10 @@ const ZK={
  vet:['Giro {giro} e sei ancora tutto intero. Comincio a credere in te.','Al giro {giro} i clienti di solito sono rottami. Tu no. Interessante.','Giro {giro}! Sei diventato un cliente abituale. I nemici pure, a quanto pare.'],
  noArmor:['Giri ancora col telaio nudo? Hai delle armature nell’hangar, mettine una!','Senza armatura sei una lattina con i cingoli. Indossane una dalla scheda ARMATURE.'],
  homeArmor:['La {armatura} è nata per questo pianeta. Hai gusto.','Con la {armatura} qui sei di casa. Io invece sono di passaggio.'],
- maxW:['La tua {arma} è al massimo. Più di così ti serve un’arma nuova.','{arma} al Lv.10: un’opera d’arte. La mia, visto che te l’ho venduta.'],
- onlyBlaster:['Ancora col blaster? Ti voglio bene, ma ti serve qualcosa di più cattivo.','Il blaster è un classico. Anche le fionde lo erano.'],
- imp:['Senti quel ronzio? Al prossimo giro {boss} si mette l’aureola. Rossa. Non è mai un buon segno.','Giro dell’Ascesa in arrivo: il boss torna più cattivo, più grosso e con un anello che pulsa sulla testa. Ricarica tutto.'],
- impRoute:['Batti il boss asceso e ti si apre la rotta per il prossimo pianeta. Ma prima ricarica: i rottami non comprano niente.'],
+ maxW:['La tua {arma} è al massimo. Più di così serve solo una buona mira.','{arma} al Lv.10: un’opera d’arte. Peccato non avertela venduta io.'],
+ onlyBlaster:['Ancora col blaster? Ti voglio bene, ma passa dall’armeria.','Il blaster è un classico. Anche le fionde lo erano.'],
+ imp:['Senti quel ronzio? Al prossimo giro {boss} si mette l’aureola. Rossa. Non è mai un buon segno.','Giro dell’Ascesa in arrivo: il boss torna più cattivo, più grosso e con un anello che pulsa sulla testa. Preparati bene.'],
+ impRoute:['Batti il boss asceso e ti si apre la rotta per il prossimo pianeta. Ma prima riparati: i rottami non comprano niente.'],
  impWin:['L’hai fatto. L’aureola si è spenta e il cielo è tornato del suo colore. Quasi.','Boss asceso a terra! Ho sentito l’onda d’urto fin qui: mi sono caduti tre bicchieri.'],
  fin:['L’hai riportata tra le stelle. Il cielo di Umbra è muto, per la prima volta. Io... io ti offro tutto il bancone. Quasi tutto.','Fine del viaggio? Macché. Le stelle non stanno mai ferme a lungo. Ma stasera, solo per stasera, hai vinto tu.'],
  impNew:['Nuova rotta aperta! Ti seguo col chiosco, come sempre: dove vai tu, si vende.'],
@@ -107,6 +107,7 @@ const ZK={
   armor:['Questa corazza ha visto tre supernove. Come nuova.','Corazza nuova: più difesa, più salute, e al Lv.3 un potere tutto suo.'],
   evo:['Ancora un ritocco e la tua corazza diventerà leggenda.','Ogni livello aggiunge difesa e salute. Al terzo si sveglia il potere.'],
   heal:['Bulloni nuovi e lamiere lisce: ti rimetto in sesto.','Metà della salute in un colpo solo. Più veloce di un pit stop.'],
+  item:['Questo l’ho trovato in un relitto. Funziona. Credo.','Pezzo unico. Dicono che stia bene con altre stranezze.','Non chiedermi come funziona. Chiedimi quanto costa.'],
   scanner:['Scanner tattico: vedi quanta vita resta a ogni bestia. Niente sorprese, niente sprechi.','Con lo Scanner sai chi è quasi morto. Smetti di sprecare colpi.'],
   gadget:['La chiave apre i varchi verso le diramazioni ricche.','Più monete e più rischi oltre il varco. Una chiave, un pianeta.'],
   scudo:['Uno scudo di riserva. Per quando le cose si mettono male.','Riparti già protetto. I primi colpi rimbalzano, tu sorridi.'],
@@ -121,6 +122,7 @@ const ZK={
   evo:['Evoluzione completata. Senti che profumo di metallo nuovo?','Un livello in più. La tua corazza cresce più in fretta dei miei nipoti.'],
   evo3:['Il potere si è svegliato! Leggi la scheda dell’armatura per sapere cosa fa.','Livello 3: adesso la tua corazza ha un carattere. E che carattere.'],
   scanner:['Ora li leggi come un libro aperto. Un libro che morde.'],
+  item:['Non so bene cosa sia. Ma ti dona.','Tuo fino alla fine della corsa. Poi si vedrà.','Ottimo fiuto. L’ho trovato in un relitto che fischiettava.'],
   heal:['Ecco fatto: come appena uscito di fabbrica.','Ti ho rimesso in piedi. Sui cingoli, per essere precisi.','Lamiere lisce e bulloni stretti. Non rovinarle subito.'],
   gadget:['Con quella chiave nessun varco ti fermerà.','Chiave in tasca: quando vedi il varco verde, entraci.'],
   boost:['Scorta caricata. Si attiva appena riparti.','Pronta per il prossimo giro. Te ne accorgerai.']},
@@ -140,16 +142,16 @@ const ZK={
   ['La Zanna di ghiaccio ti gela i cingoli: sterzi tardi, quindi anticipa le curve.','Il fiocco della Guglia si spezza a metà strada in tre schegge. Non restare nel mezzo.',
    'La tenda d’aurora copre due corsie: la terza è sempre libera. Trovala in fretta.','L’arma gelata spara più lenta per un po’. Se puoi, schiva invece di sparare.'],
   ['Il seme della Testuggine arriva a balzi. Guarda il cerchio rosso, non il seme.','Gli aculei della Spinarola restano piantati e pungono per un po’. Meglio schivarli tutti.',
-   'La pozza della Vescicola corrode le munizioni dell’arma in uso. Non passarci sopra.','La linfa della Carnivora ti incolla i cingoli: muoviti presto e di poco.'],
+   'La pozza della Vescicola corrode la corazza: i colpi fanno più male. Non passarci sopra.','La linfa della Carnivora ti incolla i cingoli: muoviti presto e di poco.'],
   ['Il masso del Basaltoide rotola sulla corsia e ti butta fuori. Cambia corsia prima che arrivi.','Il lapillo della Fumarola cade dove eri: il cerchio rosso ti dice dove.',
    'La nube di cenere del Cenerario ti toglie la vista. Esci dal cerchio, non aspettare.','La meteora del Golem fa un’onda larga quasi tre corsie. Vai sul bordo opposto.'],
   ['La sfera del Monolite ti attira verso di sé. Allontanati presto, che più è vicina più tira.','Il cristallo del Prisma rimbalza sul bordo e torna sulla tua corsia. Non fidarti dell’angolo.',
-   'La crepa dell’Ombra ti risucchia le munizioni. Girale intorno.','Lo Spettro serpeggia e sparisce a tratti: segui il cerchio rosso, lui non mente.']],
- tipGen:['I cerchi rossi a terra dicono dove arriva il colpo. Sono i tuoi migliori amici. Dopo di me.','Puoi scegliere l’arma con cui partire dall’Arsenale della base.',
-  'La tendina delle armi mette in pausa: cambiare arma non costa tempo.','Le armi crescono sparando: più colpi a segno, più livelli.',
-  'Al Lv.5 e al Lv.10 ogni arma si evolve. Vale la pena insistere.','Ogni armatura al Lv.3 ha un potere: lo leggi nell’hangar, col tasto i.',
-  'Se tutte le armi sono a secco resti a fumo. Tieni sempre un’arma carica.','Lo scudo d’emergenza si ricarica solo qui. Pensaci prima del boss.',
-  'Le monete rare hanno il centro colorato. Valgono di più: inseguile.','Il varco verde porta alle diramazioni: più nemici, più monete.',
+   'La crepa dell’Ombra ti risucchia energia e ti rende fragile. Girale intorno.','Lo Spettro serpeggia e sparisce a tratti: segui il cerchio rosso, lui non mente.']],
+ tipGen:['I cerchi rossi a terra dicono dove arriva il colpo. Sono i tuoi migliori amici. Dopo di me.','Il bivio dice anche che giro ti aspetta: calmo, normale o duro. Leggilo bene.',
+  'La tendina a lato mette in pausa: dentro ci sono le armi e gli oggetti che hai.','Le armi crescono sparando: più colpi a segno, più livelli.',
+  'Al Lv.5 e al Lv.10 ogni arma si evolve. Vale la pena insistere.','Certi oggetti insieme fanno scintille. Se vedi scritto COMBO, pensaci.',
+  'I nemici distrutti dagli oggetti fanno crescere la tua arma lo stesso.','Lo scudo d’emergenza si ricarica solo qui. Pensaci prima del boss.',
+  'Le monete rare hanno il centro colorato. Valgono di più: inseguile.','Il giro duro paga di più: +50% monete. Se sei messo bene, conviene.',
   'Più spendi da me, più sconto ottieni. È la mia unica debolezza.','Se ti colpisce qualcosa di strano, guarda in basso a sinistra: c’è scritto cosa ti ha fatto.'],
  chat:['Mio nipote voleva fare il mercante. Ora fa il pilota. Gli ho venduto io la nave, ovviamente.','Gli occhialoni? Li porto da quando ho parcheggiato in un anello di asteroidi. Lui era più duro.',
   'Sai perché ho la camicia a fiori? Perché le macchie di olio non si vedono.','Una volta ho venduto un buco nero a un buco nero. Non ha più pagato.',
@@ -164,7 +166,7 @@ const ZK={
  poke:['Ehi, non toccare la merce! Ah, sei tu.','Uno sconto? No. Ma grazie per aver chiesto.','La coda? Ricresce, grazie.','Mi fai il solletico alle scaglie!',
   'Sì? Hai bisogno? Il bancone è da quella parte.','Sto lucidando il bicchiere. Il cliente può aspettare. Scherzo: il cliente ha sempre ragione. Quasi.'],
  pokeMore:['Tocca ancora e ti faccio pagare il contatto.','Ok, ho capito: sono affascinante. Adesso compra qualcosa.','Hai finito? Questi occhialoni valgono più di tutta la tua scocca.'],
- pokeMax:['Basta! Mi hai storto gli occhialoni. La prossima ricarica costa uguale. Ma sono offeso.'],
+ pokeMax:['Basta! Mi hai storto gli occhialoni. La prossima riparazione costa uguale. Ma sono offeso.'],
  pokeSulk:['Non ti parlo. Compra in silenzio.','Hmpf. Gli occhialoni sono ancora storti, sai?','Il geco è chiuso per offesa. Riapre quando compri qualcosa.','Ancora? Guarda che mordo. In senso commerciale.'],
  loyal:['','Cliente Bronzo! Da oggi ti faccio il 5% di sconto.','Cliente Argento! Il 10% di sconto, solo per te.','Cliente Oro! Il 15%... non dirlo agli altri clienti.'],
  tierHi:['','Il mio cliente Bronzo! Ti tengo da parte la merce migliore. La seconda migliore.','Cliente Argento, che piacere. Ti ho lucidato il bancone.','Cliente Oro! Ti stendo il tappeto rosso. Questa volta gratis.'],
@@ -203,6 +205,7 @@ function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>
 function zIdle(dt){if(state!=='shop'||ZS.talk>0)return;ZS.idle+=dt;
  if(ZS.q.length&&ZS.idle>2.2){ZS.idle=0;zSay(ZS.q.shift(),'think');return}
  if(ZS.nIdle>=3||ZS.idle<(ZS.nIdle?13:8))return;ZS.idle=0;ZS.nIdle++;
+ if(Math.random()<.22){const t=rgRumor();if(t){zSay(t,'think');return}}
  const r=Math.random(),P=SV.planet;zSay(r<.45?zPick(ZK.tip[P]):r<.75?zPick(ZK.tipGen):zPick(ZK.chat),r<.75?'think':'laugh')}
 function zAct(){ZS.idle=0}
 /* presentazione di un oggetto: frase dell'oggetto, piu' una coda se e' in offerta o viene da questo pianeta */
@@ -211,7 +214,7 @@ function zPitch(it){const key=it.k==='weapon'||it.k==='boost'?it.id:it.k,a=ZK.pi
  else if(it.k==='weapon'&&WEAPONS[it.id].pl===SV.planet&&Math.random()<.5)t+=' '+zPick(ZK.pitchHome);
  else if(it.k==='armor'&&ARMORS[it.id].pl===SV.planet&&Math.random()<.5)t+=' '+zPick(ZK.pitchHome);
  return t}
-const ZTIER=[[0,'Nuovo cliente',0],[1500,'Bronzo',.05],[6000,'Argento',.1],[20000,'Oro',.15]];
+const ZTIER=[[0,'Nuovo cliente',0],[300,'Bronzo',.05],[900,'Argento',.1],[2000,'Oro',.15]];
 const ZS={sel:-1,rr:0,mood:'',mt:0,talk:0,ped:null,pv:null,pvT:0,sold:0,idle:0,nIdle:0,q:[],poke:0,tabs:{},rg:0,rgT:0,rgN:0,sulk:0,crook:0,huf:0};
 const ZB={pend:{},active:{}};
 function zTier(){const s=SV.spent||0;let t=0;for(let i=0;i<ZTIER.length;i++)if(s>=ZTIER[i][0])t=i;return t}
@@ -219,36 +222,31 @@ function zDisc(){return ZTIER[zTier()][2]}
 function zPrice(it){return Math.max(1,Math.ceil(it.base*(1-zDisc())))}
 function zSpend(n){const t0=zTier();SV.spent=(SV.spent||0)+n;const t1=zTier();if(t1>t0){setTimeout(()=>{toast($t(`Fedeltà: cliente ${ZTIER[t1][1]}, sconto ${Math.round(ZTIER[t1][2]*100)}%`,`Loyalty: ${ZTIER[t1][1]} customer, ${Math.round(ZTIER[t1][2]*100)}% off`),'good');zSay(ZK.loyal[t1],'laugh');ZS.idle=0;SND.mk('tier');zConfetti()},500)}}
 function zSay(t,mood,o){if(!t)return;t=zFmt(t,o);sayText(t);ZS.talk=t.length*.024+.1;if(mood){ZS.mood=mood;ZS.mt=mood==='laugh'?1.3:mood==='sad'?1.8:2.2}const lz=shopM.userData.r.lz.userData.r.st;if(mood==='happy'||mood==='laugh')lz.happy=.7}
-function zItems(){
- const maxP=SV.planets-1,L=[],pool=[],m=maxHP(),k=PL.coin*(1+.12*cycle);
- if(hp<m)L.push({k:'heal',name:$t('Riparazione scocca','Hull repair'),desc:$t('Ripristina metà della salute','Restores half your health'),base:Math.round(50*PL.coin),ic:'heal',col:0x7dffb0,tag:$t('Salute','Health'),tc:'t4'});
- for(const id of WORDER){const W=WEAPONS[id];if(!SV.weapons[id]&&W.pl<=maxP)pool.push({k:'weapon',id,name:W.name,desc:W.desc,base:W.price,ic:id,col:W.col,tag:$t('Nuova arma','New weapon'),tc:''})}
- for(const id of AORDER){const A=ARMORS[id];if(A.pl<0)continue;const l=SV.armors[id];
-  if(l==null&&A.pl<=maxP)pool.push({k:'armor',id,name:A.name,desc:$t(`Difesa +${Math.round(A.def*100)}% · salute +${A.hp}`,`Defense +${Math.round(A.def*100)}% · health +${A.hp}`),base:A.price,ic:'armor',col:A.glow,tag:$t('Armatura','Armor'),tc:'t2'});
-  else if(l!=null&&l<3)pool.push({k:'evo',id,name:`${A.name} → Lv.${l+1}`,desc:l<2?$t('Difesa +5% · salute +15','Defense +5% · health +15'):$t('Sblocca: ','Unlocks: ')+A.pas,base:Math.round(A.price*[.6,1.2,2.2][l]),ic:'up',col:A.glow,tag:$t('Evoluzione','Upgrade'),tc:'t3'})}
- if(!SV.scan&&SV.planet>=GADGETS.scanner.pl)L.push({k:'scanner',id:'scanner',name:GADGETS.scanner.name,desc:GADGETS.scanner.desc,base:Math.round(GADGETS.scanner.price*PL.coin),ic:'scan',col:0x37e0ff,tag:$t('Accessorio','Gadget'),tc:'t2'});
- if(!hasKey())(SV.gateSeen&&SV.met?x=>L.unshift(x):x=>pool.push(x))({k:'gadget',id:'chiave',name:keyName(),desc:$t(`Apre i varchi di ${PL.name}: vale solo su questo pianeta`,`Opens the gates on ${PL.name}: works on this planet only`),base:Math.round(GADGETS.chiave.price*PL.coin),ic:'key',col:0x37e0ff,tag:$t('Chiave','Key'),tc:'t2'});
- pool.sort(()=>Math.random()-.5);
- /* A5: alla prima sosta in assoluto il Ventaglio e' il primo articolo, a meta' prezzo: un acquisto possibile subito */
- if(!SV.met&&!SV.weapons.ventaglio){const i=pool.findIndex(x=>x.id==='ventaglio');if(i>=0){const v=pool.splice(i,1)[0];v.sale=true;v.base0=v.base;v.base=Math.round(v.base*.5);pool.unshift(v)}}
- const pick4=pool.slice(0,4);
- if(pick4.length&&!pick4[0].sale){const s=pick(pick4);s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
- const bs=Object.keys(ZBD).filter(id=>!ZB.pend[id]).sort(()=>Math.random()-.5).slice(0,cycle>=1?2:1).map(id=>({k:'boost',id,name:ZBD[id].name,desc:ZBD[id].desc,base:Math.round(ZBD[id].price*k),ic:id,col:ZBD[id].col,tag:$t('Scorta','Supply'),tc:'t5'}));
- return L.concat(pick4,bs)}
+function zItems(){/* roguelite: un oggetto, cure, scorte, chiave e scanner (tutto vale solo per la corsa); le armi stanno nell'armeria */
+ const L=[],m=maxHP(),k=PL.coin*(1+.35*cycle);
+ if(hp<m)L.push({k:'heal',name:$t('Riparazione scocca','Hull repair'),desc:$t('Ripristina metà della salute','Restores half your health'),base:Math.round(90*k),ic:'heal',col:0x7dffb0,tag:$t('Salute','Health'),tc:'t4'});
+ for(const id of rgDraw(1)){const I=RGI[id];L.push({k:'item',id,name:rgT(I.n),desc:rgT(I.d),base:Math.round(I.p*1.25*k),ic:'rg_'+id,col:I.col,tag:$t('Oggetto','Item'),tc:''})}
+ const bs=Object.keys(ZBD).filter(id=>!ZB.pend[id]).sort(()=>Math.random()-.5).slice(0,2).map(id=>({k:'boost',id,name:ZBD[id].name,desc:ZBD[id].desc,base:Math.round(ZBD[id].price*.7*k),ic:id,col:ZBD[id].col,tag:$t('Scorta','Supply'),tc:'t5'}));
+ const ex=[];if(!hasKey())ex.push({k:'gadget',id:'chiave',name:keyName(),desc:$t(`Apre i varchi di ${PL.name} fino a fine corsa`,`Opens the gates on ${PL.name} until the run ends`),base:Math.round(110*PL.coin),ic:'key',col:0x37e0ff,tag:$t('Chiave','Key'),tc:'t2'});
+ if(!SV.scan)ex.push({k:'scanner',id:'scanner',name:GADGETS.scanner.name,desc:GADGETS.scanner.desc,base:Math.round(80*PL.coin),ic:'scan',col:0x37e0ff,tag:$t('Accessorio','Gadget'),tc:'t2'});
+ if(ex.length)L.push(pick(ex));
+ const all=L.concat(bs),s=pick(all);if(s){s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
+ return all}
 function zDet(it){
+ if(it.k==='item'){const I=RGI[it.id],c=RGC.filter(c=>c.a===it.id&&rgHas(c.b)||c.b===it.id&&rgHas(c.a));return `<p>${rgT(I.q)}</p>`+c.map(x=>`<p><em>COMBO</em>${rgT(RGI[x.a===it.id?x.b:x.a].n)}: ${rgT(x.d)}</p>`).join('')}
  if(it.k==='weapon'){const W=WEAPONS[it.id],ev=EVOTXT[it.id]||{},wr=W.wear<.1?$t('bassa','low'):W.wear<.3?$t('media','medium'):$t('alta','high');
   return `<div class="st3"><span>${$t('DANNO','DAMAGE')}<b>${W.dmg}</b></span><span>${$t('CADENZA','RATE')}<b>${EN?(1/W.rate).toFixed(1):(1/W.rate).toFixed(1).replace('.',',')}/s</b></span><span>${$t('CONSUMO','AMMO USE')}<b>${wr}</b></span></div>${ev[5]?`<p><em>Lv.5</em>${ev[5]}</p>`:''}${ev[10]?`<p><em>Lv.10</em>${ev[10]}</p>`:''}<p class="org">${$t('Da','From')} ${PLANETS[Math.max(0,W.pl)].name}</p>`}
  if(it.k==='armor'){const A=ARMORS[it.id];return `<div class="st3"><span>${$t('DIFESA','DEFENSE')}<b>+${Math.round(A.def*100)}%</b></span><span>${$t('SALUTE','HEALTH')}<b>+${A.hp}</b></span><span>${$t('LIVELLI','LEVELS')}<b>3</b></span></div><p><em>Lv.3</em>${A.pas}</p>`}
  if(it.k==='evo'){const A=ARMORS[it.id],l=SV.armors[it.id];return `<p><em>${$t('ORA','NOW')}</em>Lv.${l} ${$t('di','of')} 3</p><p><em>${$t('DOPO','NEXT')}</em>${l<2?$t('Difesa +5%, salute +15','Defense +5%, health +15'):A.pas}</p>`}
  if(it.k==='heal')return `<p><em>${$t('SALUTE','HEALTH')}</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} ${$t('su','of')} ${maxHP()}</p>`;
- if(it.k==='scanner')return $t(`<p><em>EFFETTO</em>Barra della vita sopra ogni nemico (non i boss, che l'hanno già in alto)</p><p><em>VALE</em>Su tutti i pianeti, per sempre. Niente livelli</p>`,`<p><em>EFFECT</em>A health bar above every enemy (not bosses: theirs is already at the top)</p><p><em>WORKS</em>On every planet, forever. No levels</p>`);
- if(it.k==='gadget')return $t(`<p><em>USO</em>Attraversa il varco della diramazione: si apre e porta alla strada con più monete e più rischi</p><p><em>VALE</em>Solo su ${PL.name}, per sempre</p>`,`<p><em>USE</em>Drive through the detour gate: it opens onto a road with more coins and more danger</p><p><em>WORKS</em>On ${PL.name} only, forever</p>`);
+ if(it.k==='scanner')return $t(`<p><em>EFFETTO</em>Barra della vita sopra ogni nemico (non i boss, che l'hanno già in alto)</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>EFFECT</em>A health bar above every enemy (not bosses: theirs is already at the top)</p><p><em>WORKS</em>Until the run ends</p>`);
+ if(it.k==='gadget')return $t(`<p><em>USO</em>Attraversa il varco della diramazione: si apre e porta alla strada con più monete e più rischi</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>USE</em>Drive through the detour gate: it opens onto a road with more coins and more danger</p><p><em>WORKS</em>Until the run ends</p>`);
  if(it.k==='boost')return $t(`<p><em>DURATA</em>Tutto il prossimo giro, dalla partenza alla prossima sosta</p>`,`<p><em>LASTS</em>The whole next loop, from the start to the next pit stop</p>`);
  return `<p>${it.desc}</p>`}
 function zItemsHTML(stagger){
  if(!shopItems.length)return `<p class="empty">${$t('Oggi il carico è vuoto.','The hold is empty today.')}</p>`;
  return shopItems.map((it,i)=>{const pr=zPrice(it),full=it.sale?it.base0:it.base,disc=pr<full;
-  return `<div class="it px${it.done?' done':''}${ZS.sel===i?' sel':''}${it.sale?' sale':''}" data-i="${i}" style="${stagger?`animation-delay:${.06+i*.05}s`:'animation:none'}"><span class="ic" style="--ic:${hex(it.col)}">${ICON[it.ic]}</span><div>${it.tag?`<span class="tag ${it.tc||''}">${it.tag.toUpperCase()}</span>`:''}${it.sale?`<span class="tag sl">${$t('OFFERTA −30%','DEAL −30%')}</span>`:''}<b>${it.name}</b><small>${it.desc}</small>${ZS.sel===i?`<div class="det">${zDet(it)}</div>`:''}</div><button class="btn gold buy${!it.done&&SV.coins<pr?' poor':''}" data-i="${i}" ${it.done?'disabled':''}>${it.done?$t('PRESO','BOUGHT'):`${disc?`<s>${full}</s>`:''}<span><i class="cn"></i>${pr}</span>`}</button></div>`}).join('')}
+  return `<div class="it px${it.done?' done':''}${ZS.sel===i?' sel':''}${it.sale?' sale':''}" data-i="${i}" style="${stagger?`animation-delay:${.06+i*.05}s`:'animation:none'}"><span class="ic" style="--ic:${hex(it.col)}">${it.k==='item'?rgIcon(RGI[it.id].ic):ICON[it.ic]}</span><div>${it.tag?`<span class="tag ${it.tc||''}">${it.tag.toUpperCase()}</span>`:''}${it.sale?`<span class="tag sl">${$t('OFFERTA −30%','DEAL −30%')}</span>`:''}<b>${it.name}</b><small>${it.desc}</small>${ZS.sel===i?`<div class="det">${zDet(it)}</div>`:''}</div><button class="btn gold buy${!it.done&&SV.coins<pr?' poor':''}" data-i="${i}" ${it.done?'disabled':''}>${it.done?$t('PRESO','BOUGHT'):`${disc?`<s>${full}</s>`:''}<span><i class="cn"></i>${pr}</span>`}</button></div>`}).join('')}
 function zBarHTML(){const t=zTier(),nx=ZTIER[t+1],s=SV.spent||0,f=nx?clamp((s-ZTIER[t][0])/(nx[0]-ZTIER[t][0]),0,1):1,rc=zRerollCost();
  return `<div class="loy px t${t}"><span class="sti">${ICON.star}</span><div><b>${t?$t('CLIENTE '+ZTIER[t][1].toUpperCase(),ZTIER[t][1].toUpperCase()+' CUSTOMER'):$t('NUOVO CLIENTE','NEW CUSTOMER')}${t?` <em>−${Math.round(ZTIER[t][2]*100)}%</em>`:''}</b><span class="lt"><i style="transform:scaleX(${f})"></i></span><small>${nx?$t(`Spendi ancora ${NF(nx[0]-s)} per ${nx[1]}`,`Spend ${NF(nx[0]-s)} more for ${nx[1]}`):$t('Sconto massimo raggiunto','Top discount reached')}</small></div></div><button class="btn rr${SV.coins<rc?' poor':''}" id="rrB"><span>${$t('RIFORNISCI','RESTOCK')}</span><span><i class="cn"></i>${rc}</span></button>`}
 function zRerollCost(){return Math.max(1,Math.ceil((40+35*ZS.rr)*PL.coin*(1-zDisc())))}
@@ -258,6 +256,7 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
  zAct();if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:pr-SV.coins});toast($t('Monete insufficienti','Not enough coins'),'warn');return}
  spendC(pr);shownCoins=SV.coins;SND.buy();SND.mk('cash');
  if(it.k==='heal'){hp=Math.min(maxHP(),hp+maxHP()*.5);it.done=true}
+ else if(it.k==='item'){rgGive(it.id);it.done=true}
  else if(it.k==='weapon'){SV.weapons[it.id]={lvl:1,xp:0,cond:100};it.done=true;toast($t(`${it.name} aggiunta alla barra armi`,`${it.name} added to your weapons`),'good');lvupIds.add(it.id)}
  else if(it.k==='armor'){SV.armors[it.id]=0;const r=hp/maxHP();SV.worn=it.id;hp=maxHP()*r;applyLook();armorFx();it.done=true;toast($t(`Indossi ${ARMORS[it.id].name}`,`Now wearing ${ARMORS[it.id].name}`),'good')}
  else if(it.k==='evo'){SV.armors[it.id]++;it.done=true;if(SV.worn===it.id){applyLook();armorFx()}if(SV.armors[it.id]===3)toast($t('Effetto passivo sbloccato','Passive power unlocked'),'good')}
@@ -292,7 +291,7 @@ function zInit(){if(ZS.ped)return;const r=shopM.userData.r,p=new THREE.Group();p
  ZS.turn=new THREE.Group();ZS.turn.position.y=.1;p.add(ZS.turn);P('cyl',brass,.3,.03,.3,0,.012,0,ZS.turn);for(let i=0;i<4;i++)P('box',ZM(0x2e1810,.6),.02,.032,.1,Math.cos(i*1.57)*.1,.014,Math.sin(i*1.57)*.1,ZS.turn).rotation.y=-i*1.57;
  ZS.beam={visible:false,material:{color:{setHex(){}}}};
  ZS.pv=new THREE.Group();ZS.pv.position.y=ZDISP.h;p.add(ZS.pv);ZS.ped=p;castAll(p)}
-function zModel(it){const g=new THREE.Group();
+function zModel(it){const g=new THREE.Group();if(it.k==='item'){RGD[it.id](g);g.scale.setScalar(.72);return g}
  if(it.k==='weapon'){const m=weaponModel(it.id,1),b=new THREE.Box3().setFromObject(m),sz=b.getSize(new V3()),c=b.getCenter(new V3()),k=.85/Math.max(sz.x,sz.y,sz.z);m.position.sub(c);g.add(m);g.scale.setScalar(k);g.rotation.y=.6;return g}
  if(it.k==='armor'||it.k==='evo'){const A=ARMORS[it.id],c0=M(A.col[0]),c1=M(A.col[1]),gl=GL(A.glow);P('box',c0,.5,.42,.32,0,0,0,g);P('box',c1,.38,.14,.34,0,.1,.02,g);for(const s of[-1,1])P('box',c1,.2,.14,.36,s*.33,.17,0,g);P('box',gl,.3,.04,.05,0,-.08,.17,g);
   if(it.k==='evo'){P('cone',GL(0x7dffb0),.16,.22,.16,0,.4,0,g);P('box',GL(0x7dffb0),.06,.16,.06,0,.24,0,g)}return g}

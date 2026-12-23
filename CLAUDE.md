@@ -31,6 +31,9 @@ Questo file contiene solo regole, flusso di lavoro e indice. Il dettaglio sta in
 | Anteprima dei link, cache su GitHub Pages | `docs/pubblicazione-web.md` |
 | Tutorial, scelte per il pubblico casual (codici A1..L6), storico | `docs/revisione-giudici.md` |
 
+## RAMO `roguelite` (in corso, leggere prima `docs/roguelite.md`)
+Il gioco sta diventando un roguelite a tappe. Su questo ramo `docs/roguelite.md` prevale su TUTTI gli altri file dove si contraddicono (munizioni, armi comprate da Zarko, armature, partenza avanzata, incasso delle monete, seconda possibilita', giri infiniti). Non unire a `main` e non pubblicare sull'artifact ufficiale finche' l'utente non approva: si pubblica solo sull'artifact di prova (slug in `docs/roguelite.md`), commit e push solo su `roguelite`.
+
 ## Pubblicazione
 
 Il gioco è pubblicato come artifact "Rover Assault":
@@ -50,9 +53,10 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_bestiary.js` | Mostri di Viridia, Pyros e Umbra |
 | `src/src_arena.js` | Scenografie delle arene, pericoli, boss e varianti dei boss |
 | `src/src_merchant.js` | Mercante Zarko |
+| `src/src_rogue.js` | Roguelite: oggetti, combinazioni, luoghi, scelte, flusso della corsa |
 | `src/src_lang.js` | Versione inglese di tutti i dati e delle battute di Zarko (`LGEN`), `applyLang`, `setLang` |
 
-`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) e `LG` (lingua, vicino alla fine del file). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
+`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) e `RG` (roguelite). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
 
 **Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
 

@@ -870,6 +870,22 @@ const ARS={
 };
 for(let k=0;k<5;k++)ARS['bossSlam'+k]=function(p){N({d:.6,v:.3,q:['lowpass',2200,120],pan:p,dst:true,rev:.4});T({type:'sine',f:90-k*6,f2:30,d:.5,v:.4});MT({f:[300,1400,600,240,800][k],d:.6,v:.03,pan:p,rev:.4,rat:[1,2.3,3.9]});if(k===1||k===4)tinkle(10,.6,p,.016);if(k===3)grains(10,.6,{v:.04,pan:p,q:['highpass',3500]})};
 
+const RGX={
+ show(){[0,5,12].forEach((s,i)=>T({t:i*.07,type:'triangle',f:mf(67+s),d:.35,v:.03,rev:.4}));N({d:.3,v:.03,a:.1,q:['bandpass',900,2600,2]})},
+ sel(){T({type:'triangle',f:mf(74),f2:mf(79),d:.09,v:.035,rev:.2})},
+ take(){[0,7,12,16].forEach((s,i)=>T({t:i*.055,type:'triangle',f:mf(69+s),d:.4,v:.035,rev:.5}));MT({t:.2,f:mf(93),d:.8,v:.012,rev:.5,rat:[1,2,3.01]});T({type:'sine',f:120,f2:55,d:.18,v:.08})},
+ go(){T({type:'sawtooth',f:90,f2:220,d:.35,v:.03,q:['lowpass',900]});N({d:.35,a:.08,v:.05,q:['bandpass',500,2200,1.5]});T({t:.1,type:'triangle',f:mf(72),f2:mf(79),d:.2,v:.03,rev:.3})},
+ bless(){[0,7,12,19,24].forEach((s,i)=>T({t:i*.14,type:'sine',f:mf(62+s),d:1.6,a:.15,v:.025,rev:.8,vib:[4,3]}));MT({t:.1,f:mf(86),d:1.8,v:.014,rev:.7,rat:[1,2,2.99,4.02]});N({d:1.4,a:.5,v:.012,q:['highpass',5200],rev:.6})},
+ door(){T({type:'sawtooth',f:62,f2:48,d:.6,v:.05,q:['lowpass',420]});N({d:.5,a:.05,v:.05,q:['bandpass',380,900,2]});MT({t:.45,f:240,d:.4,v:.03,rat:[1,2.7,5.1]});T({t:.45,type:'sine',f:110,f2:45,d:.2,v:.1})},
+ quack(p){if(!ok('rgq',160))return;for(const t of[0,.11])T({t,type:'sawtooth',f:430,f2:300,d:.09,v:.03,pan:p,q:['bandpass',1150,0,4]})},
+ wave(){if(!ok('rgw',140))return;N({d:.2,v:.04,q:['bandpass',1200,3800,2]});T({type:'triangle',f:620,f2:1500,d:.14,v:.015})},
+ zap(p){if(!ok('rgz',160))return;N({d:.16,v:.06,q:['highpass',2600],pan:p});T({type:'square',f:1900,f2:180,d:.12,v:.02,pan:p,q:['lowpass',4200]});N({t:.05,d:.5,v:.03,q:['lowpass',420],pan:p})},
+ ice(p){if(!ok('rgi',90))return;MT({f:rnd(2100,2700),d:.22,v:.014,pan:p,rat:[1,2.3,3.9]});N({d:.09,v:.035,q:['highpass',5000],pan:p})},
+ ward(p){if(!ok('rgo',90))return;MT({f:1500,d:.3,v:.02,pan:p,rat:[1,1.5,2.98]})},
+ sign(){[0,4,7].forEach((s,i)=>T({t:i*.03,type:'square',f:mf(64+s),d:.12,v:.025,q:['lowpass',3000]}));N({d:.2,v:.06,q:['bandpass',1500,0,1]})},
+ ready(){T({type:'sine',f:mf(81),d:.35,v:.03,rev:.6})},
+ lance(){T({type:'sine',f:190,f2:44,d:.3,v:.12});N({d:.3,v:.07,q:['bandpass',2600,500,1]});T({type:'triangle',f:mf(88),f2:mf(64),d:.3,v:.03,rev:.5})},
+};
 const MKS={
  cash(){[0,.07].forEach((t,i)=>MT({t,f:i?2600:2000,d:.4,v:.03,rat:[1,2.4,3.8],rev:.2}));N({d:.06,v:.08,q:['bandpass',3000,0,2]});T({t:.12,type:'square',f:mf(91),d:.12,v:.025,q:['lowpass',6000]})},
  tier(){[0,4,7,12,16].forEach((s,i)=>T({t:i*.07,type:'square',f:mf(76+s),d:.3,v:.03,q:['lowpass',6000],rev:.4}));MT({t:.35,f:mf(100),d:1,v:.02,rev:.5,rat:[1,2,3.01]})},
@@ -968,6 +984,8 @@ const S={
   else if(wid==='fulmine'){grains(4,.12,{v:.03*v,pan:p,q:['highpass',5000]})}
   else if(wid==='aculei'||wid==='gatling'){N({d:.015,v:.03*v,q:['highpass',5000],pan:p})}},
  mk(n){if(!ready||!MKS[n])return;MKS[n]()},
+ /* roguelite: scelte, luoghi e oggetti */
+ rg(n,x,z){if(!ready||!RGX[n])return;RGX[n](x==null?0:P(x))},
  ar(n,x,t){if(!ready||!ARS[n])return;ARS[n](P(x),t)},
  ax(n,x,z){if(!ready||!AXS[n])return;AXS[n](P(x),att(z),x,z)},
  bx(n,x,z){if(!ready||!BXS[n])return;BXS[n](P(x),att(z),x,z)},

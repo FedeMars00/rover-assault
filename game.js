@@ -81,7 +81,7 @@ const ARMORS={
 };
 const AORDER=Object.keys(ARMORS);
 const GADGETS={chiave:{name:'Chiave a impulsi',pl:0,price:700,desc:'Apre i varchi verso le diramazioni ricche'},
- scanner:{name:'Scanner tattico',pl:2,price:1400,desc:'Mostra la barra della vita sopra i nemici, su tutti i pianeti'}};
+ scanner:{name:'Scanner tattico',pl:2,price:1400,desc:'Mostra la barra della vita sopra i nemici'}};
 /* ogni pianeta ha la sua chiave: vale solo sul pianeta dove la compri (SV.keys[pianeta]) */
 const hasKey=()=>!!(SV.keys&&SV.keys[SV.planet]),keyName=i=>$t('Chiave di '+PLANETS[i==null?SV.planet:i].name,PLANETS[i==null?SV.planet:i].name+' Key');
 const ENEMY={
@@ -120,6 +120,67 @@ Object.assign(ENEMY,{
  occhio:{hp:78,spd:2.6,r:.72,y:1.75,xp:4,coin:[4,6],dmg:24,col:0x100620,acc:0x00ff9a,cus:1,boom:0x00ff9a,holdA:[-20,-14]},
 });
 /*BX_DATA_END*/
+/*RG_DATA*/
+/* ROGUELITE: oggetti passivi. n = nome, d = cosa fa (breve, sempre visibile), q = frase, f = famiglia (r relitto, c celeste, b buffo),
+   col = colore, w = peso di comparsa, p = prezzo di base da Zarko. Coppie [italiano, english]. */
+const RGI={
+ prisma:{f:'r',col:0x9ff3ff,w:1,p:170,n:['Prisma incrinato','Cracked Prism'],d:['Mentre spari partono due raggi laterali.','While you fire, two side beams split off.'],q:['È rotto. Per questo funziona.','It’s broken. That’s why it works.'],
+  ic:'<path d="M12 4 21 19H3z"/><path d="M12 9v6M1 8l7 4M23 8l-7 4"/>'},
+ palla:{f:'b',col:0xff6ec7,w:1,p:170,n:['Pallina cosmica','Cosmic Bouncy Ball'],d:['I colpi a segno fanno saltare una pallina da un nemico all’altro.','Your hits send a ball hopping from foe to foe.'],q:['Vietata in dodici sistemi solari.','Banned in twelve solar systems.'],
+  ic:'<circle cx="8" cy="9" r="4.5"/><path d="M12.5 13c1.500 5 3 7 4 7s2-3 4-8"/><path d="M6 7l1.500 1.500"/>'},
+ brace:{f:'r',col:0xff6a00,w:1,p:180,n:['Cuore di brace','Ember Heart'],d:['Ogni colpo a segno incendia il nemico.','Every hit sets the enemy on fire.'],q:['Tiepido al tatto. Per ora.','Warm to the touch. For now.'],
+  ic:'<path d="M12 21C5 16 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 16 12 21z"/><path d="M12 17c-2-1.500-2-3 0-5 2 2 2 3.500 0 5z"/>'},
+ tuono:{f:'c',col:0xfff07a,w:1,p:190,n:['Diapason del tuono','Thunder Fork'],d:['Ogni secondo di fuoco un colpo chiama un fulmine su 3 nemici.','Once a second a hit calls lightning on 3 foes.'],q:['Vibra in si bemolle.','It hums in B flat.'],
+  ic:'<path d="M7 3v7a5 5 0 0 0 10 0V3M12 15v6"/><path d="m13 5-3 4h3l-2 3"/>'},
+ nocciolo:{f:'r',col:0xff8a3d,w:1,p:190,n:['Nocciolo instabile','Unstable Core'],d:['I nemici distrutti esplodono e feriscono i vicini.','Destroyed enemies explode and hurt those nearby.'],q:['Non agitare.','Do not shake.'],
+  ic:'<circle cx="12" cy="12" r="3.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'},
+ salvadanaio:{f:'b',col:0xffb3c6,w:1,p:160,n:['Salvadanaio armato','Loaded Piggy Bank'],d:['Ogni moneta raccolta spara una scheggia al nemico più vicino.','Every coin you grab fires a shard at the nearest foe.'],q:['Il risparmio è una cosa seria.','Saving is serious business.'],
+  ic:'<path d="M4 12c0-3.500 3.500-5.500 8-5.500 5 0 8 2.500 8 5.500 0 2-1 3.500-2.500 4.500V20h-3v-2h-5v2h-3v-3C5 16 4 14 4 12z"/><path d="M10 6.500h4M20 11h2"/><circle cx="8" cy="11" r=".6"/>'},
+ custodi:{f:'c',col:0xdff6ff,w:.9,p:210,n:['Luci custodi','Guardian Lights'],d:['Due luci ti girano attorno: fermano i colpi e feriscono chi si avvicina.','Two lights orbit you: they stop shots and hurt anyone close.'],q:['Non dormono mai.','They never sleep.'],
+  ic:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5"/><circle cx="3" cy="10" r="1.800" fill="currentColor"/><circle cx="21" cy="14" r="1.800" fill="currentColor"/>'},
+ cuore:{f:'c',col:0xff7ac0,w:.35,p:320,n:['Cuore di riserva','Spare Heart'],d:['Una volta sola: se vieni distrutto, torni con metà della vita.','Once only: if you are destroyed, you return with half your health.'],q:['Nella scatola c’è scritto: aprire dopo.','The box says: open later.'],
+  ic:'<path d="M12 20C5 15.500 3.500 12 3.500 9A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 20.500 9c0 3-1.500 6.500-8.500 11z"/><path d="M12 10v5M9.500 12.500h5"/>'},
+ sterzata:{f:'r',col:0x00e5ff,w:1,p:170,n:['Sterzata siderale','Sidereal Swerve'],d:['Ogni cambio di corsia lancia in avanti un’onda tagliente.','Every lane change launches a cutting wave ahead.'],q:['Guidare male è diventato un’arte.','Bad driving is now an art form.'],
+  ic:'<path d="M5 20c0-7 2-10 7-11M12 9l-3-3M12 9l-3 3"/><path d="M15 4c4 3 5 9 2 14M18 3c4.500 4 5.500 12 1.500 18"/>'},
+ drone:{f:'r',col:0x7dffb0,w:1,p:200,n:['Drone orfano','Orphan Drone'],d:['Un drone ti segue e spara insieme a te.','A drone follows you and fires when you do.'],q:['Ha deciso che sei sua madre.','It has decided you’re its mother.'],
+  ic:'<rect x="7" y="9" width="10" height="7" rx="3.500"/><path d="M3 6h6M15 6h6M6 6v3M18 6v3M10 12.500h4"/>'},
+ lacrima:{f:'c',col:0x9ff3ff,w:1,p:170,n:['Lacrima di Nivalis','Tear of Nivalis'],d:['I colpi rallentano. I nemici rallentati, se distrutti, vanno in frantumi.','Hits slow foes. Slowed foes shatter when destroyed.'],q:['Il ghiaccio ricorda.','Ice remembers.'],
+  ic:'<path d="M12 3c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z"/><path d="M12 11v7M9 13l6 3M15 13l-6 3"/>'},
+ cartello:{f:'b',col:0xffb000,w:1,p:160,n:['Cartello «Non toccare»','“Do Not Touch” Sign'],d:['Quando ti colpiscono parte una raffica in ogni direzione.','When you get hit, a burst fires in every direction.'],q:['Nessuno legge mai i cartelli.','Nobody ever reads the signs.'],
+  ic:'<path d="M12 3 20 11 12 19 4 11z"/><path d="M12 19v3M12 7.500v4M12 14v.3"/>'},
+ silenzio:{f:'c',col:0xc6a8ff,w:.9,p:190,n:['Silenzio sacro','Sacred Silence'],d:['Smetti di sparare per caricare: il primo colpo dopo trapassa tutto.','Stop firing to charge: your next shot pierces everything.'],q:['Shhh.','Shhh.'],
+  ic:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.500 9.500v5M14.500 9.500v5"/>'},
+ paperella:{f:'b',col:0xffffff,w:1,p:170,n:['Paperella quantica','Quantum Duck'],d:['Ogni tanto spari una paperella che rimbalza tra i bordi e travolge tutti.','Now and then you fire a duck that bounces wall to wall, flattening everyone.'],q:['Qua e là. Nello stesso momento.','Quack here and quack there. At once.'],
+  ic:'<path d="M4 13c0 4 3 6 8 6s8-2.500 8-7h-5c1.500-1 2-2.300 2-3.500A4 4 0 0 0 9 8.500c0 1.500.5 2.500 1 3.500-2.500 0-4-.5-6 1z"/><path d="M17 8.500h4"/><circle cx="13" cy="8" r=".6"/>'},
+ rugiada:{f:'c',col:0x7dffb0,w:.8,p:190,n:['Rugiada celeste','Heavenly Dew'],d:['Ogni 15 nemici distrutti recuperi un po’ di vita.','Every 15 enemies destroyed you recover some health.'],q:['Una goccia per ogni alba spenta.','One drop for every dawn that went dark.'],
+  ic:'<path d="M4 20C4 11 10 5 20 4c0 10-6 16-16 16z"/><path d="M4 20 13 11"/><circle cx="18" cy="17" r="2"/>'},
+};
+/* combinazioni: due oggetti insieme danno un effetto in piu' (oltre a quelle che nascono da sole) */
+const RGC=[
+ {a:'brace',b:'nocciolo',n:['Reazione a catena','Chain Reaction'],d:['le esplosioni sono più larghe e incendiano','explosions are wider and set fires']},
+ {a:'lacrima',b:'tuono',n:['Superconduttore','Superconductor'],d:['i fulmini fanno il doppio ai nemici rallentati e ne colpiscono 5','lightning deals double to slowed foes and hits 5']},
+ {a:'salvadanaio',b:'paperella',n:['Stormo d’oro','Golden Flock'],d:['ogni 12 monete parte una paperella','every 12 coins launch a duck']},
+ {a:'palla',b:'prisma',n:['Sala degli specchi','Hall of Mirrors'],d:['al primo rimbalzo la pallina si sdoppia','the ball splits in two on its first bounce']},
+ {a:'custodi',b:'silenzio',n:['Veglia','Vigil'],d:['mentre carichi le luci si allargano e raddoppiano il danno','while you charge, the lights spread and deal double']},
+ {a:'sterzata',b:'cartello',n:['Testacoda','Spin-out'],d:['ogni sterzata lancia tre onde invece di una','every swerve launches three waves instead of one']},
+ {a:'drone',b:'tuono',n:['Parafulmine volante','Flying Lightning Rod'],d:['i fulmini partono anche dal drone','lightning also strikes from the drone']},
+ {a:'cuore',b:'rugiada',n:['Miracolo','Miracle'],d:['il cuore ti riporta in vita a piena salute','the heart brings you back at full health']},
+];
+/* luoghi tra un giro e l'altro */
+const RGP={
+ armeria:{col:0xffb000,n:['Armeria abbandonata','Abandoned Armory'],d:['Un’arma su tre, a pagamento.','One weapon of three, for coins.'],
+  ic:'<path d="M3 9h13l2-2h3v6h-8l-1 3H8l-1 4H3z"/><path d="M7 6h7"/>'},
+ santuario:{col:0xffe0a0,n:['Santuario celeste','Celestial Shrine'],d:['Ripara il 40% e dà un oggetto su tre.','Heals 40% and gives one item of three.'],
+  ic:'<ellipse cx="12" cy="5" rx="6" ry="2.200"/><path d="M5 21V11M19 21V11M3 21h18M9 21v-6a3 3 0 0 1 6 0v6"/>'},
+ deposito:{col:0xffe23a,n:['Convoglio abbandonato','Abandoned Convoy'],d:['Monete subito, senza fermarsi.','Coins right away, no stop.'],
+  ic:'<path d="M3 8h18v11H3zM3 12h18M9 8V5h6v3"/><circle cx="12" cy="15.500" r="1.500"/>'},
+};
+const RGM={
+ calmo:{hp:.85,dmg:.9,coin:.85,c:'ok',n:['GIRO CALMO','CALM LOOP'],d:['monete −15%','coins −15%']},
+ normale:{hp:1,dmg:1,coin:1,c:'',n:['GIRO NORMALE','NORMAL LOOP'],d:['','']},
+ duro:{hp:1.18,dmg:1.18,coin:1.5,c:'bad',n:['GIRO DURO','HARD LOOP'],d:['monete +50%','coins +50%']},
+};
+/*RG_DATA_END*/
 const SAYS=['Merce fresca dalla nebulosa, cingolato!','Pago in contanti, vendo in contanti. Niente crediti.','Questa corazza ha visto tre supernove. Come nuova.','Le scaglie si rinnovano, le monete no. Spendi bene.','Ho attraversato mezza galassia per questo carico.','Il prossimo giro sarà più duro. Lo sento nella coda.'];
 const ICON={
  blaster:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="9" width="10" height="7" rx="2"/><path d="M14 12.5h6M7 16v3"/></svg>',
@@ -138,9 +199,11 @@ const ICON={
 
 /* ================= SALVATAGGIO ================= */
 const KEY='cingolo_save_v1';
-const defSave=()=>({coins:0,earned:0,weapons:{blaster:{lvl:1,xp:0,cond:100}},sel:'blaster',armors:{telaio:0},worn:'telaio',gadgets:{},bx:{},planets:1,planet:0,kills:0,best:{},runSpeeds:{},muted:false,mus:true,musV:1,sfx:true,fx:true,eco:false,keys:{},vis:'retino'});
+const defSave=()=>({rgl:1,coins:0,earned:0,weapons:{blaster:{lvl:1,xp:0,cond:100}},sel:'blaster',armors:{telaio:0},worn:'telaio',gadgets:{},bx:{},planets:1,planet:0,kills:0,best:{},runSpeeds:{},muted:false,mus:true,musV:1,sfx:true,fx:true,eco:false,keys:{},vis:'retino'});
 let SV;
-try{const r=localStorage.getItem(KEY);SV=r?Object.assign(defSave(),JSON.parse(r)):defSave()}catch(e){SV=defSave()}
+try{const r=localStorage.getItem(KEY);const o=r?JSON.parse(r):null;SV=Object.assign(defSave(),o||{});
+ /* ROGUELITE: chi arriva da una versione precedente riparte da zero (scelta dell'utente); restano le opzioni, il vecchio salvataggio va in una chiave a parte */
+ if(o&&o.rgl!==1){localStorage.setItem(KEY+'_pre_roguelite',r);const n=defSave();for(const k of['lang','mvol','svol','mus','sfx','musV','fx','eco','vib','armR','steer','dmgN','relax','lowFl','txt','vis','rotHint','tut','tourD','lastVol'])if(o[k]!=null)n[k]=o[k];SV=n;localStorage.setItem(KEY,JSON.stringify(SV))}}catch(e){SV=defSave()}
 if(SV.musV!==1){SV.mus=true;SV.musV=1}
 if(SV.muted){SV.mus=false;SV.sfx=false;SV.muted=false}
 /* volumi 0..100 (prima erano interruttori): migrazione una volta */
@@ -176,7 +239,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='1.1.40 · 2026-12-17';
+const VERSION='2.0.0-prova1 · 2026-12-23';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -194,8 +257,8 @@ const canFast=p=>fastEligible(p,SV.planets,DEV_PL||DEV_CYC,SV.imp&&SV.imp[p]);
 const selectedSpeed=p=>canFast(p)&&SV.runSpeeds[p]===1.5?1.5:1;
 let runSpeed=1;
 /* C2: partenza avanzata verso l'Ascesa: chi ha raggiunto il giro N su un pianeta puo' partire dal giro N-2 (al massimo il 3) */
-const advLoop=p=>Math.min(3,Math.max(1,(SV.best[p]||0)-2)),advOn=p=>!!(SV.adv&&SV.adv[p])&&advLoop(p)>1;
-function renderStartAt(un){const el=ui('startAt'),p=SV.planet,a=advLoop(p);el.hidden=!un||a<2;if(el.hidden)return;const on=advOn(p);
+const advLoop=p=>Math.min(3,Math.max(1,(SV.best[p]||0)-2)),advOn=p=>false;/* roguelite: ogni corsa parte dal giro 1 */
+function renderStartAt(un){const el=ui('startAt'),p=SV.planet,a=advLoop(p);el.hidden=true;return;const on=advOn(p);
  ui('stAdvN').textContent=$t(`GIRO ${a}`,`LOOP ${a}`);el.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.st==='1')===on)));
  ui('startHint').textContent=on?$t(`Parti dal giro ${a}: l'Ascesa resta al giro 5, le monete dei giri saltati non si guadagnano.`,`Start at loop ${a}: the Ascent is still at loop 5, skipped loops earn no coins.`):$t('Dal giro 1 guadagni tutte le monete del percorso.','From loop 1 you earn every coin along the way.')}
 function renderRunSpeed(){
@@ -2228,22 +2291,21 @@ let spawnT=1,gateAt=.4,gateDone=false,gateOn=false,branchT=0,arena=null,introT=0
 let run=null,evoQ=[],countT=0,gateWarn=false,shopItems=[],dying=0,shownCoins=SV.coins,ambT=0;
 const keys={};
 const shake=v=>{if(SV.fx)trauma=Math.min(1,trauma+v)};/* effetti visivi spenti: niente scossoni di camera */
-const rLvl=()=>1+Math.floor(Math.sqrt(SV.kills/20));
+const rLvl=()=>1+Math.floor(Math.sqrt((run?run.kills:0)/20));/* roguelite: cresce nella corsa e si azzera con lei */
 const maxHP=()=>{const a=ARMORS[SV.worn],l=SV.armors[SV.worn]||0;return Math.round(100+8*(rLvl()-1)+a.hp+(SV.worn==='telaio'?0:Math.min(l,2)*15))};
 const defense=()=>{const a=ARMORS[SV.worn],l=SV.armors[SV.worn]||0;return a.def+(SV.worn==='telaio'?0:Math.min(l,2)*.05)};
 const passive=id=>SV.worn===id&&(SV.armors[id]||0)>=3;
-/* esperienza per livello: circa il doppio di prima, e cresce piu' in fretta verso il 10 (L1 16, L5 248, L9 672) */
-const need=L=>Math.round(16*Math.pow(L,1.7));
+/* esperienza per livello: tarata per arrivare al Lv.10 in una corsa di 5 giri ben giocata */const RGXP=14;
+const need=L=>Math.round(RGXP*Math.pow(L,1.3));
 /* la barra e' la scorta di munizioni (0-100%) per tutte le armi, blaster compreso (si ricarica da Zarko) */
-const broken=id=>id!=='blaster'&&!!SV.weapons[id]&&SV.weapons[id].cond<=0;
+const broken=id=>false;/* roguelite: munizioni infinite per tutte le armi */
 /* D1: capacita' del caricatore comprata da Zarko (0..3, +25% ciascuna): il consumo per colpo si divide per capMul */
 const CAPMAX=3,capLv=id=>(SV.cap&&SV.cap[id])|0,capMul=id=>1+.25*capLv(id),capCost=id=>Math.max(120,Math.ceil(WEAPONS[id].price*.3*(capLv(id)+1)));
 /* arma di ripiego quando quella in uso e' scarica: il blaster se ha colpi, altrimenti la piu' carica (mai il drone) */
 const wBackup=()=>broken('blaster')||!SV.weapons.blaster?WORDER.filter(k=>k!=='drone'&&SV.weapons[k]&&!broken(k)).sort((a,b)=>SV.weapons[b].cond-SV.weapons[a].cond)[0]||null:'blaster';
 const condMul=c=>1;
 const condCol=c=>c>=50?'#7dffb0':c>=25?'#ffc23d':'#ff4d5e';
-function wearW(id,v){const w=SV.weapons[id];if(!w||id==='blaster')return;v/=capMul(id);const o=w.cond;w.cond=Math.max(0,w.cond-v);if(Math.floor(o)!==Math.floor(w.cond))barDirty=true;
- if(o>=25&&w.cond<25&&w.cond>0)toast($t(`${WEAPONS[id].name}: munizioni in esaurimento`,`${WEAPONS[id].name}: ammo running low`),'warn')}
+function wearW(){}
 function breakWeapon(id){
  const p=new V3(0,0,R.muzZ*.5).applyMatrix4(R.bar.matrixWorld);fx.smoke(p.x,p.y,p.z,0x3d3f46,3,.35,{scroll:0});
  SND.deny();
@@ -2264,7 +2326,8 @@ const WTF={};for(const id in WTIER){const [a,b]=WTIER[id];let p=0;WTF[id]=[...Ar
 const wDmgScale=(id,L)=>(WTF[id]?WTF[id][clamp(L,1,10)-1]:id==='blaster'?1+.04*(L-1):1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
 const wst=id=>{const L=(SV.weapons[id]||{lvl:1}).lvl,W=WEAPONS[id];return{L,dmg:W.dmg*wDmgScale(id,L),rate:W.rate/(1+.06*(L-1))}};
 let D={hp:1,dmg:1,fire:1,rate:1};
-function calcDiff(){D={hp:PL.hp*(1+.35*cycle),dmg:PL.dmg*(1+.12*cycle),fire:1+.15*cycle,rate:1+.22*cycle};
+const RGH=[[1,1],[.85,1.08],[.8,1.18],[.68,1.28],[.6,1.4]],RGDM=[[1,1],[.76,1.06],[.72,1.14],[.62,1.22],[.55,1.32]],rgPl=(A,P)=>{const a=A[P];return a[0]+(a[1]-a[0])*Math.min(1,cycle/4)},/* vita e danno dei nemici per giro: il primo (solo blaster) e' piu' morbido, poi salgono in fretta */RGHC=[.85,1.4,1.95,2.6,3.4],RGDC=[.78,1,1.2,1.42,1.65];
+function calcDiff(){const m=RGM[run&&run.md]||RGM.normale,P=SV.planet;D={hp:rgPl(RGH,P)*(RGHC[cycle]||3.1+.6*(cycle-4))*m.hp,dmg:rgPl(RGDM,P)*(RGDC[cycle]||1.55+.2*(cycle-4))*m.dmg,fire:1+.15*cycle,rate:1+.22*cycle};
  /* F2: primo giro di un pianeta mai giocato = giro di ambientamento */
  if(cycle===0&&!(SV.best[SV.planet]>0)){D.hp*=.85;D.dmg*=.9}
  /* F4: dopo 3 sconfitte di fila allo stesso giro dello stesso pianeta il danno nemico cala (-10% a sconfitta, al massimo -30%); non dichiarato */
@@ -2272,7 +2335,7 @@ function calcDiff(){D={hp:PL.hp*(1+.35*cycle),dmg:PL.dmg*(1+.12*cycle),fire:1+.1
  /* F7: difficolta' rilassata = meta' danno nemico */
  if(SV.relax)D.dmg*=.5}
 /* monete a 5 rarita': il valore medio resta quello di prima (economia invariata), cambia solo come e' distribuito */
-const coinVal=()=>Math.max(1,2*PL.coin*(1+.12*cycle));
+const coinVal=()=>Math.max(1,2*PL.coin*(1+.12*cycle)*(RGM[run&&run.md]||RGM.normale).coin);
 const COINT=[{v:1,n:'Comune'},{v:5,n:'Non comune'},{v:10,n:'Rara'},{v:20,n:'Super rara'},{v:50,n:'Ultra rara'}],COINB=[1,.18,.05,.012,.0025],COINP=new Map();
 function coinProbs(mean){const key=Math.round(mean*20);let p=COINP.get(key);if(p)return p;const m=key/20;
  const P=t=>{const w=COINB.map((b,k)=>b*t**k),s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)},E=t=>P(t).reduce((a,x,k)=>a+x*COINT[k].v,0);
@@ -2285,7 +2348,7 @@ function audio(){const was=SND.ready;if(SND.init()){volSync();if(!was)SND.ambien
 
 /* ================= UI ================= */
 const ui=k=>$('#'+k);
-const SCR=['menu','shop','evo','wait','count','pause','over'];
+const SCR=['menu','shop','evo','wait','count','pause','over','pick'];
 function show(id){for(const k of SCR){const el=ui(k),on=k===id;if(on&&el.hidden){const sh=el.querySelector('.sheet');if(sh){sh.classList.remove('up');void sh.offsetWidth;sh.classList.add('up')}}el.hidden=!on}}
 function retrig(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 /* un solo toast alla volta: stesso testo = si rinnova quello visibile, testo nuovo = sostituisce il precedente */
@@ -2307,25 +2370,18 @@ let lvupIds=new Set();
 const LOCKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const xpPct=w=>w.lvl>=10?100:Math.min(100,Math.round(w.xp/need(w.lvl)*100));
 const ammoOf=(id,w)=>Math.round(w.cond);
-function renderBar(){
- const n=WORDER.filter(id=>SV.weapons[id]).length;ui('armCnt').textContent=n+'/'+WORDER.length;
- /* scheda dell'arma in uso */
- const id=SV.sel,w=SV.weapons[id]||{lvl:1,xp:0,cond:100},W=WEAPONS[id],c=ammoOf(id,w),xp=xpPct(w);
+function renderBar(){const L=run&&run.it||[];ui('armCnt').textContent=$t(`GIRO ${cycle+1}/${RGN}`,`LOOP ${cycle+1}/${RGN}`);
+ const id=SV.sel,w=SV.weapons[id]||{lvl:1,xp:0,cond:100},W=WEAPONS[id],xp=xpPct(w);
  const hero=ui('armHero');hero.style.setProperty('--wc',hex(W.col));
  hero.innerHTML=`<div class="hTop"><span class="hIc">${ICON[id]}</span><span class="hTx"><small>${$t('IN USO','EQUIPPED')}</small><b>${W.name}</b><span class="hLv"><em>Lv.${w.lvl}</em><span class="pips">${'<i></i>'.repeat(10)}</span></span></span></div>`+
   `<p class="hD">${W.desc}</p>`+
-  `<div class="hM"><span class="ml">${$t('MUNIZIONI','AMMO')}</span><span class="mb sg"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span><span class="mv" style="color:${condCol(c)}">${id==='blaster'?'∞':c+'%'}</span></div>`+
   `<div class="hM"><span class="ml">${$t('ESPERIENZA','EXPERIENCE')}</span><span class="mb"><i style="transform:scaleX(${xp/100})"></i></span><span class="mv">${w.lvl>=10?'MAX':'→ Lv.'+(w.lvl+1)}</span></div>`;
  hero.querySelectorAll('.pips i').forEach((p,k)=>p.classList.toggle('f',k<w.lvl));
- /* rastrelliera */
- ui('bar').innerHTML=WORDER.map((k,i)=>{const W=WEAPONS[k],w=SV.weapons[k],st=`--wc:${hex(W.col)};--i:${i}`;
-  if(!w)return `<button class="slot lock" data-w="${k}" style="${st}" aria-label="${W.name}: ${$t('da sbloccare','locked')}"><span class="sI">${ICON[k]}</span><span class="sK">${LOCKI}</span></button>`;
-  const c=ammoOf(k,w),br=broken(k),dr=k==='drone',on=SV.sel===k;
-  const dst=dr?(droneT>0?'fly':dCyc?'emp':'rdy'):'';
-  return `<button class="slot${on?' on':''}${br&&!dr?' empty hb':''}${dr?' dr hb '+dst:''}${lvupIds.has(k)?' lvup':''}" data-w="${k}" style="${st}" aria-label="${W.name} Lv.${w.lvl}">`+
-   `<span class="sL">Lv.${w.lvl}</span><span class="sI">${ICON[k]}</span>`+
-   (dr?`<span class="sB">${dst==='fly'?Math.ceil(droneT)+' s':dst==='emp'?$t('USATO','USED'):$t('PRONTO','READY')}</span>`:br?`<span class="sB">${$t('VUOTA','EMPTY')}</span>`:'')+
-   `<span class="sA"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span></button>`}).join('');
+ /* roguelite: il blaster e l'arma trovata; sotto, gli oggetti della corsa con quello che fanno e le combinazioni attive */
+ ui('bar').innerHTML=WORDER.filter(k=>k!=='drone'&&SV.weapons[k]).map((k,i)=>{const W=WEAPONS[k],w=SV.weapons[k];
+  return `<button class="slot${SV.sel===k?' on':''}${lvupIds.has(k)?' lvup':''}" data-w="${k}" style="--wc:${hex(W.col)};--i:${i}" aria-label="${W.name} Lv.${w.lvl}"><span class="sI">${ICON[k]}</span><span class="sN"><b>${W.name}</b><small>Lv.${w.lvl}</small></span></button>`}).join('');
+ ui('rgItN').textContent=L.length?String(L.length):'';
+ ui('rgIt').innerHTML=L.length?RG.cb.map(c=>`<div class="ri cb"><span class="ic">${ICON.star}</span><span><b>${rgT(c.n)}</b><small>${rgT(RGI[c.a].n)} + ${rgT(RGI[c.b].n)}: ${rgT(c.d)}</small></span></div>`).join('')+L.map(k=>{const I=RGI[k];return `<div class="ri" style="--c:${hex(I.col)}"><span class="ic">${rgIcon(I.ic)}</span><span><b>${rgT(I.n)}</b><small>${rgT(I.d)}</small></span></div>`}).join(''):`<p class="ri0">${$t('Nessun oggetto: il primo lo lascia il boss di questo giro.','No items yet: this loop’s boss drops the first one.')}</p>`;
  lvupIds.clear();
 }
 /* caricatore (tendina chiusa): il DOM si tocca solo se un valore cambia */
@@ -2373,8 +2429,8 @@ function toggleDrone(){const w=SV.weapons.drone;if(!w)return;
  toast($t(`${droneCount()>1?droneCount()+' droni lanciati':'Drone lanciato'}: ${droneTmax} s di volo`,`${droneCount()>1?droneCount()+' drones launched':'Drone launched'}: ${droneTmax} s of flight`),'good')}
 /* B1: con DRONE AUTOMATICO (di serie) i droni decollano da soli quando c'e' un boss o una mischia (>=4 nemici davanti) */
 let dAutoT=0;
-function droneAuto(dt){if(dCyc||droneT>0||!SV.weapons.drone||phase!=='run'||state!=='play')return;dAutoT-=dt;if(dAutoT>0)return;toggleDrone()}
-function droneTick(dt){if(droneT<=0)return;const o=Math.ceil(droneT);droneT=Math.max(0,droneT-dt);if(Math.ceil(droneT)!==o)barDirty=true;
+function droneAuto(dt){return;/* roguelite: il drone e' un oggetto (rgPlay) */if(dCyc||droneT>0||!SV.weapons.drone||phase!=='run'||state!=='play')return;dAutoT-=dt;if(dAutoT>0)return;toggleDrone()}
+function droneTick(dt){if(droneT<=0||droneT>1e8)return;const o=Math.ceil(droneT);droneT=Math.max(0,droneT-dt);if(Math.ceil(droneT)!==o)barDirty=true;
  const el=ui('drT');el.hidden=false;el.querySelector('b').textContent=Math.ceil(droneT)+' s';el.querySelector('i').style.transform=`scaleX(${droneT/droneTmax})`;el.classList.toggle('low',droneT<4);
  if(droneT<=0){updateDrones();el.hidden=true;toast($t('Droni rientrati','Drones are back'),null);SND.blip()}}
 function droneStop(){droneT=0;const el=ui('drT');if(el)el.hidden=true;drones.forEach(d=>{d.mode='off';d.m.visible=false})}
@@ -2425,6 +2481,7 @@ function camGoal(){
  if(camMode==='shop'){if(state==='shop'){const c=window.__sc;if(c){gP.set(c[0],c[1],c[2]);gL.set(c[3],c[4],c[5]);return c[6]}
   /* bancone in vista (piano, cassa, cocktail, vassoio); con un oggetto scelto la camera si avvicina al vassoio (ZS.fk) */
   const f=E.ioC(clamp(ZS.fk||0,0,1)),sx=shopM.position.x,sz=shopM.position.z;gP.set(sx+.3+.3*f,7-.6*f,sz+9.7-1.3*f);gL.set(sx+.3+.36*f,.55+.15*f,sz);return (a<.8?45:40)-3*f}gP.set(0,d*.42,-4+d*.25);gL.set(0,-3.2,-21);return fov}
+ if(camMode==='pick'){const c=window.__pc;if(c){gP.set(c[0],c[1],c[2]);gL.set(c[3],c[4],c[5]);return c[6]}const k=RG.kind==='bivio';gP.set(0,k?4.3:4.4,k?4.6:2.2);gL.set(0,k?-1.2:-1.3,-8);return a<.8?52:44}
  if(camMode==='death'){gP.set(R.x*.6,d*.35,d*.42);gL.set(R.x,.4,-1);return fov-6}
  /* boss asceso: la camera alza un po' lo sguardo e allarga il campo, cosi' l'aureola sopra la testa resta sotto la barra del boss */CAMI=damp(CAMI,AR.boss&&AR.boss.bs&&AR.boss.bs.imp&&!AR.boss.dead?1:0,1.5,1/60);
  /* E4: camera un po' piu' vicina e sguardo piu' avanti: nemici lontani piu' grandi */gP.set(R.x*.12,d*.57,d*.76+.5);gL.set(R.x*.1,CAMI*1.5,-9.6-CAMI*3);const f0=fov+(S-8)*.35+(branchT>0?3:0)+CAMI*6;
@@ -2455,18 +2512,21 @@ function clearWorld(){
    durante la corsa ma arrivano nel portafoglio della home (bankC) solo a corsa finita (runEnd). */
 const bankC=()=>Math.max(0,SV.coins-(SV.rc||0));
 function spendC(c){SV.coins-=c;SV.rc=Math.max(0,(SV.rc||0)-c)}
-function runEnd(){if(!SV.rs&&!SV.rc)return;SV.rs=null;SV.rc=0;save()}
-function runCk(cyc){if(!run)return;SV.rs={pl:SV.planet,cyc:cyc==null?cycle:cyc,hp:Math.max(1,Math.round(hp)),sh:Math.round(shield||0),run:{coins:run.coins|0,kills:run.kills|0,t:run.t||0,rev:run.rev?1:0},zb:JSON.parse(JSON.stringify(ZB.active||{})),rc:SV.rc||0,sp:runSpeed||1,obj:SV.obj?JSON.parse(JSON.stringify(SV.obj)):null};save()}
+function runEnd(){SV.rs=null;delete SV.adv;SV.rc=0;SV.coins=0;SV.weapons={blaster:{lvl:1,xp:0,cond:100}};SV.sel='blaster';SV.keys={};SV.scan=0;SV.spent=0;SV.cap={};shownCoins=0;if(state!=='over')run=null;rgSync();save()}
+const RGCP=o=>JSON.parse(JSON.stringify(o));
+/* nx=1: ripresa davanti al bivio (dopo Zarko), altrimenti dall'inizio del giro cyc */
+function runCk(cyc,nx){if(!run)return;SV.rs={pl:SV.planet,cyc:cyc==null?cycle:cyc,nx:nx?1:0,hp:Math.max(1,Math.round(hp)),sh:Math.round(shield||0),run:RGCP(run),w:RGCP(SV.weapons),sel:SV.sel,co:SV.coins,keys:RGCP(SV.keys||{}),scan:SV.scan?1:0,spent:SV.spent||0,zb:RGCP(ZB.active||{}),rc:SV.coins,sp:runSpeed||1,obj:SV.obj?RGCP(SV.obj):null};save()}
 function startRun(){
- if(SV.rs&&SV.rs.dead)runEnd();const rs=SV.rs;if(rs){SV.planet=rs.pl;const d=(SV.rc||0)-(rs.rc||0);if(d>0){SV.coins-=d;SV.rc=rs.rc||0}if(rs.obj)SV.obj=JSON.parse(JSON.stringify(rs.obj));shownCoins=SV.coins}else runEnd();
+ if(SV.rs&&SV.rs.dead)runEnd();const rs=SV.rs;if(rs){SV.planet=rs.pl;SV.coins=SV.rc=rs.co||0;SV.weapons=RGCP(rs.w||{blaster:{lvl:1,xp:0,cond:100}});delete SV.weapons.drone;SV.sel=rs.sel||'blaster';SV.keys=RGCP(rs.keys||{});SV.scan=rs.scan;SV.spent=rs.spent||0;if(rs.obj)SV.obj=RGCP(rs.obj);shownCoins=SV.coins}else{runEnd();SV.runs=(SV.runs||0)+1}
+ run=rs?RGCP(rs.run):{coins:0,kills:0,t:0,it:[]};run.it=run.it||[];RG.got=-1;
  audio();clearWorld();applyPlanet(SV.planet);applyLook();
- if(DEV_AMMO)for(const id in SV.weapons)SV.weapons[id].cond=100;
- SV.here=SV.planet;cycle=rs?rs.cyc:DEV_CYC||(advOn(SV.planet)?advLoop(SV.planet)-1:0);hp=rs?Math.min(maxHP(),rs.hp||maxHP()):maxHP();lastHp=hp;shield=rs?rs.sh||0:0;ZB.active=rs?JSON.parse(JSON.stringify(rs.zb||{})):{};ZB.pend={};zBst();R.x=R.tx=0;run=rs?Object.assign({},rs.run):{coins:0,kills:0,t:0};evoQ=[];dying=0;timeScale=1;runSpeed=rs?rs.sp||1:selectedSpeed(SV.planet);syncRunSpeedHUD();
+ SV.here=SV.planet;cycle=rs?rs.cyc:DEV_CYC;hp=rs?Math.min(maxHP(),rs.hp||maxHP()):maxHP();lastHp=hp;shield=rs?rs.sh||0:0;ZB.active=rs?JSON.parse(JSON.stringify(rs.zb||{})):{};ZB.pend={};zBst();R.x=R.tx=0;evoQ=[];rgReset();dying=0;timeScale=1;runSpeed=rs?rs.sp||1:selectedSpeed(SV.planet);syncRunSpeedHUD();
  /* si parte con l'arma scelta nella home; se e' scarica col ripiego. Tutto scarico: riserva d'emergenza del blaster
     (25%), cosi' una partita non comincia mai senza colpi */
  if(!SV.weapons.blaster)SV.weapons.blaster={lvl:1,xp:0,cond:100};SV.weapons.blaster.cond=100;
  if(!SV.weapons[SV.sel]||SV.sel==='drone'||broken(SV.sel))SV.sel=wBackup();R.g.visible=true;mountWeapon();
- startCycle(true);S=0;barDirty=true;droneStop();tutStart();
+ if(rs&&rs.nx){/* ripresa davanti al bivio */cycle=rs.cyc;worldRoll(SV.planet);worldApply(SV.planet);phase='run';calcDiff();gate.visible=walls.visible=false;state='wait';S=0;tS=0;droneStop();TUT.on=false;rgSync();R.g.rotation.y=0;rgPath();return}
+ startCycle(true);S=0;barDirty=true;droneStop();tutStart();rgSync();
  state='intro';introT=0;PP.fade=1;PP.fadeG=0;show(null);ui('hud').hidden=true;camMode='game';camK=2.6;
  flashScreen(hex(PL.lane),.35,.5);SND.rev();
 }
@@ -2475,15 +2535,15 @@ const IMPG=5,impCyc=()=>(cycle+1)%IMPG===0;
 function impUnlock(){const pl=SV.planet;SV.imp=SV.imp||{};SV.imp[pl]=1;ZS.newP=-1;ZS.fin=0;
  /* boss finale: la prima volta che Vespera ascesa cade, il viaggio si chiude (il gioco continua coi giri successivi) */
  if(pl===PLANETS.length-1&&!SV.fin){SV.fin=1;ZS.fin=1;save();setTimeout(()=>{banner($t('Il cielo tace','The sky falls silent'),$t('Vespera è tornata tra le stelle','Vespera has returned to the stars'),1);flashScreen('#ffe8d8',.7,1);SND.unlock();
-  setTimeout(()=>toast($t('Hai completato Rover Assault. Il viaggio continua: ogni giro è più duro del precedente.','You’ve beaten Rover Assault. The journey goes on: every loop is harder than the last.'),'good'),1800)},2200);return}
+  setTimeout(()=>toast($t('Hai completato Rover Assault.','You’ve beaten Rover Assault.'),'good'),1800)},2200);return}
  if(pl===SV.planets-1&&SV.planets<PLANETS.length){SV.planets++;ZS.newP=pl;const p=PLANETS[SV.planets-1];save();
-  setTimeout(()=>{banner($t('Nuovo pianeta','New planet'),$t(`${p.name} sbloccato`,`${p.name} unlocked`),1);toast($t(`Rotta per ${p.name} aperta · velocità 1,5× sbloccata su ${PLANETS[pl].name}`,`Route to ${p.name} open · 1.5× speed unlocked on ${PLANETS[pl].name}`),'good');SND.unlock();flashScreen(hex(p.lane),.7,.7)},2200)}
+  setTimeout(()=>{banner($t('Nuovo pianeta','New planet'),$t(`${p.name} sbloccato`,`${p.name} unlocked`),1);toast($t(`Rotta per ${p.name} aperta`,`Route to ${p.name} open`),'good');SND.unlock();flashScreen(hex(p.lane),.7,.7)},2200)}
  else save()}
-function startCycle(first){dCyc=0;dAutoT=1.2;if(!first&&droneT>0)droneStop();ui('app').classList.toggle('w1',WORDER.filter(k=>SV.weapons[k]).length<2);
+function startCycle(first){dCyc=0;dAutoT=1.2;if(!first&&droneT>0)droneStop();rgSync();
  R.nyet=1;/* Veglia di Vespera: "Non ancora" torna pronto a ogni giro */
- phase='run';phaseT=0;runLen=24+2*Math.min(cycle,6);calcDiff();gateAt=rnd(.25,.62);gateDone=false;gateOn=false;branchT=0;spawnT=.25;earlyN=3;peakDone=false;arena=null;gateWarn=false;
+ phase='run';phaseT=0;runLen=28+3*Math.min(cycle,4);calcDiff();gateAt=rnd(.25,.62);gateDone=false;gateOn=false;branchT=0;spawnT=.25;earlyN=3;peakDone=false;arena=null;gateWarn=false;
  walls.visible=false;groundTintGoal.setHex(0xffffff);
- worldRoll(SV.planet);worldApply(SV.planet);if(!first){if(TUT.on){TUT.on=false;SV.tut=1}tutHint(-1);if(run)run.bn=1;PP.fade=1;tks.length=0;TK.count=0;FXD.clear();banner(PL.name,`${$t('Giro','Loop')} ${cycle+1} · ${wvName()}`,1);if(impCyc())setTimeout(()=>toast($t('Giro dell’Ascesa: il boss di questo giro è asceso','Ascension loop: this loop’s boss has ascended'),'warn'),1600)}
+ worldRoll(SV.planet);worldApply(SV.planet);if(!first){if(TUT.on){TUT.on=false;SV.tut=1}tutHint(-1);if(run)run.bn=1;PP.fade=1;tks.length=0;TK.count=0;FXD.clear();banner(PL.name,`${$t('Giro','Loop')} ${cycle+1} · ${wvName()}`,1);if(impCyc())setTimeout(()=>toast($t('Ultimo giro: batti il boss asceso e la corsa è vinta','Final loop: beat the ascended boss to win the run'),'warn'),1600)}
  runCk();
 }
 let waitTx=['',''];
@@ -2739,10 +2799,9 @@ function explode(x,y,z,col,size,o){
  if(o.debris)fx.debris(x,y,z,o.debris,Math.round(6+size*8),3+size*2,.14+size*.08);
 }
 function hitE(e,dmg,wid,hx,hz){
- if(e.dead||e.inv)return;if(e.d.boss&&bsShield(e))return;if(wid&&R.heat&&passive('brace'))dmg*=1+.03*R.heat;dmg=bxDmg(e,dmg);if(e.d.boss)dmg=bsArmorDamage(e,dmg);e.hp-=dmg;e.fl=.09;e.pu=1;e.dacc=(e.dacc||0)+dmg;e.dcol=wid&&WEAPONS[wid]?WEAPONS[wid].col:0xffffff;
+ if(e.dead||e.inv)return;if(e.d.boss&&bsShield(e))return;if(wid&&R.heat&&passive('brace'))dmg*=1+.03*R.heat;dmg=bxDmg(e,dmg);if(e.d.boss)dmg=bsArmorDamage(e,dmg);e.hp-=dmg;e.fl=.09;e.pu=1;e.dacc=(e.dacc||0)+dmg;e.dcol=wid&&WEAPONS[wid]?WEAPONS[wid].col:0xffffff;if(wid&&RG.n)rgHit(e,wid);if(e.dead)return;/* gia' distrutto da una reazione a catena */
  SND.hit(e.x,e.z,e.type==='corazzato'||e.type==='torretta'||e.type==='bombarda'||e.d.crate,wid);
  if(e.d.crate)e.wob=1;
- if(wid==='drone'&&!e.d.crate)addXP('drone',.5);
  if(e.hp<=0)killE(e,wid);
 }
 function killE(e,wid){
@@ -2753,12 +2812,12 @@ function killE(e,wid){
   if(sz>=.7){shake(.18);hitstop=Math.max(hitstop,.045);emit(1.2,(dt,u)=>{if(Math.random()<dt*14)fx.smoke(e.x+rnd(-.3,.3),.3,e.z,0x26282d,1,.6*(1-u)+.2,{vy:rnd(1.5,2.5)})})}else shake(.05)}
  if(d.cus)bxDie(e);
  if(wid&&!d.crate&&!d.nuc)forgeKill(d.boss?3:1);
+ rgKill(e,wid);
  const nc=rint(d.coin[0],d.coin[1]);for(let i=0;i<nc;i++)spawnCoin(e.x+rnd(-.3,.3),e.z+rnd(-.3,.3),coinVal(),true);
- if(d.crate&&e.type!=='rare'){const cw=SV.weapons[SV.sel];if(cw&&SV.sel!=='blaster'&&cw.cond<100){cw.cond=Math.min(100,cw.cond+15);barDirty=true;dmgNum(R.x,1.6,0,$t('MUNIZIONI +15%','AMMO +15%'),0x7dffb0,'st')}}
- if(e.type==='rare'){const ids=WORDER.filter(i=>i!=='blaster'&&SV.weapons[i]&&SV.weapons[i].cond<100);if(ids.length){const i=ids.sort((a,b)=>SV.weapons[a].cond-SV.weapons[b].cond)[0];SV.weapons[i].cond=Math.min(100,SV.weapons[i].cond+40);barDirty=true;toast($t(`Cassa rara: munizioni ${WEAPONS[i].name} +40%`,`Rare crate: ${WEAPONS[i].name} ammo +40%`),'good');fx.ring(R.x,.05,0,0x7dffb0,2,.5)}}
+ if(e.type==='rare'){const m=maxHP(),k=Math.min(m-hp,m*.08);if(k>0){hp+=k;dmgNum(R.x,1.6,0,'+'+Math.round(k)+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,2,.5)}}/* roguelite: la cassa rara ripara un po' (prima dava munizioni) */
  if(!d.crate&&!d.nuc)bxKill(e.bid);
  objHit(d.crate?'r':d.boss?'b':'k',e.type,1);
- if(!d.crate){run.kills++;SV.kills++;const lv=rLvl();if(wid&&WEAPONS[wid]&&wid!=='drone')addXP(wid,d.xp*(e.ar?2:1));if(rLvl()>lv){hp+=8;R.hop=1;fx.ring(R.x,.05,0,0x7dffb0,2,.5);toast($t(`Robot Lv.${rLvl()}: salute massima aumentata`,`Robot Lv.${rLvl()}: max health up`),'good')}if(arena&&e.ar)arena.killed++}
+ if(!d.crate){run.kills++;SV.kills++;const lv=rLvl();addXP(wid&&WEAPONS[wid]&&wid!=='drone'?wid:wid?SV.sel:null,d.xp*(e.ar?2:1));/* i nemici abbattuti dagli oggetti danno esperienza all'arma in uso */if(rLvl()>lv){hp+=8;R.hop=1;fx.ring(R.x,.05,0,0x7dffb0,2,.5);toast($t(`Robot Lv.${rLvl()}: salute massima aumentata`,`Robot Lv.${rLvl()}: max health up`),'good')}if(arena&&e.ar)arena.killed++}
 
 }
 function addXP(id,x){
@@ -2845,12 +2904,12 @@ function hitName(e){if(!e)return null;const i=bxInfo(e.bid||e.sp||e.type);return
 function hurt(dmg,expl){
  window.__hurtN=(window.__hurtN||0)+1;if(dying)return 0;if(window.__god)return 1;if(R.inv>0)return 0;lastHit=hitSrc();
  if(passive('brina')&&(R.ward??1)>=1){R.ward=0;wardBreak();return 0}
- let d=dmg*D.dmg*(1-defense());
+ let d=dmg*D.dmg*(1-defense())*(ST.acido||ST.risucchio?1.25:1);/* CORROSO: +25% di danno subito */
  if(shield>0){const a=Math.min(shield,d);shield-=a;d-=a;fx.flash(R.x,.8,0,0xffd76a,2.4,.2);SND.shield();if(d<=0)HAPT.shield()}
- if(d<=0)return 0;if(passive('velo')&&R.nyet&&hp-d<=0){lastStand();return d}if(passive('brace'))forgeBurst();const hp0=hp;hp-=d;if(hp>0&&hp<maxHP()*.2&&ZB.active.kit){ZB.active.kit=0;hp+=maxHP()*.4;zBst();fx.ring(R.x,.05,0,0x7dffb0,2.6,.6);fx.spark(R.x,.8,0,0x7dffb0,16,6);SND.shieldUp();toast($t('Kit di salvataggio attivato','Rescue kit activated'),'good')}shake(.22+Math.min(.3,d/60));R.hit=1;hitstop=Math.max(hitstop,.03);
+ if(d<=0)return 0;if(passive('velo')&&R.nyet&&hp-d<=0){lastStand();return d}if(hp-d<=0&&rgLethal())return d;if(passive('brace'))forgeBurst();const hp0=hp;hp-=d;if(hp>0&&hp<maxHP()*.2&&ZB.active.kit){ZB.active.kit=0;hp+=maxHP()*.4;zBst();fx.ring(R.x,.05,0,0x7dffb0,2.6,.6);fx.spark(R.x,.8,0,0x7dffb0,16,6);SND.shieldUp();toast($t('Kit di salvataggio attivato','Rescue kit activated'),'good')}shake(.22+Math.min(.3,d/60));R.hit=1;hitstop=Math.max(hitstop,.03);
  ui('vig').classList.remove('hit');void ui('vig').offsetWidth;ui('vig').classList.add('hit');SND.hurt(d>18);HAPT.hurt(d,expl||d>18,maxHP(),hp>0&&hp<maxHP()*.25&&hp0>=maxHP()*.25);PP.ca=Math.min(1.2,.5+d/30);
  fx.spark(R.x,.8,0,0xffd0a0,8,5);
- if(hp<=0){hp=0;die()}
+ if(hp<=0){hp=0;die()}else rgHurt();
  return d}
 function die(){
  dying=2.4;timeScale=.35;hitstop=.1;stReset();touching=false;dragId=null;camMode='death';camK=3;
@@ -2875,7 +2934,7 @@ function update(dt){
  const th=nearest(R.x,0,-2);R.look=th?clamp(Math.atan2(-(th.x-R.x),-th.z)*.5,-.4,.4):0;
  fireT-=dt;const firing=(touching||keys[' '])&&!AR.cin&&!(phase==='exit'||AR.chain||arena&&arena.bd===2);/* boss battuto: fino al giro dopo si guida soltanto (richiesta utente) */
  if(firing&&fireT<=0)fireT=fire()/(ZB.active.over?1.25:1)*STM.jam;
- rigDrones(dt,firing);droneTick(dt);droneAuto(dt);
+ rgPlay(dt,firing);rigDrones(dt,firing);droneTick(dt);droneAuto(dt);
 
  if(phase==='run'){
   tS=window.__still?0:Math.min(8+.45*cycle,12);
@@ -2897,7 +2956,7 @@ function update(dt){
   if(branchT>0){branchT-=dt;if(branchT<=0)groundTintGoal.setHex(0xffffff)}
   if(phaseT>runLen+3.5){phase='toArena';branchT=0;groundTintGoal.setHex(0xffffff)}
  }else if(phase==='toArena'){
-  tS=0;if(S<.2&&enemies.every(e=>e.d.crate||e.z>2||e.dead)){phase='arena';gate.visible=false;walls.visible=true;wallsT=0;SND.walls(true);wallsDown=-1;wallP.forEach(w=>{w.up=false;w.p.position.y=-3.2});arena={wave:0,waves:1+Math.floor(cycle/3),t:0,q:[],pause:0,killed:0,total:1,bd:0};arTheme(SV.planet);AR.hzT=rnd(3,5);
+  tS=0;if(S<.2&&enemies.every(e=>e.d.crate||e.z>2||e.dead)){phase='arena';gate.visible=false;walls.visible=true;wallsT=0;SND.walls(true);wallsDown=-1;wallP.forEach(w=>{w.up=false;w.p.position.y=-3.2});arena={wave:0,waves:[1,1,2,2,3][cycle]||3,t:0,q:[],pause:0,killed:0,total:1,bd:0};arTheme(SV.planet);AR.hzT=rnd(3,5);
    shake(.2);SND.arena();
    arena.pause=1.1;banner($t(`Arena di ${PL.name}`,`${PL.name} Arena`),$t(`${arena.waves} ondate · poi ${BOSS[SV.planet].name}`,`${arena.waves} waves · then ${BOSS[SV.planet].name}`))}
  }else if(phase==='arena'){
@@ -2912,8 +2971,11 @@ function update(dt){
      for(let i=0;i<10;i++)setTimeout(()=>flyCoin(rnd(-2,2),1,rnd(-6,-2),1),i*60);wallsDown=wallsT;SND.walls(false);save();SND.arenaClear();setTimeout(()=>SND.coinBig(),500);fireworks()}}}
  }else if(phase==='exit'){
   tS=0;
-  if(phaseT>.6&&ship.st==='off'){ship.st='land';ship.t=0;shopM.visible=true;shopM.position.set(0,14,-20);shopM.rotation.set(0,0,0);camMode='shop';camK=2.2}
-  if(ship.st==='idle'&&ship.t>1.1&&state==='play'&&(!coins.length||phaseT>9))openShop();
+  /* roguelite: al giro 5 la corsa e' vinta; negli altri il boss lascia 1 oggetto su 3, poi atterra Zarko */
+  if(cycle>=RGN-1){if(phaseT>5&&state==='play'&&!evoQ.length&&(!coins.length||phaseT>9))rgWin();}
+  else if(RG.got!==cycle){if(phaseT>2.3&&!evoQ.length&&(!coins.length||phaseT>6))rgReward()}
+  else if(phaseT>.6&&ship.st==='off'){ship.st='land';ship.t=0;shopM.visible=true;shopM.position.set(0,14,-20);shopM.rotation.set(0,0,0);camMode='shop';camK=2.2}
+  if(ship.st==='idle'&&ship.t>1.1&&state==='play'&&RG.got===cycle&&cycle<RGN-1)openShop();
  }
  if(branchT>0&&Math.random()<dt*14)FXG.add({x:rnd(-4,4),y:.1,z:rnd(-30,-3),vx:0,vy:rnd(1,2.5),vz:0,life:.9,s0:.12,s1:0,c:CC(0xc9b8ff),scroll:1});
  wardTick(dt);if(R.symCd>0)R.symCd-=dt;if(R.inv>0){R.inv-=dt;if(SV.fx&&Math.random()<dt*30){const a=rnd(0,6.28);SG.add({x:R.x+Math.cos(a)*.9,y:rnd(.2,1.2),z:Math.sin(a)*.9,vx:0,vy:1.2,vz:0,life:.4,s0:.07,s1:0,c:CC(0xd8fff0),k:.9,scroll:0})}}if(R.symK>0)R.symK=Math.max(0,R.symK-dt*1.2);
@@ -3013,7 +3075,7 @@ function updEntities(dt){
   if(mag&&c.z>-8&&c.z<1&&Math.abs(c.x-R.x)<3&&Math.abs(c.x-R.x)>.2){c.x=damp(c.x,R.x,5,dt);if(Math.random()<dt*10)fx.glow(c.x,c.y,c.z,0x37e0ff,.08,.25)}
   c.m.position.set(c.x,c.y,c.z);c.m.rotation.y+=dt*(c.air?14:4);
   if(Math.random()<dt*.6)fx.glow(c.x+rnd(-.2,.2),c.y+.2,c.z,0xfff3b0,.12,.25,{sq:[1,1,1]});
-  if(!dying&&!c.air&&Math.abs(c.z)<.75&&Math.abs(c.x-R.x)<1&&(!vac||Math.abs(c.y-.55)<.9)){const cv=ZB.active.oro?Math.round(c.v*1.5):c.v;SV.coins+=cv;SV.rc=(SV.rc||0)+cv;SV.earned+=cv;run.coins+=cv;objHit('c',null,cv);coinCombo=T-coinT<.7?coinCombo+1:0;coinT=T;SND.coin(coinCombo,vac?.5:1);coinPop(cv);eFlash(c.x,c.y,c.z,0xffe27a,.8,.15);fx.ring(c.x,c.y,c.z,0xffe27a,.7,.25);fx.spark(c.x,c.y,c.z,0xffe27a,3,3);flyCoin(c.x,c.y,c.z);if(c.t>=2)coinRare(c,cv);put(c.k,c.m);coins.splice(i,1);continue}
+  if(!dying&&!c.air&&Math.abs(c.z)<.75&&Math.abs(c.x-R.x)<1&&(!vac||Math.abs(c.y-.55)<.9)){const cv=ZB.active.oro?Math.round(c.v*1.5):c.v;SV.coins+=cv;SV.rc=(SV.rc||0)+cv;SV.earned+=cv;run.coins+=cv;rgCoin();objHit('c',null,cv);coinCombo=T-coinT<.7?coinCombo+1:0;coinT=T;SND.coin(coinCombo,vac?.5:1);coinPop(cv);eFlash(c.x,c.y,c.z,0xffe27a,.8,.15);fx.ring(c.x,c.y,c.z,0xffe27a,.7,.25);fx.spark(c.x,c.y,c.z,0xffe27a,3,3);flyCoin(c.x,c.y,c.z);if(c.t>=2)coinRare(c,cv);put(c.k,c.m);coins.splice(i,1);continue}
   if(c.z>6){put(c.k,c.m);coins.splice(i,1)}}
 }
 const EKC={ei:[0xdff6ff,0x9ff3ff,'oct',.3],ea:[0xd8ff3c,0x8ad62a,'sph',.26],el:[0x2a1a17,0xff6a00,'dode',.5],ev:[0xff7ae0,0xa020ff,'oct',.3]};
@@ -3081,7 +3143,7 @@ function stApply(k,dur,o){if(dying||state!=='play')return;o=o||{};
 /* A3: la prima volta di ogni effetto il tempo rallenta e compare una scheda grande che spiega cosa fa e come evitarlo */
 const STDESC={steer:[$t0('Sterzi più piano per qualche secondo.','You steer slower for a few seconds.'),$t0('Evita i colpi azzurri e viola, cambia corsia presto.','Dodge the blue and purple shots, switch lanes early.')],
  dot:[$t0('Perdi un po’ di vita ogni mezzo secondo.','You lose a bit of health every half second.'),$t0('Esci dalle pozze e dalle fiamme a terra.','Leave the puddles and the flames on the ground.')],
- ammo:[$t0('L’arma in uso perde munizioni (il blaster no).','Your current weapon loses ammo (not the blaster).'),$t0('Non restare sulle pozze verdi e viola.','Don’t stay on green and purple puddles.')],
+ ammo:[$t0('La corazza cede: subisci il 25% di danno in più.','Your plating gives way: you take 25% more damage.'),$t0('Non restare sulle pozze verdi e viola.','Don’t stay on green and purple puddles.')],
  jam:[$t0('L’arma spara più lentamente.','Your weapon fires slower.'),$t0('Schiva i colpi gialli e quelli di ghiaccio.','Dodge yellow and icy shots.')],
  eye:[$t0('Vedi meno ai bordi dello schermo.','You see less at the edges of the screen.'),$t0('Resta al centro e segui i cerchi rossi a terra.','Stay central and follow the red rings on the ground.')]};
 let slowT=0,slowF=1;
@@ -3099,12 +3161,12 @@ function stSpines(){if(R.spines)return;R.spines=[];const pts=[[-.42,.78,.25,.6],
  for(const[x,y,z,a]of pts){const c=P('cone',GL(0xff3cac),.06,.36,.06,x,y,z,R.g);c.rotation.set(-.9+a*.3,0,a);c.visible=false;R.spines.push(c)}}
 /* munizioni corrose: l'arma in uso (mai il drone) perde una quota; a zero la prossima raffica passa al ripiego */
 let ammoAcc=0;
-function ammoHit(p){const w=SV.weapons[SV.sel];if(!w||SV.sel==='drone'||SV.sel==='blaster'||window.__god)return;w.cond=Math.max(0,w.cond-p);barDirty=true;retrig(ui('armTab'),'drain')}
+function ammoHit(){}/* roguelite: niente munizioni; CORROSO = +25% di danno subito (in hurt) */
 function ammoDrain(p){ammoAcc+=p;if(ammoAcc>=1){const n=Math.floor(ammoAcc);ammoAcc-=n;ammoHit(n)}}
 /* danno nel tempo: niente scossa, niente pausa, niente vibrazione; un numero piccolo ogni mezzo secondo */
 let dotAcc=0,dotT=0,dotC=0xff6a00;
-function hurtDot(v,col){if(dying||window.__god)return;let d=v*D.dmg*(1-defense());if(shield>0){const a=Math.min(shield,d);shield-=a;d-=a}if(d<=0)return;
- hp-=d;dotAcc+=d;dotC=col;if(hp<=0){hp=0;die()}}
+function hurtDot(v,col){if(dying||window.__god)return;let d=v*D.dmg*(1-defense());if(R.inv>0)return;if(shield>0){const a=Math.min(shield,d);shield-=a;d-=a}if(d<=0)return;
+ hp-=d;dotAcc+=d;dotC=col;if(hp<=0){if(rgLethal())return;hp=0;die()}}
 function stTick(dt){let steer=14,jam=1,eye=null,ea=0;
  for(const k in ST){const s=ST[k],def=STX[k];s.t-=dt;if(s.t<=0){delete ST[k];stChip(k,0);continue}
   if(def.m==='steer')steer=Math.min(steer,def.v);else if(def.m==='jam')jam=Math.max(jam,def.v);
@@ -3302,7 +3364,7 @@ const ES={
   tr(s,dt){esEnergyTrail('aculeo',s,dt)},
   fire(e,mx,my,mz,d){const tx=esPick();for(let i=0;i<5;i++)esQ(i*.07,()=>{if(e.dead)return;const ox=e.x+Math.sin(e.yaw)*.5,oz=e.z+Math.cos(e.yaw)*.5,[vx,vz]=esAim(ox,oz,tx+rnd(-.55,.55),15.5);esFire('aculeo',ox,my,oz,{vx,vz,dmg:d.dmg*.2});e.rc.v+=2;sgSpark(ox,my,oz,0xff3cac,2,3);if(i%2===0)SND.es('aculeo',ox,oz)})},
   hit(s,ok){sgSpark(s.x,.8,0,0xff3cac,5,4);eFlash(s.x,.8,0,0xff3cac,.8,.08);SND.es('h_prick',s.x,0);if(ok)stApply('spine',2.2,{dps:s.dmg*.12})}},
- bolla:{n:'Vescica di bioenergia',d:'Una vescica di energia corrosiva lanciata ad arco lascia una pozza che corrode le munizioni.',c:0xd8ff3c,lobT:1,ex:1,
+ bolla:{n:'Vescica di bioenergia',d:'Una vescica di energia corrosiva lanciata ad arco lascia una pozza che corrode la corazza.',c:0xd8ff3c,lobT:1,ex:1,
   mk(){return esEnergyModel('bolla')},
   an(s,dt){esEnergyAnim('bolla',s,dt)},
   tr(s,dt){esEnergyTrail('bolla',s,dt)},
@@ -3385,7 +3447,7 @@ const ES={
   an(s,dt){s.m.rotation.x+=dt*7;s.m.rotation.y+=dt*5},
   tr(s,dt){if(Math.random()<dt*esRate(10))sgGlow(s.x,s.y,s.z-.2,0xdff6ff,.07,.18,{scroll:0})},
   hit(s,ok){ES.zanna.hit(s,ok)}},
- sporamadre:{n:'Spora madre',d:'Raffiche di spore acide che corrodono le munizioni.',c:0xff3cac,
+ sporamadre:{n:'Spora madre',d:'Raffiche di spore acide che corrodono la corazza.',c:0xff3cac,
   mk(){const g=new THREE.Group();P('sph',GLE(0xff3cac),.34,.34,.34,0,0,0,g);for(let i=0;i<4;i++){const a=i*1.57;P('sph',GLE(0xd8ff3c),.1,.1,.1,Math.sin(a)*.15,Math.cos(a)*.15,.1,g)}esRim(g,.52);g.userData.h=esHalo(g,0xff3cac,.3,.55,.55,.55,0,0,0);return g},
   an(s,dt){const k=1+.1*Math.sin(s.t*12);s.m.scale.setScalar(k);s.m.rotation.z+=dt*3},
   tr(s,dt){if(Math.random()<dt*esRate(10))SG.add({x:s.x,y:s.y,z:s.z-.2,vx:0,vy:.4,vz:0,life:.4,s0:.04,s1:.1,ease:E.bell,c:CC(0xd8ff3c),scroll:0})},
@@ -3446,7 +3508,7 @@ const ES={
   tr(s,dt){if(Math.random()<dt*esRate(8))SG.add({x:s.x,y:s.y,z:s.z-.2,vx:0,vy:-.3,vz:0,life:.35,s0:.05,s1:0,c:CC(Math.random()<.5?0xff3cac:0x8ad62a),k:.9,scroll:0})},
   hit(s,ok){eFlash(s.x,.8,0,0xff3cac,1.2,.12);sgSpark(s.x,.8,0,0x8ad62a,7,4);SND.es('h_prick',s.x,0);if(ok)stApply('spine',2.4,{dps:s.dmg*.05})}},
  /* Strangoliana: grumo d'inchiostro di linfa sputato dal sifone ad arco; dove cade lascia una pozza corrosiva */
- inchiostro:{n:'Inchiostro di linfa',d:'La Strangoliana gonfia il mantello e spruzza dal sifone grumi di linfa scura: dove cadono resta una pozza che corrode le munizioni.',c:0x8ad62a,lobT:1,ex:1,
+ inchiostro:{n:'Inchiostro di linfa',d:'La Strangoliana gonfia il mantello e spruzza dal sifone grumi di linfa scura: dove cadono resta una pozza che corrode la corazza.',c:0x8ad62a,lobT:1,ex:1,
   mk(){const g=new THREE.Group();P('sph',MS(0x1a2a12),.4,.36,.4,0,0,0,g);P('sph',GLE(0x8ad62a),.2,.2,.2,.08,.08,.12,g);esRim(g,.6);g.userData.h=esHalo(g,0x8ad62a,.35,.6,.6,.6,0,0,0);return g},
   an(s,dt){const k=1+.15*Math.sin(s.t*16);s.m.scale.set(k,1/k,k)},
   tr(s,dt){if(Math.random()<dt*esRate(12))fx.smoke(s.x,s.y,s.z,0x1a2a12,1,.35,{vy:-.2,life:.5,scroll:0})},
@@ -4092,7 +4154,7 @@ function updEvo(dt){
 }
 function mountWeapon(big){
  const id=SV.sel==='drone'?'blaster':SV.sel,L=(SV.weapons[id]||{lvl:1}).lvl,key=id+L;
- R.pad.visible=!!SV.weapons.drone;
+ R.pad.visible=false;
  if(R.wkey===key&&!big)return;
  if(R.wm)R.bar.remove(R.wm);
  let w=R.wcache[key];
@@ -4123,14 +4185,12 @@ function sayText(t){if(window.__txtLog)window.__txtLog.push('Z:'+t);const p=ui('
  p.className='';for(const c of['l2','l3']){const cs=getComputedStyle(p);if(p.offsetHeight<=parseFloat(cs.lineHeight)*2.4)break;p.className=c}
  sayTO=setInterval(()=>{i++;a.textContent=t.slice(0,i);g.textContent=t.slice(i);if(i%2===0&&/[a-zà-ù]/i.test(t[i-1]))SND.blip();if(i>=t.length)clearInterval(sayTO)},24)}
 function openShop(){
- runCk(cycle+1);state='shop';touching=false;dragId=null;
- /* D1: a ogni sosta Zarko ricarica gratis tutte le armi */
- let rl=0;for(const id in SV.weapons){const w=SV.weapons[id];if(w.cond<100){w.cond=100;rl++}}if(rl){barDirty=true;setTimeout(()=>toast($t('Zarko ha fatto il pieno a tutte le armi','Zarko refilled every weapon'),'good'),900)}
+ run.rt=null;runCk(cycle,1);state='shop';touching=false;dragId=null;
  if(SV.tut===1)SV.tut=2;tabsUnlock();save();shopItems=zItems();
  zOpen();SND.shopBell();ui('sCyc').textContent=cycle+1;setTab(ui('shop'),'me');renderShop(true);show('shop');ui('hud').hidden=true;shopM.userData.r.lz.userData.r.st.wave=1.4;
 }
 /* A2: schede del mercante sbloccate quando servono: CAPACITA' con la prima arma comprata */
-function tabsUnlock(){const own=WORDER.some(id=>id!=='blaster'&&SV.weapons[id]);const b=document.querySelector('#shop .tabs [data-t="of"]');if(b)b.hidden=!own}
+function tabsUnlock(){document.querySelector('#shop .tabs').hidden=true;return;/* roguelite: Zarko non vende armi, capacita' ne' armature */const own=WORDER.some(id=>id!=='blaster'&&SV.weapons[id]);const b=document.querySelector('#shop .tabs [data-t="of"]');if(b)b.hidden=!own}
 function renderShop(stagger){
  ui('sC').textContent=NF(SV.coins);
  ui('zbar').innerHTML=zBarHTML();ui('items').innerHTML=zItemsHTML(stagger);
@@ -4165,7 +4225,7 @@ function arOpen(id){const A=ARMORS[id],l=SV.armors[id];if(!A||l==null)return;arD
  const lad=base?'':[[1,$t('Difesa +5%, salute +15','Defense +5%, health +15')],[2,$t('Difesa +5%, salute +15','Defense +5%, health +15')],[3,$t('Potere: ','Power: ')+pn]].map(([k,t])=>`<li class="${k<=l?'ok':''}${k===l+1?' nx':''}"><em>Lv.${k}</em><span>${t}</span><i>${k<=l?'✓':k===l+1?$t('PROSSIMO','NEXT'):''}</i></li>`).join('');
  const pane=ui('arD').querySelector('.pn');pane.style.setProperty('--c',hex(A.glow));
  ui('arT').innerHTML=`<div class="arH"><span class="sw">${[A.col[0],A.col[1],A.glow].map(c=>`<i style="background:${hex(c)}"></i>`).join('')}</span><span class="bxTag">${base?$t('Telaio di serie','Stock frame'):$t('Armatura · ','Armor · ')+PLANETS[A.pl].name}</span><h3>${A.name}</h3>${A.tag?`<p class="arTg">${A.tag}</p>`:''}</div>`+
-  (base?`<p class="bxS">${$t('Il telaio di serie: nessuna protezione in più e nessun potere. Le armature si comprano da Zarko, una per pianeta.','The stock frame: no extra protection and no power. Armor is sold by Zarko, one set per planet.')}</p>`:
+  (base?`<p class="bxS">${$t('Il telaio di serie: nessuna protezione in più e nessun potere.','The stock frame: no extra protection and no power.')}</p>`:
   `<div class="arP${st[0]==='on'?' on':st[0]==='lk'?' lk':''}"><div class="arPh"><span>${$t('POTERE','POWER')}</span><b>${pn}</b><i class="ch ${st[0]}">${st[1]}</i></div><p>${pd}</p><small>${st[2]}</small></div>`+
   `<div class="arS"><div><span>${$t('DIFESA','DEFENSE')}</span><b>+${Math.round((A.def+lb*.05)*100)}%</b></div><div><span>${$t('SALUTE','HEALTH')}</span><b>+${A.hp+lb*15}</b></div><div><span>${$t('LIVELLO','LEVEL')}</span><b>Lv.${l}<small> / 3</small></b></div></div>`+
   `<div class="bxSec"><h4>${$t('Livelli','Levels')}</h4><ul class="arL">${lad}</ul></div>`)+
@@ -4189,7 +4249,7 @@ function wearId(id){if(state==='menu'){audio();if(SV.worn===id||SV.armors[id]==n
 function wear(e){const i=e.target.closest('.ai');if(i){e.stopPropagation();audio();if(state==='menu')SND.home('dossier');else SND.tab();arOpen(i.dataset.i);return}const b=e.target.closest('.ar');if(b)wearId(b.dataset.a)}
 function wearKey(e){if(e.target.classList.contains('ar')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wearId(e.target.dataset.a)}}
 for(const k of['sArm','mArm']){ui(k).addEventListener('click',wear);ui(k).addEventListener('keydown',wearKey)}
-ui('leaveB').addEventListener('click',()=>{audio();if(state!=='shop'||nxOffer())return;zLeave();cycle++;startCycle();S=0;ship.st='lift';ship.v=1;ship.t=0;camMode='game';camK=2.5;SND.shipLift();toWait('per ripartire','to restart');barDirty=true});
+ui('leaveB').addEventListener('click',()=>{audio();if(state!=='shop')return;zLeave();SND.shipLift();run.rt=rgRoutes();runCk(cycle,1);rgPath()});
 
 /* ================= MENU / FINE ================= */
 /* ---------- anteprime pianeti 3D (card del menu) ---------- */
@@ -4407,7 +4467,7 @@ function gxInfo(){if(!GX.ok)return;const i=GX.f,p=PLANETS[i],un=i<SV.planets,nx=
  ui('gxD').innerHTML=`<div class="gxr">${chip}<span class="dz"><em>${$t('PERICOLO','DANGER')}</em>${pips}</span>${un||nx?`<span class="cm"><i class="cn"></i>×${EN?String(p.coin):String(p.coin).replace('.',',')}</span>`:''}</div>${un?`<span class="sg"><i class="nt"></i>${EN?PV_SONG_EN[i]:PV_SONG[i]}</span>`:''}${lockT}`;
  ui('runSpeed').hidden=!un;if(un)renderRunSpeed();renderStartAt(un);
  const g=ui('goB'),rs=SV.rs&&!SV.rs.dead?SV.rs:null;g.disabled=!un||!!rs&&rs.pl!==i;
- if(rs){g.dataset.it=rs.pl===i?`RIPRENDI · GIRO ${rs.cyc+1} ▶`:`CORSA IN SOSPESO SU ${PLANETS[rs.pl].name.toUpperCase()}`;g.dataset.en=rs.pl===i?`RESUME · LOOP ${rs.cyc+1} ▶`:`RUN PAUSED ON ${PLANETS[rs.pl].name.toUpperCase()}`}
+ if(rs){g.dataset.it=rs.pl===i?`RIPRENDI · GIRO ${rs.cyc+1+(rs.nx?1:0)} ▶`:`CORSA IN SOSPESO SU ${PLANETS[rs.pl].name.toUpperCase()}`;g.dataset.en=rs.pl===i?`RESUME · LOOP ${rs.cyc+1+(rs.nx?1:0)} ▶`:`RUN PAUSED ON ${PLANETS[rs.pl].name.toUpperCase()}`}
  else{g.dataset.it=un?`ATTERRA SU ${p.name.toUpperCase()} ▶`:'BLOCCATO';g.dataset.en=un?`LAND ON ${p.name.toUpperCase()} ▶`:'LOCKED'}g.textContent=EN?g.dataset.en:g.dataset.it;
  ui('gxP').disabled=i===0;ui('gxX').disabled=i===PLANETS.length-1;
  ui('gxPips').innerHTML=PLANETS.map((q,k)=>`<button type="button" class="${k===i?'on ':''}${k>=SV.planets?'lk':''}${k===gxHere()?' here':''}" data-g="${k}" aria-label="${k<SV.planets||k===SV.planets?q.name:'???'}"></button>`).join('')}
@@ -4790,18 +4850,14 @@ function arsPick(id,row){const W=WEAPONS[id],w=SV.weapons[id];if(!w)return;audio
  fx.ring(0,.08,0,W.col,2.2,.4);fx.flash(0,1.1,0,W.col,1.3,.18);hgPulse(W.col);
  ui('mArs').querySelectorAll('.wr[data-w]').forEach(r=>{const k=r.dataset.w,on=k===id;r.classList.toggle('on',on);if(r.classList.contains('pk')){r.setAttribute('aria-pressed',on);r.lastElementChild.outerHTML=arsChip(k)}});
  retrig(row,'pick');renderHub()}
-{const ma=ui('mArs');ma.addEventListener('click',e=>{const r=e.target.closest('.wr[data-w]');if(r&&state==='menu')arsPick(r.dataset.w,r)});
+{const ma=ui('mArs');ma.addEventListener('click',e=>{});
  ma.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('.wr.pk');if(r){e.preventDefault();arsPick(r.dataset.w,r)}})}
 function renderMenu(){
  renderRunSpeed();if(SV.rs&&SV.rs.dead&&state!=='over')runEnd();ui('mC').textContent=NF(bankC());shownCoins=SV.coins;
- {const dp=Math.round(defense()*100);ui('mStat').innerHTML=`<span class="tc lv"><small>${$t('LIVELLO','LEVEL')}</small><b>Lv.${rLvl()}</b></span><span class="tc"><small>${$t('PV','HP')}</small><b>${maxHP()}</b></span><span class="tc"><small>${$t('DIFESA','DEFENSE')}</small><b>${dp}<em>%</em></b></span><span class="tc"><small>${$t('ARMI','GUNS')}</small><b>${Object.keys(SV.weapons).length}<em>/20</em></b></span>`}
+ {const dp=Math.round(defense()*100);ui('mStat').innerHTML=`<span class="tc lv"><small>${$t('VITTORIE','WINS')}</small><b>${SV.wins||0}<em>/${SV.runs||0}</em></b></span><span class="tc"><small>${$t('PV','HP')}</small><b>${maxHP()}</b></span><span class="tc"><small>${$t('DIFESA','DEFENSE')}</small><b>${dp}<em>%</em></b></span><span class="tc"><small>${$t('OGGETTI','ITEMS')}</small><b>${rgFound(0)}<em>/${Object.keys(RGI).length}</em></b></span>`}
  gxInfo();ui('rotH').classList.toggle('gone',!!SV.rotHint);
  ui('mArm').innerHTML=armCards();renderBX();renderHub();
- ui('mArs').innerHTML=WORDER.map(id=>{const W=WEAPONS[id],w=SV.weapons[id];
-  if(!w)return `<div class="wr px lk" style="--ic:${hex(W.col)}"><span class="ic">${ICON[id]}</span><div><b>${W.name}</b><small>${W.pl<SV.planets?$t('Si compra dal mercante','Sold by the merchant'):$t('Arriva con ','Comes with ')+PLANETS[W.pl].name}</small></div><span></span></div>`;
-  const c=Math.round(w.cond),pct=w.lvl>=10?100:Math.round(w.xp/need(w.lvl)*100),dr=id==='drone',on=SV.sel===id,br=broken(id);
-  /* righe possedute: si toccano per montare l'arma sul rover (il drone e' un supporto: si lancia in corsa) */
-  return `<div class="wr px${dr?' sup':' pk'}${on?' on':''}${br&&!dr?' dry':''}" data-w="${id}" style="--ic:${hex(W.col)}"${dr?'':` role="button" tabindex="0" aria-pressed="${on}" aria-label="${W.name} Lv.${w.lvl}${on?$t(', in uso',', equipped'):''}"`}><span class="ic">${ICON[id]}</span><div><b>${W.name}<em>Lv.${w.lvl}</em></b><div class="m2"><span>${$t('ESP','XP')}</span><span class="tr"><i style="transform:scaleX(${pct/100});background:${hex(W.col)}"></i></span><span>${w.lvl>=10?'MAX':pct+'%'}</span></div><div class="m2"><span>${$t('MUNIZ.','AMMO')}</span><span class="tr"><i style="transform:scaleX(${c/100});background:${condCol(c)}"></i></span><span style="color:${condCol(c)}">${c}%</span></div></div>${arsChip(id)}</div>`}).join('');
+ ui('mArs').innerHTML=rgCatalog();
  ui('muteB').classList.toggle('off',!SV.sfx&&!SV.mus);ui('visB').classList.toggle('on',SV.vis==='nitida');ui('muteB').classList.toggle('half',SV.sfx&&!SV.mus);
 }
 /* ================= BESTIARIO (home) =================
@@ -5043,7 +5099,7 @@ ui('goB').addEventListener('click',()=>{if(state!=='menu'||!GX.on)return;gxLaunc
 /* ================= HOME A SCHERMATE =================
  title (tocca per iniziare) -> hub (base: rover, statistiche, GIOCA e 4 sezioni) -> pianeti / hangar / arsenale / bestiario / opzioni.
  Ogni sezione ha la barra con indietro, titolo e monete; la camera inquadra il rover in modo diverso per schermata (MV.cy). */
-const MV={v:'title',cy:1.15,cd:8.6},MVT={pl:'MAPPA STELLARE',ha:'HANGAR',ar:'ARSENALE',bx:'BESTIARIO',op:'OPZIONI'},MVN={pl:'01',ha:'02',ar:'03',bx:'04',op:'05'},MVT_EN={pl:'STAR MAP',ha:'HANGAR',ar:'ARSENAL',bx:'BESTIARY',op:'OPTIONS'},MVCAM={title:[1.15,8.6],hub:[-.95,8.6],pl:[-2.05,10.4],ha:[-1.85,9.6],ar:[-1.85,9.6],bx:[-1.7,9],op:[-1.6,8.3]};
+const MV={v:'title',cy:1.15,cd:8.6},MVT={pl:'MAPPA STELLARE',ha:'HANGAR',ar:'RACCOLTA',bx:'BESTIARIO',op:'OPZIONI'},MVN={pl:'01',ha:'02',ar:'03',bx:'04',op:'05'},MVT_EN={pl:'STAR MAP',ha:'HANGAR',ar:'CATALOG',bx:'BESTIARY',op:'OPTIONS'},MVCAM={title:[1.15,8.6],hub:[-.95,8.6],pl:[-2.05,10.4],ha:[-1.85,9.6],ar:[-1.85,9.6],bx:[-1.7,9],op:[-1.6,8.3]};
 /* titolo: una tacca per mondo sbloccato, tutte bianche a gioco completato; sottotitolo che cambia a fine gioco */
 function tPips(){const p=ui('tPips');if(!p)return;p.classList.toggle('fin',!!SV.fin);[...p.children].forEach((e,i)=>e.classList.toggle('on',i<SV.planets));
  /* sottotitolo: "creature tra le stelle"; a gioco finito l'occhio si chiude e il cielo tace */
@@ -5057,7 +5113,7 @@ function mNav(v,silent){const prev=MV.v;MV.v=v;if(v==='hub')tourMaybe();else if(
  if(!silent&&prev!==v){audio();SND.home(prev==='title'&&v==='hub'?'boot':v)}}
 function renderHub(){const P=PLANETS[SV.planet],A=ARMORS[SV.worn],nW=Object.keys(SV.weapons).length;let seen=0,tot=0;for(let i=0;i<SV.planets;i++)for(const id of bxList(i)){tot++;if(SV.bx[id])seen++}
  {const rs=SV.rs&&!SV.rs.dead?SV.rs:null,pb=document.querySelector('.hplay .hpL b');if(pb){const tx=rs?$t('RIPRENDI','RESUME'):$t('GIOCA','PLAY');if(pb.textContent!==tx)pb.textContent=tx}
-  ui('hPl').textContent=rs?`${PLANETS[rs.pl].name.toUpperCase()} · ${$t('GIRO','LOOP')} ${rs.cyc+1}`:`${P.name.toUpperCase()} · ${$t('PIANETA','PLANET')} ${SV.planet+1}`}ui('hHa').textContent=A.name+(SV.worn!=='telaio'?` · Lv.${SV.armors[SV.worn]||0}`:'');ui('hAr').textContent=$t(`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} in uso · ${nW}/20`,`${(WEAPONS[SV.sel]||WEAPONS.blaster).name} equipped · ${nW}/20`);ui('hBx').textContent=$t(`${seen} su ${tot} specie`,`${seen} of ${tot} species`);
+  ui('hPl').textContent=rs?`${PLANETS[rs.pl].name.toUpperCase()} · ${$t('GIRO','LOOP')} ${rs.cyc+1+(rs.nx?1:0)}`:`${P.name.toUpperCase()} · ${$t('PIANETA','PLANET')} ${SV.planet+1}`}ui('hHa').textContent=A.name+(SV.worn!=='telaio'?` · Lv.${SV.armors[SV.worn]||0}`:'');ui('hAr').textContent=$t(`${rgFound(0)+rgFound(1)} su ${rgFound(2)} trovati`,`${rgFound(0)+rgFound(1)} of ${rgFound(2)} found`);ui('hBx').textContent=$t(`${seen} su ${tot} specie`,`${seen} of ${tot} species`);
  objRender();
  /* C7: tacche dell'Ascesa del pianeta e prossimo acquisto sul pulsante GIOCA */
  {const b=Math.min(5,SV.best[SV.planet]||0),dn=SV.imp&&SV.imp[SV.planet];ui('hAsc').innerHTML=`<span>${dn?$t('ASCESA ✓','ASCENT ✓'):$t('ASCESA','ASCENT')}</span>`+[0,1,2,3,4].map(i=>`<i class="${i<b||dn?'f':''}"></i>`).join('')}
@@ -5073,7 +5129,7 @@ ui('mBack').addEventListener('click',()=>{if(state==='menu')mNav(MV.v==='hub'?'t
  /* Anche al primo avvio, il titolo porta sempre alla base; la corsa parte solo dalla scelta del pianeta. */
  tspGo()})}
 
-function toMenu(){if(state==='over')runEnd();ui('stCard').hidden=true;tutHint(-1);TUT.on=false;PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
+function toMenu(){if(state==='over')run=null;rgStageOff();ui('stCard').hidden=true;tutHint(-1);TUT.on=false;PP.fade=1;PP.fadeG=0;state='menu';droneStop();clearWorld();WV=WV0;applyPlanet(SV.planet);applyLook();mountWeapon();rgSync();R.g.visible=true;R.x=R.tx=0;timeScale=1;runSpeed=1;syncRunSpeedHUD();dying=0;drones.forEach(d=>{d.mode='off';d.m.visible=false});renderMenu();mNav(MV.seen?'hub':'title',true);show('menu');ui('hud').hidden=true;S=0;camMode='menu';camK=3;ui('lowV').classList.remove('on')}
 /* GIRO DELLA BASE (richiesta utente): dopo la prima corsa in assoluto, alla prima visita della base, due schede leggere
    con le sezioni messe in luce sul posto (velo con fori, cornici del colore del riquadro, numero) ed esempi presi dal
    salvataggio del giocatore. Un tocco ovunque = avanti, due tocchi e si e' finito; SALTA chiude subito; Esc chiude.
@@ -5082,7 +5138,7 @@ var TOUR={on:0,st:0,t0:0,rs:null};
 const TOUR_ST=[
  {t:['Scegli dove e con cosa','Pick where — and with what'],rows:[
   {q:'.hplay',n:1,c:'var(--amb)',k:['GIOCA · SISTEMA SOLARE','PLAY · SOLAR SYSTEM'],p:['Ogni pianeta ha un boss: battilo al giro 5.','Every planet has a boss: beat it on loop 5.'],ex:'pl'},
-  {q:'[data-go=ha]',n:2,c:'var(--amb)',k:['HANGAR','HANGAR'],p:['Armature: più difesa e, al Lv.3, un potere.','Armor: more defense and, at Lv.3, a power.'],ex:'ha'}]},
+  {q:'[data-go=ha]',n:2,c:'var(--amb)',k:['HANGAR','HANGAR'],p:['Il tuo rover. Qui sceglierai quello con cui partire.','Your rover. This is where you’ll pick the one you drive.'],ex:'ha'}]},
  {t:['Studia e regola','Study and tune'],rows:[
   {q:'#bxTab',n:3,c:'#7dffb0',k:['BESTIARIO','BESTIARY'],p:['Ogni creatura che incontri, col suo dossier.','Every creature you meet, with its dossier.'],ex:'bx'},
   {q:'[data-go=op]',n:4,c:'#fff',k:['OPZIONI','OPTIONS'],p:['Audio, vibrazione, lingua, batteria.','Audio, vibration, language, battery.'],ex:'op'}]}];
@@ -5090,8 +5146,7 @@ const TLOCK='<svg viewBox="0 0 8 9" shape-rendering="crispEdges" fill="currentCo
 function tourEx(k){
  if(k==='pl'){const a=PLANETS[Math.max(0,SV.planets-1)],b=PLANETS[SV.planets];
   return `<span class="tx tpl"><span class="tpn on"><i></i>${a.name}</span><i class="tln"></i>`+(b?`<span class="tpn lk">${TLOCK}${b.name}</span><em>${$t('boss del giro 5','loop 5 boss')}</em>`:`<em>${$t('tutti i pianeti aperti','every planet open')}</em>`)+'</span>'}
- if(k==='ha'){const id=SV.worn!=='telaio'?SV.worn:'rottame',A=ARMORS[id],g='#'+A.glow.toString(16).padStart(6,'0'),pw=(A.pas||'').split(':')[0];
-  return `<span class="tx tha" style="--g:${g}"><i class="tsw"></i><span><b>${A.name}</b><small>Lv.3 · ${pw}</small></span>${SV.armors[id]?'':`<em class="tco"><i class="cn"></i>${NF(A.price)}</em>`}</span>`}
+ if(k==='ha')return '';
  if(k==='bx'){let seen=0,tot=0,nm='';for(let i=0;i<SV.planets;i++)for(const id of bxList(i)){tot++;if(SV.bx[id]){seen++;if(!nm){const f=bxInfo(id);if(f)nm=f.name}}}
   if(!nm){const f=bxInfo(bxList(0)[0]);nm=f?f.name:''}const fr=tot?seen/tot:0;
   return `<span class="tx tbx" style="--f:${fr}"><i class="trg"><b>${seen}</b></i><span><b>${nm}</b><small>${seen?$t('avvistata · dossier aperto','spotted · dossier open'):$t('da avvistare','not yet spotted')}</small></span><em>${seen}/${tot}</em></span>`}
@@ -5120,41 +5175,24 @@ function tourEnd(){if(!TOUR.on)return;TOUR.on=0;SV.tourD=1;delete SV.tourP;save(
 {const T=ui('tour');T.addEventListener('pointerdown',e=>{e.stopPropagation()});T.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#tourSk')){tourEnd();return}tourNext()});
  addEventListener('keydown',e=>{if(!TOUR.on)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();tourEnd()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopImmediatePropagation();TOUR.t0=0;tourNext()}},true)}
 function countUp(el,to,pre){const t0=performance.now();const f=now=>{const u=Math.min(1,(now-t0)/700);el.textContent=(pre||'')+NF(to*E.outC(u));if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-/* done = corsa chiusa dal giocatore (pausa, sosta da Zarko, rotta per il pianeta successivo): monete incassate subito, niente causa di morte ne' seconda possibilita' */
-function gameOver(done){ui('stCard').hidden=true;tutHint(-1);TUT.on=false;ui('ask').hidden=true;const paid=SV.rc||0;if(done)runEnd();else if(SV.rs)SV.rs.dead=1;
- ui('oT').textContent=done?$t('CORSA CONCLUSA','RUN COMPLETE'):$t('CORSA FINITA','RUN OVER');
- state='over';if(!done)SND.overTheme();timeScale=1;runSpeed=1;syncRunSpeedHUD();PP.fadeG=.55;const c=cycle+1;const rec=c>(SV.best[SV.planet]||0);SV.best[SV.planet]=Math.max(SV.best[SV.planet]||0,c);save();
- ui('oSub').textContent=done?$t(`${PL.name} · giro ${c} · ${NF(paid)} monete incassate${rec?' · NUOVO RECORD':''}`,`${PL.name} · loop ${c} · ${NF(paid)} coins cashed in${rec?' · NEW RECORD':''}`):$t(`${PL.name} · arrivato al giro ${c}${rec?' · NUOVO RECORD':''}`,`${PL.name} · reached loop ${c}${rec?' · NEW RECORD':''}`);
- const st=[[$t('MONETE RACCOLTE','COINS COLLECTED'),run.coins,1],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),run.kills],[$t('GIRI COMPLETATI','LOOPS COMPLETED'),cycle],[$t('RECORD PIANETA','PLANET RECORD'),SV.best[SV.planet],0,$t('giro ','loop ')]];
- ui('oStats').innerHTML=st.map((s,i)=>`<div class="px" style="animation-delay:${.15+i*.08}s"><small>${s[0]}</small>${s[2]?'<i class="cn"></i>':''}<b>0</b></div>`).join('');
- ui('oStats').querySelectorAll('b').forEach((b,i)=>setTimeout(()=>countUp(b,st[i][1],st[i][3]),200+i*90));
- const np=PLANETS[SV.planets];
- const bq=SV.best[SV.planets-1]||0;ui('oNext').innerHTML=np?`${$t('Prossimo pianeta','Next planet')}: <b>${np.name}</b> · ${$t(`batti il boss del giro 5 su ${PLANETS[SV.planets-1].name}`,`beat the loop 5 boss on ${PLANETS[SV.planets-1].name}`)} · ${$t('record giro','best loop')} ${Math.min(bq,5)}/5<div class="tr"><i style="transform:scaleX(0)"></i></div>`:$t('Tutti i pianeti sbloccati: completa l’arsenale e porta ogni armatura a Lv.3.','Every planet unlocked: complete the arsenal and bring every armor to Lv.3.');
- if(np)setTimeout(()=>{const i=ui('oNext').querySelector('.tr i');if(i)i.style.transform=`scaleX(${clamp(bq/5,0,1)})`},80);
- overExtras(c,rec,done);
- show('over');ui('hud').hidden=true;ui('lowV').classList.remove('on');if(done)SND.unlock();else SND.over();if(rec)SND.record();
-}
-function overExtras(c,rec,fin){
- /* F4: sconfitte di fila allo stesso giro */
- SV.fl=SV.fl||{};const f=SV.fl[SV.planet];if(fin)delete SV.fl[SV.planet];else if(f&&f.c===cycle)f.n++;else SV.fl[SV.planet]={c:cycle,n:1};
- /* C3: un solo obiettivo grande (Ascesa del pianeta) + la ricompensa piu' vicina */
- const best=Math.min(5,SV.best[SV.planet]||0),done=SV.imp&&SV.imp[SV.planet];
- const nx=WORDER.filter(id=>!SV.weapons[id]&&WEAPONS[id].pl<=SV.planets-1).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price)[0];
- const rw=nx?(SV.coins>=WEAPONS[nx].price?$t(`Hai le monete per <em>${WEAPONS[nx].name}</em>: comprala da Zarko`,`You can afford <em>${WEAPONS[nx].name}</em>: buy it at Zarko’s`):$t(`Mancano <em>${NF(WEAPONS[nx].price-SV.coins)}</em> monete per ${WEAPONS[nx].name}`,`<em>${NF(WEAPONS[nx].price-SV.coins)}</em> coins to go for the ${WEAPONS[nx].name}`)):'';
- ui('oGoal').innerHTML=`<small>${done?$t('ASCESA SUPERATA','ASCENT CLEARED'):$t('ASCESA','ASCENT')} · ${PL.name.toUpperCase()}</small><b>${done?$t(`Record: giro ${SV.best[SV.planet]}`,`Best: loop ${SV.best[SV.planet]}`):$t(`Giro ${best} su 5`,`Loop ${best} of 5`)}</b><div class="gp">${[0,1,2,3,4].map(i=>`<i class="${i<best?'f':''}${rec&&i===best-1?' n':''}"></i>`).join('')}</div>${rw?`<p>${rw}</p>`:''}`;
- /* G3: causa della sconfitta + consiglio del bestiario */
- const k=fin?null:hitName(lastHit),od=ui('oDeath');od.hidden=!k;if(k)od.innerHTML=`<div><small>${$t('DISTRUTTO DA','DESTROYED BY')}</small><b>${k.n}</b>${k.tip?`<p>${k.tip}</p>`:''}</div>`;
- /* C5: seconda possibilita' una volta per partita (mai durante l'Ascesa), costa il 10% delle monete della corsa (minimo 50) */
- const cost=Math.max(50,Math.ceil(run.coins*.1)),rb=ui('revB'),ok=!fin&&!run.rev&&!impCyc()&&SV.coins>=cost;rb.hidden=!ok;
- if(ok){rb.innerHTML=`${$t('RIPARTI DA QUI','CONTINUE FROM HERE')} · <i class="cn"></i>${NF(cost)}`;rb.dataset.c=cost}
- save()}
-function reviveRun(){const cost=+ui('revB').dataset.c||50;if(SV.coins<cost||run.rev)return;spendC(cost);shownCoins=SV.coins;run.rev=1;if(SV.rs)SV.rs.dead=0;
- /* si torna in corsa: il giro riparte dal punto in cui si era, strada sgombra davanti, mezza salute e 2 s di invulnerabilita' */
- const f=SV.fl&&SV.fl[SV.planet];if(f&&f.c===cycle&&f.n>0)f.n--;
- for(const e of enemies)if(!e.dead&&!e.d.boss&&e.z>-24){e.dead=true;fx.spark(e.x,e.y+.4,e.z,0x7dffb0,6,4)}
- esClear();dying=0;timeScale=1;hp=Math.round(maxHP()*.5);lastHp=hp;R.inv=2;R.g.visible=true;camMode='game';camK=2.5;PP.fadeG=0;
- show(null);ui('hud').hidden=false;R.hop=1;fx.ring(R.x,.05,0,0x7dffb0,3,.6);flashScreen('#7dffb0',.4,.5);SND.unlock();save();toWait('per riprendere','to resume')}
-ui('revB').addEventListener('click',()=>{audio();reviveRun()});
+/* fine corsa: how = undefined (distrutto), 'quit' (abbandonata dalla pausa), 'win' (boss dell'Ascesa battuto). La corsa finisce sempre: niente si conserva */
+function gameOver(how){const win=how==='win',quit=how==='quit',R0=run,pl=SV.planet;ui('stCard').hidden=true;tutHint(-1);TUT.on=false;ui('ask').hidden=true;
+ ui('oT').textContent=win?$t('CORSA VINTA','RUN WON'):quit?$t('CORSA ABBANDONATA','RUN ABANDONED'):$t('CORSA FINITA','RUN OVER');
+ state='over';if(!win)SND.overTheme();timeScale=1;runSpeed=1;syncRunSpeedHUD();PP.fadeG=.55;const c=cycle+1,rec=c>(SV.best[pl]||0);SV.best[pl]=Math.max(SV.best[pl]||0,c);
+ ui('oSub').textContent=win?$t(`${PL.name} · ${BOSS[pl].name} sconfitto`,`${PL.name} · ${BOSS[pl].name} defeated`):$t(`${PL.name} · arrivato al giro ${c} di ${RGN}${rec?' · NUOVO RECORD':''}`,`${PL.name} · reached loop ${c} of ${RGN}${rec?' · NEW RECORD':''}`);
+ /* F4: sconfitte di fila allo stesso giro (aiuto nascosto) */
+ SV.fl=SV.fl||{};const f=SV.fl[pl];if(win)delete SV.fl[pl];else if(!quit){if(f&&f.c===cycle)f.n++;else SV.fl[pl]={c:cycle,n:1}}
+ ui('oGoal').innerHTML=`<small>${$t('LA TUA CORSA','YOUR RUN')}</small><div class="gp">${[...Array(RGN)].map((_,i)=>`<i class="${i<c-(win?0:1)?'f':''}${!win&&i===c-1?' n':''}"></i>`).join('')}</div><div class="bld">${rgBuild()||`<p>${$t('Solo il blaster: il primo oggetto arriva col primo boss.','Just the blaster: the first item comes with the first boss.')}</p>`}</div>`;
+ const k=how?null:hitName(lastHit),od=ui('oDeath');od.hidden=!k;if(k)od.innerHTML=`<div><small>${$t('DISTRUTTO DA','DESTROYED BY')}</small><b>${k.n}</b>${k.tip?`<p>${k.tip}</p>`:''}</div>`;
+ const mm=Math.floor(R0.t/60),ss=String(Math.floor(R0.t%60)).padStart(2,'0');
+ const st=[[$t('TEMPO','TIME'),mm+':'+ss],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),R0.kills],[$t('MONETE RACCOLTE','COINS COLLECTED'),R0.coins,1],[$t('OGGETTI','ITEMS'),(R0.it||[]).length]];
+ ui('oStats').innerHTML=st.map((s,i)=>`<div class="px" style="animation-delay:${.15+i*.08}s"><small>${s[0]}</small>${s[2]?'<i class="cn"></i>':''}<b>${i?0:s[1]}</b></div>`).join('');
+ ui('oStats').querySelectorAll('b').forEach((b,i)=>{if(i)setTimeout(()=>countUp(b,st[i][1],''),200+i*90)});
+ /* vittoria: si puo' volare subito al pianeta dopo */
+ const nx=pl+1,go=win&&nx<SV.planets&&nx<PLANETS.length,rb=ui('revB');rb.hidden=!go;if(go){rb.textContent=$t(`VAI SU ${PLANETS[nx].name.toUpperCase()} ▶`,`GO TO ${PLANETS[nx].name.toUpperCase()} ▶`);rb.dataset.nx=nx}
+ ui('againB').classList.toggle('alt',go);rb.classList.toggle('alt',!go);ui('oNext').hidden=true;
+ runEnd();show('over');ui('hud').hidden=true;ui('lowV').classList.remove('on');if(win)SND.unlock();else SND.over();if(rec&&!win)SND.record()}
+ui('revB').addEventListener('click',()=>{audio();nxGo(+ui('revB').dataset.nx)});
 ui('againB').addEventListener('click',startRun);
 ui('menuB').addEventListener('click',toMenu);
 /* pausa: si apre al primo contatto (pointerdown), anche mentre l'altro dito tiene premuto per sparare:
@@ -5173,19 +5211,10 @@ function ask(o){ui('askK').textContent=o.k||'';ui('askT').textContent=o.t;ui('as
 function askEnd(w){const a=ui('ask');if(a.hidden)return;a.hidden=true;const f=w?ASK.y:ASK.n;ASK.y=ASK.n=null;f&&f()}
 ui('askY').addEventListener('click',()=>{audio();askEnd(1)});ui('askN').addEventListener('click',()=>{audio();askEnd(0)});
 /* chiudere la corsa senza morire (richiesta utente): dalla pausa o dalla sosta di Zarko, con conferma; le monete della corsa vengono incassate */
-function endAsk(){ask({k:$t('CHIUDI LA CORSA','END THE RUN'),t:$t(`Chiudere la corsa su ${PL.name}?`,`End the run on ${PL.name}?`),
- p:$t(`Incassi subito <em>${NF(SV.rc||0)}</em> monete raccolte e il record del pianeta resta. La prossima corsa ripartirà dal giro 1.`,`You cash in the <em>${NF(SV.rc||0)}</em> coins you collected right away and keep your planet record. Your next run starts again from loop 1.`),
- y:$t('CHIUDI E INCASSA','END AND CASH OUT'),n:$t('ANNULLA','CANCEL'),onY:()=>gameOver(true)})}
+function endAsk(){ask({k:$t('ABBANDONA LA CORSA','ABANDON THE RUN'),t:$t(`Abbandonare la corsa su ${PL.name}?`,`Abandon the run on ${PL.name}?`),
+ p:$t('Perdi armi, oggetti e monete di questa corsa. Se vuoi solo fermarti, torna alla base: potrai <em>riprendere</em>.','You lose this run’s weapons, items and coins. If you just need a break, go back to base: you can <em>resume</em> later.'),
+ y:$t('ABBANDONA','ABANDON'),n:$t('ANNULLA','CANCEL'),onY:()=>gameOver('quit')})}
 ui('endRunB').addEventListener('click',()=>{audio();endAsk()});
-ui('endB').addEventListener('click',()=>{audio();if(state==='shop')endAsk()});
-/* dopo il boss dell'Ascesa, se il pianeta dopo e' aperto, Zarko non basta: si dice chiaro che si puo' partire per il pianeta successivo */
-let nxAsked=-1;
-function nxOffer(){const nx=SV.planet+1;if(nxAsked===cycle||!impCyc()||nx>=SV.planets||nx>=PLANETS.length)return false;nxAsked=cycle;const P2=PLANETS[nx];
- ask({cls:'nx',k:$t('ROTTA APERTA','ROUTE OPEN'),t:$t(`Puoi partire per ${P2.name}`,`You can head to ${P2.name}`),
-  p:$t(`Hai battuto il boss dell'Ascesa: la rotta per <em>${P2.name}</em> è aperta. Puoi chiudere qui la corsa su ${PL.name}, incassare <em>${NF(SV.rc||0)}</em> monete e volare subito su ${P2.name}, oppure continuare su ${PL.name} coi giri sempre più duri.`,
-   `You beat the Ascent boss: the route to <em>${P2.name}</em> is open. You can end this run on ${PL.name}, cash in <em>${NF(SV.rc||0)}</em> coins and fly to ${P2.name} right now, or keep going on ${PL.name} with ever harder loops.`),
-  y:$t(`VAI SU ${P2.name.toUpperCase()} ▶`,`GO TO ${P2.name.toUpperCase()} ▶`),n:$t(`CONTINUA SU ${PL.name.toUpperCase()}`,`STAY ON ${PL.name.toUpperCase()}`),
-  onY:()=>nxGo(nx),onN:()=>{if(state==='shop')ui('leaveB').click()}});return true}
 function nxGo(nx){runEnd();SV.planet=nx;save();toMenu();mNav('pl');setTimeout(()=>{if(state==='menu'&&MV.v==='pl'){gxFocus(nx,1);gxLaunch()}},650)}
 /* pausa: un tocco fuori dal pannello riprende la corsa come RIPRENDI (pressione e rilascio entrambi fuori, e non il tocco che l'ha aperta) */
 {let dn=false;const pz=ui('pause');pz.addEventListener('pointerdown',e=>{dn=state==='pause'&&!e.target.closest('.sheet')&&performance.now()-pauseT0>300});
@@ -6613,16 +6642,16 @@ Object.assign(ICON,{
    Ogni elenco e' una scelta casuale che evita le ultime frasi dette (zPick). */
 const ZK={
  first:['Benvenuto a bordo! Sono Zarko, mercante stellare. Tocca un oggetto e te lo metto sul bancone.',
-  'Le scorte, come lo scudo, valgono per tutto il giro dopo. Le munizioni te le ricarico gratis a ogni sosta.',
+  'Le scorte, come lo scudo, valgono per tutto il giro dopo. Gli oggetti ti restano fino alla fine della corsa.',
   'Più spendi, più sconto ti faccio. Lo so: sono troppo buono per questo mestiere.'],
  /* prima sosta su ogni pianeta: cosa aspettarsi dai nemici del posto */
  plFirst:['Ferrox, la vecchia miniera Halvar. Le macchine lavorano ancora: solo che adesso lavorano contro di te.',
   'Nivalis! Qui tutto quello che ti colpisce ti gela qualcosa: i cingoli, l’arma, l’umore.',
-  'Viridia: ogni pianta vuole morderti o scioglierti. Occhio alle munizioni, l’acido le divora.',
+  'Viridia: ogni pianta vuole morderti o scioglierti. Occhio all’acido: ti corrode la corazza.',
   'Pyros scotta. Guarda i cerchi rossi a terra: lì cadrà qualcosa di incandescente, e presto.',
   'Umbra. Qui il vuoto ti ruba la vista e l’energia. Io resto dietro al bancone, grazie.'],
  hello:[
-  ['Ferrox! Ruggine ovunque, ma i miei prezzi brillano.','Polvere rossa negli ingranaggi? Ho proprio quello che ti serve.','Il deserto ti ha messo sete di armi nuove, vero?',
+  ['Ferrox! Ruggine ovunque, ma i miei prezzi brillano.','Polvere rossa negli ingranaggi? Ho proprio quello che ti serve.','Le armi non le vendo più: per quelle cerca l’armeria.',
    'Le macchine di Halvar non vanno mai in pensione. Tu però puoi andare in vantaggio.','La sabbia di Ferrox entra dappertutto. Nei miei prezzi no: quelli sono sigillati.',
    'Ho un debole per Ferrox: qui la ruggine fa tendenza.','Un rover tutto intero su Ferrox? Raro come un mio sconto.','Le trivelle qui sotto non dormono mai. Neanche io, se c’è da vendere.'],
   ['Brrr! Su Nivalis la merce si conserva benissimo. Anche i clienti.','Scaglie congelate, prezzi caldi. Dai un’occhiata!','Il ghiaccio rallenta tutto, tranne i miei affari.',
@@ -6633,7 +6662,7 @@ const ZK={
    'L’aria di Viridia fa bene ai polmoni. Ai cingoli un po’ meno.','Se senti un fruscio, non è il vento. Comunque: cosa ti serve?','Ho spruzzato il diserbante sul ponte. Le piante si sono offese a morte.'],
   ['Fa caldo, eh? Il bancone è ignifugo. Il tuo portafoglio no.','Su Pyros si fonde tutto, tranne la mia reputazione.','Lava fuori, affari dentro. Entra, entra!',
    'Ho cotto un uovo sul bancone. Vuoi assaggiare? Costa poco.','Qui la lava scorre come il denaro: veloce e sempre verso il basso.',
-   'Il mio cocktail bolle da solo. Vantaggi del posto.','Su Pyros ogni goccia di sudore costa cara. Le mie armi un po’ meno.','Gli occhialoni si appannano col caldo. Guido a memoria. Più o meno.'],
+   'Il mio cocktail bolle da solo. Vantaggi del posto.','Su Pyros ogni goccia di sudore costa cara. I miei prezzi un po’ meno.','Gli occhialoni si appannano col caldo. Guido a memoria. Più o meno.'],
   ['Nel vuoto nessuno ti sente contrattare. Meglio così.','Umbra mi fa venire i brividi alla coda. Compra in fretta!','Qui persino le ombre hanno debiti con me.',
    'Parla piano: su Umbra anche il silenzio ascolta.','Ho acceso tutte le lucine. Il buio di Umbra le odia, io le adoro.',
    'Qualcosa mi ha fatto l’occhiolino dal vuoto. Spero fosse un cliente.','Su Umbra i conti tornano sempre. Anche quando non dovrebbero.','Le ombre qui hanno fame. Io ho merce. Coincidenze.']],
@@ -6643,7 +6672,7 @@ const ZK={
   'Distese di brina':'Le distese di brina sembrano tranquille. Sembrano.','Bufera':'Bufera! Ho legato il bancone al ponte. E me al bancone.',
   'Ghiacciaio':'Il ghiacciaio scricchiola. Non è un buon segno, ma fa atmosfera.','Bosco di ghiaccioli':'Nel bosco di ghiaccioli ogni ramo è una lancia. Guida dritto.',
   'Sottobosco':'Nel sottobosco le spore si attaccano a tutto. Pure alle battute.','Giungla profonda':'Giungla profonda: liane, felci e cose che ti guardano dal buio. Se qualcosa brilla, non toccarlo.',
-  'Palude acida':'Palude acida: qui le munizioni si sciolgono a guardarle. Ricarica, ricarica!','Foresta fitta':'Foresta fitta: le cose ti arrivano addosso dai lati. Tieni le corsie libere.',
+  'Palude acida':'Palude acida: qui si sciolgono pure le lamiere. Non fermarti nelle pozze!','Foresta fitta':'Foresta fitta: le cose ti arrivano addosso dai lati. Tieni le corsie libere.',
   'Campi di basalto':'Campi di basalto: i massi qui rotolano da soli. A volte verso di te.','Fiumi di lava':'Fiumi di lava, panorama splendido. Non sporgerti per la foto.',
   'Bocche vulcaniche':'Le bocche vulcaniche sputano lapilli. Dove vedi il cerchio rosso, non restare.','Colonnato nero':'Il colonnato nero: pietra antica, fuoco nuovo. Io vendo entrambi.',
   'Riva cremisi':'Il mare qui è rosso e caldo. Non chiedermi di cosa è fatto: non lo voglio sapere nemmeno io.','Campo delle croci':'Tutte quelle croci di luce... Non toccarle, non contarle, e soprattutto non venderle. Ci ho provato.',
@@ -6663,7 +6692,7 @@ const ZK={
  crit:['Sei quasi a pezzi! Prima la riparazione, poi gli acquisti. Fidati.','Quella spia rossa lampeggia per te. Riparazione della scocca, adesso.'],
  status:{gelo:'Hai ancora il ghiaccio nei cingoli: sterzerai tardi per un po’.',torpore:'Sei ancora intorpidito. Uscirai lento dalle curve, attento.',visco:'Hai la linfa sui cingoli. Che schifo. Si stacca da sola, tranquillo.',
   fuoco:'Stai ancora fumando! Spegniti prima di toccare la merce.',veleno:'Il veleno è ancora in circolo. Durerà poco, ma ti farà male.',spine:'Hai degli aculei piantati nella scocca. Te li togli tu o te li faccio pagare?',
-  acido:'L’acido ti sta ancora mangiando le munizioni. Ricaricale dopo, non prima.',risucchio:'Il vuoto ti succhia ancora energia. Le munizioni scendono da sole, per ora.',
+  acido:'L’acido ti sta ancora mangiando la corazza. Per ora ogni colpo fa più male.',risucchio:'Il vuoto ti succhia ancora energia. Per ora sei più fragile.',
   emp:'L’EMP ti ha inceppato l’arma. Passa presto, ma intanto spari piano.',gelarma:'Hai l’arma gelata. Spara lenta finché non si scongela.',
   buio:'Hai ancora il buio negli occhi? Strizza i fari, passa.',cenere:'Sei coperto di cenere. Ti presto uno straccio? No, si vende anche quello.',abbaglio:'Sei ancora abbagliato. Guardami bene: sono io, Zarko. Il bello.'},
  rich:['Quante monete! Il mio cuore di rettile batte forte.','Con quel gruzzolo potresti comprarti mezzo negozio. Comincia dalla metà migliore.','{monete} monete? Ti stendo il tappeto rosso. Si paga a parte.'],
@@ -6671,10 +6700,10 @@ const ZK={
  vet:['Giro {giro} e sei ancora tutto intero. Comincio a credere in te.','Al giro {giro} i clienti di solito sono rottami. Tu no. Interessante.','Giro {giro}! Sei diventato un cliente abituale. I nemici pure, a quanto pare.'],
  noArmor:['Giri ancora col telaio nudo? Hai delle armature nell’hangar, mettine una!','Senza armatura sei una lattina con i cingoli. Indossane una dalla scheda ARMATURE.'],
  homeArmor:['La {armatura} è nata per questo pianeta. Hai gusto.','Con la {armatura} qui sei di casa. Io invece sono di passaggio.'],
- maxW:['La tua {arma} è al massimo. Più di così ti serve un’arma nuova.','{arma} al Lv.10: un’opera d’arte. La mia, visto che te l’ho venduta.'],
- onlyBlaster:['Ancora col blaster? Ti voglio bene, ma ti serve qualcosa di più cattivo.','Il blaster è un classico. Anche le fionde lo erano.'],
- imp:['Senti quel ronzio? Al prossimo giro {boss} si mette l’aureola. Rossa. Non è mai un buon segno.','Giro dell’Ascesa in arrivo: il boss torna più cattivo, più grosso e con un anello che pulsa sulla testa. Ricarica tutto.'],
- impRoute:['Batti il boss asceso e ti si apre la rotta per il prossimo pianeta. Ma prima ricarica: i rottami non comprano niente.'],
+ maxW:['La tua {arma} è al massimo. Più di così serve solo una buona mira.','{arma} al Lv.10: un’opera d’arte. Peccato non avertela venduta io.'],
+ onlyBlaster:['Ancora col blaster? Ti voglio bene, ma passa dall’armeria.','Il blaster è un classico. Anche le fionde lo erano.'],
+ imp:['Senti quel ronzio? Al prossimo giro {boss} si mette l’aureola. Rossa. Non è mai un buon segno.','Giro dell’Ascesa in arrivo: il boss torna più cattivo, più grosso e con un anello che pulsa sulla testa. Preparati bene.'],
+ impRoute:['Batti il boss asceso e ti si apre la rotta per il prossimo pianeta. Ma prima riparati: i rottami non comprano niente.'],
  impWin:['L’hai fatto. L’aureola si è spenta e il cielo è tornato del suo colore. Quasi.','Boss asceso a terra! Ho sentito l’onda d’urto fin qui: mi sono caduti tre bicchieri.'],
  fin:['L’hai riportata tra le stelle. Il cielo di Umbra è muto, per la prima volta. Io... io ti offro tutto il bancone. Quasi tutto.','Fine del viaggio? Macché. Le stelle non stanno mai ferme a lungo. Ma stasera, solo per stasera, hai vinto tu.'],
  impNew:['Nuova rotta aperta! Ti seguo col chiosco, come sempre: dove vai tu, si vende.'],
@@ -6702,6 +6731,7 @@ const ZK={
   armor:['Questa corazza ha visto tre supernove. Come nuova.','Corazza nuova: più difesa, più salute, e al Lv.3 un potere tutto suo.'],
   evo:['Ancora un ritocco e la tua corazza diventerà leggenda.','Ogni livello aggiunge difesa e salute. Al terzo si sveglia il potere.'],
   heal:['Bulloni nuovi e lamiere lisce: ti rimetto in sesto.','Metà della salute in un colpo solo. Più veloce di un pit stop.'],
+  item:['Questo l’ho trovato in un relitto. Funziona. Credo.','Pezzo unico. Dicono che stia bene con altre stranezze.','Non chiedermi come funziona. Chiedimi quanto costa.'],
   scanner:['Scanner tattico: vedi quanta vita resta a ogni bestia. Niente sorprese, niente sprechi.','Con lo Scanner sai chi è quasi morto. Smetti di sprecare colpi.'],
   gadget:['La chiave apre i varchi verso le diramazioni ricche.','Più monete e più rischi oltre il varco. Una chiave, un pianeta.'],
   scudo:['Uno scudo di riserva. Per quando le cose si mettono male.','Riparti già protetto. I primi colpi rimbalzano, tu sorridi.'],
@@ -6716,6 +6746,7 @@ const ZK={
   evo:['Evoluzione completata. Senti che profumo di metallo nuovo?','Un livello in più. La tua corazza cresce più in fretta dei miei nipoti.'],
   evo3:['Il potere si è svegliato! Leggi la scheda dell’armatura per sapere cosa fa.','Livello 3: adesso la tua corazza ha un carattere. E che carattere.'],
   scanner:['Ora li leggi come un libro aperto. Un libro che morde.'],
+  item:['Non so bene cosa sia. Ma ti dona.','Tuo fino alla fine della corsa. Poi si vedrà.','Ottimo fiuto. L’ho trovato in un relitto che fischiettava.'],
   heal:['Ecco fatto: come appena uscito di fabbrica.','Ti ho rimesso in piedi. Sui cingoli, per essere precisi.','Lamiere lisce e bulloni stretti. Non rovinarle subito.'],
   gadget:['Con quella chiave nessun varco ti fermerà.','Chiave in tasca: quando vedi il varco verde, entraci.'],
   boost:['Scorta caricata. Si attiva appena riparti.','Pronta per il prossimo giro. Te ne accorgerai.']},
@@ -6735,16 +6766,16 @@ const ZK={
   ['La Zanna di ghiaccio ti gela i cingoli: sterzi tardi, quindi anticipa le curve.','Il fiocco della Guglia si spezza a metà strada in tre schegge. Non restare nel mezzo.',
    'La tenda d’aurora copre due corsie: la terza è sempre libera. Trovala in fretta.','L’arma gelata spara più lenta per un po’. Se puoi, schiva invece di sparare.'],
   ['Il seme della Testuggine arriva a balzi. Guarda il cerchio rosso, non il seme.','Gli aculei della Spinarola restano piantati e pungono per un po’. Meglio schivarli tutti.',
-   'La pozza della Vescicola corrode le munizioni dell’arma in uso. Non passarci sopra.','La linfa della Carnivora ti incolla i cingoli: muoviti presto e di poco.'],
+   'La pozza della Vescicola corrode la corazza: i colpi fanno più male. Non passarci sopra.','La linfa della Carnivora ti incolla i cingoli: muoviti presto e di poco.'],
   ['Il masso del Basaltoide rotola sulla corsia e ti butta fuori. Cambia corsia prima che arrivi.','Il lapillo della Fumarola cade dove eri: il cerchio rosso ti dice dove.',
    'La nube di cenere del Cenerario ti toglie la vista. Esci dal cerchio, non aspettare.','La meteora del Golem fa un’onda larga quasi tre corsie. Vai sul bordo opposto.'],
   ['La sfera del Monolite ti attira verso di sé. Allontanati presto, che più è vicina più tira.','Il cristallo del Prisma rimbalza sul bordo e torna sulla tua corsia. Non fidarti dell’angolo.',
-   'La crepa dell’Ombra ti risucchia le munizioni. Girale intorno.','Lo Spettro serpeggia e sparisce a tratti: segui il cerchio rosso, lui non mente.']],
- tipGen:['I cerchi rossi a terra dicono dove arriva il colpo. Sono i tuoi migliori amici. Dopo di me.','Puoi scegliere l’arma con cui partire dall’Arsenale della base.',
-  'La tendina delle armi mette in pausa: cambiare arma non costa tempo.','Le armi crescono sparando: più colpi a segno, più livelli.',
-  'Al Lv.5 e al Lv.10 ogni arma si evolve. Vale la pena insistere.','Ogni armatura al Lv.3 ha un potere: lo leggi nell’hangar, col tasto i.',
-  'Se tutte le armi sono a secco resti a fumo. Tieni sempre un’arma carica.','Lo scudo d’emergenza si ricarica solo qui. Pensaci prima del boss.',
-  'Le monete rare hanno il centro colorato. Valgono di più: inseguile.','Il varco verde porta alle diramazioni: più nemici, più monete.',
+   'La crepa dell’Ombra ti risucchia energia e ti rende fragile. Girale intorno.','Lo Spettro serpeggia e sparisce a tratti: segui il cerchio rosso, lui non mente.']],
+ tipGen:['I cerchi rossi a terra dicono dove arriva il colpo. Sono i tuoi migliori amici. Dopo di me.','Il bivio dice anche che giro ti aspetta: calmo, normale o duro. Leggilo bene.',
+  'La tendina a lato mette in pausa: dentro ci sono le armi e gli oggetti che hai.','Le armi crescono sparando: più colpi a segno, più livelli.',
+  'Al Lv.5 e al Lv.10 ogni arma si evolve. Vale la pena insistere.','Certi oggetti insieme fanno scintille. Se vedi scritto COMBO, pensaci.',
+  'I nemici distrutti dagli oggetti fanno crescere la tua arma lo stesso.','Lo scudo d’emergenza si ricarica solo qui. Pensaci prima del boss.',
+  'Le monete rare hanno il centro colorato. Valgono di più: inseguile.','Il giro duro paga di più: +50% monete. Se sei messo bene, conviene.',
   'Più spendi da me, più sconto ottieni. È la mia unica debolezza.','Se ti colpisce qualcosa di strano, guarda in basso a sinistra: c’è scritto cosa ti ha fatto.'],
  chat:['Mio nipote voleva fare il mercante. Ora fa il pilota. Gli ho venduto io la nave, ovviamente.','Gli occhialoni? Li porto da quando ho parcheggiato in un anello di asteroidi. Lui era più duro.',
   'Sai perché ho la camicia a fiori? Perché le macchie di olio non si vedono.','Una volta ho venduto un buco nero a un buco nero. Non ha più pagato.',
@@ -6759,7 +6790,7 @@ const ZK={
  poke:['Ehi, non toccare la merce! Ah, sei tu.','Uno sconto? No. Ma grazie per aver chiesto.','La coda? Ricresce, grazie.','Mi fai il solletico alle scaglie!',
   'Sì? Hai bisogno? Il bancone è da quella parte.','Sto lucidando il bicchiere. Il cliente può aspettare. Scherzo: il cliente ha sempre ragione. Quasi.'],
  pokeMore:['Tocca ancora e ti faccio pagare il contatto.','Ok, ho capito: sono affascinante. Adesso compra qualcosa.','Hai finito? Questi occhialoni valgono più di tutta la tua scocca.'],
- pokeMax:['Basta! Mi hai storto gli occhialoni. La prossima ricarica costa uguale. Ma sono offeso.'],
+ pokeMax:['Basta! Mi hai storto gli occhialoni. La prossima riparazione costa uguale. Ma sono offeso.'],
  pokeSulk:['Non ti parlo. Compra in silenzio.','Hmpf. Gli occhialoni sono ancora storti, sai?','Il geco è chiuso per offesa. Riapre quando compri qualcosa.','Ancora? Guarda che mordo. In senso commerciale.'],
  loyal:['','Cliente Bronzo! Da oggi ti faccio il 5% di sconto.','Cliente Argento! Il 10% di sconto, solo per te.','Cliente Oro! Il 15%... non dirlo agli altri clienti.'],
  tierHi:['','Il mio cliente Bronzo! Ti tengo da parte la merce migliore. La seconda migliore.','Cliente Argento, che piacere. Ti ho lucidato il bancone.','Cliente Oro! Ti stendo il tappeto rosso. Questa volta gratis.'],
@@ -6798,6 +6829,7 @@ function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>
 function zIdle(dt){if(state!=='shop'||ZS.talk>0)return;ZS.idle+=dt;
  if(ZS.q.length&&ZS.idle>2.2){ZS.idle=0;zSay(ZS.q.shift(),'think');return}
  if(ZS.nIdle>=3||ZS.idle<(ZS.nIdle?13:8))return;ZS.idle=0;ZS.nIdle++;
+ if(Math.random()<.22){const t=rgRumor();if(t){zSay(t,'think');return}}
  const r=Math.random(),P=SV.planet;zSay(r<.45?zPick(ZK.tip[P]):r<.75?zPick(ZK.tipGen):zPick(ZK.chat),r<.75?'think':'laugh')}
 function zAct(){ZS.idle=0}
 /* presentazione di un oggetto: frase dell'oggetto, piu' una coda se e' in offerta o viene da questo pianeta */
@@ -6806,7 +6838,7 @@ function zPitch(it){const key=it.k==='weapon'||it.k==='boost'?it.id:it.k,a=ZK.pi
  else if(it.k==='weapon'&&WEAPONS[it.id].pl===SV.planet&&Math.random()<.5)t+=' '+zPick(ZK.pitchHome);
  else if(it.k==='armor'&&ARMORS[it.id].pl===SV.planet&&Math.random()<.5)t+=' '+zPick(ZK.pitchHome);
  return t}
-const ZTIER=[[0,'Nuovo cliente',0],[1500,'Bronzo',.05],[6000,'Argento',.1],[20000,'Oro',.15]];
+const ZTIER=[[0,'Nuovo cliente',0],[300,'Bronzo',.05],[900,'Argento',.1],[2000,'Oro',.15]];
 const ZS={sel:-1,rr:0,mood:'',mt:0,talk:0,ped:null,pv:null,pvT:0,sold:0,idle:0,nIdle:0,q:[],poke:0,tabs:{},rg:0,rgT:0,rgN:0,sulk:0,crook:0,huf:0};
 const ZB={pend:{},active:{}};
 function zTier(){const s=SV.spent||0;let t=0;for(let i=0;i<ZTIER.length;i++)if(s>=ZTIER[i][0])t=i;return t}
@@ -6814,36 +6846,31 @@ function zDisc(){return ZTIER[zTier()][2]}
 function zPrice(it){return Math.max(1,Math.ceil(it.base*(1-zDisc())))}
 function zSpend(n){const t0=zTier();SV.spent=(SV.spent||0)+n;const t1=zTier();if(t1>t0){setTimeout(()=>{toast($t(`Fedeltà: cliente ${ZTIER[t1][1]}, sconto ${Math.round(ZTIER[t1][2]*100)}%`,`Loyalty: ${ZTIER[t1][1]} customer, ${Math.round(ZTIER[t1][2]*100)}% off`),'good');zSay(ZK.loyal[t1],'laugh');ZS.idle=0;SND.mk('tier');zConfetti()},500)}}
 function zSay(t,mood,o){if(!t)return;t=zFmt(t,o);sayText(t);ZS.talk=t.length*.024+.1;if(mood){ZS.mood=mood;ZS.mt=mood==='laugh'?1.3:mood==='sad'?1.8:2.2}const lz=shopM.userData.r.lz.userData.r.st;if(mood==='happy'||mood==='laugh')lz.happy=.7}
-function zItems(){
- const maxP=SV.planets-1,L=[],pool=[],m=maxHP(),k=PL.coin*(1+.12*cycle);
- if(hp<m)L.push({k:'heal',name:$t('Riparazione scocca','Hull repair'),desc:$t('Ripristina metà della salute','Restores half your health'),base:Math.round(50*PL.coin),ic:'heal',col:0x7dffb0,tag:$t('Salute','Health'),tc:'t4'});
- for(const id of WORDER){const W=WEAPONS[id];if(!SV.weapons[id]&&W.pl<=maxP)pool.push({k:'weapon',id,name:W.name,desc:W.desc,base:W.price,ic:id,col:W.col,tag:$t('Nuova arma','New weapon'),tc:''})}
- for(const id of AORDER){const A=ARMORS[id];if(A.pl<0)continue;const l=SV.armors[id];
-  if(l==null&&A.pl<=maxP)pool.push({k:'armor',id,name:A.name,desc:$t(`Difesa +${Math.round(A.def*100)}% · salute +${A.hp}`,`Defense +${Math.round(A.def*100)}% · health +${A.hp}`),base:A.price,ic:'armor',col:A.glow,tag:$t('Armatura','Armor'),tc:'t2'});
-  else if(l!=null&&l<3)pool.push({k:'evo',id,name:`${A.name} → Lv.${l+1}`,desc:l<2?$t('Difesa +5% · salute +15','Defense +5% · health +15'):$t('Sblocca: ','Unlocks: ')+A.pas,base:Math.round(A.price*[.6,1.2,2.2][l]),ic:'up',col:A.glow,tag:$t('Evoluzione','Upgrade'),tc:'t3'})}
- if(!SV.scan&&SV.planet>=GADGETS.scanner.pl)L.push({k:'scanner',id:'scanner',name:GADGETS.scanner.name,desc:GADGETS.scanner.desc,base:Math.round(GADGETS.scanner.price*PL.coin),ic:'scan',col:0x37e0ff,tag:$t('Accessorio','Gadget'),tc:'t2'});
- if(!hasKey())(SV.gateSeen&&SV.met?x=>L.unshift(x):x=>pool.push(x))({k:'gadget',id:'chiave',name:keyName(),desc:$t(`Apre i varchi di ${PL.name}: vale solo su questo pianeta`,`Opens the gates on ${PL.name}: works on this planet only`),base:Math.round(GADGETS.chiave.price*PL.coin),ic:'key',col:0x37e0ff,tag:$t('Chiave','Key'),tc:'t2'});
- pool.sort(()=>Math.random()-.5);
- /* A5: alla prima sosta in assoluto il Ventaglio e' il primo articolo, a meta' prezzo: un acquisto possibile subito */
- if(!SV.met&&!SV.weapons.ventaglio){const i=pool.findIndex(x=>x.id==='ventaglio');if(i>=0){const v=pool.splice(i,1)[0];v.sale=true;v.base0=v.base;v.base=Math.round(v.base*.5);pool.unshift(v)}}
- const pick4=pool.slice(0,4);
- if(pick4.length&&!pick4[0].sale){const s=pick(pick4);s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
- const bs=Object.keys(ZBD).filter(id=>!ZB.pend[id]).sort(()=>Math.random()-.5).slice(0,cycle>=1?2:1).map(id=>({k:'boost',id,name:ZBD[id].name,desc:ZBD[id].desc,base:Math.round(ZBD[id].price*k),ic:id,col:ZBD[id].col,tag:$t('Scorta','Supply'),tc:'t5'}));
- return L.concat(pick4,bs)}
+function zItems(){/* roguelite: un oggetto, cure, scorte, chiave e scanner (tutto vale solo per la corsa); le armi stanno nell'armeria */
+ const L=[],m=maxHP(),k=PL.coin*(1+.35*cycle);
+ if(hp<m)L.push({k:'heal',name:$t('Riparazione scocca','Hull repair'),desc:$t('Ripristina metà della salute','Restores half your health'),base:Math.round(90*k),ic:'heal',col:0x7dffb0,tag:$t('Salute','Health'),tc:'t4'});
+ for(const id of rgDraw(1)){const I=RGI[id];L.push({k:'item',id,name:rgT(I.n),desc:rgT(I.d),base:Math.round(I.p*1.25*k),ic:'rg_'+id,col:I.col,tag:$t('Oggetto','Item'),tc:''})}
+ const bs=Object.keys(ZBD).filter(id=>!ZB.pend[id]).sort(()=>Math.random()-.5).slice(0,2).map(id=>({k:'boost',id,name:ZBD[id].name,desc:ZBD[id].desc,base:Math.round(ZBD[id].price*.7*k),ic:id,col:ZBD[id].col,tag:$t('Scorta','Supply'),tc:'t5'}));
+ const ex=[];if(!hasKey())ex.push({k:'gadget',id:'chiave',name:keyName(),desc:$t(`Apre i varchi di ${PL.name} fino a fine corsa`,`Opens the gates on ${PL.name} until the run ends`),base:Math.round(110*PL.coin),ic:'key',col:0x37e0ff,tag:$t('Chiave','Key'),tc:'t2'});
+ if(!SV.scan)ex.push({k:'scanner',id:'scanner',name:GADGETS.scanner.name,desc:GADGETS.scanner.desc,base:Math.round(80*PL.coin),ic:'scan',col:0x37e0ff,tag:$t('Accessorio','Gadget'),tc:'t2'});
+ if(ex.length)L.push(pick(ex));
+ const all=L.concat(bs),s=pick(all);if(s){s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
+ return all}
 function zDet(it){
+ if(it.k==='item'){const I=RGI[it.id],c=RGC.filter(c=>c.a===it.id&&rgHas(c.b)||c.b===it.id&&rgHas(c.a));return `<p>${rgT(I.q)}</p>`+c.map(x=>`<p><em>COMBO</em>${rgT(RGI[x.a===it.id?x.b:x.a].n)}: ${rgT(x.d)}</p>`).join('')}
  if(it.k==='weapon'){const W=WEAPONS[it.id],ev=EVOTXT[it.id]||{},wr=W.wear<.1?$t('bassa','low'):W.wear<.3?$t('media','medium'):$t('alta','high');
   return `<div class="st3"><span>${$t('DANNO','DAMAGE')}<b>${W.dmg}</b></span><span>${$t('CADENZA','RATE')}<b>${EN?(1/W.rate).toFixed(1):(1/W.rate).toFixed(1).replace('.',',')}/s</b></span><span>${$t('CONSUMO','AMMO USE')}<b>${wr}</b></span></div>${ev[5]?`<p><em>Lv.5</em>${ev[5]}</p>`:''}${ev[10]?`<p><em>Lv.10</em>${ev[10]}</p>`:''}<p class="org">${$t('Da','From')} ${PLANETS[Math.max(0,W.pl)].name}</p>`}
  if(it.k==='armor'){const A=ARMORS[it.id];return `<div class="st3"><span>${$t('DIFESA','DEFENSE')}<b>+${Math.round(A.def*100)}%</b></span><span>${$t('SALUTE','HEALTH')}<b>+${A.hp}</b></span><span>${$t('LIVELLI','LEVELS')}<b>3</b></span></div><p><em>Lv.3</em>${A.pas}</p>`}
  if(it.k==='evo'){const A=ARMORS[it.id],l=SV.armors[it.id];return `<p><em>${$t('ORA','NOW')}</em>Lv.${l} ${$t('di','of')} 3</p><p><em>${$t('DOPO','NEXT')}</em>${l<2?$t('Difesa +5%, salute +15','Defense +5%, health +15'):A.pas}</p>`}
  if(it.k==='heal')return `<p><em>${$t('SALUTE','HEALTH')}</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} ${$t('su','of')} ${maxHP()}</p>`;
- if(it.k==='scanner')return $t(`<p><em>EFFETTO</em>Barra della vita sopra ogni nemico (non i boss, che l'hanno già in alto)</p><p><em>VALE</em>Su tutti i pianeti, per sempre. Niente livelli</p>`,`<p><em>EFFECT</em>A health bar above every enemy (not bosses: theirs is already at the top)</p><p><em>WORKS</em>On every planet, forever. No levels</p>`);
- if(it.k==='gadget')return $t(`<p><em>USO</em>Attraversa il varco della diramazione: si apre e porta alla strada con più monete e più rischi</p><p><em>VALE</em>Solo su ${PL.name}, per sempre</p>`,`<p><em>USE</em>Drive through the detour gate: it opens onto a road with more coins and more danger</p><p><em>WORKS</em>On ${PL.name} only, forever</p>`);
+ if(it.k==='scanner')return $t(`<p><em>EFFETTO</em>Barra della vita sopra ogni nemico (non i boss, che l'hanno già in alto)</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>EFFECT</em>A health bar above every enemy (not bosses: theirs is already at the top)</p><p><em>WORKS</em>Until the run ends</p>`);
+ if(it.k==='gadget')return $t(`<p><em>USO</em>Attraversa il varco della diramazione: si apre e porta alla strada con più monete e più rischi</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>USE</em>Drive through the detour gate: it opens onto a road with more coins and more danger</p><p><em>WORKS</em>Until the run ends</p>`);
  if(it.k==='boost')return $t(`<p><em>DURATA</em>Tutto il prossimo giro, dalla partenza alla prossima sosta</p>`,`<p><em>LASTS</em>The whole next loop, from the start to the next pit stop</p>`);
  return `<p>${it.desc}</p>`}
 function zItemsHTML(stagger){
  if(!shopItems.length)return `<p class="empty">${$t('Oggi il carico è vuoto.','The hold is empty today.')}</p>`;
  return shopItems.map((it,i)=>{const pr=zPrice(it),full=it.sale?it.base0:it.base,disc=pr<full;
-  return `<div class="it px${it.done?' done':''}${ZS.sel===i?' sel':''}${it.sale?' sale':''}" data-i="${i}" style="${stagger?`animation-delay:${.06+i*.05}s`:'animation:none'}"><span class="ic" style="--ic:${hex(it.col)}">${ICON[it.ic]}</span><div>${it.tag?`<span class="tag ${it.tc||''}">${it.tag.toUpperCase()}</span>`:''}${it.sale?`<span class="tag sl">${$t('OFFERTA −30%','DEAL −30%')}</span>`:''}<b>${it.name}</b><small>${it.desc}</small>${ZS.sel===i?`<div class="det">${zDet(it)}</div>`:''}</div><button class="btn gold buy${!it.done&&SV.coins<pr?' poor':''}" data-i="${i}" ${it.done?'disabled':''}>${it.done?$t('PRESO','BOUGHT'):`${disc?`<s>${full}</s>`:''}<span><i class="cn"></i>${pr}</span>`}</button></div>`}).join('')}
+  return `<div class="it px${it.done?' done':''}${ZS.sel===i?' sel':''}${it.sale?' sale':''}" data-i="${i}" style="${stagger?`animation-delay:${.06+i*.05}s`:'animation:none'}"><span class="ic" style="--ic:${hex(it.col)}">${it.k==='item'?rgIcon(RGI[it.id].ic):ICON[it.ic]}</span><div>${it.tag?`<span class="tag ${it.tc||''}">${it.tag.toUpperCase()}</span>`:''}${it.sale?`<span class="tag sl">${$t('OFFERTA −30%','DEAL −30%')}</span>`:''}<b>${it.name}</b><small>${it.desc}</small>${ZS.sel===i?`<div class="det">${zDet(it)}</div>`:''}</div><button class="btn gold buy${!it.done&&SV.coins<pr?' poor':''}" data-i="${i}" ${it.done?'disabled':''}>${it.done?$t('PRESO','BOUGHT'):`${disc?`<s>${full}</s>`:''}<span><i class="cn"></i>${pr}</span>`}</button></div>`}).join('')}
 function zBarHTML(){const t=zTier(),nx=ZTIER[t+1],s=SV.spent||0,f=nx?clamp((s-ZTIER[t][0])/(nx[0]-ZTIER[t][0]),0,1):1,rc=zRerollCost();
  return `<div class="loy px t${t}"><span class="sti">${ICON.star}</span><div><b>${t?$t('CLIENTE '+ZTIER[t][1].toUpperCase(),ZTIER[t][1].toUpperCase()+' CUSTOMER'):$t('NUOVO CLIENTE','NEW CUSTOMER')}${t?` <em>−${Math.round(ZTIER[t][2]*100)}%</em>`:''}</b><span class="lt"><i style="transform:scaleX(${f})"></i></span><small>${nx?$t(`Spendi ancora ${NF(nx[0]-s)} per ${nx[1]}`,`Spend ${NF(nx[0]-s)} more for ${nx[1]}`):$t('Sconto massimo raggiunto','Top discount reached')}</small></div></div><button class="btn rr${SV.coins<rc?' poor':''}" id="rrB"><span>${$t('RIFORNISCI','RESTOCK')}</span><span><i class="cn"></i>${rc}</span></button>`}
 function zRerollCost(){return Math.max(1,Math.ceil((40+35*ZS.rr)*PL.coin*(1-zDisc())))}
@@ -6853,6 +6880,7 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
  zAct();if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:pr-SV.coins});toast($t('Monete insufficienti','Not enough coins'),'warn');return}
  spendC(pr);shownCoins=SV.coins;SND.buy();SND.mk('cash');
  if(it.k==='heal'){hp=Math.min(maxHP(),hp+maxHP()*.5);it.done=true}
+ else if(it.k==='item'){rgGive(it.id);it.done=true}
  else if(it.k==='weapon'){SV.weapons[it.id]={lvl:1,xp:0,cond:100};it.done=true;toast($t(`${it.name} aggiunta alla barra armi`,`${it.name} added to your weapons`),'good');lvupIds.add(it.id)}
  else if(it.k==='armor'){SV.armors[it.id]=0;const r=hp/maxHP();SV.worn=it.id;hp=maxHP()*r;applyLook();armorFx();it.done=true;toast($t(`Indossi ${ARMORS[it.id].name}`,`Now wearing ${ARMORS[it.id].name}`),'good')}
  else if(it.k==='evo'){SV.armors[it.id]++;it.done=true;if(SV.worn===it.id){applyLook();armorFx()}if(SV.armors[it.id]===3)toast($t('Effetto passivo sbloccato','Passive power unlocked'),'good')}
@@ -6887,7 +6915,7 @@ function zInit(){if(ZS.ped)return;const r=shopM.userData.r,p=new THREE.Group();p
  ZS.turn=new THREE.Group();ZS.turn.position.y=.1;p.add(ZS.turn);P('cyl',brass,.3,.03,.3,0,.012,0,ZS.turn);for(let i=0;i<4;i++)P('box',ZM(0x2e1810,.6),.02,.032,.1,Math.cos(i*1.57)*.1,.014,Math.sin(i*1.57)*.1,ZS.turn).rotation.y=-i*1.57;
  ZS.beam={visible:false,material:{color:{setHex(){}}}};
  ZS.pv=new THREE.Group();ZS.pv.position.y=ZDISP.h;p.add(ZS.pv);ZS.ped=p;castAll(p)}
-function zModel(it){const g=new THREE.Group();
+function zModel(it){const g=new THREE.Group();if(it.k==='item'){RGD[it.id](g);g.scale.setScalar(.72);return g}
  if(it.k==='weapon'){const m=weaponModel(it.id,1),b=new THREE.Box3().setFromObject(m),sz=b.getSize(new V3()),c=b.getCenter(new V3()),k=.85/Math.max(sz.x,sz.y,sz.z);m.position.sub(c);g.add(m);g.scale.setScalar(k);g.rotation.y=.6;return g}
  if(it.k==='armor'||it.k==='evo'){const A=ARMORS[it.id],c0=M(A.col[0]),c1=M(A.col[1]),gl=GL(A.glow);P('box',c0,.5,.42,.32,0,0,0,g);P('box',c1,.38,.14,.34,0,.1,.02,g);for(const s of[-1,1])P('box',c1,.2,.14,.36,s*.33,.17,0,g);P('box',gl,.3,.04,.05,0,-.08,.17,g);
   if(it.k==='evo'){P('cone',GL(0x7dffb0),.16,.22,.16,0,.4,0,g);P('box',GL(0x7dffb0),.06,.16,.06,0,.24,0,g)}return g}
@@ -7144,17 +7172,232 @@ function bxDie(e){const t=e.type,x=e.x,y=e.y,z=e.z;if(e.d.boss)return bsDie(e);
  else if(t==='occhio'){e.m.userData.warn.visible=false;for(let i=0;i<16;i++)FXG.add({x,y,z,vx:rnd(-4,4),vy:rnd(1,5),vz:rnd(-4,4),g:10,life:rnd(.4,.8),s0:.14,s1:0,c:CC(Math.random()<.6?0x00ff9a:0xdff6ff),scroll:1});fx.flash(x,y,z,0x00ff9a,3,.25)}
 }
 /*BX_CODE_END*/
+/*RG_CODE*/
+/* ================= ROGUELITE =================
+ Una corsa = RGN giri su un pianeta; il boss dell'Ascesa (giro 5) la chiude con la vittoria. Armi, oggetti e monete vivono solo nella corsa
+ (run.it = oggetti, run.rt = strade proposte, run.of = offerte gia' estratte, run.md = tono del giro); restano i pianeti e il catalogo SV.fd.
+ Il danno degli oggetti e' in unita' rgU() = vita dei nemici del giro: conta quanto l'arma con qualunque arma e a ogni giro, e parte a tempo
+ (mai a ogni colpo), cosi' le armi a raffica non lo moltiplicano e il numero di proiettili resta limitato. */
+const RGN=5,rgT=a=>EN?a[1]:a[0],rgHex=c=>hex(c);
+const RG={has:Object.create(null),cb:[],n:0,cd:Object.create(null),Q:[],qn:0,ch:0,lx:0,sw:0,kc:0,cc:0,orb:null,oa:0,clr:0,look:Object.create(null),st:null,list:null,sel:-1,kind:'',t:0,done:null,busy:0};
+for(let i=0;i<40;i++)RG.Q.push({on:0,t:0,x:0,y:0,z:0,ice:0});
+const rgHas=id=>RG.has[id]===1,rgCombo=(a,b)=>rgHas(a)&&rgHas(b),rgU=()=>D.hp;
+const rgIcon=ic=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
+/* effetti attivi, aspetto sul rover e combinazioni secondo gli oggetti della corsa */
+function rgSync(){for(const k in RG.has)delete RG.has[k];const L=run&&run.it||[];for(const id of L)if(RGI[id])RG.has[id]=1;RG.n=L.length;
+ RG.cb=RGC.filter(c=>rgCombo(c.a,c.b));rgLook();if(!rgHas('drone')&&SV.weapons.drone){delete SV.weapons.drone;droneStop()}
+ if(!rgHas('custodi')&&RG.orb)for(const o of RG.orb)o.m.visible=false;
+ ui('app').classList.toggle('w1',RG.n===0&&WORDER.filter(k=>k!=='drone'&&SV.weapons[k]).length<2);barDirty=true}
+function rgReset(){RG.ch=0;RG.sw=0;RG.lx=R.x;RG.kc=0;RG.cc=0;RG.oa=0;RG.clr=0;for(const k in RG.cd)RG.cd[k]=0;for(const q of RG.Q)q.on=0;RG.qn=0;if(RG.orb)for(const o of RG.orb){o.cd=0;o.m.visible=false}}
+function rgGive(id,quiet){if(!run||!RGI[id])return;run.it=run.it||[];if(run.it.includes(id))return;run.it.push(id);SV.fd=SV.fd||{};SV.fd[id]=1;const old=RG.cb.length;rgSync();
+ if(quiet)return;const I=RGI[id];R.hop=1;fx.ring(R.x,.05,0,I.col,2.6,.5);fx.spark(R.x,1,0,I.col,14,5,{scroll:0});
+ const nc=RG.cb.length>old?RG.cb.find(c=>c.a===id||c.b===id):null;
+ toast(nc?$t(`Combo ${rgT(nc.n)}: ${rgT(nc.d)}`,`${rgT(nc.n)} combo: ${rgT(nc.d)}`):`${rgT(I.n)} · ${rgT(I.q)}`,'good');if(nc)SND.unlock()}
+
+/* ---------- effetti in gioco ---------- */
+function rgQueue(x,y,z,ice){for(const q of RG.Q)if(!q.on){q.on=1;q.t=.07;q.x=x;q.y=y;q.z=z;q.ice=ice;RG.qn++;return}}
+function rgNear(x,z,skip,r){let b=null,bd=r*r;for(const e of enemies){if(e===skip||e.dead||e.inv||e.w<.5||e.d.crate||e.z>1||e.z<-40)continue;const d=(e.x-x)**2+(e.z-z)**2;if(d<bd){bd=d;b=e}}return b}
+function rgBall(e,n,dmg,split){const o=rgNear(e.x,e.z,e,13);if(!o)return;const dx=o.x-e.x,dz=o.z-e.z,l=Math.hypot(dx,dz)||1;
+ addShot('rb',0xff6ec7,e.x,.8,e.z,dx/l*17,dz/l*17,dmg,'@palla',{hom:1,tg:o,skip:e,life:1.3,tr:9,onHit:(s,h)=>{if(n>0){rgBall(h,n-1,dmg*.85,0);if(split)rgBall(h,n-1,dmg*.85,0)}}})}
+function rgWave(s,dt){s.z+=s.vz*dt;s.kt+=dt;const g=Math.min(1,s.kt*7);s.m.scale.set(s.w/1.7*g,.7,.9);
+ for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<s.w/2+e.d.r*.6&&Math.abs(e.z-s.z)<.7+e.d.r){s.hit.add(e);hitE(e,s.dmg,s.wid);fx.spark(e.x,e.y+.4,e.z,s.col,4,5)}}return s.z<-44}
+function rgSwerve(){const n=rgHas('cartello')?3:1,u=rgU();for(let i=0;i<n;i++){const o=(i-(n-1)/2)*1.6,x=clamp(R.x+o,-3.6,3.6);if(i&&Math.abs(R.x+o)>4)continue;addShot('w',0x00e5ff,x,.7,-1,0,-26,15*u,'@onda',{fn:rgWave,hit:new Set(),w:1.7,kt:0,life:2})}SND.rg('wave')}
+function rgDuckFn(s,dt){s.kt+=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;if(s.x>3.7||s.x<-3.7){s.x=clamp(s.x,-3.7,3.7);s.vx*=-1;fx.spark(s.x,.7,s.z,0xffffff,4,4)}s.y=.55+Math.abs(Math.sin(s.kt*8))*.55;s.m.rotation.y+=dt*7;s.m.scale.setScalar(Math.min(1.25,.3+s.kt*5));
+ for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<.55+e.d.r&&Math.abs(e.z-s.z)<.5+e.d.r){s.hit.add(e);hitE(e,s.dmg,s.wid);fx.ring(s.x,s.y,s.z,0xffffff,1.2,.2)}}return s.z<-42}
+function rgDuck(){addShot('dk',0xffffff,R.x,.7,-1.1,(Math.random()<.5?-1:1)*rnd(6,8),-11,30*rgU(),'@papera',{fn:rgDuckFn,hit:new Set(),kt:0,life:5});SND.rg('quack')}
+function rgZap(e){const hits=rgCombo('lacrima','tuono')?5:3,u=rgU();let c=e,px=e.x,pz=e.z,n=0;const sky=(o,x0,y0,z0)=>ZAP.bolt(x0,y0,z0,o.x,o.y+.4,o.z,0xfff07a,{w:.1,life:.24,jag:.22,n:12});
+ const dr=rgCombo('drone','tuono')&&drones[0].mode==='on'?drones[0].m.position:null;RG.zs=RG.zs||[];RG.zs.length=0;
+ while(c&&n<hits){RG.zs.push(c);if(n===0){sky(c,c.x+rnd(-1.5,1.5),7,c.z);if(dr)sky(c,dr.x,dr.y,dr.z)}else ZAP.bolt(px,.8,pz,c.x,c.y+.4,c.z,0xfff07a,{w:.07,life:.2,jag:.25,n:9});
+  px=c.x;pz=c.z;fx.spark(c.x,c.y+.4,c.z,0xfff07a,5,5);n++;let b=null,bd=42;for(const o of enemies){if(o.dead||o.inv||o.w<.5||o.d.crate||o.z>1||o.z<-40||RG.zs.includes(o))continue;const d=(o.x-px)**2+(o.z-pz)**2;if(d<bd){bd=d;b=o}}c=b}
+ for(const o of RG.zs)if(!o.dead)hitE(o,(dr?20:14)*u*(hits===5&&o.slow>0?2:1),'@tuono');SND.rg('zap',e.x,e.z)}
+/* chiamata da hitE: wid = arma (effetti completi) oppure '@...' = effetto di un altro oggetto (solo fuoco e gelo: niente catene infinite) */
+function rgHit(e,wid){if(!RG.n||e.d.crate)return;const wp=!!WEAPONS[wid];if(!wp&&(wid==='@fuoco'||wid==='@custodi'))return;
+ if(rgHas('brace'))axDot(e,6.5*rgU(),2,0xff6a00,'@fuoco');
+ if(rgHas('lacrima'))e.slow=Math.max(e.slow||0,1.1);
+ if(!wp)return;const cd=RG.cd;
+ if(rgHas('palla')&&!(cd.palla>0)){cd.palla=.34;rgBall(e,2,9*rgU(),rgHas('prisma'))}
+ if(rgHas('tuono')&&!(cd.tuono>0)&&!e.dead){cd.tuono=1;rgZap(e)}}
+function rgKill(e,wid){if(!RG.n||!wid||e.d.crate||e.d.nuc)return;
+ if(rgHas('nocciolo')||rgHas('lacrima')&&e.slow>0)rgQueue(e.x,e.y+.3,e.z,rgHas('nocciolo')?0:1);
+ if(rgHas('rugiada')&&++RG.kc>=15){RG.kc=0;const m=maxHP(),g=Math.min(m-hp,m*.04);if(g>0){hp+=g;dmgNum(R.x,1.5,0,'+'+Math.round(g)+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,1.8,.4);SND.feed()}}}
+function rgBoom(q){const wide=rgCombo('brace','nocciolo'),r=q.ice?2:wide?2.9:2.1,u=rgU(),dm=(q.ice?11:16)*u;
+ if(q.ice){fx.debris(q.x,q.y,q.z,[0xdff6ff,0x9ff3ff,0xffffff],SV.fx?9:4,5,.13);fx.ring(q.x,.06,q.z,0x9ff3ff,r,.3);SND.rg('ice',q.x,q.z)}
+ else{fx.flash(q.x,q.y,q.z,0xff8a3d,r*1.3,.2);fx.ring(q.x,.06,q.z,0xffb347,r,.3);fx.fire(q.x,q.y,q.z,r*.5);fx.spark(q.x,q.y,q.z,0xffb347,7,6);SND.boom(q.x,q.z,.45)}
+ for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.hypot(e.x-q.x,e.z-q.z)<r+e.d.r){if(wide&&!e.d.crate)axDot(e,9*u,2,0xff6a00,'@fuoco');hitE(e,dm,'@scoppio')}}
+function rgCoin(){if(!RG.n)return;if(rgHas('salvadanaio')){const e=rgNear(R.x,-2,null,34);if(e&&shots.length<120)addShot('cs',0xffe23a,R.x+rnd(-.3,.3),1,-.4,rnd(-8,8),-8,8*rgU(),'@moneta',{hom:1,tg:e,life:2,tr:9});
+  if(rgHas('paperella')&&++RG.cc>=12){RG.cc=0;rgDuck()}}}
+function rgHurt(){if(!RG.n||dying)return;if(rgHas('cartello')&&!(RG.cd.cart>0)){RG.cd.cart=1.4;const u=rgU();for(let i=0;i<14;i++){const a=i/14*Math.PI*2;addShot('b',0xffb000,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,24*u,'@cartello')}
+  RG.clr=Math.max(RG.clr,4);fx.ring(R.x,.06,0,0xffb000,4,.35);dmgNum(R.x,2,0,$t('NON TOCCARE','DO NOT TOUCH'),0xffb000,'st');SND.rg('sign')}}
+/* cuore di riserva: vero = il colpo mortale e' stato annullato */
+function rgLethal(){if(!rgHas('cuore'))return false;const full=rgHas('rugiada');run.it=run.it.filter(k=>k!=='cuore');run.usH=1;rgSync();hp=Math.max(1,Math.round(maxHP()*(full?1:.5)));R.inv=2.2;
+ for(const e of enemies)if(!e.dead&&!e.d.boss&&!e.d.crate&&e.z>-9)hitE(e,e.hp0*.6,null);RG.clr=99;
+ SG.cross(R.x,.9,0,0xff7ac0,6,.26,1,1.4);fx.ring(R.x,.06,0,0xff7ac0,5,.6);flashScreen('#ffb3d8',.5,.5);shake(.4);dmgNum(R.x,2.1,0,$t('CUORE DI RISERVA','SPARE HEART'),0xff7ac0,'st');SND.lastStand();HAPT.bossBlow();return true}
+function rgOrbs(dt){if(!RG.orb){RG.orb=[0,1].map(()=>{const m=new THREE.Group();P('oct',GL(0xdff6ff),.26,.34,.26,0,0,0,m);P('oct',ADDM(0x37e0ff),.5,.62,.5,0,0,0,m);scene.add(m);btReg(m);return{m,cd:0}})}
+ const vg=rgCombo('custodi','silenzio')&&RG.ch>.1;RG.or=damp(RG.or||1.3,vg?2.3:1.3,6,dt);RG.oa+=dt*(vg?4.6:3.1);
+ RG.orb.forEach((o,i)=>{const a=RG.oa+i*Math.PI,x=R.x+Math.cos(a)*RG.or,z=Math.sin(a)*RG.or*.9;o.cd=Math.max(0,o.cd-dt);o.m.visible=!dying;o.m.position.set(x,.75+Math.sin(a*2)*.12,z);o.m.rotation.y+=dt*4;o.m.scale.setScalar(o.cd>0?.45:1);
+  if(o.cd<=0)for(let k=eshots.length-1;k>=0;k--){const q=eshots[k];if(Math.abs(q.x-x)<.5&&Math.abs(q.z-z)<.55&&q.y<2){o.cd=1.6;fx.flash(q.x,q.y,q.z,0x37e0ff,1,.15);fx.spark(q.x,q.y,q.z,0xdff6ff,6,4);put(q.k,q.m);eshots.splice(k,1);SND.rg('ward',x,z);break}}
+  o.tk=(o.tk||0)-dt;if(o.tk<=0){o.tk=.16;for(const e of enemies)if(!e.dead&&!e.inv&&!e.d.crate&&e.z>-3.4&&Math.hypot(e.x-x,e.z-z)<.5+e.d.r)hitE(e,(vg?20:10)*rgU(),'@custodi')}
+  if(SV.fx&&Math.random()<dt*14)SG.add({x,y:.75,z,vx:0,vy:.2,vz:.6,life:.3,s0:.1,s1:0,c:CC(0x9ff3ff),k:.6,scroll:0})})}
+/* ogni passo di gioco (da update) */
+function rgPlay(dt,firing){
+ /* colpi nemici da togliere: segnati da rgHurt/rgLethal e tolti qui, mai dentro il ciclo che li sta scorrendo */
+ if(RG.clr>0){const c=RG.clr;RG.clr=0;for(let i=eshots.length-1;i>=0;i--){const q=eshots[i];if(c>50||Math.hypot(q.x-R.x,q.z)<c){fx.spark(q.x,q.y,q.z,0xffffff,3,3);put(q.k,q.m);eshots.splice(i,1)}}}
+ for(let i=0;i<RG.Q.length&&RG.qn>0;i++){const q=RG.Q[i];if(!q.on)continue;q.t-=dt;if(q.t<=0){q.on=0;RG.qn--;rgBoom(q)}}
+ if(!RG.n)return;const cd=RG.cd,x=R.x,u=rgU();for(const k in cd)if(cd[k]>0)cd[k]-=dt;
+ const live=phase==='run'||phase==='toArena'||phase==='arena'&&!(arena&&arena.bd===2);
+ if(rgHas('drone')&&live&&!dying&&(droneT<=0||!SV.weapons.drone)){SV.weapons.drone={lvl:Math.min(9,3+cycle),xp:0,cond:100};droneT=1e9;updateDrones()}
+ if(rgHas('custodi'))rgOrbs(dt);
+ if(rgHas('silenzio')&&live&&!AR.cin){if(!firing){const o=RG.ch;RG.ch=Math.min(2,RG.ch+dt);if(Math.random()<dt*(8+RG.ch*12))SG.add({x:x+rnd(-.9,.9),y:rnd(.3,1.4),z:rnd(-1.4,.2),vx:0,vy:.5,vz:0,life:.35,s0:.05+RG.ch*.05,s1:0,c:CC(0xc6a8ff),k:.8,scroll:0});if(o<2&&RG.ch>=2){fx.ring(x,.8,-.6,0xc6a8ff,1.4,.3);SND.rg('ready')}}
+  else if(RG.ch>=.45){const k=RG.ch/2;const s=addShot('p',0xc6a8ff,x,.75,-1.5,0,-44,85*u*k,'@silenzio',{hit:new Set(),pierce:1,life:1.3});s.m.scale.setScalar(1.2+k*1.6);s.wide=1;fx.beam(x,.75,-1,-50,0xc6a8ff,.4+k*.7,.3);fx.flash(x,.8,-1.2,0xffffff,1.6+k,.15);shake(.12+k*.14);fovKick=2+k*3;SND.rg('lance');RG.ch=0;for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.abs(e.x-x)<e.d.r+.35+k*.7&&e.z<0&&e.z>-44&&!s.hit.has(e)){s.hit.add(e);hitE(e,85*u*k,'@silenzio')}}else RG.ch=0}
+ if(firing&&live){
+  if(rgHas('prisma')&&!(cd.prisma>0)){cd.prisma=.3;for(const s of[-1,1])addShot('b',0x9ff3ff,x+s*.3,.72,-1,s*5.6,-26,8*u,'@prisma')}
+  if(rgHas('paperella')&&!(cd.papera>0)){cd.papera=rnd(1.9,2.7);rgDuck()}}
+ if(rgHas('sterzata')&&live){RG.sw+=Math.abs(R.x-RG.lx);if(RG.sw>1.5&&!(cd.st>0)){RG.sw=0;cd.st=.38;rgSwerve()}}RG.lx=R.x}
+
+/* ---------- modelli: gli stessi pezzi sul rover e sul piedistallo (circa 1 unita') ---------- */
+Object.assign(AXB,{
+ rb(g,col){P('sph',GL(col),.34,.34,.34,0,0,0,g);P('tor',GL(0xffffff),.36,.36,.5,0,0,0,g);P('sph',ADDM(col),.6,.6,.6,0,0,0,g)},
+ cs(g,col){P('oct',GL(col),.12,.12,.42,0,0,0,g);P('oct',ADDM(col),.26,.26,.66,0,0,0,g);SHOT.tail(g,col,.12,.6,.2)},
+ dk(g){RGD.paperella(g,.8)}});
+const RGD={
+ prisma(g){const a=P('cone',GL(0xdff6ff),.7,.9,.7,0,0,0,g);a.rotation.y=.4;P('box',MS(0x2b2f36),.8,.1,.8,0,-.5,0,g);P('box',GL(0x37e0ff),.05,.6,.05,.16,0,.2,g).rotation.z=.4},
+ palla(g){P('sph',M(0xff6ec7),.8,.8,.8,0,0,0,g);P('tor',GL(0xffffff),.84,.84,.7,0,0,0,g).rotation.x=1.2;P('sph',GL(0xffd0ea),.16,.16,.16,-.2,.26,.24,g)},
+ brace(g){for(const s of[-1,1])P('sph',M(0x4a1a10),.5,.5,.42,s*.19,.14,0,g);P('box',M(0x4a1a10),.48,.48,.36,0,-.06,0,g).rotation.z=Math.PI/4;P('oct',GL(0xff6a00),.42,.56,.54,0,.02,0,g);P('box',GL(0xffb000),.06,.5,.5,.18,.05,0,g).rotation.z=.6},
+ tuono(g){const m=MS(0xb8c0c8);P('cyl',m,.1,.5,.1,0,-.35,0,g);P('box',m,.56,.1,.1,0,-.1,0,g);for(const s of[-1,1])P('box',m,.1,.66,.1,s*.23,.24,0,g);P('oct',GL(0xfff07a),.2,.4,.2,0,.3,0,g)},
+ nocciolo(g){P('ico',MS(0x2b2f36),.72,.72,.72,0,0,0,g);P('tor',GL(0xff6a00),.86,.86,1,0,0,0,g).rotation.x=Math.PI/2;P('tor',GL(0xffb000),.8,.8,.8,0,0,0,g).rotation.y=.8;for(const s of[-1,1])P('cyl',M(0xffb000),.24,.1,.24,0,s*.38,0,g)},
+ salvadanaio(g){const p=M(0xff9ac0),d=M(0xd8608a);P('sph',p,.82,.66,.98,0,0,0,g);P('cyl',d,.3,.12,.3,0,-.02,-.52,g).rotation.x=Math.PI/2;for(const s of[-1,1]){P('cone',d,.18,.22,.1,s*.22,.34,-.26,g);P('sph',MS(0x140808),.08,.08,.08,s*.18,.12,-.44,g);for(const z of[-.26,.28])P('cyl',d,.16,.22,.16,s*.24,-.34,z,g)}P('box',MS(0x140808),.3,.04,.07,0,.33,.06,g);P('cyl',GL(0xffe23a),.3,.06,.3,0,.42,.06,g).rotation.z=Math.PI/2},
+ custodi(g){P('tor',MS(0xe8b060),.9,.9,.5,0,0,0,g).rotation.x=Math.PI/2.300;for(const s of[-1,1]){P('oct',GL(0xdff6ff),.28,.4,.28,s*.42,s*.1,0,g)}P('oct',GL(0x37e0ff),.22,.3,.22,0,0,0,g)},
+ cuore(g){for(const s of[-1,1])P('sph',M(0xff5aa8),.5,.5,.4,s*.19,.14,0,g);P('box',M(0xff5aa8),.48,.48,.34,0,-.06,0,g).rotation.z=Math.PI/4;P('box',GL(0xffffff),.34,.1,.06,0,.08,.2,g);P('box',GL(0xffffff),.1,.34,.06,0,.08,.2,g);P('box',GL(0xffffff),.34,.1,.06,0,.08,-.2,g);P('box',GL(0xffffff),.1,.34,.06,0,.08,-.2,g)},
+ sterzata(g){for(const s of[-1,1]){const f=P('box',MS(0x2b2f36),.08,.5,.9,s*.28,0,0,g);f.rotation.x=-.35;const c=P('box',GL(0x00e5ff),.05,.12,.92,s*.28,.28,.06,g);c.rotation.x=-.35}P('box',MS(0x8b93a1),.6,.08,.3,0,-.2,0,g)},
+ drone(g){const d=buildDrone(1,3);d.scale.setScalar(1.15);g.add(d)},
+ lacrima(g){P('cone',GL(0x9ff3ff),.5,.7,.5,0,.24,0,g);P('sph',GL(0x9ff3ff),.52,.52,.52,0,-.14,0,g);P('oct',GL(0xffffff),.2,.44,.2,-.08,-.06,.18,g);for(const s of[-1,1])P('cone',M(0xdff6ff),.12,.34,.12,s*.34,-.3,0,g).rotation.z=s*.5},
+ cartello(g){P('cyl',MS(0x8b93a1),.07,.9,.07,0,-.2,0,g);const b=P('box',M(0xffb000),.6,.6,.06,0,.34,0,g);b.rotation.z=Math.PI/4;const k=P('box',MS(0x140808),.5,.5,.07,0,.34,0,g);k.rotation.z=Math.PI/4;const y=P('box',M(0xffb000),.42,.42,.08,0,.34,0,g);y.rotation.z=Math.PI/4;P('box',MS(0x140808),.08,.24,.1,0,.4,0,g);P('box',MS(0x140808),.08,.07,.1,0,.2,0,g)},
+ silenzio(g){P('tor',MS(0xe8b060),.8,.8,.7,0,0,0,g);P('oct',GL(0xc6a8ff),.34,.62,.34,0,0,0,g);for(let i=0;i<4;i++){const a=i*Math.PI/2+.78;P('box',GL(0xc6a8ff),.05,.2,.05,Math.cos(a)*.42,Math.sin(a)*.42,0,g).rotation.z=a+Math.PI/2}},
+ paperella(g,k){k=k||1;const w=M(0xffffff),o=M(0xff7a1a);P('sph',w,.8*k,.52*k,.92*k,0,-.12*k,.06*k,g);P('sph',w,.48*k,.48*k,.48*k,0,.28*k,-.22*k,g);P('cone',o,.2*k,.24*k,.2*k,0,.24*k,-.52*k,g).rotation.x=-Math.PI/2;for(const s of[-1,1]){P('sph',MS(0x140808),.08*k,.08*k,.08*k,s*.15*k,.36*k,-.4*k,g);P('sph',w,.16*k,.3*k,.5*k,s*.38*k,-.06*k,.12*k,g)}P('cone',w,.24*k,.3*k,.12*k,0,.06*k,.5*k,g).rotation.x=.7},
+ rugiada(g){const l=M(0x3aa05c);for(const s of[-1,1]){const f=P('sph',l,.34,.07,.8,s*.18,-.1,0,g);f.rotation.set(.3,s*.5,s*.4)}P('cyl',l,.05,.5,.05,0,-.3,.1,g);P('sph',GL(0xbffff0),.34,.38,.34,0,.16,0,g);P('sph',GL(0xffffff),.1,.1,.1,-.08,.26,.12,g)},
+};
+/* posto di ogni oggetto sul rover: genitore, posizione, scala, giro */
+const RGA={prisma:['head',.2,.53,0,.2,0],palla:['ch',0,1.02,.34,.2,0],brace:['ch',0,.74,.64,.24,0],tuono:['ch',.36,1.06,.3,.34,0],nocciolo:['ch',-.36,1,.3,.2,0],salvadanaio:['head',0,.54,.04,.26,0],
+ custodi:['ch',.45,.72,.1,.24,Math.PI/2],cuore:['ch',-.45,.72,.1,.24,Math.PI/2],lacrima:['g',.78,.66,-.4,.24,0],cartello:['ch',.38,1.12,.05,.46,0],silenzio:['head',-.34,.36,.02,.26,Math.PI/2],paperella:['ch',-.3,1.02,-.2,.26,0],rugiada:['g',-.78,.66,-.4,.26,0]};
+function rgLook(){const on=state!=='menu'&&state!=='warp';for(const id in RGA){const h=on&&rgHas(id);let g=RG.look[id];if(!g){if(!h)continue;const A=RGA[id];g=RG.look[id]=new THREE.Group();RGD[id](g);g.position.set(A[1],A[2],A[3]);g.scale.setScalar(A[4]);g.rotation.y=A[5];castAll(g);R[A[0]].add(g);btReg(g)}g.visible=h}
+ let f=RG.fin;const h=on&&rgHas('sterzata');if(h&&!f){f=RG.fin=new THREE.Group();for(const s of[-1,1]){P('box',MS(0x2b2f36),.05,.24,.5,s*.8,.68,.3,f).rotation.x=-.3;P('box',GL(0x00e5ff),.03,.05,.5,s*.8,.81,.34,f).rotation.x=-.3}R.g.add(f);btReg(f)}if(f)f.visible=h;R.pad.visible=false}
+
+/* ---------- scene di scelta: premio del boss, bivio, armeria, santuario ----------
+   Piedistalli 3D in alto, schede in basso; materiali ZM/ZG (tavolozza fissa del chiosco): stessi colori su ogni pianeta. */
+const RGS={g:null,b:{},ped:[],t:0,kind:''};
+function rgPed(x,z,kind,col){const g=new THREE.Group();g.position.set(x,0,z);const st=kind==='santuario',ar=kind==='armeria';
+ if(kind==='bivio'){/* arco con insegna: una strada */const c=ZM(0x55301c,.8),c2=ZM(0x2e1810,.8);for(const s of[-1,1]){P('box',c2,.3,.24,.4,s*.92,.12,0,g);P('box',c,.18,2.5,.22,s*.92,1.3,0,g);P('box',ZG(col),.04,2,.05,s*.81,1.3,.12,g)}P('box',c,2.2,.22,.26,0,2.6,0,g);P('box',ZG(col),1.6,.05,.05,0,2.47,.13,g);P('box',c2,1.7,.05,2.4,0,.03,.3,g);for(let i=0;i<3;i++){for(const s of[-1,1]){const a=P('box',ZG(col),.42,.03,.12,s*.15,.07,1.1-i*.6,g);a.rotation.y=s*.75}}}
+ else{const a=st?ZM(0xfff6e6,.8):ar?ZM(0x6a5a58,.4,.3):ZM(0x2e1810,.5),b=st?ZM(0xe8b060,.4,.4):ar?ZM(0x2e1810,.8):ZM(0x55301c,.5);
+  P('cyl6',a,1.25,.16,1.25,0,.08,0,g);P('cyl6',b,1.05,.1,1.05,0,.2,0,g);P('cyl6',a,.74,.62,.74,0,.52,0,g);P('cyl6',b,1,.12,1,0,.88,0,g);if(ar)for(let i=0;i<4;i++){const k=i*Math.PI/2+.4;P('box',ZM(0xffc83d,.5),.16,.3,.05,Math.cos(k)*.36,.5,Math.sin(k)*.36,g).rotation.y=-k+Math.PI/2}}
+ const rm=new THREE.MeshBasicMaterial({color:col,opacity:ZMK}),ring=P('tor',rm,kind==='bivio'?1.5:.92,kind==='bivio'?1.5:.92,.8,0,kind==='bivio'?.05:.96,0,g);ring.rotation.x=Math.PI/2;
+ const lm=new THREE.MeshBasicMaterial({color:col,blending:THREE.AdditiveBlending,transparent:true,opacity:0,depthWrite:false,fog:false,side:THREE.DoubleSide}),li=new THREE.Mesh(RGS.cone||(RGS.cone=new THREE.CylinderGeometry(.5,.42,1.5,16,1,true)),lm);li.position.y=kind==='bivio'?.8:1.72;li.visible=false;g.add(li);
+ const it=new THREE.Group();it.position.y=1.75;g.add(it);if(kind==='bivio')g.scale.setScalar(.84);return{g,ring,rm,li,it,col,u:0,hy:kind==='bivio'?1.35:1.72}}
+function rgBase(kind){if(RGS.b[kind])return RGS.b[kind];const g=new THREE.Group();
+ if(kind==='santuario'){const w=ZM(0xfff6e6,.8),w2=ZM(0xffe0a0,.8),br=ZM(0xe8b060,.4,.4);P('cyl',w2,13,.1,9,0,.04,-8,g);P('cyl',w,11.6,.1,7.8,0,.09,-8,g);
+  for(let i=0;i<5;i++){for(const s of[-1,1]){const x=s*(2.6+i*.62),z=-12.6+i*1.5,h=[5.4,4.6,3.7,2.4,1.2][i];P('cyl',w2,.95,.24,.95,x,.2,z,g);P('cyl',w,.62,h,.62,x,h/2+.2,z,g);if(i<3){P('box',w2,.95,.2,.95,x,h+.3,z,g);P('box',br,.72,.1,.72,x,h+.12,z,g)}}}
+  const hl=new THREE.Group();hl.position.set(0,3.5,-13);hl.scale.setScalar(.74);P('tor',ZG(0xffe0a0),4.4,4.4,1.5,0,0,0,hl);P('tor',br,3.7,3.7,1,0,0,0,hl);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const r=P('box',ZG(i%3?0xffe0a0:0xfff6e6),.09,i%3?.5:1,.09,Math.cos(a)*2.700,Math.sin(a)*2.700,0,hl);r.rotation.z=a+Math.PI/2}g.add(hl);g.userData.halo=hl;
+  P('box',w,1.500,.12,2.4,0,.16,-3.6,g);for(const s of[-1,1]){P('box',ZG(0x7fd0c8),.05,.05,6,s*2.05,.16,-7,g)}}
+ else if(kind==='armeria'){const a=ZM(0x55301c,.8),d=ZM(0x2e1810,.8),st=ZM(0x6a5a58,.4,.3),y=ZM(0xffc83d,.6);P('box',d,13,.08,9,0,.02,-8,g);
+  for(let i=-2;i<=2;i++){P('box',i%2?a:d,2.5,5.2,.4,i*2.52,2.6,-12.6,g);P('box',st,.22,5.4,.6,i*2.52+1.26,2.7,-12.5,g)}P('box',st,13,.4,.8,0,5.3,-12.5,g);
+  for(let i=0;i<22;i++)P('box',i%2?y:d,.6,.3,.1,-6.3+i*.6,4.75,-12.05,g).rotation.z=.5;
+  for(const s of[-1,1]){for(let k=0;k<3;k++){P('box',st,2.3,.07,.12,s*3.300,1.3+k*1,-12.2,g);for(let j=0;j<3;j++){const x=s*3.300-.7+j*.7;P('box',d,.5,.16,.12,x,1.52+k,-12.1,g);P('box',st,.34,.07,.09,x+.36,1.56+k,-12.1,g);P('box',ZG([0xff9a2a,0x2a8a9a,0xffc83d][(j+k)%3]),.08,.05,.05,x-.1,1.56+k,-12,g)}}
+   P('box',a,1.2,.9,1,s*4.2,.45,-9.4,g);P('box',y,1.24,.12,1.04,s*4.2,.6,-9.4,g);P('box',a,.9,.7,.8,s*4.4,.35,-7.9,g);P('box',ZG(0xffe0a0),1.5,.1,.3,s*1.700,5,-11.700,g)}}
+ else{P('cyl',ZM(0x2e1810,.8),11,.05,5,0,.02,-7,g)}
+ castAll(g,true);scene.add(g);btReg(g);g.visible=false;RGS.b[kind]=g;return g}
+function rgRouteModel(k,g){if(k==='armeria'){const m=weaponModel('ventaglio',3),b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3()),c=b.getCenter(new V3());m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(1.05/Math.max(s.x,s.y,s.z));g.add(w)}
+ else if(k==='santuario'){P('tor',ZG(0xffe0a0),1,1,1.4,0,0,0,g);P('oct',ZG(0xfff6e6),.3,.6,.3,0,0,0,g);for(const s of[-1,1])P('oct',ZG(0x7fd0c8),.12,.3,.12,s*.72,0,0,g)}
+ else{P('box',ZM(0x8a4f28,.8),1,.6,.7,0,-.1,0,g);P('box',ZM(0xffc83d,.4,.4),1.05,.12,.74,0,.05,0,g);P('box',ZG(0xffe23a),.2,.24,.06,0,-.05,.37,g);for(let i=0;i<4;i++)P('cyl',ZG(0xffc83d),.26,.07,.26,-.3+i*.2,.28+i%2*.06,0,g)}}
+function rgModel(o,g){if(o.k==='item'){const m=new THREE.Group();RGD[o.id](m);m.rotation.y=o.id==='paperella'||o.id==='salvadanaio'?Math.PI:0;g.add(m)}
+ else if(o.k==='weapon'){const m=weaponModel(o.id,o.lvl),b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3()),c=b.getCenter(new V3());m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(1.12/Math.max(s.x,s.y,s.z));g.add(w)}
+ else rgRouteModel(o.id,g);zMark(castAll(g))}
+function rgStageOn(kind,list){rgStageOff();RGS.kind=kind;RGS.t=0;const b=rgBase(kind);b.visible=true;const n=list.length,dx=kind==='bivio'?(n>2?2.05:2.5):1.9;
+ RGS.pools=RGS.pools||{};const pl=RGS.pools[kind]=RGS.pools[kind]||[];
+ list.forEach((o,i)=>{const x=(i-(n-1)/2)*dx,z=kind==='bivio'?-8.200:-7.4+(n===3&&i===1?-.5:0);const key=kind==='bivio'?o.id:'';let p=pl.find(q=>!q.on&&q.key===key);if(!p){p=rgPed(x,z,kind,o.col);p.key=key;pl.push(p);scene.add(p.g);btReg(p.g)}
+  p.on=1;p.g.visible=true;p.g.position.set(x,kind==='premio'?-2.2:0,z);p.col=o.col;p.rm.color.setHex(o.col);p.li.material.color.setHex(o.col).multiplyScalar(.5);p.u=0;p.gone=0;rgModel(o,p.it);RGS.ped.push(p)})}
+function rgStageOff(){for(const k in RGS.b)RGS.b[k].visible=false;for(const p of RGS.ped){p.on=0;p.g.visible=false;p.li.visible=false;while(p.it.children.length)p.it.remove(p.it.children[0])}RGS.ped.length=0;RGS.kind=''}
+function rgTick(dt){if(state!=='pick'||!RGS.ped.length)return;RGS.t+=dt;const t=RGS.t,b=RGS.b[RGS.kind];if(b&&b.userData.halo)b.userData.halo.rotation.z+=dt*.12;
+ R.tx=0;R.x=damp(R.x,0,5,dt);
+ RGS.ped.forEach((p,i)=>{const on=RG.sel===i;p.u=damp(p.u,on?1:0,9,dt);if(RGS.kind==='premio'){const k=E.outC(sat((t-.1-i*.12)/.5));p.g.position.y=-2.2*(1-k)}
+  p.it.position.y=p.hy+Math.sin(t*1.8+i*1.3)*.07+p.u*.12;p.it.rotation.y+=dt*(.7+p.u*1.6);p.it.scale.setScalar(Math.max(.001,(RGS.kind==='bivio'?.95:.92)*(1+p.u*.28)*(p.gone?Math.max(.001,1-(p.gone+=dt*3)):1)));
+  p.rm.color.setHex(p.col).multiplyScalar(on?1.25+.25*Math.sin(t*7):.6);const lo=p.u*.2;p.li.visible=lo>.01;p.li.material.opacity=lo;
+  if(on&&SV.fx&&Math.random()<dt*16){const a=rnd(0,6.28);SG.add({x:p.g.position.x+Math.cos(a)*.6,y:rnd(.9,1.4),z:p.g.position.z+Math.sin(a)*.6,vx:0,vy:rnd(.7,1.4),vz:0,life:.7,s0:.07,s1:0,c:CC(p.col),k:.7,scroll:0})}});
+ if(RGS.kind==='santuario'&&SV.fx&&Math.random()<dt*9)SG.add({x:rnd(-5,5),y:rnd(3,6),z:rnd(-12,-5),vx:rnd(-.2,.2),vy:-.5,vz:0,life:2.6,s0:.09,s1:.02,c:CC(Math.random()<.5?0xffe0a0:0xfff6e6),k:.7,scroll:0})}
+
+/* o: {kind, k (riga piccola), t (titolo), list:[{k:'item'|'weapon'|'route',id,col,...}], ok(i), skip:{t,f}} */
+function rgPick(o){RG.kind=o.kind;RG.list=o.list;RG.sel=-1;RG.ok=o.ok;RG.skip=o.skip||null;RG.busy=0;RG.o=o;state='pick';touching=false;dragId=null;clearTimeout(bannerTO);ui('banner').className='';
+ rgStageOn(o.kind,o.list);R.g.visible=o.kind==='premio';camMode='pick';camK=o.kind==='premio'?4:30;show('pick');ui('hud').hidden=true;ui('pick').dataset.k=o.kind;rgPickDraw(true);SND.rg(o.kind==='santuario'?'bless':o.kind==='armeria'?'door':'show')}
+function rgCard(o,i){const on=RG.sel===i;let ic,nm,ds,ex='',rt='';
+ if(o.k==='item'){const I=RGI[o.id];ic=I.ic;nm=rgT(I.n);ds=rgT(I.d);const c=RGC.filter(c=>c.a===o.id&&rgHas(c.b)||c.b===o.id&&rgHas(c.a));for(const x of c)ex+=`<em class="cmb">${$t('COMBO CON','COMBO WITH')} ${rgT(RGI[x.a===o.id?x.b:x.a].n).toUpperCase()}: ${rgT(x.d)}</em>`;if(on)ex+=`<i class="qt">${rgT(I.q)}</i>`}
+ else if(o.k==='weapon'){const W=WEAPONS[o.id];nm=`${W.name}<u>Lv.${o.lvl}</u>`;ds=W.desc;const poor=SV.coins<o.pr;rt=`<span class="pr${poor?' no':''}"><i class="cn"></i>${NF(o.pr)}</span>`;const cw=rgWeapon();if(on&&cw)ex=`<em class="rep">${$t(`Sostituisce ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`,`Replaces your ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`)}</em>`}
+ else{const Q=RGP[o.id],m=RGM[o.md];ic=Q.ic;nm=rgT(Q.n);ds=o.id==='deposito'?$t(`Subito ${NF(o.v)} monete, nessuna sosta.`,`${NF(o.v)} coins right away, no stop.`):rgT(Q.d);ex=`<em class="md ${m.c}"><b>${$t('POI','THEN')} ${rgT(m.n)}</b>${rgT(m.d)?' · '+rgT(m.d):''}</em>`}
+ return `<button type="button" class="pkr${on?' on':''}" data-i="${i}" aria-pressed="${on}" style="--c:${rgHex(o.col)};--i:${i}"><span class="pic">${o.k==='weapon'?ICON[o.id]:rgIcon(ic)}</span><span class="ptx"><b>${nm}</b><span>${ds}</span>${ex}</span>${rt}</button>`}
+function rgPickDraw(go){const o=RG.o,L=RG.list,s=RG.sel;ui('pkK').textContent=o.k;ui('pkT').textContent=o.t;ui('pkC').hidden=o.kind!=='armeria';ui('pkCn').textContent=NF(SV.coins);
+ ui('pkL').innerHTML=L.map(rgCard).join('');ui('pkL').classList.toggle('go',!!go);const b=ui('pkB'),x=L[s];b.disabled=s<0;b.classList.toggle('off',s<0||x.k==='weapon'&&SV.coins<x.pr);
+ b.innerHTML=s<0?$t('TOCCA PER SCEGLIERE','TAP TO CHOOSE'):x.k==='weapon'?(SV.coins<x.pr?$t(`MANCANO ${NF(x.pr-SV.coins)} MONETE`,`${NF(x.pr-SV.coins)} COINS SHORT`):$t('COMPRA','BUY')+' ▶'):x.k==='item'?$t('PRENDI','TAKE IT')+' ▶':$t('VAI','GO')+' ▶';
+ const k=ui('pkX');k.hidden=!RG.skip;if(RG.skip)k.textContent=RG.skip.t}
+ui('pkL').addEventListener('click',e=>{const b=e.target.closest('.pkr');if(!b||state!=='pick'||RG.busy)return;audio();const i=+b.dataset.i;if(RG.sel===i){rgTake();return}RG.sel=i;SND.rg('sel');HAPT.play([6],1);const p=RGS.ped[i];if(p)fx.flash(p.g.position.x,1.8,p.g.position.z,p.col,1.4,.2);rgPickDraw()});
+ui('pkB').addEventListener('click',()=>{audio();rgTake()});
+ui('pkX').addEventListener('click',()=>{if(state!=='pick'||RG.busy||!RG.skip)return;audio();RG.busy=1;SND.tab();RG.skip.f()});
+function rgTake(){if(state!=='pick'||RG.busy||RG.sel<0)return;const o=RG.list[RG.sel],p=RGS.ped[RG.sel];if(o.k==='weapon'&&SV.coins<o.pr){retrig(ui('pkB'),'no');SND.deny();return}
+ RG.busy=1;if(p){p.gone=.01;const x=p.g.position.x,z=p.g.position.z;fx.spark(x,1.8,z,p.col,18,6,{scroll:0});fx.ring(x,1,z,p.col,1.6,.4);fx.flash(x,1.8,z,0xffffff,2,.2)}flashScreen(rgHex(o.col),.3,.35);SND.rg(o.k==='route'?'go':'take');HAPT.play([10,30,14],1);const f=RG.ok;setTimeout(()=>{if(state==='pick')f(o)},o.k==='route'?260:420)}
+
+/* ---------- estrazioni ---------- */
+const rgWeapon=()=>WORDER.find(k=>k!=='blaster'&&k!=='drone'&&SV.weapons[k])||null;
+function rgDraw(n,not){const have=run.it||[],pool=Object.keys(RGI).filter(id=>!have.includes(id)&&!(not&&not.includes(id))&&!(id==='cuore'&&run.usH)),out=[];while(out.length<n&&pool.length){let s=0;for(const k of pool)s+=RGI[k].w*(RGC.some(c=>c.a===k&&have.includes(c.b)||c.b===k&&have.includes(c.a))?1.35:1);let r=Math.random()*s,i=0;for(;i<pool.length-1;i++){const k=pool[i];r-=RGI[k].w*(RGC.some(c=>c.a===k&&have.includes(c.b)||c.b===k&&have.includes(c.a))?1.35:1);if(r<0)break}out.push(pool.splice(i,1)[0])}return out}
+const rgItems=ids=>ids.map(id=>({k:'item',id,col:RGI[id].col}));
+/* prezzo di un'arma in armeria: cresce col valore dell'arma, col livello offerto e col giro */
+function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&WEAPONS[k].pl<=Math.min(4,SV.planet+1)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
+function rgWeapons(){const cur=rgWeapon(),l=Math.min(9,2+cycle),pool=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&k!==cur&&WEAPONS[k].pl<=Math.min(4,SV.planet+1)).sort(()=>Math.random()-.5).slice(0,3);
+ const L=pool.map((id,i)=>({k:'weapon',id,lvl:clamp(l+(i===2?1:i===1?0:-1),1,9),col:WEAPONS[id].col}));for(const o of L)o.pr=rgPrice(o.id,o.lvl);
+ /* la prima arma della corsa e' sempre alla portata: la meno cara scende fino a quello che hai */
+ if(!cur){const c=L.slice().sort((a,b)=>a.pr-b.pr)[0];c.pr=Math.min(c.pr,Math.max(10,Math.floor(SV.coins*.9/5)*5))}return L}
+function rgRoutes(){const noW=!rgWeapon(),n=cycle===0?2:Math.random()<.6?3:2;let ks=['armeria','santuario','deposito'];if(n===2){if(cycle===0||noW)ks=['armeria',Math.random()<.7?'santuario':'deposito'];else ks.splice(rint(0,2),1)}
+ ks.sort(()=>Math.random()-.5);const md=ks.map(k=>k==='santuario'?(Math.random()<.65?'duro':'normale'):k==='armeria'?(Math.random()<.4?'normale':Math.random()<.5?'calmo':'duro'):(Math.random()<.5?'calmo':'normale'));
+ if(cycle===0)for(let i=0;i<md.length;i++)if(md[i]==='duro')md[i]='normale';return ks.map((id,i)=>({id,md:md[i],v:id==='deposito'?Math.round(130*PL.coin*(1+.25*cycle)/5)*5:0}))}
+
+/* voce di Zarko sulle combinazioni (rara): meglio una di cui hai gia' un pezzo */
+function rgRumor(){const have=run&&run.it||[],o=RGC.filter(c=>!rgCombo(c.a,c.b)),h=o.filter(c=>have.includes(c.a)||have.includes(c.b)),c=pick(h.length?h:o);if(!c)return '';const a=rgT(RGI[c.a].n),b=rgT(RGI[c.b].n);
+ return pick([$t(`${a} e ${b} insieme... ho sentito dire che sono forti. Io non ho detto niente.`,`${a} and ${b} together... I’ve heard they’re strong. You didn’t hear it from me.`),$t(`Un cliente aveva ${a} e ${b}. Non è più tornato a comprare: non gli serviva altro.`,`A customer had ${a} and ${b}. Never came back to shop: he needed nothing else.`)])}
+/* ---------- flusso ---------- */
+/* dopo il boss (fase exit): 1 oggetto su 3 */
+function rgReward(){RG.got=cycle;run.of=run.of||{};const ids=rgDraw(3);if(!ids.length)return;
+ rgPick({kind:'premio',k:$t(`BOTTINO DEL BOSS · GIRO ${cycle+1} DI ${RGN}`,`BOSS LOOT · LOOP ${cycle+1} OF ${RGN}`),t:$t('Scegli un oggetto','Choose an item'),list:rgItems(ids),ok:o=>{rgStageOff();rgGive(o.id);state='play';show(null);ui('hud').hidden=false;camMode='shop';camK=2.2;phaseT=Math.max(phaseT,1)}})}
+/* dopo Zarko: il mondo si svuota e si sceglie la strada */
+function rgPath(){clearWorld();enemies.length=0;S=0;tS=0;PP.fade=1;if(!run.rt)run.rt=rgRoutes();const L=run.rt.map(r=>({k:'route',id:r.id,md:r.md,v:r.v,col:RGP[r.id].col}));
+ rgPick({kind:'bivio',k:$t(`DOPO IL GIRO ${cycle+1} DI ${RGN}`,`AFTER LOOP ${cycle+1} OF ${RGN}`),t:$t('Scegli la strada','Choose your road'),list:L,ok:o=>{run.md=o.md;
+  if(o.id==='deposito'){SV.coins+=o.v;SV.rc=(SV.rc||0)+o.v;run.coins+=o.v;SND.coinBig();setTimeout(()=>toast($t(`Convoglio abbandonato: +${NF(o.v)} monete`,`Abandoned convoy: +${NF(o.v)} coins`),'good'),500);rgNext()}
+  else rgPlace(o.id)}})}
+function rgPlace(id){PP.fade=1;run.of=run.of||{};const key=id+cycle;
+ if(id==='armeria'){let L=run.of[key];if(!L){L=run.of[key]=rgWeapons();runCk(cycle,1)}
+  rgPick({kind:'armeria',k:$t('ARMERIA ABBANDONATA','ABANDONED ARMORY'),t:$t('Scegli un’arma','Choose a weapon'),list:L,skip:{t:$t('ESCI SENZA COMPRARE','LEAVE WITHOUT BUYING'),f:rgNext},ok:o=>{spendC(o.pr);shownCoins=SV.coins;for(const k of WORDER)if(k!=='blaster'&&k!=='drone')delete SV.weapons[k];SV.weapons[o.id]={lvl:o.lvl,xp:0,cond:100};SV.sel=o.id;SV.fd=SV.fd||{};SV.fd['w_'+o.id]=1;mountWeapon();SND.buy();rgSync();rgNext()}})}
+ else{const m=maxHP(),g=Math.round(Math.min(m-hp,m*.4));let ids=run.of[key];if(!ids)ids=run.of[key]=rgDraw(3);if(!run.of[key+'h']){run.of[key+'h']=1;hp=Math.min(m,hp+g);runCk(cycle,1)}
+  const go=()=>rgPick({kind:'santuario',k:g>0?$t(`SANTUARIO CELESTE · +${g} PV`,`CELESTIAL SHRINE · +${g} HP`):$t('SANTUARIO CELESTE · VITA PIENA','CELESTIAL SHRINE · FULL HEALTH'),t:$t('Accetta una benedizione','Accept a blessing'),list:rgItems(ids),ok:o=>{rgGive(o.id);rgNext()}});if(ids.length)go();else rgNext()}}
+/* giro successivo */
+function rgNext(){rgStageOff();R.g.visible=true;run.rt=null;cycle++;startCycle();S=0;PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}
+/* fine: vittoria dopo il boss dell'Ascesa */
+function rgWin(){SV.wins=(SV.wins||0)+1;gameOver('win')}
+/* catalogo della base: cio' che si puo' trovare in corsa (SV.fd = gia' trovati) */
+function rgFound(w){const f=SV.fd||{};if(w===2)return Object.keys(RGI).length+WORDER.length-2;let n=0;for(const k in f)if(w?k.startsWith('w_'):RGI[k])n++;return n}
+function rgCatalog(){const f=SV.fd||{},row=(ic,c,n,d,ok,tg)=>`<div class="wr px${ok?'':' lk'}" style="--ic:${c}"><span class="ic">${ic}</span><div><b>${ok?n:'???'}</b><small>${ok?d:$t('Da trovare in corsa','To be found in a run')}</small></div><span class="ctg">${ok?tg:''}</span></div>`;
+ const fam={r:$t('RELITTO','RELIC'),c:$t('CELESTE','CELESTIAL'),b:$t('BUFFO','ODDITY')};
+ return `<p class="cth">${$t('OGGETTI','ITEMS')} <em>${rgFound(0)}/${Object.keys(RGI).length}</em></p>`+Object.keys(RGI).map(k=>{const I=RGI[k];return row(rgIcon(I.ic),rgHex(I.col),rgT(I.n),rgT(I.d),f[k],fam[I.f])}).join('')+
+ `<p class="cth">${$t('ARMI','WEAPONS')} <em>${rgFound(1)}/${WORDER.length-2}</em></p>`+WORDER.filter(k=>k!=='blaster'&&k!=='drone').map(k=>{const W=WEAPONS[k];return row(ICON[k],hex(W.col),W.name,W.desc,f['w_'+k],'')}).join('')}
+/* elenco della corsa (fine partita, tendina) */
+function rgBuild(cls){const L=(run&&run.it)||[],w=rgWeapon();return (w?[`<span class="bi" style="--c:${rgHex(WEAPONS[w].col)}" title="${WEAPONS[w].name}">${ICON[w]}<small>Lv.${SV.weapons[w].lvl}</small></span>`]:[]).concat(L.map(id=>`<span class="bi" style="--c:${rgHex(RGI[id].col)}" title="${rgT(RGI[id].n)}">${rgIcon(RGI[id].ic)}</span>`)).join('')}
+/*RG_CODE_END*/
 /* ================= INPUT ================= */
 /* B4: STERZO dolce/normale/rapido = tutte le corsie col 70/55/42% della larghezza */
 const SENSF=[.7,.55,.42],sens=()=>XMAX*2/(Math.min(APP.w,700)*SENSF[SV.steer??1]);
 canvas.addEventListener('pointerdown',e=>{
  audio();if(dragId!==null)return;
- if(state==='evo'){if(!evo||!evo.ready)return;resumeEvo()}
+ if(state==='evo'){if(!evo||!evo.ready){EVH.on=1;return}resumeEvo()}
  else if(state==='wait')beginCount();
  if(state==='play'||state==='count'){dragId=e.pointerId;touching=true;sx=e.clientX;srx=R.tx;try{canvas.setPointerCapture(e.pointerId)}catch(_){}}
 });
 canvas.addEventListener('pointermove',e=>{if(e.pointerId!==dragId)return;R.tx=clamp(srx+(e.clientX-sx)*sens(),-XMAX,XMAX);if(R.tx===XMAX||R.tx===-XMAX){sx=e.clientX;srx=R.tx}});
 const up=e=>{if(e.pointerId!==dragId)return;dragId=null;touching=false};
+/* evoluzione: tenendo premuto lo schermo scorre a velocita' doppia (richiesta utente) */
+const EVH={on:0};for(const k of['pointerup','pointercancel','blur'])addEventListener(k,()=>{EVH.on=0});
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 function menuRot(dt){
  /* arma appena montata dall'arsenale: il rover si gira di tre quarti per mostrarla, poi riprende il giro lento */
@@ -7187,14 +7430,14 @@ addEventListener('keyup',e=>{keys[e.key]=false});
 let last=performance.now(),hudT=0,lastN=-1;
 /* frame rate per stato: 60 in gioco e nelle animazioni (30 con "risparmio batteria"), 30 nei menu e al mercante, 20 in pausa.
  Sugli schermi a 90/120 Hz evita di disegnare piu' di quanto serva (batteria). */
-const FPSCAP={menu:30,shop:30,over:30,pause:20};
+const FPSCAP={menu:30,shop:30,over:30,pause:20,pick:30};
 /* B3: dito alzato in corsa = il tempo rallenta al 35%; dopo 1,5 s il gioco si ferma finche' non si tocca di nuovo */
 function loop(now){
  requestAnimationFrame(loop);
  if(now-last<1000/((TSP.go?0:FPSCAP[state])||(SV.eco?30:60))-2.5)return;
  const rdt=Math.min(.05,(now-last)/1000);last=now;T+=rdt;
  try{audioTick(rdt)}catch(e){if(!window.__audErr){window.__audErr=1;console.warn('audio',e)}} /* un errore audio non deve mai fermare il gioco */
- if(state==='evo'&&evo){if(curPal!==PALE){setPal(PALE);curPal=PALE}if(window.__evT!=null){while(evo.t<window.__evT-1e-6)updEvo(Math.min(1/60,window.__evT-evo.t));updEvo(0)}else updEvo(rdt);updDN(rdt,0);PP.bs=1.3;PP.th=PP.ldr?.9:2.2;PP.ca=damp(PP.ca,0,4,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);PP.fade=damp(PP.fade,0,7,rdt);PP.sat=1.18;PP.tint.setRGB(1,1,1);PP.low=0;draw(evoScene,evoCam);return}
+ if(state==='evo'&&evo){if(curPal!==PALE){setPal(PALE);curPal=PALE}if(window.__evT!=null){while(evo.t<window.__evT-1e-6)updEvo(Math.min(1/60,window.__evT-evo.t));updEvo(0)}else{const h=EVH.on||keys[' ']?1:0;if(EVH.s!==h){EVH.s=h;ui('evo').classList.toggle('x2',!!h)}updEvo(Math.min(.05,rdt)*(h&&!evo.ready?2:1))}updDN(rdt,0);PP.bs=1.3;PP.th=PP.ldr?.9:2.2;PP.ca=damp(PP.ca,0,4,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);PP.fade=damp(PP.fade,0,7,rdt);PP.sat=1.18;PP.tint.setRGB(1,1,1);PP.low=0;draw(evoScene,evoCam);return}
  hgSync();
  if(GX.on&&state==='menu'||state==='warp'){gxFrame(rdt);return}/* mappa stellare e volo: solo la loro scena */
  if(state==='menu'&&MV.v==='title'){tspFrame(rdt);return}/* titolo: spazio profondo, niente rover */
@@ -7224,7 +7467,7 @@ function loop(now){
  if(play||state==='count')robotEmit(vdt,play?S:0);
  if(play)tkUpd(vdt,S);
  if(!play){if(state==='count'||state==='wait'||state==='shop'||state==='over')rigDrones(rdt,false)}
- rigShip(vdt);rigGate(vdt);rigWalls(vdt);
+ rgTick(rdt);rigShip(vdt);rigGate(vdt);rigWalls(vdt);
  groundTint.lerp(groundTintGoal,1-Math.exp(-3*vdt));groundMat.color.copy(groundTint);
  if(state!=='menu'&&SV.fx)ambient(vdt);
  skyOrb.rotation.y+=rdt*.02;skyRing.rotation.z+=rdt*.01;
@@ -7271,7 +7514,7 @@ const VS_MUSIC=false;
 function musicState(){
  let sec='none';
  if(state==='menu'||state==='warp')sec='menu';/* nel volo il tema della home sfuma (filtro sotto) */
- else if(state==='shop')sec='shop';
+ else if(state==='shop')sec='shop';else if(state==='pick')sec=RG.kind==='santuario'?'menu':'shop';/* il santuario ha il tema sommerso della base */
  else if(['play','count','wait','pause','evo','intro'].includes(state))sec=phase==='arena'||phase==='toArena'&&S<2?'arena':phase==='exit'?'shop':'run';
  if(dying||state==='over')sec='none';
  /* Umbra: nell'arena della Vespera niente musica, solo il tappeto d'angoscia (AR.dk lo comanda la cinematica d'ingresso) */
@@ -7392,7 +7635,7 @@ const LGEN={
    lore:'Umbra’s star doesn’t fall just once: it falls again and again, and every time it leaves something behind in the crimson sea. The people on the shore gather the shards of its rings: pale stone that stays warm, and eyes that never stopped opening. This armor is built from those pieces, with two lance legs folded along its flanks and, on its back, a small star with its blades of fire. The eyes keep watch over you. When the hit that should finish you arrives, the star decides it isn’t time yet: it flares, puts you back on your treads, then closes its eyes until the next loop.',
    pas:'Not Yet: once per loop, a hit that would kill you leaves you at 1 HP; for 2.5 s nothing can touch you, and a cross of light bursts around you, striking nearby enemies'}
  },
- GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies, on every planet'}},
+ GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies'}},
  EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{10:'Two drones with explosive missiles'},
   criogeno:{5:'Wider cone: five shards',10:'Frozen enemies shatter into fragments'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},acido:{5:'Wider, longer-lasting splats',10:'Twin jet: the splats slow enemies down'},boomerang:{5:'Mini-nuke: wider area blast',10:'Nuke: mushroom cloud and twin shockwaves across five lanes'},aculei:{5:'Double row of spines',10:'Poison spines'},mine:{5:'Two mines per throw',10:'Cluster mines'},fiamma:{5:'Longer jet',10:'Wider flame, double burn'},meteora:{5:'Three meteors per call',10:'Four meteors that leave lava behind'},doppietta:{5:'Nine pellets',10:'Incendiary buckshot'},gatling:{5:'Twin rotary barrel',10:'Explosive tracers'},buconero:{5:'Wider, longer pull',10:'Devastating collapse'},prisma:{5:'The beam splits in two',10:'The beam splits in three'},sonico:{5:'Wider wave',10:'A wave across the whole road'},cristallo:{5:'Five fragments per impact',10:'Fragments split again'}},
  WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Crimson Shore'},{n:'Field of Crosses'},{n:'Shattered Sky'},{n:'Floating Archipelago'}]],
@@ -7470,14 +7713,14 @@ const LGEN={
   lamento:{n:'Spectral Wail',d:'A soul that weaves toward you and fades in and out: whoever it touches goes numb.'},
   pungiglione:{n:'Stinger',d:'Volleys of poisoned stingers.'},
   grandine:{n:'Hail',d:'Volleys of hailstones as big as fists.'},
-  sporamadre:{n:'Mother Spore',d:'Volleys of acid spores that corrode your ammo.'},
+  sporamadre:{n:'Mother Spore',d:'Volleys of acid spores that corrode your plating.'},
   fuocodrago:{n:'Fireball',d:'Volleys of fireballs that explode and set things ablaze.'},
   frammento:{n:'Void Fragment',d:'Volleys of void shards that chase the rover and put out your sight.'},
   nota:{n:'Lullaby Note',d:'Arcs of pale little stars swaying slowly in unison, with a gap that drifts. Touch one and you go numb.'},
   lacrima:{n:'Tear of Light',d:'Pale tears falling from the great eye: get hit and everything blurs for a moment.'},
   grido:{n:'Scream Echo',d:'The Flayed Wyrm’s scream takes shape: rows of pale little flames with two holes for eyes. Each wave leaves just one lane free. Touch one and you catch fire.'},
   baccello:{n:'Thorn Pod',d:'Thorn-covered pods flung by the whips: they stick in your hull and keep hurting.'},
-  inchiostro:{n:'Sap Ink',d:'Stranglevine swells its mantle and sprays dark sap from its siphon: where it lands it leaves a puddle that corrodes your ammo.'},
+  inchiostro:{n:'Sap Ink',d:'Stranglevine swells its mantle and sprays dark sap from its siphon: where it lands it leaves a puddle that corrodes your plating.'},
   ferraglia:{n:'Red-hot Scrap',d:'Chunks of sheet metal and bolts chewed up by the drill and spat out still glowing: they hit hard and shove you sideways.'},
   gemma:{n:'Frost Gem',d:'The Seraph spins and sows ice gems in spirals in every direction: they drift down slowly, but there are lots of them. A hit freezes your treads.'},
   abisso:{n:'Abyss Orb',d:'Dark-red orbs that throb between red and black, hurled by an ascended boss: they black out your sight for a moment.'},
@@ -7490,15 +7733,15 @@ const LGEN={
 /* Battute di Zarko in inglese: stessa forma di ZK (stessi elenchi, stesse posizioni, stessi segnaposto). */
 LGEN.ZK={
  first:['Welcome aboard! I’m Zarko, star merchant. Tap an item and I’ll put it on the counter for you.',
-  'Supplies, like the shield, last for the whole next loop. I refill your ammo for free at every pit stop.',
+  'Supplies, like the shield, last for the whole next loop. Items stay with you until the run ends.',
   'The more you spend, the bigger the discount. I know: I’m too nice for this business.'],
  plFirst:['Ferrox, the old Halvar mine. The machines are still working: they just work against you now.',
   'Nivalis! Everything that hits you here freezes something: your treads, your gun, your mood.',
-  'Viridia: every plant wants to bite you or melt you. Watch your ammo, the acid eats it alive.',
+  'Viridia: every plant wants to bite you or melt you. Watch the acid: it eats right through your plating.',
   'Pyros is a scorcher. Watch the red circles on the ground: something red-hot will land there, and soon.',
   'Umbra. Here the void steals your sight and your energy. I’ll stay behind the counter, thanks.'],
  hello:[
-  ['Ferrox! Rust everywhere, but my prices shine.','Red dust in your gears? I’ve got just what you need.','The desert gave you a thirst for new guns, didn’t it?',
+  ['Ferrox! Rust everywhere, but my prices shine.','Red dust in your gears? I’ve got just what you need.','I don’t sell weapons anymore: for those, look for the armory.',
    'Halvar’s machines never retire. But you can still get ahead.','Ferrox sand gets in everywhere. Not into my prices, though: those are sealed.',
    'I’ve got a soft spot for Ferrox: rust is very in this season.','A rover in one piece on Ferrox? Rare as one of my discounts.','The drills down there never sleep. Neither do I, when there’s selling to do.'],
   ['Brrr! On Nivalis the goods keep beautifully. So do the customers.','Frozen scales, hot prices. Take a look!','Ice slows everything down, except my business.',
@@ -7509,7 +7752,7 @@ LGEN.ZK={
    'Viridia’s air is good for the lungs. Less so for the treads.','If you hear rustling, it isn’t the wind. Anyway: what do you need?','I sprayed weed killer on the deck. The plants took it very personally.'],
   ['Hot, isn’t it? The counter is fireproof. Your wallet isn’t.','On Pyros everything melts, except my reputation.','Lava outside, deals inside. Come in, come in!',
    'I fried an egg on the counter. Want a taste? It’s cheap.','Here lava flows like money: fast, and always downhill.',
-   'My cocktail boils all by itself. Perks of the location.','On Pyros every drop of sweat costs you dearly. My guns cost a bit less.','My goggles fog up in the heat. I fly from memory. More or less.'],
+   'My cocktail boils all by itself. Perks of the location.','On Pyros every drop of sweat costs you dearly. My prices cost a bit less.','My goggles fog up in the heat. I fly from memory. More or less.'],
   ['In the void, nobody can hear you haggle. Just as well.','Umbra gives my tail the shivers. Buy fast!','Out here even the shadows owe me money.',
    'Keep your voice down: on Umbra even the silence is listening.','I switched on every light I own. Umbra’s dark hates them, I love them.',
    'Something winked at me from the void. I hope it was a customer.','On Umbra the books always balance. Even when they shouldn’t.','The shadows here are hungry. I have goods. Coincidence.']],
@@ -7518,7 +7761,7 @@ LGEN.ZK={
   'Distese di brina':'The frost plains look peaceful. Look.','Bufera':'Blizzard! I tied the counter to the deck. And myself to the counter.',
   'Ghiacciaio':'The glacier is creaking. Not a good sign, but it sets the mood.','Bosco di ghiaccioli':'In the icicle forest every branch is a spear. Drive straight.',
   'Sottobosco':'In the undergrowth the spores stick to everything. Even to my jokes.','Giungla profonda':'Deep jungle: vines, ferns and things watching you from the dark. If it glows, don’t touch it.',
-  'Palude acida':'Acid swamp: ammo melts here if you so much as look at it. Reload, reload!','Foresta fitta':'Deep forest: things come at you from the sides. Keep your lanes clear.',
+  'Palude acida':'Acid swamp: even sheet metal melts here. Don’t linger in the puddles!','Foresta fitta':'Deep forest: things come at you from the sides. Keep your lanes clear.',
   'Campi di basalto':'Basalt fields: boulders here roll all by themselves. Sometimes toward you.','Fiumi di lava':'Lava rivers, gorgeous view. Don’t lean out for the photo.',
   'Bocche vulcaniche':'The volcanic vents spit lapilli. Wherever you see a red circle, don’t stay.','Colonnato nero':'The black colonnade: ancient stone, fresh fire. I sell both.',
   'Riva cremisi':'The sea here is red and warm. Don’t ask me what it’s made of: I don’t want to know either.','Campo delle croci':'All those crosses of light... Don’t touch them, don’t count them, and above all don’t sell them. I tried.',
@@ -7536,7 +7779,7 @@ LGEN.ZK={
  crit:['You’re about to fall apart! Repairs first, shopping later. Trust me.','That red light is blinking for you. Hull repair, now.'],
  status:{gelo:'There’s still ice in your treads: you’ll be steering late for a while.',torpore:'You’re still numb. You’ll be slow out of the turns, careful.',visco:'You’ve got sap on your treads. Gross. It comes off on its own, relax.',
   fuoco:'You’re still smoking! Put yourself out before you touch the merchandise.',veleno:'The poison is still in your system. It won’t last long, but it’ll hurt.',spine:'You’ve got spines stuck in your hull. Will you pull them out, or shall I charge for them?',
-  acido:'The acid is still eating your ammo. Reload afterwards, not before.',risucchio:'The void is still draining your energy. Your ammo drops on its own, for now.',
+  acido:'The acid is still eating your plating. For now every hit hurts more.',risucchio:'The void is still draining your energy. You’re more fragile for now.',
   emp:'The EMP jammed your gun. It wears off soon, but for now you fire slowly.',gelarma:'Your gun is frozen. It fires slowly until it thaws.',
   buio:'Still got darkness in your eyes? Blink your headlights, it’ll pass.',cenere:'You’re covered in ash. Shall I lend you a rag? No, I sell those too.',abbaglio:'You’re still dazzled. Look closely: it’s me, Zarko. The handsome one.'},
  rich:['So many coins! My reptile heart is racing.','With that stash you could buy half the shop. Start with the better half.','{monete} coins? I’ll roll out the red carpet. Sold separately.'],
@@ -7544,10 +7787,10 @@ LGEN.ZK={
  vet:['Loop {giro} and you’re still in one piece. I’m starting to believe in you.','By loop {giro} my customers are usually scrap. Not you. Interesting.','Loop {giro}! You’re a regular now. So are the enemies, it seems.'],
  noArmor:['Still riding on the bare frame? You’ve got armor in the hangar, put some on!','Without armor you’re a tin can on treads. Wear one from the ARMOR tab.'],
  homeArmor:['The {armatura} was born for this planet. You’ve got taste.','With the {armatura} you’re a local here. Me, I’m just passing through.'],
- maxW:['Your {arma} is maxed out. Any more than that and you need a new gun.','{arma} at Lv.10: a work of art. Mine, since I sold it to you.'],
- onlyBlaster:['Still on the blaster? I love you, but you need something nastier.','The blaster is a classic. So was the slingshot.'],
- imp:['Hear that hum? Next loop {boss} puts on the halo. A red one. Never a good sign.','Ascension loop incoming: the boss comes back meaner, bigger, with a ring throbbing over its head. Reload everything.'],
- impRoute:['Beat the ascended boss and the route to the next planet opens up. But reload first: scrap doesn’t buy anything.'],
+ maxW:['Your {arma} is maxed out. From here on it’s all about aim.','{arma} at Lv.10: a work of art. Shame I wasn’t the one who sold it.'],
+ onlyBlaster:['Still on the blaster? I love you, but do visit the armory.','The blaster is a classic. So was the slingshot.'],
+ imp:['Hear that hum? Next loop {boss} puts on the halo. A red one. Never a good sign.','Ascension loop incoming: the boss comes back meaner, bigger, with a ring throbbing over its head. Get ready.'],
+ impRoute:['Beat the ascended boss and the route to the next planet opens up. But patch up first: scrap doesn’t buy anything.'],
  impWin:['You did it. The halo went out and the sky got its colour back. Almost.','Ascended boss down! I felt the shockwave from here: three glasses hit the floor.'],
  fin:['You sent it back among the stars. Umbra’s sky is silent, for the first time ever. I... I’m buying you the whole counter. Almost the whole counter.','End of the journey? Nah. Stars never stay still for long. But tonight, just for tonight, you won.'],
  impNew:['New route open! I’ll follow you with the kiosk, as always: wherever you go, business follows.'],
@@ -7574,6 +7817,7 @@ LGEN.ZK={
   armor:['This armor has seen three supernovas. Good as new.','New armor: more defense, more health, and at Lv.3 a power all its own.'],
   evo:['One more tune-up and your armor becomes a legend.','Each level adds defense and health. At the third, the power wakes up.'],
   heal:['New bolts and smooth plating: I’ll put you back together.','Half your health in one go. Faster than a pit stop.'],
+  item:['Found this in a wreck. It works. I think.','One of a kind. They say it gets along with other oddities.','Don’t ask me how it works. Ask me how much it costs.'],
   scanner:['Tactical scanner: see how much life every beast has left. No surprises, no waste.','With the Scanner you know who’s almost dead. Stop wasting shots.'],
   gadget:['The key opens the gates to the rich detours.','More coins and more danger beyond the gate. One key, one planet.'],
   scudo:['A spare shield. For when things go south.','Start out already protected. The first hits bounce off, you smile.'],
@@ -7587,6 +7831,7 @@ LGEN.ZK={
   evo:['Upgrade complete. Smell that new-metal smell?','One more level. Your armor grows faster than my nephews.'],
   evo3:['The power has woken up! Read the armor card to find out what it does.','Level 3: now your armor has character. And what character.'],
   scanner:['Now you can read them like an open book. A book that bites.'],
+  item:['Not quite sure what it is. But it suits you.','Yours until the run ends. After that, we’ll see.','Great nose. I found it in a wreck that was whistling.'],
   heal:['There you go: fresh off the assembly line.','Back on your feet. On your treads, to be precise.','Smooth plating and tight bolts. Try not to ruin them right away.'],
   gadget:['With that key, no gate will stop you.','Key in your pocket: when you see the green gate, drive in.'],
   boost:['Supply loaded. It kicks in as soon as you head out.','Ready for the next loop. You’ll notice.']},
@@ -7605,16 +7850,16 @@ LGEN.ZK={
   ['The Ice Fang freezes your treads: you steer late, so take the turns early.','The Frost Spire’s flake splits into three shards halfway. Don’t stay in the middle.',
    'The aurora curtain covers two lanes: the third one is always clear. Find it fast.','A frozen gun fires slower for a while. If you can, dodge instead of shooting.'],
   ['The Moss Tortoise’s seed bounces in. Watch the red circle, not the seed.','Needlebloom spines stay stuck and sting for a while. Better to dodge them all.',
-   'The Bladderpod’s puddle corrodes your current weapon’s ammo. Don’t drive over it.','The Flytrap’s sap glues your treads: move early, and just a little.'],
+   'The Bladderpod’s puddle corrodes your plating: hits hurt more. Don’t drive over it.','The Flytrap’s sap glues your treads: move early, and just a little.'],
   ['The Basaltoid’s boulder rolls down the lane and knocks you out. Switch lanes before it gets there.','The Fumarole’s lapillus lands where you were: the red circle tells you where.',
    'The Ash Ray’s cloud takes away your sight. Get out of the circle, don’t wait.','The Golem’s meteor sends a wave almost three lanes wide. Go to the far edge.'],
   ['The Monolith’s sphere pulls you in. Get away early: the closer it is, the harder it pulls.','The Prism’s crystal bounces off the edge and comes back to your lane. Don’t trust the angle.',
-   'The Shade’s rift drains your ammo. Drive around it.','The Specter weaves and fades in and out: follow the red circle, it never lies.']],
- tipGen:['The red circles on the ground show where the shot will land. They’re your best friends. After me.','You can choose your starting weapon from the base Arsenal.',
-  'The weapons drawer pauses the game: switching guns costs no time.','Weapons grow as you shoot: more hits, more levels.',
-  'At Lv.5 and Lv.10 every weapon evolves. It’s worth sticking with it.','Every armor at Lv.3 has a power: read it in the hangar, with the i button.',
-  'If every weapon runs dry, you’re left blowing smoke. Always keep one gun loaded.','The emergency shield can only be restocked here. Think about it before the boss.',
-  'Rare coins have a colored center. They’re worth more: chase them.','The green gate leads to the detours: more enemies, more coins.',
+   'The Shade’s rift drains your energy and leaves you fragile. Drive around it.','The Specter weaves and fades in and out: follow the red circle, it never lies.']],
+ tipGen:['The red circles on the ground show where the shot will land. They’re your best friends. After me.','The fork also tells you what loop comes next: calm, normal or hard. Read it well.',
+  'The side drawer pauses the game: your weapons and items are in there.','Weapons grow as you shoot: more hits, more levels.',
+  'At Lv.5 and Lv.10 every weapon evolves. It’s worth sticking with it.','Some items throw sparks together. When you read COMBO, think it over.',
+  'Enemies destroyed by your items still level up your weapon.','The emergency shield can only be restocked here. Think about it before the boss.',
+  'Rare coins have a colored center. They’re worth more: chase them.','A hard loop pays better: +50% coins. Worth it if you’re in good shape.',
   'The more you spend with me, the bigger your discount. It’s my only weakness.','If something weird hits you, look bottom left: it says what it did to you.'],
  chat:['My nephew wanted to be a merchant. Now he’s a pilot. I sold him the ship, of course.','The goggles? I’ve worn them ever since I parked in an asteroid belt. It was harder than me.',
   'Know why I wear a floral shirt? Oil stains don’t show.','Once I sold a black hole to a black hole. Never got paid.',
@@ -7629,7 +7874,7 @@ LGEN.ZK={
  poke:['Hey, don’t touch the merchandise! Oh, it’s you.','A discount? No. But thanks for asking.','The tail? It grows back, thanks.','You’re tickling my scales!',
   'Yes? Need something? The counter is that way.','I’m polishing a glass. The customer can wait. Kidding: the customer is always right. Almost.'],
  pokeMore:['Touch me again and I’ll charge for contact.','Okay, I get it: I’m charming. Now buy something.','Done yet? These goggles are worth more than your whole hull.'],
- pokeMax:['Enough! You knocked my goggles crooked. Your next reload costs the same. But I’m offended.'],
+ pokeMax:['Enough! You knocked my goggles crooked. Your next repair costs the same. But I’m offended.'],
  pokeSulk:['I’m not talking to you. Shop in silence.','Hmph. My goggles are still crooked, you know.','The gecko is closed due to offense. Reopens when you buy something.','Again? I bite. Commercially speaking.'],
  loyal:['','Bronze customer! From today you get 5% off.','Silver customer! 10% off, just for you.','Gold customer! 15%... don’t tell the other customers.'],
  tierHi:['','My Bronze customer! I saved the best goods for you. The second best.','Silver customer, what a pleasure. I polished the counter for you.','Gold customer! Rolling out the red carpet. Free, this time.'],
@@ -7697,7 +7942,16 @@ window.__cg={get gx(){return GX},get rsv(){return {rs:SV.rs,rc:SV.rc||0,coins:SV
   const rt=new V3().setFromMatrixColumn(cam.matrixWorld,0),up=new V3().setFromMatrixColumn(cam.matrixWorld,1);
   ids.forEach((id,r)=>lvs.forEach((L,k)=>{const m=weaponModel(id,L),h=m.userData.halo;if(h)m.remove(h);const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new V3()),ce=b.getCenter(new V3()),s=.82/Math.max(sz.x,sz.y,sz.z);
    const g=new THREE.Group();m.position.copy(ce).multiplyScalar(-1);g.add(m);g.scale.setScalar(s);g.position.copy(rt).multiplyScalar(k-(lvs.length-1)/2).addScaledVector(up,(ids.length-1)/2-r);sc.add(g)}));
-  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},fhAt(id,z0=-70,z1=-8){for(const L of BD){if(!L.m.userData.fh)continue;const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);if(!e||e[0]!==id)continue;const o=L.it.filter(o=>o.z>z0&&o.z<z1).sort((a,b)=>b.z-a.z)[0];return o?[o.side*o.x,o.z,o.side,o.sx]:null}return null},fhSolo(id){for(const L of BD){const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);L.m.visible=!id||!!(e&&(e[0]===id||e[0]===id+'_g'||e[0]===id+'_o'))}for(const o of props)o.visible=!id;return id},erupt(){PYB.et=0;PYB.mt=0;return !!PYB.vol},umBoatNow(){const b=umBoat();b.on=1;b.x=9;b.z=-34;b.v=0;b.s=1;b.g.scale.setScalar(1);b.g.visible=true;return 1},tour(){SV.tourD=0;SV.tourP=1;tourOpen();return 1},tourNext(){TOUR.t0=0;tourNext();return TOUR.st},get tourS(){return {on:TOUR.on,st:TOUR.st,P:SV.tourP,D:SV.tourD}},evoGo(id,f,t){SV.weapons[id]={lvl:t,xp:0,cond:100};SV.sel=id;startEvo({id,from:f,to:t});return 1},fhStats(){return BD.filter(L=>L.m.userData.fh).map(L=>[[...FHB.geo].find(e=>e[1]===L.m.geometry)[0],L.m.geometry.attributes.position.count/3,L.it.length,+L.m.geometry.boundingSphere.radius.toFixed(1)])},zoneSet(k){const v=WVAR[SV.planet][k];WV={...WV0,...v,g:{...WV0.g,...(v.g||{})},rnd:0,src:v};worldApply(SV.planet);return WV.n},nxOffer(){nxAsked=-1;return nxOffer()},get rsv2(){return {st:state,rs:SV.rs,rc:SV.rc,coins:SV.coins,pl:SV.planet,pls:SV.planets,cyc:cycle,ask:!ui('ask').hidden,mv:MV.v,gx:GX.warp}},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},get evo(){return evo},evoCalls(){renderer.info.autoReset=false;renderer.info.reset();draw(evoScene,evoCam);const c=renderer.info.render.calls;renderer.info.autoReset=true;return c},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},perfSplit(){return perfSplit()},get ship(){return ship.st}};
+  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},fhAt(id,z0=-70,z1=-8){for(const L of BD){if(!L.m.userData.fh)continue;const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);if(!e||e[0]!==id)continue;const o=L.it.filter(o=>o.z>z0&&o.z<z1).sort((a,b)=>b.z-a.z)[0];return o?[o.side*o.x,o.z,o.side,o.sx]:null}return null},fhSolo(id){for(const L of BD){const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);L.m.visible=!id||!!(e&&(e[0]===id||e[0]===id+'_g'||e[0]===id+'_o'))}for(const o of props)o.visible=!id;return id},erupt(){PYB.et=0;PYB.mt=0;return !!PYB.vol},umBoatNow(){const b=umBoat();b.on=1;b.x=9;b.z=-34;b.v=0;b.s=1;b.g.scale.setScalar(1);b.g.visible=true;return 1},tour(){SV.tourD=0;SV.tourP=1;tourOpen();return 1},tourNext(){TOUR.t0=0;tourNext();return TOUR.st},get tourS(){return {on:TOUR.on,st:TOUR.st,P:SV.tourP,D:SV.tourD}},evoGo(id,f,t){SV.weapons[id]={lvl:t,xp:0,cond:100};SV.sel=id;startEvo({id,from:f,to:t});return 1},fhStats(){return BD.filter(L=>L.m.userData.fh).map(L=>[[...FHB.geo].find(e=>e[1]===L.m.geometry)[0],L.m.geometry.attributes.position.count/3,L.it.length,+L.m.geometry.boundingSphere.radius.toFixed(1)])},zoneSet(k){const v=WVAR[SV.planet][k];WV={...WV0,...v,g:{...WV0.g,...(v.g||{})},rnd:0,src:v};worldApply(SV.planet);return WV.n},nxOffer(){nxAsked=-1;return nxOffer()},get rsv2(){return {st:state,rs:SV.rs,rc:SV.rc,coins:SV.coins,pl:SV.planet,pls:SV.planets,cyc:cycle,ask:!ui('ask').hidden,mv:MV.v,gx:GX.warp}},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},get evo(){return evo},evoCalls(){renderer.info.autoReset=false;renderer.info.reset();draw(evoScene,evoCam);const c=renderer.info.render.calls;renderer.info.autoReset=true;return c},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},coinT(t,x,z){const k='coin'+t,m=get(k,()=>buildCoin(t));const c={m,k,t,x,y:.55,z,v:COINT[t].v,vx:0,vy:0,vz:0,air:false,ph:0};m.position.set(x,.55,z);coins.push(c);return coins.length},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},
+ /* roguelite: stato, regali e simulazione veloce senza disegno (bot che guida) */
+ get rg(){return {st:state,ph:phase,cyc:cycle,it:run&&run.it,w:Object.keys(SV.weapons).map(k=>k+SV.weapons[k].lvl),co:SV.coins,hp:Math.round(hp),k:run&&run.kills,kind:RG.kind,list:RG.list&&RG.list.map(o=>o.id+(o.md?':'+o.md:'')+(o.pr?':'+o.pr:'')),cb:RG.cb.map(c=>c.n[0]),wins:SV.wins,rs:SV.rs&&{cyc:SV.rs.cyc,nx:SV.rs.nx}}},rgGive(...a){for(const id of a)rgGive(id,1);return RG.has},
+ rgCheck(){const bad=[];for(const k in RGI){const I=RGI[k];for(const f of['n','d','q'])if(!I[f]||!I[f][0]||!I[f][1])bad.push(k+'.'+f);if(!RGD[k])bad.push(k+' modello')}for(const c of RGC)if(!RGI[c.a]||!RGI[c.b])bad.push('combo '+c.a);return bad.length?bad:'ok'},
+ rgSet(o){if(o.cyc!=null)cycle=o.cyc;if(o.coins!=null)SV.coins=o.coins;if(o.hp!=null)hp=o.hp;if(o.x!=null)R.x=R.tx=o.x;return 1},rgPath(){rgPath()},rgPlace(i){clearWorld();rgPlace(i)},rgReward(){rgReward()},rgWin(){rgWin()},
+ rgStep(sec,skill){const n=Math.round(sec*60);let i=0;const s=skill==null?1:skill;for(;i<n&&state==='play';i++){
+   /* bot: sta sulla corsia del nemico piu' vicino e scansa colpi e nemici in arrivo; skill 0..1 = quanto spesso se ne accorge */
+   if(i%6===0){let best=0,bs=-1e9;for(const x of LANES){let v=-Math.abs(x-R.x)*.35;for(const e of enemies){if(e.dead||e.inv)continue;const dx=Math.abs(e.x-x);if(dx<.75&&e.z<-3)v+=(e.d.crate?.6:e.d.boss?1.5:1.4)*Math.max(.25,1+e.z/40);if(!e.d.crate&&!e.d.boss&&dx<e.d.r+.7&&e.z>-5&&e.z<1&&Math.random()<s)v-=9}
+      for(const q of eshots){const lx=q.lob&&q.tx!=null?q.tx:q.x+(q.vz>0?q.vx*(-q.z/q.vz):0);if(q.z>-7&&q.z<1&&Math.abs(lx-x)<.95&&Math.random()<s)v-=8}for(const z of EZ)if(Math.abs((z.x||0)-x)<(z.r||1)+.4&&z.z>-3&&z.z<2)v-=5;for(const c of coins)if(Math.abs(c.x-x)<.8&&c.z>-14)v+=.12;if(v>bs){bs=v;best=x}}R.tx=best}
+   touching=true;update(1/60)}touching=false;return [i/60,state]},rgAuto(sel){if(state!=='pick')return state;RG.sel=sel==null?0:sel;const o=RG.list[RG.sel];RG.busy=1;RG.ok(o);return state},rgLeave(){const f=RG.skip&&RG.skip.f;if(f)f();return state},rgPlayNow(){state='play';show(null);S=8},rgStart(){SV.tut=2;SV.rs=null;startRun()},rgEvo(){resumeEvo()},rgHeal(){const it=shopItems.find(i=>i.k==='item'&&zPrice(i)<=SV.coins)||null;const h=shopItems.find(i=>i.k==='heal'&&zPrice(i)<=SV.coins);if(h&&hp<maxHP()*.6){spendC(zPrice(h));hp=Math.min(maxHP(),hp+maxHP()*.5)}else if(it){spendC(zPrice(it));rgGive(it.id,1)}return SV.coins},rgShip(){ship.st='idle';ship.t=2;shopM.visible=true;shopM.position.set(0,0,-20)},perfSplit(){return perfSplit()},get ship(){return ship.st}};
 
 resize();applyLang();applyPlanet(SV.planet);applyLook();mountWeapon();renderMenu();mNav('title',true);tPips();show('menu');ui('hud').hidden=true;ui('load').remove();window.__ready=performance.now();
 /* J4: shader della scena di gioco e dell'evoluzione compilati subito dopo l'avvio, a menu fermo, invece che al primo uso */

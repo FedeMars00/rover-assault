@@ -1,0 +1,272 @@
+//@@DATA
+/* ROGUELITE: oggetti passivi. n = nome, d = cosa fa (breve, sempre visibile), q = frase, f = famiglia (r relitto, c celeste, b buffo),
+   col = colore, w = peso di comparsa, p = prezzo di base da Zarko. Coppie [italiano, english]. */
+const RGI={
+ prisma:{f:'r',col:0x9ff3ff,w:1,p:170,n:['Prisma incrinato','Cracked Prism'],d:['Mentre spari partono due raggi laterali.','While you fire, two side beams split off.'],q:['È rotto. Per questo funziona.','It’s broken. That’s why it works.'],
+  ic:'<path d="M12 4 21 19H3z"/><path d="M12 9v6M1 8l7 4M23 8l-7 4"/>'},
+ palla:{f:'b',col:0xff6ec7,w:1,p:170,n:['Pallina cosmica','Cosmic Bouncy Ball'],d:['I colpi a segno fanno saltare una pallina da un nemico all’altro.','Your hits send a ball hopping from foe to foe.'],q:['Vietata in dodici sistemi solari.','Banned in twelve solar systems.'],
+  ic:'<circle cx="8" cy="9" r="4.5"/><path d="M12.5 13c1.500 5 3 7 4 7s2-3 4-8"/><path d="M6 7l1.500 1.500"/>'},
+ brace:{f:'r',col:0xff6a00,w:1,p:180,n:['Cuore di brace','Ember Heart'],d:['Ogni colpo a segno incendia il nemico.','Every hit sets the enemy on fire.'],q:['Tiepido al tatto. Per ora.','Warm to the touch. For now.'],
+  ic:'<path d="M12 21C5 16 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 16 12 21z"/><path d="M12 17c-2-1.500-2-3 0-5 2 2 2 3.500 0 5z"/>'},
+ tuono:{f:'c',col:0xfff07a,w:1,p:190,n:['Diapason del tuono','Thunder Fork'],d:['Ogni secondo di fuoco un colpo chiama un fulmine su 3 nemici.','Once a second a hit calls lightning on 3 foes.'],q:['Vibra in si bemolle.','It hums in B flat.'],
+  ic:'<path d="M7 3v7a5 5 0 0 0 10 0V3M12 15v6"/><path d="m13 5-3 4h3l-2 3"/>'},
+ nocciolo:{f:'r',col:0xff8a3d,w:1,p:190,n:['Nocciolo instabile','Unstable Core'],d:['I nemici distrutti esplodono e feriscono i vicini.','Destroyed enemies explode and hurt those nearby.'],q:['Non agitare.','Do not shake.'],
+  ic:'<circle cx="12" cy="12" r="3.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'},
+ salvadanaio:{f:'b',col:0xffb3c6,w:1,p:160,n:['Salvadanaio armato','Loaded Piggy Bank'],d:['Ogni moneta raccolta spara una scheggia al nemico più vicino.','Every coin you grab fires a shard at the nearest foe.'],q:['Il risparmio è una cosa seria.','Saving is serious business.'],
+  ic:'<path d="M4 12c0-3.500 3.500-5.500 8-5.500 5 0 8 2.500 8 5.500 0 2-1 3.500-2.500 4.500V20h-3v-2h-5v2h-3v-3C5 16 4 14 4 12z"/><path d="M10 6.500h4M20 11h2"/><circle cx="8" cy="11" r=".6"/>'},
+ custodi:{f:'c',col:0xdff6ff,w:.9,p:210,n:['Luci custodi','Guardian Lights'],d:['Due luci ti girano attorno: fermano i colpi e feriscono chi si avvicina.','Two lights orbit you: they stop shots and hurt anyone close.'],q:['Non dormono mai.','They never sleep.'],
+  ic:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5"/><circle cx="3" cy="10" r="1.800" fill="currentColor"/><circle cx="21" cy="14" r="1.800" fill="currentColor"/>'},
+ cuore:{f:'c',col:0xff7ac0,w:.35,p:320,n:['Cuore di riserva','Spare Heart'],d:['Una volta sola: se vieni distrutto, torni con metà della vita.','Once only: if you are destroyed, you return with half your health.'],q:['Nella scatola c’è scritto: aprire dopo.','The box says: open later.'],
+  ic:'<path d="M12 20C5 15.500 3.500 12 3.500 9A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 20.500 9c0 3-1.500 6.500-8.500 11z"/><path d="M12 10v5M9.500 12.500h5"/>'},
+ sterzata:{f:'r',col:0x00e5ff,w:1,p:170,n:['Sterzata siderale','Sidereal Swerve'],d:['Ogni cambio di corsia lancia in avanti un’onda tagliente.','Every lane change launches a cutting wave ahead.'],q:['Guidare male è diventato un’arte.','Bad driving is now an art form.'],
+  ic:'<path d="M5 20c0-7 2-10 7-11M12 9l-3-3M12 9l-3 3"/><path d="M15 4c4 3 5 9 2 14M18 3c4.500 4 5.500 12 1.500 18"/>'},
+ drone:{f:'r',col:0x7dffb0,w:1,p:200,n:['Drone orfano','Orphan Drone'],d:['Un drone ti segue e spara insieme a te.','A drone follows you and fires when you do.'],q:['Ha deciso che sei sua madre.','It has decided you’re its mother.'],
+  ic:'<rect x="7" y="9" width="10" height="7" rx="3.500"/><path d="M3 6h6M15 6h6M6 6v3M18 6v3M10 12.500h4"/>'},
+ lacrima:{f:'c',col:0x9ff3ff,w:1,p:170,n:['Lacrima di Nivalis','Tear of Nivalis'],d:['I colpi rallentano. I nemici rallentati, se distrutti, vanno in frantumi.','Hits slow foes. Slowed foes shatter when destroyed.'],q:['Il ghiaccio ricorda.','Ice remembers.'],
+  ic:'<path d="M12 3c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z"/><path d="M12 11v7M9 13l6 3M15 13l-6 3"/>'},
+ cartello:{f:'b',col:0xffb000,w:1,p:160,n:['Cartello «Non toccare»','“Do Not Touch” Sign'],d:['Quando ti colpiscono parte una raffica in ogni direzione.','When you get hit, a burst fires in every direction.'],q:['Nessuno legge mai i cartelli.','Nobody ever reads the signs.'],
+  ic:'<path d="M12 3 20 11 12 19 4 11z"/><path d="M12 19v3M12 7.500v4M12 14v.3"/>'},
+ silenzio:{f:'c',col:0xc6a8ff,w:.9,p:190,n:['Silenzio sacro','Sacred Silence'],d:['Smetti di sparare per caricare: il primo colpo dopo trapassa tutto.','Stop firing to charge: your next shot pierces everything.'],q:['Shhh.','Shhh.'],
+  ic:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.500 9.500v5M14.500 9.500v5"/>'},
+ paperella:{f:'b',col:0xffffff,w:1,p:170,n:['Paperella quantica','Quantum Duck'],d:['Ogni tanto spari una paperella che rimbalza tra i bordi e travolge tutti.','Now and then you fire a duck that bounces wall to wall, flattening everyone.'],q:['Qua e là. Nello stesso momento.','Quack here and quack there. At once.'],
+  ic:'<path d="M4 13c0 4 3 6 8 6s8-2.500 8-7h-5c1.500-1 2-2.300 2-3.500A4 4 0 0 0 9 8.500c0 1.500.5 2.500 1 3.500-2.500 0-4-.5-6 1z"/><path d="M17 8.500h4"/><circle cx="13" cy="8" r=".6"/>'},
+ rugiada:{f:'c',col:0x7dffb0,w:.8,p:190,n:['Rugiada celeste','Heavenly Dew'],d:['Ogni 15 nemici distrutti recuperi un po’ di vita.','Every 15 enemies destroyed you recover some health.'],q:['Una goccia per ogni alba spenta.','One drop for every dawn that went dark.'],
+  ic:'<path d="M4 20C4 11 10 5 20 4c0 10-6 16-16 16z"/><path d="M4 20 13 11"/><circle cx="18" cy="17" r="2"/>'},
+};
+/* combinazioni: due oggetti insieme danno un effetto in piu' (oltre a quelle che nascono da sole) */
+const RGC=[
+ {a:'brace',b:'nocciolo',n:['Reazione a catena','Chain Reaction'],d:['le esplosioni sono più larghe e incendiano','explosions are wider and set fires']},
+ {a:'lacrima',b:'tuono',n:['Superconduttore','Superconductor'],d:['i fulmini fanno il doppio ai nemici rallentati e ne colpiscono 5','lightning deals double to slowed foes and hits 5']},
+ {a:'salvadanaio',b:'paperella',n:['Stormo d’oro','Golden Flock'],d:['ogni 12 monete parte una paperella','every 12 coins launch a duck']},
+ {a:'palla',b:'prisma',n:['Sala degli specchi','Hall of Mirrors'],d:['al primo rimbalzo la pallina si sdoppia','the ball splits in two on its first bounce']},
+ {a:'custodi',b:'silenzio',n:['Veglia','Vigil'],d:['mentre carichi le luci si allargano e raddoppiano il danno','while you charge, the lights spread and deal double']},
+ {a:'sterzata',b:'cartello',n:['Testacoda','Spin-out'],d:['ogni sterzata lancia tre onde invece di una','every swerve launches three waves instead of one']},
+ {a:'drone',b:'tuono',n:['Parafulmine volante','Flying Lightning Rod'],d:['i fulmini partono anche dal drone','lightning also strikes from the drone']},
+ {a:'cuore',b:'rugiada',n:['Miracolo','Miracle'],d:['il cuore ti riporta in vita a piena salute','the heart brings you back at full health']},
+];
+/* luoghi tra un giro e l'altro */
+const RGP={
+ armeria:{col:0xffb000,n:['Armeria abbandonata','Abandoned Armory'],d:['Un’arma su tre, a pagamento.','One weapon of three, for coins.'],
+  ic:'<path d="M3 9h13l2-2h3v6h-8l-1 3H8l-1 4H3z"/><path d="M7 6h7"/>'},
+ santuario:{col:0xffe0a0,n:['Santuario celeste','Celestial Shrine'],d:['Ripara il 40% e dà un oggetto su tre.','Heals 40% and gives one item of three.'],
+  ic:'<ellipse cx="12" cy="5" rx="6" ry="2.200"/><path d="M5 21V11M19 21V11M3 21h18M9 21v-6a3 3 0 0 1 6 0v6"/>'},
+ deposito:{col:0xffe23a,n:['Convoglio abbandonato','Abandoned Convoy'],d:['Monete subito, senza fermarsi.','Coins right away, no stop.'],
+  ic:'<path d="M3 8h18v11H3zM3 12h18M9 8V5h6v3"/><circle cx="12" cy="15.500" r="1.500"/>'},
+};
+const RGM={
+ calmo:{hp:.85,dmg:.9,coin:.85,c:'ok',n:['GIRO CALMO','CALM LOOP'],d:['monete −15%','coins −15%']},
+ normale:{hp:1,dmg:1,coin:1,c:'',n:['GIRO NORMALE','NORMAL LOOP'],d:['','']},
+ duro:{hp:1.18,dmg:1.18,coin:1.5,c:'bad',n:['GIRO DURO','HARD LOOP'],d:['monete +50%','coins +50%']},
+};
+//@@CODE
+/* ================= ROGUELITE =================
+ Una corsa = RGN giri su un pianeta; il boss dell'Ascesa (giro 5) la chiude con la vittoria. Armi, oggetti e monete vivono solo nella corsa
+ (run.it = oggetti, run.rt = strade proposte, run.of = offerte gia' estratte, run.md = tono del giro); restano i pianeti e il catalogo SV.fd.
+ Il danno degli oggetti e' in unita' rgU() = vita dei nemici del giro: conta quanto l'arma con qualunque arma e a ogni giro, e parte a tempo
+ (mai a ogni colpo), cosi' le armi a raffica non lo moltiplicano e il numero di proiettili resta limitato. */
+const RGN=5,rgT=a=>EN?a[1]:a[0],rgHex=c=>hex(c);
+const RG={has:Object.create(null),cb:[],n:0,cd:Object.create(null),Q:[],qn:0,ch:0,lx:0,sw:0,kc:0,cc:0,orb:null,oa:0,clr:0,look:Object.create(null),st:null,list:null,sel:-1,kind:'',t:0,done:null,busy:0};
+for(let i=0;i<40;i++)RG.Q.push({on:0,t:0,x:0,y:0,z:0,ice:0});
+const rgHas=id=>RG.has[id]===1,rgCombo=(a,b)=>rgHas(a)&&rgHas(b),rgU=()=>D.hp;
+const rgIcon=ic=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
+/* effetti attivi, aspetto sul rover e combinazioni secondo gli oggetti della corsa */
+function rgSync(){for(const k in RG.has)delete RG.has[k];const L=run&&run.it||[];for(const id of L)if(RGI[id])RG.has[id]=1;RG.n=L.length;
+ RG.cb=RGC.filter(c=>rgCombo(c.a,c.b));rgLook();if(!rgHas('drone')&&SV.weapons.drone){delete SV.weapons.drone;droneStop()}
+ if(!rgHas('custodi')&&RG.orb)for(const o of RG.orb)o.m.visible=false;
+ ui('app').classList.toggle('w1',RG.n===0&&WORDER.filter(k=>k!=='drone'&&SV.weapons[k]).length<2);barDirty=true}
+function rgReset(){RG.ch=0;RG.sw=0;RG.lx=R.x;RG.kc=0;RG.cc=0;RG.oa=0;RG.clr=0;for(const k in RG.cd)RG.cd[k]=0;for(const q of RG.Q)q.on=0;RG.qn=0;if(RG.orb)for(const o of RG.orb){o.cd=0;o.m.visible=false}}
+function rgGive(id,quiet){if(!run||!RGI[id])return;run.it=run.it||[];if(run.it.includes(id))return;run.it.push(id);SV.fd=SV.fd||{};SV.fd[id]=1;const old=RG.cb.length;rgSync();
+ if(quiet)return;const I=RGI[id];R.hop=1;fx.ring(R.x,.05,0,I.col,2.6,.5);fx.spark(R.x,1,0,I.col,14,5,{scroll:0});
+ const nc=RG.cb.length>old?RG.cb.find(c=>c.a===id||c.b===id):null;
+ toast(nc?$t(`Combo ${rgT(nc.n)}: ${rgT(nc.d)}`,`${rgT(nc.n)} combo: ${rgT(nc.d)}`):`${rgT(I.n)} · ${rgT(I.q)}`,'good');if(nc)SND.unlock()}
+
+/* ---------- effetti in gioco ---------- */
+function rgQueue(x,y,z,ice){for(const q of RG.Q)if(!q.on){q.on=1;q.t=.07;q.x=x;q.y=y;q.z=z;q.ice=ice;RG.qn++;return}}
+function rgNear(x,z,skip,r){let b=null,bd=r*r;for(const e of enemies){if(e===skip||e.dead||e.inv||e.w<.5||e.d.crate||e.z>1||e.z<-40)continue;const d=(e.x-x)**2+(e.z-z)**2;if(d<bd){bd=d;b=e}}return b}
+function rgBall(e,n,dmg,split){const o=rgNear(e.x,e.z,e,13);if(!o)return;const dx=o.x-e.x,dz=o.z-e.z,l=Math.hypot(dx,dz)||1;
+ addShot('rb',0xff6ec7,e.x,.8,e.z,dx/l*17,dz/l*17,dmg,'@palla',{hom:1,tg:o,skip:e,life:1.3,tr:9,onHit:(s,h)=>{if(n>0){rgBall(h,n-1,dmg*.85,0);if(split)rgBall(h,n-1,dmg*.85,0)}}})}
+function rgWave(s,dt){s.z+=s.vz*dt;s.kt+=dt;const g=Math.min(1,s.kt*7);s.m.scale.set(s.w/1.7*g,.7,.9);
+ for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<s.w/2+e.d.r*.6&&Math.abs(e.z-s.z)<.7+e.d.r){s.hit.add(e);hitE(e,s.dmg,s.wid);fx.spark(e.x,e.y+.4,e.z,s.col,4,5)}}return s.z<-44}
+function rgSwerve(){const n=rgHas('cartello')?3:1,u=rgU();for(let i=0;i<n;i++){const o=(i-(n-1)/2)*1.6,x=clamp(R.x+o,-3.6,3.6);if(i&&Math.abs(R.x+o)>4)continue;addShot('w',0x00e5ff,x,.7,-1,0,-26,15*u,'@onda',{fn:rgWave,hit:new Set(),w:1.7,kt:0,life:2})}SND.rg('wave')}
+function rgDuckFn(s,dt){s.kt+=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;if(s.x>3.7||s.x<-3.7){s.x=clamp(s.x,-3.7,3.7);s.vx*=-1;fx.spark(s.x,.7,s.z,0xffffff,4,4)}s.y=.55+Math.abs(Math.sin(s.kt*8))*.55;s.m.rotation.y+=dt*7;s.m.scale.setScalar(Math.min(1.25,.3+s.kt*5));
+ for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<.55+e.d.r&&Math.abs(e.z-s.z)<.5+e.d.r){s.hit.add(e);hitE(e,s.dmg,s.wid);fx.ring(s.x,s.y,s.z,0xffffff,1.2,.2)}}return s.z<-42}
+function rgDuck(){addShot('dk',0xffffff,R.x,.7,-1.1,(Math.random()<.5?-1:1)*rnd(6,8),-11,30*rgU(),'@papera',{fn:rgDuckFn,hit:new Set(),kt:0,life:5});SND.rg('quack')}
+function rgZap(e){const hits=rgCombo('lacrima','tuono')?5:3,u=rgU();let c=e,px=e.x,pz=e.z,n=0;const sky=(o,x0,y0,z0)=>ZAP.bolt(x0,y0,z0,o.x,o.y+.4,o.z,0xfff07a,{w:.1,life:.24,jag:.22,n:12});
+ const dr=rgCombo('drone','tuono')&&drones[0].mode==='on'?drones[0].m.position:null;RG.zs=RG.zs||[];RG.zs.length=0;
+ while(c&&n<hits){RG.zs.push(c);if(n===0){sky(c,c.x+rnd(-1.5,1.5),7,c.z);if(dr)sky(c,dr.x,dr.y,dr.z)}else ZAP.bolt(px,.8,pz,c.x,c.y+.4,c.z,0xfff07a,{w:.07,life:.2,jag:.25,n:9});
+  px=c.x;pz=c.z;fx.spark(c.x,c.y+.4,c.z,0xfff07a,5,5);n++;let b=null,bd=42;for(const o of enemies){if(o.dead||o.inv||o.w<.5||o.d.crate||o.z>1||o.z<-40||RG.zs.includes(o))continue;const d=(o.x-px)**2+(o.z-pz)**2;if(d<bd){bd=d;b=o}}c=b}
+ for(const o of RG.zs)if(!o.dead)hitE(o,(dr?20:14)*u*(hits===5&&o.slow>0?2:1),'@tuono');SND.rg('zap',e.x,e.z)}
+/* chiamata da hitE: wid = arma (effetti completi) oppure '@...' = effetto di un altro oggetto (solo fuoco e gelo: niente catene infinite) */
+function rgHit(e,wid){if(!RG.n||e.d.crate)return;const wp=!!WEAPONS[wid];if(!wp&&(wid==='@fuoco'||wid==='@custodi'))return;
+ if(rgHas('brace'))axDot(e,6.5*rgU(),2,0xff6a00,'@fuoco');
+ if(rgHas('lacrima'))e.slow=Math.max(e.slow||0,1.1);
+ if(!wp)return;const cd=RG.cd;
+ if(rgHas('palla')&&!(cd.palla>0)){cd.palla=.34;rgBall(e,2,9*rgU(),rgHas('prisma'))}
+ if(rgHas('tuono')&&!(cd.tuono>0)&&!e.dead){cd.tuono=1;rgZap(e)}}
+function rgKill(e,wid){if(!RG.n||!wid||e.d.crate||e.d.nuc)return;
+ if(rgHas('nocciolo')||rgHas('lacrima')&&e.slow>0)rgQueue(e.x,e.y+.3,e.z,rgHas('nocciolo')?0:1);
+ if(rgHas('rugiada')&&++RG.kc>=15){RG.kc=0;const m=maxHP(),g=Math.min(m-hp,m*.04);if(g>0){hp+=g;dmgNum(R.x,1.5,0,'+'+Math.round(g)+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,1.8,.4);SND.feed()}}}
+function rgBoom(q){const wide=rgCombo('brace','nocciolo'),r=q.ice?2:wide?2.9:2.1,u=rgU(),dm=(q.ice?11:16)*u;
+ if(q.ice){fx.debris(q.x,q.y,q.z,[0xdff6ff,0x9ff3ff,0xffffff],SV.fx?9:4,5,.13);fx.ring(q.x,.06,q.z,0x9ff3ff,r,.3);SND.rg('ice',q.x,q.z)}
+ else{fx.flash(q.x,q.y,q.z,0xff8a3d,r*1.3,.2);fx.ring(q.x,.06,q.z,0xffb347,r,.3);fx.fire(q.x,q.y,q.z,r*.5);fx.spark(q.x,q.y,q.z,0xffb347,7,6);SND.boom(q.x,q.z,.45)}
+ for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.hypot(e.x-q.x,e.z-q.z)<r+e.d.r){if(wide&&!e.d.crate)axDot(e,9*u,2,0xff6a00,'@fuoco');hitE(e,dm,'@scoppio')}}
+function rgCoin(){if(!RG.n)return;if(rgHas('salvadanaio')){const e=rgNear(R.x,-2,null,34);if(e&&shots.length<120)addShot('cs',0xffe23a,R.x+rnd(-.3,.3),1,-.4,rnd(-8,8),-8,8*rgU(),'@moneta',{hom:1,tg:e,life:2,tr:9});
+  if(rgHas('paperella')&&++RG.cc>=12){RG.cc=0;rgDuck()}}}
+function rgHurt(){if(!RG.n||dying)return;if(rgHas('cartello')&&!(RG.cd.cart>0)){RG.cd.cart=1.4;const u=rgU();for(let i=0;i<14;i++){const a=i/14*Math.PI*2;addShot('b',0xffb000,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,24*u,'@cartello')}
+  RG.clr=Math.max(RG.clr,4);fx.ring(R.x,.06,0,0xffb000,4,.35);dmgNum(R.x,2,0,$t('NON TOCCARE','DO NOT TOUCH'),0xffb000,'st');SND.rg('sign')}}
+/* cuore di riserva: vero = il colpo mortale e' stato annullato */
+function rgLethal(){if(!rgHas('cuore'))return false;const full=rgHas('rugiada');run.it=run.it.filter(k=>k!=='cuore');run.usH=1;rgSync();hp=Math.max(1,Math.round(maxHP()*(full?1:.5)));R.inv=2.2;
+ for(const e of enemies)if(!e.dead&&!e.d.boss&&!e.d.crate&&e.z>-9)hitE(e,e.hp0*.6,null);RG.clr=99;
+ SG.cross(R.x,.9,0,0xff7ac0,6,.26,1,1.4);fx.ring(R.x,.06,0,0xff7ac0,5,.6);flashScreen('#ffb3d8',.5,.5);shake(.4);dmgNum(R.x,2.1,0,$t('CUORE DI RISERVA','SPARE HEART'),0xff7ac0,'st');SND.lastStand();HAPT.bossBlow();return true}
+function rgOrbs(dt){if(!RG.orb){RG.orb=[0,1].map(()=>{const m=new THREE.Group();P('oct',GL(0xdff6ff),.26,.34,.26,0,0,0,m);P('oct',ADDM(0x37e0ff),.5,.62,.5,0,0,0,m);scene.add(m);btReg(m);return{m,cd:0}})}
+ const vg=rgCombo('custodi','silenzio')&&RG.ch>.1;RG.or=damp(RG.or||1.3,vg?2.3:1.3,6,dt);RG.oa+=dt*(vg?4.6:3.1);
+ RG.orb.forEach((o,i)=>{const a=RG.oa+i*Math.PI,x=R.x+Math.cos(a)*RG.or,z=Math.sin(a)*RG.or*.9;o.cd=Math.max(0,o.cd-dt);o.m.visible=!dying;o.m.position.set(x,.75+Math.sin(a*2)*.12,z);o.m.rotation.y+=dt*4;o.m.scale.setScalar(o.cd>0?.45:1);
+  if(o.cd<=0)for(let k=eshots.length-1;k>=0;k--){const q=eshots[k];if(Math.abs(q.x-x)<.5&&Math.abs(q.z-z)<.55&&q.y<2){o.cd=1.6;fx.flash(q.x,q.y,q.z,0x37e0ff,1,.15);fx.spark(q.x,q.y,q.z,0xdff6ff,6,4);put(q.k,q.m);eshots.splice(k,1);SND.rg('ward',x,z);break}}
+  o.tk=(o.tk||0)-dt;if(o.tk<=0){o.tk=.16;for(const e of enemies)if(!e.dead&&!e.inv&&!e.d.crate&&e.z>-3.4&&Math.hypot(e.x-x,e.z-z)<.5+e.d.r)hitE(e,(vg?20:10)*rgU(),'@custodi')}
+  if(SV.fx&&Math.random()<dt*14)SG.add({x,y:.75,z,vx:0,vy:.2,vz:.6,life:.3,s0:.1,s1:0,c:CC(0x9ff3ff),k:.6,scroll:0})})}
+/* ogni passo di gioco (da update) */
+function rgPlay(dt,firing){
+ /* colpi nemici da togliere: segnati da rgHurt/rgLethal e tolti qui, mai dentro il ciclo che li sta scorrendo */
+ if(RG.clr>0){const c=RG.clr;RG.clr=0;for(let i=eshots.length-1;i>=0;i--){const q=eshots[i];if(c>50||Math.hypot(q.x-R.x,q.z)<c){fx.spark(q.x,q.y,q.z,0xffffff,3,3);put(q.k,q.m);eshots.splice(i,1)}}}
+ for(let i=0;i<RG.Q.length&&RG.qn>0;i++){const q=RG.Q[i];if(!q.on)continue;q.t-=dt;if(q.t<=0){q.on=0;RG.qn--;rgBoom(q)}}
+ if(!RG.n)return;const cd=RG.cd,x=R.x,u=rgU();for(const k in cd)if(cd[k]>0)cd[k]-=dt;
+ const live=phase==='run'||phase==='toArena'||phase==='arena'&&!(arena&&arena.bd===2);
+ if(rgHas('drone')&&live&&!dying&&(droneT<=0||!SV.weapons.drone)){SV.weapons.drone={lvl:Math.min(9,3+cycle),xp:0,cond:100};droneT=1e9;updateDrones()}
+ if(rgHas('custodi'))rgOrbs(dt);
+ if(rgHas('silenzio')&&live&&!AR.cin){if(!firing){const o=RG.ch;RG.ch=Math.min(2,RG.ch+dt);if(Math.random()<dt*(8+RG.ch*12))SG.add({x:x+rnd(-.9,.9),y:rnd(.3,1.4),z:rnd(-1.4,.2),vx:0,vy:.5,vz:0,life:.35,s0:.05+RG.ch*.05,s1:0,c:CC(0xc6a8ff),k:.8,scroll:0});if(o<2&&RG.ch>=2){fx.ring(x,.8,-.6,0xc6a8ff,1.4,.3);SND.rg('ready')}}
+  else if(RG.ch>=.45){const k=RG.ch/2;const s=addShot('p',0xc6a8ff,x,.75,-1.5,0,-44,85*u*k,'@silenzio',{hit:new Set(),pierce:1,life:1.3});s.m.scale.setScalar(1.2+k*1.6);s.wide=1;fx.beam(x,.75,-1,-50,0xc6a8ff,.4+k*.7,.3);fx.flash(x,.8,-1.2,0xffffff,1.6+k,.15);shake(.12+k*.14);fovKick=2+k*3;SND.rg('lance');RG.ch=0;for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.abs(e.x-x)<e.d.r+.35+k*.7&&e.z<0&&e.z>-44&&!s.hit.has(e)){s.hit.add(e);hitE(e,85*u*k,'@silenzio')}}else RG.ch=0}
+ if(firing&&live){
+  if(rgHas('prisma')&&!(cd.prisma>0)){cd.prisma=.3;for(const s of[-1,1])addShot('b',0x9ff3ff,x+s*.3,.72,-1,s*5.6,-26,8*u,'@prisma')}
+  if(rgHas('paperella')&&!(cd.papera>0)){cd.papera=rnd(1.9,2.7);rgDuck()}}
+ if(rgHas('sterzata')&&live){RG.sw+=Math.abs(R.x-RG.lx);if(RG.sw>1.5&&!(cd.st>0)){RG.sw=0;cd.st=.38;rgSwerve()}}RG.lx=R.x}
+
+/* ---------- modelli: gli stessi pezzi sul rover e sul piedistallo (circa 1 unita') ---------- */
+Object.assign(AXB,{
+ rb(g,col){P('sph',GL(col),.34,.34,.34,0,0,0,g);P('tor',GL(0xffffff),.36,.36,.5,0,0,0,g);P('sph',ADDM(col),.6,.6,.6,0,0,0,g)},
+ cs(g,col){P('oct',GL(col),.12,.12,.42,0,0,0,g);P('oct',ADDM(col),.26,.26,.66,0,0,0,g);SHOT.tail(g,col,.12,.6,.2)},
+ dk(g){RGD.paperella(g,.8)}});
+const RGD={
+ prisma(g){const a=P('cone',GL(0xdff6ff),.7,.9,.7,0,0,0,g);a.rotation.y=.4;P('box',MS(0x2b2f36),.8,.1,.8,0,-.5,0,g);P('box',GL(0x37e0ff),.05,.6,.05,.16,0,.2,g).rotation.z=.4},
+ palla(g){P('sph',M(0xff6ec7),.8,.8,.8,0,0,0,g);P('tor',GL(0xffffff),.84,.84,.7,0,0,0,g).rotation.x=1.2;P('sph',GL(0xffd0ea),.16,.16,.16,-.2,.26,.24,g)},
+ brace(g){for(const s of[-1,1])P('sph',M(0x4a1a10),.5,.5,.42,s*.19,.14,0,g);P('box',M(0x4a1a10),.48,.48,.36,0,-.06,0,g).rotation.z=Math.PI/4;P('oct',GL(0xff6a00),.42,.56,.54,0,.02,0,g);P('box',GL(0xffb000),.06,.5,.5,.18,.05,0,g).rotation.z=.6},
+ tuono(g){const m=MS(0xb8c0c8);P('cyl',m,.1,.5,.1,0,-.35,0,g);P('box',m,.56,.1,.1,0,-.1,0,g);for(const s of[-1,1])P('box',m,.1,.66,.1,s*.23,.24,0,g);P('oct',GL(0xfff07a),.2,.4,.2,0,.3,0,g)},
+ nocciolo(g){P('ico',MS(0x2b2f36),.72,.72,.72,0,0,0,g);P('tor',GL(0xff6a00),.86,.86,1,0,0,0,g).rotation.x=Math.PI/2;P('tor',GL(0xffb000),.8,.8,.8,0,0,0,g).rotation.y=.8;for(const s of[-1,1])P('cyl',M(0xffb000),.24,.1,.24,0,s*.38,0,g)},
+ salvadanaio(g){const p=M(0xff9ac0),d=M(0xd8608a);P('sph',p,.82,.66,.98,0,0,0,g);P('cyl',d,.3,.12,.3,0,-.02,-.52,g).rotation.x=Math.PI/2;for(const s of[-1,1]){P('cone',d,.18,.22,.1,s*.22,.34,-.26,g);P('sph',MS(0x140808),.08,.08,.08,s*.18,.12,-.44,g);for(const z of[-.26,.28])P('cyl',d,.16,.22,.16,s*.24,-.34,z,g)}P('box',MS(0x140808),.3,.04,.07,0,.33,.06,g);P('cyl',GL(0xffe23a),.3,.06,.3,0,.42,.06,g).rotation.z=Math.PI/2},
+ custodi(g){P('tor',MS(0xe8b060),.9,.9,.5,0,0,0,g).rotation.x=Math.PI/2.300;for(const s of[-1,1]){P('oct',GL(0xdff6ff),.28,.4,.28,s*.42,s*.1,0,g)}P('oct',GL(0x37e0ff),.22,.3,.22,0,0,0,g)},
+ cuore(g){for(const s of[-1,1])P('sph',M(0xff5aa8),.5,.5,.4,s*.19,.14,0,g);P('box',M(0xff5aa8),.48,.48,.34,0,-.06,0,g).rotation.z=Math.PI/4;P('box',GL(0xffffff),.34,.1,.06,0,.08,.2,g);P('box',GL(0xffffff),.1,.34,.06,0,.08,.2,g);P('box',GL(0xffffff),.34,.1,.06,0,.08,-.2,g);P('box',GL(0xffffff),.1,.34,.06,0,.08,-.2,g)},
+ sterzata(g){for(const s of[-1,1]){const f=P('box',MS(0x2b2f36),.08,.5,.9,s*.28,0,0,g);f.rotation.x=-.35;const c=P('box',GL(0x00e5ff),.05,.12,.92,s*.28,.28,.06,g);c.rotation.x=-.35}P('box',MS(0x8b93a1),.6,.08,.3,0,-.2,0,g)},
+ drone(g){const d=buildDrone(1,3);d.scale.setScalar(1.15);g.add(d)},
+ lacrima(g){P('cone',GL(0x9ff3ff),.5,.7,.5,0,.24,0,g);P('sph',GL(0x9ff3ff),.52,.52,.52,0,-.14,0,g);P('oct',GL(0xffffff),.2,.44,.2,-.08,-.06,.18,g);for(const s of[-1,1])P('cone',M(0xdff6ff),.12,.34,.12,s*.34,-.3,0,g).rotation.z=s*.5},
+ cartello(g){P('cyl',MS(0x8b93a1),.07,.9,.07,0,-.2,0,g);const b=P('box',M(0xffb000),.6,.6,.06,0,.34,0,g);b.rotation.z=Math.PI/4;const k=P('box',MS(0x140808),.5,.5,.07,0,.34,0,g);k.rotation.z=Math.PI/4;const y=P('box',M(0xffb000),.42,.42,.08,0,.34,0,g);y.rotation.z=Math.PI/4;P('box',MS(0x140808),.08,.24,.1,0,.4,0,g);P('box',MS(0x140808),.08,.07,.1,0,.2,0,g)},
+ silenzio(g){P('tor',MS(0xe8b060),.8,.8,.7,0,0,0,g);P('oct',GL(0xc6a8ff),.34,.62,.34,0,0,0,g);for(let i=0;i<4;i++){const a=i*Math.PI/2+.78;P('box',GL(0xc6a8ff),.05,.2,.05,Math.cos(a)*.42,Math.sin(a)*.42,0,g).rotation.z=a+Math.PI/2}},
+ paperella(g,k){k=k||1;const w=M(0xffffff),o=M(0xff7a1a);P('sph',w,.8*k,.52*k,.92*k,0,-.12*k,.06*k,g);P('sph',w,.48*k,.48*k,.48*k,0,.28*k,-.22*k,g);P('cone',o,.2*k,.24*k,.2*k,0,.24*k,-.52*k,g).rotation.x=-Math.PI/2;for(const s of[-1,1]){P('sph',MS(0x140808),.08*k,.08*k,.08*k,s*.15*k,.36*k,-.4*k,g);P('sph',w,.16*k,.3*k,.5*k,s*.38*k,-.06*k,.12*k,g)}P('cone',w,.24*k,.3*k,.12*k,0,.06*k,.5*k,g).rotation.x=.7},
+ rugiada(g){const l=M(0x3aa05c);for(const s of[-1,1]){const f=P('sph',l,.34,.07,.8,s*.18,-.1,0,g);f.rotation.set(.3,s*.5,s*.4)}P('cyl',l,.05,.5,.05,0,-.3,.1,g);P('sph',GL(0xbffff0),.34,.38,.34,0,.16,0,g);P('sph',GL(0xffffff),.1,.1,.1,-.08,.26,.12,g)},
+};
+/* posto di ogni oggetto sul rover: genitore, posizione, scala, giro */
+const RGA={prisma:['head',.2,.53,0,.2,0],palla:['ch',0,1.02,.34,.2,0],brace:['ch',0,.74,.64,.24,0],tuono:['ch',.36,1.06,.3,.34,0],nocciolo:['ch',-.36,1,.3,.2,0],salvadanaio:['head',0,.54,.04,.26,0],
+ custodi:['ch',.45,.72,.1,.24,Math.PI/2],cuore:['ch',-.45,.72,.1,.24,Math.PI/2],lacrima:['g',.78,.66,-.4,.24,0],cartello:['ch',.38,1.12,.05,.46,0],silenzio:['head',-.34,.36,.02,.26,Math.PI/2],paperella:['ch',-.3,1.02,-.2,.26,0],rugiada:['g',-.78,.66,-.4,.26,0]};
+function rgLook(){const on=state!=='menu'&&state!=='warp';for(const id in RGA){const h=on&&rgHas(id);let g=RG.look[id];if(!g){if(!h)continue;const A=RGA[id];g=RG.look[id]=new THREE.Group();RGD[id](g);g.position.set(A[1],A[2],A[3]);g.scale.setScalar(A[4]);g.rotation.y=A[5];castAll(g);R[A[0]].add(g);btReg(g)}g.visible=h}
+ let f=RG.fin;const h=on&&rgHas('sterzata');if(h&&!f){f=RG.fin=new THREE.Group();for(const s of[-1,1]){P('box',MS(0x2b2f36),.05,.24,.5,s*.8,.68,.3,f).rotation.x=-.3;P('box',GL(0x00e5ff),.03,.05,.5,s*.8,.81,.34,f).rotation.x=-.3}R.g.add(f);btReg(f)}if(f)f.visible=h;R.pad.visible=false}
+
+/* ---------- scene di scelta: premio del boss, bivio, armeria, santuario ----------
+   Piedistalli 3D in alto, schede in basso; materiali ZM/ZG (tavolozza fissa del chiosco): stessi colori su ogni pianeta. */
+const RGS={g:null,b:{},ped:[],t:0,kind:''};
+function rgPed(x,z,kind,col){const g=new THREE.Group();g.position.set(x,0,z);const st=kind==='santuario',ar=kind==='armeria';
+ if(kind==='bivio'){/* arco con insegna: una strada */const c=ZM(0x55301c,.8),c2=ZM(0x2e1810,.8);for(const s of[-1,1]){P('box',c2,.3,.24,.4,s*.92,.12,0,g);P('box',c,.18,2.5,.22,s*.92,1.3,0,g);P('box',ZG(col),.04,2,.05,s*.81,1.3,.12,g)}P('box',c,2.2,.22,.26,0,2.6,0,g);P('box',ZG(col),1.6,.05,.05,0,2.47,.13,g);P('box',c2,1.7,.05,2.4,0,.03,.3,g);for(let i=0;i<3;i++){for(const s of[-1,1]){const a=P('box',ZG(col),.42,.03,.12,s*.15,.07,1.1-i*.6,g);a.rotation.y=s*.75}}}
+ else{const a=st?ZM(0xfff6e6,.8):ar?ZM(0x6a5a58,.4,.3):ZM(0x2e1810,.5),b=st?ZM(0xe8b060,.4,.4):ar?ZM(0x2e1810,.8):ZM(0x55301c,.5);
+  P('cyl6',a,1.25,.16,1.25,0,.08,0,g);P('cyl6',b,1.05,.1,1.05,0,.2,0,g);P('cyl6',a,.74,.62,.74,0,.52,0,g);P('cyl6',b,1,.12,1,0,.88,0,g);if(ar)for(let i=0;i<4;i++){const k=i*Math.PI/2+.4;P('box',ZM(0xffc83d,.5),.16,.3,.05,Math.cos(k)*.36,.5,Math.sin(k)*.36,g).rotation.y=-k+Math.PI/2}}
+ const rm=new THREE.MeshBasicMaterial({color:col,opacity:ZMK}),ring=P('tor',rm,kind==='bivio'?1.5:.92,kind==='bivio'?1.5:.92,.8,0,kind==='bivio'?.05:.96,0,g);ring.rotation.x=Math.PI/2;
+ const lm=new THREE.MeshBasicMaterial({color:col,blending:THREE.AdditiveBlending,transparent:true,opacity:0,depthWrite:false,fog:false,side:THREE.DoubleSide}),li=new THREE.Mesh(RGS.cone||(RGS.cone=new THREE.CylinderGeometry(.5,.42,1.5,16,1,true)),lm);li.position.y=kind==='bivio'?.8:1.72;li.visible=false;g.add(li);
+ const it=new THREE.Group();it.position.y=1.75;g.add(it);if(kind==='bivio')g.scale.setScalar(.84);return{g,ring,rm,li,it,col,u:0,hy:kind==='bivio'?1.35:1.72}}
+function rgBase(kind){if(RGS.b[kind])return RGS.b[kind];const g=new THREE.Group();
+ if(kind==='santuario'){const w=ZM(0xfff6e6,.8),w2=ZM(0xffe0a0,.8),br=ZM(0xe8b060,.4,.4);P('cyl',w2,13,.1,9,0,.04,-8,g);P('cyl',w,11.6,.1,7.8,0,.09,-8,g);
+  for(let i=0;i<5;i++){for(const s of[-1,1]){const x=s*(2.6+i*.62),z=-12.6+i*1.5,h=[5.4,4.6,3.7,2.4,1.2][i];P('cyl',w2,.95,.24,.95,x,.2,z,g);P('cyl',w,.62,h,.62,x,h/2+.2,z,g);if(i<3){P('box',w2,.95,.2,.95,x,h+.3,z,g);P('box',br,.72,.1,.72,x,h+.12,z,g)}}}
+  const hl=new THREE.Group();hl.position.set(0,3.5,-13);hl.scale.setScalar(.74);P('tor',ZG(0xffe0a0),4.4,4.4,1.5,0,0,0,hl);P('tor',br,3.7,3.7,1,0,0,0,hl);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const r=P('box',ZG(i%3?0xffe0a0:0xfff6e6),.09,i%3?.5:1,.09,Math.cos(a)*2.700,Math.sin(a)*2.700,0,hl);r.rotation.z=a+Math.PI/2}g.add(hl);g.userData.halo=hl;
+  P('box',w,1.500,.12,2.4,0,.16,-3.6,g);for(const s of[-1,1]){P('box',ZG(0x7fd0c8),.05,.05,6,s*2.05,.16,-7,g)}}
+ else if(kind==='armeria'){const a=ZM(0x55301c,.8),d=ZM(0x2e1810,.8),st=ZM(0x6a5a58,.4,.3),y=ZM(0xffc83d,.6);P('box',d,13,.08,9,0,.02,-8,g);
+  for(let i=-2;i<=2;i++){P('box',i%2?a:d,2.5,5.2,.4,i*2.52,2.6,-12.6,g);P('box',st,.22,5.4,.6,i*2.52+1.26,2.7,-12.5,g)}P('box',st,13,.4,.8,0,5.3,-12.5,g);
+  for(let i=0;i<22;i++)P('box',i%2?y:d,.6,.3,.1,-6.3+i*.6,4.75,-12.05,g).rotation.z=.5;
+  for(const s of[-1,1]){for(let k=0;k<3;k++){P('box',st,2.3,.07,.12,s*3.300,1.3+k*1,-12.2,g);for(let j=0;j<3;j++){const x=s*3.300-.7+j*.7;P('box',d,.5,.16,.12,x,1.52+k,-12.1,g);P('box',st,.34,.07,.09,x+.36,1.56+k,-12.1,g);P('box',ZG([0xff9a2a,0x2a8a9a,0xffc83d][(j+k)%3]),.08,.05,.05,x-.1,1.56+k,-12,g)}}
+   P('box',a,1.2,.9,1,s*4.2,.45,-9.4,g);P('box',y,1.24,.12,1.04,s*4.2,.6,-9.4,g);P('box',a,.9,.7,.8,s*4.4,.35,-7.9,g);P('box',ZG(0xffe0a0),1.5,.1,.3,s*1.700,5,-11.700,g)}}
+ else{P('cyl',ZM(0x2e1810,.8),11,.05,5,0,.02,-7,g)}
+ castAll(g,true);scene.add(g);btReg(g);g.visible=false;RGS.b[kind]=g;return g}
+function rgRouteModel(k,g){if(k==='armeria'){const m=weaponModel('ventaglio',3),b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3()),c=b.getCenter(new V3());m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(1.05/Math.max(s.x,s.y,s.z));g.add(w)}
+ else if(k==='santuario'){P('tor',ZG(0xffe0a0),1,1,1.4,0,0,0,g);P('oct',ZG(0xfff6e6),.3,.6,.3,0,0,0,g);for(const s of[-1,1])P('oct',ZG(0x7fd0c8),.12,.3,.12,s*.72,0,0,g)}
+ else{P('box',ZM(0x8a4f28,.8),1,.6,.7,0,-.1,0,g);P('box',ZM(0xffc83d,.4,.4),1.05,.12,.74,0,.05,0,g);P('box',ZG(0xffe23a),.2,.24,.06,0,-.05,.37,g);for(let i=0;i<4;i++)P('cyl',ZG(0xffc83d),.26,.07,.26,-.3+i*.2,.28+i%2*.06,0,g)}}
+function rgModel(o,g){if(o.k==='item'){const m=new THREE.Group();RGD[o.id](m);m.rotation.y=o.id==='paperella'||o.id==='salvadanaio'?Math.PI:0;g.add(m)}
+ else if(o.k==='weapon'){const m=weaponModel(o.id,o.lvl),b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3()),c=b.getCenter(new V3());m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(1.12/Math.max(s.x,s.y,s.z));g.add(w)}
+ else rgRouteModel(o.id,g);zMark(castAll(g))}
+function rgStageOn(kind,list){rgStageOff();RGS.kind=kind;RGS.t=0;const b=rgBase(kind);b.visible=true;const n=list.length,dx=kind==='bivio'?(n>2?2.05:2.5):1.9;
+ RGS.pools=RGS.pools||{};const pl=RGS.pools[kind]=RGS.pools[kind]||[];
+ list.forEach((o,i)=>{const x=(i-(n-1)/2)*dx,z=kind==='bivio'?-8.200:-7.4+(n===3&&i===1?-.5:0);const key=kind==='bivio'?o.id:'';let p=pl.find(q=>!q.on&&q.key===key);if(!p){p=rgPed(x,z,kind,o.col);p.key=key;pl.push(p);scene.add(p.g);btReg(p.g)}
+  p.on=1;p.g.visible=true;p.g.position.set(x,kind==='premio'?-2.2:0,z);p.col=o.col;p.rm.color.setHex(o.col);p.li.material.color.setHex(o.col).multiplyScalar(.5);p.u=0;p.gone=0;rgModel(o,p.it);RGS.ped.push(p)})}
+function rgStageOff(){for(const k in RGS.b)RGS.b[k].visible=false;for(const p of RGS.ped){p.on=0;p.g.visible=false;p.li.visible=false;while(p.it.children.length)p.it.remove(p.it.children[0])}RGS.ped.length=0;RGS.kind=''}
+function rgTick(dt){if(state!=='pick'||!RGS.ped.length)return;RGS.t+=dt;const t=RGS.t,b=RGS.b[RGS.kind];if(b&&b.userData.halo)b.userData.halo.rotation.z+=dt*.12;
+ R.tx=0;R.x=damp(R.x,0,5,dt);
+ RGS.ped.forEach((p,i)=>{const on=RG.sel===i;p.u=damp(p.u,on?1:0,9,dt);if(RGS.kind==='premio'){const k=E.outC(sat((t-.1-i*.12)/.5));p.g.position.y=-2.2*(1-k)}
+  p.it.position.y=p.hy+Math.sin(t*1.8+i*1.3)*.07+p.u*.12;p.it.rotation.y+=dt*(.7+p.u*1.6);p.it.scale.setScalar(Math.max(.001,(RGS.kind==='bivio'?.95:.92)*(1+p.u*.28)*(p.gone?Math.max(.001,1-(p.gone+=dt*3)):1)));
+  p.rm.color.setHex(p.col).multiplyScalar(on?1.25+.25*Math.sin(t*7):.6);const lo=p.u*.2;p.li.visible=lo>.01;p.li.material.opacity=lo;
+  if(on&&SV.fx&&Math.random()<dt*16){const a=rnd(0,6.28);SG.add({x:p.g.position.x+Math.cos(a)*.6,y:rnd(.9,1.4),z:p.g.position.z+Math.sin(a)*.6,vx:0,vy:rnd(.7,1.4),vz:0,life:.7,s0:.07,s1:0,c:CC(p.col),k:.7,scroll:0})}});
+ if(RGS.kind==='santuario'&&SV.fx&&Math.random()<dt*9)SG.add({x:rnd(-5,5),y:rnd(3,6),z:rnd(-12,-5),vx:rnd(-.2,.2),vy:-.5,vz:0,life:2.6,s0:.09,s1:.02,c:CC(Math.random()<.5?0xffe0a0:0xfff6e6),k:.7,scroll:0})}
+
+/* o: {kind, k (riga piccola), t (titolo), list:[{k:'item'|'weapon'|'route',id,col,...}], ok(i), skip:{t,f}} */
+function rgPick(o){RG.kind=o.kind;RG.list=o.list;RG.sel=-1;RG.ok=o.ok;RG.skip=o.skip||null;RG.busy=0;RG.o=o;state='pick';touching=false;dragId=null;clearTimeout(bannerTO);ui('banner').className='';
+ rgStageOn(o.kind,o.list);R.g.visible=o.kind==='premio';camMode='pick';camK=o.kind==='premio'?4:30;show('pick');ui('hud').hidden=true;ui('pick').dataset.k=o.kind;rgPickDraw(true);SND.rg(o.kind==='santuario'?'bless':o.kind==='armeria'?'door':'show')}
+function rgCard(o,i){const on=RG.sel===i;let ic,nm,ds,ex='',rt='';
+ if(o.k==='item'){const I=RGI[o.id];ic=I.ic;nm=rgT(I.n);ds=rgT(I.d);const c=RGC.filter(c=>c.a===o.id&&rgHas(c.b)||c.b===o.id&&rgHas(c.a));for(const x of c)ex+=`<em class="cmb">${$t('COMBO CON','COMBO WITH')} ${rgT(RGI[x.a===o.id?x.b:x.a].n).toUpperCase()}: ${rgT(x.d)}</em>`;if(on)ex+=`<i class="qt">${rgT(I.q)}</i>`}
+ else if(o.k==='weapon'){const W=WEAPONS[o.id];nm=`${W.name}<u>Lv.${o.lvl}</u>`;ds=W.desc;const poor=SV.coins<o.pr;rt=`<span class="pr${poor?' no':''}"><i class="cn"></i>${NF(o.pr)}</span>`;const cw=rgWeapon();if(on&&cw)ex=`<em class="rep">${$t(`Sostituisce ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`,`Replaces your ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`)}</em>`}
+ else{const Q=RGP[o.id],m=RGM[o.md];ic=Q.ic;nm=rgT(Q.n);ds=o.id==='deposito'?$t(`Subito ${NF(o.v)} monete, nessuna sosta.`,`${NF(o.v)} coins right away, no stop.`):rgT(Q.d);ex=`<em class="md ${m.c}"><b>${$t('POI','THEN')} ${rgT(m.n)}</b>${rgT(m.d)?' · '+rgT(m.d):''}</em>`}
+ return `<button type="button" class="pkr${on?' on':''}" data-i="${i}" aria-pressed="${on}" style="--c:${rgHex(o.col)};--i:${i}"><span class="pic">${o.k==='weapon'?ICON[o.id]:rgIcon(ic)}</span><span class="ptx"><b>${nm}</b><span>${ds}</span>${ex}</span>${rt}</button>`}
+function rgPickDraw(go){const o=RG.o,L=RG.list,s=RG.sel;ui('pkK').textContent=o.k;ui('pkT').textContent=o.t;ui('pkC').hidden=o.kind!=='armeria';ui('pkCn').textContent=NF(SV.coins);
+ ui('pkL').innerHTML=L.map(rgCard).join('');ui('pkL').classList.toggle('go',!!go);const b=ui('pkB'),x=L[s];b.disabled=s<0;b.classList.toggle('off',s<0||x.k==='weapon'&&SV.coins<x.pr);
+ b.innerHTML=s<0?$t('TOCCA PER SCEGLIERE','TAP TO CHOOSE'):x.k==='weapon'?(SV.coins<x.pr?$t(`MANCANO ${NF(x.pr-SV.coins)} MONETE`,`${NF(x.pr-SV.coins)} COINS SHORT`):$t('COMPRA','BUY')+' ▶'):x.k==='item'?$t('PRENDI','TAKE IT')+' ▶':$t('VAI','GO')+' ▶';
+ const k=ui('pkX');k.hidden=!RG.skip;if(RG.skip)k.textContent=RG.skip.t}
+ui('pkL').addEventListener('click',e=>{const b=e.target.closest('.pkr');if(!b||state!=='pick'||RG.busy)return;audio();const i=+b.dataset.i;if(RG.sel===i){rgTake();return}RG.sel=i;SND.rg('sel');HAPT.play([6],1);const p=RGS.ped[i];if(p)fx.flash(p.g.position.x,1.8,p.g.position.z,p.col,1.4,.2);rgPickDraw()});
+ui('pkB').addEventListener('click',()=>{audio();rgTake()});
+ui('pkX').addEventListener('click',()=>{if(state!=='pick'||RG.busy||!RG.skip)return;audio();RG.busy=1;SND.tab();RG.skip.f()});
+function rgTake(){if(state!=='pick'||RG.busy||RG.sel<0)return;const o=RG.list[RG.sel],p=RGS.ped[RG.sel];if(o.k==='weapon'&&SV.coins<o.pr){retrig(ui('pkB'),'no');SND.deny();return}
+ RG.busy=1;if(p){p.gone=.01;const x=p.g.position.x,z=p.g.position.z;fx.spark(x,1.8,z,p.col,18,6,{scroll:0});fx.ring(x,1,z,p.col,1.6,.4);fx.flash(x,1.8,z,0xffffff,2,.2)}flashScreen(rgHex(o.col),.3,.35);SND.rg(o.k==='route'?'go':'take');HAPT.play([10,30,14],1);const f=RG.ok;setTimeout(()=>{if(state==='pick')f(o)},o.k==='route'?260:420)}
+
+/* ---------- estrazioni ---------- */
+const rgWeapon=()=>WORDER.find(k=>k!=='blaster'&&k!=='drone'&&SV.weapons[k])||null;
+function rgDraw(n,not){const have=run.it||[],pool=Object.keys(RGI).filter(id=>!have.includes(id)&&!(not&&not.includes(id))&&!(id==='cuore'&&run.usH)),out=[];while(out.length<n&&pool.length){let s=0;for(const k of pool)s+=RGI[k].w*(RGC.some(c=>c.a===k&&have.includes(c.b)||c.b===k&&have.includes(c.a))?1.35:1);let r=Math.random()*s,i=0;for(;i<pool.length-1;i++){const k=pool[i];r-=RGI[k].w*(RGC.some(c=>c.a===k&&have.includes(c.b)||c.b===k&&have.includes(c.a))?1.35:1);if(r<0)break}out.push(pool.splice(i,1)[0])}return out}
+const rgItems=ids=>ids.map(id=>({k:'item',id,col:RGI[id].col}));
+/* prezzo di un'arma in armeria: cresce col valore dell'arma, col livello offerto e col giro */
+function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&WEAPONS[k].pl<=Math.min(4,SV.planet+1)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
+function rgWeapons(){const cur=rgWeapon(),l=Math.min(9,2+cycle),pool=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&k!==cur&&WEAPONS[k].pl<=Math.min(4,SV.planet+1)).sort(()=>Math.random()-.5).slice(0,3);
+ const L=pool.map((id,i)=>({k:'weapon',id,lvl:clamp(l+(i===2?1:i===1?0:-1),1,9),col:WEAPONS[id].col}));for(const o of L)o.pr=rgPrice(o.id,o.lvl);
+ /* la prima arma della corsa e' sempre alla portata: la meno cara scende fino a quello che hai */
+ if(!cur){const c=L.slice().sort((a,b)=>a.pr-b.pr)[0];c.pr=Math.min(c.pr,Math.max(10,Math.floor(SV.coins*.9/5)*5))}return L}
+function rgRoutes(){const noW=!rgWeapon(),n=cycle===0?2:Math.random()<.6?3:2;let ks=['armeria','santuario','deposito'];if(n===2){if(cycle===0||noW)ks=['armeria',Math.random()<.7?'santuario':'deposito'];else ks.splice(rint(0,2),1)}
+ ks.sort(()=>Math.random()-.5);const md=ks.map(k=>k==='santuario'?(Math.random()<.65?'duro':'normale'):k==='armeria'?(Math.random()<.4?'normale':Math.random()<.5?'calmo':'duro'):(Math.random()<.5?'calmo':'normale'));
+ if(cycle===0)for(let i=0;i<md.length;i++)if(md[i]==='duro')md[i]='normale';return ks.map((id,i)=>({id,md:md[i],v:id==='deposito'?Math.round(130*PL.coin*(1+.25*cycle)/5)*5:0}))}
+
+/* voce di Zarko sulle combinazioni (rara): meglio una di cui hai gia' un pezzo */
+function rgRumor(){const have=run&&run.it||[],o=RGC.filter(c=>!rgCombo(c.a,c.b)),h=o.filter(c=>have.includes(c.a)||have.includes(c.b)),c=pick(h.length?h:o);if(!c)return '';const a=rgT(RGI[c.a].n),b=rgT(RGI[c.b].n);
+ return pick([$t(`${a} e ${b} insieme... ho sentito dire che sono forti. Io non ho detto niente.`,`${a} and ${b} together... I’ve heard they’re strong. You didn’t hear it from me.`),$t(`Un cliente aveva ${a} e ${b}. Non è più tornato a comprare: non gli serviva altro.`,`A customer had ${a} and ${b}. Never came back to shop: he needed nothing else.`)])}
+/* ---------- flusso ---------- */
+/* dopo il boss (fase exit): 1 oggetto su 3 */
+function rgReward(){RG.got=cycle;run.of=run.of||{};const ids=rgDraw(3);if(!ids.length)return;
+ rgPick({kind:'premio',k:$t(`BOTTINO DEL BOSS · GIRO ${cycle+1} DI ${RGN}`,`BOSS LOOT · LOOP ${cycle+1} OF ${RGN}`),t:$t('Scegli un oggetto','Choose an item'),list:rgItems(ids),ok:o=>{rgStageOff();rgGive(o.id);state='play';show(null);ui('hud').hidden=false;camMode='shop';camK=2.2;phaseT=Math.max(phaseT,1)}})}
+/* dopo Zarko: il mondo si svuota e si sceglie la strada */
+function rgPath(){clearWorld();enemies.length=0;S=0;tS=0;PP.fade=1;if(!run.rt)run.rt=rgRoutes();const L=run.rt.map(r=>({k:'route',id:r.id,md:r.md,v:r.v,col:RGP[r.id].col}));
+ rgPick({kind:'bivio',k:$t(`DOPO IL GIRO ${cycle+1} DI ${RGN}`,`AFTER LOOP ${cycle+1} OF ${RGN}`),t:$t('Scegli la strada','Choose your road'),list:L,ok:o=>{run.md=o.md;
+  if(o.id==='deposito'){SV.coins+=o.v;SV.rc=(SV.rc||0)+o.v;run.coins+=o.v;SND.coinBig();setTimeout(()=>toast($t(`Convoglio abbandonato: +${NF(o.v)} monete`,`Abandoned convoy: +${NF(o.v)} coins`),'good'),500);rgNext()}
+  else rgPlace(o.id)}})}
+function rgPlace(id){PP.fade=1;run.of=run.of||{};const key=id+cycle;
+ if(id==='armeria'){let L=run.of[key];if(!L){L=run.of[key]=rgWeapons();runCk(cycle,1)}
+  rgPick({kind:'armeria',k:$t('ARMERIA ABBANDONATA','ABANDONED ARMORY'),t:$t('Scegli un’arma','Choose a weapon'),list:L,skip:{t:$t('ESCI SENZA COMPRARE','LEAVE WITHOUT BUYING'),f:rgNext},ok:o=>{spendC(o.pr);shownCoins=SV.coins;for(const k of WORDER)if(k!=='blaster'&&k!=='drone')delete SV.weapons[k];SV.weapons[o.id]={lvl:o.lvl,xp:0,cond:100};SV.sel=o.id;SV.fd=SV.fd||{};SV.fd['w_'+o.id]=1;mountWeapon();SND.buy();rgSync();rgNext()}})}
+ else{const m=maxHP(),g=Math.round(Math.min(m-hp,m*.4));let ids=run.of[key];if(!ids)ids=run.of[key]=rgDraw(3);if(!run.of[key+'h']){run.of[key+'h']=1;hp=Math.min(m,hp+g);runCk(cycle,1)}
+  const go=()=>rgPick({kind:'santuario',k:g>0?$t(`SANTUARIO CELESTE · +${g} PV`,`CELESTIAL SHRINE · +${g} HP`):$t('SANTUARIO CELESTE · VITA PIENA','CELESTIAL SHRINE · FULL HEALTH'),t:$t('Accetta una benedizione','Accept a blessing'),list:rgItems(ids),ok:o=>{rgGive(o.id);rgNext()}});if(ids.length)go();else rgNext()}}
+/* giro successivo */
+function rgNext(){rgStageOff();R.g.visible=true;run.rt=null;cycle++;startCycle();S=0;PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}
+/* fine: vittoria dopo il boss dell'Ascesa */
+function rgWin(){SV.wins=(SV.wins||0)+1;gameOver('win')}
+/* catalogo della base: cio' che si puo' trovare in corsa (SV.fd = gia' trovati) */
+function rgFound(w){const f=SV.fd||{};if(w===2)return Object.keys(RGI).length+WORDER.length-2;let n=0;for(const k in f)if(w?k.startsWith('w_'):RGI[k])n++;return n}
+function rgCatalog(){const f=SV.fd||{},row=(ic,c,n,d,ok,tg)=>`<div class="wr px${ok?'':' lk'}" style="--ic:${c}"><span class="ic">${ic}</span><div><b>${ok?n:'???'}</b><small>${ok?d:$t('Da trovare in corsa','To be found in a run')}</small></div><span class="ctg">${ok?tg:''}</span></div>`;
+ const fam={r:$t('RELITTO','RELIC'),c:$t('CELESTE','CELESTIAL'),b:$t('BUFFO','ODDITY')};
+ return `<p class="cth">${$t('OGGETTI','ITEMS')} <em>${rgFound(0)}/${Object.keys(RGI).length}</em></p>`+Object.keys(RGI).map(k=>{const I=RGI[k];return row(rgIcon(I.ic),rgHex(I.col),rgT(I.n),rgT(I.d),f[k],fam[I.f])}).join('')+
+ `<p class="cth">${$t('ARMI','WEAPONS')} <em>${rgFound(1)}/${WORDER.length-2}</em></p>`+WORDER.filter(k=>k!=='blaster'&&k!=='drone').map(k=>{const W=WEAPONS[k];return row(ICON[k],hex(W.col),W.name,W.desc,f['w_'+k],'')}).join('')}
+/* elenco della corsa (fine partita, tendina) */
+function rgBuild(cls){const L=(run&&run.it)||[],w=rgWeapon();return (w?[`<span class="bi" style="--c:${rgHex(WEAPONS[w].col)}" title="${WEAPONS[w].name}">${ICON[w]}<small>Lv.${SV.weapons[w].lvl}</small></span>`]:[]).concat(L.map(id=>`<span class="bi" style="--c:${rgHex(RGI[id].col)}" title="${rgT(RGI[id].n)}">${rgIcon(RGI[id].ic)}</span>`)).join('')}
