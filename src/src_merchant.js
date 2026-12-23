@@ -109,6 +109,7 @@ const ZK={
   heal:['Bulloni nuovi e lamiere lisce: ti rimetto in sesto.','Metà della salute in un colpo solo. Più veloce di un pit stop.'],
   item:['Questo l’ho trovato in un relitto. Funziona. Credo.','Pezzo unico. Dicono che stia bene con altre stranezze.','Non chiedermi come funziona. Chiedimi quanto costa.'],
   scanner:['Scanner tattico: vedi quanta vita resta a ogni bestia. Niente sorprese, niente sprechi.','Con lo Scanner sai chi è quasi morto. Smetti di sprecare colpi.'],
+  info:['So cosa c’è più avanti. E so quanto vale saperlo.','Ho un cugino che pattuglia quella strada. Parla molto.'],
   gadget:['La chiave apre i varchi verso le diramazioni, dove i nemici valgono il triplo.','Più essenze e più rischi oltre il varco. Una chiave, un pianeta.'],
   scudo:['Uno scudo di riserva. Per quando le cose si mettono male.','Riparti già protetto. I primi colpi rimbalzano, tu sorridi.'],
   oro:['Firma qui e ogni essenza varrà di più. Fidati di un rettile.','Patto d’essenza: ×1,5 per tutto il giro. Il patto più onesto che firmerai oggi.'],
@@ -124,6 +125,7 @@ const ZK={
   scanner:['Ora li leggi come un libro aperto. Un libro che morde.'],
   item:['Non so bene cosa sia. Ma ti dona.','Tuo fino alla fine della corsa. Poi si vedrà.','Ottimo fiuto. L’ho trovato in un relitto che fischiettava.'],
   heal:['Ecco fatto: come appena uscito di fabbrica.','Ti ho rimesso in piedi. Sui cingoli, per essere precisi.','Lamiere lisce e bulloni stretti. Non rovinarle subito.'],
+  info:['Non l’hai saputo da me.','Occhi aperti: due incontri, quattro archi. Scegli bene.'],
   gadget:['Con quella chiave nessun varco ti fermerà.','Chiave in tasca: quando vedi il varco verde, entraci.'],
   boost:['Scorta caricata. Si attiva appena riparti.','Pronta per il prossimo giro. Te ne accorgerai.']},
  big:['Che acquisto! Stasera il mio cocktail avrà l’ombrellino.','Grazie! Con questo ci pago la manutenzione dell’astronave. E una lente nuova per gli occhialoni.'],
@@ -225,21 +227,22 @@ function zSay(t,mood,o){if(!t)return;t=zFmt(t,o);sayText(t);ZS.talk=t.length*.02
 function zItems(){/* roguelite: un oggetto, cure, scorte, chiave e scanner (tutto vale solo per la corsa); le armi stanno nell'armeria */
  const L=[],m=maxHP(),k=PL.coin*(1+.35*cycle);
  if(hp<m)L.push({k:'heal',name:$t('Riparazione scocca','Hull repair'),desc:$t('Ripristina metà della salute','Restores half your health'),base:Math.round(90*k),ic:'heal',col:0x7dffb0,tag:$t('Salute','Health'),tc:'t4'});
- for(const id of rgDraw(1)){const I=RGI[id];L.push({k:'item',id,name:rgT(I.n),desc:rgT(I.d),base:Math.round(I.p*1.25*k),ic:'rg_'+id,col:I.col,tag:$t('Oggetto','Item'),tc:''})}
- const bs=Object.keys(ZBD).filter(id=>!ZB.pend[id]).sort(()=>Math.random()-.5).slice(0,2).map(id=>({k:'boost',id,name:ZBD[id].name,desc:ZBD[id].desc,base:Math.round(ZBD[id].price*.7*k),ic:id,col:ZBD[id].col,tag:$t('Scorta','Supply'),tc:'t5'}));
+ for(const id of rgDraw(2)){const I=RGI[id];L.push({k:'item',id,name:rgT(I.n),desc:rgT(I.d),base:Math.round(I.p*1.25*k),ic:'rg_'+id,col:I.col,tag:$t('Oggetto','Item'),tc:''})}
+ const bs=Object.keys(ZBD).filter(id=>!ZB.pend[id]).sort(()=>Math.random()-.5).slice(0,1).map(id=>({k:'boost',id,name:ZBD[id].name,desc:ZBD[id].desc,base:Math.round(ZBD[id].price*.7*k),ic:id,col:ZBD[id].col,tag:$t('Scorta','Supply'),tc:'t5'}));
  const ex=[];if(!hasKey())ex.push({k:'gadget',id:'chiave',name:keyName(),desc:$t(`Apre i varchi di ${PL.name} fino a fine corsa`,`Opens the gates on ${PL.name} until the run ends`),base:Math.round(110*PL.coin),ic:'key',col:0x37e0ff,tag:$t('Chiave','Key'),tc:'t2'});
  if(!SV.scan)ex.push({k:'scanner',id:'scanner',name:GADGETS.scanner.name,desc:GADGETS.scanner.desc,base:Math.round(80*PL.coin),ic:'scan',col:0x37e0ff,tag:$t('Accessorio','Gadget'),tc:'t2'});
- if(ex.length)L.push(pick(ex));
+ if(ex.length)L.push(pick(ex));if(cycle<RGN-1)L.push({k:'info',id:'info',name:$t('Soffiata di Zarko','Zarko’s Tip'),desc:$t('Nel prossimo giro due incontri sicuri, sempre con due archi tra cui scegliere','Next loop: two guaranteed encounters, always with two arches to choose from'),base:Math.round(75*k),ic:'info',col:0xffe0a0,tag:$t('Informazione','Info'),tc:'t2'});
  const all=L.concat(bs),s=pick(all);if(s){s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
  return all}
 function zDet(it){
- if(it.k==='item'){const I=RGI[it.id],c=RGC.filter(c=>c.a===it.id&&rgHas(c.b)||c.b===it.id&&rgHas(c.a));return `<p>${rgT(I.q)}</p>`+c.map(x=>`<p><em>COMBO</em>${rgT(RGI[x.a===it.id?x.b:x.a].n)}: ${rgT(x.d)}</p>`).join('')}
+ if(it.k==='item'){const I=RGI[it.id],at=I.a?`<p><em>${$t('ATTIVO','ACTIVE')}</em>${$t(`Si usa col pulsante sotto le armi, si ricarica con ${I.a} nemici`,`Use it with the button below your weapons; ${I.a} kills recharge it`)}${run&&run.ac?'. '+$t('Sostituisce','Replaces')+' '+rgT(RGI[run.ac.id].n):''}</p>`:'',c=RGC.filter(c=>c.a===it.id&&rgHas(c.b)||c.b===it.id&&rgHas(c.a));return `<p>${rgT(I.q)}</p>`+at+c.map(x=>`<p><em>COMBO</em>${rgT(RGI[x.a===it.id?x.b:x.a].n)}: ${rgT(x.d)}</p>`).join('')}
  if(it.k==='weapon'){const W=WEAPONS[it.id],ev=EVOTXT[it.id]||{},wr=W.wear<.1?$t('bassa','low'):W.wear<.3?$t('media','medium'):$t('alta','high');
   return `<div class="st3"><span>${$t('DANNO','DAMAGE')}<b>${W.dmg}</b></span><span>${$t('CADENZA','RATE')}<b>${EN?(1/W.rate).toFixed(1):(1/W.rate).toFixed(1).replace('.',',')}/s</b></span><span>${$t('CONSUMO','AMMO USE')}<b>${wr}</b></span></div>${ev[5]?`<p><em>Lv.5</em>${ev[5]}</p>`:''}${ev[10]?`<p><em>Lv.10</em>${ev[10]}</p>`:''}<p class="org">${$t('Da','From')} ${PLANETS[Math.max(0,W.pl)].name}</p>`}
  if(it.k==='armor'){const A=ARMORS[it.id];return `<div class="st3"><span>${$t('DIFESA','DEFENSE')}<b>+${Math.round(A.def*100)}%</b></span><span>${$t('SALUTE','HEALTH')}<b>+${A.hp}</b></span><span>${$t('LIVELLI','LEVELS')}<b>3</b></span></div><p><em>Lv.3</em>${A.pas}</p>`}
  if(it.k==='evo'){const A=ARMORS[it.id],l=SV.armors[it.id];return `<p><em>${$t('ORA','NOW')}</em>Lv.${l} ${$t('di','of')} 3</p><p><em>${$t('DOPO','NEXT')}</em>${l<2?$t('Difesa +5%, salute +15','Defense +5%, health +15'):A.pas}</p>`}
  if(it.k==='heal')return `<p><em>${$t('SALUTE','HEALTH')}</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} ${$t('su','of')} ${maxHP()}</p>`;
  if(it.k==='scanner')return $t(`<p><em>EFFETTO</em>Barra della vita sopra ogni nemico (non i boss, che l'hanno già in alto)</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>EFFECT</em>A health bar above every enemy (not bosses: theirs is already at the top)</p><p><em>WORKS</em>Until the run ends</p>`);
+ if(it.k==='info')return $t(`<p><em>VALE</em>Per il prossimo giro. Scegli guidando sotto l’arco che preferisci.</p>`,`<p><em>WORKS</em>For the next loop. Choose by driving under the arch you like.</p>`);
  if(it.k==='gadget')return $t(`<p><em>USO</em>Attraversa il varco della diramazione: si apre e porta alla strada dove i nemici valgono il triplo</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>USE</em>Drive through the detour gate: it opens onto a road where enemies are worth triple</p><p><em>WORKS</em>Until the run ends</p>`);
  if(it.k==='boost')return $t(`<p><em>DURATA</em>Tutto il prossimo giro, dalla partenza alla prossima sosta</p>`,`<p><em>LASTS</em>The whole next loop, from the start to the next pit stop</p>`);
  return `<p>${it.desc}</p>`}
@@ -262,6 +265,7 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
  else if(it.k==='evo'){SV.armors[it.id]++;it.done=true;if(SV.worn===it.id){applyLook();armorFx()}if(SV.armors[it.id]===3)toast($t('Effetto passivo sbloccato','Passive power unlocked'),'good')}
  else if(it.k==='gadget'){SV.keys[SV.planet]=1;it.done=true;toast($t(`${it.name}: ora puoi aprire i varchi di ${PL.name}`,`${it.name}: you can now open the gates on ${PL.name}`),'good')}
  else if(it.k==='scanner'){SV.scan=1;it.done=true;toast($t('Scanner tattico: ora vedi la vita dei nemici','Tactical scanner: you can now see enemy health'),'good')}
+ else if(it.k==='info'){run.inf=1;it.done=true;toast($t('Soffiata: due incontri doppi nel prossimo giro','Tip: two double encounters next loop'),'good')}
  else if(it.k==='boost'){ZB.pend[it.id]=1;it.done=true;toast($t(`${it.name}: attiva dal prossimo giro`,`${it.name}: active from the next loop`),'good')}
  zSpend(pr);ZS.sel=i;zPreview(it,true);{/* reazione all'acquisto: potere sbloccato, colpo grosso, ultime essenze, altrimenti per tipo */
   const t=it.k==='evo'&&SV.armors[it.id]===3?zPick(ZK.buy.evo3):pr>2000*PL.coin&&Math.random()<.5?zPick(ZK.big):SV.coins<pr*.15&&SV.coins<150*PL.coin&&Math.random()<.6?zPick(ZK.lastCoins):zPick(ZK.buy[it.k]||ZK.buy.weapon);
@@ -297,6 +301,7 @@ function zModel(it){const g=new THREE.Group();if(it.k==='item'){RGD[it.id](g);g.
   if(it.k==='evo'){P('cone',GL(0x7dffb0),.16,.22,.16,0,.4,0,g);P('box',GL(0x7dffb0),.06,.16,.06,0,.24,0,g)}return g}
  if(it.k==='heal'){P('box',MS(0x8b93a1),.1,.5,.1,0,0,0,g).rotation.z=.6;P('tor',MS(0x8b93a1),.26,.26,.6,.15,.2,0,g);P('box',GL(0x7dffb0),.3,.09,.09,-.1,-.05,.12,g);P('box',GL(0x7dffb0),.09,.3,.09,-.1,-.05,.12,g);return g}
  if(it.k==='scanner'){P('box',MS(0x2b2f36),.5,.3,.22,0,0,0,g);P('box',MS(0x8b93a1),.56,.06,.26,0,.17,0,g);P('cyl',MS(0x8b93a1),.2,.08,.2,0,0,.13,g).rotation.x=Math.PI/2;P('cyl',GL(0x37e0ff),.13,.1,.13,0,0,.15,g).rotation.x=Math.PI/2;P('box',GL(0xffd76a),.3,.04,.03,0,-.1,.12,g);P('box',MS(0x8b93a1),.04,.22,.04,.2,.28,0,g);return g}
+ if(it.k==='info'){P('box',M(0xe8d8b0),.62,.04,.46,0,-.1,0,g).rotation.x=.5;P('box',GL(0xff6a3d),.3,.05,.04,.02,-.06,.02,g).rotation.set(.5,.6,0);for(const s of[-1,1])P('cyl',M(0xc07a3c),.09,.5,.09,s*.32,-.1,0,g).rotation.x=Math.PI/2+.5;return g}
  if(it.k==='gadget'){P('tor',GL(0x37e0ff),.36,.36,1.2,-.14,0,0,g).rotation.y=Math.PI/2;P('box',MS(0x8b93a1),.42,.07,.07,.1,0,0,g);P('box',MS(0x8b93a1),.07,.12,.07,.22,-.06,0,g);return g}
  const col=ZBD[it.id].col;P('cyl',MS(0xdfe6f2),.3,.46,.3,0,0,0,g);P('cyl',GL(col),.32,.12,.32,0,.02,0,g);P('cyl',MS(0x2b2f36),.2,.08,.2,0,.27,0,g);P('sph',GL(col),.12,.12,.12,0,.34,0,g);return g}
 function zPreview(it,sold){if(!ZS.pv)return;while(ZS.pv.children.length)ZS.pv.remove(ZS.pv.children[0]);ZS.cur=it;ZS.land=0;if(!it){ZS.glow.visible=false;ZS.rim.material.color.setHex(0xff9a2a).multiplyScalar(HG);return}

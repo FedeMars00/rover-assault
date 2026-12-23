@@ -21,8 +21,12 @@ async def main():
         await pg.wait_for_timeout(2500);await shot();continue
       if first:await ev("p=>{__cg.setPl(p);__cg.rgStart()}",PL);first=0;await pg.wait_for_timeout(400)
       await ev("()=>{window.__god=1;__cg.rgSet({coins:640,hp:62})}")
-      if v in('strada','strada2'):
-        await ev("v=>{__cg.rgPlayNow();document.getElementById('pick').hidden=true;__cg.killAll();window.__nosp=1;__cg.rgArcs(v==='strada'?['santuario']:['armeria','caduti'])}",v);await pg.wait_for_function("()=>__cg.arcs.length&&__cg.arcs[0][2]>-13",timeout=30000);await shot();await ev("()=>{window.__nosp=0;__cg.rgArcs([])}")
+      if v=='sfida':
+        await ev("()=>{__cg.rgPlayNow();document.getElementById('pick').hidden=true;__cg.rgGive('eco','girasole','fungo','ingranaggio','cactus','tamburo','dado');__cg.rgGive('cannone');__cg.rgArm('ventaglio',10);__cg.rgSfida()}");await pg.mouse.move(200,560);await pg.mouse.down();await pg.wait_for_timeout(5000);await shot();await ev("()=>__cg.rgFull()");await pg.wait_for_timeout(900);await shot();await pg.mouse.up();await ev("()=>__cg.killAll()")
+      elif v=='patto':
+        await ev("()=>__cg.rgPatto()");await pg.wait_for_timeout(1700);await pg.click('.pkr[data-i="1"]');await pg.wait_for_timeout(900);await shot()
+      elif v in('strada','strada2'):
+        await ev("v=>{__cg.rgPlayNow();document.getElementById('pick').hidden=true;__cg.killAll();window.__nosp=1;__cg.rgArcs(v==='strada'?['santuario']:['sfida','patto'])}",v);await pg.wait_for_function("()=>__cg.arcs.length&&__cg.arcs[0][2]>-13",timeout=30000);await shot();await ev("()=>{window.__nosp=0;__cg.rgArcs([])}")
       elif v in('premio','armeria','santuario'):
         await ev("v=>{v==='premio'?__cg.rgReward():__cg.rgPlace(v)}",v);await pg.wait_for_timeout(1700);
         if os.environ.get('SEL','1')!='0':await pg.click('.pkr[data-i="1"]')

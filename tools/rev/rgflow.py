@@ -36,6 +36,15 @@ async def main():
       except Exception:pass
     await until("()=>__cg.s==='wait'");await pg.wait_for_timeout(700);await pg.screenshot(path='/tmp/fl1.png');print('di nuovo in strada',await st())
     await pg.mouse.move(195,560);await pg.mouse.down();await until("()=>__cg.s==='play'");await pg.wait_for_timeout(1500)
-    await ev("()=>{window.__god=0;__cg.kill()}");await pg.mouse.up();await until("()=>__cg.s==='over'");await pg.wait_for_timeout(1300);await pg.screenshot(path='/tmp/fl2.png');print('morte',await st());await pg.click('#menuB');await pg.wait_for_timeout(1500);print('base',await st(),await ev("()=>JSON.stringify(__cg.rsv)"))
+    # oggetto attivo col pulsante vero, poi sfida vinta e scelta del premio
+    await pg.mouse.up();await ev("()=>{window.__nosp=0;__cg.rgGive('pulsante')}");await pg.wait_for_timeout(1200);await pg.click('#acB');await pg.wait_for_timeout(200);print('attivo usato',await ev("()=>document.getElementById('acB').classList.contains('rdy')"))
+    await ev("()=>{__cg.rgArm('ventaglio',10);__cg.rgSfida()}");await pg.mouse.move(195,560);await pg.mouse.down()
+    for _ in range(60):
+      await pg.wait_for_timeout(400);await ev("()=>__cg.hitAll(1e5)")
+      q=await ev("()=>__cg.s")
+      if q=='pick':break
+      if q=='evo':await ev("()=>{__cg.rgEvo();__cg.rgPlayNow()}")
+    await pg.mouse.up();print('sfida',await st());await pg.click('.pkr[data-i="1"]');await pg.click('#pkB');await until("()=>__cg.s==='wait'");await ev("()=>__cg.rgPatto()");await pg.wait_for_timeout(500);print('patto',await st());await pg.click('.pkr[data-i="0"]');await pg.click('#pkB');await until("()=>__cg.s==='wait'");print('dopo patto',await st());await pg.mouse.move(195,560);await pg.mouse.down();await until("()=>__cg.s==='play'")
+    await pg.wait_for_timeout(5000);await ev("()=>{window.__god=0;__cg.kill()}");await pg.mouse.up();await until("()=>__cg.s==='over'");await pg.wait_for_timeout(1300);await pg.screenshot(path='/tmp/fl2.png');print('morte',await st());await pg.click('#menuB');await pg.wait_for_timeout(1500);print('base',await st(),await ev("()=>JSON.stringify(__cg.rsv)"))
     print('errs',errs[:5]);await b.close()
 asyncio.run(main())

@@ -19,10 +19,20 @@ Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri d
 - Si costruisce a tappe giocabili, provate dall'utente una alla volta.
 
 ## Tappe
-1. FATTA (2.0.0-prova3): corsa di 5 giri, strade, armeria, santuario, campo dei caduti, blaster + 1 arma, 15 oggetti passivi, 8 combinazioni. In attesa del parere dell'utente.
-2. Zarko nuovo, patto oscuro, sfida a rischio, chiavi e informazioni, oggetti attivi, circa 50 oggetti.
+1. FATTA (corretta in 2.0.0-prova4 dopo le osservazioni dell'utente): corsa di 5 giri, incontri lungo la strada, armeria, santuario, campo dei caduti, blaster + 1 arma, 15 oggetti passivi, 8 combinazioni.
+2. FATTA (2.0.0-prova5), in attesa del parere dell'utente: sfida a tempo, patto oscuro, 8 oggetti attivi, Zarko con 2 oggetti e la soffiata, 55 oggetti (42 passivi, 8 attivi, 5 del patto), 18 combinazioni.
 3. Base: seconda valuta, rover-personaggio, sblocchi.
 4. 100 oggetti, trasformazioni, equilibrio finale, rilascio.
+
+## Tappa 2 (src/src_items.js, marcatori `RX`)
+- Dati aggiunti a `RGI/RGC/RGP` con `Object.assign`. `a:N` = oggetto attivo (si ricarica con N punti: nemico 1, grosso 2, boss 8), uno solo in `run.ac={id,c}`, pulsante `#acB` sotto la linguetta delle armi (`rxBtn`, `rxUse`). `f:'p'` = oggetto del patto, peso 0 (mai negli altri posti), `mh` = quota di vita massima tolta (`run.mh`, tetto 60%, applicata in `maxHP`).
+- Agganci: `rxPlay` (ogni passo, passivi), `rxActTick` (ogni passo, anche senza oggetti: sfida, attivi a tempo, campana), `rxHit`, `rxKill`, `rxCrate`, `rxHurt`, `rxShield` (annulla un colpo), `rxRate` (cadenza), `rxSoul`, `rxCharge`, `rxClear` (da `clearWorld`).
+- Sfida (`RX.sf`): 12 secondi, 16+3 x giro nemici, comparsa x2,1, il giro si ferma (`phaseT`); vinta = 1 oggetto su 3 (`rxPrize`), persa = niente. Contatore in `#sub`.
+- Patto (`rxPact`): 2 oggetti tra cui scegliere o rifiutare; esce dal giro 2, molto piu' probabile se il boss precedente non ti ha colpito (`RX.bh` -> `run.clean`), mai oltre il 50% di vita ceduta.
+- Zarko: 2 oggetti, 1 scorta, chiave o scanner, "Soffiata" (`run.inf`: 2 incontri doppi nel giro dopo).
+- Aspetto: gli oggetti senza posto in `RGA` prendono in ordine i 10 posti di `RGSL`; oltre, l'effetto c'e' ma il modello no.
+- Test: `items.py [PL]` (ogni oggetto da solo, danno fatto), `sheet.py out.png da a` (tavola dei modelli), `rgv.py` viste `strada strada2 sfida patto`. `__cg.rgArm(id,lv)`, `rgSfida()`, `rgPatto()`, `rgFull()`.
+- Bot SK 0.8 dopo la tappa 2: giro medio della sconfitta Pyros 3,4, Umbra 2,5 (all'inizio 3,9 e 2,8).
 
 ## Come e' fatto (src/src_rogue.js, marcatori `RG`)
 - Dati: `RGI` (oggetti: famiglia `f` r/c/b, colore, peso `w`, prezzo `p`, testi `[it,en]`, icona), `RGC` (combinazioni esplicite), `RGP` (luoghi), `RGM` (tono del giro dopo: calmo/normale/duro). I testi degli oggetti NON stanno in `LGEN`: si leggono con `rgT`.
