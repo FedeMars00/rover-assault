@@ -9,7 +9,7 @@ Ogni modifica o aggiunta, d'ora in poi, deve tenere conto del consumo di batteri
 # Rover Assault: guida al progetto per Claude
 
 Gioco web mobile in three.js r128 (`three.min.js` servito dal repo), stile low-poly con retinatura. Interfaccia e testi in italiano e inglese (opzione LINGUA, vedi "Lingue").
-Monete: sempre dentro le corsie percorribili (`COINX`=3,3: `spawnCoin` e il volo delle monete le tengono entro |x|<=3,3).
+Valuta: solo "essenze"/"essence" (ramo `roguelite`): mai monete, oro o denaro, ne' nei testi ne' nella grafica. Dettagli in `docs/roguelite.md`.
 Rispondere all'utente in italiano, in modo conciso. Prima di testare, leggere solo i file necessari.
 
 ## Come usare questa guida
@@ -20,7 +20,7 @@ Questo file contiene solo regole, flusso di lavoro e indice. Il dettaglio sta in
 | Dove sta una funzione o un dato, flag `DEV_*`, munizioni, drone, canne | `docs/codice.md` |
 | Fluidita', draw call, fusione delle mesh, batcher | `docs/prestazioni.md` |
 | Titolo, base, hangar, arsenale della home, mappa stellare e volo, bestiario 3D, opzioni, lingue, 9:16, giro della base | `docs/interfaccia.md` |
-| Monete, chiavi, scanner, vibrazione, velocita' 1,5x, HUD, fine corsa, corsa sospesa, chiusura della corsa | `docs/corsa.md` |
+| Essenze (nei docs vecchi: monete), chiavi, scanner, vibrazione, velocita' 1,5x, HUD, fine corsa, corsa sospesa, chiusura della corsa | `docs/corsa.md` |
 | Armi: danni, livelli, tendina, colpi del rover, modelli Lv.10, Fulmine, Acido, schermata d'evoluzione | `docs/armi.md` |
 | Aspetto del rover, armature e loro poteri | `docs/rover-armature.md` |
 | Mostri non boss, colpi nemici (`ES`), stati sul rover (`STX`) | `docs/nemici.md` |
@@ -64,7 +64,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 
 ## Convenzioni
 
-- **Colori con significato fisso:** ciano per il giocatore, rosso per il pericolo, giallo per le monete. Mai usare il rosso per cose innocue.
+- **Colori con significato fisso:** ciano per il giocatore, rosso per il pericolo, lilla per le essenze. Mai usare il rosso per cose innocue.
 - Materiali: `M`, `MS`, `GL` (luminoso) e `ADDM` (additivo). Primitive: `P(geo, mat, sx, sy, sz, x, y, z, parent)`.
 - Il davanti dei nemici è `+z`; il giocatore sta a `z = 0`; i nemici arrivano da `z` negativo.
 - Salvataggio in `localStorage`, chiave `cingolo_save_v1`, da non cambiare.
@@ -78,7 +78,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Livelli scritti sempre `Lv.X`; pubblico casual, un solo pollice, sessioni da 3-5 minuti.
 
 ## Trappole tecniche comuni
-- Opacita' riservate come marcatori alfa: 0.25 (palette extra del pianeta), 0.5 (monete), 0.75 (chiosco). Non usarle su altri materiali opachi.
+- Opacita' riservate come marcatori alfa: 0.25 (palette extra del pianeta), 0.75 (chiosco). Non usarle su altri materiali opachi.
 - Nomi CSS globali gia' usati: `.go`, `.st`, `.bc`, `.dn`, `.sg`. In JS `HG` e' gia' preso; nello shader finale usare `exp2`, non `exp`.
 - Usare `APP.w/APP.h` e `--vh`, mai `innerWidth/innerHeight` e `vh`.
 - Ogni testo nuovo in italiano e inglese (`$t`, `LGEN`; verifica `__cg.langCheck()`).

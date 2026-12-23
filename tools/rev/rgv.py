@@ -4,7 +4,7 @@ sys.path.insert(0,'/home/claude/tools')
 from h import *
 from PIL import Image
 OUT=sys.argv[1];V=sys.argv[2].split(',');PL=int(os.environ.get('PL','0'));LG=os.environ.get('LANG2','it');W,H=[int(x) for x in os.environ.get('WH','390,693').split(',')]
-IT=os.environ.get('IT','prisma,palla,brace,tuono,nocciolo,salvadanaio,custodi,cuore,sterzata,drone,lacrima,cartello,silenzio,paperella,rugiada').split(',')
+IT=os.environ.get('IT','prisma,palla,brace,tuono,nocciolo,barattolo,custodi,cuore,sterzata,drone,lacrima,cartello,silenzio,paperella,rugiada').split(',')
 async def main():
   async with async_playwright() as p:
     b,pg=await page_ctx(p,W,H);ev=lambda s,a=None: pg.evaluate(s,a);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]))

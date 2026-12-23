@@ -30,7 +30,7 @@ const LGEN={
   telaio:{name:'Bare Frame'},
   rottame:{name:'Scrapyard Shell',tag:'War scrap, welded by hand',
    lore:'Ferrox’s diggers weld it from the plating of vehicles lost in the mine wars. Every patch has a name carved into it: whoever wears it carries the whole convoy along.',
-   pas:'Electromagnet: the coil on the back rips more coins out of enemies (+20%)'},
+   pas:'Electromagnet: the coil on the back rips more essence out of enemies (+20%)'},
   brina:{name:'Boreal Refractor',tag:'Observatory lenses cut from eternal ice',
    lore:'Nivalis’ astronomers cut their telescope lenses from eternal ice, which never melts and never chips. When the observatories were buried under the snow, the rescue crews took the lenses down and mounted them on their vehicles: quilted padding against the frost, blizzard lamps and, above the nose, a prism that gathers the aurora’s light until it’s dense enough to stop anything. Just once. Then you wait.',
    pas:'Guard Lens: an aurora prism charges up in 7 s and completely cancels the next hit (shots, explosions, rams)'},
@@ -44,7 +44,7 @@ const LGEN={
    lore:'Umbra’s star doesn’t fall just once: it falls again and again, and every time it leaves something behind in the crimson sea. The people on the shore gather the shards of its rings: pale stone that stays warm, and eyes that never stopped opening. This armor is built from those pieces, with two lance legs folded along its flanks and, on its back, a small star with its blades of fire. The eyes keep watch over you. When the hit that should finish you arrives, the star decides it isn’t time yet: it flares, puts you back on your treads, then closes its eyes until the next loop.',
    pas:'Not Yet: once per loop, a hit that would kill you leaves you at 1 HP; for 2.5 s nothing can touch you, and a cross of light bursts around you, striking nearby enemies'}
  },
- GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies'}},
+ GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies'}},
  EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{10:'Two drones with explosive missiles'},
   criogeno:{5:'Wider cone: five shards',10:'Frozen enemies shatter into fragments'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},acido:{5:'Wider, longer-lasting splats',10:'Twin jet: the splats slow enemies down'},boomerang:{5:'Mini-nuke: wider area blast',10:'Nuke: mushroom cloud and twin shockwaves across five lanes'},aculei:{5:'Double row of spines',10:'Poison spines'},mine:{5:'Two mines per throw',10:'Cluster mines'},fiamma:{5:'Longer jet',10:'Wider flame, double burn'},meteora:{5:'Three meteors per call',10:'Four meteors that leave lava behind'},doppietta:{5:'Nine pellets',10:'Incendiary buckshot'},gatling:{5:'Twin rotary barrel',10:'Explosive tracers'},buconero:{5:'Wider, longer pull',10:'Devastating collapse'},prisma:{5:'The beam splits in two',10:'The beam splits in three'},sonico:{5:'Wider wave',10:'A wave across the whole road'},cristallo:{5:'Five fragments per impact',10:'Fragments split again'}},
  WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Crimson Shore'},{n:'Field of Crosses'},{n:'Shattered Sky'},{n:'Floating Archipelago'}]],
@@ -98,7 +98,6 @@ const LGEN={
   'A jungle that never sleeps. Plants and insects are linked by a spore network that shares hunger and fear: when one of them sees you, the whole forest sees you. The air is acidic, and the only rule is to grow faster than everyone else.',
   'A furnace planet. Life here is mineral: rock creatures that feed on the heat of the lava flows and turn back to stone as they cool. Every eruption is a birth, every crust a graveyard.',
   'A world that has reached its end. A crimson sea has drowned everything, thousands of crosses of light mark where life dissolved, and threads of fire rain down from the sky. The creatures left are fragments of an ancient mind that shattered: they try to piece themselves together by absorbing every glimmer, and your rover is the brightest thing in centuries.'],
- COINT:[{n:'Common'},{n:'Uncommon'},{n:'Rare'},{n:'Super rare'},{n:'Ultra rare'}],
  STX:{gelo:{n:'SLOWED'},torpore:{n:'SLOWED'},visco:{n:'SLOWED'},fuoco:{n:'BURNING'},veleno:{n:'BURNING'},spine:{n:'BURNING'},acido:{n:'CORRODED'},risucchio:{n:'CORRODED'},emp:{n:'JAMMED'},gelarma:{n:'JAMMED'},buio:{n:'BLINDED'},cenere:{n:'BLINDED'},abbaglio:{n:'BLINDED'}},
  ES:{
   bullone:{n:'Induction Core',d:'Plasma compressed by magnetic rings: hits hard and shoves the rover out of its lane.'},
@@ -136,8 +135,8 @@ const LGEN={
  },
  BOSS:[{name:'Ironmaw',sub:'Tyrant of Ferrox'},{name:'Crystal Seraph',sub:'Warden of Nivalis'},{name:'Stranglevine',sub:'Heart of Viridia'},{name:'Flayed Wyrm',sub:'Lord of Pyros'},{name:'Vespera',sub:'The Falling Star'}],
  BSMOD:{blindato:{adj:'Armored',txt:'core shields'},vorticoso:{adj:'Whirling',txt:'spiral volleys'},evocatore:{adj:'Summoner',txt:'elite reinforcements'},tempestoso:{adj:'Stormy',txt:'double rain'},martellante:{adj:'Hammering',txt:'wave shots'},impetuoso:{adj:'Reckless',txt:'side charges'},rabbioso:{adj:'Rabid',txt:'early rage'}},
- ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'},oro:{name:'Golden Contract',desc:'Destroyed enemies are worth ×1.5 coins for the whole next loop'},kit:{name:'Rescue Kit',desc:'Below 20% health it repairs you by 40%, once'},over:{name:'Overclock',desc:'Fire rate +25% for the whole next loop'}},
- ZTIER:['New customer','Bronze','Silver','Gold'],
+ ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'},oro:{name:'Essence Pact',desc:'Destroyed enemies are worth ×1.5 essence for the whole next loop'},kit:{name:'Rescue Kit',desc:'Below 20% health it repairs you by 40%, once'},over:{name:'Overclock',desc:'Fire rate +25% for the whole next loop'}},
+ ZTIER:['New customer','Regular','Trusted','Family'],
 };
 /* Battute di Zarko in inglese: stessa forma di ZK (stessi elenchi, stesse posizioni, stessi segnaposto). */
 LGEN.ZK={
@@ -154,15 +153,15 @@ LGEN.ZK={
    'Halvar’s machines never retire. But you can still get ahead.','Ferrox sand gets in everywhere. Not into my prices, though: those are sealed.',
    'I’ve got a soft spot for Ferrox: rust is very in this season.','A rover in one piece on Ferrox? Rare as one of my discounts.','The drills down there never sleep. Neither do I, when there’s selling to do.'],
   ['Brrr! On Nivalis the goods keep beautifully. So do the customers.','Frozen scales, hot prices. Take a look!','Ice slows everything down, except my business.',
-   'Keep your engine running: out here the cold bites harder than the beasts.','Ice makes everything slide. Especially coins, toward me.',
+   'Keep your engine running: out here the cold bites harder than the beasts.','Ice makes everything slide. Especially your essence, toward me.',
    'I left the drinks outside the fridge. On Nivalis thirty seconds is plenty.','You’ve got frost on your headlights. It suits you, but you’d see better without it.','I’m a reptile: below zero I get slow. At giving change, I mean.'],
   ['Mind the spores, tread-head. The only thing in the air here is business.','Viridia: everything here bites, except my discounts.','Carnivorous plants hate merchants. I hate clearance sales.',
    'Don’t pet anything: everything here has teeth. Even the flowers. Especially the flowers.','This morning I had to prune the counter three times.',
    'Viridia’s air is good for the lungs. Less so for the treads.','If you hear rustling, it isn’t the wind. Anyway: what do you need?','I sprayed weed killer on the deck. The plants took it very personally.'],
-  ['Hot, isn’t it? The counter is fireproof. Your wallet isn’t.','On Pyros everything melts, except my reputation.','Lava outside, deals inside. Come in, come in!',
-   'I fried an egg on the counter. Want a taste? It’s cheap.','Here lava flows like money: fast, and always downhill.',
+  ['Hot, isn’t it? The counter is fireproof. Your treads, I’m not so sure.','On Pyros everything melts, except my reputation.','Lava outside, deals inside. Come in, come in!',
+   'I fried an egg on the counter. Want a taste? It’s cheap.','Here lava flows like essence in my still: hot, slow and all mine.',
    'My cocktail boils all by itself. Perks of the location.','On Pyros every drop of sweat costs you dearly. My prices cost a bit less.','My goggles fog up in the heat. I fly from memory. More or less.'],
-  ['In the void, nobody can hear you haggle. Just as well.','Umbra gives my tail the shivers. Buy fast!','Out here even the shadows owe me money.',
+  ['In the void, nobody can hear you haggle. Just as well.','Umbra gives my tail the shivers. Buy fast!','Out here even the shadows owe me a favor.',
    'Keep your voice down: on Umbra even the silence is listening.','I switched on every light I own. Umbra’s dark hates them, I love them.',
    'Something winked at me from the void. I hope it was a customer.','On Umbra the books always balance. Even when they shouldn’t.','The shadows here are hungry. I have goods. Coincidence.']],
  zone:{'Dune di ruggine':'The rust dunes sing in the wind. Off-key, but they sing.','Canyon rosso':'In the red canyon the echo repeats my prices. Twice. Handy, right?',
@@ -191,8 +190,8 @@ LGEN.ZK={
   acido:'The acid is still eating your plating. For now every hit hurts more.',risucchio:'The void is still draining your energy. You’re more fragile for now.',
   emp:'The EMP jammed your gun. It wears off soon, but for now you fire slowly.',gelarma:'Your gun is frozen. It fires slowly until it thaws.',
   buio:'Still got darkness in your eyes? Blink your headlights, it’ll pass.',cenere:'You’re covered in ash. Shall I lend you a rag? No, I sell those too.',abbaglio:'You’re still dazzled. Look closely: it’s me, Zarko. The handsome one.'},
- rich:['So many coins! My reptile heart is racing.','With that stash you could buy half the shop. Start with the better half.','{monete} coins? I’ll roll out the red carpet. Sold separately.'],
- broke:['Empty pockets. Looking is free, at least for today.','With {monete} coins I won’t even sell you the empty glass. But feel free to look.'],
+ rich:['So much essence! Even your treads are glowing.','With all that light on you, you could buy half the shop. Start with the better half.','{essenze} essence? I’ll roll out the red carpet. Sold separately.'],
+ broke:['You’ve gone dark, tread-head: not a drop of essence. Looking is free, at least for today.','With {essenze} essence I won’t even sell you the empty glass. But feel free to look.'],
  vet:['Loop {giro} and you’re still in one piece. I’m starting to believe in you.','By loop {giro} my customers are usually scrap. Not you. Interesting.','Loop {giro}! You’re a regular now. So are the enemies, it seems.'],
  noArmor:['Still riding on the bare frame? You’ve got armor in the hangar, put some on!','Without armor you’re a tin can on treads. Wear one from the ARMOR tab.'],
  homeArmor:['The {armatura} was born for this planet. You’ve got taste.','With the {armatura} you’re a local here. Me, I’m just passing through.'],
@@ -203,7 +202,7 @@ LGEN.ZK={
  impWin:['You did it. The halo went out and the sky got its colour back. Almost.','Ascended boss down! I felt the shockwave from here: three glasses hit the floor.'],
  fin:['You sent it back among the stars. Umbra’s sky is silent, for the first time ever. I... I’m buying you the whole counter. Almost the whole counter.','End of the journey? Nah. Stars never stay still for long. But tonight, just for tonight, you won.'],
  impNew:['New route open! I’ll follow you with the kiosk, as always: wherever you go, business follows.'],
- noKey:['Seen the green gates? With the {pianeta} key you open them and find the rich detours.'],
+ noKey:['Seen the green gates? With the {pianeta} key you open them and find detours full of precious enemies.'],
  pitch:{ventaglio:['The Spread covers every lane. Perfect against swarms.','Five shots in a fan: no swarm gets away.'],
   perforante:['The Piercer punches through entire columns of enemies.','Line them up and the Piercer does the rest. It’s its hobby.'],
   drone:['A little flying friend: one drone, two at Lv.10!','It takes off by itself at the start of every loop, no ammo needed. What company!'],
@@ -228,9 +227,9 @@ LGEN.ZK={
   heal:['New bolts and smooth plating: I’ll put you back together.','Half your health in one go. Faster than a pit stop.'],
   item:['Found this in a wreck. It works. I think.','One of a kind. They say it gets along with other oddities.','Don’t ask me how it works. Ask me how much it costs.'],
   scanner:['Tactical scanner: see how much life every beast has left. No surprises, no waste.','With the Scanner you know who’s almost dead. Stop wasting shots.'],
-  gadget:['The key opens the gates to the rich detours.','More coins and more danger beyond the gate. One key, one planet.'],
+  gadget:['The key opens the gates to the detours, where enemies are worth triple.','More essence and more danger beyond the gate. One key, one planet.'],
   scudo:['A spare shield. For when things go south.','Start out already protected. The first hits bounce off, you smile.'],
-  oro:['Sign here and every coin is worth more. Trust a reptile.','Golden contract: coins ×1.5 for the whole loop. The most honest contract you’ll sign today.'],
+  oro:['Sign here and all essence is worth more. Trust a reptile.','Essence pact: ×1.5 for the whole loop. The most honest pact you’ll sign today.'],
   kit:['The Kit saves you once. Just once, don’t push it.','Below 20% health it gets you back on your feet. Like a friend, but automatic.'],
   over:['Overclock: the circuits sizzle, but what a fire rate!','Fire rate +25% for a whole loop. Your triggers will thank me.']},
  pitchSale:['And today it’s on sale, just for you. More or less.','This one is 30% off. My mother would cry.','On sale! Grab it before I change my mind.'],
@@ -245,11 +244,11 @@ LGEN.ZK={
   gadget:['With that key, no gate will stop you.','Key in your pocket: when you see the green gate, drive in.'],
   boost:['Supply loaded. It kicks in as soon as you head out.','Ready for the next loop. You’ll notice.']},
  big:['What a purchase! Tonight my cocktail gets the little umbrella.','Thanks! That covers the ship’s maintenance. And a new lens for my goggles.'],
- lastCoins:['You’ve got {monete} coins left. Brave. Or reckless.','You spent almost everything. I like you, tread-head.'],
- poor:['No coins, no goods. Rules are rules.','Your wallet is crying, tread-head.','You’re {manca} coins short. The enemies out there are full of them.',
-  'You’re {manca} coins short. I don’t do credit: my last customer on credit is in the scrap graveyard.','I’m a merchant, not a charity. You’re {manca} coins short.'],
+ lastCoins:['You’ve got {essenze} essence left. Brave. Or reckless.','You spent almost everything. I like you, tread-head.'],
+ poor:['No essence, no goods. Rules are rules.','You’re running dry on essence, tread-head.','You’re {manca} essence short. The enemies out there are full of it.',
+  'You’re {manca} essence short. I don’t do credit: my last customer on credit is in the scrap graveyard.','I’m a merchant, not a charity. You’re {manca} essence short.'],
  reroll:['Let’s see what’s at the bottom of the hold...','Fresh goods, just unloaded!','Found more stuff under the counter.','I’ll shuffle everything. The deals too.'],
- rerollMany:['Again? The hold isn’t bottomless. Neither is your wallet.','Looking for something specific, huh? I can see it in your eyes. Your headlights.','At this rate you’ll empty my ship. Keep going.'],
+ rerollMany:['Again? The hold isn’t bottomless. Neither is your essence.','Looking for something specific, huh? I can see it in your eyes. Your headlights.','At this rate you’ll empty my ship. Keep going.'],
  rep:['Bigger magazine! More shots, fewer worries.','I welded on an extra drum. Don’t ask where.','More capacity, same grit. The first enemy you meet will thank you. Figuratively.'],
  tab:{of:['Refills are on the house at every pit stop. Here I can enlarge your magazine.','More capacity, fewer pauses: +25% shots per level. On the house. Almost.'],
   am:['Your armor. Tap the i to read each one’s power.','Swap armor whenever you like: at Lv.3 each one has a different power.']},
@@ -268,15 +267,15 @@ LGEN.ZK={
   'The side drawer pauses the game: your weapons and items are in there.','Weapons grow as you shoot: more hits, more levels.',
   'At Lv.5 and Lv.10 every weapon evolves. It’s worth sticking with it.','Some items throw sparks together. When you read COMBO, think it over.',
   'Enemies destroyed by your items still level up your weapon.','The emergency shield can only be restocked here. Think about it before the boss.',
-  'Every enemy you destroy leaves you its coins. If it crashes into you, it doesn’t.','A hard loop pays better: +50% coins. Worth it if you’re in good shape.',
+  'Every enemy you destroy leaves you its essence. If it crashes into you, it doesn’t.','A hard loop yields more: +50% essence. Worth it if you’re in good shape.',
   'The more you spend with me, the bigger your discount. It’s my only weakness.','If something weird hits you, look bottom left: it says what it did to you.'],
  chat:['My nephew wanted to be a merchant. Now he’s a pilot. I sold him the ship, of course.','The goggles? I’ve worn them ever since I parked in an asteroid belt. It was harder than me.',
   'Know why I wear a floral shirt? Oil stains don’t show.','Once I sold a black hole to a black hole. Never got paid.',
   'The secret of my success? Smile, nod, and never give credit.','This palm comes from a planet that no longer exists. Plants survive everything. Even customers.',
   'I’ve got a competitor on Umbra. Sells the same stuff at twice the price. But he’s a shadow: nobody ever sees him.','I’ve been polishing this glass for three years. Someday I’ll pour something into it.',
   'My motto: those who spend, smile. Those who save... save. That’s fine too.','Did you know my scales change color when I close a deal? Look closely. See? No? Buy something.',
-  'This ship has four engines, one cash register and one merchant. In order of importance: the register.','I never sleep. Sleep costs hours, and hours cost coins.'],
- bye:['Happy hunting, tread-head!','Come back alive: dead customers don’t pay.','See you at the next pit stop!','Go make some noise. I’ll count the coins.','Fire up the engines. And think of me whenever an enemy falls.'],
+  'This ship has four engines, one still and one merchant. In order of importance: the still.','I never sleep. Sleep costs hours, and hours cost essence.'],
+ bye:['Happy hunting, tread-head!','Come back alive: dead customers don’t pay.','See you at the next pit stop!','Go make some noise. I’ll count the essence.','Fire up the engines. And think of me whenever an enemy falls.'],
  byeLow:['Heading out that banged up? Brave. I’d have bought the repair.','Off you go, but your health is low. Don’t say I didn’t warn you.'],
  byeDry:['Heading out with an empty gun? Trust me: come back and reload.'],
  byeBoost:['Supplies loaded: you start the next loop with an edge.','With what you bought, the next loop will be a walk in the park. Almost.'],
@@ -285,8 +284,8 @@ LGEN.ZK={
  pokeMore:['Touch me again and I’ll charge for contact.','Okay, I get it: I’m charming. Now buy something.','Done yet? These goggles are worth more than your whole hull.'],
  pokeMax:['Enough! You knocked my goggles crooked. Your next repair costs the same. But I’m offended.'],
  pokeSulk:['I’m not talking to you. Shop in silence.','Hmph. My goggles are still crooked, you know.','The gecko is closed due to offense. Reopens when you buy something.','Again? I bite. Commercially speaking.'],
- loyal:['','Bronze customer! From today you get 5% off.','Silver customer! 10% off, just for you.','Gold customer! 15%... don’t tell the other customers.'],
- tierHi:['','My Bronze customer! I saved the best goods for you. The second best.','Silver customer, what a pleasure. I polished the counter for you.','Gold customer! Rolling out the red carpet. Free, this time.'],
+ loyal:['','Regular customer! From today you get 5% off.','Trusted customer! 10% off, just for you.','You’re family now! 15%... don’t tell the other customers.'],
+ tierHi:['','My regular customer! I saved the best goods for you. The second best.','My trusted customer, what a pleasure. I polished the counter for you.','Here comes family! Rolling out the red carpet. Free, this time.'],
 };
 //@@CODE
 /* ================= LINGUA: applicazione =================
@@ -298,7 +297,7 @@ function lsw(o,en,on){if(!o||!en)return;for(const k in en){const v=en[k],c=o[k];
  if(!o.__it)Object.defineProperty(o,'__it',{value:{},enumerable:false});if(!(k in o.__it))o.__it[k]=c;o[k]=on?v:o.__it[k]}}
 function applyLang(){const on=EN;document.documentElement.lang=on?'en':'it';
  lsw(PLANETS,LGEN.PLANETS,on);lsw(WEAPONS,LGEN.WEAPONS,on);lsw(ARMORS,LGEN.ARMORS,on);lsw(GADGETS,LGEN.GADGETS,on);lsw(EVOTXT,LGEN.EVOTXT,on);
- LGEN.WVAR.forEach((z,i)=>lsw(WVAR[i],z,on));lsw(SPEC,LGEN.SPEC,on);lsw(BXI,LGEN.BXI,on);lsw(PLORE,LGEN.PLORE,on);lsw(COINT,LGEN.COINT,on);
+ LGEN.WVAR.forEach((z,i)=>lsw(WVAR[i],z,on));lsw(SPEC,LGEN.SPEC,on);lsw(BXI,LGEN.BXI,on);lsw(PLORE,LGEN.PLORE,on);
  lsw(STX,LGEN.STX,on);lsw(ES,LGEN.ES,on);lsw(BOSS,LGEN.BOSS,on);lsw(BSMOD,LGEN.BSMOD,on);lsw(ZBD,LGEN.ZBD,on);lsw(ZK,LGEN.ZK,on);
  ZTIER.forEach((t,i)=>{if(t.it==null)t.it=t[1];t[1]=on?LGEN.ZTIER[i]:t.it});
  /* HTML statico: data-en (testo), data-enh (con markup), data-en-aria (etichetta accessibile) */

@@ -12,8 +12,8 @@ const RGI={
   ic:'<path d="M7 3v7a5 5 0 0 0 10 0V3M12 15v6"/><path d="m13 5-3 4h3l-2 3"/>'},
  nocciolo:{f:'r',col:0xff8a3d,w:1,p:190,n:['Nocciolo instabile','Unstable Core'],d:['I nemici distrutti esplodono e feriscono i vicini.','Destroyed enemies explode and hurt those nearby.'],q:['Non agitare.','Do not shake.'],
   ic:'<circle cx="12" cy="12" r="3.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'},
- salvadanaio:{f:'b',col:0xffb3c6,w:1,p:160,n:['Salvadanaio armato','Loaded Piggy Bank'],d:['Le monete dei nemici distrutti diventano schegge contro il più vicino.','Coins from destroyed enemies turn into shards aimed at the nearest foe.'],q:['Il risparmio è una cosa seria.','Saving is serious business.'],
-  ic:'<path d="M4 12c0-3.500 3.500-5.500 8-5.500 5 0 8 2.500 8 5.500 0 2-1 3.500-2.500 4.500V20h-3v-2h-5v2h-3v-3C5 16 4 14 4 12z"/><path d="M10 6.500h4M20 11h2"/><circle cx="8" cy="11" r=".6"/>'},
+ barattolo:{f:'b',col:0xcbb8ff,w:1,p:160,n:['Barattolo goloso','Greedy Jar'],d:['L’essenza dei nemici distrutti diventa schegge contro il più vicino.','Essence from destroyed enemies turns into shards aimed at the nearest foe.'],q:['Ha sempre fame. Tieni via le dita.','Always hungry. Mind your fingers.'],
+  ic:'<path d="M7 7h10v2l1.500 2v9h-13v-9L7 9z"/><path d="M8 4h8v3H8zM6 14l2 2 2-2 2 2 2-2 2 2 2-2"/><path d="M9.500 11.500v.2M14.500 11.500v.2"/>'},
  custodi:{f:'c',col:0xdff6ff,w:.9,p:210,n:['Luci custodi','Guardian Lights'],d:['Due luci ti girano attorno: fermano i colpi e feriscono chi si avvicina.','Two lights orbit you: they stop shots and hurt anyone close.'],q:['Non dormono mai.','They never sleep.'],
   ic:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5"/><circle cx="3" cy="10" r="1.800" fill="currentColor"/><circle cx="21" cy="14" r="1.800" fill="currentColor"/>'},
  cuore:{f:'c',col:0xff7ac0,w:.35,p:320,n:['Cuore di riserva','Spare Heart'],d:['Una volta sola: se vieni distrutto, torni con metà della vita.','Once only: if you are destroyed, you return with half your health.'],q:['Nella scatola c’è scritto: aprire dopo.','The box says: open later.'],
@@ -37,7 +37,7 @@ const RGI={
 const RGC=[
  {a:'brace',b:'nocciolo',n:['Reazione a catena','Chain Reaction'],d:['le esplosioni sono più larghe e incendiano','explosions are wider and set fires']},
  {a:'lacrima',b:'tuono',n:['Superconduttore','Superconductor'],d:['i fulmini fanno il doppio ai nemici rallentati e ne colpiscono 5','lightning deals double to slowed foes and hits 5']},
- {a:'salvadanaio',b:'paperella',n:['Stormo d’oro','Golden Flock'],d:['ogni 8 nemici distrutti parte una paperella','every 8 kills launch a duck']},
+ {a:'barattolo',b:'paperella',n:['Stormo goloso','Greedy Flock'],d:['ogni 8 nemici distrutti parte una paperella','every 8 kills launch a duck']},
  {a:'palla',b:'prisma',n:['Sala degli specchi','Hall of Mirrors'],d:['al primo rimbalzo la pallina si sdoppia','the ball splits in two on its first bounce']},
  {a:'custodi',b:'silenzio',n:['Veglia','Vigil'],d:['mentre carichi le luci si allargano e raddoppiano il danno','while you charge, the lights spread and deal double']},
  {a:'sterzata',b:'cartello',n:['Testacoda','Spin-out'],d:['ogni sterzata lancia tre onde invece di una','every swerve launches three waves instead of one']},
@@ -46,21 +46,21 @@ const RGC=[
 ];
 /* luoghi tra un giro e l'altro */
 const RGP={
- armeria:{col:0xffb000,n:['Armeria abbandonata','Abandoned Armory'],d:['Un’arma su tre, a pagamento.','One weapon of three, for coins.'],
+ armeria:{col:0xffb000,n:['Armeria abbandonata','Abandoned Armory'],d:['Un’arma su tre, in cambio di essenze.','One weapon of three, for essence.'],
   ic:'<path d="M3 9h13l2-2h3v6h-8l-1 3H8l-1 4H3z"/><path d="M7 6h7"/>'},
  santuario:{col:0xffe0a0,n:['Santuario celeste','Celestial Shrine'],d:['Ripara il 40% e dà un oggetto su tre.','Heals 40% and gives one item of three.'],
   ic:'<ellipse cx="12" cy="5" rx="6" ry="2.200"/><path d="M5 21V11M19 21V11M3 21h18M9 21v-6a3 3 0 0 1 6 0v6"/>'},
- deposito:{col:0xffe23a,n:['Convoglio abbandonato','Abandoned Convoy'],d:['Monete subito, senza fermarsi.','Coins right away, no stop.'],
-  ic:'<path d="M3 8h18v11H3zM3 12h18M9 8V5h6v3"/><circle cx="12" cy="15.500" r="1.500"/>'},
+ caduti:{col:0xcbb8ff,n:['Campo dei caduti','Field of the Fallen'],d:['Assorbi essenze, senza fermarti.','Absorb essence, no stop.'],
+  ic:'<path d="M12 3c3 4 4.500 6.300 4.500 8.700a4.500 4.500 0 0 1-9 0C7.500 9.300 9 7 12 3z"/><path d="M4 21c.5-3 2-4.500 4-5M20 21c-.5-3-2-4.500-4-5M3 21h18"/>'},
 };
 const RGM={
- calmo:{hp:.85,dmg:.9,coin:.85,c:'ok',n:['GIRO CALMO','CALM LOOP'],d:['monete −15%','coins −15%']},
+ calmo:{hp:.85,dmg:.9,coin:.85,c:'ok',n:['GIRO CALMO','CALM LOOP'],d:['essenze −15%','essence −15%']},
  normale:{hp:1,dmg:1,coin:1,c:'',n:['GIRO NORMALE','NORMAL LOOP'],d:['','']},
- duro:{hp:1.18,dmg:1.18,coin:1.5,c:'bad',n:['GIRO DURO','HARD LOOP'],d:['monete +50%','coins +50%']},
+ duro:{hp:1.18,dmg:1.18,coin:1.5,c:'bad',n:['GIRO DURO','HARD LOOP'],d:['essenze +50%','essence +50%']},
 };
 //@@CODE
 /* ================= ROGUELITE =================
- Una corsa = RGN giri su un pianeta; il boss dell'Ascesa (giro 5) la chiude con la vittoria. Armi, oggetti e monete vivono solo nella corsa
+ Una corsa = RGN giri su un pianeta; il boss dell'Ascesa (giro 5) la chiude con la vittoria. Armi, oggetti ed essenze vivono solo nella corsa
  (run.it = oggetti, run.rt = strade proposte, run.of = offerte gia' estratte, run.md = tono del giro); restano i pianeti e il catalogo SV.fd.
  Il danno degli oggetti e' in unita' rgU() = vita dei nemici del giro: conta quanto l'arma con qualunque arma e a ogni giro, e parte a tempo
  (mai a ogni colpo), cosi' le armi a raffica non lo moltiplicano e il numero di proiettili resta limitato. */
@@ -110,8 +110,8 @@ function rgBoom(q){const wide=rgCombo('brace','nocciolo'),r=q.ice?2:wide?2.9:2.1
  if(q.ice){fx.debris(q.x,q.y,q.z,[0xdff6ff,0x9ff3ff,0xffffff],SV.fx?9:4,5,.13);fx.ring(q.x,.06,q.z,0x9ff3ff,r,.3);SND.rg('ice',q.x,q.z)}
  else{fx.flash(q.x,q.y,q.z,0xff8a3d,r*1.3,.2);fx.ring(q.x,.06,q.z,0xffb347,r,.3);fx.fire(q.x,q.y,q.z,r*.5);fx.spark(q.x,q.y,q.z,0xffb347,7,6);SND.boom(q.x,q.z,.45)}
  for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.hypot(e.x-q.x,e.z-q.z)<r+e.d.r){if(wide&&!e.d.crate)axDot(e,9*u,2,0xff6a00,'@fuoco');hitE(e,dm,'@scoppio')}}
-function rgCoin(n){if(!RG.n||!rgHas('salvadanaio'))return;/* n = schegge secondo la taglia del nemico */
- for(let i=0;i<n&&shots.length<120;i++){const e=rgNear(R.x,-2,null,34);if(!e)break;addShot('cs',0xffe23a,R.x+rnd(-.3,.3),1,-.4,rnd(-8,8),-8,11*rgU(),'@moneta',{hom:1,tg:e,life:2,tr:9})}
+function rgCoin(n){if(!RG.n||!rgHas('barattolo'))return;/* n = schegge secondo la taglia del nemico */
+ for(let i=0;i<n&&shots.length<120;i++){const e=rgNear(R.x,-2,null,34);if(!e)break;addShot('cs',0xcbb8ff,R.x+rnd(-.3,.3),1,-.4,rnd(-8,8),-8,11*rgU(),'@essenza',{hom:1,tg:e,life:2,tr:9})}
  if(rgHas('paperella')&&++RG.cc>=8){RG.cc=0;rgDuck()}}
 function rgHurt(){if(!RG.n||dying)return;if(rgHas('cartello')&&!(RG.cd.cart>0)){RG.cd.cart=1.4;const u=rgU();for(let i=0;i<14;i++){const a=i/14*Math.PI*2;addShot('b',0xffb000,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,24*u,'@cartello')}
   RG.clr=Math.max(RG.clr,4);fx.ring(R.x,.06,0,0xffb000,4,.35);dmgNum(R.x,2,0,$t('NON TOCCARE','DO NOT TOUCH'),0xffb000,'st');SND.rg('sign')}}
@@ -152,7 +152,8 @@ const RGD={
  brace(g){for(const s of[-1,1])P('sph',M(0x4a1a10),.5,.5,.42,s*.19,.14,0,g);P('box',M(0x4a1a10),.48,.48,.36,0,-.06,0,g).rotation.z=Math.PI/4;P('oct',GL(0xff6a00),.42,.56,.54,0,.02,0,g);P('box',GL(0xffb000),.06,.5,.5,.18,.05,0,g).rotation.z=.6},
  tuono(g){const m=MS(0xb8c0c8);P('cyl',m,.1,.5,.1,0,-.35,0,g);P('box',m,.56,.1,.1,0,-.1,0,g);for(const s of[-1,1])P('box',m,.1,.66,.1,s*.23,.24,0,g);P('oct',GL(0xfff07a),.2,.4,.2,0,.3,0,g)},
  nocciolo(g){P('ico',MS(0x2b2f36),.72,.72,.72,0,0,0,g);P('tor',GL(0xff6a00),.86,.86,1,0,0,0,g).rotation.x=Math.PI/2;P('tor',GL(0xffb000),.8,.8,.8,0,0,0,g).rotation.y=.8;for(const s of[-1,1])P('cyl',M(0xffb000),.24,.1,.24,0,s*.38,0,g)},
- salvadanaio(g){const p=M(0xff9ac0),d=M(0xd8608a);P('sph',p,.82,.66,.98,0,0,0,g);P('cyl',d,.3,.12,.3,0,-.02,-.52,g).rotation.x=Math.PI/2;for(const s of[-1,1]){P('cone',d,.18,.22,.1,s*.22,.34,-.26,g);P('sph',MS(0x140808),.08,.08,.08,s*.18,.12,-.44,g);for(const z of[-.26,.28])P('cyl',d,.16,.22,.16,s*.24,-.34,z,g)}P('box',MS(0x140808),.3,.04,.07,0,.33,.06,g);P('cyl',GL(0xffe23a),.3,.06,.3,0,.42,.06,g).rotation.z=Math.PI/2},
+ barattolo(g){const v=M(0xbfd8ff),t=MS(0x2b2f36);P('cyl',v,.74,.62,.74,0,-.06,0,g);P('cyl',GL(0xa98cff),.5,.36,.77,0,-.14,.02,g);P('cyl',t,.8,.1,.8,0,-.4,0,g);P('cyl',v,.56,.14,.56,0,.3,0,g);const l=P('cyl',M(0x7a5cff),.72,.12,.72,0,.46,.1,g);l.rotation.x=.5;
+  for(let i=0;i<7;i++){const a=(i-3)*.42;P('cone',GL(0xffffff),.11,.18,.11,Math.sin(a)*.3,.42,-Math.cos(a)*.3,g).rotation.x=i%2?Math.PI:0}for(const s of[-1,1]){P('sph',GL(0xffffff),.2,.2,.14,s*.17,.12,-.36,g);P('sph',MS(0x140808),.09,.09,.08,s*.17,.12,-.44,g)}P('oct',GL(0xffffff),.14,.24,.14,.1,-.16,-.3,g)},
  custodi(g){P('tor',MS(0xe8b060),.9,.9,.5,0,0,0,g).rotation.x=Math.PI/2.300;for(const s of[-1,1]){P('oct',GL(0xdff6ff),.28,.4,.28,s*.42,s*.1,0,g)}P('oct',GL(0x37e0ff),.22,.3,.22,0,0,0,g)},
  cuore(g){for(const s of[-1,1])P('sph',M(0xff5aa8),.5,.5,.4,s*.19,.14,0,g);P('box',M(0xff5aa8),.48,.48,.34,0,-.06,0,g).rotation.z=Math.PI/4;P('box',GL(0xffffff),.34,.1,.06,0,.08,.2,g);P('box',GL(0xffffff),.1,.34,.06,0,.08,.2,g);P('box',GL(0xffffff),.34,.1,.06,0,.08,-.2,g);P('box',GL(0xffffff),.1,.34,.06,0,.08,-.2,g)},
  sterzata(g){for(const s of[-1,1]){const f=P('box',MS(0x2b2f36),.08,.5,.9,s*.28,0,0,g);f.rotation.x=-.35;const c=P('box',GL(0x00e5ff),.05,.12,.92,s*.28,.28,.06,g);c.rotation.x=-.35}P('box',MS(0x8b93a1),.6,.08,.3,0,-.2,0,g)},
@@ -164,7 +165,7 @@ const RGD={
  rugiada(g){const l=M(0x3aa05c);for(const s of[-1,1]){const f=P('sph',l,.34,.07,.8,s*.18,-.1,0,g);f.rotation.set(.3,s*.5,s*.4)}P('cyl',l,.05,.5,.05,0,-.3,.1,g);P('sph',GL(0xbffff0),.34,.38,.34,0,.16,0,g);P('sph',GL(0xffffff),.1,.1,.1,-.08,.26,.12,g)},
 };
 /* posto di ogni oggetto sul rover: genitore, posizione, scala, giro */
-const RGA={prisma:['head',.2,.53,0,.2,0],palla:['ch',0,1.02,.34,.2,0],brace:['ch',0,.74,.64,.24,0],tuono:['ch',.36,1.06,.3,.34,0],nocciolo:['ch',-.36,1,.3,.2,0],salvadanaio:['head',0,.54,.04,.26,0],
+const RGA={prisma:['head',.2,.53,0,.2,0],palla:['ch',0,1.02,.34,.2,0],brace:['ch',0,.74,.64,.24,0],tuono:['ch',.36,1.06,.3,.34,0],nocciolo:['ch',-.36,1,.3,.2,0],barattolo:['head',0,.56,.04,.28,0],
  custodi:['ch',.45,.72,.1,.24,Math.PI/2],cuore:['ch',-.45,.72,.1,.24,Math.PI/2],lacrima:['g',.78,.66,-.4,.24,0],cartello:['ch',.38,1.12,.05,.46,0],silenzio:['head',-.34,.36,.02,.26,Math.PI/2],paperella:['ch',-.3,1.02,-.2,.26,0],rugiada:['g',-.78,.66,-.4,.26,0]};
 function rgLook(){const on=state!=='menu'&&state!=='warp';for(const id in RGA){const h=on&&rgHas(id);let g=RG.look[id];if(!g){if(!h)continue;const A=RGA[id];g=RG.look[id]=new THREE.Group();RGD[id](g);g.position.set(A[1],A[2],A[3]);g.scale.setScalar(A[4]);g.rotation.y=A[5];castAll(g);R[A[0]].add(g);btReg(g)}g.visible=h}
  let f=RG.fin;const h=on&&rgHas('sterzata');if(h&&!f){f=RG.fin=new THREE.Group();for(const s of[-1,1]){P('box',MS(0x2b2f36),.05,.24,.5,s*.8,.68,.3,f).rotation.x=-.3;P('box',GL(0x00e5ff),.03,.05,.5,s*.8,.81,.34,f).rotation.x=-.3}R.g.add(f);btReg(f)}if(f)f.visible=h;R.pad.visible=false}
@@ -193,8 +194,8 @@ function rgBase(kind){if(RGS.b[kind])return RGS.b[kind];const g=new THREE.Group(
  castAll(g,true);scene.add(g);btReg(g);g.visible=false;RGS.b[kind]=g;return g}
 function rgRouteModel(k,g){if(k==='armeria'){const m=weaponModel('ventaglio',3),b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3()),c=b.getCenter(new V3());m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(1.05/Math.max(s.x,s.y,s.z));g.add(w)}
  else if(k==='santuario'){P('tor',ZG(0xffe0a0),1,1,1.4,0,0,0,g);P('oct',ZG(0xfff6e6),.3,.6,.3,0,0,0,g);for(const s of[-1,1])P('oct',ZG(0x7fd0c8),.12,.3,.12,s*.72,0,0,g)}
- else{P('box',ZM(0x8a4f28,.8),1,.6,.7,0,-.1,0,g);P('box',ZM(0xffc83d,.4,.4),1.05,.12,.74,0,.05,0,g);P('box',ZG(0xffe23a),.2,.24,.06,0,-.05,.37,g);for(let i=0;i<4;i++)P('cyl',ZG(0xffc83d),.26,.07,.26,-.3+i*.2,.28+i%2*.06,0,g)}}
-function rgModel(o,g){if(o.k==='item'){const m=new THREE.Group();RGD[o.id](m);m.rotation.y=o.id==='paperella'||o.id==='salvadanaio'?Math.PI:0;g.add(m)}
+ else{/* elmo spaccato di un caduto da cui salgono tre essenze */P('sph',ZM(0x6a5a58,.6,.2),.95,.62,.9,0,-.24,0,g);P('box',ZM(0x140a07,.8),.6,.12,.3,0,-.18,.34,g);P('cyl',ZM(0x2e1810,.8),1.2,.1,1.1,0,-.5,0,g);[[-.3,.2,.7],[.05,.42,1],[.34,.14,.6]].forEach(q=>{P('oct',ZG(0x6a7aff),.24*q[2],.5*q[2],.24*q[2],q[0],q[1],0,g);P('oct',ZG(0xfff6e6),.12*q[2],.26*q[2],.12*q[2],q[0],q[1]-.03,.09,g)})}}
+function rgModel(o,g){if(o.k==='item'){const m=new THREE.Group();RGD[o.id](m);m.rotation.y=o.id==='paperella'||o.id==='barattolo'?Math.PI:0;g.add(m)}
  else if(o.k==='weapon'){const m=weaponModel(o.id,o.lvl),b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3()),c=b.getCenter(new V3());m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(1.12/Math.max(s.x,s.y,s.z));g.add(w)}
  else rgRouteModel(o.id,g);zMark(castAll(g))}
 function rgStageOn(kind,list){rgStageOff();RGS.kind=kind;RGS.t=0;const b=rgBase(kind);b.visible=true;const n=list.length,dx=kind==='bivio'?(n>2?2.05:2.5):1.9;
@@ -216,11 +217,11 @@ function rgPick(o){RG.kind=o.kind;RG.list=o.list;RG.sel=-1;RG.ok=o.ok;RG.skip=o.
 function rgCard(o,i){const on=RG.sel===i;let ic,nm,ds,ex='',rt='';
  if(o.k==='item'){const I=RGI[o.id];ic=I.ic;nm=rgT(I.n);ds=rgT(I.d);const c=RGC.filter(c=>c.a===o.id&&rgHas(c.b)||c.b===o.id&&rgHas(c.a));for(const x of c)ex+=`<em class="cmb">${$t('COMBO CON','COMBO WITH')} ${rgT(RGI[x.a===o.id?x.b:x.a].n).toUpperCase()}: ${rgT(x.d)}</em>`;if(on)ex+=`<i class="qt">${rgT(I.q)}</i>`}
  else if(o.k==='weapon'){const W=WEAPONS[o.id];nm=`${W.name}<u>Lv.${o.lvl}</u>`;ds=W.desc;const poor=SV.coins<o.pr;rt=`<span class="pr${poor?' no':''}"><i class="cn"></i>${NF(o.pr)}</span>`;const cw=rgWeapon();if(on&&cw)ex=`<em class="rep">${$t(`Sostituisce ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`,`Replaces your ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`)}</em>`}
- else{const Q=RGP[o.id],m=RGM[o.md];ic=Q.ic;nm=rgT(Q.n);ds=o.id==='deposito'?$t(`Subito ${NF(o.v)} monete, nessuna sosta.`,`${NF(o.v)} coins right away, no stop.`):rgT(Q.d);ex=`<em class="md ${m.c}"><b>${$t('POI','THEN')} ${rgT(m.n)}</b>${rgT(m.d)?' · '+rgT(m.d):''}</em>`}
+ else{const Q=RGP[o.id],m=RGM[o.md];ic=Q.ic;nm=rgT(Q.n);ds=o.id==='caduti'?$t(`Assorbi subito ${NF(o.v)} essenze, nessuna sosta.`,`Absorb ${NF(o.v)} essence right away, no stop.`):rgT(Q.d);ex=`<em class="md ${m.c}"><b>${$t('POI','THEN')} ${rgT(m.n)}</b>${rgT(m.d)?' · '+rgT(m.d):''}</em>`}
  return `<button type="button" class="pkr${on?' on':''}" data-i="${i}" aria-pressed="${on}" style="--c:${rgHex(o.col)};--i:${i}"><span class="pic">${o.k==='weapon'?ICON[o.id]:rgIcon(ic)}</span><span class="ptx"><b>${nm}</b><span>${ds}</span>${ex}</span>${rt}</button>`}
 function rgPickDraw(go){const o=RG.o,L=RG.list,s=RG.sel;ui('pkK').textContent=o.k;ui('pkT').textContent=o.t;ui('pkC').hidden=o.kind!=='armeria';ui('pkCn').textContent=NF(SV.coins);
  ui('pkL').innerHTML=L.map(rgCard).join('');ui('pkL').classList.toggle('go',!!go);const b=ui('pkB'),x=L[s];b.disabled=s<0;b.classList.toggle('off',s<0||x.k==='weapon'&&SV.coins<x.pr);
- b.innerHTML=s<0?$t('TOCCA PER SCEGLIERE','TAP TO CHOOSE'):x.k==='weapon'?(SV.coins<x.pr?$t(`MANCANO ${NF(x.pr-SV.coins)} MONETE`,`${NF(x.pr-SV.coins)} COINS SHORT`):$t('COMPRA','BUY')+' ▶'):x.k==='item'?$t('PRENDI','TAKE IT')+' ▶':$t('VAI','GO')+' ▶';
+ b.innerHTML=s<0?$t('TOCCA PER SCEGLIERE','TAP TO CHOOSE'):x.k==='weapon'?(SV.coins<x.pr?$t(`MANCANO ${NF(x.pr-SV.coins)} ESSENZE`,`${NF(x.pr-SV.coins)} ESSENCE SHORT`):$t('COMPRA','BUY')+' ▶'):x.k==='item'?$t('PRENDI','TAKE IT')+' ▶':$t('VAI','GO')+' ▶';
  const k=ui('pkX');k.hidden=!RG.skip;if(RG.skip)k.textContent=RG.skip.t}
 ui('pkL').addEventListener('click',e=>{const b=e.target.closest('.pkr');if(!b||state!=='pick'||RG.busy)return;audio();const i=+b.dataset.i;if(RG.sel===i){rgTake();return}RG.sel=i;SND.rg('sel');HAPT.play([6],1);const p=RGS.ped[i];if(p)fx.flash(p.g.position.x,1.8,p.g.position.z,p.col,1.4,.2);rgPickDraw()});
 ui('pkB').addEventListener('click',()=>{audio();rgTake()});
@@ -238,9 +239,9 @@ function rgWeapons(){const cur=rgWeapon(),l=Math.min(9,2+cycle),pool=WORDER.filt
  const L=pool.map((id,i)=>({k:'weapon',id,lvl:clamp(l+(i===2?1:i===1?0:-1),1,9),col:WEAPONS[id].col}));for(const o of L)o.pr=rgPrice(o.id,o.lvl);
  /* la prima arma della corsa e' sempre alla portata: la meno cara scende fino a quello che hai */
  if(!cur){const c=L.slice().sort((a,b)=>a.pr-b.pr)[0];c.pr=Math.min(c.pr,Math.max(10,Math.floor(SV.coins*.9/5)*5))}return L}
-function rgRoutes(){const noW=!rgWeapon(),n=cycle===0?2:Math.random()<.6?3:2;let ks=['armeria','santuario','deposito'];if(n===2){if(cycle===0||noW)ks=['armeria',Math.random()<.7?'santuario':'deposito'];else ks.splice(rint(0,2),1)}
+function rgRoutes(){const noW=!rgWeapon(),n=cycle===0?2:Math.random()<.6?3:2;let ks=['armeria','santuario','caduti'];if(n===2){if(cycle===0||noW)ks=['armeria',Math.random()<.7?'santuario':'caduti'];else ks.splice(rint(0,2),1)}
  ks.sort(()=>Math.random()-.5);const md=ks.map(k=>k==='santuario'?(Math.random()<.65?'duro':'normale'):k==='armeria'?(Math.random()<.4?'normale':Math.random()<.5?'calmo':'duro'):(Math.random()<.5?'calmo':'normale'));
- if(cycle===0)for(let i=0;i<md.length;i++)if(md[i]==='duro')md[i]='normale';return ks.map((id,i)=>({id,md:md[i],v:id==='deposito'?Math.round(130*PL.coin*(1+.25*cycle)/5)*5:0}))}
+ if(cycle===0)for(let i=0;i<md.length;i++)if(md[i]==='duro')md[i]='normale';return ks.map((id,i)=>({id,md:md[i],v:id==='caduti'?Math.round(130*PL.coin*(1+.25*cycle)/5)*5:0}))}
 
 /* voce di Zarko sulle combinazioni (rara): meglio una di cui hai gia' un pezzo */
 function rgRumor(){const have=run&&run.it||[],o=RGC.filter(c=>!rgCombo(c.a,c.b)),h=o.filter(c=>have.includes(c.a)||have.includes(c.b)),c=pick(h.length?h:o);if(!c)return '';const a=rgT(RGI[c.a].n),b=rgT(RGI[c.b].n);
@@ -252,7 +253,7 @@ function rgReward(){RG.got=cycle;run.of=run.of||{};const ids=rgDraw(3);if(!ids.l
 /* dopo Zarko: il mondo si svuota e si sceglie la strada */
 function rgPath(){clearWorld();enemies.length=0;S=0;tS=0;PP.fade=1;if(!run.rt)run.rt=rgRoutes();const L=run.rt.map(r=>({k:'route',id:r.id,md:r.md,v:r.v,col:RGP[r.id].col}));
  rgPick({kind:'bivio',k:$t(`DOPO IL GIRO ${cycle+1} DI ${RGN}`,`AFTER LOOP ${cycle+1} OF ${RGN}`),t:$t('Scegli la strada','Choose your road'),list:L,ok:o=>{run.md=o.md;
-  if(o.id==='deposito'){SV.coins+=o.v;SV.rc=(SV.rc||0)+o.v;run.coins+=o.v;SND.coinBig();setTimeout(()=>toast($t(`Convoglio abbandonato: +${NF(o.v)} monete`,`Abandoned convoy: +${NF(o.v)} coins`),'good'),500);rgNext()}
+  if(o.id==='caduti'){SV.coins+=o.v;SV.rc=(SV.rc||0)+o.v;run.coins+=o.v;setTimeout(()=>toast($t(`Campo dei caduti: +${NF(o.v)} essenze`,`Field of the Fallen: +${NF(o.v)} essence`),'good'),500);rgNext();for(let i=0;i<14;i++)SOUL.give(rnd(-4,4),rnd(0,.6),rnd(-12,-4),0,1)}
   else rgPlace(o.id)}})}
 function rgPlace(id){PP.fade=1;run.of=run.of||{};const key=id+cycle;
  if(id==='armeria'){let L=run.of[key];if(!L){L=run.of[key]=rgWeapons();runCk(cycle,1)}

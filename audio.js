@@ -889,7 +889,7 @@ const RGX={
  lance(){T({type:'sine',f:190,f2:44,d:.3,v:.12});N({d:.3,v:.07,q:['bandpass',2600,500,1]});T({type:'triangle',f:mf(88),f2:mf(64),d:.3,v:.03,rev:.5})},
 };
 const MKS={
- cash(){[0,.07].forEach((t,i)=>MT({t,f:i?2600:2000,d:.4,v:.03,rat:[1,2.4,3.8],rev:.2}));N({d:.06,v:.08,q:['bandpass',3000,0,2]});T({t:.12,type:'square',f:mf(91),d:.12,v:.025,q:['lowpass',6000]})},
+ cash(){N({d:.09,v:.05,q:['lowpass',900]});T({type:'sine',f:180,f2:95,d:.12,v:.05});[0,3,7].forEach((s,i)=>T({t:.3+i*.09,type:'sine',f:mf(74+s),d:.5,v:.02,rev:.5}))},
  tier(){[0,4,7,12,16].forEach((s,i)=>T({t:i*.07,type:'square',f:mf(76+s),d:.3,v:.03,q:['lowpass',6000],rev:.4}));MT({t:.35,f:mf(100),d:1,v:.02,rev:.5,rat:[1,2,3.01]})},
  reroll(){for(let i=0;i<6;i++)N({t:i*.05,d:.04,v:.06,q:['bandpass',rnd(600,1400),0,3]});T({type:'sawtooth',f:200,f2:500,d:.3,v:.015,q:['bandpass',900,0,3]});MT({t:.32,f:1500,d:.3,v:.02,rat:[1,2.3]})},
  sold(){T({type:'square',f:mf(84),d:.06,v:.025,q:['lowpass',5000]});T({t:.06,type:'square',f:mf(91),d:.18,v:.025,q:['lowpass',5000],rev:.3})},
@@ -1023,14 +1023,6 @@ const S={
   for(let i=0;i<3+s*5;i++)N({t:o+.05+Math.random()*(.25+s*.35),d:.025,v:.05*v,q:['highpass',2800],pan:p+rnd(-.35,.35)});
  },
  crate(x,z,rare){const v=att(z),p=P(x),r=rp(.1);N({d:.12,v:.16*v,q:['bandpass',900*r,0,1.5],pan:p});T({type:'triangle',f:260*r,f2:110,d:.1,v:.1*v,pan:p});for(let i=0;i<6;i++)N({t:.04+i*.035+Math.random()*.03,d:.03,v:.05*v,q:['bandpass',rnd(1200,2800),0,3],pan:p+rnd(-.3,.3)});grains(5,.5,{t:.2,v:.02*v,pan:p,q:['bandpass',rnd(600,1200),0,4]});if(rare){MT({f:1800,d:.8,v:.025,rev:.5,rat:[1,2,3.01,4.2]});tinkle(8,.6,p,.012)}if(rare){[0,4,7,12].forEach((s,i)=>T({t:i*.06,type:'square',f:mf(84+s),d:.18,v:.025,rev:.4,q:['lowpass',5000]}))}},
- /* raccolta moneta. Le raccolte nello stesso istante (aspirazione dopo il boss, monete arrivate insieme) non si sommano in un
-    solo clic schiacciato dal compressore: si mettono in fila ogni 38 ms (massimo ~0,9 s di coda) e salgono di nota come un arpeggio */
- coin(n,k){if(!ready)return;k=k||1;const now=ctx.currentTime;if(COINQ.t<now)COINQ.t=now;const d=COINQ.t-now;if(d>.9)return;COINQ.t+=.038;
-  const m=79+(n<=10?COINL[n]:24-(n%2)*3);MT({t:.01+d,f:mf(m+12)*rp(.02),d:.25,v:.008*k,rat:[1,2.7]});T({t:d,type:'square',f:mf(m),d:.06,v:.028*k,q:['lowpass',6000]});T({t:.055+d,type:'square',f:mf(m+7),d:.18,v:.028*k,q:['lowpass',6000],rev:.12})},
- /* moneta del premio che arriva al contatore */
- coinIn(){if(!ok('ci',40))return;T({type:'square',f:mf(91+(Math.random()*3|0)*2),d:.05,v:.022,q:['lowpass',7000]});MT({t:.01,f:mf(103),d:.12,v:.006,rat:[1,2.7]})},
- coinRare(t){const st=[[0],[0],[0,7,12],[0,4,7,12],[0,4,7,12,16,19,24]][t]||[0];st.forEach((s,i)=>T({t:i*.05,type:'square',f:mf(84+s),d:.16+.02*t,v:.026,q:['lowpass',6500],rev:.15+t*.04}));if(t>=3)MT({t:st.length*.05,f:mf(96+t),d:.6,v:.012,rat:[1,2.7,5.4],rev:.3})},
- coinBig(){[0,4,7,12,16].forEach((s,i)=>T({t:i*.055,type:'square',f:mf(79+s),d:.2,v:.03,q:['lowpass',6000],rev:.2}))},
  hurt(heavy){N({d:.22,v:.22,q:['lowpass',2000,260],dst:true});T({type:'sawtooth',f:170,f2:55,d:.22,v:.1,dst:true});MT({f:rnd(400,600),d:.3,v:.03,rev:.15});if(heavy){T({type:'sine',f:70,f2:30,d:.4,v:.25});tinkle(4,.4,0,.01)}},
  shield(){T({type:'sine',f:1400,f2:700,d:.3,v:.05,vib:[28,60],rev:.35});N({d:.12,v:.04,q:['highpass',4000]})},
  reflect(){T({type:'triangle',f:900,f2:2400,d:.12,v:.04,rev:.3})},
@@ -1053,7 +1045,8 @@ const S={
  select(i){T({type:'square',f:mf(72+i*2),d:.04,v:.03,q:['lowpass',4000]});N({t:.03,d:.05,v:.06,q:['bandpass',1800,0,3]});T({t:.06,type:'triangle',f:mf(84+i*2),d:.08,v:.03})},
  ui(){T({type:'square',f:1180,d:.03,v:.02,q:['lowpass',5000]})},
  tab(){T({type:'triangle',f:700,f2:1050,d:.06,v:.035})},
- buy(){for(let k=0;k<4;k++)MT({t:k*.04,f:rnd(2600,3400),d:.15,v:.01,rat:[1,2.7]});T({type:'square',f:mf(88),d:.06,v:.03});T({t:.06,type:'square',f:mf(95),d:.25,v:.03,rev:.2});N({d:.05,v:.05,q:['highpass',5000]})},
+ /* acquisto: l'essenza versata nell'alambicco (soffio che scende, bolle, nota di vetro) */
+ buy(){N({d:.5,a:.05,v:.04,q:['bandpass',2600,700,2]});T({type:'sine',f:mf(81),f2:mf(69),d:.4,v:.04,rev:.4});for(let k=0;k<5;k++)T({t:.08+k*.06,type:'sine',f:rnd(500,900),f2:rnd(1000,1500),d:.07,v:.022});T({t:.4,type:'triangle',f:mf(76),d:.35,v:.03,rev:.5})},
  deny(){T({type:'square',f:150,d:.16,v:.05,q:['lowpass',1200]});T({type:'square',f:142,d:.16,v:.04,q:['lowpass',1200]})},
  repair(i){for(let k=0;k<5;k++)N({t:i*.16+k*.07,d:.025,v:.06,q:['bandpass',rnd(2500,3500),0,6]});MT({t:i*.16+.32,f:rnd(600,800),d:.3,v:.025,rev:.2});T({t:i*.16+.38,type:'triangle',f:mf(88+i*2),d:.3,v:.035,rev:.3})},
  toast(type){const m=type==='good'?[84,91]:type==='bad'?[76,69]:type==='warn'?[79,79]:[84,88];T({type:'square',f:mf(m[0]),d:.05,v:.018,q:['lowpass',5000]});T({t:.06,type:'square',f:mf(m[1]),d:.08,v:.018,q:['lowpass',5000]})},
@@ -1092,7 +1085,6 @@ const S={
   else if(type==='corazzato'){if(!ok('ib3',380))return;for(let i=0;i<3;i++)MT({t:i*.08,f:rnd(220,320),d:.08,v:.015*v,pan:p,rat:[1,2.3]});N({d:.3,v:.03*v,q:['lowpass',180],pan:p})}
   else if(type==='bombarda'){if(!ok('ib4',300))return;N({d:.3,v:.03*v,q:['bandpass',140,0,4],pan:p,a:.05})}
   else if(type==='torretta'){if(!ok('ib5',500))return;T({type:'sawtooth',f:rnd(300,500),f2:rnd(500,700),d:.15,v:.008*v,pan:p,q:['lowpass',1500]})}},
- magnet(){if(!ok('mg',160))return;T({type:'sine',f:rnd(1600,2200),f2:3200,d:.12,v:.016,rev:.3})},
  hop(){T({type:'sine',f:180,f2:420,d:.12,v:.03});T({t:.24,type:'sine',f:120,f2:60,d:.1,v:.06});N({t:.24,d:.05,v:.04,q:['lowpass',800]})},
  alarm(){T({type:'square',f:mf(81),d:.08,v:.012,q:['lowpass',3000]});T({t:.1,type:'square',f:mf(77),d:.08,v:.012,q:['lowpass',3000]})},
  shipLift(){N({d:2.4,v:.14,a:.6,q:['lowpass',300,3000],rev:.3});T({type:'sawtooth',f:60,f2:260,d:2.2,v:.04,a:.5,q:['lowpass',500,2000]});N({d:.4,v:.08,q:['highpass',3000,800]})},
@@ -1118,8 +1110,7 @@ const S={
   done(){[0,4,7,12,16].forEach((s,i)=>T({t:i*.08,type:'square',f:mf(72+s),d:.5,v:.035,q:['lowpass',5000],rev:.35,dl:.25}));T({t:.4,type:'triangle',f:mf(96),d:1,v:.03,rev:.5})}
  }
 };
-const COINQ={t:0},COINL=[0,2,4,7,9,12,14,16,19,21,24];
-const GAIN={es:2.6,mk:1.8,ar:1.5,ax:1.6,bx:1.6,danger:1.6,hit:2.6,crate:2.2,coin:2.3,coinIn:2,coinRare:1.8,eshot:4.5,whizz:5,whoosh:2.5,idle:5,ui:4,blip:5,magnet:4,casing:2,tread:3,count:3,buy:1.8,deny:2,gate:2,toast:3,select:2.5,tab:3,jam:1.5,servo:4,coinBounce:3,hop:2,alarm:3,droneBack:2,drone:2,reflect:2,shield:2,land:1.3,warp:2,shell:1.5,backfire:1.2,shopBell:1.6,mercHappy:2.5,fall:2.5,lvup:1.6,armor:1.5,planet:2,pause:2,heartbeat:1.4};
+const GAIN={es:2.6,mk:1.8,ar:1.5,ax:1.6,bx:1.6,danger:1.6,hit:2.6,crate:2.2,rg:1.5,eshot:4.5,whizz:5,whoosh:2.5,idle:5,ui:4,blip:5,casing:2,tread:3,count:3,buy:1.8,deny:2,gate:2,toast:3,select:2.5,tab:3,jam:1.5,servo:4,coinBounce:3,hop:2,alarm:3,droneBack:2,drone:2,reflect:2,shield:2,land:1.3,warp:2,shell:1.5,backfire:1.2,shopBell:1.6,mercHappy:2.5,fall:2.5,lvup:1.6,armor:1.5,planet:2,pause:2,heartbeat:1.4};
 const GSHOT={criogeno:3,fulmine:1.4,acido:3,boomerang:2.6,aculei:3.6,mine:1.6,fiamma:4,meteora:1.5,doppietta:1,gatling:2.8,buconero:1.4,prisma:5,sonico:1,cristallo:2.2,blaster:2.4,ventaglio:2.4,ricerca:2.2,drone:4,mortaio:1.5,perforante:.85,dmissile:2};
 const GDIE={mantide:2.2,sporangio:2,sporina:3,carnivora:2,magmite:1.6,golem:.8,fenice:1.6,spettro:2,obelisco:1.2,occhio:1.4,scarabeo:2.4,sciame:3.4,corazzato:.8,bombarda:.7};
 for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||k==='init'||k==='_lab'||k==='setPrefs'||k==='_ctx'||k==='suspend'||k==='_g')continue;

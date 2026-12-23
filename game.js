@@ -61,7 +61,7 @@ const ARMORS={
  rottame:{name:'Scocca Rottamaia',pl:0,price:500,def:.08,hp:20,col:[0x504b46,0xd9822b],glow:0xffb347,
   tag:'Lamiere di guerra saldate a mano',
   lore:'Gli scavatori di Ferrox la saldano con le lamiere dei mezzi caduti nella guerra delle miniere. Ogni pezza porta inciso un nome: chi la indossa si porta dietro tutto il convoglio.',
-  pas:'Elettrocalamita: la bobina sul retro strappa più monete ai nemici (+20%)'},
+  pas:'Elettrocalamita: la bobina sul retro strappa più essenza ai nemici (+20%)'},
  brina:{name:'Rifrattore Boreale',pl:1,price:1400,def:.1,hp:30,col:[0xd8e6f4,0x1f4a8a],glow:0x9ff3ff,
   tag:'Lenti d’osservatorio tagliate nel ghiaccio eterno',
   lore:'Gli astronomi di Nivalis tagliavano le lenti dei telescopi nel ghiaccio eterno, che non si scioglie e non si scheggia. Quando gli osservatori finirono sotto la neve, le squadre di soccorso smontarono le lenti e le montarono sui loro mezzi: imbottiture contro il gelo, fari da bufera e, davanti al muso, un prisma che raccoglie la luce dell’aurora finché non diventa abbastanza densa da fermare qualunque cosa. Una volta sola. Poi bisogna aspettare.',
@@ -80,7 +80,7 @@ const ARMORS={
   pas:'Non ancora: una volta per giro, un colpo che ti ucciderebbe ti lascia a 1 PV; per 2,5 s sei intoccabile e una croce di luce esplode intorno a te colpendo i nemici vicini'}
 };
 const AORDER=Object.keys(ARMORS);
-const GADGETS={chiave:{name:'Chiave a impulsi',pl:0,price:700,desc:'Apre i varchi verso le diramazioni ricche'},
+const GADGETS={chiave:{name:'Chiave a impulsi',pl:0,price:700,desc:'Apre i varchi verso le diramazioni'},
  scanner:{name:'Scanner tattico',pl:2,price:1400,desc:'Mostra la barra della vita sopra i nemici'}};
 /* ogni pianeta ha la sua chiave: vale solo sul pianeta dove la compri (SV.keys[pianeta]) */
 const hasKey=()=>!!(SV.keys&&SV.keys[SV.planet]),keyName=i=>$t('Chiave di '+PLANETS[i==null?SV.planet:i].name,PLANETS[i==null?SV.planet:i].name+' Key');
@@ -134,8 +134,8 @@ const RGI={
   ic:'<path d="M7 3v7a5 5 0 0 0 10 0V3M12 15v6"/><path d="m13 5-3 4h3l-2 3"/>'},
  nocciolo:{f:'r',col:0xff8a3d,w:1,p:190,n:['Nocciolo instabile','Unstable Core'],d:['I nemici distrutti esplodono e feriscono i vicini.','Destroyed enemies explode and hurt those nearby.'],q:['Non agitare.','Do not shake.'],
   ic:'<circle cx="12" cy="12" r="3.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'},
- salvadanaio:{f:'b',col:0xffb3c6,w:1,p:160,n:['Salvadanaio armato','Loaded Piggy Bank'],d:['Le monete dei nemici distrutti diventano schegge contro il più vicino.','Coins from destroyed enemies turn into shards aimed at the nearest foe.'],q:['Il risparmio è una cosa seria.','Saving is serious business.'],
-  ic:'<path d="M4 12c0-3.500 3.500-5.500 8-5.500 5 0 8 2.500 8 5.500 0 2-1 3.500-2.500 4.500V20h-3v-2h-5v2h-3v-3C5 16 4 14 4 12z"/><path d="M10 6.500h4M20 11h2"/><circle cx="8" cy="11" r=".6"/>'},
+ barattolo:{f:'b',col:0xcbb8ff,w:1,p:160,n:['Barattolo goloso','Greedy Jar'],d:['L’essenza dei nemici distrutti diventa schegge contro il più vicino.','Essence from destroyed enemies turns into shards aimed at the nearest foe.'],q:['Ha sempre fame. Tieni via le dita.','Always hungry. Mind your fingers.'],
+  ic:'<path d="M7 7h10v2l1.500 2v9h-13v-9L7 9z"/><path d="M8 4h8v3H8zM6 14l2 2 2-2 2 2 2-2 2 2 2-2"/><path d="M9.500 11.500v.2M14.500 11.500v.2"/>'},
  custodi:{f:'c',col:0xdff6ff,w:.9,p:210,n:['Luci custodi','Guardian Lights'],d:['Due luci ti girano attorno: fermano i colpi e feriscono chi si avvicina.','Two lights orbit you: they stop shots and hurt anyone close.'],q:['Non dormono mai.','They never sleep.'],
   ic:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5"/><circle cx="3" cy="10" r="1.800" fill="currentColor"/><circle cx="21" cy="14" r="1.800" fill="currentColor"/>'},
  cuore:{f:'c',col:0xff7ac0,w:.35,p:320,n:['Cuore di riserva','Spare Heart'],d:['Una volta sola: se vieni distrutto, torni con metà della vita.','Once only: if you are destroyed, you return with half your health.'],q:['Nella scatola c’è scritto: aprire dopo.','The box says: open later.'],
@@ -159,7 +159,7 @@ const RGI={
 const RGC=[
  {a:'brace',b:'nocciolo',n:['Reazione a catena','Chain Reaction'],d:['le esplosioni sono più larghe e incendiano','explosions are wider and set fires']},
  {a:'lacrima',b:'tuono',n:['Superconduttore','Superconductor'],d:['i fulmini fanno il doppio ai nemici rallentati e ne colpiscono 5','lightning deals double to slowed foes and hits 5']},
- {a:'salvadanaio',b:'paperella',n:['Stormo d’oro','Golden Flock'],d:['ogni 8 nemici distrutti parte una paperella','every 8 kills launch a duck']},
+ {a:'barattolo',b:'paperella',n:['Stormo goloso','Greedy Flock'],d:['ogni 8 nemici distrutti parte una paperella','every 8 kills launch a duck']},
  {a:'palla',b:'prisma',n:['Sala degli specchi','Hall of Mirrors'],d:['al primo rimbalzo la pallina si sdoppia','the ball splits in two on its first bounce']},
  {a:'custodi',b:'silenzio',n:['Veglia','Vigil'],d:['mentre carichi le luci si allargano e raddoppiano il danno','while you charge, the lights spread and deal double']},
  {a:'sterzata',b:'cartello',n:['Testacoda','Spin-out'],d:['ogni sterzata lancia tre onde invece di una','every swerve launches three waves instead of one']},
@@ -168,20 +168,19 @@ const RGC=[
 ];
 /* luoghi tra un giro e l'altro */
 const RGP={
- armeria:{col:0xffb000,n:['Armeria abbandonata','Abandoned Armory'],d:['Un’arma su tre, a pagamento.','One weapon of three, for coins.'],
+ armeria:{col:0xffb000,n:['Armeria abbandonata','Abandoned Armory'],d:['Un’arma su tre, in cambio di essenze.','One weapon of three, for essence.'],
   ic:'<path d="M3 9h13l2-2h3v6h-8l-1 3H8l-1 4H3z"/><path d="M7 6h7"/>'},
  santuario:{col:0xffe0a0,n:['Santuario celeste','Celestial Shrine'],d:['Ripara il 40% e dà un oggetto su tre.','Heals 40% and gives one item of three.'],
   ic:'<ellipse cx="12" cy="5" rx="6" ry="2.200"/><path d="M5 21V11M19 21V11M3 21h18M9 21v-6a3 3 0 0 1 6 0v6"/>'},
- deposito:{col:0xffe23a,n:['Convoglio abbandonato','Abandoned Convoy'],d:['Monete subito, senza fermarsi.','Coins right away, no stop.'],
-  ic:'<path d="M3 8h18v11H3zM3 12h18M9 8V5h6v3"/><circle cx="12" cy="15.500" r="1.500"/>'},
+ caduti:{col:0xcbb8ff,n:['Campo dei caduti','Field of the Fallen'],d:['Assorbi essenze, senza fermarti.','Absorb essence, no stop.'],
+  ic:'<path d="M12 3c3 4 4.500 6.300 4.500 8.700a4.500 4.500 0 0 1-9 0C7.500 9.300 9 7 12 3z"/><path d="M4 21c.5-3 2-4.500 4-5M20 21c-.5-3-2-4.500-4-5M3 21h18"/>'},
 };
 const RGM={
- calmo:{hp:.85,dmg:.9,coin:.85,c:'ok',n:['GIRO CALMO','CALM LOOP'],d:['monete −15%','coins −15%']},
+ calmo:{hp:.85,dmg:.9,coin:.85,c:'ok',n:['GIRO CALMO','CALM LOOP'],d:['essenze −15%','essence −15%']},
  normale:{hp:1,dmg:1,coin:1,c:'',n:['GIRO NORMALE','NORMAL LOOP'],d:['','']},
- duro:{hp:1.18,dmg:1.18,coin:1.5,c:'bad',n:['GIRO DURO','HARD LOOP'],d:['monete +50%','coins +50%']},
+ duro:{hp:1.18,dmg:1.18,coin:1.5,c:'bad',n:['GIRO DURO','HARD LOOP'],d:['essenze +50%','essence +50%']},
 };
 /*RG_DATA_END*/
-const SAYS=['Merce fresca dalla nebulosa, cingolato!','Pago in contanti, vendo in contanti. Niente crediti.','Questa corazza ha visto tre supernove. Come nuova.','Le scaglie si rinnovano, le monete no. Spendi bene.','Ho attraversato mezza galassia per questo carico.','Il prossimo giro sarà più duro. Lo sento nella coda.'];
 const ICON={
  blaster:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="9" width="10" height="7" rx="2"/><path d="M14 12.5h6M7 16v3"/></svg>',
  ventaglio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20 4 6M12 20 8 4M12 20V3M12 20l4-16M12 20l8-14"/></svg>',
@@ -230,16 +229,16 @@ if(!SV.runSpeeds||typeof SV.runSpeeds!=='object'||Array.isArray(SV.runSpeeds))SV
 if(SV.lang!=='it'&&SV.lang!=='en')SV.lang=(SV.earned||SV.kills||SV.coins)?'it':(/^it\b/i.test(navigator.language||'')?'it':'en');
 let EN=SV.lang==='en';
 const $t0=(a,b)=>[a,b];const $t=(it,en)=>EN?en:it,NF=n=>Math.round(n).toLocaleString(EN?'en-US':'it-IT');
-/* SOLO SVILUPPO: 50.000 monete una tantum per provare il gioco. Mettere DEV_GOLD=0 prima del rilascio. */
+/* SOLO SVILUPPO: 50.000 essenze una tantum per provare il gioco. Mettere DEV_GOLD=0 prima del rilascio. */
 const DEV_GOLD=0;if(DEV_GOLD&&!SV.devGold){SV.coins+=DEV_GOLD;SV.devGold=1;save()}
-/* SOLO SVILUPPO: 200.000 monete e tutte le armi al livello 5 (una tantum). Mettere DEV_KIT=false prima del rilascio. */
+/* SOLO SVILUPPO: 200.000 essenze e tutte le armi al livello 5 (una tantum). Mettere DEV_KIT=false prima del rilascio. */
 const DEV_KIT=false;if(DEV_KIT&&!SV.devKit){SV.coins+=200000;for(const id in WEAPONS){const w=SV.weapons[id];if(!w)SV.weapons[id]={lvl:5,xp:0,cond:100};else if(w.lvl<5){w.lvl=5;w.xp=0;w.cond=100}}SV.devKit=1;save()}
 /* SOLO SVILUPPO: blaster riportato al livello 1 (una tantum) per provare le evoluzioni. */
 if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp:0,cond:100};SV.devBl1=1;save()}
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='2.0.0-prova2 · 2026-12-23';
+const VERSION='2.0.0-prova3 · 2026-12-23';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -260,7 +259,7 @@ let runSpeed=1;
 const advLoop=p=>Math.min(3,Math.max(1,(SV.best[p]||0)-2)),advOn=p=>false;/* roguelite: ogni corsa parte dal giro 1 */
 function renderStartAt(un){const el=ui('startAt'),p=SV.planet,a=advLoop(p);el.hidden=true;return;const on=advOn(p);
  ui('stAdvN').textContent=$t(`GIRO ${a}`,`LOOP ${a}`);el.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.st==='1')===on)));
- ui('startHint').textContent=on?$t(`Parti dal giro ${a}: l'Ascesa resta al giro 5, le monete dei giri saltati non si guadagnano.`,`Start at loop ${a}: the Ascent is still at loop 5, skipped loops earn no coins.`):$t('Dal giro 1 guadagni tutte le monete del percorso.','From loop 1 you earn every coin along the way.')}
+ ui('startHint').textContent=on?$t(`Parti dal giro ${a}: l'Ascesa resta al giro 5, le essenze dei giri saltati non si guadagnano.`,`Start at loop ${a}: the Ascent is still at loop 5, skipped loops earn no essence.`):$t('Dal giro 1 guadagni tutte le essenze del percorso.','From loop 1 you earn all the essence along the way.')}
 function renderRunSpeed(){
  const p=SV.planet,eligible=canFast(p),speed=selectedSpeed(p);
  for(const b of ui('runSpeed').querySelectorAll('[data-speed]')){
@@ -276,7 +275,7 @@ const DEV_MAX=false;if(DEV_MAX&&!SV.devMax){for(const id in ARMORS)if(id!=='tela
 /* ================= THREE ================= */
 const canvas=$('#c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'default'});
-/* il canale alfa del fotogramma porta dei marcatori (monete 0.5, chiosco di Zarko 0.75) che la palette legge:
+/* il canale alfa del fotogramma porta dei marcatori (tavolozza extra 0.25, chiosco di Zarko 0.75) che la palette legge:
  le fusioni (additive o trasparenti) cambiano solo il colore, mai l'alfa, cosi' i marcatori restano esatti */
 {const gl=renderer.getContext(),bfs=gl.blendFuncSeparate.bind(gl);gl.blendFunc=(a,b)=>bfs(a,b,gl.ZERO,gl.ONE);gl.blendFuncSeparate=(a,b)=>bfs(a,b,gl.ZERO,gl.ONE)}
 renderer.setPixelRatio(1);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.BasicShadowMap;
@@ -301,8 +300,8 @@ const PALW=[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x5a0a0a,0xb01
   const mk=(u,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:f,depthTest:false,depthWrite:false});
   PP.mB=mk({t:{value:null},px:{value:new THREE.Vector2()},th:{value:1}},'uniform sampler2D t;uniform vec2 px;uniform float th;varying vec2 vUv;void main(){vec3 c=(texture2D(t,vUv+px*vec2(-.5,-.5)).rgb+texture2D(t,vUv+px*vec2(.5,-.5)).rgb+texture2D(t,vUv+px*vec2(-.5,.5)).rgb+texture2D(t,vUv+px*.5).rgb)*.25;float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th+.55,l);gl_FragColor=vec4(c,1.);}');
   PP.mBl=mk({t:{value:null},dir:{value:new THREE.Vector2()}},'uniform sampler2D t;uniform vec2 dir;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227027;c+=texture2D(t,vUv+dir*1.3846).rgb*.3162162;c+=texture2D(t,vUv-dir*1.3846).rgb*.3162162;c+=texture2D(t,vUv+dir*3.2307).rgb*.0702702;c+=texture2D(t,vUv-dir*3.2307).rgb*.0702702;gl_FragColor=vec4(c,1.);}');
-  PP.mC=mk({tS:{value:null},tA:{value:null},tC:{value:null},pal:{value:PALW.map(c=>new THREE.Color(c))},bs:{value:1},ca:{value:0},vig:{value:.42},sat:{value:1.18},con:{value:1.12},spread:{value:.17},tint:{value:new THREE.Color(1,1,1)},low:{value:0},fl:{value:0},flc:{value:new THREE.Color(1,1,1)},gw:{value:new THREE.Vector4()},npal:{value:0},gwc:{value:new THREE.Color()},cp:{value:[0,1,2,3,4].map(()=>new THREE.Color())},op:{value:OCEANPAL0.map(c=>new THREE.Color(c))},sp:{value:SHOPPAL.map(c=>new THREE.Color(c))},gwd:{value:0},time:{value:0},fade:{value:0},tD:{value:null},ol:{value:0},nf:{value:new THREE.Vector2(.3,280)},px:{value:new THREE.Vector2()},exp:{value:1}},
-   `uniform sampler2D tS,tA,tC,tD;uniform vec3 pal[16],cp[5],sp[22],op[6];uniform float bs,ca,vig,sat,con,spread,low,fl,time,fade,ol,exp;uniform vec2 nf,px;uniform vec3 tint,flc,gwc;uniform vec4 gw;uniform float gwd,npal;varying vec2 vUv;
+  PP.mC=mk({tS:{value:null},tA:{value:null},tC:{value:null},pal:{value:PALW.map(c=>new THREE.Color(c))},bs:{value:1},ca:{value:0},vig:{value:.42},sat:{value:1.18},con:{value:1.12},spread:{value:.17},tint:{value:new THREE.Color(1,1,1)},low:{value:0},fl:{value:0},flc:{value:new THREE.Color(1,1,1)},gw:{value:new THREE.Vector4()},npal:{value:0},gwc:{value:new THREE.Color()},op:{value:OCEANPAL0.map(c=>new THREE.Color(c))},sp:{value:SHOPPAL.map(c=>new THREE.Color(c))},gwd:{value:0},time:{value:0},fade:{value:0},tD:{value:null},ol:{value:0},nf:{value:new THREE.Vector2(.3,280)},px:{value:new THREE.Vector2()},exp:{value:1}},
+   `uniform sampler2D tS,tA,tC,tD;uniform vec3 pal[16],sp[22],op[6];uniform float bs,ca,vig,sat,con,spread,low,fl,time,fade,ol,exp;uniform vec2 nf,px;uniform vec3 tint,flc,gwc;uniform vec4 gw;uniform float gwd,npal;varying vec2 vUv;
    float ld(vec2 u){float z=texture2D(tD,u).x*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}
    float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
    float b4(vec2 a){return b2(.5*a)*.25+b2(a);}
@@ -319,7 +318,6 @@ const PALW=[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x5a0a0a,0xb01
     if(sh>.5){k0=sp[0];best=sp[0];for(int i=0;i<22;i++){vec3 e=c-sp[i];float dd=dot(e*e,vec3(.32,.5,.18));if(dd<bd){bd=dd;best=sp[i];}}}
     else for(int i=0;i<16;i++){vec3 e=c-pal[i];float dd=dot(e*e,vec3(.32,.5,.18));if(dd<bd){bd=dd;best=pal[i];}}
     if(mk>.2&&mk<.3){for(int i=0;i<6;i++){vec3 e=c-op[i];float dd=dot(e*e,vec3(.32,.5,.18));if(dd<bd){bd=dd;best=op[i];}}}/* santuari di Viridia (alfa 0.25): blu oceano fuori palette */
-    if(mk>.4&&mk<.6){for(int i=0;i<5;i++){vec3 e=c-cp[i];float dd=dot(e*e,vec3(.32,.5,.18));if(dd<bd){bd=dd;best=cp[i];}}}/* centro delle monete (alfa 0.5): colori di rarita' fuori palette */
     if(ol>.5){float d0=ld(vUv);if(d0<70.){float dm=max(max(ld(vUv+vec2(px.x,0.)),ld(vUv-vec2(px.x,0.))),max(ld(vUv+vec2(0.,px.y)),ld(vUv-vec2(0.,px.y))));if(dm-d0>max(.45,d0*.07))best=k0;}}
     if(gw.w>0.){vec2 q=(vUv-gw.xy)*vec2(px.y/px.x,1.);float g=exp2(-1.4427*dot(q,q)/(gw.z*gw.z));float m=gwd>.5?smoothstep(12.,20.,ld(vUv)):0.;float mb=m*(1.-smoothstep(.22,.42,dot(c0,vec3(.299,.587,.114))));best=mix(best,c0,mb)+gwc*(g*gw.w*(gwd>.5?m:.5));}/* sfondo dell'evoluzione: sfumatura continua senza palette ne' retinatura *//* luce morbida dopo la palette: nessun gradino */
     if(npal>.5)best=c0;/* solo diagnostica */
@@ -1971,7 +1969,7 @@ const ZAC={};const ZA=c=>ZAC[c]||(ZAC[c]=new THREE.MeshBasicMaterial({color:c,bl
 function zRnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 
 /* Zarko: geco spaziale, oste e mercante. Camicia hawaiana corallo a ibischi, occhialoni da pilota alzati sulla fronte
- (e' lui che guida la navicella), dente d'oro, catena con la moneta portafortuna, strofinaccio in spalla, dita a ventosa.
+ (e' lui che guida la navicella), dente d'oro, catena con un'ampolla di essenza, strofinaccio in spalla, dita a ventosa.
  r.arms/fore/hands = spalla/gomito/mano; r.frills = creste laterali; r.gog = occhialoni; r.eyes/pup/lids = occhi. */
 function buildLizard(){
  const lz=new THREE.Group(),r={};lz.userData.r=r;
@@ -1991,9 +1989,9 @@ function buildLizard(){
   P('box',cream,.02,.02,.02,sd*.115,.55,.28,TO)}
  P('box',shirt,.6,.52,.12,0,.6,-.215,TO);P('box',shirt,.52,.07,.5,0,.875,-.02,TO);
  for(let k=0;k<5;k++){const x=-.22+k*.11,y=.44+(k%2)*.2;P('sph',cream,.09,.09,.024,x,y,-.282,TO);P('sph',pink,.032,.032,.02,x,y,-.295,TO);P('box',leafD,.08,.022,.02,x+.06,y+.05,-.284,TO).rotation.z=.5}
- /* catena e moneta portafortuna */
+ /* catena e ampolla di essenza */
  for(let k=0;k<9;k++){const a=-1.15+k*.29;P('sph',gold,.035,.035,.035,Math.sin(a)*.17,.86-Math.cos(a)*.13+.12,.12+Math.cos(a)*.13,TO)}
- const md=P('cyl',gold,.14,.025,.14,0,.69,.3,TO);md.rotation.x=Math.PI/2-.12;P('cyl',ZM(0xff9a2a,.35,.3),.09,.03,.09,0,.69,.305,TO).rotation.x=Math.PI/2-.12;
+ const md=P('cyl',gold,.07,.05,.07,0,.76,.3,TO);md.rotation.x=Math.PI/2-.12;P('oct',ZG(0x6a7aff),.1,.16,.06,0,.67,.33,TO);
  /* strofinaccio sulla spalla sinistra */
  P('box',towel,.18,.035,.6,.31,.93,0,TO);P('box',towel,.18,.32,.035,.31,.78,.29,TO);for(const y of[.7,.76])P('box',stripe,.185,.025,.038,.31,y,.29,TO);P('box',towel,.18,.24,.035,.31,.82,-.3,TO);
  /* testa: cranio largo, muso, mascella mobile */
@@ -2039,7 +2037,7 @@ function buildLizard(){
 }
 /* Il chiosco: piattino volante in smalto crema con bordi di rame, luci da luna park, gondole motore in ottone,
  ponte in teak, bancone di bambu' con piano di noce e corrimano d'ottone, retrobottega con bottiglie retroilluminate,
- registratore di cassa d'epoca (cassetto, manovella e bandierina scattano a ogni vendita), bicchieri appesi,
+ alambicco delle essenze (valvola, stantuffo e livello si muovono a ogni vendita), bicchieri appesi,
  torce tiki, lucine a goccia, tetto di paglia a falde, insegna al neon, palma in vaso di terracotta. */
 function buildShop(){
  const g=new THREE.Group(),r={};g.userData.r=r;const rd=zRnd(7);
@@ -2091,22 +2089,22 @@ function buildShop(){
  P('box',walnutD,3.5,.5,.46,0,1.4,1.05,B);for(let k=0;k<13;k++){const x=-1.62+k*.27;P('cyl',bam,.13,.52,.13,x,1.41,1.3,B);for(const y of[1.24,1.55])P('cyl',bamD,.14,.025,.14,x,y+(k%2)*.04,1.3,B)}
  P('box',walnut,3.72,.08,.7,0,1.69,1.05,B);P('box',brass,3.74,.025,.03,0,1.72,1.41,B);P('box',ADDM(0xff9a2a),3.6,.022,.022,0,1.64,1.42,B);
  P('cyl',brass,.05,3.4,.05,0,1.24,1.5,B).rotation.z=Math.PI/2;for(const x of[-1.5,0,1.5])P('box',brass,.04,.1,.2,x,1.24,1.42,B);
- /* registratore di cassa d'epoca */
+ /* alambicco delle essenze (era il registratore di cassa): a ogni vendita la valvola gira, lo stantuffo esce e l'essenza sale nell'ampolla (r.regFlag) */
  const reg=r.reg=new THREE.Group();reg.position.set(-1.22,1.73,.98);reg.rotation.y=.18;B.add(reg);
- P('box',copper,.5,.17,.38,0,.085,0,reg);P('box',brass,.52,.02,.4,0,.17,0,reg);
- r.drawer=new THREE.Group();r.drawer.position.set(0,.07,.12);reg.add(r.drawer);P('box',walnut,.44,.1,.2,0,0,0,r.drawer);P('box',brass,.12,.025,.02,0,0,.105,r.drawer);
- const kb=new THREE.Group();kb.position.set(0,.25,.06);kb.rotation.x=-.5;reg.add(kb);P('box',brass,.46,.15,.2,0,0,0,kb);
- for(let i=0;i<12;i++)P('cyl',i===11?coral:cream,.045,.03,.045,-.15+(i%4)*.1,.085,-.06+Math.floor(i/4)*.06,kb);
- P('box',brass,.36,.16,.14,0,.36,-.09,reg);P('box',ZG(0xffc070),.26,.07,.02,0,.38,-.015,reg);for(const sd of[-1,1])P('sph',brass,.05,.05,.05,sd*.18,.45,-.09,reg);
- r.regFlag=new THREE.Group();r.regFlag.position.set(0,.44,-.1);reg.add(r.regFlag);P('box',ZM(0xffc83d,.4),.2,.1,.02,0,.06,0,r.regFlag);P('box',coral,.16,.02,.022,0,.06,0,r.regFlag);r.regFlag.scale.y=.01;
- r.crank=new THREE.Group();r.crank.position.set(.27,.12,0);reg.add(r.crank);P('box',brass,.03,.03,.22,.015,0,.08,r.crank);P('sph',coral,.06,.06,.06,.03,0,.19,r.crank);
+ P('cyl',copper,.46,.12,.46,0,.06,0,reg);P('cyl',brass,.5,.03,.5,0,.13,0,reg);P('cyl',walnut,.36,.06,.36,0,.17,0,reg);
+ P('cyl',ZA(0x3a3328),.34,.42,.34,0,.4,0,reg);P('cyl',brass,.37,.035,.37,0,.61,0,reg);P('cone',copper,.3,.2,.3,0,.72,0,reg);P('sph',brass,.08,.08,.08,0,.84,0,reg);
+ P('cyl',ZG(0x6a7aff),.24,.07,.24,0,.23,0,reg);P('oct',ZG(0xfff6e6),.08,.14,.08,0,.3,0,reg);
+ r.regFlag=new THREE.Group();r.regFlag.position.set(0,.22,0);reg.add(r.regFlag);P('cyl',ZG(0x6a7aff),.25,.34,.25,0,.17,0,r.regFlag);P('oct',ZG(0xfff6e6),.12,.26,.12,0,.18,.08,r.regFlag);r.regFlag.scale.y=.01;
+ const pp=P('cyl',brass,.05,.34,.05,.2,.74,0,reg);pp.rotation.z=-1.05;P('cyl',copper,.06,.44,.06,.36,.44,0,reg);
+ r.drawer=new THREE.Group();r.drawer.position.set(0,.07,.12);reg.add(r.drawer);P('cyl',brass,.07,.2,.07,0,0,.08,r.drawer).rotation.x=Math.PI/2;P('cyl',coral,.12,.04,.12,0,0,.19,r.drawer).rotation.x=Math.PI/2;
+ r.crank=new THREE.Group();r.crank.position.set(-.27,.3,0);reg.add(r.crank);P('tor',brass,.2,.2,.6,0,0,0,r.crank).rotation.y=Math.PI/2;P('box',brass,.03,.18,.03,0,0,0,r.crank);P('box',brass,.03,.03,.18,0,0,0,r.crank);
  r.regT=0;
- /* cocktail con ombrellino, noce di cocco con cannuccia, barattolo delle mance */
+ /* cocktail con ombrellino, noce di cocco con cannuccia, vasetto con un'essenza */
  const ck=new THREE.Group();ck.position.set(-.7,1.73,1.2);B.add(ck);
  P('cone',ZA(0x4a3a28),.2,.16,.2,0,.2,0,ck).rotation.x=Math.PI;P('cone',ZA(0x8a3a5a),.16,.1,.16,0,.22,0,ck).rotation.x=Math.PI;P('cyl',ZA(0x3a3328),.025,.13,.025,0,.06,0,ck);P('cyl',ZM(0xfff6e6,.2),.13,.015,.13,0,.005,0,ck);
  const um=P('cone',ZM(0xff7ac0,.7),.24,.07,.24,-.05,.4,.02,ck);um.rotation.z=.4;P('box',ZM(0xc08a40,.8),.012,.2,.012,-.02,.32,.02,ck).rotation.z=.4;P('sph',ZM(0xffc83d,.5),.05,.05,.05,.08,.29,.04,ck);
  const cc=new THREE.Group();cc.position.set(.42,1.73,1.24);B.add(cc);P('sph',ZM(0x8a4f28,.9),.22,.18,.22,0,.09,0,cc);P('cyl',cream,.16,.02,.16,0,.17,0,cc);P('box',coral,.018,.22,.018,.04,.26,0,cc).rotation.z=-.3;P('cone',ZM(0x9ad86a,.7),.12,.05,.12,-.05,.19,.05,cc).rotation.z=.3;
- const tj=new THREE.Group();tj.position.set(-1.6,1.73,1.24);B.add(tj);P('cyl',ZA(0x3a3328),.18,.22,.18,0,.11,0,tj);for(let i=0;i<5;i++)P('cyl',ZM(0xffc83d,.35,.4),.09,.02,.09,(i%2-.5)*.05,.03+i*.035,(i%3-1)*.03,tj).rotation.x=i*.4;
+ const tj=new THREE.Group();tj.position.set(-1.6,1.73,1.24);B.add(tj);P('cyl',ZA(0x3a3328),.18,.22,.18,0,.11,0,tj);P('oct',ZG(0x6a7aff),.09,.15,.09,0,.1,0,tj);P('oct',ZG(0xfff6e6),.05,.08,.05,.03,.12,.03,tj);
  /* sgabelli */
  for(const x of[-1.4,1.4]){P('cyl',brass,.06,.42,.06,x,1.35,1.72,B);P('cyl',dark,.26,.03,.26,x,1.16,1.72,B);P('cyl',coral,.38,.09,.38,x,1.58,1.72,B);P('cyl',ZM(0xc8502c,.7),.39,.025,.39,x,1.535,1.72,B);P('tor',brass,.24,.24,.6,x,1.4,1.72,B).rotation.x=Math.PI/2}
  /* casse di frutta e merce */
@@ -2334,10 +2332,9 @@ function calcDiff(){const m=RGM[run&&run.md]||RGM.normale,P=SV.planet;D={hp:rgPl
  const fl=SV.fl&&SV.fl[SV.planet];if(fl){if(cycle>fl.c)delete SV.fl[SV.planet];else if(cycle===fl.c)D.dmg*=1-Math.min(.3,Math.max(0,fl.n-2)*.1)}
  /* F7: difficolta' rilassata = meta' danno nemico */
  if(SV.relax)D.dmg*=.5}
-/* monete a 5 rarita': il valore medio resta quello di prima (economia invariata), cambia solo come e' distribuito */
-/* roguelite: niente monete da raccogliere. Ogni nemico ucciso vale coinVal() x le sue monete (d.coin); si accreditano subito, a schermo arrivano come scie di luce (SOUL) */
+/* ESSENZE (richiesta utente: niente monete ne' oro, ne' come parola ne' come immagine). Nel codice i nomi interni restano coins/coin.
+   Ogni nemico ucciso vale coinVal() x d.coin; si accreditano subito, a schermo arrivano come scie di luce (SOUL) */
 const coinVal=()=>Math.max(1,RGCOIN*PL.coin*(1+.03*cycle)*(RGM[run&&run.md]||RGM.normale).coin);
-const COINT=[{v:1,n:'Comune'},{v:5,n:'Non comune'},{v:10,n:'Rara'},{v:20,n:'Super rara'},{v:50,n:'Ultra rara'}];
 
 /* ================= AUDIO ================= */
 let hbN=0,lastShot=0,hbT=0;
@@ -2496,8 +2493,8 @@ function clearWorld(){
  gate.visible=false;walls.visible=false;shopM.visible=false;ship.st='off';groundTintGoal.setHex(0xffffff);
 }
 /* Corsa sospesa (richiesta utente): uscendo a meta' corsa la si riprende dall'inizio del giro in cui si era (punto di ripresa SV.rs, salvato a ogni inizio giro
-   e all'apertura della sosta); la corsa finisce solo con la sconfitta. Le monete raccolte nella corsa (SV.rc, gia' dentro SV.coins) si spendono da Zarko
-   durante la corsa ma arrivano nel portafoglio della home (bankC) solo a corsa finita (runEnd). */
+   e all'apertura della sosta); la corsa finisce solo con la sconfitta. Le essenze ottenute nella corsa (SV.rc, gia' dentro SV.coins) si spendono da Zarko
+   durante la corsa ma arrivano nel totale della home (bankC) solo a corsa finita (runEnd). */
 const bankC=()=>Math.max(0,SV.coins-(SV.rc||0));
 function spendC(c){SV.coins-=c;SV.rc=Math.max(0,(SV.rc||0)-c)}
 function runEnd(){SV.rs=null;delete SV.adv;SV.rc=0;SV.coins=0;SV.weapons={blaster:{lvl:1,xp:0,cond:100}};SV.sel='blaster';SV.keys={};SV.scan=0;SV.spent=0;SV.cap={};shownCoins=0;if(state!=='over')run=null;rgSync();save()}
@@ -2506,7 +2503,7 @@ const RGCP=o=>JSON.parse(JSON.stringify(o));
 function runCk(cyc,nx){if(!run)return;SV.rs={pl:SV.planet,cyc:cyc==null?cycle:cyc,nx:nx?1:0,hp:Math.max(1,Math.round(hp)),sh:Math.round(shield||0),run:RGCP(run),w:RGCP(SV.weapons),sel:SV.sel,co:SV.coins,keys:RGCP(SV.keys||{}),scan:SV.scan?1:0,spent:SV.spent||0,zb:RGCP(ZB.active||{}),rc:SV.coins,sp:runSpeed||1,obj:SV.obj?RGCP(SV.obj):null};save()}
 function startRun(){
  if(SV.rs&&SV.rs.dead)runEnd();const rs=SV.rs;if(rs){SV.planet=rs.pl;SV.coins=SV.rc=rs.co||0;SV.weapons=RGCP(rs.w||{blaster:{lvl:1,xp:0,cond:100}});delete SV.weapons.drone;SV.sel=rs.sel||'blaster';SV.keys=RGCP(rs.keys||{});SV.scan=rs.scan;SV.spent=rs.spent||0;if(rs.obj)SV.obj=RGCP(rs.obj);shownCoins=SV.coins}else{runEnd();SV.runs=(SV.runs||0)+1}
- run=rs?RGCP(rs.run):{coins:0,kills:0,t:0,it:[]};run.it=run.it||[];RG.got=-1;
+ run=rs?RGCP(rs.run):{coins:0,kills:0,t:0,it:[]};run.it=(run.it||[]).filter(k=>RGI[k]);if(run.rt&&run.rt.some(o=>!RGP[o.id]))run.rt=null;if(run.of)for(const k in run.of)if(Array.isArray(run.of[k]))for(const o of run.of[k])if(typeof o==='string'&&!RGI[o]){delete run.of[k];break}RG.got=-1;
  audio();clearWorld();applyPlanet(SV.planet);applyLook();
  SV.here=SV.planet;cycle=rs?rs.cyc:DEV_CYC;hp=rs?Math.min(maxHP(),rs.hp||maxHP()):maxHP();lastHp=hp;shield=rs?rs.sh||0:0;ZB.active=rs?JSON.parse(JSON.stringify(rs.zb||{})):{};ZB.pend={};zBst();R.x=R.tx=0;evoQ=[];rgReset();dying=0;timeScale=1;runSpeed=rs?rs.sp||1:selectedSpeed(SV.planet);syncRunSpeedHUD();
  /* si parte con l'arma scelta nella home; se e' scarica col ripiego. Tutto scarico: riserva d'emergenza del blaster
@@ -2626,9 +2623,9 @@ const SG=(()=>{const N=480,g=new THREE.PlaneGeometry(1,1),RA=new Float32Array(N)
 const sgGlow=(x,y,z,col,s,life,o)=>{const q={x,y,z,vx:0,vy:0,vz:0,life,s0:s,s1:0,c:CC(col),scroll:1};if(o)Object.assign(q,o);SG.add(q)};
 /* scintille dei colpi nemici: punti tondi che volano e cadono (stessa firma di fx.spark) */
 function sgSpark(x,y,z,col,n,sp){if(!SV.fx)n=Math.ceil(n*.5);const c=CC(col);for(let i=0;i<n;i++){const d=runit(),v=sp*rnd(.35,1);SG.add({x,y,z,vx:d.x*v,vy:Math.abs(d.y)*v*.8+v*.2,vz:d.z*v,g:10,drag:1.5,life:rnd(.22,.45),s0:rnd(.05,.08),s1:0,c,k:1.3,scroll:1})}}
-/* A1: prima corsa guidata su Ferrox (giocata, non letta): scarabei, monete, cassa; poi la corsa normale */
+/* A1: prima corsa guidata su Ferrox (giocata, non letta): scarabei, essenza, cassa; poi la corsa normale */
 const TUT={on:false,st:0,t:0,n:0,k0:0,c0:0,e:null};
-const TUTH=[[$t0('SPARA AGLI SCARABEI','SHOOT THE BEETLES')],[$t0('OGNI NEMICO UCCISO TI DÀ MONETE','EVERY KILL EARNS YOU COINS')],[$t0('DISTRUGGI LA CASSA','SMASH THE CRATE')],[$t0('PERFETTO! ORA TOCCA A TE','PERFECT! NOW IT’S YOUR TURN')]];
+const TUTH=[[$t0('SPARA AGLI SCARABEI','SHOOT THE BEETLES')],[$t0('OGNI NEMICO UCCISO TI DÀ LA SUA ESSENZA','EVERY KILL GIVES YOU ITS ESSENCE')],[$t0('DISTRUGGI LA CASSA','SMASH THE CRATE')],[$t0('PERFETTO! ORA TOCCA A TE','PERFECT! NOW IT’S YOUR TURN')]];
 function tutHint(i){const h=ui('tutH');if(i<0){h.hidden=true;return}h.textContent=$t(...TUTH[i][0]);h.hidden=false;retrig(h,'in')}
 function tutStart(){TUT.on=SV.tut!==1&&SV.tut!==2&&SV.planet===0&&!DEV_CYC;if(TUT.on&&!SV.tourD)SV.tourP=1;TUT.h0=0;TUT.st=0;TUT.t=0;TUT.n=0;TUT.e=null;if(!TUT.on)tutHint(-1)}
 function tutNext(){TUT.st++;TUT.t=0;TUT.n=0;TUT.k0=run.kills;TUT.c0=run.coins;tutHint(TUT.st);SND.blip();if(TUT.st===3)fx.ring(R.x,.05,0,0x00e5ff,3,.6)}
@@ -2637,19 +2634,18 @@ function tutTick(dt){TUT.t+=dt;const st=TUT.st;
  else if(st===1){if(TUT.n===0){spawnE('scarabeo',LANES[1],-38);spawnE('scarabeo',LANES[3],-41);TUT.n=1}if(run.kills-TUT.k0>=2&&!SOUL.n||TUT.t>8)tutNext()}
  else if(st===2){if(!TUT.e){TUT.e=spawnE('crate',LANES[1],-38)}if(TUT.e.dead||TUT.t>7)tutNext()}
  else if(st===3&&TUT.t>1.8){TUT.on=false;SV.tut=1;save();tutHint(-1);spawnT=.8}}
-const COINC=[0xd9921a,0xdfe6ee,0x3cd35a,0x9a4dff,0xff4fd8];if(PP.mC)PP.mC.uniforms.cp.value=COINC.map(c=>new THREE.Color(c));
-/* SCIE DI MONETE: alla morte di un nemico alcune luci dorate si staccano da lui, si allargano e corrono dentro il rover.
+/* SCIE DI ESSENZA: alla morte di un nemico alcune luci pallide si staccano da lui, si allargano e corrono dentro il rover.
    Pool fisso, disegno con SG (una sola draw call gia' esistente). Il valore e' gia' accreditato: SOUL.pend e' la parte che il contatore mostra solo all'arrivo. */
-const SOUL=(()=>{const N=26,A=[];for(let i=0;i<N;i++)A.push({on:0,t:0,T:1,x0:0,y0:0,z0:0,x1:0,y1:0,z1:0,v:0,s:1,e:0});const CW=new THREE.Color(0xffe9a8),CG=new THREE.Color(0xffc23d);let n=0;
+const SOUL=(()=>{const N=26,A=[];for(let i=0;i<N;i++)A.push({on:0,t:0,T:1,x0:0,y0:0,z0:0,x1:0,y1:0,z1:0,v:0,s:1,e:0});const CW=new THREE.Color(0xffffff),CG=new THREE.Color(0xa98cff);let n=0;
  return{pend:0,get n(){return n},
   give(x,y,z,v,k){let first=1;for(let i=0;i<k;i++){let o=null;for(const q of A)if(!q.on){o=q;break}if(!o)break;const a=rnd(0,6.283),d=rnd(.8,2);n++;o.on=1;o.t=-i*.045;o.T=rnd(.62,.86);o.x0=x;o.y0=y+.3;o.z0=z;o.x1=x+Math.cos(a)*d;o.y1=y+rnd(1.2,2.8);o.z1=z+Math.sin(a)*d+1;o.s=k>6?1.5:k>3?1.2:1;o.e=0;o.v=first?v:0;if(first){this.pend+=v;first=0}}
    if(first)coinPop(v)},
   update(dt){if(!n)return;for(const o of A){if(!o.on)continue;o.t+=dt;if(o.t<0)continue;const u=Math.min(1,o.t/o.T),e=u*u*(1.6-.6*u),b=1-e;
     const x=b*b*o.x0+2*b*e*o.x1+e*e*R.x,y=b*b*o.y0+2*b*e*o.y1+e*e*.85,z=b*b*o.z0+2*b*e*o.z1;
     o.e-=dt;if(o.e<=0){o.e=.02;SG.add({x,y,z,vx:0,vy:.15,vz:0,life:.2,s0:.15*o.s*(.7+.5*u),s1:.02,c:(o.w=!o.w)?CW:CG,k:.95,scroll:0})}
-    if(u>=1){o.on=0;n--;if(o.v){this.pend-=o.v;coinPop(o.v);o.v=0}SND.rg('soul');sgGlow(R.x,.85,0,0xffd98a,.5*o.s,.16,{scroll:0});retrig(ui('hCw'),'pop')}}},
+    if(u>=1){o.on=0;n--;if(o.v){this.pend-=o.v;coinPop(o.v);o.v=0}SND.rg('soul');sgGlow(R.x,.85,0,0xcbb8ff,.5*o.s,.16,{scroll:0});retrig(ui('hCw'),'pop')}}},
   clear(){for(const o of A){o.on=0;o.v=0}n=0;this.pend=0}}})();
-/* monete di un'uccisione: k = moltiplicatore (diramazione x3, contratto d'oro x1,5) */
+/* essenze di un'uccisione: k = moltiplicatore (diramazione x3, patto d'essenza x1,5) */
 function coinKill(e,mul){const d=e.d,m=(mul||1)*(branchT>0?3:1)*(ZB.active.oro?1.5:1)*(passive('rottame')?1.2:1),v=Math.max(1,Math.round(rnd(Math.max(.5,d.coin[0]),d.coin[1])*coinVal()*m));
  SV.coins+=v;SV.rc=(SV.rc||0)+v;SV.earned+=v;run.coins+=v;objHit('c',null,v);SOUL.give(e.x,e.y,e.z,v,d.boss?16:d.xp>=4?5:d.xp>=2?3:v>=coinVal()*1.2?2:1);rgCoin(d.boss?6:d.xp>=4?3:d.xp>=2?2:1)}
 function freeLanes(n){return[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,n)}
@@ -2779,7 +2775,7 @@ function fire(){
 function explode(x,y,z,col,size,o){
  o=o||{};fx.flash(x,y,z,0xffffff,size*1.6,.12);fx.flash(x,y,z,col,size*2.6,.3);
  fx.fire(x,y,z,size*1.5);if(size>.6)fx.fire(x+rnd(-.3,.3),y+.2,z+rnd(-.3,.3),size*1.1);
- for(let i=0;i<4+size*6;i++)FXG.add({x,y,z,vx:rnd(-2,2),vy:rnd(1.5,4),vz:rnd(-2,2),g:-1.5,drag:1.2,life:rnd(.6,1.3),s0:rnd(.05,.1),s1:0,c:CC(Math.random()<.5?0xffb347:0xff6a2a),scroll:1});
+ for(let i=0;i<4+size*6;i++)FXG.add({x,y,z,vx:rnd(-2,2),vy:rnd(1.5,4),vz:rnd(-2,2),g:-1.5,drag:1.2,life:rnd(.35,.7),s0:rnd(.035,.065),s1:0,c:CC(Math.random()<.5?0xff5a1a:0xd83a10),scroll:1});/* braci rosso-arancio, piccole e brevi: gialle e lunghe sembravano monete a terra */
  lightX(x,y+.6,z,col,1.5+size*3);PP.ca=Math.max(PP.ca,size*.25);
  fx.spark(x,y,z,col,Math.round(8+size*8),5+size*4);
  fx.smoke(x,Math.max(.2,y),z,o.smoke||0x3d3f46,Math.round(2+size*3),.5+size*.5);
@@ -2796,12 +2792,12 @@ function killE(e,wid){
  e.dead=true;const d=e.d,sz=d.r;
  if(e.dacc>0){dmgNum(e.x,e.y+1,e.z,Math.round(e.dacc),e.dcol,true);e.dacc=0}
  if(d.crate){const rare=e.type==='rare';fx.debris(e.x,e.y,e.z,rare?[0x6a3cff,0xd9b8ff]:[0xb07a3a,0x3a2a18,0xd9a441],14,4,.16,{sq:[.4,.4,2.2]});fx.flash(e.x,e.y,e.z,rare?0xd9b8ff:0xffc23d,1.6,.2);fx.spark(e.x,e.y,e.z,rare?0xd9b8ff:0xffc23d,12,6);if(rare){fx.ring(e.x,.05,e.z,0xd9b8ff,2.2,.5);shake(.12)}SND.crate(e.x,e.z,rare);lightX(e.x,1,e.z,rare?0xd9b8ff:0xffc23d,rare?3:1.5)}
- else{explode(e.x,e.y+.3,e.z,d.boom||(e.type==='sciame'?0xff4fd8:0xff9a2f),sz,{debris:[d.col,0x24262d,d.acc],smoke:d.ground?0x2d2f35:0x4a4d55});SND.edie(e.type,e.x,e.z,sz);if(d.ground)fx.decal(e.x,e.z,sz*1.6,4);
+ else{explode(e.x,e.y+.3,e.z,d.boom||(e.type==='sciame'?0xff4fd8:0xff9a2f),sz,{debris:[d.col,0x24262d,(d.acc>>16)>240&&(d.acc>>8&255)>150&&(d.acc&255)<90?0xc8501a:d.acc]/* rottami gialli -> ruggine: a terra sembravano monete */,smoke:d.ground?0x2d2f35:0x4a4d55});SND.edie(e.type,e.x,e.z,sz);if(d.ground)fx.decal(e.x,e.z,sz*1.6,4);
   if(sz>=.7){shake(.18);hitstop=Math.max(hitstop,.045);emit(1.2,(dt,u)=>{if(Math.random()<dt*14)fx.smoke(e.x+rnd(-.3,.3),.3,e.z,0x26282d,1,.6*(1-u)+.2,{vy:rnd(1.5,2.5)})})}else shake(.05)}
  if(d.cus)bxDie(e);
  if(wid&&!d.crate&&!d.nuc)forgeKill(d.boss?3:1);
  rgKill(e,wid);
- if(!d.crate&&!d.nuc&&!e.ram)coinKill(e,d.boss?3:1);/* chi si schianta sul rover non e' stato ucciso: niente monete */
+ if(!d.crate&&!d.nuc&&!e.ram)coinKill(e,d.boss?3:1);/* chi si schianta sul rover non e' stato ucciso: niente essenze */
  else if(d.crate){addXP(SV.sel,e.type==='rare'?14:4);if(e.type!=='rare')dmgNum(e.x,1.4,e.z,$t('ESP','XP')+' +4',0x7dffb0,'st')}/* cassa: esperienza per l'arma in uso */
  if(e.type==='rare'){const m=maxHP(),k=Math.min(m-hp,m*.08);if(k>0){hp+=k;dmgNum(R.x,1.6,0,'+'+Math.round(k)+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,2,.5)}}/* roguelite: la cassa rara ripara un po' (prima dava munizioni) */
  if(!d.crate&&!d.nuc)bxKill(e.bid);
@@ -2875,17 +2871,17 @@ function apHUD(){const el=ui('apHUD'),m=passive('brina')?'apw':passive('cortecci
 
 /* G3: chi ha colpito per ultimo (il boss se c'e', altrimenti il nemico piu' vicino al rover) */
 let lastHit=null;
-/* C6: tre obiettivi brevi sempre attivi, mostrati nella base; completati danno monete e vengono sostituiti */
+/* C6: tre obiettivi brevi sempre attivi, mostrati nella base; completati danno essenze e vengono sostituiti */
 const OBJT=[{t:'k',r:'sciame',n:[30,60],it:'Distruggi {n} sciami',en:'Destroy {n} swarm drones'},{t:'k',r:'scarabeo',n:[25,50],it:'Distruggi {n} scarabei',en:'Destroy {n} beetles'},
  {t:'k',r:'corazzato',n:[4,8],it:'Distruggi {n} corazzati',en:'Destroy {n} armored foes'},{t:'k',r:'torretta',n:[6,12],it:'Distruggi {n} torrette',en:'Destroy {n} turrets'},
- {t:'c',n:[400,900],it:'Guadagna {n} monete',en:'Earn {n} coins'},{t:'r',n:[6,12],it:'Apri {n} casse',en:'Open {n} crates'},
+ {t:'c',n:[400,900],it:'Ottieni {n} essenze',en:'Gain {n} essence'},{t:'r',n:[6,12],it:'Apri {n} casse',en:'Open {n} crates'},
  {t:'b',n:[1,2],it:'Sconfiggi {n} boss',en:'Defeat {n} bosses'},{t:'g',n:[1,3],it:'Attraversa {n} varchi',en:'Go through {n} gates'}];
-function objNew(ex){const L=OBJT.filter(o=>!ex.some(x=>x.t===o.t&&x.r===o.r)),o=L[Math.floor(Math.random()*L.length)],k=1;/* roguelite: premio nella valuta del pianeta scelto (prima contava il piu' avanzato: con tutti i pianeti aperti regalava centinaia di monete) */
+function objNew(ex){const L=OBJT.filter(o=>!ex.some(x=>x.t===o.t&&x.r===o.r)),o=L[Math.floor(Math.random()*L.length)],k=1;/* roguelite: premio nella valuta del pianeta scelto (prima contava il piu' avanzato: con tutti i pianeti aperti regalava centinaia di essenze) */
  let n=Math.round(rnd(o.n[0],o.n[1])*(o.t==='c'?PL.coin*k:1));if(o.t==='c')n=Math.round(n/50)*50;return{t:o.t,r:o.r||null,n,p:0,i:OBJT.indexOf(o),rw:Math.round((o.t==='b'?110:o.t==='c'?60:75)*PL.coin)}}
 function objFill(){SV.obj=(SV.obj||[]).filter(o=>o&&OBJT[o.i]&&o.rw<=111*PL.coin);while(SV.obj.length<3)SV.obj.push(objNew(SV.obj))}
 const objTxt=o=>{const T=OBJT[o.i];return(EN?T.en:T.it).replace('{n}',NF(o.n))};
 function objHit(t,r,v){if(!SV.obj||state==='menu')return;for(const o of SV.obj){if(o.done||o.t!==t||(o.r&&o.r!==r))continue;o.p=Math.min(o.n,o.p+(v||1));
- if(o.p>=o.n){o.done=1;SV.coins+=o.rw;if(run&&state!=='menu')SV.rc=(SV.rc||0)+o.rw;SV.earned+=o.rw;toast($t(`Obiettivo completato: ${objTxt(o)} · +${NF(o.rw)} monete`,`Goal complete: ${objTxt(o)} · +${NF(o.rw)} coins`),'good');SND.coinIn&&SND.coinIn()}}}
+ if(o.p>=o.n){o.done=1;SV.coins+=o.rw;if(run&&state!=='menu')SV.rc=(SV.rc||0)+o.rw;SV.earned+=o.rw;toast($t(`Obiettivo completato: ${objTxt(o)} · +${NF(o.rw)} essenze`,`Goal complete: ${objTxt(o)} · +${NF(o.rw)} essence`),'good');SND.rg('soul')}}}
 function objRender(){objFill();SV.obj=SV.obj.filter(o=>!o.done);objFill();const el=ui('hObj');if(!el)return;
  el.innerHTML=SV.obj.map((o,k)=>`<div class="ob"><span>${objTxt(o)}</span><div class="ft"><i><b style="transform:scaleX(${(o.p/o.n).toFixed(3)})"></b></i><em><i class="cn"></i>${NF(o.rw)}</em></div></div>`).join('')}
 function hitSrc(){let b=null,d0=1e9;for(const e of enemies){if(e.dead||e.d.crate)continue;if(e.d.boss)return e;const d=(e.x-R.x)**2+e.z*e.z;if(d<d0){d0=d;b=e}}return b}
@@ -4183,7 +4179,7 @@ function renderRep(stagger){
 ui('rep').addEventListener('click',e=>{
  const one=e.target.closest('.rp');if(!one||one.disabled)return;audio();
  const id=one.dataset.id;if(capLv(id)>=CAPMAX)return;const cost=capCost(id);
- zAct();if(SV.coins<cost){retrig(one,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:cost-SV.coins});toast($t('Monete insufficienti','Not enough coins'),'warn');return}
+ zAct();if(SV.coins<cost){retrig(one,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:cost-SV.coins});toast($t('Essenze insufficienti','Not enough essence'),'warn');return}
  spendC(cost);shownCoins=SV.coins;SV.cap[id]=capLv(id)+1;SV.weapons[id].cond=100;barDirty=true;zSpend(cost);zSay(zPick(ZK.rep),'happy');save();
  shopM.userData.r.lz.userData.r.st.happy=.7;renderShop(false);
  const row=ui('rep').querySelector(`[data-r="${id}"]`);if(row)retrig(row,'fix');SND.repair(0);
@@ -5075,7 +5071,7 @@ ui('runSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-spee
 ui('goB').addEventListener('click',()=>{if(state!=='menu'||!GX.on)return;gxLaunch()});
 /* ================= HOME A SCHERMATE =================
  title (tocca per iniziare) -> hub (base: rover, statistiche, GIOCA e 4 sezioni) -> pianeti / hangar / arsenale / bestiario / opzioni.
- Ogni sezione ha la barra con indietro, titolo e monete; la camera inquadra il rover in modo diverso per schermata (MV.cy). */
+ Ogni sezione ha la barra con indietro, titolo e essenze; la camera inquadra il rover in modo diverso per schermata (MV.cy). */
 const MV={v:'title',cy:1.15,cd:8.6},MVT={pl:'MAPPA STELLARE',ha:'HANGAR',ar:'RACCOLTA',bx:'BESTIARIO',op:'OPZIONI'},MVN={pl:'01',ha:'02',ar:'03',bx:'04',op:'05'},MVT_EN={pl:'STAR MAP',ha:'HANGAR',ar:'CATALOG',bx:'BESTIARY',op:'OPTIONS'},MVCAM={title:[1.15,8.6],hub:[-.95,8.6],pl:[-2.05,10.4],ha:[-1.85,9.6],ar:[-1.85,9.6],bx:[-1.7,9],op:[-1.6,8.3]};
 /* titolo: una tacca per mondo sbloccato, tutte bianche a gioco completato; sottotitolo che cambia a fine gioco */
 function tPips(){const p=ui('tPips');if(!p)return;p.classList.toggle('fin',!!SV.fin);[...p.children].forEach((e,i)=>e.classList.toggle('on',i<SV.planets));
@@ -5162,7 +5158,7 @@ function gameOver(how){const win=how==='win',quit=how==='quit',R0=run,pl=SV.plan
  ui('oGoal').innerHTML=`<small>${$t('LA TUA CORSA','YOUR RUN')}</small><div class="gp">${[...Array(RGN)].map((_,i)=>`<i class="${i<c-(win?0:1)?'f':''}${!win&&i===c-1?' n':''}"></i>`).join('')}</div><div class="bld">${rgBuild()||`<p>${$t('Solo il blaster: il primo oggetto arriva col primo boss.','Just the blaster: the first item comes with the first boss.')}</p>`}</div>`;
  const k=how?null:hitName(lastHit),od=ui('oDeath');od.hidden=!k;if(k)od.innerHTML=`<div><small>${$t('DISTRUTTO DA','DESTROYED BY')}</small><b>${k.n}</b>${k.tip?`<p>${k.tip}</p>`:''}</div>`;
  const mm=Math.floor(R0.t/60),ss=String(Math.floor(R0.t%60)).padStart(2,'0');
- const st=[[$t('TEMPO','TIME'),mm+':'+ss],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),R0.kills],[$t('MONETE OTTENUTE','COINS EARNED'),R0.coins,1],[$t('OGGETTI','ITEMS'),(R0.it||[]).length]];
+ const st=[[$t('TEMPO','TIME'),mm+':'+ss],[$t('NEMICI DISTRUTTI','ENEMIES DESTROYED'),R0.kills],[$t('ESSENZE OTTENUTE','ESSENCE GAINED'),R0.coins,1],[$t('OGGETTI','ITEMS'),(R0.it||[]).length]];
  ui('oStats').innerHTML=st.map((s,i)=>`<div class="px" style="animation-delay:${.15+i*.08}s"><small>${s[0]}</small>${s[2]?'<i class="cn"></i>':''}<b>${i?0:s[1]}</b></div>`).join('');
  ui('oStats').querySelectorAll('b').forEach((b,i)=>{if(i)setTimeout(()=>countUp(b,st[i][1],''),200+i*90)});
  /* vittoria: si puo' volare subito al pianeta dopo */
@@ -5187,9 +5183,9 @@ function ask(o){ui('askK').textContent=o.k||'';ui('askT').textContent=o.t;ui('as
  const a=ui('ask');a.className='ask'+(o.cls?' '+o.cls:'');a.hidden=false;ASK.y=o.onY;ASK.n=o.onN||null;SND.tab&&SND.tab()}
 function askEnd(w){const a=ui('ask');if(a.hidden)return;a.hidden=true;const f=w?ASK.y:ASK.n;ASK.y=ASK.n=null;f&&f()}
 ui('askY').addEventListener('click',()=>{audio();askEnd(1)});ui('askN').addEventListener('click',()=>{audio();askEnd(0)});
-/* chiudere la corsa senza morire (richiesta utente): dalla pausa o dalla sosta di Zarko, con conferma; le monete della corsa vengono incassate */
+/* chiudere la corsa senza morire (richiesta utente): dalla pausa o dalla sosta di Zarko, con conferma; le essenze della corsa vengono incassate */
 function endAsk(){ask({k:$t('ABBANDONA LA CORSA','ABANDON THE RUN'),t:$t(`Abbandonare la corsa su ${PL.name}?`,`Abandon the run on ${PL.name}?`),
- p:$t('Perdi armi, oggetti e monete di questa corsa. Se vuoi solo fermarti, torna alla base: potrai <em>riprendere</em>.','You lose this run’s weapons, items and coins. If you just need a break, go back to base: you can <em>resume</em> later.'),
+ p:$t('Perdi armi, oggetti ed essenze di questa corsa. Se vuoi solo fermarti, torna alla base: potrai <em>riprendere</em>.','You lose this run’s weapons, items and essence. If you just need a break, go back to base: you can <em>resume</em> later.'),
  y:$t('ABBANDONA','ABANDON'),n:$t('ANNULLA','CANCEL'),onY:()=>gameOver('quit')})}
 ui('endRunB').addEventListener('click',()=>{audio();endAsk()});
 function nxGo(nx){runEnd();SV.planet=nx;save();toMenu();mNav('pl');setTimeout(()=>{if(state==='menu'&&MV.v==='pl'){gxFocus(nx,1);gxLaunch()}},650)}
@@ -6604,18 +6600,18 @@ function arRings(){vsRings();for(const h of AR.hz){if(h.t<0)continue;const u=h.u
 /* ================= MERCANTE ZARKO: dialoghi, anteprima, fedeltà, scorte ================= */
 const ZBD={
  scudo:{name:'Scudo d’emergenza',desc:'Riparti con uno scudo che assorbe i colpi',price:110,col:0xffd76a},
- oro:{name:'Contratto d’oro',desc:'I nemici distrutti valgono ×1,5 monete per tutto il prossimo giro',price:150,col:0xffe23a},
+ oro:{name:'Patto d’essenza',desc:'I nemici distrutti valgono ×1,5 essenze per tutto il prossimo giro',price:150,col:0xcbb8ff},
  kit:{name:'Kit di salvataggio',desc:'Sotto il 20% di salute ti ripara del 40%, una volta',price:130,col:0x7dffb0},
  over:{name:'Overclock',desc:'Cadenza di fuoco +25% per tutto il prossimo giro',price:170,col:0xff6ec7},
 };
 Object.assign(ICON,{
  scudo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v8M8 12h8"/></svg>',
- oro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><circle cx="12.5" cy="13" r="3"/><path d="M9 7h4"/></svg>',
+ oro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M12.500 9c2 2.700 3 4.200 3 5.700a3 3 0 0 1-6 0c0-1.500 1-3 3-5.700z"/></svg>',
  kit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="1"/><path d="M9 7V4h6v3M12 10v7M8.5 13.5h7"/></svg>',
  over:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 13 4-5"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/></svg>',
  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>',
 });
-/* Battute di Zarko. Segnaposto: {boss} {zona} {pianeta} {arma} {armatura} {giro} {monete} {manca} {nemici} {oggetto}.
+/* Battute di Zarko. Segnaposto: {boss} {zona} {pianeta} {arma} {armatura} {giro} {essenze} {manca} {nemici} {oggetto}.
    Ogni elenco e' una scelta casuale che evita le ultime frasi dette (zPick). */
 const ZK={
  first:['Benvenuto a bordo! Sono Zarko, mercante stellare. Tocca un oggetto e te lo metto sul bancone.',
@@ -6632,13 +6628,13 @@ const ZK={
    'Le macchine di Halvar non vanno mai in pensione. Tu però puoi andare in vantaggio.','La sabbia di Ferrox entra dappertutto. Nei miei prezzi no: quelli sono sigillati.',
    'Ho un debole per Ferrox: qui la ruggine fa tendenza.','Un rover tutto intero su Ferrox? Raro come un mio sconto.','Le trivelle qui sotto non dormono mai. Neanche io, se c’è da vendere.'],
   ['Brrr! Su Nivalis la merce si conserva benissimo. Anche i clienti.','Scaglie congelate, prezzi caldi. Dai un’occhiata!','Il ghiaccio rallenta tutto, tranne i miei affari.',
-   'Tieni il motore acceso: qui il freddo morde più delle bestie.','Il ghiaccio fa scivolare tutto. Soprattutto le tue monete verso di me.',
+   'Tieni il motore acceso: qui il freddo morde più delle bestie.','Il ghiaccio fa scivolare tutto. Soprattutto le tue essenze verso di me.',
    'Ho lasciato le bibite fuori dal frigo. Su Nivalis bastano trenta secondi.','Hai la brina sui fari. Ti dona, ma ci vedi meglio senza.','Sono un rettile: sotto zero divento lento. Per i resti, intendo.'],
   ['Attento alle spore, cingolato. Qui si respirano solo affari.','Viridia: qui tutto morde, tranne i miei sconti.','Le piante carnivore odiano i mercanti. Io odio i saldi.',
    'Non accarezzare niente: qui tutto ha i denti. Anche i fiori. Soprattutto i fiori.','Stamattina ho dovuto potare il bancone tre volte.',
    'L’aria di Viridia fa bene ai polmoni. Ai cingoli un po’ meno.','Se senti un fruscio, non è il vento. Comunque: cosa ti serve?','Ho spruzzato il diserbante sul ponte. Le piante si sono offese a morte.'],
-  ['Fa caldo, eh? Il bancone è ignifugo. Il tuo portafoglio no.','Su Pyros si fonde tutto, tranne la mia reputazione.','Lava fuori, affari dentro. Entra, entra!',
-   'Ho cotto un uovo sul bancone. Vuoi assaggiare? Costa poco.','Qui la lava scorre come il denaro: veloce e sempre verso il basso.',
+  ['Fa caldo, eh? Il bancone è ignifugo. I tuoi cingoli non lo so.','Su Pyros si fonde tutto, tranne la mia reputazione.','Lava fuori, affari dentro. Entra, entra!',
+   'Ho cotto un uovo sul bancone. Vuoi assaggiare? Costa poco.','Qui la lava scorre come le essenze nel mio alambicco: calda, lenta e tutta mia.',
    'Il mio cocktail bolle da solo. Vantaggi del posto.','Su Pyros ogni goccia di sudore costa cara. I miei prezzi un po’ meno.','Gli occhialoni si appannano col caldo. Guido a memoria. Più o meno.'],
   ['Nel vuoto nessuno ti sente contrattare. Meglio così.','Umbra mi fa venire i brividi alla coda. Compra in fretta!','Qui persino le ombre hanno debiti con me.',
    'Parla piano: su Umbra anche il silenzio ascolta.','Ho acceso tutte le lucine. Il buio di Umbra le odia, io le adoro.',
@@ -6672,8 +6668,8 @@ const ZK={
   acido:'L’acido ti sta ancora mangiando la corazza. Per ora ogni colpo fa più male.',risucchio:'Il vuoto ti succhia ancora energia. Per ora sei più fragile.',
   emp:'L’EMP ti ha inceppato l’arma. Passa presto, ma intanto spari piano.',gelarma:'Hai l’arma gelata. Spara lenta finché non si scongela.',
   buio:'Hai ancora il buio negli occhi? Strizza i fari, passa.',cenere:'Sei coperto di cenere. Ti presto uno straccio? No, si vende anche quello.',abbaglio:'Sei ancora abbagliato. Guardami bene: sono io, Zarko. Il bello.'},
- rich:['Quante monete! Il mio cuore di rettile batte forte.','Con quel gruzzolo potresti comprarti mezzo negozio. Comincia dalla metà migliore.','{monete} monete? Ti stendo il tappeto rosso. Si paga a parte.'],
- broke:['Hai le tasche vuote. Guardare è gratis, almeno per oggi.','Con {monete} monete non ti vendo nemmeno il bicchiere vuoto. Ma puoi guardare.'],
+ rich:['Quante essenze! Ti brillano perfino i cingoli.','Con tutta quella luce addosso potresti comprarti mezzo negozio. Comincia dalla metà migliore.','{essenze} essenze? Ti stendo il tappeto rosso. Si paga a parte.'],
+ broke:['Sei spento, cingolato: neanche un’essenza. Guardare è gratis, almeno per oggi.','Con {essenze} essenze non ti vendo nemmeno il bicchiere vuoto. Ma puoi guardare.'],
  vet:['Giro {giro} e sei ancora tutto intero. Comincio a credere in te.','Al giro {giro} i clienti di solito sono rottami. Tu no. Interessante.','Giro {giro}! Sei diventato un cliente abituale. I nemici pure, a quanto pare.'],
  noArmor:['Giri ancora col telaio nudo? Hai delle armature nell’hangar, mettine una!','Senza armatura sei una lattina con i cingoli. Indossane una dalla scheda ARMATURE.'],
  homeArmor:['La {armatura} è nata per questo pianeta. Hai gusto.','Con la {armatura} qui sei di casa. Io invece sono di passaggio.'],
@@ -6684,7 +6680,7 @@ const ZK={
  impWin:['L’hai fatto. L’aureola si è spenta e il cielo è tornato del suo colore. Quasi.','Boss asceso a terra! Ho sentito l’onda d’urto fin qui: mi sono caduti tre bicchieri.'],
  fin:['L’hai riportata tra le stelle. Il cielo di Umbra è muto, per la prima volta. Io... io ti offro tutto il bancone. Quasi tutto.','Fine del viaggio? Macché. Le stelle non stanno mai ferme a lungo. Ma stasera, solo per stasera, hai vinto tu.'],
  impNew:['Nuova rotta aperta! Ti seguo col chiosco, come sempre: dove vai tu, si vende.'],
- noKey:['Hai visto i varchi verdi? Con la chiave di {pianeta} li apri e trovi le diramazioni ricche.'],
+ noKey:['Hai visto i varchi verdi? Con la chiave di {pianeta} li apri e trovi le diramazioni piene di nemici preziosi.'],
  /* oggetti: piu' frasi per oggetto */
  pitch:{ventaglio:['Il Ventaglio copre tutte le corsie. Ideale contro gli sciami.','Cinque colpi a ventaglio: nessuno sciame scappa.'],
   perforante:['Il Perforante trapassa intere colonne di nemici.','Mettili in fila e il Perforante fa il resto. È il suo hobby.'],
@@ -6710,9 +6706,9 @@ const ZK={
   heal:['Bulloni nuovi e lamiere lisce: ti rimetto in sesto.','Metà della salute in un colpo solo. Più veloce di un pit stop.'],
   item:['Questo l’ho trovato in un relitto. Funziona. Credo.','Pezzo unico. Dicono che stia bene con altre stranezze.','Non chiedermi come funziona. Chiedimi quanto costa.'],
   scanner:['Scanner tattico: vedi quanta vita resta a ogni bestia. Niente sorprese, niente sprechi.','Con lo Scanner sai chi è quasi morto. Smetti di sprecare colpi.'],
-  gadget:['La chiave apre i varchi verso le diramazioni ricche.','Più monete e più rischi oltre il varco. Una chiave, un pianeta.'],
+  gadget:['La chiave apre i varchi verso le diramazioni, dove i nemici valgono il triplo.','Più essenze e più rischi oltre il varco. Una chiave, un pianeta.'],
   scudo:['Uno scudo di riserva. Per quando le cose si mettono male.','Riparti già protetto. I primi colpi rimbalzano, tu sorridi.'],
-  oro:['Firma qui e ogni moneta varrà di più. Fidati di un rettile.','Contratto d’oro: monete ×1,5 per tutto il giro. Il contratto più onesto che firmerai oggi.'],
+  oro:['Firma qui e ogni essenza varrà di più. Fidati di un rettile.','Patto d’essenza: ×1,5 per tutto il giro. Il patto più onesto che firmerai oggi.'],
   kit:['Il Kit ti salva una volta. Una sola, non abusarne.','Sotto il 20% di salute ti rimette in piedi. Come un amico, ma automatico.'],
   over:['Overclock: i circuiti scottano, ma che cadenza!','Cadenza +25% per un giro intero. I tuoi grilletti mi ringrazieranno.']},
  pitchSale:['E oggi è in offerta, solo per te. Più o meno.','Questo è scontato del 30%. Mia madre piangerebbe.','In offerta! Prendilo prima che cambi idea.'],
@@ -6728,11 +6724,11 @@ const ZK={
   gadget:['Con quella chiave nessun varco ti fermerà.','Chiave in tasca: quando vedi il varco verde, entraci.'],
   boost:['Scorta caricata. Si attiva appena riparti.','Pronta per il prossimo giro. Te ne accorgerai.']},
  big:['Che acquisto! Stasera il mio cocktail avrà l’ombrellino.','Grazie! Con questo ci pago la manutenzione dell’astronave. E una lente nuova per gli occhialoni.'],
- lastCoins:['Ti restano {monete} monete. Coraggioso. O incosciente.','Hai speso quasi tutto. Mi piaci, cingolato.'],
- poor:['Niente monete, niente merce. Le regole sono regole.','Il tuo portafoglio piange, cingolato.','Ti mancano {manca} monete. I nemici là fuori ne sono pieni.',
-  'Mancano {manca} monete. Non faccio credito: l’ultimo cliente a credito è nel cimitero di rottami.','Sono un mercante, non un ente benefico. Mancano {manca} monete.'],
+ lastCoins:['Ti restano {essenze} essenze. Coraggioso. O incosciente.','Hai speso quasi tutto. Mi piaci, cingolato.'],
+ poor:['Niente essenze, niente merce. Le regole sono regole.','Il tuo serbatoio è a secco di essenze, cingolato.','Ti mancano {manca} essenze. I nemici là fuori ne sono pieni.',
+  'Mancano {manca} essenze. Non faccio credito: l’ultimo cliente a credito è nel cimitero di rottami.','Sono un mercante, non un ente benefico. Mancano {manca} essenze.'],
  reroll:['Vediamo cosa c’è in fondo alla stiva...','Merce nuova, appena scaricata!','Ho trovato altra roba sotto il bancone.','Rimescolo tutto. Anche le offerte.'],
- rerollMany:['Ancora? La stiva non è infinita. Il tuo portafoglio nemmeno.','Stai cercando qualcosa di preciso, eh? Lo vedo dagli occhi. Dai fari.','A questo ritmo mi svuoti la nave. Continua pure.'],
+ rerollMany:['Ancora? La stiva non è infinita. Le tue essenze nemmeno.','Stai cercando qualcosa di preciso, eh? Lo vedo dagli occhi. Dai fari.','A questo ritmo mi svuoti la nave. Continua pure.'],
  rep:['Caricatore allargato! Più colpi, meno pensieri.','Ci ho saldato un serbatoio in più. Non chiedermi dove.','Più capienza, stessa grinta. Il primo nemico che vedi lo ringrazierà. Si fa per dire.'],
  tab:{of:['Il pieno te lo faccio gratis a ogni sosta. Qui, se vuoi, allargo il caricatore.','Più capienza, meno pause: +25% di colpi a livello. Offerta della casa. Quasi.'],
   am:['Le tue armature. Tocca la i per leggere il potere di ognuna.','Cambia corazza quando vuoi: al Lv.3 ognuna ha un potere diverso.']},
@@ -6752,15 +6748,15 @@ const ZK={
   'La tendina a lato mette in pausa: dentro ci sono le armi e gli oggetti che hai.','Le armi crescono sparando: più colpi a segno, più livelli.',
   'Al Lv.5 e al Lv.10 ogni arma si evolve. Vale la pena insistere.','Certi oggetti insieme fanno scintille. Se vedi scritto COMBO, pensaci.',
   'I nemici distrutti dagli oggetti fanno crescere la tua arma lo stesso.','Lo scudo d’emergenza si ricarica solo qui. Pensaci prima del boss.',
-  'Ogni nemico che distruggi ti lascia le sue monete. Se ti sbatte addosso, no.','Il giro duro paga di più: +50% monete. Se sei messo bene, conviene.',
+  'Ogni nemico che distruggi ti lascia la sua essenza. Se ti sbatte addosso, no.','Il giro duro rende di più: +50% essenze. Se sei messo bene, conviene.',
   'Più spendi da me, più sconto ottieni. È la mia unica debolezza.','Se ti colpisce qualcosa di strano, guarda in basso a sinistra: c’è scritto cosa ti ha fatto.'],
  chat:['Mio nipote voleva fare il mercante. Ora fa il pilota. Gli ho venduto io la nave, ovviamente.','Gli occhialoni? Li porto da quando ho parcheggiato in un anello di asteroidi. Lui era più duro.',
   'Sai perché ho la camicia a fiori? Perché le macchie di olio non si vedono.','Una volta ho venduto un buco nero a un buco nero. Non ha più pagato.',
   'Il segreto del mio successo? Sorridere, annuire e mai fare credito.','Questa palma viene da un pianeta che non esiste più. Le piante sopravvivono a tutto. Anche ai clienti.',
   'Ho un concorrente su Umbra. Vende le stesse cose al doppio. Lui però è un’ombra: non lo vede nessuno.','Lucido questo bicchiere da tre anni. Un giorno ci verserò qualcosa.',
   'Il mio motto: chi spende sorride, chi risparmia… risparmia. Anche quello va bene.','Lo sai che le mie scaglie cambiano colore quando faccio un affare? Guarda bene. Visto? No? Compra qualcosa.',
-  'Questa nave ha quattro motori, una cassa e un mercante. In ordine di importanza: la cassa.','Non dormo mai. Dormire costa ore, e le ore costano monete.'],
- bye:['Buona caccia, cingolato!','Torna vivo: i clienti morti non pagano.','Ci vediamo alla prossima sosta!','Vai e fai rumore. Io conto le monete.','Accendi i motori. E ricordati di me a ogni nemico che cade.'],
+  'Questa nave ha quattro motori, un alambicco e un mercante. In ordine di importanza: l’alambicco.','Non dormo mai. Dormire costa ore, e le ore costano essenze.'],
+ bye:['Buona caccia, cingolato!','Torna vivo: i clienti morti non pagano.','Ci vediamo alla prossima sosta!','Vai e fai rumore. Io conto le essenze.','Accendi i motori. E ricordati di me a ogni nemico che cade.'],
  byeLow:['Riparti così malconcio? Coraggioso. Io avrei comprato la riparazione.','Vai pure, ma la salute è bassa. Non dire che non te l’avevo detto.'],
  byeDry:['Riparti con un’arma scarica? Fidati: torna indietro e ricarica.'],
  byeBoost:['Scorte caricate: il prossimo giro parti avvantaggiato.','Con quello che hai preso, il prossimo giro sarà una passeggiata. Quasi.'],
@@ -6769,14 +6765,14 @@ const ZK={
  pokeMore:['Tocca ancora e ti faccio pagare il contatto.','Ok, ho capito: sono affascinante. Adesso compra qualcosa.','Hai finito? Questi occhialoni valgono più di tutta la tua scocca.'],
  pokeMax:['Basta! Mi hai storto gli occhialoni. La prossima riparazione costa uguale. Ma sono offeso.'],
  pokeSulk:['Non ti parlo. Compra in silenzio.','Hmpf. Gli occhialoni sono ancora storti, sai?','Il geco è chiuso per offesa. Riapre quando compri qualcosa.','Ancora? Guarda che mordo. In senso commerciale.'],
- loyal:['','Cliente Bronzo! Da oggi ti faccio il 5% di sconto.','Cliente Argento! Il 10% di sconto, solo per te.','Cliente Oro! Il 15%... non dirlo agli altri clienti.'],
- tierHi:['','Il mio cliente Bronzo! Ti tengo da parte la merce migliore. La seconda migliore.','Cliente Argento, che piacere. Ti ho lucidato il bancone.','Cliente Oro! Ti stendo il tappeto rosso. Questa volta gratis.'],
+ loyal:['','Cliente abituale! Da oggi ti faccio il 5% di sconto.','Cliente fidato! Il 10% di sconto, solo per te.','Cliente di famiglia! Il 15%... non dirlo agli altri clienti.'],
+ tierHi:['','Il mio cliente abituale! Ti tengo da parte la merce migliore. La seconda migliore.','Il mio cliente fidato, che piacere. Ti ho lucidato il bancone.','Il mio cliente di famiglia! Ti stendo il tappeto rosso. Questa volta gratis.'],
 };
 /* scelta senza ripetere le ultime 40 frasi, segnaposti e coda di battute */
 const ZH=[];
 function zPick(a){if(!a||!a.length)return '';const ok=a.filter(t=>!ZH.includes(t)),t=pick(ok.length?ok:a);ZH.push(t);if(ZH.length>40)ZH.shift();return t}
 function zFmt(t,o){o=o||{};const w=WEAPONS[SV.sel]||WEAPONS.blaster,A=ARMORS[SV.worn];
- return t.replace(/\{(\w+)\}/g,(m,k)=>k==='boss'?BOSS[SV.planet].name:k==='zona'?wvName():k==='pianeta'?PL.name:k==='arma'?w.name:k==='armatura'?(A?A.name:$t('corazza','plating')):k==='giro'?String(cycle+1):k==='monete'?NF(Math.floor(SV.coins)):k==='manca'?NF(Math.ceil(o.manca||0)):m)}
+ return t.replace(/\{(\w+)\}/g,(m,k)=>k==='boss'?BOSS[SV.planet].name:k==='zona'?wvName():k==='pianeta'?PL.name:k==='arma'?w.name:k==='armatura'?(A?A.name:$t('corazza','plating')):k==='giro'?String(cycle+1):k==='essenze'?NF(Math.floor(SV.coins)):k==='manca'?NF(Math.ceil(o.manca||0)):m)}
 /* saluto: cio' che e' appena successo conta piu' del pianeta (boss, armi a secco, salute, stati), poi una scelta pesata */
 function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>k!=='drone'&&SV.weapons[k]);SV.zpl=SV.zpl||{};
  if(!SV.met){SV.met=1;SV.zpl[P]=1;return[ZK.first[0],'wave',[ZK.first[1]]]}
@@ -6815,7 +6811,7 @@ function zPitch(it){const key=it.k==='weapon'||it.k==='boost'?it.id:it.k,a=ZK.pi
  else if(it.k==='weapon'&&WEAPONS[it.id].pl===SV.planet&&Math.random()<.5)t+=' '+zPick(ZK.pitchHome);
  else if(it.k==='armor'&&ARMORS[it.id].pl===SV.planet&&Math.random()<.5)t+=' '+zPick(ZK.pitchHome);
  return t}
-const ZTIER=[[0,'Nuovo cliente',0],[300,'Bronzo',.05],[900,'Argento',.1],[2000,'Oro',.15]];
+const ZTIER=[[0,'Nuovo cliente',0],[300,'Abituale',.05],[900,'Fidato',.1],[2000,'Di famiglia',.15]];
 const ZS={sel:-1,rr:0,mood:'',mt:0,talk:0,ped:null,pv:null,pvT:0,sold:0,idle:0,nIdle:0,q:[],poke:0,tabs:{},rg:0,rgT:0,rgN:0,sulk:0,crook:0,huf:0};
 const ZB={pend:{},active:{}};
 function zTier(){const s=SV.spent||0;let t=0;for(let i=0;i<ZTIER.length;i++)if(s>=ZTIER[i][0])t=i;return t}
@@ -6841,7 +6837,7 @@ function zDet(it){
  if(it.k==='evo'){const A=ARMORS[it.id],l=SV.armors[it.id];return `<p><em>${$t('ORA','NOW')}</em>Lv.${l} ${$t('di','of')} 3</p><p><em>${$t('DOPO','NEXT')}</em>${l<2?$t('Difesa +5%, salute +15','Defense +5%, health +15'):A.pas}</p>`}
  if(it.k==='heal')return `<p><em>${$t('SALUTE','HEALTH')}</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} ${$t('su','of')} ${maxHP()}</p>`;
  if(it.k==='scanner')return $t(`<p><em>EFFETTO</em>Barra della vita sopra ogni nemico (non i boss, che l'hanno già in alto)</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>EFFECT</em>A health bar above every enemy (not bosses: theirs is already at the top)</p><p><em>WORKS</em>Until the run ends</p>`);
- if(it.k==='gadget')return $t(`<p><em>USO</em>Attraversa il varco della diramazione: si apre e porta alla strada con più monete e più rischi</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>USE</em>Drive through the detour gate: it opens onto a road with more coins and more danger</p><p><em>WORKS</em>Until the run ends</p>`);
+ if(it.k==='gadget')return $t(`<p><em>USO</em>Attraversa il varco della diramazione: si apre e porta alla strada dove i nemici valgono il triplo</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>USE</em>Drive through the detour gate: it opens onto a road where enemies are worth triple</p><p><em>WORKS</em>Until the run ends</p>`);
  if(it.k==='boost')return $t(`<p><em>DURATA</em>Tutto il prossimo giro, dalla partenza alla prossima sosta</p>`,`<p><em>LASTS</em>The whole next loop, from the start to the next pit stop</p>`);
  return `<p>${it.desc}</p>`}
 function zItemsHTML(stagger){
@@ -6854,7 +6850,7 @@ function zRerollCost(){return Math.max(1,Math.ceil((40+35*ZS.rr)*PL.coin*(1-zDis
 function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it');if(!card)return;audio();const i=+card.dataset.i,it=shopItems[i];if(!it)return;
  if(!b){if(ZS.sel!==i){ZS.sel=i;SND.tab();zPreview(it);zAct();zSay(zPitch(it),'show');renderShop(false);const c=ui('items').querySelector(`.it[data-i="${i}"]`);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
  if(it.done)return;const pr=zPrice(it);
- zAct();if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:pr-SV.coins});toast($t('Monete insufficienti','Not enough coins'),'warn');return}
+ zAct();if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:pr-SV.coins});toast($t('Essenze insufficienti','Not enough essence'),'warn');return}
  spendC(pr);shownCoins=SV.coins;SND.buy();SND.mk('cash');
  if(it.k==='heal'){hp=Math.min(maxHP(),hp+maxHP()*.5);it.done=true}
  else if(it.k==='item'){rgGive(it.id);it.done=true}
@@ -6864,7 +6860,7 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
  else if(it.k==='gadget'){SV.keys[SV.planet]=1;it.done=true;toast($t(`${it.name}: ora puoi aprire i varchi di ${PL.name}`,`${it.name}: you can now open the gates on ${PL.name}`),'good')}
  else if(it.k==='scanner'){SV.scan=1;it.done=true;toast($t('Scanner tattico: ora vedi la vita dei nemici','Tactical scanner: you can now see enemy health'),'good')}
  else if(it.k==='boost'){ZB.pend[it.id]=1;it.done=true;toast($t(`${it.name}: attiva dal prossimo giro`,`${it.name}: active from the next loop`),'good')}
- zSpend(pr);ZS.sel=i;zPreview(it,true);{/* reazione all'acquisto: potere sbloccato, colpo grosso, ultime monete, altrimenti per tipo */
+ zSpend(pr);ZS.sel=i;zPreview(it,true);{/* reazione all'acquisto: potere sbloccato, colpo grosso, ultime essenze, altrimenti per tipo */
   const t=it.k==='evo'&&SV.armors[it.id]===3?zPick(ZK.buy.evo3):pr>2000*PL.coin&&Math.random()<.5?zPick(ZK.big):SV.coins<pr*.15&&SV.coins<150*PL.coin&&Math.random()<.6?zPick(ZK.lastCoins):zPick(ZK.buy[it.k]||ZK.buy.weapon);
   zSay(t,pr>2000?'laugh':'happy')}SND.mercHappy();
  save();barDirty=true;renderShop(false);const nb=ui('items').querySelector(`.buy[data-i="${i}"]`);if(nb)retrig(nb,'ok');retrig(ui('sCw'),'pop')}
@@ -7151,7 +7147,7 @@ function bxDie(e){const t=e.type,x=e.x,y=e.y,z=e.z;if(e.d.boss)return bsDie(e);
 /*BX_CODE_END*/
 /*RG_CODE*/
 /* ================= ROGUELITE =================
- Una corsa = RGN giri su un pianeta; il boss dell'Ascesa (giro 5) la chiude con la vittoria. Armi, oggetti e monete vivono solo nella corsa
+ Una corsa = RGN giri su un pianeta; il boss dell'Ascesa (giro 5) la chiude con la vittoria. Armi, oggetti ed essenze vivono solo nella corsa
  (run.it = oggetti, run.rt = strade proposte, run.of = offerte gia' estratte, run.md = tono del giro); restano i pianeti e il catalogo SV.fd.
  Il danno degli oggetti e' in unita' rgU() = vita dei nemici del giro: conta quanto l'arma con qualunque arma e a ogni giro, e parte a tempo
  (mai a ogni colpo), cosi' le armi a raffica non lo moltiplicano e il numero di proiettili resta limitato. */
@@ -7201,8 +7197,8 @@ function rgBoom(q){const wide=rgCombo('brace','nocciolo'),r=q.ice?2:wide?2.9:2.1
  if(q.ice){fx.debris(q.x,q.y,q.z,[0xdff6ff,0x9ff3ff,0xffffff],SV.fx?9:4,5,.13);fx.ring(q.x,.06,q.z,0x9ff3ff,r,.3);SND.rg('ice',q.x,q.z)}
  else{fx.flash(q.x,q.y,q.z,0xff8a3d,r*1.3,.2);fx.ring(q.x,.06,q.z,0xffb347,r,.3);fx.fire(q.x,q.y,q.z,r*.5);fx.spark(q.x,q.y,q.z,0xffb347,7,6);SND.boom(q.x,q.z,.45)}
  for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.hypot(e.x-q.x,e.z-q.z)<r+e.d.r){if(wide&&!e.d.crate)axDot(e,9*u,2,0xff6a00,'@fuoco');hitE(e,dm,'@scoppio')}}
-function rgCoin(n){if(!RG.n||!rgHas('salvadanaio'))return;/* n = schegge secondo la taglia del nemico */
- for(let i=0;i<n&&shots.length<120;i++){const e=rgNear(R.x,-2,null,34);if(!e)break;addShot('cs',0xffe23a,R.x+rnd(-.3,.3),1,-.4,rnd(-8,8),-8,11*rgU(),'@moneta',{hom:1,tg:e,life:2,tr:9})}
+function rgCoin(n){if(!RG.n||!rgHas('barattolo'))return;/* n = schegge secondo la taglia del nemico */
+ for(let i=0;i<n&&shots.length<120;i++){const e=rgNear(R.x,-2,null,34);if(!e)break;addShot('cs',0xcbb8ff,R.x+rnd(-.3,.3),1,-.4,rnd(-8,8),-8,11*rgU(),'@essenza',{hom:1,tg:e,life:2,tr:9})}
  if(rgHas('paperella')&&++RG.cc>=8){RG.cc=0;rgDuck()}}
 function rgHurt(){if(!RG.n||dying)return;if(rgHas('cartello')&&!(RG.cd.cart>0)){RG.cd.cart=1.4;const u=rgU();for(let i=0;i<14;i++){const a=i/14*Math.PI*2;addShot('b',0xffb000,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,24*u,'@cartello')}
   RG.clr=Math.max(RG.clr,4);fx.ring(R.x,.06,0,0xffb000,4,.35);dmgNum(R.x,2,0,$t('NON TOCCARE','DO NOT TOUCH'),0xffb000,'st');SND.rg('sign')}}
@@ -7243,7 +7239,8 @@ const RGD={
  brace(g){for(const s of[-1,1])P('sph',M(0x4a1a10),.5,.5,.42,s*.19,.14,0,g);P('box',M(0x4a1a10),.48,.48,.36,0,-.06,0,g).rotation.z=Math.PI/4;P('oct',GL(0xff6a00),.42,.56,.54,0,.02,0,g);P('box',GL(0xffb000),.06,.5,.5,.18,.05,0,g).rotation.z=.6},
  tuono(g){const m=MS(0xb8c0c8);P('cyl',m,.1,.5,.1,0,-.35,0,g);P('box',m,.56,.1,.1,0,-.1,0,g);for(const s of[-1,1])P('box',m,.1,.66,.1,s*.23,.24,0,g);P('oct',GL(0xfff07a),.2,.4,.2,0,.3,0,g)},
  nocciolo(g){P('ico',MS(0x2b2f36),.72,.72,.72,0,0,0,g);P('tor',GL(0xff6a00),.86,.86,1,0,0,0,g).rotation.x=Math.PI/2;P('tor',GL(0xffb000),.8,.8,.8,0,0,0,g).rotation.y=.8;for(const s of[-1,1])P('cyl',M(0xffb000),.24,.1,.24,0,s*.38,0,g)},
- salvadanaio(g){const p=M(0xff9ac0),d=M(0xd8608a);P('sph',p,.82,.66,.98,0,0,0,g);P('cyl',d,.3,.12,.3,0,-.02,-.52,g).rotation.x=Math.PI/2;for(const s of[-1,1]){P('cone',d,.18,.22,.1,s*.22,.34,-.26,g);P('sph',MS(0x140808),.08,.08,.08,s*.18,.12,-.44,g);for(const z of[-.26,.28])P('cyl',d,.16,.22,.16,s*.24,-.34,z,g)}P('box',MS(0x140808),.3,.04,.07,0,.33,.06,g);P('cyl',GL(0xffe23a),.3,.06,.3,0,.42,.06,g).rotation.z=Math.PI/2},
+ barattolo(g){const v=M(0xbfd8ff),t=MS(0x2b2f36);P('cyl',v,.74,.62,.74,0,-.06,0,g);P('cyl',GL(0xa98cff),.5,.36,.77,0,-.14,.02,g);P('cyl',t,.8,.1,.8,0,-.4,0,g);P('cyl',v,.56,.14,.56,0,.3,0,g);const l=P('cyl',M(0x7a5cff),.72,.12,.72,0,.46,.1,g);l.rotation.x=.5;
+  for(let i=0;i<7;i++){const a=(i-3)*.42;P('cone',GL(0xffffff),.11,.18,.11,Math.sin(a)*.3,.42,-Math.cos(a)*.3,g).rotation.x=i%2?Math.PI:0}for(const s of[-1,1]){P('sph',GL(0xffffff),.2,.2,.14,s*.17,.12,-.36,g);P('sph',MS(0x140808),.09,.09,.08,s*.17,.12,-.44,g)}P('oct',GL(0xffffff),.14,.24,.14,.1,-.16,-.3,g)},
  custodi(g){P('tor',MS(0xe8b060),.9,.9,.5,0,0,0,g).rotation.x=Math.PI/2.300;for(const s of[-1,1]){P('oct',GL(0xdff6ff),.28,.4,.28,s*.42,s*.1,0,g)}P('oct',GL(0x37e0ff),.22,.3,.22,0,0,0,g)},
  cuore(g){for(const s of[-1,1])P('sph',M(0xff5aa8),.5,.5,.4,s*.19,.14,0,g);P('box',M(0xff5aa8),.48,.48,.34,0,-.06,0,g).rotation.z=Math.PI/4;P('box',GL(0xffffff),.34,.1,.06,0,.08,.2,g);P('box',GL(0xffffff),.1,.34,.06,0,.08,.2,g);P('box',GL(0xffffff),.34,.1,.06,0,.08,-.2,g);P('box',GL(0xffffff),.1,.34,.06,0,.08,-.2,g)},
  sterzata(g){for(const s of[-1,1]){const f=P('box',MS(0x2b2f36),.08,.5,.9,s*.28,0,0,g);f.rotation.x=-.35;const c=P('box',GL(0x00e5ff),.05,.12,.92,s*.28,.28,.06,g);c.rotation.x=-.35}P('box',MS(0x8b93a1),.6,.08,.3,0,-.2,0,g)},
@@ -7255,7 +7252,7 @@ const RGD={
  rugiada(g){const l=M(0x3aa05c);for(const s of[-1,1]){const f=P('sph',l,.34,.07,.8,s*.18,-.1,0,g);f.rotation.set(.3,s*.5,s*.4)}P('cyl',l,.05,.5,.05,0,-.3,.1,g);P('sph',GL(0xbffff0),.34,.38,.34,0,.16,0,g);P('sph',GL(0xffffff),.1,.1,.1,-.08,.26,.12,g)},
 };
 /* posto di ogni oggetto sul rover: genitore, posizione, scala, giro */
-const RGA={prisma:['head',.2,.53,0,.2,0],palla:['ch',0,1.02,.34,.2,0],brace:['ch',0,.74,.64,.24,0],tuono:['ch',.36,1.06,.3,.34,0],nocciolo:['ch',-.36,1,.3,.2,0],salvadanaio:['head',0,.54,.04,.26,0],
+const RGA={prisma:['head',.2,.53,0,.2,0],palla:['ch',0,1.02,.34,.2,0],brace:['ch',0,.74,.64,.24,0],tuono:['ch',.36,1.06,.3,.34,0],nocciolo:['ch',-.36,1,.3,.2,0],barattolo:['head',0,.56,.04,.28,0],
  custodi:['ch',.45,.72,.1,.24,Math.PI/2],cuore:['ch',-.45,.72,.1,.24,Math.PI/2],lacrima:['g',.78,.66,-.4,.24,0],cartello:['ch',.38,1.12,.05,.46,0],silenzio:['head',-.34,.36,.02,.26,Math.PI/2],paperella:['ch',-.3,1.02,-.2,.26,0],rugiada:['g',-.78,.66,-.4,.26,0]};
 function rgLook(){const on=state!=='menu'&&state!=='warp';for(const id in RGA){const h=on&&rgHas(id);let g=RG.look[id];if(!g){if(!h)continue;const A=RGA[id];g=RG.look[id]=new THREE.Group();RGD[id](g);g.position.set(A[1],A[2],A[3]);g.scale.setScalar(A[4]);g.rotation.y=A[5];castAll(g);R[A[0]].add(g);btReg(g)}g.visible=h}
  let f=RG.fin;const h=on&&rgHas('sterzata');if(h&&!f){f=RG.fin=new THREE.Group();for(const s of[-1,1]){P('box',MS(0x2b2f36),.05,.24,.5,s*.8,.68,.3,f).rotation.x=-.3;P('box',GL(0x00e5ff),.03,.05,.5,s*.8,.81,.34,f).rotation.x=-.3}R.g.add(f);btReg(f)}if(f)f.visible=h;R.pad.visible=false}
@@ -7284,8 +7281,8 @@ function rgBase(kind){if(RGS.b[kind])return RGS.b[kind];const g=new THREE.Group(
  castAll(g,true);scene.add(g);btReg(g);g.visible=false;RGS.b[kind]=g;return g}
 function rgRouteModel(k,g){if(k==='armeria'){const m=weaponModel('ventaglio',3),b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3()),c=b.getCenter(new V3());m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(1.05/Math.max(s.x,s.y,s.z));g.add(w)}
  else if(k==='santuario'){P('tor',ZG(0xffe0a0),1,1,1.4,0,0,0,g);P('oct',ZG(0xfff6e6),.3,.6,.3,0,0,0,g);for(const s of[-1,1])P('oct',ZG(0x7fd0c8),.12,.3,.12,s*.72,0,0,g)}
- else{P('box',ZM(0x8a4f28,.8),1,.6,.7,0,-.1,0,g);P('box',ZM(0xffc83d,.4,.4),1.05,.12,.74,0,.05,0,g);P('box',ZG(0xffe23a),.2,.24,.06,0,-.05,.37,g);for(let i=0;i<4;i++)P('cyl',ZG(0xffc83d),.26,.07,.26,-.3+i*.2,.28+i%2*.06,0,g)}}
-function rgModel(o,g){if(o.k==='item'){const m=new THREE.Group();RGD[o.id](m);m.rotation.y=o.id==='paperella'||o.id==='salvadanaio'?Math.PI:0;g.add(m)}
+ else{/* elmo spaccato di un caduto da cui salgono tre essenze */P('sph',ZM(0x6a5a58,.6,.2),.95,.62,.9,0,-.24,0,g);P('box',ZM(0x140a07,.8),.6,.12,.3,0,-.18,.34,g);P('cyl',ZM(0x2e1810,.8),1.2,.1,1.1,0,-.5,0,g);[[-.3,.2,.7],[.05,.42,1],[.34,.14,.6]].forEach(q=>{P('oct',ZG(0x6a7aff),.24*q[2],.5*q[2],.24*q[2],q[0],q[1],0,g);P('oct',ZG(0xfff6e6),.12*q[2],.26*q[2],.12*q[2],q[0],q[1]-.03,.09,g)})}}
+function rgModel(o,g){if(o.k==='item'){const m=new THREE.Group();RGD[o.id](m);m.rotation.y=o.id==='paperella'||o.id==='barattolo'?Math.PI:0;g.add(m)}
  else if(o.k==='weapon'){const m=weaponModel(o.id,o.lvl),b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3()),c=b.getCenter(new V3());m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(1.12/Math.max(s.x,s.y,s.z));g.add(w)}
  else rgRouteModel(o.id,g);zMark(castAll(g))}
 function rgStageOn(kind,list){rgStageOff();RGS.kind=kind;RGS.t=0;const b=rgBase(kind);b.visible=true;const n=list.length,dx=kind==='bivio'?(n>2?2.05:2.5):1.9;
@@ -7307,11 +7304,11 @@ function rgPick(o){RG.kind=o.kind;RG.list=o.list;RG.sel=-1;RG.ok=o.ok;RG.skip=o.
 function rgCard(o,i){const on=RG.sel===i;let ic,nm,ds,ex='',rt='';
  if(o.k==='item'){const I=RGI[o.id];ic=I.ic;nm=rgT(I.n);ds=rgT(I.d);const c=RGC.filter(c=>c.a===o.id&&rgHas(c.b)||c.b===o.id&&rgHas(c.a));for(const x of c)ex+=`<em class="cmb">${$t('COMBO CON','COMBO WITH')} ${rgT(RGI[x.a===o.id?x.b:x.a].n).toUpperCase()}: ${rgT(x.d)}</em>`;if(on)ex+=`<i class="qt">${rgT(I.q)}</i>`}
  else if(o.k==='weapon'){const W=WEAPONS[o.id];nm=`${W.name}<u>Lv.${o.lvl}</u>`;ds=W.desc;const poor=SV.coins<o.pr;rt=`<span class="pr${poor?' no':''}"><i class="cn"></i>${NF(o.pr)}</span>`;const cw=rgWeapon();if(on&&cw)ex=`<em class="rep">${$t(`Sostituisce ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`,`Replaces your ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`)}</em>`}
- else{const Q=RGP[o.id],m=RGM[o.md];ic=Q.ic;nm=rgT(Q.n);ds=o.id==='deposito'?$t(`Subito ${NF(o.v)} monete, nessuna sosta.`,`${NF(o.v)} coins right away, no stop.`):rgT(Q.d);ex=`<em class="md ${m.c}"><b>${$t('POI','THEN')} ${rgT(m.n)}</b>${rgT(m.d)?' · '+rgT(m.d):''}</em>`}
+ else{const Q=RGP[o.id],m=RGM[o.md];ic=Q.ic;nm=rgT(Q.n);ds=o.id==='caduti'?$t(`Assorbi subito ${NF(o.v)} essenze, nessuna sosta.`,`Absorb ${NF(o.v)} essence right away, no stop.`):rgT(Q.d);ex=`<em class="md ${m.c}"><b>${$t('POI','THEN')} ${rgT(m.n)}</b>${rgT(m.d)?' · '+rgT(m.d):''}</em>`}
  return `<button type="button" class="pkr${on?' on':''}" data-i="${i}" aria-pressed="${on}" style="--c:${rgHex(o.col)};--i:${i}"><span class="pic">${o.k==='weapon'?ICON[o.id]:rgIcon(ic)}</span><span class="ptx"><b>${nm}</b><span>${ds}</span>${ex}</span>${rt}</button>`}
 function rgPickDraw(go){const o=RG.o,L=RG.list,s=RG.sel;ui('pkK').textContent=o.k;ui('pkT').textContent=o.t;ui('pkC').hidden=o.kind!=='armeria';ui('pkCn').textContent=NF(SV.coins);
  ui('pkL').innerHTML=L.map(rgCard).join('');ui('pkL').classList.toggle('go',!!go);const b=ui('pkB'),x=L[s];b.disabled=s<0;b.classList.toggle('off',s<0||x.k==='weapon'&&SV.coins<x.pr);
- b.innerHTML=s<0?$t('TOCCA PER SCEGLIERE','TAP TO CHOOSE'):x.k==='weapon'?(SV.coins<x.pr?$t(`MANCANO ${NF(x.pr-SV.coins)} MONETE`,`${NF(x.pr-SV.coins)} COINS SHORT`):$t('COMPRA','BUY')+' ▶'):x.k==='item'?$t('PRENDI','TAKE IT')+' ▶':$t('VAI','GO')+' ▶';
+ b.innerHTML=s<0?$t('TOCCA PER SCEGLIERE','TAP TO CHOOSE'):x.k==='weapon'?(SV.coins<x.pr?$t(`MANCANO ${NF(x.pr-SV.coins)} ESSENZE`,`${NF(x.pr-SV.coins)} ESSENCE SHORT`):$t('COMPRA','BUY')+' ▶'):x.k==='item'?$t('PRENDI','TAKE IT')+' ▶':$t('VAI','GO')+' ▶';
  const k=ui('pkX');k.hidden=!RG.skip;if(RG.skip)k.textContent=RG.skip.t}
 ui('pkL').addEventListener('click',e=>{const b=e.target.closest('.pkr');if(!b||state!=='pick'||RG.busy)return;audio();const i=+b.dataset.i;if(RG.sel===i){rgTake();return}RG.sel=i;SND.rg('sel');HAPT.play([6],1);const p=RGS.ped[i];if(p)fx.flash(p.g.position.x,1.8,p.g.position.z,p.col,1.4,.2);rgPickDraw()});
 ui('pkB').addEventListener('click',()=>{audio();rgTake()});
@@ -7329,9 +7326,9 @@ function rgWeapons(){const cur=rgWeapon(),l=Math.min(9,2+cycle),pool=WORDER.filt
  const L=pool.map((id,i)=>({k:'weapon',id,lvl:clamp(l+(i===2?1:i===1?0:-1),1,9),col:WEAPONS[id].col}));for(const o of L)o.pr=rgPrice(o.id,o.lvl);
  /* la prima arma della corsa e' sempre alla portata: la meno cara scende fino a quello che hai */
  if(!cur){const c=L.slice().sort((a,b)=>a.pr-b.pr)[0];c.pr=Math.min(c.pr,Math.max(10,Math.floor(SV.coins*.9/5)*5))}return L}
-function rgRoutes(){const noW=!rgWeapon(),n=cycle===0?2:Math.random()<.6?3:2;let ks=['armeria','santuario','deposito'];if(n===2){if(cycle===0||noW)ks=['armeria',Math.random()<.7?'santuario':'deposito'];else ks.splice(rint(0,2),1)}
+function rgRoutes(){const noW=!rgWeapon(),n=cycle===0?2:Math.random()<.6?3:2;let ks=['armeria','santuario','caduti'];if(n===2){if(cycle===0||noW)ks=['armeria',Math.random()<.7?'santuario':'caduti'];else ks.splice(rint(0,2),1)}
  ks.sort(()=>Math.random()-.5);const md=ks.map(k=>k==='santuario'?(Math.random()<.65?'duro':'normale'):k==='armeria'?(Math.random()<.4?'normale':Math.random()<.5?'calmo':'duro'):(Math.random()<.5?'calmo':'normale'));
- if(cycle===0)for(let i=0;i<md.length;i++)if(md[i]==='duro')md[i]='normale';return ks.map((id,i)=>({id,md:md[i],v:id==='deposito'?Math.round(130*PL.coin*(1+.25*cycle)/5)*5:0}))}
+ if(cycle===0)for(let i=0;i<md.length;i++)if(md[i]==='duro')md[i]='normale';return ks.map((id,i)=>({id,md:md[i],v:id==='caduti'?Math.round(130*PL.coin*(1+.25*cycle)/5)*5:0}))}
 
 /* voce di Zarko sulle combinazioni (rara): meglio una di cui hai gia' un pezzo */
 function rgRumor(){const have=run&&run.it||[],o=RGC.filter(c=>!rgCombo(c.a,c.b)),h=o.filter(c=>have.includes(c.a)||have.includes(c.b)),c=pick(h.length?h:o);if(!c)return '';const a=rgT(RGI[c.a].n),b=rgT(RGI[c.b].n);
@@ -7343,7 +7340,7 @@ function rgReward(){RG.got=cycle;run.of=run.of||{};const ids=rgDraw(3);if(!ids.l
 /* dopo Zarko: il mondo si svuota e si sceglie la strada */
 function rgPath(){clearWorld();enemies.length=0;S=0;tS=0;PP.fade=1;if(!run.rt)run.rt=rgRoutes();const L=run.rt.map(r=>({k:'route',id:r.id,md:r.md,v:r.v,col:RGP[r.id].col}));
  rgPick({kind:'bivio',k:$t(`DOPO IL GIRO ${cycle+1} DI ${RGN}`,`AFTER LOOP ${cycle+1} OF ${RGN}`),t:$t('Scegli la strada','Choose your road'),list:L,ok:o=>{run.md=o.md;
-  if(o.id==='deposito'){SV.coins+=o.v;SV.rc=(SV.rc||0)+o.v;run.coins+=o.v;SND.coinBig();setTimeout(()=>toast($t(`Convoglio abbandonato: +${NF(o.v)} monete`,`Abandoned convoy: +${NF(o.v)} coins`),'good'),500);rgNext()}
+  if(o.id==='caduti'){SV.coins+=o.v;SV.rc=(SV.rc||0)+o.v;run.coins+=o.v;setTimeout(()=>toast($t(`Campo dei caduti: +${NF(o.v)} essenze`,`Field of the Fallen: +${NF(o.v)} essence`),'good'),500);rgNext();for(let i=0;i<14;i++)SOUL.give(rnd(-4,4),rnd(0,.6),rnd(-12,-4),0,1)}
   else rgPlace(o.id)}})}
 function rgPlace(id){PP.fade=1;run.of=run.of||{};const key=id+cycle;
  if(id==='armeria'){let L=run.of[key];if(!L){L=run.of[key]=rgWeapons();runCk(cycle,1)}
@@ -7513,7 +7510,7 @@ function fxTick(rdt,dt,play){
  hemi.intensity=damp(hemi.intensity,hemiBase,5,rdt);
  if(play&&!dying&&SV.fx)weather(dt);
  
- if(coinAcc>0){coinAccT-=rdt;if(coinAccT<=0){dmgNum(R.x,1.8,0,'+'+coinAcc,'#ffc23d','coin');coinAcc=0}}
+ if(coinAcc>0){coinAccT-=rdt;if(coinAccT<=0){dmgNum(R.x,1.8,0,'+'+coinAcc,'#cbb8ff','coin');coinAcc=0}}
  updDN(rdt,play?S:0);
  PP.ca=damp(PP.ca,0,5,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);PP.fade=damp(PP.fade,PP.fadeG,state==='over'?3:6,rdt);
  const lowR=(play||state==='count')&&!dying?clamp((.3-hp/maxHP())/.3,0,1):0;PP.low=damp(PP.low,lowR,4,rdt);
@@ -7597,7 +7594,7 @@ const LGEN={
   telaio:{name:'Bare Frame'},
   rottame:{name:'Scrapyard Shell',tag:'War scrap, welded by hand',
    lore:'Ferrox’s diggers weld it from the plating of vehicles lost in the mine wars. Every patch has a name carved into it: whoever wears it carries the whole convoy along.',
-   pas:'Electromagnet: the coil on the back rips more coins out of enemies (+20%)'},
+   pas:'Electromagnet: the coil on the back rips more essence out of enemies (+20%)'},
   brina:{name:'Boreal Refractor',tag:'Observatory lenses cut from eternal ice',
    lore:'Nivalis’ astronomers cut their telescope lenses from eternal ice, which never melts and never chips. When the observatories were buried under the snow, the rescue crews took the lenses down and mounted them on their vehicles: quilted padding against the frost, blizzard lamps and, above the nose, a prism that gathers the aurora’s light until it’s dense enough to stop anything. Just once. Then you wait.',
    pas:'Guard Lens: an aurora prism charges up in 7 s and completely cancels the next hit (shots, explosions, rams)'},
@@ -7611,7 +7608,7 @@ const LGEN={
    lore:'Umbra’s star doesn’t fall just once: it falls again and again, and every time it leaves something behind in the crimson sea. The people on the shore gather the shards of its rings: pale stone that stays warm, and eyes that never stopped opening. This armor is built from those pieces, with two lance legs folded along its flanks and, on its back, a small star with its blades of fire. The eyes keep watch over you. When the hit that should finish you arrives, the star decides it isn’t time yet: it flares, puts you back on your treads, then closes its eyes until the next loop.',
    pas:'Not Yet: once per loop, a hit that would kill you leaves you at 1 HP; for 2.5 s nothing can touch you, and a cross of light bursts around you, striking nearby enemies'}
  },
- GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the rich detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies'}},
+ GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies'}},
  EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{10:'Two drones with explosive missiles'},
   criogeno:{5:'Wider cone: five shards',10:'Frozen enemies shatter into fragments'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},acido:{5:'Wider, longer-lasting splats',10:'Twin jet: the splats slow enemies down'},boomerang:{5:'Mini-nuke: wider area blast',10:'Nuke: mushroom cloud and twin shockwaves across five lanes'},aculei:{5:'Double row of spines',10:'Poison spines'},mine:{5:'Two mines per throw',10:'Cluster mines'},fiamma:{5:'Longer jet',10:'Wider flame, double burn'},meteora:{5:'Three meteors per call',10:'Four meteors that leave lava behind'},doppietta:{5:'Nine pellets',10:'Incendiary buckshot'},gatling:{5:'Twin rotary barrel',10:'Explosive tracers'},buconero:{5:'Wider, longer pull',10:'Devastating collapse'},prisma:{5:'The beam splits in two',10:'The beam splits in three'},sonico:{5:'Wider wave',10:'A wave across the whole road'},cristallo:{5:'Five fragments per impact',10:'Fragments split again'}},
  WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'}],[{n:'Crimson Shore'},{n:'Field of Crosses'},{n:'Shattered Sky'},{n:'Floating Archipelago'}]],
@@ -7665,7 +7662,6 @@ const LGEN={
   'A jungle that never sleeps. Plants and insects are linked by a spore network that shares hunger and fear: when one of them sees you, the whole forest sees you. The air is acidic, and the only rule is to grow faster than everyone else.',
   'A furnace planet. Life here is mineral: rock creatures that feed on the heat of the lava flows and turn back to stone as they cool. Every eruption is a birth, every crust a graveyard.',
   'A world that has reached its end. A crimson sea has drowned everything, thousands of crosses of light mark where life dissolved, and threads of fire rain down from the sky. The creatures left are fragments of an ancient mind that shattered: they try to piece themselves together by absorbing every glimmer, and your rover is the brightest thing in centuries.'],
- COINT:[{n:'Common'},{n:'Uncommon'},{n:'Rare'},{n:'Super rare'},{n:'Ultra rare'}],
  STX:{gelo:{n:'SLOWED'},torpore:{n:'SLOWED'},visco:{n:'SLOWED'},fuoco:{n:'BURNING'},veleno:{n:'BURNING'},spine:{n:'BURNING'},acido:{n:'CORRODED'},risucchio:{n:'CORRODED'},emp:{n:'JAMMED'},gelarma:{n:'JAMMED'},buio:{n:'BLINDED'},cenere:{n:'BLINDED'},abbaglio:{n:'BLINDED'}},
  ES:{
   bullone:{n:'Induction Core',d:'Plasma compressed by magnetic rings: hits hard and shoves the rover out of its lane.'},
@@ -7703,8 +7699,8 @@ const LGEN={
  },
  BOSS:[{name:'Ironmaw',sub:'Tyrant of Ferrox'},{name:'Crystal Seraph',sub:'Warden of Nivalis'},{name:'Stranglevine',sub:'Heart of Viridia'},{name:'Flayed Wyrm',sub:'Lord of Pyros'},{name:'Vespera',sub:'The Falling Star'}],
  BSMOD:{blindato:{adj:'Armored',txt:'core shields'},vorticoso:{adj:'Whirling',txt:'spiral volleys'},evocatore:{adj:'Summoner',txt:'elite reinforcements'},tempestoso:{adj:'Stormy',txt:'double rain'},martellante:{adj:'Hammering',txt:'wave shots'},impetuoso:{adj:'Reckless',txt:'side charges'},rabbioso:{adj:'Rabid',txt:'early rage'}},
- ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'},oro:{name:'Golden Contract',desc:'Destroyed enemies are worth ×1.5 coins for the whole next loop'},kit:{name:'Rescue Kit',desc:'Below 20% health it repairs you by 40%, once'},over:{name:'Overclock',desc:'Fire rate +25% for the whole next loop'}},
- ZTIER:['New customer','Bronze','Silver','Gold'],
+ ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'},oro:{name:'Essence Pact',desc:'Destroyed enemies are worth ×1.5 essence for the whole next loop'},kit:{name:'Rescue Kit',desc:'Below 20% health it repairs you by 40%, once'},over:{name:'Overclock',desc:'Fire rate +25% for the whole next loop'}},
+ ZTIER:['New customer','Regular','Trusted','Family'],
 };
 /* Battute di Zarko in inglese: stessa forma di ZK (stessi elenchi, stesse posizioni, stessi segnaposto). */
 LGEN.ZK={
@@ -7721,15 +7717,15 @@ LGEN.ZK={
    'Halvar’s machines never retire. But you can still get ahead.','Ferrox sand gets in everywhere. Not into my prices, though: those are sealed.',
    'I’ve got a soft spot for Ferrox: rust is very in this season.','A rover in one piece on Ferrox? Rare as one of my discounts.','The drills down there never sleep. Neither do I, when there’s selling to do.'],
   ['Brrr! On Nivalis the goods keep beautifully. So do the customers.','Frozen scales, hot prices. Take a look!','Ice slows everything down, except my business.',
-   'Keep your engine running: out here the cold bites harder than the beasts.','Ice makes everything slide. Especially coins, toward me.',
+   'Keep your engine running: out here the cold bites harder than the beasts.','Ice makes everything slide. Especially your essence, toward me.',
    'I left the drinks outside the fridge. On Nivalis thirty seconds is plenty.','You’ve got frost on your headlights. It suits you, but you’d see better without it.','I’m a reptile: below zero I get slow. At giving change, I mean.'],
   ['Mind the spores, tread-head. The only thing in the air here is business.','Viridia: everything here bites, except my discounts.','Carnivorous plants hate merchants. I hate clearance sales.',
    'Don’t pet anything: everything here has teeth. Even the flowers. Especially the flowers.','This morning I had to prune the counter three times.',
    'Viridia’s air is good for the lungs. Less so for the treads.','If you hear rustling, it isn’t the wind. Anyway: what do you need?','I sprayed weed killer on the deck. The plants took it very personally.'],
-  ['Hot, isn’t it? The counter is fireproof. Your wallet isn’t.','On Pyros everything melts, except my reputation.','Lava outside, deals inside. Come in, come in!',
-   'I fried an egg on the counter. Want a taste? It’s cheap.','Here lava flows like money: fast, and always downhill.',
+  ['Hot, isn’t it? The counter is fireproof. Your treads, I’m not so sure.','On Pyros everything melts, except my reputation.','Lava outside, deals inside. Come in, come in!',
+   'I fried an egg on the counter. Want a taste? It’s cheap.','Here lava flows like essence in my still: hot, slow and all mine.',
    'My cocktail boils all by itself. Perks of the location.','On Pyros every drop of sweat costs you dearly. My prices cost a bit less.','My goggles fog up in the heat. I fly from memory. More or less.'],
-  ['In the void, nobody can hear you haggle. Just as well.','Umbra gives my tail the shivers. Buy fast!','Out here even the shadows owe me money.',
+  ['In the void, nobody can hear you haggle. Just as well.','Umbra gives my tail the shivers. Buy fast!','Out here even the shadows owe me a favor.',
    'Keep your voice down: on Umbra even the silence is listening.','I switched on every light I own. Umbra’s dark hates them, I love them.',
    'Something winked at me from the void. I hope it was a customer.','On Umbra the books always balance. Even when they shouldn’t.','The shadows here are hungry. I have goods. Coincidence.']],
  zone:{'Dune di ruggine':'The rust dunes sing in the wind. Off-key, but they sing.','Canyon rosso':'In the red canyon the echo repeats my prices. Twice. Handy, right?',
@@ -7758,8 +7754,8 @@ LGEN.ZK={
   acido:'The acid is still eating your plating. For now every hit hurts more.',risucchio:'The void is still draining your energy. You’re more fragile for now.',
   emp:'The EMP jammed your gun. It wears off soon, but for now you fire slowly.',gelarma:'Your gun is frozen. It fires slowly until it thaws.',
   buio:'Still got darkness in your eyes? Blink your headlights, it’ll pass.',cenere:'You’re covered in ash. Shall I lend you a rag? No, I sell those too.',abbaglio:'You’re still dazzled. Look closely: it’s me, Zarko. The handsome one.'},
- rich:['So many coins! My reptile heart is racing.','With that stash you could buy half the shop. Start with the better half.','{monete} coins? I’ll roll out the red carpet. Sold separately.'],
- broke:['Empty pockets. Looking is free, at least for today.','With {monete} coins I won’t even sell you the empty glass. But feel free to look.'],
+ rich:['So much essence! Even your treads are glowing.','With all that light on you, you could buy half the shop. Start with the better half.','{essenze} essence? I’ll roll out the red carpet. Sold separately.'],
+ broke:['You’ve gone dark, tread-head: not a drop of essence. Looking is free, at least for today.','With {essenze} essence I won’t even sell you the empty glass. But feel free to look.'],
  vet:['Loop {giro} and you’re still in one piece. I’m starting to believe in you.','By loop {giro} my customers are usually scrap. Not you. Interesting.','Loop {giro}! You’re a regular now. So are the enemies, it seems.'],
  noArmor:['Still riding on the bare frame? You’ve got armor in the hangar, put some on!','Without armor you’re a tin can on treads. Wear one from the ARMOR tab.'],
  homeArmor:['The {armatura} was born for this planet. You’ve got taste.','With the {armatura} you’re a local here. Me, I’m just passing through.'],
@@ -7770,7 +7766,7 @@ LGEN.ZK={
  impWin:['You did it. The halo went out and the sky got its colour back. Almost.','Ascended boss down! I felt the shockwave from here: three glasses hit the floor.'],
  fin:['You sent it back among the stars. Umbra’s sky is silent, for the first time ever. I... I’m buying you the whole counter. Almost the whole counter.','End of the journey? Nah. Stars never stay still for long. But tonight, just for tonight, you won.'],
  impNew:['New route open! I’ll follow you with the kiosk, as always: wherever you go, business follows.'],
- noKey:['Seen the green gates? With the {pianeta} key you open them and find the rich detours.'],
+ noKey:['Seen the green gates? With the {pianeta} key you open them and find detours full of precious enemies.'],
  pitch:{ventaglio:['The Spread covers every lane. Perfect against swarms.','Five shots in a fan: no swarm gets away.'],
   perforante:['The Piercer punches through entire columns of enemies.','Line them up and the Piercer does the rest. It’s its hobby.'],
   drone:['A little flying friend: one drone, two at Lv.10!','It takes off by itself at the start of every loop, no ammo needed. What company!'],
@@ -7795,9 +7791,9 @@ LGEN.ZK={
   heal:['New bolts and smooth plating: I’ll put you back together.','Half your health in one go. Faster than a pit stop.'],
   item:['Found this in a wreck. It works. I think.','One of a kind. They say it gets along with other oddities.','Don’t ask me how it works. Ask me how much it costs.'],
   scanner:['Tactical scanner: see how much life every beast has left. No surprises, no waste.','With the Scanner you know who’s almost dead. Stop wasting shots.'],
-  gadget:['The key opens the gates to the rich detours.','More coins and more danger beyond the gate. One key, one planet.'],
+  gadget:['The key opens the gates to the detours, where enemies are worth triple.','More essence and more danger beyond the gate. One key, one planet.'],
   scudo:['A spare shield. For when things go south.','Start out already protected. The first hits bounce off, you smile.'],
-  oro:['Sign here and every coin is worth more. Trust a reptile.','Golden contract: coins ×1.5 for the whole loop. The most honest contract you’ll sign today.'],
+  oro:['Sign here and all essence is worth more. Trust a reptile.','Essence pact: ×1.5 for the whole loop. The most honest pact you’ll sign today.'],
   kit:['The Kit saves you once. Just once, don’t push it.','Below 20% health it gets you back on your feet. Like a friend, but automatic.'],
   over:['Overclock: the circuits sizzle, but what a fire rate!','Fire rate +25% for a whole loop. Your triggers will thank me.']},
  pitchSale:['And today it’s on sale, just for you. More or less.','This one is 30% off. My mother would cry.','On sale! Grab it before I change my mind.'],
@@ -7812,11 +7808,11 @@ LGEN.ZK={
   gadget:['With that key, no gate will stop you.','Key in your pocket: when you see the green gate, drive in.'],
   boost:['Supply loaded. It kicks in as soon as you head out.','Ready for the next loop. You’ll notice.']},
  big:['What a purchase! Tonight my cocktail gets the little umbrella.','Thanks! That covers the ship’s maintenance. And a new lens for my goggles.'],
- lastCoins:['You’ve got {monete} coins left. Brave. Or reckless.','You spent almost everything. I like you, tread-head.'],
- poor:['No coins, no goods. Rules are rules.','Your wallet is crying, tread-head.','You’re {manca} coins short. The enemies out there are full of them.',
-  'You’re {manca} coins short. I don’t do credit: my last customer on credit is in the scrap graveyard.','I’m a merchant, not a charity. You’re {manca} coins short.'],
+ lastCoins:['You’ve got {essenze} essence left. Brave. Or reckless.','You spent almost everything. I like you, tread-head.'],
+ poor:['No essence, no goods. Rules are rules.','You’re running dry on essence, tread-head.','You’re {manca} essence short. The enemies out there are full of it.',
+  'You’re {manca} essence short. I don’t do credit: my last customer on credit is in the scrap graveyard.','I’m a merchant, not a charity. You’re {manca} essence short.'],
  reroll:['Let’s see what’s at the bottom of the hold...','Fresh goods, just unloaded!','Found more stuff under the counter.','I’ll shuffle everything. The deals too.'],
- rerollMany:['Again? The hold isn’t bottomless. Neither is your wallet.','Looking for something specific, huh? I can see it in your eyes. Your headlights.','At this rate you’ll empty my ship. Keep going.'],
+ rerollMany:['Again? The hold isn’t bottomless. Neither is your essence.','Looking for something specific, huh? I can see it in your eyes. Your headlights.','At this rate you’ll empty my ship. Keep going.'],
  rep:['Bigger magazine! More shots, fewer worries.','I welded on an extra drum. Don’t ask where.','More capacity, same grit. The first enemy you meet will thank you. Figuratively.'],
  tab:{of:['Refills are on the house at every pit stop. Here I can enlarge your magazine.','More capacity, fewer pauses: +25% shots per level. On the house. Almost.'],
   am:['Your armor. Tap the i to read each one’s power.','Swap armor whenever you like: at Lv.3 each one has a different power.']},
@@ -7835,15 +7831,15 @@ LGEN.ZK={
   'The side drawer pauses the game: your weapons and items are in there.','Weapons grow as you shoot: more hits, more levels.',
   'At Lv.5 and Lv.10 every weapon evolves. It’s worth sticking with it.','Some items throw sparks together. When you read COMBO, think it over.',
   'Enemies destroyed by your items still level up your weapon.','The emergency shield can only be restocked here. Think about it before the boss.',
-  'Every enemy you destroy leaves you its coins. If it crashes into you, it doesn’t.','A hard loop pays better: +50% coins. Worth it if you’re in good shape.',
+  'Every enemy you destroy leaves you its essence. If it crashes into you, it doesn’t.','A hard loop yields more: +50% essence. Worth it if you’re in good shape.',
   'The more you spend with me, the bigger your discount. It’s my only weakness.','If something weird hits you, look bottom left: it says what it did to you.'],
  chat:['My nephew wanted to be a merchant. Now he’s a pilot. I sold him the ship, of course.','The goggles? I’ve worn them ever since I parked in an asteroid belt. It was harder than me.',
   'Know why I wear a floral shirt? Oil stains don’t show.','Once I sold a black hole to a black hole. Never got paid.',
   'The secret of my success? Smile, nod, and never give credit.','This palm comes from a planet that no longer exists. Plants survive everything. Even customers.',
   'I’ve got a competitor on Umbra. Sells the same stuff at twice the price. But he’s a shadow: nobody ever sees him.','I’ve been polishing this glass for three years. Someday I’ll pour something into it.',
   'My motto: those who spend, smile. Those who save... save. That’s fine too.','Did you know my scales change color when I close a deal? Look closely. See? No? Buy something.',
-  'This ship has four engines, one cash register and one merchant. In order of importance: the register.','I never sleep. Sleep costs hours, and hours cost coins.'],
- bye:['Happy hunting, tread-head!','Come back alive: dead customers don’t pay.','See you at the next pit stop!','Go make some noise. I’ll count the coins.','Fire up the engines. And think of me whenever an enemy falls.'],
+  'This ship has four engines, one still and one merchant. In order of importance: the still.','I never sleep. Sleep costs hours, and hours cost essence.'],
+ bye:['Happy hunting, tread-head!','Come back alive: dead customers don’t pay.','See you at the next pit stop!','Go make some noise. I’ll count the essence.','Fire up the engines. And think of me whenever an enemy falls.'],
  byeLow:['Heading out that banged up? Brave. I’d have bought the repair.','Off you go, but your health is low. Don’t say I didn’t warn you.'],
  byeDry:['Heading out with an empty gun? Trust me: come back and reload.'],
  byeBoost:['Supplies loaded: you start the next loop with an edge.','With what you bought, the next loop will be a walk in the park. Almost.'],
@@ -7852,8 +7848,8 @@ LGEN.ZK={
  pokeMore:['Touch me again and I’ll charge for contact.','Okay, I get it: I’m charming. Now buy something.','Done yet? These goggles are worth more than your whole hull.'],
  pokeMax:['Enough! You knocked my goggles crooked. Your next repair costs the same. But I’m offended.'],
  pokeSulk:['I’m not talking to you. Shop in silence.','Hmph. My goggles are still crooked, you know.','The gecko is closed due to offense. Reopens when you buy something.','Again? I bite. Commercially speaking.'],
- loyal:['','Bronze customer! From today you get 5% off.','Silver customer! 10% off, just for you.','Gold customer! 15%... don’t tell the other customers.'],
- tierHi:['','My Bronze customer! I saved the best goods for you. The second best.','Silver customer, what a pleasure. I polished the counter for you.','Gold customer! Rolling out the red carpet. Free, this time.'],
+ loyal:['','Regular customer! From today you get 5% off.','Trusted customer! 10% off, just for you.','You’re family now! 15%... don’t tell the other customers.'],
+ tierHi:['','My regular customer! I saved the best goods for you. The second best.','My trusted customer, what a pleasure. I polished the counter for you.','Here comes family! Rolling out the red carpet. Free, this time.'],
 };
 /*LG_DATA_END*/
 /*LG_CODE*/
@@ -7866,7 +7862,7 @@ function lsw(o,en,on){if(!o||!en)return;for(const k in en){const v=en[k],c=o[k];
  if(!o.__it)Object.defineProperty(o,'__it',{value:{},enumerable:false});if(!(k in o.__it))o.__it[k]=c;o[k]=on?v:o.__it[k]}}
 function applyLang(){const on=EN;document.documentElement.lang=on?'en':'it';
  lsw(PLANETS,LGEN.PLANETS,on);lsw(WEAPONS,LGEN.WEAPONS,on);lsw(ARMORS,LGEN.ARMORS,on);lsw(GADGETS,LGEN.GADGETS,on);lsw(EVOTXT,LGEN.EVOTXT,on);
- LGEN.WVAR.forEach((z,i)=>lsw(WVAR[i],z,on));lsw(SPEC,LGEN.SPEC,on);lsw(BXI,LGEN.BXI,on);lsw(PLORE,LGEN.PLORE,on);lsw(COINT,LGEN.COINT,on);
+ LGEN.WVAR.forEach((z,i)=>lsw(WVAR[i],z,on));lsw(SPEC,LGEN.SPEC,on);lsw(BXI,LGEN.BXI,on);lsw(PLORE,LGEN.PLORE,on);
  lsw(STX,LGEN.STX,on);lsw(ES,LGEN.ES,on);lsw(BOSS,LGEN.BOSS,on);lsw(BSMOD,LGEN.BSMOD,on);lsw(ZBD,LGEN.ZBD,on);lsw(ZK,LGEN.ZK,on);
  ZTIER.forEach((t,i)=>{if(t.it==null)t.it=t[1];t[1]=on?LGEN.ZTIER[i]:t.it});
  /* HTML statico: data-en (testo), data-enh (con markup), data-en-aria (etichetta accessibile) */
@@ -7894,7 +7890,7 @@ window.__cg={get gx(){return GX},get rsv(){return {rs:SV.rs,rc:SV.rc||0,coins:SV
  const cmp=(id,a,c)=>{const d=Math.max(...['x','y','z'].map(k=>Math.max(Math.abs(a.b.min[k]-c.b.min[k]),Math.abs(a.b.max[k]-c.b.max[k]))));res.push(id+' mesh '+a.mesh+'>'+c.mesh+' tri '+Math.round(a.tri)+'>'+Math.round(c.tri)+' dBox '+d.toFixed(3))};
  for(const id in SPEC){const sp=SPEC[id];const g=new THREE.Group(),b=M(sp.d.col),dk=MS(0x24262d),r={};g.userData.b=b;g.userData.r=r;sp.build(g,r,b,dk);castAll(g);const A=stat(g);optModel(g);cmp(id,A,stat(g))}
  for(const t of Object.keys(ENEMY)){let g;try{g=buildEnemy0(t)}catch(e){continue}const A=stat(g);optModel(g);cmp(t,A,stat(g))}
- return res.join('\n')},perfRover(){const c=o=>{let n=0;o.traverseVisible(m=>{if(m.isMesh)n++});return n};const out={tot:c(R.g),bar:c(R.bar),wm:R.wm?c(R.wm):0};R.g.children.forEach((ch,i)=>{const n=c(ch);if(n>3)out['c'+i+(ch.isMesh?'m':'g')]=n});return JSON.stringify(out)},perfLoose(){const o={};for(const c of scene.children){if(!c.isMesh||!c.visible)continue;const k=(c.geometry.type||'')+'|'+(c.material.type)+'|'+(c.material.color?c.material.color.getHexString():'')+'|'+(c.material.map?'map':'')+'|pos'+c.position.y.toFixed(2);o[k]=(o[k]||0)+1}return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,12).map(e=>e[1]+' '+e[0]).join('\n')},perfTop(){const L=new Map([[R.g,'rover'],[shopM,'shop'],[gate,'gate'],[walls,'walls'],[skyOrb,'orb'],[turn,'turn']]);props.forEach(p=>L.set(p,'props'));BD.forEach(b=>L.set(b.m,'bordo'));enemies.forEach(e=>L.set(e.m,'nemico:'+e.pk));coins.forEach(c=>L.set(c.m,'moneta'));shots.forEach(c=>L.set(c.m,'colpo'));eshots.forEach(c=>L.set(c.m,'colpoN'));
+ return res.join('\n')},perfRover(){const c=o=>{let n=0;o.traverseVisible(m=>{if(m.isMesh)n++});return n};const out={tot:c(R.g),bar:c(R.bar),wm:R.wm?c(R.wm):0};R.g.children.forEach((ch,i)=>{const n=c(ch);if(n>3)out['c'+i+(ch.isMesh?'m':'g')]=n});return JSON.stringify(out)},perfLoose(){const o={};for(const c of scene.children){if(!c.isMesh||!c.visible)continue;const k=(c.geometry.type||'')+'|'+(c.material.type)+'|'+(c.material.color?c.material.color.getHexString():'')+'|'+(c.material.map?'map':'')+'|pos'+c.position.y.toFixed(2);o[k]=(o[k]||0)+1}return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,12).map(e=>e[1]+' '+e[0]).join('\n')},perfTop(){const L=new Map([[R.g,'rover'],[shopM,'shop'],[gate,'gate'],[walls,'walls'],[skyOrb,'orb'],[turn,'turn']]);props.forEach(p=>L.set(p,'props'));BD.forEach(b=>L.set(b.m,'bordo'));enemies.forEach(e=>L.set(e.m,'nemico:'+e.pk));coins.forEach(c=>L.set(c.m,'essenza'));shots.forEach(c=>L.set(c.m,'colpo'));eshots.forEach(c=>L.set(c.m,'colpoN'));
  const agg={};for(const c of scene.children){if(!c.visible)continue;let n=0,sh=0;c.traverseVisible(o=>{if(o.isMesh||o.isPoints){n++;if(o.castShadow)sh++}});if(!n)continue;const k=(L.get(c)||c.type+(c.name?':'+c.name:'')).replace(/:\w+$/,m=>m);const a=agg[k]||(agg[k]={n:0,mesh:0,sh:0});a.n++;a.mesh+=n;a.sh+=sh}
  return Object.entries(agg).sort((a,b)=>b[1].mesh-a[1].mesh).slice(0,22).map(([k,v])=>k+' x'+v.n+' mesh:'+v.mesh+' ombra:'+v.sh).join('\n')},perf(n){n=n||120;let objs=0,vis=0,mesh=0,cast=0;scene.traverse(o=>{objs++});scene.traverseVisible(o=>{vis++;if(o.isMesh||o.isInstancedMesh||o.isPoints){mesh++;if(o.castShadow)cast++}});
  const tb=performance.now();for(let i=0;i<n;i++)btSync();const btMs=(performance.now()-tb)/n;const t0=performance.now();for(let i=0;i<n;i++){if(state==='play')update(1/60)}const t1=performance.now();for(let i=0;i<n;i++)scene.updateMatrixWorld();const t2=performance.now();
