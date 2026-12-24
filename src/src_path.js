@@ -68,14 +68,14 @@ function ptTick(dt){const s=ptSt(),nx=ptNx();if(!s)return;PT.t+=dt;
  if(state!=='play'||phase!=='run'||run.sg[run.si]!==s)return;
  if(PT.sec&&!TUT.on)ptSecret(dt);
  if(state!=='play'||run.sg[run.si]!==s||!nx)return;
- if(PT.step===0&&!ptBusy()&&runLen-phaseT<(nx.alt?10:7.5)){if(nx.alt){PT.step=1;ptForkOn(nx)}else{PT.step=2;runLen=Math.max(runLen,phaseT+7);ptPre(nx)}}
+ if(PT.step===0&&!ptBusy()&&runLen-phaseT<(nx.alt?10:7.5)&&!(nx.alt&&gate.visible)){if(nx.alt){PT.step=1;ptForkOn(nx)}else{PT.step=2;runLen=Math.max(runLen,phaseT+7);ptPre(nx)}}
  if(PT.fork)ptForkTick(dt,nx);else if(PT.step===1){PT.step=2;runLen=phaseT+7;ptPre(nx)}
  if(PT.step===2&&phaseT>=runLen&&!ptBusy()){if(nx.k==='arena'||nx.k==='boss'){ptGo();return}
   if(nx.k==='zarko'){tS=5;if(!enemies.some(e=>!e.dead&&!e.d.crate&&e.z<3)&&!eshots.length){ptGo()}return}ptGo()}}
 /* accompagna lo sterzo senza perdere il dito */
 function ptHold(x){if(x===R.tx)return;if(dragId!=null)srx+=x-R.tx;R.tx=x}
 /* spazio alla tappa dopo: niente nemici nuovi negli ultimi secondi */
-const ptCalm=()=>PT.step===2&&runLen-phaseT<(ptNx()&&(ptNx().k==='zarko'||ptNx().k==='boss'||ptNx().k==='arena')?6:2.2)||PT.step===1;
+const ptCalm=()=>PB.on||PT.step===2&&runLen-phaseT<(ptNx()&&(ptNx().k==='zarko'||ptNx().k==='boss'||ptNx().k==='arena')?6:2.2)||PT.step===1;
 /* la prossima tappa si annuncia: zona nuova che entra dalla nebbia, piu' un indizio */
 function ptPre(nx){PT.om={k:nx.k,t:0,n:0};if(nx.k!=='zarko'&&WVAR[SV.planet][nx.z]!==WV.src)ptShift(nx.z);
  if(nx.k==='zarko')ptLamps(0xff7ac0);else if(nx.k==='arena'||nx.k==='boss')ptLamps(0xff2a2a,nx.k==='boss');
@@ -188,14 +188,56 @@ function ptIcon(k){if(PTIC[k])return PTIC[k];const c=document.createElement('can
  else{P([26,54],[30,12],[34,12],[38,54]);g.fillStyle='#000';for(const y of[20,32,44])g.fillRect(31,y,2,6)}
  const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return PTIC[k]=new THREE.MeshBasicMaterial({map:t,fog:false})}
 let PTF=null;
-function ptForkOn(nx){if(!PTF){PTF={g:new THREE.Group(),s:[]};for(const q of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7),ptIcon('strada'));m.position.set(q*1.35,3.5,.32);m.rotation.y=q*.12;PTF.g.add(m);PTF.s.push(m)}scene.add(PTF.g)}
- const sw=Math.random()<.5,A={k:nx.k,z:nx.z,u:nx.u},B=nx.alt,op=sw?[B,A]:[A,B];PT.fork={op,z:-74,on:1};PTF.s.forEach((m,i)=>m.material=ptIcon(op[i].k));PTF.g.visible=true;PTF.g.position.set(0,0,-74);
- const pl=SV.planet,rk=PT_RK[pl];ptStrip('fork'+pl,a=>{const {B,S,rr}=fhTools(23);a('tri3',rk[0],0,1,-1.2,2.2,2.2,3,0,Math.PI,0);for(let k=0;k<9;k++)a('dode',k%2?rk[1]:rk[0],(rr()-.5)*(.6+k*.09),.5,-1.5-k*1.55,1.1+k*.1,1.2+rr()*1.4,1.7,rr()*3,rr()*3,0);S(a,0x3b302b,[0,1.4,0],[0,4.7,0],.24,'cyl6');B(a,0x3b302b,0,4.55,.1,4.6,.16,.16);a.G=1;B(a,rk[2],0,4.9,0,.34,.34,.34);a.G=0},[{x:0,z:-74,end:24}]);
- toast($t(`La strada si divide · a sinistra ${rgT(PTK[op[0].k].h)}, a destra ${rgT(PTK[op[1].k].h)}`,`The road splits · left: ${rgT(PTK[op[0].k].h)}, right: ${rgT(PTK[op[1].k].h)}`),'good');SND.rg('show')}
+const PT_MT=[[0x7a4a2a,0x4a2c1c,0xa8703c],[0x6a8ab0,0x3a5a8a,0xdff0ff],[0x3a5a2a,0x24361c,0x5a7a34],[0x4a3a3a,0x261a1a,0x6a5450],[0x5a4860,0x2e2038,0x8e889c]];
+/* cosa si legge sulle schede in alto: effetto reale della tappa */
+const PTW={strada:['Nemici e incontri','Enemies and encounters'],agguato:['Tanti nemici, tante essenze','Many enemies, lots of essence'],passo:['Ostacoli da schivare','Obstacles to dodge'],caccia:['Abbatti la creatura: dà un oggetto','Slay the creature: it drops an item'],mini:['Nemico forte: dà un oggetto','Tough enemy: it drops an item'],arena:['Ondate di nemici: dà un oggetto','Waves of enemies: gives an item']};
+/* PB = strada che si apre (uniform BND, vedi inizio di game.js). z = bivio, k = forza, u = la strada scelta torna intera, s = lato scelto,
+   h = quota dei rami (0 curva, + sale, - scende), v = vista allargata, sl = rallentamento attivo, rl = rollio della camera */
+const PB={on:0,z:0,k:0,u:0,s:0,t:0,h:[0,0],v:0,sl:0,rl:0,lx:0,ly:0,ge:null,rk:null,ar:null,hi:0};
+const pbSm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+function pbSet(){BND[0]=PB.k;BND[1]=PB.z;BND[2]=BND[3]=lerp(.005,BNK,pbSm(0,20,PB.z));BND[4]=PB.h[0];BND[5]=PB.h[1];BND[6]=PB.u;BND[7]=PB.s}
+function pbCam(){gP.y+=1.5*PB.v;gP.z+=2.6*PB.v;gL.z-=3.4*PB.v;gL.y+=3.1*PB.v;gL.x+=PB.lx;gL.y+=PB.ly}
+/* griglie fitte solo durante il bivio: fuori dal bivio il suolo torna a 2 triangoli */
+function pbGrid(w,l,xs,n){const g=new THREE.PlaneGeometry(w,l,xs.length-1,n),p=g.attributes.position,u=g.attributes.uv,m=xs.length;for(let i=0;i<p.count;i++){const x=xs[i%m];p.setX(i,x);u.setX(i,x/w+.5)}return g}
+function pbGeo(){if(PB.ge)return;const X=BNX,G=PB.ge={tr:pbGrid(8.4,LEN,[-4.2,-3,-1.9,-X,0,X,1.9,3,4.2],70),ou:pbGrid(260,260,[-130,-60,-28,-12,-X,0,X,12,28,60,130],86),ra:new THREE.BoxGeometry(1,1,1,1,1,70),tr0:track.geometry,ou0:outer.geometry,ra0:RAILS[0].geometry};
+ const g=PB.g=new THREE.Group(),sp=PB.sp=new THREE.Mesh(pbGrid(X*2,90,[-X,-X/2,0,X/2,X],45),edgeMat);sp.rotation.x=-Math.PI/2;sp.position.set(0,.05,-45);sp.receiveShadow=true;g.add(sp);
+ PB.ir=[-1,1].map(s=>{const m=new THREE.Mesh(G.ra,railMat);m.scale.set(.08,.1,90);m.position.set(s*X,.07,-45);g.add(m);return m});g.traverse(o=>o.frustumCulled=false);scene.add(g)}
+function pbOn(z){pbGeo();const G=PB.ge;track.geometry=G.tr;outer.geometry=G.ou;for(const r of RAILS)r.geometry=G.ra;const q=window.__fkq!=null?window.__fkq:Math.random();
+ PB.on=1;PB.z=z;PB.k=PB.u=PB.t=PB.v=PB.sl=PB.rl=PB.lx=PB.ly=0;PB.s=0;PB.h[0]=q<.4?0:q<.7?6.5:-5.5;PB.h[1]=q<.4?0:q<.7?-5.5:6.5;PB.g.visible=true;
+ const pl=SV.planet,rk=PT_RK[pl];
+ /* rilievo tra i due rami: stretto (1,9 m) nel modello, lo shader lo allarga insieme allo spazio che si apre. Tinte per pianeta che la tavolozza non porta al rosso */
+ const mc=PT_MT[pl];PB.rk=ptStrip('cuneo'+pl,a=>{const {rr}=fhTools(23),R=Array.from({length:14*27},()=>rr());a(fhField(BNX*2,70,12,26,(u,v)=>{const d=1-v,x=Math.abs(u*2-1),i=Math.round(v*26),j=Math.round(u*12),n=R[i*13+j],h=(1-x*x)*(.8+d*6.4)*(.4+n*.9);return[h-.12,n<.3?mc[1]:h>1.6+d*2?mc[2]:mc[0]]}),0xffffff,-BNX,0,-35,1,1,1)},[{x:0,y:-9,z,end:92}]);
+ /* frecce a terra: piegano verso i lati prima del bivio, poi corrono lungo ogni ramo */
+ PB.ar=ptStrip('frecce'+pl,a=>{const {B}=fhTools(3),fc=pl===0?0xfff0c0:pl===1?0x1f4a8a:rk[2];a.G=1;const f=(x,z,r,s)=>{const c=Math.cos(r),n=Math.sin(r);for(const q of[-1,1]){const px=q*.3*s;B(a,fc,x+px*c,.07,z-px*n,.2*s,.03,1*s,0,r+q*.72,0)}};for(const s of[-1,1]){f(s*1.7,13,-s*.7,1);f(s*2.1,8,-s*.6,1);f(s*2.45,3,-s*.4,1);for(const z of[-4,-11,-18,-26,-35,-45])f(s*2.55,z,0,1.15)}a.G=0},[{x:0,z,end:66}])}
+function pbOff(){if(PB.sl||PB.hi)pbHud(0);if(!PB.on)return;PB.on=0;PB.sl=0;PB.rl=0;PB.v=0;BND[0]=0;const G=PB.ge;track.geometry=G.tr0;outer.geometry=G.ou0;for(const r of RAILS)r.geometry=G.ra0;PB.g.visible=false;
+ for(const e of[PB.rk,PB.ar])if(e&&e.on){e.on=0;e.it.length=0;for(const m of e.m)m.visible=false}}
+function pbTick(dt){if(!PB.on)return;const z=PB.z+=S*dt;
+ PB.k=PB.s&&PB.t>2?Math.max(0,1-pbSm(2,4.6,PB.t)):Math.min(1,PB.k+dt/1.3);if(z>0){PB.t+=dt;if(!PB.s)PB.s=R.x<0?-1:1}
+ PB.u=PB.s?pbSm(1,13,z):0;PB.v=pbSm(-62,-34,z)*(1-pbSm(-3,9,z));
+ const s=PB.s,e=pbSm(-9,3,z)*PB.k,h=s?PB.h[s<0?0:1]:0;PB.lx=s*3.2*e;PB.ly=h*.3*e*(1-pbSm(14,34,z));PB.rl=-s*.05*e;
+ PB.g.position.z=z;const w=-s*PB.u;PB.sp.position.x=w*5.4;PB.ir[0].position.x=s<0?-BNX+PB.u*5.2:lerp(-BNX,-4.25,PB.u);PB.ir[1].position.x=s>0?BNX-PB.u*5.2:lerp(BNX,4.25,PB.u);
+ const o=PB.rk&&PB.rk.it[0];if(o){o.x=w*8.5;o.y=PB.s?-12*(1-PB.k):-9*(1-PB.k)}
+ if(z>0&&s){const q=S*dt*.0052*PB.k*(s<0?1:-1)*200;skyOrb.position.x=clamp(skyOrb.position.x+q,-88,88);skyRing.position.x=skyOrb.position.x;stars.rotation.y-=q*.005}
+ if(PB.t>4.7)pbOff()}
+/* schede in alto: icona, verso, nome ed effetto dei due rami; quella del lato in cui si trova il rover e' accesa */
+function pbHud(op){const el=ui('forkH');clearTimeout(PB.to);if(!op){PB.hi=0;el.hidden=true;return}
+ PB.hi=1;PB.sel=0;PB.sT=0;el.className='';el.innerHTML='';op.forEach((o,i)=>{const h=PB.h[i],c=document.createElement('div');c.className='px fk '+(i?'r':'l');
+  const up=h>0?-45:h<0?45:0,ar=`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" style="transform:${i?'':'scaleX(-1) '}rotate(${up}deg)"><path fill="currentColor" d="M1 6h7V2h2v2h2v2h2v4h-2v2h-2v2H8v-4H1z"/></svg>`;
+  c.innerHTML=`<div class="fd">${i?'':ar}<span>${i?$t('Destra','Right'):$t('Sinistra','Left')}${h?' · '+(h>0?$t('sale','climbs'):$t('scende','descends')):''}</span>${i?ar:''}</div><div class="fb"><canvas width="64" height="64"></canvas><b>${o.k==='passo'?rgT(PTPS[o.u]):rgT(PTK[o.k].n)}</b></div><p>${rgT(PTW[o.k])}</p>`;
+  c.querySelector('canvas').getContext('2d').drawImage(ptIcon(o.k).map.image,0,0);el.appendChild(c)});el.hidden=false;retrig(el,'in')}
+function pbPick(s){if(PB.sel===s)return;PB.sel=s;PB.sT=0;const c=ui('forkH').children;for(let i=0;i<2;i++)c[i].classList.toggle('on',i===(s<0?0:1))}
+function ptForkOn(nx){if(!PTF){PTF={g:new THREE.Group(),s:[]};for(const q of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.1),ptIcon('strada'));m.position.set(q*1.6,3.6,.32);m.rotation.y=q*.12;PTF.g.add(m);PTF.s.push(m)}scene.add(PTF.g)}
+ PB.pt=null;peakDone=true;const z=-80,sw=Math.random()<.5,A={k:nx.k,z:nx.z,u:nx.u},B=nx.alt,op=sw?[B,A]:[A,B];pbOn(z);PT.fork={op,z,on:1};PTF.s.forEach((m,i)=>{m.material=ptIcon(op[i].k);m.scale.setScalar(1)});PTF.g.visible=true;PTF.g.position.set(0,0,z);
+ const pl=SV.planet,rk=PT_RK[pl];PB.pt=ptStrip('fork'+pl,a=>{const {B,S}=fhTools(23);S(a,0x3b302b,[0,1.4,0],[0,5,0],.24,'cyl6');B(a,0x3b302b,0,4.75,.1,5.4,.18,.18);a.G=1;B(a,rk[2],0,5.15,0,.36,.36,.36);a.G=0},[{x:0,z,end:24}]);
+ SND.rg('show')}
 function ptForkTick(dt,nx){const f=PT.fork;if(!f)return;const pz=f.z;f.z+=S*dt;PTF.g.position.z=f.z;if(PT.step===1)runLen=Math.max(runLen,phaseT+5);
+ /* rallenta molto: da -44 a -17 m scende a 3,7; chi ha gia' scelto da 1,6 s riparte un po' prima */
+ if(f.z<0){if(f.z>-50){if(!PB.hi){pbHud(f.op);HAPT.play([12],1)}if(PB.sel)PB.sT+=dt;tS=Math.min(tS,lerp(tS,PB.sT>1.6&&f.z>-13?6:3.7,pbSm(-44,-17,f.z)))}PB.sl=f.z>-38?1:0;
+  if(PB.hi){const sd=Math.abs(R.tx)<.25&&!PB.sel?0:R.tx<0?-1:1;if(sd)pbPick(sd);PTF.s.forEach((m,i)=>m.scale.setScalar(damp(m.scale.x,PB.sel===(i?1:-1)?1.22:1,10,dt)));const y=6*pbSm(-10,-3.5,f.z);PTF.g.position.y=-y;if(PB.pt.it[0])PB.pt.it[0].y=-y;if(y>5.9)PTF.g.visible=false}}
  /* isola centrale: chi resta in mezzo viene accompagnato dal lato piu' vicino */
- if(f.z>-9&&f.z<16){const sd=f.sd||(f.sd=R.tx<0||R.tx===0&&R.x<=0?-1:1);if(sd<0?R.tx>-1.35:R.tx<1.35)ptHold(sd*1.35)}
- if(pz<0&&f.z>=0){const o=f.op[(f.sd||-1)<0?0:1];run.sg[run.si+1]={k:o.k,z:o.z,u:o.u,n:nx.n};SND.rg('go');HAPT.play([10,24,10],1);dmgNum(R.x,2.2,0,rgT(PTK[o.k].n),0xffffff,'st');PT.step=2;runLen=phaseT+7;ptPre(run.sg[run.si+1])}
+ if(f.z>-9&&f.z<16){const sd=f.sd||(f.sd=R.tx<0||R.tx===0&&R.x<=0?-1:1);PB.s=sd;pbPick(sd);if(sd<0?R.tx>-1.9:R.tx<1.9)ptHold(sd*1.9)}
+ if(pz<0&&f.z>=0){const o=f.op[(f.sd||-1)<0?0:1];run.sg[run.si+1]={k:o.k,z:o.z,u:o.u,n:nx.n};SND.rg('go');SND.whoosh(R.x,'sciame');HAPT.play([10,24,10],1);fovKick=3;PB.sl=0;PT.step=2;runLen=phaseT+6.6;ptPre(run.sg[run.si+1]);
+  ui('forkH').classList.add('ok');PB.to=setTimeout(()=>pbHud(0),1100)}
  if(f.z>20){PTF.g.visible=false;PT.fork=null}}
 /* ---------- zona segreta: due pietre chiare e un filo di luce sul bordo di una strada ---------- */
 function ptSecret(dt){const c=PT.sec;if(!c.on){if(phaseT>runLen*c.t&&!RX.sf&&!RG.arc.length&&!(branchT>0)&&!(gate.visible&&gate.position.z<-15)){c.on=1;c.z=-62;const pl=SV.planet,rk=PT_RK[pl];ptStrip('seg'+pl,a=>{const {B,S}=fhTools(31);for(const z of[-1.3,1.3]){a('dode',rk[0],1.25,.9,z,.9,2.2,.8,.2,.4,.1);a('dode',rk[1],1.4,2,z*.9,.6,1,.6)}a.G=1;B(a,rk[2],0,.05,-1.1,1.3,.03,.09);B(a,rk[2],0,.05,1.1,1.3,.03,.09);B(a,rk[2],.95,1.1,-1.02,.07,1.1,.07);B(a,rk[2],.95,1.1,1.02,.07,1.1,.07);a.G=0},[{x:c.sd*3.3,z:-62,ry:c.sd<0?Math.PI:0}])}return}
@@ -242,8 +284,8 @@ const PTAR={
 /* ---------- barra della corsa ---------- */
 function ptHud(){const p=ptPct(run),el=ui('progI');hs(el,'transform',`scaleX(${(p/100).toFixed(2)})`);hs(ui('rGiro'),'t',p+'%')}
 /* aggiornamento comune, chiamato a ogni passo di gioco */
-function ptWorldTick(dt){if(PT.pass||PT.prH){const p=PT.pass,on=p&&p.z-p.len<18;PT.prH=on?1:0;for(const o of props)o.visible=!(on&&o.position.z<p.z+6&&o.position.z>p.z-p.len-6)}ptOldUpd(S*dt);ptStripUpd(S*dt);ptEnvTick(dt);ptOmen(dt)}
-function ptReset(){PT.om=null;if(PT.sec&&PT.sec.on)PT.sec=null;PT.pass=null;PT.gap=null;PT.lim=null;PT.fork=null;PT.lanes.length=0;PT.dimT=1;if(PT.prH){PT.prH=0;for(const o of props)o.visible=true}if(PTF)PTF.g.visible=false;ptStripClear();foClear();sgClear()}
+function ptWorldTick(dt){if(PT.pass||PT.prH){const p=PT.pass,on=p&&p.z-p.len<18;PT.prH=on?1:0;for(const o of props)o.visible=!(on&&o.position.z<p.z+6&&o.position.z>p.z-p.len-6)}pbTick(dt);ptOldUpd(S*dt);ptStripUpd(S*dt);ptEnvTick(dt);ptOmen(dt)}
+function ptReset(){pbOff();PT.om=null;if(PT.sec&&PT.sec.on)PT.sec=null;PT.pass=null;PT.gap=null;PT.lim=null;PT.fork=null;PT.lanes.length=0;PT.dimT=1;if(PT.prH){PT.prH=0;for(const o of props)o.visible=true}if(PTF)PTF.g.visible=false;ptStripClear();foClear();sgClear()}
 
 /* pochi nemici nelle tappe con un protagonista (creatura, guardiano, passaggio) */
 function ptSpawn(){spawnT=.5;const k=PT.k;if(ptCalm()||PT.done||window.__nosp||k==='segreta')return;

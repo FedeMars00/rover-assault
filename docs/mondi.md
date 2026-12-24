@@ -8,6 +8,12 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Gli archi sopra la strada stanno a y 11-13 con i pilastri oltre |x| 6,4: piu' in basso coprono la strada.
 - Una zona nuova vuole nome in `LGEN.WVAR` e battuta in `ZK.zone` (italiano e inglese).
 
+## Strada che curva o cambia quota, 3.3.0 (25 dicembre 2026)
+- La logica resta su una strada dritta: lo shader sposta i vertici. `THREE.ShaderChunk.project_vertex` modificato all'inizio di game.js (`bendW`), uniform condiviso `BND` (Float32Array) in tutti i materiali di serie; ombre escluse (mondo dritto). Vale solo durante `draw(scene,camera)` con `PB.on`; spento, il costo e' un confronto per vertice.
+- Oltre il punto z del bivio la meta' sinistra del mondo segue il ramo sinistro e la destra il destro (transizione in |x|<.95 = `BNX`, dove sta il rilievo `cuneo`: modello stretto che lo shader allarga). Superato il bivio la vista e' presa dal rover (tangente alla curva) e `u` 0->1 riporta tutta la strada sul ramo scelto.
+- Il suolo ha griglie fitte SOLO durante il bivio (`pbGeo`/`pbOn`/`pbOff`). Oggetti a z < -190 (astro, stelle, vulcani) non si piegano. Gli ShaderMaterial propri vanno piegati a mano (`THREE.ShaderChunk.bend_pars` + `bendW(...)` + uniform `uBd:{value:BND}`, come `SG`); raggi lunghi con due soli vertici restano dritti: per questo niente nemici in curva.
+- Tinte del rilievo in `PT_MT` (su Ferrox ruggini poco sature: quelle di `PT_RK` finiscono sul rosso). Costo: +5 mila triangoli, stesse draw call. Test: `python3 fkshot.py out.jpg pianeta forma lato [zona] [larghezza altezza]`, `__cg.pb`.
+
 ## Varianti del mondo (zone per giro)
 - `WVAR[pianeta]`: 4 zone coerenti col bioma; `worldRoll(i)` ne sceglie una diversa dalla precedente, `worldApply(i)` ridisegna terreno (`drawGround`, motivi dunes/cracks/lava/icecrack/patches/veins/speck), sfondo (`buildProps` con `WV.mix`, `pk`, `ps`, `px`), bordi (`bdLayer` con tag: conteggi `WV.bd[tag]`, altezze `WV.h[tag]`; tag preceduto da `=` = conteggio già scalato per layer accoppiati), nebbia, luci, sole, astro/anello e tinta (casuali solo se `WV.rnd`).
 - Chiamata in `startCycle`: al primo giro dentro l'intro, poi a ogni giro con dissolvenza dal nero. Il banner mostra `Giro N · <zona>`. Menu e selezione pianeta usano `WV0` (zona base).

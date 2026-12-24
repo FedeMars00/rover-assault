@@ -86,6 +86,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 
 ## Trappole tecniche comuni
 - Opacita' riservate come marcatori alfa: 0.25 (palette extra del pianeta), 0.75 (chiosco). Non usarle su altri materiali opachi.
+- La strada puo' curvare nello shader (`bendW`, `docs/mondi.md`): non toccare `project_vertex`; la logica resta dritta.
 - Nomi CSS globali gia' usati: `.go`, `.st`, `.bc`, `.dn`, `.sg`. In JS `HG` e' gia' preso; nello shader finale usare `exp2`, non `exp`.
 - Usare `APP.w/APP.h` e `--vh`, mai `innerWidth/innerHeight` e `vh`.
 - Ogni testo nuovo in italiano e inglese (`$t`, `LGEN`; verifica `__cg.langCheck()`).
@@ -110,6 +111,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `index.html`, `game.js`, `audio.js` DAL REPO, senza flag `DEV_*` (dalla 2.0.0). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 24 DICEMBRE 2026: versione 3.2.0 (percorso a tappe, bancone di Zarko rifatto, nemici standard di Ferrox rifatti come insetti di rottami; gli altri 4 pianeti hanno ancora i nemici vecchi) su `main` e nell'artifact, nessun lavoro a meta'. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
+- STATO AL 25 DICEMBRE 2026: versione 3.3.0 (percorso a tappe, bivi con strada che si apre davvero, bancone di Zarko rifatto, nemici standard di Ferrox rifatti come insetti di rottami; gli altri 4 pianeti hanno ancora i nemici vecchi) su `main` e nell'artifact, nessun lavoro a meta'. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).
