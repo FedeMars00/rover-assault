@@ -452,7 +452,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='3.0.1 · 2026-12-24';
+const VERSION='3.0.2 · 2026-12-24';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2543,8 +2543,8 @@ const WTF={};for(const id in WTIER){const [a,b]=WTIER[id];let p=0;WTF[id]=[...Ar
 const wDmgScale=(id,L)=>(WTF[id]?WTF[id][clamp(L,1,10)-1]:id==='blaster'?1+.04*(L-1):1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
 const wst=id=>{const L=(SV.weapons[id]||{lvl:1}).lvl,W=WEAPONS[id];return{L,dmg:W.dmg*wDmgScale(id,L),rate:W.rate/(1+.06*(L-1))}};
 let D={hp:1,dmg:1,fire:1,rate:1};
-const RGCOIN=2.3,RGH=[[1,1],[.9,1.32],[.9,1.46],[.76,1.62],[.7,1.58]],RGDM=[[.86,.82],[.81,1.1],[.79,1.14],[.66,1.18],[.5,1]],rgPl=(A,P)=>{const a=A[P];return a[0]+(a[1]-a[0])*Math.min(1,cycle/4)},/* vita e danno dei nemici per giro: il primo (solo blaster) e' piu' morbido, poi salgono in fretta */RGHC=[.85,1.4,1.95,2.6,3.4],RGDC=[.78,1,1.2,1.42,1.65];
-const RGBK=[.23,.5,.4,.37,.35],rgBK=()=>phase==='arena'&&arena&&arena.nb?RGBK[SV.planet]*[1,.72,.6][Math.min(2,run.boss||0)]:PT.foe&&!PT.done?(SV.planet?.75:.6):1;/* boss lunghi il doppio di prima: ogni colpo pesa meno. *//* il Verme Scorticato colpisce un po' meno: era il muro di Pyros */
+const RGCOIN=2.3,RGH=[[1,1],[.9,1.32],[.9,1.46],[.76,1.62],[.7,1.58]],RGDM=[[.913,.873],[.81,1.1],[.79,1.14],[.66,1.18],[.5,1]],rgPl=(A,P)=>{const a=A[P];return a[0]+(a[1]-a[0])*Math.min(1,cycle/4)},/* vita e danno dei nemici per giro: il primo (solo blaster) e' piu' morbido, poi salgono in fretta */RGHC=[.85,1.4,1.95,2.6,3.4],RGDC=[.78,1,1.2,1.42,1.65];
+const RGBK=[.283,.5,.4,.37,.35],rgBK=()=>phase==='arena'&&arena&&arena.nb?RGBK[SV.planet]*[1,.72,.6][Math.min(2,run.boss||0)]:PT.foe&&!PT.done?(SV.planet?.75:.6):1;/* boss lunghi il doppio di prima: ogni colpo pesa meno. *//* il Verme Scorticato colpisce un po' meno: era il muro di Pyros */
 function calcDiff(){const m=RGM[run&&run.md]||RGM.normale,P=SV.planet;D={hp:rgPl(RGH,P)*(RGHC[cycle]||3.1+.6*(cycle-4))*m.hp,dmg:rgPl(RGDM,P)*(RGDC[cycle]||1.55+.2*(cycle-4))*m.dmg,fire:1+.15*cycle,rate:1+.22*cycle};
  /* F2: primo giro di un pianeta mai giocato = giro di ambientamento */
  if(cycle===0&&!(SV.best[SV.planet]>0)){D.hp*=.85;D.dmg*=.9}

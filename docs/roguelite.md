@@ -12,8 +12,9 @@ File nuovi: `src/src_path.js` (marcatori `PT`: tappe, zone, passaggi, bivi, segr
 - Corse sospese: riprendono dall'inizio della tappa. Quelle della 2.x si chiudono da sole, con i nuclei accreditati. Record in percentuale: `SV.bp` (`ptBest` legge anche il vecchio `SV.best`).
 - HUD: `#route` = barra e percentuale fino al finale; `#midH` = vita di creature e guardiani.
 - Doppio tocco (entro 360 ms) sull'evoluzione: `evoTap`/`evoSkip`. Il x2 tenendo premuto e' stato tolto. Conto alla rovescia .75 s, suono sinusoidale morbido (`SND.count`).
-- Equilibrio: `RGBK` = danno dei boss per pianeta, con sconto al 2o e 3o boss. Bot (`SK=.8`, tutto sbloccato, 3.0.1): Ferrox 50/60, Nivalis 17/40, Viridia 12/40, Pyros 7/40, Umbra 11/60. Corsa vinta: circa 6-7 minuti di gioco, come la 2.1.0.
+- Equilibrio: `RGBK` = danno dei boss per pianeta, con sconto al 2o e 3o boss. Bot (`SK=.8`, tutto sbloccato): Ferrox 109/168 (3.0.2, obiettivo dell'utente 65%), Nivalis 17/40, Viridia 12/40, Pyros 7/40, Umbra 11/60. Corsa vinta: circa 6-7 minuti di gioco, come la 2.1.0.
 - 3.0.1 (richiesta utente): TOLTE la cura del 25% dopo i boss e l'aiuto al danno delle armi deboli contro i boss; non rimetterle. Restano gli oggetti da arene e creature abbattute.
+- Ferrox (3.0.2): `RGBK[0]=.283`, `RGDM[0]=[.913,.873]`. Per misurare differenze di pochi punti servono almeno 150 corse. `NON FINITA` con `BLOCCO` puo' essere solo un boss finale affrontato col solo blaster (oltre 200 s): guardare la vita del boss.
 - Prove in `tools/rev`: `ptsim.py` (corse complete: PL, RV, UL, SK, GOD), `bosst.py` (durata e danni di un boss), `ptflow.py` (flusso col dito), `ptshot.py` (immagini di tappe e firme), `ptperf.py` (draw call e picchi). Debug: `__cg.pt`, `__cg.ptSet(lista,i)`.
 
 ## Rilascio 2.0.0 (24 dicembre 2026, approvato dall'utente)
