@@ -11,9 +11,9 @@ const RV={
  velo:{hp:70,def:0,it:'stella',df:['La vita più bassa di tutti.','The lowest health of all.'],ft:'win',n:1,t:['Vinci una corsa','Win a run']}
 };
 /* prezzo in nuclei di cio' che all'inizio non puo' capitare in corsa (w_ = arma); tutto il resto e' gia' aperto */
-const RKU={candela:4,tamburo:4,dado:4,trombetta:4,ombrello:4,doppiofondo:4,bussola:5,lumaca:5,lente:5,scatola:6,bilancia:6,jukebox:6,clessidra:6,fungo:6,leva:6,
- orologio:8,yoyo:8,seme:8,campana:8,eco:8,satellite:9,cannone:9,falce:12,corona:14,
- w_acido:6,w_mine:6,w_doppietta:7,w_fiamma:8,w_gatling:8,w_meteora:9,w_sonico:10,w_prisma:10,w_cristallo:10,w_buconero:12};
+const RKU={candela:16,tamburo:16,dado:16,trombetta:16,ombrello:16,doppiofondo:16,bussola:20,lumaca:20,lente:20,scatola:24,bilancia:24,jukebox:24,clessidra:24,fungo:24,leva:24,
+ orologio:34,yoyo:34,seme:34,campana:34,eco:34,satellite:40,cannone:40,falce:56,corona:64,
+ w_acido:24,w_mine:24,w_doppietta:30,w_fiamma:34,w_gatling:34,w_meteora:40,w_sonico:46,w_prisma:46,w_cristallo:46,w_buconero:56};
 //@@CODE
 const RK={calm:0,fal:0};
 const rkOpen=k=>!RKU[k]||!!(SV.ul&&SV.ul[k]);
@@ -44,7 +44,7 @@ const rkLocked=()=>Object.keys(RKU).filter(k=>!rkOpen(k)).sort((a,b)=>RKU[a]-RKU
 const rkCan=()=>rkLocked().filter(k=>RKU[k]<=(SV.nu||0)).length;
 function rkShop(){const L=rkLocked();if(!L.length)return `<p class="mhint">${$t('Hai sbloccato tutto. Zarko è impressionato.','Everything is unlocked. Zarko is impressed.')}</p>`;
  return L.map(k=>{const o=rkInfo(k),ok=RKU[k]<=SV.nu;return `<div class="wr px" style="--ic:${hex(o.col)}"><span class="ic">${o.ic}</span><div><b>${o.n}</b><small><i class="utg">${o.tg}</i> ${o.d}</small></div><button class="ubt${ok?'':' no'}" data-u="${k}" aria-label="${$t('Sblocca','Unlock')} ${o.n}, ${RKU[k]} ${$t('nuclei','cores')}"><i class="nu"></i>${RKU[k]}</button></div>`}).join('')}
-function rkBuy(k,b){if(!RKU[k]||rkOpen(k))return false;const c=RKU[k];if(SV.nu<c){if(b)retrig(b,'no');SND.home('deny');toast($t(`Mancano ${c-SV.nu} nuclei: li lasciano i boss`,`${c-SV.nu} cores short: bosses drop them`),'warn');return false}
+function rkBuy(k,b){if(!RKU[k]||rkOpen(k))return false;const c=RKU[k];if(SV.nu<c){if(b)retrig(b,'no');SND.home('deny');toast($t(c-SV.nu===1?'Manca 1 nucleo: li lasciano i boss':`Mancano ${c-SV.nu} nuclei: li lasciano i boss`,`${c-SV.nu} core${c-SV.nu===1?'':'s'} short: bosses drop them`),'warn');return false}
  SV.nu-=c;SV.ul[k]=1;save();SND.home('good');HAPT.play([8,20,14],1);toast($t(`${rkInfo(k).n}: ora può capitare in corsa`,`${rkInfo(k).n}: can now show up in runs`),'good');const t=ui('mUl').scrollTop;renderMenu();return true}
 ui('mUl').addEventListener('click',e=>{const b=e.target.closest('.ubt');if(b){audio();rkBuy(b.dataset.u,b)}});
 

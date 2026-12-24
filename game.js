@@ -300,9 +300,9 @@ const RV={
  velo:{hp:70,def:0,it:'stella',df:['La vita più bassa di tutti.','The lowest health of all.'],ft:'win',n:1,t:['Vinci una corsa','Win a run']}
 };
 /* prezzo in nuclei di cio' che all'inizio non puo' capitare in corsa (w_ = arma); tutto il resto e' gia' aperto */
-const RKU={candela:4,tamburo:4,dado:4,trombetta:4,ombrello:4,doppiofondo:4,bussola:5,lumaca:5,lente:5,scatola:6,bilancia:6,jukebox:6,clessidra:6,fungo:6,leva:6,
- orologio:8,yoyo:8,seme:8,campana:8,eco:8,satellite:9,cannone:9,falce:12,corona:14,
- w_acido:6,w_mine:6,w_doppietta:7,w_fiamma:8,w_gatling:8,w_meteora:9,w_sonico:10,w_prisma:10,w_cristallo:10,w_buconero:12};
+const RKU={candela:16,tamburo:16,dado:16,trombetta:16,ombrello:16,doppiofondo:16,bussola:20,lumaca:20,lente:20,scatola:24,bilancia:24,jukebox:24,clessidra:24,fungo:24,leva:24,
+ orologio:34,yoyo:34,seme:34,campana:34,eco:34,satellite:40,cannone:40,falce:56,corona:64,
+ w_acido:24,w_mine:24,w_doppietta:30,w_fiamma:34,w_gatling:34,w_meteora:40,w_sonico:46,w_prisma:46,w_cristallo:46,w_buconero:56};
 /*BK_DATA_END*/
 /*TF_DATA*/
 /* ROGUELITE, tappa 4: FAMIGLIE e TRASFORMAZIONI. Ogni oggetto sta in una famiglia (L); con 3 oggetti della stessa famiglia nella stessa corsa il rover si
@@ -351,7 +351,7 @@ try{const r=localStorage.getItem(KEY);const o=r?JSON.parse(r):null;SV=Object.ass
 if(SV.musV!==1){SV.mus=true;SV.musV=1}
 if(SV.muted){SV.mus=false;SV.sfx=false;SV.muted=false}
 /* volumi 0..100 (prima erano interruttori): migrazione una volta */
-if(SV.mvol==null){SV.mvol=SV.mus===false?0:80;SV.svol=SV.sfx===false?0:100}
+if(SV.mvol==null){SV.mvol=SV.mus===false?0:80;SV.svol=SV.sfx===false?0:100}if(!(SV.mvol>=0))SV.mvol=80;if(!(SV.svol>=0))SV.svol=100;
 const volSync=()=>{SV.mus=SV.mvol>0;SV.sfx=SV.svol>0;if(SND.setEco)SND.setEco(!!SV.eco);SND.setPrefs(SV.mvol/100,SV.svol/100)};
 for(const id in SV.weapons){const w=SV.weapons[id];if(w.cond==null)w.cond=100;delete w.ammo}
 if(SV.weapons.blaster)SV.weapons.blaster.cond=100;delete SV.cap;delete SV.adv;
@@ -383,7 +383,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='2.0.0-prova7 · 2026-12-24';
+const VERSION='2.0.0 · 2026-12-24';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2463,7 +2463,8 @@ const WTF={};for(const id in WTIER){const [a,b]=WTIER[id];let p=0;WTF[id]=[...Ar
 const wDmgScale=(id,L)=>(WTF[id]?WTF[id][clamp(L,1,10)-1]:id==='blaster'?1+.04*(L-1):1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
 const wst=id=>{const L=(SV.weapons[id]||{lvl:1}).lvl,W=WEAPONS[id];return{L,dmg:W.dmg*wDmgScale(id,L),rate:W.rate/(1+.06*(L-1))}};
 let D={hp:1,dmg:1,fire:1,rate:1};
-const RGCOIN=2.3,RGH=[[1,1],[.9,1.2],[.9,1.4],[.8,1.6],[.74,1.8]],RGDM=[[1,1],[.81,1.13],[.79,1.27],[.7,1.4],[.65,1.54]],rgPl=(A,P)=>{const a=A[P];return a[0]+(a[1]-a[0])*Math.min(1,cycle/4)},/* vita e danno dei nemici per giro: il primo (solo blaster) e' piu' morbido, poi salgono in fretta */RGHC=[.85,1.4,1.95,2.6,3.4],RGDC=[.78,1,1.2,1.42,1.65];
+const RGCOIN=2.3,RGH=[[1,1],[.9,1.2],[.9,1.4],[.76,1.5],[.7,1.52]],RGDM=[[1,1],[.81,1.13],[.79,1.27],[.66,1.3],[.5,1.16]],rgPl=(A,P)=>{const a=A[P];return a[0]+(a[1]-a[0])*Math.min(1,cycle/4)},/* vita e danno dei nemici per giro: il primo (solo blaster) e' piu' morbido, poi salgono in fretta */RGHC=[.85,1.4,1.95,2.6,3.4],RGDC=[.78,1,1.2,1.42,1.65];
+const rgBK=()=>phase==='arena'&&SV.planet===3?.88:1;/* il Verme Scorticato colpisce un po' meno: era il muro di Pyros */
 function calcDiff(){const m=RGM[run&&run.md]||RGM.normale,P=SV.planet;D={hp:rgPl(RGH,P)*(RGHC[cycle]||3.1+.6*(cycle-4))*m.hp,dmg:rgPl(RGDM,P)*(RGDC[cycle]||1.55+.2*(cycle-4))*m.dmg,fire:1+.15*cycle,rate:1+.22*cycle};
  /* F2: primo giro di un pianeta mai giocato = giro di ambientamento */
  if(cycle===0&&!(SV.best[SV.planet]>0)){D.hp*=.85;D.dmg*=.9}
@@ -3027,7 +3028,7 @@ function hitName(e){if(!e)return null;const i=bxInfo(e.bid||e.sp||e.type);return
 function hurt(dmg,expl){
  window.__hurtN=(window.__hurtN||0)+1;if(dying)return 0;if(window.__god)return 1;if(R.inv>0)return 0;lastHit=hitSrc();if(rxShield())return 0;
  if(passive('brina')&&(R.ward??1)>=1){R.ward=0;wardBreak();return 0}
- let d=dmg*D.dmg*(1-defense())*(ST.acido||ST.risucchio?1.25:1);/* CORROSO: +25% di danno subito */
+ let d=dmg*D.dmg*rgBK()*(1-defense())*(ST.acido||ST.risucchio?1.25:1);/* CORROSO: +25% di danno subito */
  if(shield>0){const a=Math.min(shield,d);shield-=a;d-=a;fx.flash(R.x,.8,0,0xffd76a,2.4,.2);SND.shield();if(d<=0)HAPT.shield()}
  if(d<=0)return 0;if(passive('velo')&&R.nyet&&hp-d<=0){lastStand();return d}if(hp-d<=0&&rgLethal())return d;if(passive('brace'))forgeBurst();const hp0=hp;hp-=d;RK.calm=0;if(arena&&arena.bd===1)RX.bh=1;if(hp>0&&hp<maxHP()*.2&&ZB.active.kit){ZB.active.kit=0;hp+=maxHP()*.4;zBst();fx.ring(R.x,.05,0,0x7dffb0,2.6,.6);fx.spark(R.x,.8,0,0x7dffb0,16,6);SND.shieldUp();toast($t('Kit di salvataggio attivato','Rescue kit activated'),'good')}shake(.22+Math.min(.3,d/60));R.hit=1;hitstop=Math.max(hitstop,.03);
  ui('vig').classList.remove('hit');void ui('vig').offsetWidth;ui('vig').classList.add('hit');SND.hurt(d>18);HAPT.hurt(d,expl||d>18,maxHP(),hp>0&&hp<maxHP()*.25&&hp0>=maxHP()*.25);PP.ca=Math.min(1.2,.5+d/30);
@@ -3278,7 +3279,7 @@ function ammoHit(){}/* roguelite: niente munizioni; CORROSO = +25% di danno subi
 function ammoDrain(p){ammoAcc+=p;if(ammoAcc>=1){const n=Math.floor(ammoAcc);ammoAcc-=n;ammoHit(n)}}
 /* danno nel tempo: niente scossa, niente pausa, niente vibrazione; un numero piccolo ogni mezzo secondo */
 let dotAcc=0,dotT=0,dotC=0xff6a00;
-function hurtDot(v,col){if(dying||window.__god)return;let d=v*D.dmg*(1-defense());if(R.inv>0)return;if(shield>0){const a=Math.min(shield,d);shield-=a;d-=a}if(d<=0)return;
+function hurtDot(v,col){if(dying||window.__god)return;let d=v*D.dmg*rgBK()*(1-defense());if(R.inv>0)return;if(shield>0){const a=Math.min(shield,d);shield-=a;d-=a}if(d<=0)return;
  hp-=d;dotAcc+=d;dotC=col;if(hp<=0){if(rgLethal())return;hp=0;die()}}
 function stTick(dt){let steer=14,jam=1,eye=null,ea=0;
  for(const k in ST){const s=ST[k],def=STX[k];s.t-=dt;if(s.t<=0){delete ST[k];stChip(k,0);continue}
@@ -5403,6 +5404,9 @@ function axAcidLand(s){const L=s.L,r=L>=5?1.6:1.15;
  axZone('acid',s.x,s.z,r,L>=5?3.4:2.5,s.dmg*1.7,s.col,s.wid);
  fx.flash(s.x,.4,s.z,s.col,2,.2);fx.ring(s.x,.06,s.z,s.col,r*1.3,.35);fx.spark(s.x,.3,s.z,s.col,14,6);for(let i=0;i<10;i++)FXG.add({x:s.x,y:.2,z:s.z,vx:rnd(-3,3),vy:rnd(3,6),vz:rnd(-3,3),g:16,life:rnd(.4,.7),s0:.14,s1:0,c:CC(s.col),scroll:1});
  SND.ax('acid',s.x,s.z)}
+/* gittata minima nell'arena: le armi corte (fiamma, doppietta, criogeno, mine) arrivano sempre al boss o, prima di lui, al nemico piu' vicino:
+   torrette e occhi stanno fermi in fondo e senza questo l'ondata non finiva mai. 0 = fuori dall'arena */
+function axBD(){if(phase!=='arena')return 0;let d=1e9;for(const e of enemies){if(!axOk(e)||e.d.crate)continue;const q=Math.max(0,-e.z-e.d.r*.5);if(e.d.boss)return q;if(q<d)d=q}return d>40?0:d}
 function axMineLand(s){s.fn=axMine;s.arm=.35;s.life=7.5;s.y=.1;s.m.rotation.set(0,rnd(0,6),0);fx.ring(s.x,.06,s.z,0xff2a2a,1.2,.3);fx.smoke(s.x,.2,s.z,PL.dust,3,.4);SND.ax('mineSet',s.x,s.z);return false}
 function axMine(s,dt){if(phase==='run'||phase==='toArena')s.z+=S*dt;s.arm-=dt;s.t2=(s.t2||0)+dt;const L=s.m.userData.light;if(L)L.scale.setScalar(s.arm>0?.08:(Math.sin(s.t2*(s.life<2?30:10))>0?.26:.08));
  let go=s.life<.05||s.z>3;if(s.arm<=0&&!go)for(const e of enemies)if(axOk(e)&&!e.d.crate&&e.y<1.8&&Math.hypot(e.x-s.x,e.z-s.z)<1.1+e.d.r){go=true;break}
@@ -5448,9 +5452,9 @@ function axMeteor(s,dt){
  if(s.L>=10)axZone('lava',s.x,s.z,1.3,2.4,s.dmg*.5,0xff6a00,s.wid);
  return true}
 function axHole(s,dt){
- s.t2=(s.t2||0)+dt;s.vz=damp(s.vz,-2,1.4,dt);s.z+=s.vz*dt;s.y=damp(s.y,1.1,3,dt);const g=Math.min(1,s.t2*3.5),k=E.outB(g)*(1+.06*Math.sin(s.t2*20))*(s.big?1.2:1);s.m.scale.setScalar(Math.max(.01,k));if(s.m.userData.spin)s.m.userData.spin.rotation.y+=dt*5
+ s.t2=(s.t2||0)+dt;s.vz=damp(s.vz,-2*s.kv,1.4,dt);s.z+=s.vz*dt;s.y=damp(s.y,1.1,3,dt);const g=Math.min(1,s.t2*3.5),k=E.outB(g)*(1+.06*Math.sin(s.t2*20))*(s.big?1.2:1);s.m.scale.setScalar(Math.max(.01,k));if(s.m.userData.spin)s.m.userData.spin.rotation.y+=dt*5
  s.acc=(s.acc||0)+dt;const tick=s.acc>=.2;if(tick)s.acc-=.2;
- for(const e of enemies){if(!axOk(e))continue;const dx=s.x-e.x,dz=s.z-e.z,d=Math.hypot(dx,dz);if(d>s.pr)continue;const f=(1-d/s.pr)*(e.d.r>.85?.5:1);
+ for(const e of enemies){if(!axOk(e))continue;const dx=s.x-e.x,dz=s.z-e.z,d=Math.hypot(dx,dz),pr=e.d.boss?s.pr+e.d.r*.6:s.pr;if(d>pr)continue;const f=(1-d/pr)*(e.d.r>.85?.5:1);
   if(!e.d.crate){const px=dx*dt*2.6*f,pz=dz*dt*2.2*f;e.x+=px;e.bx=(e.bx||e.x)+px;e.z+=pz}if(tick)hitE(e,s.dmg*.5,s.wid)}
  for(let i=0;i<3;i++){const a=rnd(0,6.28),r=s.pr*rnd(.5,1);FXG.add({x:s.x+Math.cos(a)*r,y:s.y+rnd(-.6,.6),z:s.z+Math.sin(a)*r,vx:-Math.cos(a)*r*2.6+Math.sin(a)*3,vy:0,vz:-Math.sin(a)*r*2.6-Math.cos(a)*3,life:.38,s0:.08,s1:.02,c:CC(Math.random()<.5?s.col:0xff00d8),scroll:0})}
  if(s.life>dt*1.5)return false;
@@ -5556,7 +5560,7 @@ const ACD=(()=>{const NG=56,NS=110,G=[],SP=[],D=new THREE.Object3D(),v=new V3();
   get n(){let a=0,b=0;for(const g of G)if(g.on)a++;for(const s of SP)if(s.on)b++;return[a,b]},k:0}})();
 /* fuoco */
 const AXF={
- criogeno(o){const n=o.L>=5?5:3,sp=o.L>=5?.3:.2;for(let i=0;i<n;i++){const a=(i/(n-1)-.5)*2*sp+rnd(-.05,.05),v=rnd(22,27);addShot('i',o.W.col,o.x,o.y,o.z,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{life:rnd(.4,.5),onHit:axFreeze})}
+ criogeno(o){const bd=axBD(),n=o.L>=5?5:3,sp=o.L>=5?.3:.2;for(let i=0;i<n;i++){const a=(i/(n-1)-.5)*2*sp+rnd(-.05,.05),v=rnd(22,27);addShot('i',o.W.col,o.x,o.y,o.z,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{life:Math.max(rnd(.4,.5),bd/v),onHit:axFreeze})}
   for(let i=0;i<3;i++)FXG.add({x:o.x,y:o.y,z:o.z-.3,vx:rnd(-3,3),vy:rnd(-.5,1),vz:-rnd(8,16),drag:3,life:.35,s0:.12,s1:0,c:CC(i?0xdff6ff:0x9ff3ff),scroll:0});SND.shot('criogeno',o.x,o.L)},
  fulmine(o){/* scarica di corsia: corre lungo la corsia fino in fondo e colpisce chi incontra, poi salta ai vicini (stessi bersagli totali e stesso calo di danno di prima) */
   const hops=o.L>=10?7:o.L>=5?5:3,X=clamp(o.x,-XMAX,XMAX),y0=o.y,z0=o.z-.55,ZE=-46,col=o.W.col,hit=ZAP.hit,ln=ZAP.ln,st=ZAP.st;hit.clear();ln.length=0;st.length=0;let dmg=o.st.dmg,left=hops;
@@ -5590,19 +5594,19 @@ const AXF={
   const s=addShot('nb',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg*o.cm,o.id,{fn:axLob,sx:o.x,sz:o.z,tx,tz,u:0,dur,h:big?4.1:3.1,y0:o.y,life:2,land:axNukeLand,L:o.L,rad});s.m.scale.setScalar(big?1.65:mini?1.3:1);
   fx.marker(tx,tz,o.W.col,rad,dur);fx.smoke(o.x,o.y,o.z,0x74706b,3,.32);R.rc.v+=5;SND.shot(o.id,o.x,o.L);return o.st.rate*(big?1.85:mini?1.42:1)},
  aculei(o){AX.alt=!AX.alt;const xs=o.L>=5?[o.x-.15,o.x+.15]:[o.x+(AX.alt?.08:-.08)];for(const x of xs){const a=rnd(-.05,.05);addShot('n',o.W.col,x,o.y,o.z,Math.sin(a)*36,-Math.cos(a)*36,o.st.dmg,o.id,{life:1.4,onHit:o.L>=10?axPoison:null})}SND.shot('aculei',o.x,o.L);if(Math.random()<.25)casing()},
- mine(o){const n=o.L>=5?2:1,li=LANES.reduce((b,v,i)=>Math.abs(v-o.x)<Math.abs(LANES[b]-o.x)?i:b,0);for(let i=0;i<n;i++){const l=clamp(li+(n>1?(i?1:-1):0)+(n>1&&li===0?1:0)-(n>1&&li===4?1:0),0,4);
-   addShot('mn',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg,o.id,{fn:axLob,sx:o.x,sz:o.z,tx:LANES[l],tz:rnd(-13,-9),u:0,dur:.45,h:2,y0:o.y,life:9,land:axMineLand,L:o.L})}SND.shot('mine',o.x,o.L)},
- fiamma(o){const sp=o.L>=10?.2:.13,life=o.L>=5?.62:.5;for(let i=0;i<2;i++){const a=rnd(-sp,sp),v=rnd(22,26);addShot('fl',0xff6a00,o.x,o.y-.05,o.z-.2,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{fn:axFlame,life,l0:life,hit:new Set(),burn:o.st.dmg*(o.L>=10?8:4),wide:o.L>=10})}
+ mine(o){const bd=axBD(),n=o.L>=5?2:1,li=LANES.reduce((b,v,i)=>Math.abs(v-o.x)<Math.abs(LANES[b]-o.x)?i:b,0);for(let i=0;i<n;i++){const l=clamp(li+(n>1?(i?1:-1):0)+(n>1&&li===0?1:0)-(n>1&&li===4?1:0),0,4);
+   addShot('mn',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg,o.id,{fn:axLob,sx:o.x,sz:o.z,tx:LANES[l],tz:bd>12?rnd(-bd-.6,-bd+1.6):rnd(-13,-9),u:0,dur:.45,h:2,y0:o.y,life:9,land:axMineLand,L:o.L})}SND.shot('mine',o.x,o.L)},
+ fiamma(o){const sp=o.L>=10?.2:.13,bd=axBD();for(let i=0;i<2;i++){const a=rnd(-sp,sp),v=Math.max(rnd(22,26),bd*rnd(1.95,2.2)),life=bd>11?.76:o.L>=5?.62:.5;/* la fiamma rallenta (attrito 1,2): per arrivare al boss parte piu' veloce */addShot('fl',0xff6a00,o.x,o.y-.05,o.z-.2,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{fn:axFlame,life,l0:life,hit:new Set(),burn:o.st.dmg*(o.L>=10?8:4),wide:o.L>=10})}
   LM.intensity=1.2;SND.shot('fiamma',o.x,o.L)},
  meteora(o){const n=o.L>=10?4:o.L>=5?3:2,ts=axTargets(n,-28,-4);for(let i=0;i<n;i++){const tg=ts[i]||null,tx=tg?tg.x:LANES[rint(0,4)],tz=tg?tg.z:rnd(-20,-10),mk=efxNew('ring',0xff3c1a);mk.rotation.x=-Math.PI/2;mk.position.set(tx,.06,tz);
    addShot('mt',o.W.col,tx-5+rnd(-2,2),16,tz-9,0,0,o.st.dmg,o.id,{fn:axMeteor,tg,tx,tz,sx:tx-5+rnd(-2,2),sz:tz-9,u:0,dur:.6,dl:.2+i*.16,life:4,mk,L:o.L})}
   fx.flash(o.x,o.y+.6,o.z,o.W.col,1.6,.25);for(let i=0;i<8;i++)FXG.add({x:o.x,y:o.y+.4,z:o.z,vx:rnd(-1,1),vy:rnd(8,12),vz:rnd(-1,0),life:.5,s0:.14,s1:0,str:2,c:CC(0xff6a00),scroll:0});SND.shot('meteora',o.x,o.L)},
- doppietta(o){const n=o.L>=5?9:7;for(let i=0;i<n;i++){const a=rnd(-.26,.26),v=rnd(27,33);addShot('k',o.W.col,o.x+rnd(-.1,.1),o.y,o.z,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{life:rnd(.38,.5),onHit:axKnock,inc:o.L>=10})}
+ doppietta(o){const bd=axBD(),n=o.L>=5?9:7;for(let i=0;i<n;i++){const a=rnd(-.26,.26),v=rnd(27,33);addShot('k',o.W.col,o.x+rnd(-.1,.1),o.y,o.z,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{life:Math.max(rnd(.38,.5),bd/v),onHit:axKnock,inc:o.L>=10})}
   R.rc.v+=9;shake(.08);fovKick=2;LM.intensity=1.8;fx.smoke(o.x,o.y,o.z-.6,0xcfd5dc,4,.45,{scroll:0});casing();casing();SND.shot('doppietta',o.x,o.L)},
  gatling(o){AX.spin=Math.min(1,AX.spin+.07);AX.spinT=.22;AX.alt=!AX.alt;AX.gn++;const x=o.x+(o.L>=5?(AX.alt?.14:-.14):0),a=rnd(-.035,.035)*(1+AX.spin),tr=o.L>=10&&AX.gn%5===0;
   addShot('b',tr?0xff6a00:o.W.col,x,o.y,o.z,Math.sin(a)*34,-Math.cos(a)*34,o.st.dmg*(tr?2:1),o.id,tr?{ex:1.3}:null);if(Math.random()<.6)casing();SND.shot('gatling',o.x,o.L,AX.spin);
   return lerp(o.st.rate,o.st.rate*.27,AX.spin)},
- buconero(o){addShot('h',o.W.col,o.x,o.y+.3,o.z-.6,0,-13,o.st.dmg,o.id,{fn:axHole,life:o.L>=5?2.8:2.3,pr:o.L>=5?4.2:3.2,big:o.L>=10});R.rc.v+=8;shake(.06);PP.ca=Math.max(PP.ca,.4);SND.shot('buconero',o.x,o.L)},
+ buconero(o){const kv=clamp(axBD()/11,1,1.8);/* arriva al bersaglio dell'arena e ci resta sopra */addShot('h',o.W.col,o.x,o.y+.3,o.z-.6,0,-13*kv,o.st.dmg,o.id,{fn:axHole,kv,life:o.L>=5?2.8:2.3,pr:o.L>=5?4.2:3.2,big:o.L>=10});R.rc.v+=8;shake(.06);PP.ca=Math.max(PP.ca,.4);SND.shot('buconero',o.x,o.L)},
  prisma(o){const cols=[0xff7ae0,0x00e5ff,0xffee55];AX.pc=(AX.pc+1)%3;const col=cols[AX.pc],tg=axLaneHit(o.x,-1,null),z1=tg?tg.z:-46,w=o.L>=10?.3:.22;
   fx.beam(o.x,o.y,o.z-.3,z1,col,w*1.5,.1);fx.beam(o.x,o.y,o.z-.3,z1,0xffffff,w*.5,.09);
   if(tg){hitE(tg,o.st.dmg,o.id);fx.flash(tg.x,o.y,tg.z,col,1.1,.08);if(Math.random()<.5)fx.spark(tg.x,o.y,tg.z+.3,col,3,4);
@@ -7704,7 +7708,7 @@ const rkLocked=()=>Object.keys(RKU).filter(k=>!rkOpen(k)).sort((a,b)=>RKU[a]-RKU
 const rkCan=()=>rkLocked().filter(k=>RKU[k]<=(SV.nu||0)).length;
 function rkShop(){const L=rkLocked();if(!L.length)return `<p class="mhint">${$t('Hai sbloccato tutto. Zarko è impressionato.','Everything is unlocked. Zarko is impressed.')}</p>`;
  return L.map(k=>{const o=rkInfo(k),ok=RKU[k]<=SV.nu;return `<div class="wr px" style="--ic:${hex(o.col)}"><span class="ic">${o.ic}</span><div><b>${o.n}</b><small><i class="utg">${o.tg}</i> ${o.d}</small></div><button class="ubt${ok?'':' no'}" data-u="${k}" aria-label="${$t('Sblocca','Unlock')} ${o.n}, ${RKU[k]} ${$t('nuclei','cores')}"><i class="nu"></i>${RKU[k]}</button></div>`}).join('')}
-function rkBuy(k,b){if(!RKU[k]||rkOpen(k))return false;const c=RKU[k];if(SV.nu<c){if(b)retrig(b,'no');SND.home('deny');toast($t(`Mancano ${c-SV.nu} nuclei: li lasciano i boss`,`${c-SV.nu} cores short: bosses drop them`),'warn');return false}
+function rkBuy(k,b){if(!RKU[k]||rkOpen(k))return false;const c=RKU[k];if(SV.nu<c){if(b)retrig(b,'no');SND.home('deny');toast($t(c-SV.nu===1?'Manca 1 nucleo: li lasciano i boss':`Mancano ${c-SV.nu} nuclei: li lasciano i boss`,`${c-SV.nu} core${c-SV.nu===1?'':'s'} short: bosses drop them`),'warn');return false}
  SV.nu-=c;SV.ul[k]=1;save();SND.home('good');HAPT.play([8,20,14],1);toast($t(`${rkInfo(k).n}: ora può capitare in corsa`,`${rkInfo(k).n}: can now show up in runs`),'good');const t=ui('mUl').scrollTop;renderMenu();return true}
 ui('mUl').addEventListener('click',e=>{const b=e.target.closest('.ubt');if(b){audio();rkBuy(b.dataset.u,b)}});
 
@@ -8344,7 +8348,7 @@ window.__cg={get gx(){return GX},get rsv(){return {rs:SV.rs,rc:SV.rc||0,coins:SV
  rgSet(o){if(o.cyc!=null)cycle=o.cyc;if(o.coins!=null)SV.coins=o.coins;if(o.hp!=null)hp=o.hp;if(o.x!=null)R.x=R.tx=o.x;return 1},rgPlan(){run.pl=null;rgPlan();return JSON.parse(JSON.stringify(run.pl))},rgArcs(a){rgArcOff();a.forEach((d,i)=>rgArc({id:d,v:195},a.length>1?(i?1.6:-1.6):0))},get arcs(){return RG.arc.map(a=>[a.d.id,a.x,+a.z.toFixed(1)])},get plan(){return run&&run.pl},get sfida(){return RX.sf?Math.min(RX.sf.k,RX.sf.g)+'/'+RX.sf.g+' '+Math.round(RX.sf.t):null},rgSfida(){rxChallenge()},rkUlAll(){for(const k in RKU)SV.ul[k]=1},rkSet(o){Object.assign(SV,o);save();if(state==='menu')renderMenu()},rkBuy,rkFeat,rkFallen(){rkFallen()},rkWear(id){SV.armors[id]=3;SV.worn=id},get rf(){return{n:Object.assign({},RF.n),tf:run&&run.tf}},get rk(){return{nu:SV.nu,run:run&&run.nu,ul:Object.keys(SV.ul).length,ft:SV.ft,arm:Object.keys(SV.armors),worn:SV.worn,lock:rkLocked().length,nk:run&&run.nk}},rgPatto(){rxPact()},rgSheet(L,c){clearWorld();window.__nosp=1;const G=window.__sh=window.__sh||new THREE.Group();while(G.children.length)G.remove(G.children[0]);scene.add(G);R.g.visible=false;L.forEach((id,i)=>{const g=new THREE.Group();RGD[id](g);g.position.set((i%c-(c-1)/2)*1.35,7-Math.floor(i/c)*1.45,-6);g.rotation.y=.45+Math.PI;g.scale.setScalar(1.05);zMark(castAll(g));G.add(g)});window.__cam=[0,4.6,3,0,4.1,-6,58]},rgArm(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;mountWeapon()},get ids(){return Object.keys(RGI)},rgFull(){const a=rxAct();if(a&&a.c>=RGI[a.id].a)rxUse()},hit1(){const e=enemies.find(e=>!e.dead&&e.x===0);if(e)hitE(e,1e5,'blaster')},vsSkip(){const e=AR.boss;if(e&&e.bs&&e.bs.st==='enter'&&e.bs.pl===4){vsIntroEnd(e);e.z=-18}},dbgSt(){return{pt:+phaseT.toFixed(1),rl:runLen,ar:arena&&{w:arena.wave,q:arena.q.length,bd:arena.bd,p:arena.pause},cin:AR.cin,S:+S.toFixed(2),en:enemies.filter(e=>!e.dead).map(e=>[e.type,+e.x.toFixed(1),+e.z.toFixed(1),Math.round(e.hp),e.inv?1:0]).slice(0,8),inv:R.inv,hp}},rgPlace(i){clearWorld();rgPlace(i)},rgReward(){rgReward()},rgWin(){rgWin()},hitAll(d){for(const e of enemies.slice())hitE(e,d,'blaster')},
  rgStep(sec,skill){const n=Math.round(sec*60);let i=0;const s=skill==null?1:skill;for(;i<n&&state==='play';i++){
    /* bot: sta sulla corsia del nemico piu' vicino e scansa colpi e nemici in arrivo; skill 0..1 = quanto spesso se ne accorge */
-   if(i%6===0){let best=0,bs=-1e9;for(const x of LANES){let v=-Math.abs(x-R.x)*.35;for(const e of enemies){if(e.dead||e.inv)continue;const dx=Math.abs(e.x-x);if(dx<.75&&e.z<-3)v+=(e.d.crate?.6:e.d.boss?1.5:1.4)*Math.max(.25,1+e.z/40);if(!e.d.crate&&!e.d.boss&&dx<e.d.r+.7&&e.z>-5&&e.z<1&&Math.random()<s)v-=9}
+   if(i%6===0){let best=0,bs=-1e9;for(const x of LANES){let v=-Math.abs(x-R.x)*(phase==='arena'?.12:.35);for(const e of enemies){if(e.dead||e.inv)continue;const dx=Math.abs(e.x-x);if(dx<.75&&e.z<-3)v+=(e.d.crate?.6:e.d.boss?1.5:1.4)*Math.max(.25,1+e.z/40);if(!e.d.crate&&!e.d.boss&&dx<e.d.r+.7&&e.z>-5&&e.z<1&&Math.random()<s)v-=9}
       for(const q of eshots){const lx=q.lob&&q.tx!=null?q.tx:q.x+(q.vz>0?q.vx*(-q.z/q.vz):0);if(q.z>-7&&q.z<1&&Math.abs(lx-x)<.95&&Math.random()<s)v-=8}for(const a of RG.arc)if(a.z>-30&&Math.abs(a.x-x)<.5)v+=a.d.id===(rgWeapon()?'santuario':'armeria')?6:4;for(const z of EZ)if(Math.abs((z.x||0)-x)<(z.r||1)+.4&&z.z>-3&&z.z<2)v-=5;if(v>bs){bs=v;best=x}}R.tx=best}
    touching=true;update(1/60)}touching=false;return [i/60,state]},rgAuto(sel){if(state!=='pick')return state;RG.sel=sel==null?0:sel;const o=RG.list[RG.sel];RG.busy=1;RG.ok(o);return state},rgLeave(){const f=RG.skip&&RG.skip.f;if(f)f();return state},rgPlayNow(){state='play';show(null);S=8},rgStart(){SV.tut=2;SV.rs=null;startRun()},rgEvo(){resumeEvo()},rgHeal(){const it=shopItems.find(i=>i.k==='item'&&zPrice(i)<=SV.coins)||null;const h=shopItems.find(i=>i.k==='heal'&&zPrice(i)<=SV.coins);if(h&&hp<maxHP()*.6){spendC(zPrice(h));hp=Math.min(maxHP(),hp+maxHP()*.5)}else if(it){spendC(zPrice(it));rgGive(it.id,1)}return SV.coins},rgShip(){ship.st='idle';ship.t=2;shopM.visible=true;shopM.position.set(0,0,-20)},perfSplit(){return perfSplit()},get ship(){return ship.st}};
 

@@ -116,6 +116,9 @@ function axAcidLand(s){const L=s.L,r=L>=5?1.6:1.15;
  axZone('acid',s.x,s.z,r,L>=5?3.4:2.5,s.dmg*1.7,s.col,s.wid);
  fx.flash(s.x,.4,s.z,s.col,2,.2);fx.ring(s.x,.06,s.z,s.col,r*1.3,.35);fx.spark(s.x,.3,s.z,s.col,14,6);for(let i=0;i<10;i++)FXG.add({x:s.x,y:.2,z:s.z,vx:rnd(-3,3),vy:rnd(3,6),vz:rnd(-3,3),g:16,life:rnd(.4,.7),s0:.14,s1:0,c:CC(s.col),scroll:1});
  SND.ax('acid',s.x,s.z)}
+/* gittata minima nell'arena: le armi corte (fiamma, doppietta, criogeno, mine) arrivano sempre al boss o, prima di lui, al nemico piu' vicino:
+   torrette e occhi stanno fermi in fondo e senza questo l'ondata non finiva mai. 0 = fuori dall'arena */
+function axBD(){if(phase!=='arena')return 0;let d=1e9;for(const e of enemies){if(!axOk(e)||e.d.crate)continue;const q=Math.max(0,-e.z-e.d.r*.5);if(e.d.boss)return q;if(q<d)d=q}return d>40?0:d}
 function axMineLand(s){s.fn=axMine;s.arm=.35;s.life=7.5;s.y=.1;s.m.rotation.set(0,rnd(0,6),0);fx.ring(s.x,.06,s.z,0xff2a2a,1.2,.3);fx.smoke(s.x,.2,s.z,PL.dust,3,.4);SND.ax('mineSet',s.x,s.z);return false}
 function axMine(s,dt){if(phase==='run'||phase==='toArena')s.z+=S*dt;s.arm-=dt;s.t2=(s.t2||0)+dt;const L=s.m.userData.light;if(L)L.scale.setScalar(s.arm>0?.08:(Math.sin(s.t2*(s.life<2?30:10))>0?.26:.08));
  let go=s.life<.05||s.z>3;if(s.arm<=0&&!go)for(const e of enemies)if(axOk(e)&&!e.d.crate&&e.y<1.8&&Math.hypot(e.x-s.x,e.z-s.z)<1.1+e.d.r){go=true;break}
@@ -161,9 +164,9 @@ function axMeteor(s,dt){
  if(s.L>=10)axZone('lava',s.x,s.z,1.3,2.4,s.dmg*.5,0xff6a00,s.wid);
  return true}
 function axHole(s,dt){
- s.t2=(s.t2||0)+dt;s.vz=damp(s.vz,-2,1.4,dt);s.z+=s.vz*dt;s.y=damp(s.y,1.1,3,dt);const g=Math.min(1,s.t2*3.5),k=E.outB(g)*(1+.06*Math.sin(s.t2*20))*(s.big?1.2:1);s.m.scale.setScalar(Math.max(.01,k));if(s.m.userData.spin)s.m.userData.spin.rotation.y+=dt*5
+ s.t2=(s.t2||0)+dt;s.vz=damp(s.vz,-2*s.kv,1.4,dt);s.z+=s.vz*dt;s.y=damp(s.y,1.1,3,dt);const g=Math.min(1,s.t2*3.5),k=E.outB(g)*(1+.06*Math.sin(s.t2*20))*(s.big?1.2:1);s.m.scale.setScalar(Math.max(.01,k));if(s.m.userData.spin)s.m.userData.spin.rotation.y+=dt*5
  s.acc=(s.acc||0)+dt;const tick=s.acc>=.2;if(tick)s.acc-=.2;
- for(const e of enemies){if(!axOk(e))continue;const dx=s.x-e.x,dz=s.z-e.z,d=Math.hypot(dx,dz);if(d>s.pr)continue;const f=(1-d/s.pr)*(e.d.r>.85?.5:1);
+ for(const e of enemies){if(!axOk(e))continue;const dx=s.x-e.x,dz=s.z-e.z,d=Math.hypot(dx,dz),pr=e.d.boss?s.pr+e.d.r*.6:s.pr;if(d>pr)continue;const f=(1-d/pr)*(e.d.r>.85?.5:1);
   if(!e.d.crate){const px=dx*dt*2.6*f,pz=dz*dt*2.2*f;e.x+=px;e.bx=(e.bx||e.x)+px;e.z+=pz}if(tick)hitE(e,s.dmg*.5,s.wid)}
  for(let i=0;i<3;i++){const a=rnd(0,6.28),r=s.pr*rnd(.5,1);FXG.add({x:s.x+Math.cos(a)*r,y:s.y+rnd(-.6,.6),z:s.z+Math.sin(a)*r,vx:-Math.cos(a)*r*2.6+Math.sin(a)*3,vy:0,vz:-Math.sin(a)*r*2.6-Math.cos(a)*3,life:.38,s0:.08,s1:.02,c:CC(Math.random()<.5?s.col:0xff00d8),scroll:0})}
  if(s.life>dt*1.5)return false;
@@ -269,7 +272,7 @@ const ACD=(()=>{const NG=56,NS=110,G=[],SP=[],D=new THREE.Object3D(),v=new V3();
   get n(){let a=0,b=0;for(const g of G)if(g.on)a++;for(const s of SP)if(s.on)b++;return[a,b]},k:0}})();
 /* fuoco */
 const AXF={
- criogeno(o){const n=o.L>=5?5:3,sp=o.L>=5?.3:.2;for(let i=0;i<n;i++){const a=(i/(n-1)-.5)*2*sp+rnd(-.05,.05),v=rnd(22,27);addShot('i',o.W.col,o.x,o.y,o.z,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{life:rnd(.4,.5),onHit:axFreeze})}
+ criogeno(o){const bd=axBD(),n=o.L>=5?5:3,sp=o.L>=5?.3:.2;for(let i=0;i<n;i++){const a=(i/(n-1)-.5)*2*sp+rnd(-.05,.05),v=rnd(22,27);addShot('i',o.W.col,o.x,o.y,o.z,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{life:Math.max(rnd(.4,.5),bd/v),onHit:axFreeze})}
   for(let i=0;i<3;i++)FXG.add({x:o.x,y:o.y,z:o.z-.3,vx:rnd(-3,3),vy:rnd(-.5,1),vz:-rnd(8,16),drag:3,life:.35,s0:.12,s1:0,c:CC(i?0xdff6ff:0x9ff3ff),scroll:0});SND.shot('criogeno',o.x,o.L)},
  fulmine(o){/* scarica di corsia: corre lungo la corsia fino in fondo e colpisce chi incontra, poi salta ai vicini (stessi bersagli totali e stesso calo di danno di prima) */
   const hops=o.L>=10?7:o.L>=5?5:3,X=clamp(o.x,-XMAX,XMAX),y0=o.y,z0=o.z-.55,ZE=-46,col=o.W.col,hit=ZAP.hit,ln=ZAP.ln,st=ZAP.st;hit.clear();ln.length=0;st.length=0;let dmg=o.st.dmg,left=hops;
@@ -303,19 +306,19 @@ const AXF={
   const s=addShot('nb',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg*o.cm,o.id,{fn:axLob,sx:o.x,sz:o.z,tx,tz,u:0,dur,h:big?4.1:3.1,y0:o.y,life:2,land:axNukeLand,L:o.L,rad});s.m.scale.setScalar(big?1.65:mini?1.3:1);
   fx.marker(tx,tz,o.W.col,rad,dur);fx.smoke(o.x,o.y,o.z,0x74706b,3,.32);R.rc.v+=5;SND.shot(o.id,o.x,o.L);return o.st.rate*(big?1.85:mini?1.42:1)},
  aculei(o){AX.alt=!AX.alt;const xs=o.L>=5?[o.x-.15,o.x+.15]:[o.x+(AX.alt?.08:-.08)];for(const x of xs){const a=rnd(-.05,.05);addShot('n',o.W.col,x,o.y,o.z,Math.sin(a)*36,-Math.cos(a)*36,o.st.dmg,o.id,{life:1.4,onHit:o.L>=10?axPoison:null})}SND.shot('aculei',o.x,o.L);if(Math.random()<.25)casing()},
- mine(o){const n=o.L>=5?2:1,li=LANES.reduce((b,v,i)=>Math.abs(v-o.x)<Math.abs(LANES[b]-o.x)?i:b,0);for(let i=0;i<n;i++){const l=clamp(li+(n>1?(i?1:-1):0)+(n>1&&li===0?1:0)-(n>1&&li===4?1:0),0,4);
-   addShot('mn',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg,o.id,{fn:axLob,sx:o.x,sz:o.z,tx:LANES[l],tz:rnd(-13,-9),u:0,dur:.45,h:2,y0:o.y,life:9,land:axMineLand,L:o.L})}SND.shot('mine',o.x,o.L)},
- fiamma(o){const sp=o.L>=10?.2:.13,life=o.L>=5?.62:.5;for(let i=0;i<2;i++){const a=rnd(-sp,sp),v=rnd(22,26);addShot('fl',0xff6a00,o.x,o.y-.05,o.z-.2,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{fn:axFlame,life,l0:life,hit:new Set(),burn:o.st.dmg*(o.L>=10?8:4),wide:o.L>=10})}
+ mine(o){const bd=axBD(),n=o.L>=5?2:1,li=LANES.reduce((b,v,i)=>Math.abs(v-o.x)<Math.abs(LANES[b]-o.x)?i:b,0);for(let i=0;i<n;i++){const l=clamp(li+(n>1?(i?1:-1):0)+(n>1&&li===0?1:0)-(n>1&&li===4?1:0),0,4);
+   addShot('mn',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg,o.id,{fn:axLob,sx:o.x,sz:o.z,tx:LANES[l],tz:bd>12?rnd(-bd-.6,-bd+1.6):rnd(-13,-9),u:0,dur:.45,h:2,y0:o.y,life:9,land:axMineLand,L:o.L})}SND.shot('mine',o.x,o.L)},
+ fiamma(o){const sp=o.L>=10?.2:.13,bd=axBD();for(let i=0;i<2;i++){const a=rnd(-sp,sp),v=Math.max(rnd(22,26),bd*rnd(1.95,2.2)),life=bd>11?.76:o.L>=5?.62:.5;/* la fiamma rallenta (attrito 1,2): per arrivare al boss parte piu' veloce */addShot('fl',0xff6a00,o.x,o.y-.05,o.z-.2,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{fn:axFlame,life,l0:life,hit:new Set(),burn:o.st.dmg*(o.L>=10?8:4),wide:o.L>=10})}
   LM.intensity=1.2;SND.shot('fiamma',o.x,o.L)},
  meteora(o){const n=o.L>=10?4:o.L>=5?3:2,ts=axTargets(n,-28,-4);for(let i=0;i<n;i++){const tg=ts[i]||null,tx=tg?tg.x:LANES[rint(0,4)],tz=tg?tg.z:rnd(-20,-10),mk=efxNew('ring',0xff3c1a);mk.rotation.x=-Math.PI/2;mk.position.set(tx,.06,tz);
    addShot('mt',o.W.col,tx-5+rnd(-2,2),16,tz-9,0,0,o.st.dmg,o.id,{fn:axMeteor,tg,tx,tz,sx:tx-5+rnd(-2,2),sz:tz-9,u:0,dur:.6,dl:.2+i*.16,life:4,mk,L:o.L})}
   fx.flash(o.x,o.y+.6,o.z,o.W.col,1.6,.25);for(let i=0;i<8;i++)FXG.add({x:o.x,y:o.y+.4,z:o.z,vx:rnd(-1,1),vy:rnd(8,12),vz:rnd(-1,0),life:.5,s0:.14,s1:0,str:2,c:CC(0xff6a00),scroll:0});SND.shot('meteora',o.x,o.L)},
- doppietta(o){const n=o.L>=5?9:7;for(let i=0;i<n;i++){const a=rnd(-.26,.26),v=rnd(27,33);addShot('k',o.W.col,o.x+rnd(-.1,.1),o.y,o.z,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{life:rnd(.38,.5),onHit:axKnock,inc:o.L>=10})}
+ doppietta(o){const bd=axBD(),n=o.L>=5?9:7;for(let i=0;i<n;i++){const a=rnd(-.26,.26),v=rnd(27,33);addShot('k',o.W.col,o.x+rnd(-.1,.1),o.y,o.z,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{life:Math.max(rnd(.38,.5),bd/v),onHit:axKnock,inc:o.L>=10})}
   R.rc.v+=9;shake(.08);fovKick=2;LM.intensity=1.8;fx.smoke(o.x,o.y,o.z-.6,0xcfd5dc,4,.45,{scroll:0});casing();casing();SND.shot('doppietta',o.x,o.L)},
  gatling(o){AX.spin=Math.min(1,AX.spin+.07);AX.spinT=.22;AX.alt=!AX.alt;AX.gn++;const x=o.x+(o.L>=5?(AX.alt?.14:-.14):0),a=rnd(-.035,.035)*(1+AX.spin),tr=o.L>=10&&AX.gn%5===0;
   addShot('b',tr?0xff6a00:o.W.col,x,o.y,o.z,Math.sin(a)*34,-Math.cos(a)*34,o.st.dmg*(tr?2:1),o.id,tr?{ex:1.3}:null);if(Math.random()<.6)casing();SND.shot('gatling',o.x,o.L,AX.spin);
   return lerp(o.st.rate,o.st.rate*.27,AX.spin)},
- buconero(o){addShot('h',o.W.col,o.x,o.y+.3,o.z-.6,0,-13,o.st.dmg,o.id,{fn:axHole,life:o.L>=5?2.8:2.3,pr:o.L>=5?4.2:3.2,big:o.L>=10});R.rc.v+=8;shake(.06);PP.ca=Math.max(PP.ca,.4);SND.shot('buconero',o.x,o.L)},
+ buconero(o){const kv=clamp(axBD()/11,1,1.8);/* arriva al bersaglio dell'arena e ci resta sopra */addShot('h',o.W.col,o.x,o.y+.3,o.z-.6,0,-13*kv,o.st.dmg,o.id,{fn:axHole,kv,life:o.L>=5?2.8:2.3,pr:o.L>=5?4.2:3.2,big:o.L>=10});R.rc.v+=8;shake(.06);PP.ca=Math.max(PP.ca,.4);SND.shot('buconero',o.x,o.L)},
  prisma(o){const cols=[0xff7ae0,0x00e5ff,0xffee55];AX.pc=(AX.pc+1)%3;const col=cols[AX.pc],tg=axLaneHit(o.x,-1,null),z1=tg?tg.z:-46,w=o.L>=10?.3:.22;
   fx.beam(o.x,o.y,o.z-.3,z1,col,w*1.5,.1);fx.beam(o.x,o.y,o.z-.3,z1,0xffffff,w*.5,.09);
   if(tg){hitE(tg,o.st.dmg,o.id);fx.flash(tg.x,o.y,tg.z,col,1.1,.08);if(Math.random()<.5)fx.spark(tg.x,o.y,tg.z+.3,col,3,4);

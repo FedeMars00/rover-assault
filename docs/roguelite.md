@@ -1,10 +1,12 @@
 # Roguelite
 
-Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri di `docs/` quando si contraddicono.
+Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dicembre 2026): questo file prevale sugli altri di `docs/` quando si contraddicono.
 
-## Artifact di prova
-- "Rover Assault · Prova roguelite", slug `5d4e0940-ec9b-47e1-9077-969a3daa1c54` (privato, eccezione concordata con l'utente alla regola dell'artifact unico). A lavoro approvato: si unisce a `main`, si aggiorna l'artifact ufficiale e la prova si elimina (chiedere prima).
-- Copia di prova (al posto della copia dev del flusso normale): `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html audio.js three.min.js manifest.json sw.js *.png /home/claude/dev/`. Pianeti e bestiario aperti; niente essenze, armi o armature regalate (falserebbero la prova).
+## Rilascio 2.0.0 (24 dicembre 2026, approvato dall'utente)
+- Unito a `main` e messo nell'artifact ufficiale. Copia NORMALE: i file del repo senza flag `DEV_*` (si parte da Ferrox, gli altri pianeti si aprono vincendo).
+- Copia di prova con pianeti e bestiario aperti, solo per i test: `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html audio.js three.min.js manifest.json sw.js *.png /home/claude/dev/`.
+- Artifact di prova (slug `5d4e0940-ec9b-47e1-9077-969a3daa1c54`, privato, fermo a 2.0.0-prova7): non serve piu', si elimina solo se l'utente conferma.
+- Salvataggi: chi arriva dalla 1.x riparte da zero, restano le opzioni; il vecchio salvataggio e' copiato in `cingolo_save_v1_pre_roguelite`. Verifica: `REPO=/home/claude/rel python3 relcheck.py`.
 
 ## Decisioni dell'utente (23 dicembre 2026)
 - Riferimento: The Binding of Isaac (solo la struttura, niente nomi o grafica). Obiettivi: poteri casuali, combinazioni, sconfitta che pesa, crescita tra le corse.
@@ -20,9 +22,10 @@ Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri d
 
 ## Tappe
 1. FATTA (corretta in 2.0.0-prova4 dopo le osservazioni dell'utente): corsa di 5 giri, incontri lungo la strada, armeria, santuario, campo dei caduti, blaster + 1 arma, 15 oggetti passivi, 8 combinazioni.
-2. FATTA (2.0.0-prova5), in attesa del parere dell'utente: sfida a tempo, patto oscuro, 8 oggetti attivi, Zarko con 2 oggetti e la soffiata, 55 oggetti (42 passivi, 8 attivi, 5 del patto), 18 combinazioni.
-3. FATTA (2.0.0-prova6), in attesa del parere dell'utente: nuclei, 34 cose da sbloccare nella Raccolta, 6 rover con potere, difetto, oggetto iniziale e impresa.
-4. FATTA (2.0.0-prova7), in attesa del parere dell'utente: 7 famiglie e 7 trasformazioni, nuclei aumentati, equilibrio, pulizia. Manca solo il RILASCIO: unire a `main`, copia normale (non di prova) nell'artifact ufficiale, eliminare la prova. Solo con l'approvazione esplicita dell'utente.
+2. FATTA (2.0.0-prova5): sfida a tempo, patto oscuro, 8 oggetti attivi, Zarko con 2 oggetti e la soffiata, 55 oggetti (42 passivi, 8 attivi, 5 del patto), 18 combinazioni.
+3. FATTA (2.0.0-prova6): nuclei, 34 cose da sbloccare nella Raccolta, 6 rover con potere, difetto, oggetto iniziale e impresa.
+4. FATTA (2.0.0-prova7): 7 famiglie e 7 trasformazioni, nuclei aumentati, equilibrio, pulizia.
+5. RILASCIO 2.0.0: prezzi degli sblocchi alzati (totale 1050 nuclei, circa 30 corse: per l'utente 7-10 era troppo rapido), Pyros e Umbra un po' piu' facili, armi corte che arrivano al boss.
 
 ## Tappa 4 (src/src_forms.js, marcatori `TF`)
 - Famiglie `RGF` (natura, giochi, tempesta, astri, macchine, luce, ombra): ogni oggetto ha `RGI[id].g`. Con 3 della stessa famiglia (l'attivo conta finche' lo porti) scatta la trasformazione: `rfSync` (da `rgSync` e quando cambia l'attivo), salvata in `run.tf`, non si perde. Le vecchie `f` r/c/b restano solo come dato interno.
@@ -63,6 +66,8 @@ Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri d
 - Aspetto: `RGD[id]` modello (stesso sul piedistallo e sul rover), `RGA[id]` posto sul rover, `rgLook`. Per un oggetto nuovo: `RGI`, `RGD`, `RGA`, effetto; controllo `__cg.rgCheck()`.
 - Nocciolo instabile: con raggio 2,1 il 70% degli scoppi non toccava nessuno (nemici distanti in media 3,4). Ora raggio 3,4, danno 20 (12 negli scoppi a catena, `q.ch`) e 3 schegge a ricerca se intorno non c'e' nessuno.
 - Equilibrio (game.js): `RGH/RGDM` (vita e danno per pianeta, dal primo all'ultimo giro), `RGHC/RGDC` (per giro), `RGXP` (esperienza), `rgPrice`, `runLen`, ondate `[1,1,2,2,3]`. CORROSO = +25% di danno subito. La cassa rara ripara l'8%.
+- Bot (24 dicembre 2026, SK 0.8, tutto sbloccato, vittorie): Ferrox 13/18, Nivalis 6/18, Viridia 7/18, Pyros 3/18, Umbra 6/30. `rgBK()` = il Verme Scorticato fa il 12% di danno in meno. Le differenze sotto 3-4 vittorie su 18 sono rumore.
+- GITTATA NELL'ARENA (`axBD`, src_arsenal): fiamma, doppietta, criogeno, mine e buco nero arrivano sempre al boss o, prima di lui, al nemico piu' vicino. Prima il Lanciafiamme non raggiungeva le torrette in fondo (ondata infinita) ne' i boss. Dopo ogni arma nuova o cambio di gittata: `python3 tools/rev/reach.py 0,1,2,3,4 arma1,arma2` (secondi per battere il boss; `g...` = ondata mai finita).
 - Misure (bot, non persone): corsa vinta 7-8 minuti di gioco puro, piu' scelte, soste ed evoluzioni; con abilita' media (SK 0.8) vince 3 corse su 12 su Ferrox; giro medio della sconfitta Pyros 3,4 (era 3,9), Umbra 2,4 (era 2,8) dopo l'aumento chiesto dall'utente per i pianeti avanzati.
 - Costo: con tutti i 15 oggetti 166 draw call contro 109 e 0,30 ms di logica contro 0,23 per passo.
 - Test: `__cg.rg` (stato), `__cg.rgGive(...)`, `__cg.rgSet({cyc,coins,hp,x})`; script in `tools/rev`: `rgsim.py N` (corse intere col bot, `PL`, `SK`, `GOD`), `rgv.py out.png viste` (schermate), `rgflow.py` (flusso vero con ripresa), `rgperf.py`.

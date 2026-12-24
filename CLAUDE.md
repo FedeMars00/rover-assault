@@ -9,7 +9,7 @@ Ogni modifica o aggiunta, d'ora in poi, deve tenere conto del consumo di batteri
 # Rover Assault: guida al progetto per Claude
 
 Gioco web mobile in three.js r128 (`three.min.js` servito dal repo), stile low-poly con retinatura. Interfaccia e testi in italiano e inglese (opzione LINGUA, vedi "Lingue").
-Valuta: solo "essenze"/"essence" (ramo `roguelite`): mai monete, oro o denaro, ne' nei testi ne' nella grafica. Dettagli in `docs/roguelite.md`.
+Valuta: solo "essenze"/"essence": mai monete, oro o denaro, ne' nei testi ne' nella grafica. Dettagli in `docs/roguelite.md`.
 Rispondere all'utente in italiano, in modo conciso. Prima di testare, leggere solo i file necessari.
 
 ## Come usare questa guida
@@ -31,8 +31,8 @@ Questo file contiene solo regole, flusso di lavoro e indice. Il dettaglio sta in
 | Anteprima dei link, cache su GitHub Pages | `docs/pubblicazione-web.md` |
 | Tutorial, scelte per il pubblico casual (codici A1..L6), storico | `docs/revisione-giudici.md` |
 
-## RAMO `roguelite` (in corso, leggere prima `docs/roguelite.md`)
-Il gioco sta diventando un roguelite a tappe. Su questo ramo `docs/roguelite.md` prevale su TUTTI gli altri file dove si contraddicono (munizioni, armi comprate da Zarko, armature, partenza avanzata, incasso delle monete, seconda possibilita', giri infiniti). Non unire a `main` e non pubblicare sull'artifact ufficiale finche' l'utente non approva: si pubblica solo sull'artifact di prova (slug in `docs/roguelite.md`), commit e push solo su `roguelite`.
+## Roguelite (dalla 2.0.0, leggere prima `docs/roguelite.md`)
+Il gioco e' un roguelite: corse di 5 giri, oggetti, nuclei e sblocchi. `docs/roguelite.md` prevale su TUTTI gli altri file dove si contraddicono (munizioni, armi comprate da Zarko, armature, partenza avanzata, incasso delle monete, seconda possibilita', giri infiniti).
 
 ## Pubblicazione
 
@@ -101,10 +101,10 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   1. `python3 build.py` (aggiorna anche gli hash in index.html), poi `node --check game.js && node --check audio.js`.
   2. Aggiornare la documentazione: il dettaglio nel file giusto di `docs/`; `CLAUDE.md` solo se cambiano regole, flusso, indice o stato attuale. `CLAUDE.md` deve restare breve (sotto i 15 KB).
   3. Commit e push su `main` con le righe finali `Co-Authored-By: Claude ... <noreply@anthropic.com>` e `Claude-Session: <link della sessione>`.
-  4. Copia dev: `sed -e 's/^const DEV_GOLD=0/const DEV_GOLD=50000/' -e 's/DEV_KIT=false/DEV_KIT=true/' -e 's/DEV_MAX=false/DEV_MAX=true/' -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_AMMO=false;/const DEV_AMMO=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html audio.js /home/claude/dev/`
+  4. Copia dev, solo per i test (pianeti e bestiario aperti): `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html audio.js three.min.js manifest.json sw.js *.png /home/claude/dev/`
   5. (Laboratorio musicale: artifact ELIMINATO il 12 dicembre 2026 su richiesta dell'utente, non ripubblicarlo ne' ricrearlo.)
-  6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`, i tre file da /home/claude/dev). `base_version` sempre da `get_artifact`.
+  6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `index.html`, `game.js`, `audio.js` DAL REPO, senza flag `DEV_*` (dalla 2.0.0). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 23 DICEMBRE 2026: versione 1.1.40 su `main` e nell'artifact, nessun lavoro a meta'. Ultimi lavori (dettagli in `docs/mondi.md`, `docs/mercante.md`, `docs/armi.md`, `docs/interfaccia.md`): bordi rifatti dei 5 pianeti, vetrina di Zarko, blaster ridimensionato, evoluzione delle armi v2, Fulmine e Acido rifatti, giro della base per i giocatori nuovi. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
+- STATO AL 24 DICEMBRE 2026: versione 2.0.0 (roguelite) su `main` e nell'artifact, nessun lavoro a meta'. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.

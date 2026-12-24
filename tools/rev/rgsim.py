@@ -18,6 +18,7 @@ async def main():
     b,pg=await page_ctx(p,200,356);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
     await pg.wait_for_timeout(1500)
     print('check',await pg.evaluate("()=>[__cg.rgCheck(),__cg.langCheck()]"))
+    await pg.evaluate("()=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0}")  # suoni spenti: nella simulazione veloce si accumulano e riempiono la memoria
     for i in range(N):
       for e in await pg.evaluate(JS,[int(PL),float(SK),int(GOD),os.environ.get('RV',''),int(os.environ.get('UL','0'))]):print(e)
       print('---',errs[:4])
