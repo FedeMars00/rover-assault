@@ -213,8 +213,6 @@ function zAct(){ZS.idle=0}
 /* presentazione di un oggetto: frase dell'oggetto, piu' una coda se e' in offerta o viene da questo pianeta */
 function zPitch(it){const key=it.k==='weapon'||it.k==='boost'?it.id:it.k,a=ZK.pitch[key];let t=a?zPick(a):it.desc;
  if(it.sale&&Math.random()<.6)t+=' '+zPick(ZK.pitchSale);
- else if(it.k==='weapon'&&WEAPONS[it.id].pl===SV.planet&&Math.random()<.5)t+=' '+zPick(ZK.pitchHome);
- else if(it.k==='armor'&&ARMORS[it.id].pl===SV.planet&&Math.random()<.5)t+=' '+zPick(ZK.pitchHome);
  return t}
 const ZTIER=[[0,'Nuovo cliente',0],[300,'Abituale',.05],[900,'Fidato',.1],[2000,'Di famiglia',.15]];
 const ZS={sel:-1,rr:0,mood:'',mt:0,talk:0,ped:null,pv:null,pvT:0,sold:0,idle:0,nIdle:0,q:[],poke:0,tabs:{},rg:0,rgT:0,rgN:0,sulk:0,crook:0,huf:0};
@@ -235,11 +233,7 @@ function zItems(){/* roguelite: un oggetto, cure, scorte, chiave e scanner (tutt
  const all=L.concat(bs),s=pick(all);if(s){s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
  return all}
 function zDet(it){
- if(it.k==='item'){const I=RGI[it.id],at=I.a?`<p><em>${$t('ATTIVO','ACTIVE')}</em>${$t(`Si usa col pulsante sotto le armi, si ricarica con ${I.a} nemici`,`Use it with the button below your weapons; ${I.a} kills recharge it`)}${run&&run.ac?'. '+$t('Sostituisce','Replaces')+' '+rgT(RGI[run.ac.id].n):''}</p>`:'',c=RGC.filter(c=>c.a===it.id&&rgHas(c.b)||c.b===it.id&&rgHas(c.a));return `<p>${rgT(I.q)}</p>`+at+c.map(x=>`<p><em>COMBO</em>${rgT(RGI[x.a===it.id?x.b:x.a].n)}: ${rgT(x.d)}</p>`).join('')}
- if(it.k==='weapon'){const W=WEAPONS[it.id],ev=EVOTXT[it.id]||{},wr=W.wear<.1?$t('bassa','low'):W.wear<.3?$t('media','medium'):$t('alta','high');
-  return `<div class="st3"><span>${$t('DANNO','DAMAGE')}<b>${W.dmg}</b></span><span>${$t('CADENZA','RATE')}<b>${EN?(1/W.rate).toFixed(1):(1/W.rate).toFixed(1).replace('.',',')}/s</b></span><span>${$t('CONSUMO','AMMO USE')}<b>${wr}</b></span></div>${ev[5]?`<p><em>Lv.5</em>${ev[5]}</p>`:''}${ev[10]?`<p><em>Lv.10</em>${ev[10]}</p>`:''}<p class="org">${$t('Da','From')} ${PLANETS[Math.max(0,W.pl)].name}</p>`}
- if(it.k==='armor'){const A=ARMORS[it.id];return `<div class="st3"><span>${$t('DIFESA','DEFENSE')}<b>+${Math.round(A.def*100)}%</b></span><span>${$t('SALUTE','HEALTH')}<b>+${A.hp}</b></span><span>${$t('LIVELLI','LEVELS')}<b>3</b></span></div><p><em>Lv.3</em>${A.pas}</p>`}
- if(it.k==='evo'){const A=ARMORS[it.id],l=SV.armors[it.id];return `<p><em>${$t('ORA','NOW')}</em>Lv.${l} ${$t('di','of')} 3</p><p><em>${$t('DOPO','NEXT')}</em>${l<2?$t('Difesa +5%, salute +15','Defense +5%, health +15'):A.pas}</p>`}
+ if(it.k==='item'){const I=RGI[it.id],at=I.a?`<p><em>${$t('ATTIVO','ACTIVE')}</em>${$t(`Si usa col pulsante sotto le armi, si ricarica con ${I.a} nemici`,`Use it with the button below your weapons; ${I.a} kills recharge it`)}${run&&run.ac?'. '+$t('Sostituisce','Replaces')+' '+rgT(RGI[run.ac.id].n):''}</p>`:'',c=RGC.filter(c=>c.a===it.id&&rgHas(c.b)||c.b===it.id&&rgHas(c.a));return `<p>${rgT(I.q)}</p><p class="zfam">${rfCard(it.id)}</p>`+at+c.map(x=>`<p><em>COMBO</em>${rgT(RGI[x.a===it.id?x.b:x.a].n)}: ${rgT(x.d)}</p>`).join('')}
  if(it.k==='heal')return `<p><em>${$t('SALUTE','HEALTH')}</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} ${$t('su','of')} ${maxHP()}</p>`;
  if(it.k==='scanner')return $t(`<p><em>EFFETTO</em>Barra della vita sopra ogni nemico (non i boss, che l'hanno già in alto)</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>EFFECT</em>A health bar above every enemy (not bosses: theirs is already at the top)</p><p><em>WORKS</em>Until the run ends</p>`);
  if(it.k==='info')return $t(`<p><em>VALE</em>Per il prossimo giro. Scegli guidando sotto l’arco che preferisci.</p>`,`<p><em>WORKS</em>For the next loop. Choose by driving under the arch you like.</p>`);
@@ -260,9 +254,6 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
  spendC(pr);shownCoins=SV.coins;SND.buy();SND.mk('cash');
  if(it.k==='heal'){hp=Math.min(maxHP(),hp+maxHP()*.5);it.done=true}
  else if(it.k==='item'){rgGive(it.id);it.done=true}
- else if(it.k==='weapon'){SV.weapons[it.id]={lvl:1,xp:0,cond:100};it.done=true;toast($t(`${it.name} aggiunta alla barra armi`,`${it.name} added to your weapons`),'good');lvupIds.add(it.id)}
- else if(it.k==='armor'){SV.armors[it.id]=0;const r=hp/maxHP();SV.worn=it.id;hp=maxHP()*r;applyLook();armorFx();it.done=true;toast($t(`Indossi ${ARMORS[it.id].name}`,`Now wearing ${ARMORS[it.id].name}`),'good')}
- else if(it.k==='evo'){SV.armors[it.id]++;it.done=true;if(SV.worn===it.id){applyLook();armorFx()}if(SV.armors[it.id]===3)toast($t('Effetto passivo sbloccato','Passive power unlocked'),'good')}
  else if(it.k==='gadget'){SV.keys[SV.planet]=1;it.done=true;toast($t(`${it.name}: ora puoi aprire i varchi di ${PL.name}`,`${it.name}: you can now open the gates on ${PL.name}`),'good')}
  else if(it.k==='scanner'){SV.scan=1;it.done=true;toast($t('Scanner tattico: ora vedi la vita dei nemici','Tactical scanner: you can now see enemy health'),'good')}
  else if(it.k==='info'){run.inf=1;it.done=true;toast($t('Soffiata: due incontri doppi nel prossimo giro','Tip: two double encounters next loop'),'good')}
@@ -296,9 +287,6 @@ function zInit(){if(ZS.ped)return;const r=shopM.userData.r,p=new THREE.Group();p
  ZS.beam={visible:false,material:{color:{setHex(){}}}};
  ZS.pv=new THREE.Group();ZS.pv.position.y=ZDISP.h;p.add(ZS.pv);ZS.ped=p;castAll(p)}
 function zModel(it){const g=new THREE.Group();if(it.k==='item'){RGD[it.id](g);g.scale.setScalar(.72);return g}
- if(it.k==='weapon'){const m=weaponModel(it.id,1),b=new THREE.Box3().setFromObject(m),sz=b.getSize(new V3()),c=b.getCenter(new V3()),k=.85/Math.max(sz.x,sz.y,sz.z);m.position.sub(c);g.add(m);g.scale.setScalar(k);g.rotation.y=.6;return g}
- if(it.k==='armor'||it.k==='evo'){const A=ARMORS[it.id],c0=M(A.col[0]),c1=M(A.col[1]),gl=GL(A.glow);P('box',c0,.5,.42,.32,0,0,0,g);P('box',c1,.38,.14,.34,0,.1,.02,g);for(const s of[-1,1])P('box',c1,.2,.14,.36,s*.33,.17,0,g);P('box',gl,.3,.04,.05,0,-.08,.17,g);
-  if(it.k==='evo'){P('cone',GL(0x7dffb0),.16,.22,.16,0,.4,0,g);P('box',GL(0x7dffb0),.06,.16,.06,0,.24,0,g)}return g}
  if(it.k==='heal'){P('box',MS(0x8b93a1),.1,.5,.1,0,0,0,g).rotation.z=.6;P('tor',MS(0x8b93a1),.26,.26,.6,.15,.2,0,g);P('box',GL(0x7dffb0),.3,.09,.09,-.1,-.05,.12,g);P('box',GL(0x7dffb0),.09,.3,.09,-.1,-.05,.12,g);return g}
  if(it.k==='scanner'){P('box',MS(0x2b2f36),.5,.3,.22,0,0,0,g);P('box',MS(0x8b93a1),.56,.06,.26,0,.17,0,g);P('cyl',MS(0x8b93a1),.2,.08,.2,0,0,.13,g).rotation.x=Math.PI/2;P('cyl',GL(0x37e0ff),.13,.1,.13,0,0,.15,g).rotation.x=Math.PI/2;P('box',GL(0xffd76a),.3,.04,.03,0,-.1,.12,g);P('box',MS(0x8b93a1),.04,.22,.04,.2,.28,0,g);return g}
  if(it.k==='info'){P('box',M(0xe8d8b0),.62,.04,.46,0,-.1,0,g).rotation.x=.5;P('box',GL(0xff6a3d),.3,.05,.04,.02,-.06,.02,g).rotation.set(.5,.6,0);for(const s of[-1,1])P('cyl',M(0xc07a3c),.09,.5,.09,s*.32,-.1,0,g).rotation.x=Math.PI/2+.5;return g}

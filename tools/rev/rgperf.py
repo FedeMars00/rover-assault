@@ -6,7 +6,7 @@ async def main():
   async with async_playwright() as p:
     b,pg=await page_ctx(p,390,693);ev=lambda s,a=None: pg.evaluate(s,a);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
     await pg.wait_for_timeout(1200)
-    for its in([],['eco','calamita','rampino','specchio','lumaca','girasole','tamburo','bussola','ombrello','orologio','satellite','stella','cactus','fungo','lente'],['prisma','palla','brace','tuono','nocciolo','barattolo','custodi','cuore','sterzata','drone','lacrima','cartello','silenzio','paperella','rugiada']):
+    for its in([],['stella','anello','lente','brace','lacrima','prisma','ingranaggio','satellite','bussola','piuma','campana','silenzio'],['eco','calamita','rampino','specchio','lumaca','girasole','tamburo','bussola','ombrello','orologio','satellite','stella','cactus','fungo','lente'],['prisma','palla','brace','tuono','nocciolo','barattolo','custodi','cuore','sterzata','drone','lacrima','cartello','silenzio','paperella','rugiada']):
       await ev("()=>{__cg.menu();__cg.rgStart();window.__god=1}");await pg.wait_for_timeout(500)
       await ev("i=>{__cg.rgPlayNow();__cg.rgSet({cyc:3});__cg.rgGive(...i);for(let k=0;k<6;k++){__cg.rgStep(3,.9);if(__cg.s==='evo')__cg.rgEvo();if(__cg.s!=='play')__cg.rgPlayNow()}}",its)
       await pg.wait_for_timeout(300)

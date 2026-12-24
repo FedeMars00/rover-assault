@@ -11,7 +11,7 @@ Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri d
 - Corsa = un pianeta, 5 giri, 10-15 minuti; il boss dell'Ascesa la chiude con la vittoria e sblocca il pianeta seguente. Niente giri infiniti. Vittoria per un nuovo giocatore in circa 5-8 tentativi.
 - Si perde tutto a fine corsa (armi, oggetti, essenze). Si parte dal blaster e si porta blaster + 1 arma; le armi salgono di livello usandole, piu' in fretta; munizioni infinite.
 - NIENTE scelta della strada dopo Zarko (23 dicembre 2026, sostituisce "2-3 strade a ogni giro"): dopo Zarko si riparte subito. I luoghi capitano ogni tanto A META' CORSA come incontri casuali e procedurali: archi sulla strada, si entra passandoci sotto, si ignorano passando di fianco. Luoghi: armeria (arma A PAGAMENTO), santuario celestiale (cura + 1 oggetto su 3), sfida a rischio, patto oscuro (a volte dopo un boss, piu' probabile se non ti ha colpito: oggetto fortissimo per vita massima).
-- Oggetti dopo ogni boss e nei luoghi. Passivi (cambiano gli spari, l'aspetto del rover, regole strane: NON semplici numeri) e attivi (uno solo, si ricarica uccidendo). Descrizione breve sempre visibile. Tono: relitti alieni, celestiali, buffi. 100 oggetti nella prima versione completa, trasformazioni con 3 oggetti della stessa famiglia.
+- Oggetti dopo ogni boss e nei luoghi. Passivi (cambiano gli spari, l'aspetto del rover, regole strane: NON semplici numeri) e attivi (uno solo, si ricarica uccidendo). Descrizione breve sempre visibile. Tono: relitti alieni, celestiali, buffi. 50 oggetti (24 dicembre 2026, sostituisce i 100: 42 passivi + 8 attivi, piu' 5 poteri del patto), trasformazioni con 3 oggetti della stessa famiglia.
 - Zarko non vende armi: oggetti, cure, scorte, chiavi e informazioni; raramente suggerisce una combinazione ("ho sentito dire che sono forti").
 - Le ESSENZE (23 dicembre 2026): si ottengono uccidendo i nemici, come le anime di Dark Souls; nulla da raccogliere a terra. Monete, oro, denaro, portafoglio, cassa del negozio NON esistono, ne' nei testi ne' nella grafica (IT "essenze", EN "essence"). Colore: lilla `--ess` #cbb8ff / `--ess2` #8a6cf0, icona a goccia `.cn`; il giallo non significa piu' monete. Niente cubetti gialli a terra (sembravano monete). Controllo: `tools/rev/ess.py`.
 - Due valute: essenze (solo in corsa) e una seconda risorsa da boss e traguardi per la base. Alla base si sbloccano oggetti e armi trovabili (valuta) e nuovi rover (imprese). Le 5 armature diventano rover-personaggio con potere e oggetto iniziale.
@@ -22,11 +22,20 @@ Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri d
 1. FATTA (corretta in 2.0.0-prova4 dopo le osservazioni dell'utente): corsa di 5 giri, incontri lungo la strada, armeria, santuario, campo dei caduti, blaster + 1 arma, 15 oggetti passivi, 8 combinazioni.
 2. FATTA (2.0.0-prova5), in attesa del parere dell'utente: sfida a tempo, patto oscuro, 8 oggetti attivi, Zarko con 2 oggetti e la soffiata, 55 oggetti (42 passivi, 8 attivi, 5 del patto), 18 combinazioni.
 3. FATTA (2.0.0-prova6), in attesa del parere dell'utente: nuclei, 34 cose da sbloccare nella Raccolta, 6 rover con potere, difetto, oggetto iniziale e impresa.
-4. 100 oggetti, trasformazioni, equilibrio finale, rilascio.
+4. FATTA (2.0.0-prova7), in attesa del parere dell'utente: 7 famiglie e 7 trasformazioni, nuclei aumentati, equilibrio, pulizia. Manca solo il RILASCIO: unire a `main`, copia normale (non di prova) nell'artifact ufficiale, eliminare la prova. Solo con l'approvazione esplicita dell'utente.
+
+## Tappa 4 (src/src_forms.js, marcatori `TF`)
+- Famiglie `RGF` (natura, giochi, tempesta, astri, macchine, luce, ombra): ogni oggetto ha `RGI[id].g`. Con 3 della stessa famiglia (l'attivo conta finche' lo porti) scatta la trasformazione: `rfSync` (da `rgSync` e quando cambia l'attivo), salvata in `run.tf`, non si perde. Le vecchie `f` r/c/b restano solo come dato interno.
+- Poteri: `rfPlay` (da `rxPlay`), `rfKill` (da `rxKill`), `rfWave` (inizio ondata o boss, da `rxActTick`). Aspetto: `RFD[f]`, colori ZM/ZG dove devono restare uguali su ogni pianeta. Annuncio nella schedina `#stCard`.
+- Scheda di scelta e Zarko: `rfCard(id)` = "ASTRI 2/3", evidenziata se completa il terzetto. Raccolta: `rfCatalog`, trovate in `SV.tfd`. La Raccolta si disegna solo quando si apre (`arRender`).
+- Tolti: partenza avanzata, capacita' del caricatore, schede del mercante, vendita di armi e armature.
+- Bot SK 0.8, tutto sbloccato, 12 corse a pianeta, vittorie: Ferrox 5, Nivalis 3, Viridia 3, Pyros 0, Umbra 1. Una corsa su tre circa ha una trasformazione (il bot sceglie a caso).
+- Costo: 181 draw call con 15 oggetti, 150-161 con 4 trasformazioni, contro 121 senza.
+- Test: `forms.py out.png [PL]`.
 
 ## Tappa 3 (src/src_base.js, marcatori `BK`)
 - ESSENZE SOLO DAI NEMICI (24 dicembre 2026, richiesta utente): il Campo dei caduti fa rialzare 9+giro nemici che valgono il triplo (`rkFallen`, `e.fal` in `coinKill`); gli obiettivi danno nuclei.
-- NUCLEI (EN "cores"), seconda risorsa: rosa `--nu` #ff8ac8, icona esagono `.nu`. Boss 2 (3 da Viridia, 4 su Umbra), boss asceso 8 + 2 x pianeta, prima vittoria su un pianeta +10, obiettivi 3 (boss 4). In corsa stanno in `run.nu`, passano in `SV.nu` a fine corsa (`rkBank` da `runEnd`): chiudere e riaprire non li raddoppia (`run.nk` = ultimo giro premiato). Col bot su Ferrox circa 8 a corsa; tutto costa 245 (circa 30 corse).
+- NUCLEI (EN "cores"), seconda risorsa: rosa `--nu` #ff8ac8, icona esagono `.nu`. Boss 6-10 (media 8), boss asceso 2 o 3 in piu' (24 dicembre 2026, richiesta utente; estratti in `run.pl.nu`), obiettivi 3 (boss 4). In corsa stanno in `run.nu`, passano in `SV.nu` a fine corsa (`rkBank` da `runEnd`): chiudere e riaprire non li raddoppia (`run.nk` = ultimo giro premiato). Col bot circa 25-35 a corsa; tutto costa 245, quindi 7-10 corse.
 - Sblocchi: `RKU` (id -> prezzo, `w_` = arma), aperti in `SV.ul`, controllo `rkOpen(k)` usato da `rgDraw`, `rgArms`, `rgWeapons`, `rxPactIds`. Le armi non dipendono piu' dal pianeta. Raccolta: schede SBLOCCA (`rkShop`, `rkBuy`) e TROVATI (`rgCatalog`).
 - Rover = vecchie armature: `RV` (vita, difetto, oggetto iniziale, impresa), nomi/poteri/storia in `ARMORS`/`LGEN.ARMORS`; `SV.worn` = in uso, `SV.armors[id]=3` = sbloccato. Contatori delle imprese in `SV.ft` (`rkFeat`: k nemici, nb boss senza colpi, inc archi, sf sfide, win vittorie). `maxHP`/`defense` leggono `RV`. La corsa sospesa ricorda il suo rover (`SV.rs.wo`). Simbionte: ricrescita in `rkTick`. Rottamaia: cadenza x0,92 in `rxRate`.
 - Bot SK 0.8 su Ferrox: rover di serie 0 vittorie su 8, gli altri da 1 a 3 su 5 con tutto sbloccato (poche corse).
@@ -59,5 +68,4 @@ Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri d
 - Test: `__cg.rg` (stato), `__cg.rgGive(...)`, `__cg.rgSet({cyc,coins,hp,x})`; script in `tools/rev`: `rgsim.py N` (corse intere col bot, `PL`, `SK`, `GOD`), `rgv.py out.png viste` (schermate), `rgflow.py` (flusso vero con ripresa), `rgperf.py`.
 
 ## Non ancora adeguato
-- Codice vecchio rimasto inattivo (capacita' del caricatore, partenza avanzata, `reviveRun`, vendita di armi e armature): da togliere prima del rilascio.
-- Il README descrive ancora la versione 1.1.40.
+- Nessun punto aperto noto.

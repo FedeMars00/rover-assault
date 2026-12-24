@@ -33,7 +33,7 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=20bf5449087b" as="script">
+<link rel="preload" href="game.js?v=42cadcf324dd" as="script">
 <link rel="preload" href="audio.js?v=273396cc802f" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -242,6 +242,8 @@ svg{display:block}
 #acI{position:relative;opacity:.6}#acI svg{width:34px;height:34px;display:block;filter:drop-shadow(1px 1px 0 #000) drop-shadow(-1px 0 0 #000)}
 #acB.rdy{background:var(--wc);animation:acR .9s steps(2) infinite}#acB.rdy #acI{opacity:1;color:#fff}@keyframes acR{50%{border-color:#fff}}
 #acB.pop{animation:cpop .26s steps(3)}#acB.no{animation:tLow .2s steps(2) 2}#app.armO #acB{opacity:0;pointer-events:none}
+.zfam em{font-style:normal;color:var(--f)!important;font-weight:800;font-size:12px;letter-spacing:.06em}
+.pkr em.fam{color:var(--f);font-weight:800;font-size:11px;letter-spacing:.08em}.pkr em.fam.full{align-self:flex-start;background:var(--f);color:#000;padding:2px 6px 1px;animation:acR .9s steps(2) infinite}.bi.tf{background:var(--c)!important;color:#000!important}
 .pkr em.act{color:#8ff3ff;font-weight:800;font-size:11px;letter-spacing:.04em}.pkr em.mh{color:#e0b0ff;font-weight:800}
 @media (prefers-reduced-motion:reduce){#acB.rdy{animation:none}}
 #armTab:active{transform:translateY(-50%) translateX(3px)}
@@ -1157,7 +1159,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 #gxOv svg{width:16px;height:16px}#gxOv .i1,#gxOv .t1{display:none}
 #gxOv.on{border-color:var(--cy,#00e5ff);color:#00e5ff}#gxOv.on .i0,#gxOv.on .t0{display:none}#gxOv.on .i1,#gxOv.on .t1{display:inline}
 #gxOv:active{transform:translateY(1px)}
-.mv[data-v=pl].gxo :is(#gxD,#runSpeed,#startAt,.gxpips){display:none}
+.mv[data-v=pl].gxo :is(#gxD,#runSpeed,.gxpips){display:none}
 #gxL .gxt.sel{z-index:2;border-color:#00e5ff;box-shadow:0 0 0 1px #000}#gxL .gxt.sel span{color:#00e5ff}
 @media(prefers-reduced-motion:reduce){#gxOv{transition:none}}
 
@@ -1389,7 +1391,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
         <button class="ib px" id="gxX" aria-label="Pianeta successivo" data-en-aria="Next planet"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M3.5 1.5 7 5 3.5 8.5"/></svg></button></div>
       <div class="gxpips" id="gxPips"></div>
       <div id="gxD"></div>
-      <div id="runSpeed" class="runSpeed" role="group" aria-label="Velocità della corsa" data-en-aria="Run speed"><div class="rsHead"><b data-en="RUN SPEED">VELOCITÀ CORSA</b><div class="rsSwitch"><button type="button" class="rsBtn" data-speed="1" aria-pressed="true" aria-label="Velocità normale" data-en-aria="Normal speed">1×</button><button type="button" class="rsBtn fast" data-speed="1.5" aria-pressed="false" aria-label="Velocità 1,5 volte" data-en-aria="1.5 times speed" disabled><svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 0h3v2h2v2h2v2H6v2H4v2H1V8h2V6h2V4H3V2H1zM9 0h3v2h2v2h2v2h-2v2h-2v2H9V8h2V6h2V4h-2V2H9z"/></svg><span>1.5×</span></button></div></div><small id="speedHint"></small></div><div id="startAt" class="runSpeed" role="group" hidden><div class="rsHead"><b data-en="START FROM">PARTI DAL</b><div class="rsSwitch"><button type="button" class="rsBtn" data-st="0" aria-pressed="true"><span data-en="LOOP 1">GIRO 1</span></button><button type="button" class="rsBtn" data-st="1" aria-pressed="false"><span id="stAdvN">GIRO 3</span></button></div></div><small id="startHint"></small></div>
+      <div id="runSpeed" class="runSpeed" role="group" aria-label="Velocità della corsa" data-en-aria="Run speed"><div class="rsHead"><b data-en="RUN SPEED">VELOCITÀ CORSA</b><div class="rsSwitch"><button type="button" class="rsBtn" data-speed="1" aria-pressed="true" aria-label="Velocità normale" data-en-aria="Normal speed">1×</button><button type="button" class="rsBtn fast" data-speed="1.5" aria-pressed="false" aria-label="Velocità 1,5 volte" data-en-aria="1.5 times speed" disabled><svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 0h3v2h2v2h2v2H6v2H4v2H1V8h2V6h2V4H3V2H1zM9 0h3v2h2v2h2v2h-2v2h-2v2H9V8h2V6h2V4h-2V2H9z"/></svg><span>1.5×</span></button></div></div><small id="speedHint"></small></div>
       <div class="srow"><button class="btn go" id="goB" data-en="LAUNCH ▶">PARTI ▶</button></div></section>
   </div>
   <!-- 4. HANGAR -->
@@ -1429,10 +1431,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
   <div id="zTag" class="ztag" hidden aria-hidden="true"></div>
   <div class="merch"><div class="bub" role="button" tabindex="0" aria-label="Parla con Zarko" data-en-aria="Talk to Zarko"><b>ZARKO</b><p id="say" aria-live="polite"></p></div></div>
   <section class="sheet px zsh">
-    <nav class="tabs"><button data-t="me" class="on" data-en="GOODS">MERCE</button><button data-t="of"><span data-en="CAPACITY">CAPACITÀ</span><i class="dot" id="ofDot" hidden></i></button><button data-t="am" data-en="ARMOR">ARMATURE</button></nav>
     <div class="tp" data-p="me"><div class="zbar" id="zbar"></div><div class="items" id="items"></div></div>
-    <div class="tp" data-p="of" hidden><div id="rep"></div></div>
-    <div class="tp" data-p="am" hidden><div class="armors" id="sArm"></div></div>
     <div class="zgo"><button class="btn go" id="leaveB" data-en="HIT THE ROAD ▶">RIPARTI ▶</button></div>
   </section>
 </div>
@@ -1478,6 +1477,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
 <script src="audio.js?v=273396cc802f"></script>
-<script src="game.js?v=20bf5449087b"></script>
+<script src="game.js?v=42cadcf324dd"></script>
 </body>
 </html>

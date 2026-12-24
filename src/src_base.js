@@ -17,14 +17,14 @@ const RKU={candela:4,tamburo:4,dado:4,trombetta:4,ombrello:4,doppiofondo:4,busso
 //@@CODE
 const RK={calm:0,fal:0};
 const rkOpen=k=>!RKU[k]||!!(SV.ul&&SV.ul[k]);
-const rkInfo=k=>{if(k.startsWith('w_')){const id=k.slice(2),W=WEAPONS[id];return{n:W.name,d:W.desc,ic:ICON[id],col:W.col,tg:$t('ARMA','WEAPON')}}const I=RGI[k];return{n:rgT(I.n),d:rgT(I.d),ic:rgIcon(I.ic),col:I.col,tg:I.a?$t('ATTIVO','ACTIVE'):I.f==='p'?$t('PATTO','PACT'):$t('OGGETTO','ITEM')}};
+const rkInfo=k=>{if(k.startsWith('w_')){const id=k.slice(2),W=WEAPONS[id];return{n:W.name,d:W.desc,ic:ICON[id],col:W.col,tg:$t('ARMA','WEAPON')}}const I=RGI[k];return{n:rgT(I.n),d:rgT(I.d),ic:rgIcon(I.ic),col:I.col,tg:(I.a?$t('ATTIVO','ACTIVE')+' · ':I.f==='p'?$t('PATTO','PACT')+' · ':'')+rfTag(k)}};
 /* chi giocava alle prove precedenti tiene aperto cio' che aveva gia' trovato */
 if(!SV.ul){SV.ul={};for(const k in SV.fd||{})if(RKU[k])SV.ul[k]=1}
 SV.nu=SV.nu||0;SV.ft=SV.ft||{};for(const id in SV.armors)if(id!=='telaio')SV.armors[id]=3;
 /* ---------- nuclei ---------- */
 function rkGain(n){if(!run||!n)return;run.nu=(run.nu||0)+n;SND.rg('ready')}
-function rkBoss(){if(!run||run.nk===cycle)return;run.nk=cycle;const pl=SV.planet;if(!RX.bh)rkFeat('nb',1);
- let n=2+(pl>=2?1:0)+(pl>=4?1:0);if(cycle>=RGN-1){n=8+2*pl;SV.fw=SV.fw||{};if(!SV.fw[pl]){SV.fw[pl]=1;n+=10}}
+function rkBoss(){if(!run||run.nk===cycle)return;run.nk=cycle;if(!RX.bh)rkFeat('nb',1);
+ const n=run.pl&&run.pl.nu||8;/* 6-10, media 8; il boss asceso 2 o 3 in piu': estratti da rgPlan, chiudere e riaprire non li cambia */
  rkGain(n);setTimeout(()=>toast($t(`Nucleo del boss: +${n} nuclei per la base`,`Boss core: +${n} cores for the base`),'good'),900)}
 function rkBank(){const r=run||SV.rs&&SV.rs.run;if(!r||!r.nu)return;SV.nu=(SV.nu||0)+r.nu;r.nuT=r.nu;r.nu=0}
 /* ---------- imprese: contatori in SV.ft, sbloccano i rover ---------- */

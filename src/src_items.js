@@ -129,7 +129,7 @@ function rxPush(d,r){for(const e of enemies)if(rxOk(e)&&!e.d.boss&&e.z>-r&&e.z<2
 function rxCloud(x,z){let c=RX.cl[0];for(const q of RX.cl)if(q.t<c.t)c=q;c.t=3.4;c.x=x;c.z=z;c.k=0}
 
 /* ogni passo di gioco: rx = passivi (solo se RG.n), rxActTick = attivo e sfida (sempre) */
-function rxPlay(dt,firing,live,u){const cd=RG.cd,x=R.x;
+function rxPlay(dt,firing,live,u){if(run.tf&&run.tf.length)rfPlay(dt,firing,live,u);const cd=RG.cd,x=R.x;
  /* colpi nemici: calamita, specchio, lumaca, ombrello, cucu' */
  const cal=rgHas('calamita'),spe=rgHas('specchio')&&!(cd.spe>0),omb=rgHas('ombrello')&&!(cd.omb>0);
  RX.still=Math.abs(R.vx)<1.2?Math.min(1,RX.still+dt*2.2):0;const lum=rgHas('lumaca')&&RX.still>.5;
@@ -178,7 +178,7 @@ function rxHit(e,wp){if(!wp)return;const u=rgU();
  if(rgHas('tamburo')&&++RX.drum>=24){RX.drum=0;fx.ring(R.x,.06,0,0xff9a2f,7,.5);fx.ring(R.x,.5,-1,0xffe0a0,4.5,.35);shake(.12);SND.rg('drum');for(const o of enemies)if(rxOk(o)&&o!==e&&o.z>-13)hitE(o,8*u,'@tamburo');rxPush(3.2,13);
   if(rgHas('cactus'))for(let i=0;i<12;i++){const a=i/12*Math.PI*2;addShot('b',0x9ad86a,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,14*u,'@spine')}}
  if(rgHas('falce')&&!e.dead&&e.hp>0&&!e.inv&&e.hp<e.hp0*(e.d.boss?.05:.25)){fx.flash(e.x,e.y+.5,e.z,0xe0d0ff,1.8,.16);hitE(e,e.hp+1,'@falce')}}
-function rxKill(e,wid){const u=rgU();
+function rxKill(e,wid){const u=rgU();rfKill();
  if(rgHas('stella')&&++RX.kills>=18){RX.kills=0;rxStars(5)}
  if(rgHas('cuorenero')&&++RX.kn>=6){RX.kn=0;rxHeal(.018,0)}
  if(rgHas('fungo')&&e.z<-1&&e.z>-30&&!(RG.cd.fun>0)){RG.cd.fun=.35;rxCloud(e.x,e.z)}
@@ -193,7 +193,7 @@ function rxSoul(){if(RG.n&&rgHas('seme')&&++RX.souls>=30){RX.souls=0;rxHeal(.03)
 function rxToll(){const u=rgU();RX.toll=1.1;SND.rg('bell');fx.ring(R.x,.06,-6,0xe8c060,12,.9)}
 
 /* ---------- oggetto attivo: pulsante #acB, si ricarica coi nemici distrutti ---------- */
-function rxCharge(e){rkFeat('k',1);if(RX.sf&&!RX.sf.done)RX.sf.k++;const a=rxAct();if(!a)return;const m=RGI[a.id].a;if(a.c>=m)return;a.c=Math.min(m,a.c+(e.d.boss?8:e.d.xp>=3?2:1));if(a.c>=m){SND.rg('ready');retrig(ui('acB'),'full')}}
+function rxCharge(e){rkFeat('k',1);if(RX.sf&&!RX.sf.done)RX.sf.k++;const a=rxAct();if(!a)return;const m=RGI[a.id].a;if(a.c>=m)return;a.c=Math.min(m,a.c+(e.d.boss?8:e.d.xp>=3?2:1)*(RF.on.giochi?2:1));if(a.c>=m){SND.rg('ready');retrig(ui('acB'),'full')}}
 function rxBtn(){const a=rxAct(),b=ui('acB');if(!a){if(!b.hidden)b.hidden=true;RX.acId='';return}
  if(RX.acId!==a.id){RX.acId=a.id;RX.acV=-1;b.hidden=false;const I=RGI[a.id];b.style.setProperty('--wc',rgHex(I.col));ui('acI').innerHTML=rgIcon(I.ic);b.setAttribute('aria-label',rgT(I.n));_hw.delete('acF|transform')}
  const v=Math.round(a.c/RGI[a.id].a*20);if(v!==RX.acV){RX.acV=v;hs(ui('acF'),'transform',`scaleY(${v/20})`);b.classList.toggle('rdy',v>=20)}}
@@ -216,7 +216,7 @@ function rxActTick(dt){rkTick(dt);
  if(RX.box&&RX.box.visible){RX.boxT-=dt;RX.box.position.set(R.x,Math.abs(Math.sin(T*9))*.05*Math.min(1,Math.abs(R.vx)),0);if(RX.boxT<=0||dying)RX.box.visible=false}
  if(RX.slowT>0&&!RG.n)for(const q of eshots)if(!q.lob&&q.vz){q.x-=(q.vx||0)*dt*.72;q.z-=q.vz*dt*.72}
  if(RX.beamT>0){RX.beamT-=dt;RX.beamK-=dt;if(RX.beamK<=0){RX.beamK=.1;const x=R.x,u=rgU();fx.beam(x,.7,-1.5,-46,0x37e0ff,1.5,.14);fx.beam(x,.7,-1.5,-46,0xffffff,.6,.12);shake(.05);for(const e of enemies)if(rxOk(e)&&Math.abs(e.x-x)<1+e.d.r&&e.z<0)hitE(e,9*u,'@cannone')}}
- if(phase==='arena'&&arena){const w=arena.bd===1?'b':arena.wave;if(w!==RX.wave){RX.wave=w;if(w&&RG.n&&rgHas('campana'))RX.pend=w==='b'?2.5:1.4}
+ if(phase==='arena'&&arena){const w=arena.bd===1?'b':arena.wave;if(w!==RX.wave){RX.wave=w;if(w&&RG.n&&rgHas('campana'))RX.pend=w==='b'?2.5:1.4;if(w)rfWave()}
   if(RX.pend>0&&!AR.cin){RX.pend-=dt;if(RX.pend<=0){if(enemies.some(rxOk))rxToll();else RX.pend=.4}}}else if(RX.wave!==''){RX.wave='';RX.pend=0}
  if(RX.toll>0){RX.toll=0;for(const e of enemies)if(rxOk(e)){e.slow=Math.max(e.slow||0,2.4);e.st=Math.max(e.st,0)+2;hitE(e,(e.d.boss?60:22)*rgU(),'@campana')}if(rgHas('stella'))rxStars(4)}
  const f=RX.sf;if(f){if(f.done>0){f.done-=dt;if(f.done<=0){f.done=.05;if(!evoQ.length&&!dying)rxPrize()}return}f.t-=dt;
