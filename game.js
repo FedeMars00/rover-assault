@@ -452,7 +452,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='3.0.0 · 2026-12-24';
+const VERSION='3.0.1 · 2026-12-24';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2543,8 +2543,8 @@ const WTF={};for(const id in WTIER){const [a,b]=WTIER[id];let p=0;WTF[id]=[...Ar
 const wDmgScale=(id,L)=>(WTF[id]?WTF[id][clamp(L,1,10)-1]:id==='blaster'?1+.04*(L-1):1+.16*(L-1))*(L>=10?(WMAXDMG[id]||1):1);
 const wst=id=>{const L=(SV.weapons[id]||{lvl:1}).lvl,W=WEAPONS[id];return{L,dmg:W.dmg*wDmgScale(id,L),rate:W.rate/(1+.06*(L-1))}};
 let D={hp:1,dmg:1,fire:1,rate:1};
-const RGCOIN=2.3,RGH=[[1,1],[.9,1.32],[.9,1.46],[.76,1.62],[.7,1.58]],RGDM=[[1,.95],[.81,1.1],[.79,1.14],[.66,1.18],[.5,1]],rgPl=(A,P)=>{const a=A[P];return a[0]+(a[1]-a[0])*Math.min(1,cycle/4)},/* vita e danno dei nemici per giro: il primo (solo blaster) e' piu' morbido, poi salgono in fretta */RGHC=[.85,1.4,1.95,2.6,3.4],RGDC=[.78,1,1.2,1.42,1.65];
-const RGBK=[.36,.5,.5,.42,.36],rgBK=()=>phase==='arena'&&arena&&arena.nb?RGBK[SV.planet]*[1,.72,.6][Math.min(2,run.boss||0)]:PT.foe&&!PT.done?.75:1;/* boss lunghi il doppio di prima: ogni colpo pesa meno. *//* il Verme Scorticato colpisce un po' meno: era il muro di Pyros */
+const RGCOIN=2.3,RGH=[[1,1],[.9,1.32],[.9,1.46],[.76,1.62],[.7,1.58]],RGDM=[[.86,.82],[.81,1.1],[.79,1.14],[.66,1.18],[.5,1]],rgPl=(A,P)=>{const a=A[P];return a[0]+(a[1]-a[0])*Math.min(1,cycle/4)},/* vita e danno dei nemici per giro: il primo (solo blaster) e' piu' morbido, poi salgono in fretta */RGHC=[.85,1.4,1.95,2.6,3.4],RGDC=[.78,1,1.2,1.42,1.65];
+const RGBK=[.23,.5,.4,.37,.35],rgBK=()=>phase==='arena'&&arena&&arena.nb?RGBK[SV.planet]*[1,.72,.6][Math.min(2,run.boss||0)]:PT.foe&&!PT.done?(SV.planet?.75:.6):1;/* boss lunghi il doppio di prima: ogni colpo pesa meno. *//* il Verme Scorticato colpisce un po' meno: era il muro di Pyros */
 function calcDiff(){const m=RGM[run&&run.md]||RGM.normale,P=SV.planet;D={hp:rgPl(RGH,P)*(RGHC[cycle]||3.1+.6*(cycle-4))*m.hp,dmg:rgPl(RGDM,P)*(RGDC[cycle]||1.55+.2*(cycle-4))*m.dmg,fire:1+.15*cycle,rate:1+.22*cycle};
  /* F2: primo giro di un pianeta mai giocato = giro di ambientamento */
  if(cycle===0&&!(SV.best[SV.planet]>0)){D.hp*=.85;D.dmg*=.9}
@@ -8141,7 +8141,6 @@ function ptExit(){tS=0;const s=ptSt(),nx=ptNx();
  if(s.k==='zarko'){if(phaseT>.6&&ship.st==='off'&&S<.5){ship.st='land';ship.t=0;shopM.visible=true;shopM.position.set(0,14,-20);shopM.rotation.set(0,0,0);camMode='shop';camK=2.2}
   if(ship.st==='idle'&&ship.t>1.1&&state==='play')openShop();return}
  if(!nx){if(phaseT>5&&state==='play'&&!evoQ.length&&(!SOUL.n||phaseT>9))rgWin();return}
- if(s.k==='boss'&&!s.hl&&phaseT>1){s.hl=1;const m=maxHP(),k=Math.min(m-hp,m*.25);if(k>=1){hp+=k;dmgNum(R.x,1.6,0,'+'+Math.round(k)+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,2.2,.5);SND.feed()}}/* il nucleo del boss ripara il rover: 25% */
  if(RG.got!==run.si){if(phaseT>2.3&&!evoQ.length&&(!SOUL.n||phaseT>6))rgReward();return}
  if(phaseT>1.5&&!evoQ.length){camMode='game';camK=5;ptGo();if(nx.k!=='zarko'){SND.rev();S=1}}}
 /*PT_CODE_END*/
@@ -8264,8 +8263,8 @@ function sgStart(e){const b=e.bs,s=SGN[b.pl];b.sgN=(b.sgN||0)+1;b.st='firma';b.f
  dmgNum(0,4.6,-9,rgT(s.n).toUpperCase(),0xffffff,'st');SND.ar('bossPhase',e.x);SND.ar('bossCharge',e.x,1.4);shake(.3);fovKick=3;HAPT.play([60,50,30],2);SV.sgT=SV.sgT||{};if(!SV.sgT[b.pl]){SV.sgT[b.pl]=1;toast(rgT(s.t),'warn')}
  if(b.pl===0)PT.dimT=.62;else if(b.pl===1){PT.dimT=.5;sgSky()}else if(b.pl===2){PT.dimT=.3;sgFlower()}else if(b.pl===3)PT.dimT=.5;else PT.dimT=.06}
 /* danno ai boss: tetto morbido. n = danno al secondo che porterebbe alla durata voluta; oltre, l'eccesso conta sempre meno (un'arma 4 volte piu' forte
-   finisce circa 1,4 volte prima); chi ne fa meno viene aiutato, fino a 3 volte. Il tetto guarda il danno tentato negli ultimi secondi, quindi vale per armi, oggetti ed effetti nel tempo */
-function sgCap(e,dmg){const b=e.bs||(e.d.mid?e:null);if(!b)return dmg;const n=e.hp0/(b.Tn||40);b.raw=(b.raw||0)+dmg;const r=Math.max(b.rt||0,b.raw/2.5);let k=r>n?Math.pow(n/r,.78):Math.min(3,Math.pow(n/Math.max(r,n*.05),.7));if(b.st==='firma')k*=.35;return dmg*k}
+   finisce circa 1,4 volte prima). Il tetto guarda il danno tentato negli ultimi secondi, quindi vale per armi, oggetti ed effetti nel tempo */
+function sgCap(e,dmg){const b=e.bs||(e.d.mid?e:null);if(!b)return dmg;const n=e.hp0/(b.Tn||40);b.raw=(b.raw||0)+dmg;const r=Math.max(b.rt||0,b.raw/2.5);let k=r>n?Math.pow(n/r,.78):1;if(b.st==='firma')k*=.35;return dmg*k}
 function sgCapTick(b,dt){b.rt=b.raw=(b.raw||0)*Math.exp(-dt/2.5);b.rt/=2.5}
 function sgTick(e,dt){const b=e.bs,pl=b.pl,d=e.d;b.ft+=dt;const t=b.ft;SGF[pl](e,b,d,t,dt);return 0}
 const SGF=[sgFerro,sgVetro,sgFiore,sgDrago,sgBuio],sgN=(b,a,c)=>b.short?a:a+c;

@@ -255,6 +255,5 @@ function ptExit(){tS=0;const s=ptSt(),nx=ptNx();
  if(s.k==='zarko'){if(phaseT>.6&&ship.st==='off'&&S<.5){ship.st='land';ship.t=0;shopM.visible=true;shopM.position.set(0,14,-20);shopM.rotation.set(0,0,0);camMode='shop';camK=2.2}
   if(ship.st==='idle'&&ship.t>1.1&&state==='play')openShop();return}
  if(!nx){if(phaseT>5&&state==='play'&&!evoQ.length&&(!SOUL.n||phaseT>9))rgWin();return}
- if(s.k==='boss'&&!s.hl&&phaseT>1){s.hl=1;const m=maxHP(),k=Math.min(m-hp,m*.25);if(k>=1){hp+=k;dmgNum(R.x,1.6,0,'+'+Math.round(k)+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,2.2,.5);SND.feed()}}/* il nucleo del boss ripara il rover: 25% */
  if(RG.got!==run.si){if(phaseT>2.3&&!evoQ.length&&(!SOUL.n||phaseT>6))rgReward();return}
  if(phaseT>1.5&&!evoQ.length){camMode='game';camK=5;ptGo();if(nx.k!=='zarko'){SND.rev();S=1}}}

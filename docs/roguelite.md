@@ -8,11 +8,12 @@ File nuovi: `src/src_path.js` (marcatori `PT`: tappe, zone, passaggi, bivi, segr
 - `cycle` 0..4 resta il livello di difficolta', ricavato dall'avanzamento. `impCyc()` = ultima tappa. `run.pl.c`, `run.nk`, `RG.got` si confrontano con `run.si`.
 - Flusso: `ptEnter(i,mode)` ('first' inizio o ripresa, 'cut' dopo una schermata, vuoto = guidando) -> `ptTick` -> a 7-10 s dalla fine `PT.step` 1 (bivio) o 2 (`ptPre`: zona nuova + indizi) -> `ptGo`. Arene e boss finiscono in `ptExit` (premio, poi si riparte o atterra Zarko). `ptBusy` impedisce il cambio durante sfide, archi, varchi, creature vive.
 - Tipi: strada, agguato, passo (tunnel, ponte, canyon: `ptStrip` + file di ostacoli `PTO`, corsie libere concatenate da `ptSafe`), caccia, mini, arena (sole ondate, da' un oggetto), boss, zarko, segreta.
-- Premi: boss 6-10 nuclei (asceso +2/3) e oggetto, cura del 25%; guardiano 3-5 nuclei e oggetto; creatura abbattuta 1-2 nuclei e oggetto (se la semini solo un po' di vita); segreta 3 nuclei e oggetto; arena oggetto. Circa 40 nuclei e 7 oggetti a corsa vinta.
+- Premi: boss 6-10 nuclei (asceso +2/3) e oggetto, nessuna cura; guardiano 3-5 nuclei e oggetto; creatura abbattuta 1-2 nuclei e oggetto (se la semini solo un po' di vita); segreta 3 nuclei e oggetto; arena oggetto. Circa 40 nuclei e 7 oggetti a corsa vinta.
 - Corse sospese: riprendono dall'inizio della tappa. Quelle della 2.x si chiudono da sole, con i nuclei accreditati. Record in percentuale: `SV.bp` (`ptBest` legge anche il vecchio `SV.best`).
 - HUD: `#route` = barra e percentuale fino al finale; `#midH` = vita di creature e guardiani.
 - Doppio tocco (entro 360 ms) sull'evoluzione: `evoTap`/`evoSkip`. Il x2 tenendo premuto e' stato tolto. Conto alla rovescia .75 s, suono sinusoidale morbido (`SND.count`).
-- Equilibrio: `RGBK` = danno dei boss per pianeta, con sconto al 2o e 3o boss. Bot (`SK=.8`, tutto sbloccato, 30 corse): Ferrox 23, Nivalis 18, Viridia 12, Pyros 6, Umbra 5. Corsa vinta: circa 6-7 minuti di gioco, come la 2.1.0.
+- Equilibrio: `RGBK` = danno dei boss per pianeta, con sconto al 2o e 3o boss. Bot (`SK=.8`, tutto sbloccato, 3.0.1): Ferrox 50/60, Nivalis 17/40, Viridia 12/40, Pyros 7/40, Umbra 11/60. Corsa vinta: circa 6-7 minuti di gioco, come la 2.1.0.
+- 3.0.1 (richiesta utente): TOLTE la cura del 25% dopo i boss e l'aiuto al danno delle armi deboli contro i boss; non rimetterle. Restano gli oggetti da arene e creature abbattute.
 - Prove in `tools/rev`: `ptsim.py` (corse complete: PL, RV, UL, SK, GOD), `bosst.py` (durata e danni di un boss), `ptflow.py` (flusso col dito), `ptshot.py` (immagini di tappe e firme), `ptperf.py` (draw call e picchi). Debug: `__cg.pt`, `__cg.ptSet(lista,i)`.
 
 ## Rilascio 2.0.0 (24 dicembre 2026, approvato dall'utente)
