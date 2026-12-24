@@ -5,7 +5,7 @@ Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dice
 ## Rilascio 2.0.0 (24 dicembre 2026, approvato dall'utente)
 - Unito a `main` e messo nell'artifact ufficiale. Copia NORMALE: i file del repo senza flag `DEV_*` (si parte da Ferrox, gli altri pianeti si aprono vincendo).
 - Copia di prova con pianeti e bestiario aperti, solo per i test: `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html audio.js three.min.js manifest.json sw.js *.png /home/claude/dev/`.
-- Artifact di prova (slug `5d4e0940-ec9b-47e1-9077-969a3daa1c54`, privato, fermo a 2.0.0-prova7): non serve piu', si elimina solo se l'utente conferma.
+- Artifact di prova: ELIMINATO il 24 dicembre 2026 su richiesta dell'utente. Non ricrearlo: si aggiorna solo l'artifact ufficiale.
 - Salvataggi: chi arriva dalla 1.x riparte da zero, restano le opzioni; il vecchio salvataggio e' copiato in `cingolo_save_v1_pre_roguelite`. Verifica: `REPO=/home/claude/rel python3 relcheck.py`.
 
 ## Revisione degli oggetti, 2.1.0 (24 dicembre 2026; vale piu' delle sezioni sotto)
