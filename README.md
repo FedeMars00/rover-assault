@@ -22,7 +22,7 @@ Si gioca meglio da telefono. Serve la connessione: three.js viene caricato da cd
 ## Contenuti
 
 - **5 pianeti:** Ferrox, Nivalis, Viridia, Pyros e Umbra, ognuno con nemici, boss, colonna sonora e zone proprie.
-- **50 oggetti** che cambiano le regole (42 passivi, 8 attivi), 5 poteri del patto oscuro e 18 combinazioni.
+- **50 oggetti** che cambiano le regole (42 passivi, 8 attivi), 5 poteri del patto oscuro e 44 combinazioni.
 - **7 trasformazioni:** tre oggetti della stessa famiglia cambiano aspetto e potere del rover.
 - **6 rover** con potere, difetto e oggetto iniziale, da sbloccare con le imprese.
 - **Armi che evolvono** usandole, fino al livello 10.

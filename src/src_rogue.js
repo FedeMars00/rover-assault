@@ -8,13 +8,13 @@ const RGI={
   ic:'<circle cx="8" cy="9" r="4.5"/><path d="M12.5 13c1.500 5 3 7 4 7s2-3 4-8"/><path d="M6 7l1.500 1.500"/>'},
  brace:{f:'r',col:0xff6a00,w:1,p:180,n:['Cuore di brace','Ember Heart'],d:['Ogni colpo a segno incendia il nemico.','Every hit sets the enemy on fire.'],q:['Tiepido al tatto. Per ora.','Warm to the touch. For now.'],
   ic:'<path d="M12 21C5 16 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 16 12 21z"/><path d="M12 17c-2-1.500-2-3 0-5 2 2 2 3.500 0 5z"/>'},
- tuono:{f:'c',col:0xfff07a,w:1,p:190,n:['Diapason del tuono','Thunder Fork'],d:['Ogni secondo di fuoco un colpo chiama un fulmine su 3 nemici.','Once a second a hit calls lightning on 3 foes.'],q:['Vibra in si bemolle.','It hums in B flat.'],
+ tuono:{f:'c',col:0xfff07a,w:1,p:190,n:['Diapason del tuono','Thunder Fork'],d:['Mentre colpisci, ogni secondo un fulmine salta su 3 nemici.','While you land hits, lightning jumps across 3 foes every second.'],q:['Vibra in si bemolle.','It hums in B flat.'],
   ic:'<path d="M7 3v7a5 5 0 0 0 10 0V3M12 15v6"/><path d="m13 5-3 4h3l-2 3"/>'},
  nocciolo:{f:'r',col:0xff8a3d,w:1,p:190,n:['Nocciolo instabile','Unstable Core'],d:['I nemici distrutti esplodono e colpiscono quelli attorno.','Destroyed enemies explode and hit everyone around them.'],q:['Non agitare.','Do not shake.'],
   ic:'<circle cx="12" cy="12" r="3.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'},
- barattolo:{f:'b',col:0xcbb8ff,w:1,p:160,n:['Barattolo goloso','Greedy Jar'],d:['L’essenza dei nemici distrutti diventa schegge contro il più vicino.','Essence from destroyed enemies turns into shards aimed at the nearest foe.'],q:['Ha sempre fame. Tieni via le dita.','Always hungry. Mind your fingers.'],
+ barattolo:{f:'b',col:0xcbb8ff,w:1,p:160,n:['Barattolo sputaschegge','Spitting Jar'],d:['Ogni nemico distrutto gli fa sputare schegge contro il più vicino.','Every destroyed enemy makes it spit shards at the nearest foe.'],q:['Maleducato, ma preciso.','Rude, but accurate.'],
   ic:'<path d="M7 7h10v2l1.500 2v9h-13v-9L7 9z"/><path d="M8 4h8v3H8zM6 14l2 2 2-2 2 2 2-2 2 2 2-2"/><path d="M9.500 11.500v.2M14.500 11.500v.2"/>'},
- custodi:{f:'c',col:0xdff6ff,w:.9,p:210,n:['Luci custodi','Guardian Lights'],d:['Due luci ti girano attorno: fermano i colpi e feriscono chi si avvicina.','Two lights orbit you: they stop shots and hurt anyone close.'],q:['Non dormono mai.','They never sleep.'],
+ custodi:{f:'c',col:0xdff6ff,w:.9,p:210,n:['Luci custodi','Guardian Lights'],d:['Due luci ti girano attorno: fermano i colpi e bruciano chi si avvicina.','Two lights orbit you: they stop shots and burn anyone close.'],q:['Non dormono mai.','They never sleep.'],
   ic:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5"/><circle cx="3" cy="10" r="1.800" fill="currentColor"/><circle cx="21" cy="14" r="1.800" fill="currentColor"/>'},
  cuore:{f:'c',col:0xff7ac0,w:.35,p:320,n:['Cuore di riserva','Spare Heart'],d:['Una volta sola: se vieni distrutto, torni con metà della vita.','Once only: if you are destroyed, you return with half your health.'],q:['Nella scatola c’è scritto: aprire dopo.','The box says: open later.'],
   ic:'<path d="M12 20C5 15.500 3.500 12 3.500 9A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 20.500 9c0 3-1.500 6.500-8.500 11z"/><path d="M12 10v5M9.500 12.500h5"/>'},
@@ -26,18 +26,18 @@ const RGI={
   ic:'<path d="M12 3c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z"/><path d="M12 11v7M9 13l6 3M15 13l-6 3"/>'},
  cartello:{f:'b',col:0xffb000,w:1,p:160,n:['Cartello «Non toccare»','“Do Not Touch” Sign'],d:['Quando ti colpiscono parte una raffica in ogni direzione.','When you get hit, a burst fires in every direction.'],q:['Nessuno legge mai i cartelli.','Nobody ever reads the signs.'],
   ic:'<path d="M12 3 20 11 12 19 4 11z"/><path d="M12 19v3M12 7.500v4M12 14v.3"/>'},
- silenzio:{f:'c',col:0xc6a8ff,w:.9,p:190,n:['Silenzio sacro','Sacred Silence'],d:['Smetti di sparare per caricare: il primo colpo dopo trapassa tutto.','Stop firing to charge: your next shot pierces everything.'],q:['Shhh.','Shhh.'],
+ silenzio:{f:'c',col:0xc6a8ff,w:.9,p:190,n:['Silenzio sacro','Sacred Silence'],d:['Alza il dito 2 secondi per caricare: il colpo dopo trapassa tutto.','Lift your finger for 2 seconds to charge: the next shot pierces everything.'],q:['Shhh.','Shhh.'],
   ic:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.500 9.500v5M14.500 9.500v5"/>'},
  paperella:{f:'b',col:0xffffff,w:1,p:170,n:['Paperella quantica','Quantum Duck'],d:['Ogni tanto spari una paperella che rimbalza tra i bordi e travolge tutti.','Now and then you fire a duck that bounces wall to wall, flattening everyone.'],q:['Qua e là. Nello stesso momento.','Quack here and quack there. At once.'],
   ic:'<path d="M4 13c0 4 3 6 8 6s8-2.500 8-7h-5c1.500-1 2-2.300 2-3.500A4 4 0 0 0 9 8.500c0 1.500.5 2.500 1 3.500-2.500 0-4-.5-6 1z"/><path d="M17 8.500h4"/><circle cx="13" cy="8" r=".6"/>'},
- rugiada:{f:'c',col:0x7dffb0,w:.8,p:190,n:['Rugiada celeste','Heavenly Dew'],d:['Ogni 15 nemici distrutti recuperi un po’ di vita.','Every 15 enemies destroyed you recover some health.'],q:['Una goccia per ogni alba spenta.','One drop for every dawn that went dark.'],
+ rugiada:{f:'c',col:0x7dffb0,w:.8,p:190,n:['Rugiada celeste','Heavenly Dew'],d:['Ogni 15 nemici distrutti recuperi il 4% della vita.','Every 15 enemies destroyed you recover 4% health.'],q:['Una goccia per ogni alba spenta.','One drop for every dawn that went dark.'],
   ic:'<path d="M4 20C4 11 10 5 20 4c0 10-6 16-16 16z"/><path d="M4 20 13 11"/><circle cx="18" cy="17" r="2"/>'},
 };
 /* combinazioni: due oggetti insieme danno un effetto in piu' (oltre a quelle che nascono da sole) */
 const RGC=[
  {a:'brace',b:'nocciolo',n:['Reazione a catena','Chain Reaction'],d:['le esplosioni sono più larghe e incendiano','explosions are wider and set fires']},
  {a:'lacrima',b:'tuono',n:['Superconduttore','Superconductor'],d:['i fulmini fanno il doppio ai nemici rallentati e ne colpiscono 5','lightning deals double to slowed foes and hits 5']},
- {a:'barattolo',b:'paperella',n:['Stormo goloso','Greedy Flock'],d:['ogni 8 nemici distrutti parte una paperella','every 8 kills launch a duck']},
+ {a:'barattolo',b:'paperella',n:['Stormo maleducato','Rude Flock'],d:['ogni 8 nemici distrutti parte una paperella','every 8 kills launch a duck']},
  {a:'palla',b:'prisma',n:['Sala degli specchi','Hall of Mirrors'],d:['al primo rimbalzo la pallina si sdoppia','the ball splits in two on its first bounce']},
  {a:'custodi',b:'silenzio',n:['Veglia','Vigil'],d:['mentre carichi le luci si allargano e raddoppiano il danno','while you charge, the lights spread and deal double']},
  {a:'sterzata',b:'cartello',n:['Testacoda','Spin-out'],d:['ogni sterzata lancia tre onde invece di una','every swerve launches three waves instead of one']},
@@ -65,20 +65,24 @@ const RGM={
  Il danno degli oggetti e' in unita' rgU() = vita dei nemici del giro: conta quanto l'arma con qualunque arma e a ogni giro, e parte a tempo
  (mai a ogni colpo), cosi' le armi a raffica non lo moltiplicano e il numero di proiettili resta limitato. */
 const RGN=5,rgT=a=>EN?a[1]:a[0],rgHex=c=>hex(c);
-const RG={ei:0,arc:[],rn:0,has:Object.create(null),cb:[],n:0,cd:Object.create(null),Q:[],qn:0,ch:0,lx:0,sw:0,kc:0,cc:0,orb:null,oa:0,clr:0,look:Object.create(null),st:null,list:null,sel:-1,kind:'',t:0,done:null,busy:0};
+const RG={ei:0,arc:[],rn:0,has:Object.create(null),ac:null,cb:[],n:0,cd:Object.create(null),Q:[],qn:0,ch:0,lx:0,sw:0,kc:0,cc:0,orb:null,oa:0,clr:0,look:Object.create(null),st:null,list:null,sel:-1,kind:'',t:0,done:null,busy:0};
 for(let i=0;i<40;i++)RG.Q.push({on:0,t:0,x:0,y:0,z:0,ice:0,ch:0});
-const rgHas=id=>RG.has[id]===1,rgCombo=(a,b)=>rgHas(a)&&rgHas(b),rgU=()=>D.hp;
+const rgHas=id=>RG.has[id]===1,rgOwn=id=>RG.has[id]===1||RG.ac===id,rgCombo=(a,b)=>rgOwn(a)&&rgOwn(b),rgU=()=>D.hp;
 const rgIcon=ic=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
 /* effetti attivi, aspetto sul rover e combinazioni secondo gli oggetti della corsa */
-function rgSync(){for(const k in RG.has)delete RG.has[k];const L=run&&run.it||[];for(const id of L)if(RGI[id])RG.has[id]=1;RG.n=L.length;
+function rgSync(){for(const k in RG.has)delete RG.has[k];const L=run&&run.it||[];for(const id of L)if(RGI[id])RG.has[id]=1;RG.n=L.length;RG.ac=run&&run.ac?run.ac.id:null;
  RG.cb=RGC.filter(c=>rgCombo(c.a,c.b));rfSync();rgLook();if(!rgHas('drone')&&SV.weapons.drone){delete SV.weapons.drone;droneStop()}
  if(!rgHas('custodi')&&RG.orb)for(const o of RG.orb)o.m.visible=false;
  ui('app').classList.toggle('w1',RG.n===0&&WORDER.filter(k=>k!=='drone'&&SV.weapons[k]).length<2);barDirty=true}
 function rgReset(){RG.ch=0;RG.sw=0;RG.lx=R.x;RG.kc=0;RG.cc=0;RG.oa=0;RG.clr=0;for(const k in RG.cd)RG.cd[k]=0;for(const q of RG.Q)q.on=0;RG.qn=0;if(RG.orb)for(const o of RG.orb){o.cd=0;o.m.visible=false}rxReset();RX.kn=0}
-function rgGive(id,quiet){if(!run||!RGI[id])return;if(RGI[id].a){run.ac={id,c:RGI[id].a};SV.fd=SV.fd||{};SV.fd[id]=1;rxBtn();rfSync();if(quiet)return;const I=RGI[id];R.hop=1;fx.ring(R.x,.05,0,I.col,2.6,.5);toast((SV.acN||0)<3?`${rgT(I.n)}: ${$t('tocca il pulsante sotto le armi per usarlo','tap the button below your weapons to use it')}`:`${rgT(I.n)} · ${rgT(I.d)}`,'good');SV.acN=(SV.acN||0)+1;return}run.it=run.it||[];if(run.it.includes(id))return;run.it.push(id);SV.fd=SV.fd||{};SV.fd[id]=1;const old=RG.cb.length;rgSync();
+/* combinazioni appena nate: finiscono nella Raccolta (SV.cbd, chiave 'a+b'); torna la prima, da annunciare */
+function rgNewCb(old){let f=null;SV.cbd=SV.cbd||{};for(const c of RG.cb){SV.cbd[c.a+'+'+c.b]=1;if(!f&&!old.includes(c))f=c}return f}
+const rgCbSay=c=>$t(`Combo ${rgT(c.n)}: ${rgT(c.d)}`,`${rgT(c.n)} combo: ${rgT(c.d)}`);
+/* combinazioni che nascerebbero prendendo questo oggetto (scheda di scelta e Zarko) */
+const rgWith=id=>RGC.filter(c=>c.a===id&&rgOwn(c.b)||c.b===id&&rgOwn(c.a));
+function rgGive(id,quiet){if(!run||!RGI[id])return;if(RGI[id].a){run.ac={id,c:RGI[id].a};SV.fd=SV.fd||{};SV.fd[id]=1;rxBtn();const old=RG.cb;rgSync();const nc=rgNewCb(old);if(quiet)return;const I=RGI[id];R.hop=1;fx.ring(R.x,.05,0,I.col,2.6,.5);toast(nc?rgCbSay(nc):(SV.acN||0)<3?`${rgT(I.n)}: ${$t('tocca il pulsante sotto le armi per usarlo','tap the button below your weapons to use it')}`:`${rgT(I.n)} · ${rgT(I.d)}`,'good');SV.acN=(SV.acN||0)+1;return}run.it=run.it||[];if(run.it.includes(id))return;run.it.push(id);SV.fd=SV.fd||{};SV.fd[id]=1;const old=RG.cb;rgSync();const nc=rgNewCb(old);
  if(quiet)return;const I=RGI[id];R.hop=1;fx.ring(R.x,.05,0,I.col,2.6,.5);fx.spark(R.x,1,0,I.col,14,5,{scroll:0});
- const nc=RG.cb.length>old?RG.cb.find(c=>c.a===id||c.b===id):null;
- toast(nc?$t(`Combo ${rgT(nc.n)}: ${rgT(nc.d)}`,`${rgT(nc.n)} combo: ${rgT(nc.d)}`):`${rgT(I.n)} · ${rgT(I.q)}`,'good');if(nc)SND.unlock()}
+ toast(nc?rgCbSay(nc):`${rgT(I.n)} · ${rgT(I.q)}`,'good');if(nc)SND.unlock()}
 
 /* ---------- effetti in gioco ---------- */
 function rgQueue(x,y,z,ice,ch){for(const q of RG.Q)if(!q.on){q.on=1;q.t=.09;q.ch=ch?1:0;q.x=x;q.y=y;q.z=z;q.ice=ice;RG.qn++;return}}
@@ -86,10 +90,11 @@ function rgNear(x,z,skip,r){let b=null,bd=r*r;for(const e of enemies){if(e===ski
 function rgBall(e,n,dmg,split){const o=rgNear(e.x,e.z,e,13);if(!o)return;const dx=o.x-e.x,dz=o.z-e.z,l=Math.hypot(dx,dz)||1;
  addShot('rb',0xff6ec7,e.x,.8,e.z,dx/l*17,dz/l*17,dmg,'@palla',{hom:1,tg:o,skip:e,life:1.3,tr:9,onHit:(s,h)=>{if(n>0){rgBall(h,n-1,dmg*.85,0);if(split)rgBall(h,n-1,dmg*.85,0)}}})}
 function rgWave(s,dt){s.z+=s.vz*dt;s.kt+=dt;const g=Math.min(1,s.kt*7);s.m.scale.set(s.w/1.7*g,.7,.9);
- for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<s.w/2+e.d.r*.6&&Math.abs(e.z-s.z)<.7+e.d.r){s.hit.add(e);hitE(e,s.dmg,s.wid);fx.spark(e.x,e.y+.4,e.z,s.col,4,5)}}return s.z<-44}
+ for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<s.w/2+e.d.r*.6&&Math.abs(e.z-s.z)<.7+e.d.r){s.hit.add(e);if(rgHas('bilancia')){e.slow=Math.max(e.slow||0,1.4);axDot(e,8*rgU(),1.6,0xff6a00,'@fuoco')}hitE(e,s.dmg,s.wid);fx.spark(e.x,e.y+.4,e.z,s.col,4,5)}}
+ if(s.z<-34&&!s.bk&&rgHas('bussola')){s.bk=1;s.vz=-s.vz;s.hit.clear();s.life=2;s.m.rotation.y+=Math.PI}return s.z<-44||s.bk&&s.z>1}
 function rgSwerve(){const n=rgHas('cartello')?3:1,u=rgU();for(let i=0;i<n;i++){const o=(i-(n-1)/2)*1.6,x=clamp(R.x+o,-3.6,3.6);if(i&&Math.abs(R.x+o)>4)continue;addShot('w',0x00e5ff,x,.7,-1,0,-26,15*u,'@onda',{fn:rgWave,hit:new Set(),w:1.7,kt:0,life:2})}SND.rg('wave')}
-function rgDuckFn(s,dt){s.kt+=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;if(s.x>3.7||s.x<-3.7){s.x=clamp(s.x,-3.7,3.7);s.vx*=-1;fx.spark(s.x,.7,s.z,0xffffff,4,4)}s.y=.55+Math.abs(Math.sin(s.kt*8))*.55;s.m.rotation.y+=dt*7;s.m.scale.setScalar(Math.min(1.25,.3+s.kt*5));
- for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<.55+e.d.r&&Math.abs(e.z-s.z)<.5+e.d.r){s.hit.add(e);hitE(e,s.dmg,s.wid);fx.ring(s.x,s.y,s.z,0xffffff,1.2,.2)}}return s.z<-42}
+function rgDuckFn(s,dt){s.kt+=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;if(s.x>3.7||s.x<-3.7){s.x=clamp(s.x,-3.7,3.7);s.vx*=-1;fx.spark(s.x,.7,s.z,0xffffff,4,4)}const B=s.big||1;s.y=(.55+Math.abs(Math.sin(s.kt*8/B))*.55)*B;s.m.rotation.y+=dt*7/B;s.m.scale.setScalar(B*Math.min(1.25,.3+s.kt*5));
+ for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<.55*B+e.d.r&&Math.abs(e.z-s.z)<.5*B+e.d.r){s.hit.add(e);hitE(e,s.dmg,s.wid);fx.ring(s.x,s.y,s.z,0xffffff,1.2*B,.2)}}return s.z<-42}
 function rgDuck(){addShot('dk',0xffffff,R.x,.7,-1.1,(Math.random()<.5?-1:1)*rnd(6,8),-11,30*rgU(),'@papera',{fn:rgDuckFn,hit:new Set(),kt:0,life:5});SND.rg('quack')}
 function rgZap(e){const hits=rgCombo('lacrima','tuono')?5:3,u=rgU();let c=e,px=e.x,pz=e.z,n=0;const sky=(o,x0,y0,z0)=>ZAP.bolt(x0,y0,z0,o.x,o.y+.4,o.z,0xfff07a,{w:.1,life:.24,jag:.22,n:12});
  const dr=rgCombo('drone','tuono')&&drones[0].mode==='on'?drones[0].m.position:null;RG.zs=RG.zs||[];RG.zs.length=0;
@@ -105,28 +110,30 @@ function rgHit(e,wid){if(!RG.n||e.d.crate)return;const wp=!!WEAPONS[wid];if(!wp&
  if(rgHas('tuono')&&!(cd.tuono>0)&&!e.dead){cd.tuono=1;rgZap(e)}}
 function rgKill(e,wid){if(!RG.n)return;if(e.d.crate){if(wid)rxCrate(e);return}if(!wid||e.d.nuc)return;rxKill(e,wid);
  if(rgHas('nocciolo')||rgHas('lacrima')&&e.slow>0)rgQueue(e.x,e.y+.3,e.z,rgHas('nocciolo')?0:1,wid==='@scoppio');
- if(rgHas('rugiada')&&++RG.kc>=15){RG.kc=0;const m=maxHP(),g=Math.min(m-hp,m*.04);if(g>0){hp+=g;dmgNum(R.x,1.5,0,'+'+Math.round(g)+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,1.8,.4);SND.feed()}}}
+ if(rgHas('rugiada')&&++RG.kc>=15){RG.kc=0;const m=maxHP(),g=Math.min(m-hp,m*.04);rxOver(m*.04-g);if(g>0){hp+=g;dmgNum(R.x,1.5,0,'+'+Math.round(g)+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,1.8,.4);SND.feed()}}}
 /* scoppio alla morte. Nocciolo: misurato che con raggio 2,1 il 70% degli scoppi non toccava nessuno (distanza media fra nemici 3,4): raggio 3,4 e,
    se il nemico l'ha ucciso il rover e intorno non c'e' nessuno, tre schegge roventi inseguono i piu' vicini. Gli scoppi a catena non lanciano schegge */
-function rgBoom(q){const wide=rgCombo('brace','nocciolo'),r=q.ice?2.4:wide||rgCombo('rampino','nocciolo')?4.2:3.4,u=rgU(),dm=(q.ice?11:q.ch?12:20)*u;let n=0;
+function rgBoom(q){const wide=rgCombo('brace','nocciolo'),r=q.ice?2.4:wide?4.2:3.4,u=rgU(),dm=(q.ice?11:q.ch?12:20)*u;let n=0;
  if(q.ice){fx.debris(q.x,q.y,q.z,[0xdff6ff,0x9ff3ff,0xffffff],SV.fx?9:4,5,.13);fx.ring(q.x,.06,q.z,0x9ff3ff,r,.3);SND.rg('ice',q.x,q.z)}
  else{fx.flash(q.x,q.y,q.z,0xffffff,r*.8,.1);fx.flash(q.x,q.y,q.z,0xff6a00,r*1.25,.28);fx.ring(q.x,.06,q.z,0xffb347,r,.32);fx.ring(q.x,.5,q.z,0xff6a00,r*.7,.24);fx.fire(q.x,q.y,q.z,r*.42);fx.spark(q.x,q.y,q.z,0xff8a3d,SV.fx?14:7,11);SND.boom(q.x,q.z,.7);if(q.z>-20)shake(.07)}
+ if(!q.ice&&rgCombo('rampino','nocciolo')){fx.ring(q.x,.3,q.z,0xffb000,6,.3);for(const e of enemies)if(rxOk(e)&&!e.d.boss&&Math.hypot(e.x-q.x,e.z-q.z)<6.5)rxDrag(e,q.x,q.z,.55)}
  for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.hypot(e.x-q.x,e.z-q.z)<r+e.d.r){if(!e.d.crate)n++;if(wide&&!e.d.crate)axDot(e,9*u,2,0xff6a00,'@fuoco');hitE(e,dm,'@scoppio')}
  if(!q.ice&&!q.ch&&!n)for(let i=0;i<3;i++){const o=rgNear(q.x,q.z,null,13);if(!o)break;const a=(i-1)*.7,dx=o.x-q.x,dz=o.z-q.z,l=Math.hypot(dx,dz)||1,c=Math.cos(a),s=Math.sin(a);addShot('cs',0xff8a3d,q.x,.8,q.z,(dx*c-dz*s)/l*15,(dx*s+dz*c)/l*15,8*u,'@scoppio',{hom:1,tg:o,life:1.2,tr:9})}}
 function rgCoin(n){if(!RG.n||!rgHas('barattolo'))return;/* n = schegge secondo la taglia del nemico */
  for(let i=0;i<n&&shots.length<120;i++){const e=rgNear(R.x,-2,null,34);if(!e)break;addShot('cs',0xcbb8ff,R.x+rnd(-.3,.3),1,-.4,rnd(-8,8),-8,11*rgU(),'@essenza',{hom:1,tg:e,life:2,tr:9})}
  if(rgHas('paperella')&&++RG.cc>=8){RG.cc=0;rgDuck()}}
-function rgHurt(){if(!RG.n||dying)return;rxHurt();if(rgHas('cartello')&&!(RG.cd.cart>0)){RG.cd.cart=1.4;const u=rgU();for(let i=0;i<14;i++){const a=i/14*Math.PI*2;addShot('b',0xffb000,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,24*u,'@cartello')}
+function rgHurt(d){if(!RG.n||dying)return;rxHurt(d);if(rgHas('cartello'))rgSign()}
+function rgSign(){if(!(RG.cd.cart>0)){RG.cd.cart=1.4;const u=rgU();if(rgCombo('pulsante','cartello'))rxFill(.5);for(let i=0;i<14;i++){const a=i/14*Math.PI*2;addShot('b',0xffb000,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,24*u,'@cartello')}
   RG.clr=Math.max(RG.clr,4);fx.ring(R.x,.06,0,0xffb000,4,.35);dmgNum(R.x,2,0,$t('NON TOCCARE','DO NOT TOUCH'),0xffb000,'st');SND.rg('sign')}}
 /* cuore di riserva: vero = il colpo mortale e' stato annullato */
 function rgLethal(){if(!rgHas('cuore'))return false;const full=rgHas('rugiada');run.it=run.it.filter(k=>k!=='cuore');run.usH=1;rgSync();hp=Math.max(1,Math.round(maxHP()*(full?1:.5)));R.inv=2.2;
  for(const e of enemies)if(!e.dead&&!e.d.boss&&!e.d.crate&&e.z>-9)hitE(e,e.hp0*.6,null);RG.clr=99;
  SG.cross(R.x,.9,0,0xff7ac0,6,.26,1,1.4);fx.ring(R.x,.06,0,0xff7ac0,5,.6);flashScreen('#ffb3d8',.5,.5);shake(.4);dmgNum(R.x,2.1,0,$t('CUORE DI RISERVA','SPARE HEART'),0xff7ac0,'st');SND.lastStand();HAPT.bossBlow();return true}
-function rgOrbs(dt){if(!RG.orb){RG.orb=[0,1].map(()=>{const m=new THREE.Group();P('oct',GL(0xdff6ff),.26,.34,.26,0,0,0,m);P('oct',ADDM(0x37e0ff),.5,.62,.5,0,0,0,m);scene.add(m);btReg(m);return{m,cd:0}})}
- const vg=rgCombo('custodi','silenzio')&&RG.ch>.1;RG.or=damp(RG.or||1.3,vg?2.3:1.3,6,dt);RG.oa+=dt*(vg?4.6:3.1);
- RG.orb.forEach((o,i)=>{const a=RG.oa+i*Math.PI,x=R.x+Math.cos(a)*RG.or,z=Math.sin(a)*RG.or*.9;o.cd=Math.max(0,o.cd-dt);o.m.visible=!dying;o.m.position.set(x,.75+Math.sin(a*2)*.12,z);o.m.rotation.y+=dt*4;o.m.scale.setScalar(o.cd>0?.45:1);
-  if(o.cd<=0)for(let k=eshots.length-1;k>=0;k--){const q=eshots[k];if(Math.abs(q.x-x)<.5&&Math.abs(q.z-z)<.55&&q.y<2){o.cd=1.6;fx.flash(q.x,q.y,q.z,0x37e0ff,1,.15);fx.spark(q.x,q.y,q.z,0xdff6ff,6,4);put(q.k,q.m);eshots.splice(k,1);SND.rg('ward',x,z);break}}
-  o.tk=(o.tk||0)-dt;if(o.tk<=0){o.tk=.16;for(const e of enemies)if(!e.dead&&!e.inv&&!e.d.crate&&e.z>-3.4&&Math.hypot(e.x-x,e.z-z)<.5+e.d.r)hitE(e,(vg?20:10)*rgU(),'@custodi')}
+function rgOrbs(dt){if(!RG.orb){RG.orb=[0,1,2,3].map(()=>{const m=new THREE.Group();P('oct',GL(0xdff6ff),.26,.34,.26,0,0,0,m);P('oct',ADDM(0x37e0ff),.5,.62,.5,0,0,0,m);scene.add(m);btReg(m);return{m,cd:0}})}
+ const vg=rgCombo('custodi','silenzio')&&RG.ch>.1;RG.or=damp(RG.or||1.5,vg?2.4:1.5,6,dt);const N=rgHas('anello')?4:2;RG.oa+=dt*(vg?4.6:3.1);
+ RG.orb.forEach((o,i)=>{if(i>=N){o.m.visible=false;return}const a=RG.oa+i*Math.PI*2/N,x=R.x+Math.cos(a)*RG.or,z=Math.sin(a)*RG.or*.9;o.cd=Math.max(0,o.cd-dt);o.m.visible=!dying;o.m.position.set(x,.75+Math.sin(a*2)*.12,z);o.m.rotation.y+=dt*4;o.m.scale.setScalar(o.cd>0?.45:1);
+  if(o.cd<=0)for(let k=eshots.length-1;k>=0;k--){const q=eshots[k];if(Math.abs(q.x-x)<.8&&Math.abs(q.z-z)<.8&&q.y<2.4){o.cd=1.6;if(rgHas('specchio'))rxBack(q.x,q.z);fx.flash(q.x,q.y,q.z,0x37e0ff,1,.15);fx.spark(q.x,q.y,q.z,0xdff6ff,6,4);put(q.k,q.m);eshots.splice(k,1);SND.rg('ward',x,z);break}}
+  o.tk=(o.tk||0)-dt;if(o.tk<=0){o.tk=.16;for(const e of enemies)if(!e.dead&&!e.inv&&!e.d.crate&&e.z>-4&&Math.hypot(e.x-x,e.z-z)<.85+e.d.r)hitE(e,(vg?34:17)*rgU(),'@custodi')}
   if(SV.fx&&Math.random()<dt*14)SG.add({x,y:.75,z,vx:0,vy:.2,vz:.6,life:.3,s0:.1,s1:0,c:CC(0x9ff3ff),k:.6,scroll:0})})}
 /* ogni passo di gioco (da update) */
 function rgPlay(dt,firing){
@@ -137,7 +144,7 @@ function rgPlay(dt,firing){
  const live=phase==='run'||phase==='toArena'||phase==='arena'&&!(arena&&arena.bd===2);
  if(rgHas('drone')&&live&&!dying&&(droneT<=0||!SV.weapons.drone)){SV.weapons.drone={lvl:Math.min(9,3+cycle),xp:0,cond:100};droneT=1e9;updateDrones()}
  if(rgHas('custodi'))rgOrbs(dt);
- if(rgHas('silenzio')&&live&&!AR.cin){if(!firing){const o=RG.ch;RG.ch=Math.min(2,RG.ch+dt);if(Math.random()<dt*(8+RG.ch*12))SG.add({x:x+rnd(-.9,.9),y:rnd(.3,1.4),z:rnd(-1.4,.2),vx:0,vy:.5,vz:0,life:.35,s0:.05+RG.ch*.05,s1:0,c:CC(0xc6a8ff),k:.8,scroll:0});if(o<2&&RG.ch>=2){fx.ring(x,.8,-.6,0xc6a8ff,1.4,.3);SND.rg('ready')}}
+ if(rgHas('silenzio')&&live&&!AR.cin){if(!firing){const o=RG.ch;RG.ch=Math.min(2,RG.ch+dt*(rgHas('corona')?2:1));if(Math.random()<dt*(8+RG.ch*12))SG.add({x:x+rnd(-.9,.9),y:rnd(.3,1.4),z:rnd(-1.4,.2),vx:0,vy:.5,vz:0,life:.35,s0:.05+RG.ch*.05,s1:0,c:CC(0xc6a8ff),k:.8,scroll:0});if(o<2&&RG.ch>=2){fx.ring(x,.8,-.6,0xc6a8ff,1.4,.3);SND.rg('ready')}}
   else if(RG.ch>=.45){const k=RG.ch/2;const s=addShot('p',0xc6a8ff,x,.75,-1.5,0,-44,85*u*k,'@silenzio',{hit:new Set(),pierce:1,life:1.3});s.m.scale.setScalar(1.2+k*1.6);s.wide=1;fx.beam(x,.75,-1,-50,0xc6a8ff,.4+k*.7,.3);fx.flash(x,.8,-1.2,0xffffff,1.6+k,.15);shake(.12+k*.14);fovKick=2+k*3;SND.rg('lance');RG.ch=0;for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.abs(e.x-x)<e.d.r+.35+k*.7&&e.z<0&&e.z>-44&&!s.hit.has(e)){s.hit.add(e);hitE(e,85*u*k,'@silenzio')}}else RG.ch=0}
  if(firing&&live){
   if(rgHas('prisma')&&!(cd.prisma>0)){cd.prisma=.3;for(const s of[-1,1])addShot('b',0x9ff3ff,x+s*.3,.72,-1,s*5.6,-26,8*u,'@prisma')}
@@ -170,7 +177,7 @@ const RGD={
 /* posto di ogni oggetto sul rover: genitore, posizione, scala, giro */
 const RGA={prisma:['head',.2,.53,0,.2,0],palla:['ch',0,1.02,.34,.2,0],brace:['ch',0,.74,.64,.24,0],tuono:['ch',.36,1.06,.3,.34,0],nocciolo:['ch',-.36,1,.3,.2,0],barattolo:['head',0,.56,.04,.28,0],
  custodi:['ch',.45,.72,.1,.24,Math.PI/2],cuore:['ch',-.45,.72,.1,.24,Math.PI/2],lacrima:['g',.78,.66,-.4,.24,0],cartello:['ch',.38,1.12,.05,.46,0],silenzio:['head',-.34,.36,.02,.26,Math.PI/2],paperella:['ch',-.3,1.02,-.2,.26,0],rugiada:['g',-.78,.66,-.4,.26,0]};
-function rgLook(){const on=state!=='menu'&&state!=='warp';let sl=0;const L=run&&run.it||[];for(const id in RGD){let h=on&&rgHas(id),A=RGA[id];let g=RG.look[id];if(!g&&!h)continue;if(!A&&h){let k=0;for(const q of L){if(q===id)break;if(!RGA[q])k++}A=RGSL[k];if(!A)h=false}if(!g){if(!h)continue;g=RG.look[id]=new THREE.Group();RGD[id](g);g.position.set(A[1],A[2],A[3]);g.scale.setScalar(A[4]);g.rotation.y=A[5];castAll(g);R[A[0]].add(g);btReg(g)}else if(h&&!RGA[id]){R[A[0]].add(g);g.position.set(A[1],A[2],A[3]);g.scale.setScalar(A[4]);g.rotation.y=A[5]}g.visible=h}
+function rgLook(){const on=state!=='menu'&&state!=='warp';let sl=0;const L=run&&run.it||[];for(const id in RGD){let h=on&&rgHas(id),A=RGA[id];let g=RG.look[id];if(!g&&!h)continue;if(!A&&h){let k=0;for(const q of L){if(q===id)break;if(!RGA[q])k++}A=RGSL[k];if(!A)h=false}if(!g){if(!h)continue;g=RG.look[id]=new THREE.Group();RGD[id](g);g.position.set(A[1],A[2],A[3]);g.scale.setScalar(A[4]);g.userData.bs=A[4];g.rotation.y=A[5];castAll(g);R[A[0]].add(g);btReg(g)}else if(h&&!RGA[id]){R[A[0]].add(g);g.position.set(A[1],A[2],A[3]);g.scale.setScalar(A[4]);g.userData.bs=A[4];g.rotation.y=A[5]}g.visible=h}
  rfLook();let f=RG.fin;const h=on&&rgHas('sterzata');if(h&&!f){f=RG.fin=new THREE.Group();for(const s of[-1,1]){P('box',MS(0x2b2f36),.05,.24,.5,s*.8,.68,.3,f).rotation.x=-.3;P('box',GL(0x00e5ff),.03,.05,.5,s*.8,.81,.34,f).rotation.x=-.3}R.g.add(f);btReg(f)}if(f)f.visible=h;R.pad.visible=false}
 
 /* ---------- scene di scelta: premio del boss, bivio, armeria, santuario ----------
@@ -223,7 +230,7 @@ function rgTick(dt){if(state!=='pick'||!RGS.ped.length)return;RGS.t+=dt;const t=
 function rgPick(o){RG.kind=o.kind;RG.list=o.list;RG.sel=-1;RG.ok=o.ok;RG.skip=o.skip||null;RG.busy=0;RG.o=o;state='pick';touching=false;dragId=null;clearTimeout(bannerTO);ui('banner').className='';
  rgStageOn(o.kind,o.list);R.g.visible=o.kind==='premio';camMode='pick';camK=o.kind==='premio'?4:30;show('pick');ui('hud').hidden=true;ui('pick').dataset.k=o.kind;rgPickDraw(true);SND.rg(o.kind==='santuario'?'bless':o.kind==='armeria'?'door':o.kind==='patto'?'pact':'show')}
 function rgCard(o,i){const on=RG.sel===i;let ic,nm,ds,ex='',rt='';
- if(o.k==='item'){const I=RGI[o.id];ic=I.ic;nm=rgT(I.n);ds=rgT(I.d);ex+=rfCard(o.id);const c=RGC.filter(c=>c.a===o.id&&rgHas(c.b)||c.b===o.id&&rgHas(c.a));for(const x of c)ex+=`<em class="cmb">${$t('COMBO CON','COMBO WITH')} ${rgT(RGI[x.a===o.id?x.b:x.a].n).toUpperCase()}: ${rgT(x.d)}</em>`;if(I.a)ex+=`<em class="act">${$t('ATTIVO','ACTIVE')} · ${$t(`si ricarica con ${I.a} nemici`,`recharges with ${I.a} kills`)}</em>`+(run&&run.ac&&run.ac.id!==o.id?`<em class="rep">${$t('Sostituisce','Replaces')} ${rgT(RGI[run.ac.id].n)}</em>`:'');if(I.mh)ex+=`<em class="mh">${$t('PREZZO','PRICE')}: −${Math.round(I.mh*100)}% ${$t('vita massima','max health')}</em>`;if(on)ex+=`<i class="qt">${rgT(I.q)}</i>`}
+ if(o.k==='item'){const I=RGI[o.id];ic=I.ic;nm=rgT(I.n);ds=rgT(I.d);ex+=rfCard(o.id);for(const x of rgWith(o.id))ex+=`<em class="cmb">${$t('COMBO CON','COMBO WITH')} ${rgT(RGI[x.a===o.id?x.b:x.a].n).toUpperCase()}: ${rgT(x.d)}</em>`;if(I.a)ex+=`<em class="act">${$t('ATTIVO','ACTIVE')} · ${$t(`si ricarica con ${I.a} nemici`,`recharges with ${I.a} kills`)}</em>`+(run&&run.ac&&run.ac.id!==o.id?`<em class="rep">${$t('Sostituisce','Replaces')} ${rgT(RGI[run.ac.id].n)}</em>`:'');if(I.mh)ex+=`<em class="mh">${$t('PREZZO','PRICE')}: −${Math.round(I.mh*100)}% ${$t('vita massima','max health')}</em>`;if(on)ex+=`<i class="qt">${rgT(I.q)}</i>`}
  else if(o.k==='weapon'){const W=WEAPONS[o.id];nm=`${W.name}<u>Lv.${o.lvl}</u>`;ds=W.desc;const poor=SV.coins<o.pr;rt=`<span class="pr${poor?' no':''}"><i class="cn"></i>${NF(o.pr)}</span>`;const cw=rgWeapon();if(on&&cw)ex=`<em class="rep">${$t(`Sostituisce ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`,`Replaces your ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`)}</em>`}
  else{const Q=RGP[o.id];ic=Q.ic;nm=rgT(Q.n);ds=rgT(Q.d)}
  return `<button type="button" class="pkr${on?' on':''}" data-i="${i}" aria-pressed="${on}" style="--c:${rgHex(o.col)};--i:${i}"><span class="pic">${o.k==='weapon'?ICON[o.id]:rgIcon(ic)}</span><span class="ptx"><b>${nm}</b><span>${ds}</span>${ex}</span>${rt}</button>`}
@@ -239,7 +246,11 @@ function rgTake(){if(state!=='pick'||RG.busy||RG.sel<0)return;const o=RG.list[RG
 
 /* ---------- estrazioni ---------- */
 const rgWeapon=()=>WORDER.find(k=>k!=='blaster'&&k!=='drone'&&SV.weapons[k])||null;
-function rgDraw(n,not){const have=run.it||[],pool=Object.keys(RGI).filter(id=>RGI[id].w>0&&rkOpen(id)&&!(run.ac&&run.ac.id===id)&&!have.includes(id)&&!(not&&not.includes(id))&&!(id==='cuore'&&run.usH)),out=[];while(out.length<n&&pool.length){let s=0;for(const k of pool)s+=RGI[k].w*(RGC.some(c=>c.a===k&&have.includes(c.b)||c.b===k&&have.includes(c.a))?1.35:1);let r=Math.random()*s,i=0;for(;i<pool.length-1;i++){const k=pool[i];r-=RGI[k].w*(RGC.some(c=>c.a===k&&have.includes(c.b)||c.b===k&&have.includes(c.a))?1.35:1);if(r<0)break}out.push(pool.splice(i,1)[0])}return out}
+/* peso di chi completa una combinazione: con 1.35 la meta' delle corse non ne vedeva nessuna */
+const RGCW=2.2,rgAff=(k,h)=>RGC.some(c=>c.a===k&&h.includes(c.b)||c.b===k&&h.includes(c.a))?RGCW:1;
+/* bussola e lente servono solo con armi che sparano proiettili dritti: con le altre non si propongono */
+const RGW={bussola:['ventaglio','aculei','gatling','cristallo'],lente:['ventaglio','aculei','gatling','cristallo','criogeno','doppietta']},rgFit=id=>!RGW[id]||!rgWeapon()||RGW[id].includes(rgWeapon());
+function rgDraw(n,not){const have=(run.it||[]).concat(run.ac?run.ac.id:[]),pool=Object.keys(RGI).filter(id=>RGI[id].w>0&&rkOpen(id)&&rgFit(id)&&!have.includes(id)&&!(not&&not.includes(id))&&!(id==='cuore'&&run.usH)),out=[];while(out.length<n&&pool.length){let s=0;for(const k of pool)s+=RGI[k].w*rgAff(k,have);let r=Math.random()*s,i=0;for(;i<pool.length-1;i++){const k=pool[i];r-=RGI[k].w*rgAff(k,have);if(r<0)break}out.push(pool.splice(i,1)[0])}return out}
 const rgItems=ids=>ids.map(id=>({k:'item',id,col:RGI[id].col}));
 /* prezzo di un'arma in armeria: cresce col valore dell'arma, col livello offerto e col giro */
 function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
@@ -285,7 +296,7 @@ function rgEnter(d){const q=RGP[d.id];SND.rg('go');HAPT.play([10,30,14],1);flash
 function rgBack(){rgStageOff();R.g.visible=true;R.x=R.tx=0;S=0;spawnT=1;R.inv=Math.max(R.inv||0,1.2);PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}
 
 /* voce di Zarko sulle combinazioni (rara): meglio una di cui hai gia' un pezzo */
-function rgRumor(){const have=run&&run.it||[],o=RGC.filter(c=>!rgCombo(c.a,c.b)),h=o.filter(c=>have.includes(c.a)||have.includes(c.b)),c=pick(h.length?h:o);if(!c)return '';const a=rgT(RGI[c.a].n),b=rgT(RGI[c.b].n);
+function rgRumor(){const have=(run&&run.it||[]).concat(run&&run.ac?run.ac.id:[]),o=RGC.filter(c=>!rgCombo(c.a,c.b)),h=o.filter(c=>have.includes(c.a)||have.includes(c.b)),c=pick(h.length?h:o);if(!c)return '';const a=rgT(RGI[c.a].n),b=rgT(RGI[c.b].n);
  return pick([$t(`${a} e ${b} insieme... ho sentito dire che sono forti. Io non ho detto niente.`,`${a} and ${b} together... I’ve heard they’re strong. You didn’t hear it from me.`),$t(`Un cliente aveva ${a} e ${b}. Non è più tornato a comprare: non gli serviva altro.`,`A customer had ${a} and ${b}. Never came back to shop: he needed nothing else.`)])}
 /* ---------- flusso ---------- */
 /* dopo il boss (fase exit): 1 oggetto su 3 */
@@ -303,8 +314,12 @@ function rgNext(){rgStageOff();clearWorld();R.g.visible=true;tS=0;cycle++;startC
 function rgWin(){SV.wins=(SV.wins||0)+1;rkFeat('win',1);gameOver('win')}
 /* catalogo della base: cio' che si puo' trovare in corsa (SV.fd = gia' trovati) */
 function rgFound(w){const f=SV.fd||{};if(w===2)return Object.keys(RGI).length+WORDER.length-2;let n=0;for(const k in f)if(w?k.startsWith('w_'):RGI[k])n++;return n}
+/* combinazioni scoperte; delle altre si vede il nome del pezzo gia' trovato, come indizio */
+function rgCbCat(f){const d=SV.cbd||{},on=c=>d[c.a+'+'+c.b],nm=k=>f[k]?rgT(RGI[k].n):'???',L=RGC.slice().sort((a,b)=>(on(b)?1:0)-(on(a)?1:0));
+ return `<p class="cth">${$t('COMBINAZIONI','COMBOS')} <em>${RGC.filter(on).length}/${RGC.length}</em></p><p class="mhint">${$t('Due oggetti giusti nella stessa corsa danno un effetto in più','The right two items in one run add an extra effect')}</p>`+
+ L.map(c=>{const ok=on(c);return `<div class="wr px${ok?'':' lk'}" style="--ic:${rgHex(RGI[ok||f[c.a]||!f[c.b]?c.a:c.b].col)}"><span class="ic">${ok||f[c.a]?rgIcon(RGI[c.a].ic):f[c.b]?rgIcon(RGI[c.b].ic):ICON.star}</span><div><b>${ok?rgT(c.n):'???'}</b><small>${nm(c.a)} + ${nm(c.b)}${ok?': '+rgT(c.d):''}</small></div><span></span></div>`}).join('')}
 function rgCatalog(){const f=SV.fd||{},row=(ic,c,n,d,ok,tg)=>`<div class="wr px${ok?'':' lk'}" style="--ic:${c}"><span class="ic">${ic}</span><div><b>${ok?n:'???'}</b><small>${ok?d:$t('Da trovare in corsa','To be found in a run')}</small></div><span class="ctg">${ok?tg:''}</span></div>`;
- return rfCatalog()+`<p class="cth">${$t('OGGETTI','ITEMS')} <em>${rgFound(0)}/${Object.keys(RGI).length}</em></p>`+Object.keys(RGI).map(k=>{const I=RGI[k];return row(rgIcon(I.ic),rgHex(I.col),rgT(I.n),rgT(I.d),f[k],rfTag(k))}).join('')+
+ return rfCatalog()+rgCbCat(f)+`<p class="cth">${$t('OGGETTI','ITEMS')} <em>${rgFound(0)}/${Object.keys(RGI).length}</em></p>`+Object.keys(RGI).map(k=>{const I=RGI[k];return row(rgIcon(I.ic),rgHex(I.col),rgT(I.n),rgT(I.d),f[k],rfTag(k))}).join('')+
  `<p class="cth">${$t('ARMI','WEAPONS')} <em>${rgFound(1)}/${WORDER.length-2}</em></p>`+WORDER.filter(k=>k!=='blaster'&&k!=='drone').map(k=>{const W=WEAPONS[k];return row(ICON[k],hex(W.col),W.name,W.desc,f['w_'+k],'')}).join('')}
 /* elenco della corsa (fine partita, tendina) */
 function rgBuild(cls){const L=(run&&run.it)||[],w=rgWeapon();const ac=rxAct();return ((run&&run.tf)||[]).map(f=>`<span class="bi tf" style="--c:${hex(RGF[f].c)}" title="${rgT(RGF[f].tn)}">${rgIcon(RGF[f].ic)}</span>`).concat(ac?[`<span class="bi" style="--c:${rgHex(RGI[ac.id].col)}" title="${rgT(RGI[ac.id].n)}">${rgIcon(RGI[ac.id].ic)}</span>`]:[]).concat(w?[`<span class="bi" style="--c:${rgHex(WEAPONS[w].col)}" title="${WEAPONS[w].name}">${ICON[w]}<small>Lv.${SV.weapons[w].lvl}</small></span>`]:[]).concat(L.map(id=>`<span class="bi" style="--c:${rgHex(RGI[id].col)}" title="${rgT(RGI[id].n)}">${rgIcon(RGI[id].ic)}</span>`)).join('')}

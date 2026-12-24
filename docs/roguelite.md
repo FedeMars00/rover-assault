@@ -8,6 +8,16 @@ Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dice
 - Artifact di prova (slug `5d4e0940-ec9b-47e1-9077-969a3daa1c54`, privato, fermo a 2.0.0-prova7): non serve piu', si elimina solo se l'utente conferma.
 - Salvataggi: chi arriva dalla 1.x riparte da zero, restano le opzioni; il vecchio salvataggio e' copiato in `cingolo_save_v1_pre_roguelite`. Verifica: `REPO=/home/claude/rel python3 relcheck.py`.
 
+## Revisione degli oggetti, 2.1.0 (24 dicembre 2026; vale piu' delle sezioni sotto)
+- Metodo: `tools/rev/misura.py` (ogni oggetto: danno, uccisioni, vita persa e curata, scatti al minuto; `IDS=a,b+c N= PLS= W=`), `combos.py` (ogni combinazione si attiva senza errori), `odds.py` (quante se ne vedono in una corsa), `combv.py` (schermate). La vita persa oscilla di 6-8 punti tra una misura e l'altra: guardare solo le differenze grandi. Il bot non schiva i cerchi rossi.
+- Scoperta: i proiettili nemici fermabili sono pochi (circa 10-30 al minuto, quasi mai diretti sul rover); un oggetto che ferma SOLO colpi diretti non si sente. Ogni oggetto difensivo deve anche fare qualcosa ai nemici o coprire gli attacchi ad area.
+- Rifatti: calamita (`RX.mg`: due nemici si scontrano), specchio (anche i colpi vicini), lumaca (rallenta anche i nemici), ombrello (attacchi ad area, `rxShield(k)`: `RX.hk` 1 proiettile, 2 urto, 0 area), anello (onda `RX.ar`, mesh `rxSweep`), scatola (conta i danni, `RX.rec`), seme (sboccia dopo 10 s senza danni, `RX.grow`, `rxBloom`), bussola (ritorno a ricerca, danno doppio).
+- Rafforzati: custodi, cactus, stella (insegue), tamburo, lente; patto: cuorenero 4% ogni 6, falce 40% (boss 10%), occhio boss -25%. Barattolo "goloso" ora "sputaschegge" (l'utente non capiva il nome).
+- 44 combinazioni: OGNI oggetto ne ha almeno una, anche attivi e patto (`rgOwn` = posseduto o attivo; `rgCombo` lo usa). Oggetto nuovo = almeno una combinazione che cambia un comportamento, non un numero. Peso `RGCW` 2.2 per chi completa una combinazione: corse con almeno una da 37% a 74% scegliendo a caso.
+- Raccolta > TROVATI: sezione COMBINAZIONI (`rgCbCat`, scoperte in `SV.cbd`). Tendina: anche l'oggetto attivo.
+- `RGW`/`rgFit`: bussola e lente non si propongono con armi che non sparano proiettili dritti.
+- Equilibrio: `RGH/RGDM` degli ultimi giri alzati (Ferrox invariato) per compensare. Bot, vittorie: Ferrox 14/18, Nivalis 9/21, Viridia 5/21, Pyros 5/21, Umbra 3/21.
+
 ## Decisioni dell'utente (23 dicembre 2026)
 - Riferimento: The Binding of Isaac (solo la struttura, niente nomi o grafica). Obiettivi: poteri casuali, combinazioni, sconfitta che pesa, crescita tra le corse.
 - Corsa = un pianeta, 5 giri, 10-15 minuti; il boss dell'Ascesa la chiude con la vittoria e sblocca il pianeta seguente. Niente giri infiniti. Vittoria per un nuovo giocatore in circa 5-8 tentativi.
@@ -46,7 +56,7 @@ Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dice
 
 ## Tappa 2 (src/src_items.js, marcatori `RX`)
 - Dati aggiunti a `RGI/RGC/RGP` con `Object.assign`. `a:N` = oggetto attivo (si ricarica con N punti: nemico 1, grosso 2, boss 8), uno solo in `run.ac={id,c}`, pulsante `#acB` sotto la linguetta delle armi (`rxBtn`, `rxUse`). `f:'p'` = oggetto del patto, peso 0 (mai negli altri posti), `mh` = quota di vita massima tolta (`run.mh`, tetto 60%, applicata in `maxHP`).
-- Agganci: `rxPlay` (ogni passo, passivi), `rxActTick` (ogni passo, anche senza oggetti: sfida, attivi a tempo, campana), `rxHit`, `rxKill`, `rxCrate`, `rxHurt`, `rxShield` (annulla un colpo), `rxRate` (cadenza), `rxSoul`, `rxCharge`, `rxClear` (da `clearWorld`).
+- Agganci: `rxPlay` (ogni passo, passivi), `rxActTick` (ogni passo, anche senza oggetti: sfida, attivi a tempo, campana), `rxHit`, `rxKill`, `rxCrate`, `rxHurt`, `rxShield` (annulla un colpo), `rxRate` (cadenza), `rxCharge`, `rxClear` (da `clearWorld`).
 - Sfida (`RX.sf`): 12 secondi, 16+3 x giro nemici, comparsa x2,1, il giro si ferma (`phaseT`); vinta = 1 oggetto su 3 (`rxPrize`), persa = niente. Contatore in `#sub`.
 - Patto (`rxPact`): 2 oggetti tra cui scegliere o rifiutare; esce dal giro 2, molto piu' probabile se il boss precedente non ti ha colpito (`RX.bh` -> `run.clean`), mai oltre il 50% di vita ceduta.
 - Zarko: 2 oggetti, 1 scorta, chiave o scanner, "Soffiata" (`run.inf`: 2 incontri doppi nel giro dopo).
