@@ -114,7 +114,7 @@ const rxAct=()=>run&&run.ac&&RGI[run.ac.id]?run.ac:null;
 function rxReset(){RX.rev=0;RX.still=0;RX.drum=0;RX.kills=0;RX.souls=0;RX.wave='';RX.yo=0;rxClear()}
 function rxClear(){for(const c of RX.cl)c.t=0;RX.sf=null;RX.slowT=0;RX.rateT=0;RX.beamT=0;if(RX.box)RX.box.visible=false;if(RX.ghost)RX.ghost.visible=false}
 /* cadenza dell'arma */
-function rxRate(){let k=1;if(RG.n){if(rgHas('ingranaggio'))k*=1+.6*Math.min(1,RX.rev/4);if(rgHas('corona'))k*=1.8}if(RX.rateT>0)k*=2;return k}
+function rxRate(){let k=SV.worn==='rottame'?.92:1;if(RG.n){if(rgHas('ingranaggio'))k*=1+.6*Math.min(1,RX.rev/4);if(rgHas('corona'))k*=1.8}if(RX.rateT>0)k*=2;return k}
 const rxHeal=(k,snd)=>{const m=maxHP(),g=Math.min(m-hp,m*k);if(g<=0||dying)return;hp+=g;dmgNum(R.x,1.6,0,'+'+Math.max(1,Math.round(g))+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,1.9,.4);if(snd!==0)SND.feed()};
 const rxOk=e=>!e.dead&&!e.inv&&!e.d.crate&&e.w>=.5;
 function rxHoming(o,x,z,vx,vz,dmg,col,wid){return addShot('cs',col,x,.9,z,vx,vz,dmg,wid,{hom:1,tg:o||null,life:2,tr:9})}
@@ -193,7 +193,7 @@ function rxSoul(){if(RG.n&&rgHas('seme')&&++RX.souls>=30){RX.souls=0;rxHeal(.03)
 function rxToll(){const u=rgU();RX.toll=1.1;SND.rg('bell');fx.ring(R.x,.06,-6,0xe8c060,12,.9)}
 
 /* ---------- oggetto attivo: pulsante #acB, si ricarica coi nemici distrutti ---------- */
-function rxCharge(e){if(RX.sf&&!RX.sf.done)RX.sf.k++;const a=rxAct();if(!a)return;const m=RGI[a.id].a;if(a.c>=m)return;a.c=Math.min(m,a.c+(e.d.boss?8:e.d.xp>=3?2:1));if(a.c>=m){SND.rg('ready');retrig(ui('acB'),'full')}}
+function rxCharge(e){rkFeat('k',1);if(RX.sf&&!RX.sf.done)RX.sf.k++;const a=rxAct();if(!a)return;const m=RGI[a.id].a;if(a.c>=m)return;a.c=Math.min(m,a.c+(e.d.boss?8:e.d.xp>=3?2:1));if(a.c>=m){SND.rg('ready');retrig(ui('acB'),'full')}}
 function rxBtn(){const a=rxAct(),b=ui('acB');if(!a){if(!b.hidden)b.hidden=true;RX.acId='';return}
  if(RX.acId!==a.id){RX.acId=a.id;RX.acV=-1;b.hidden=false;const I=RGI[a.id];b.style.setProperty('--wc',rgHex(I.col));ui('acI').innerHTML=rgIcon(I.ic);b.setAttribute('aria-label',rgT(I.n));_hw.delete('acF|transform')}
  const v=Math.round(a.c/RGI[a.id].a*20);if(v!==RX.acV){RX.acV=v;hs(ui('acF'),'transform',`scaleY(${v/20})`);b.classList.toggle('rdy',v>=20)}}
@@ -211,7 +211,7 @@ function rxUse(){const a=rxAct();if(!a||state!=='play'||dying||AR.cin||armOpen||
 function rgDuckAt(x){return addShot('dk',0xffffff,clamp(x,-3.5,3.5),.7,-1,rnd(-4,4),-11-rnd(0,3),30*rgU(),'@papera',{fn:rgDuckFn,hit:new Set(),kt:rnd(0,.3),life:5})}
 function rxBox(t){let b=RX.box;if(!b){b=RX.box=new THREE.Group();const c=M(0xc07a3c),d=M(0x8a4f28);P('box',c,1.7,1.25,1.9,0,.66,0,b);P('box',d,1.74,.1,.3,0,1.24,0,b);for(const s of[-1,1])P('box',d,.8,.05,1.9,s*1.15,1.2,0,b).rotation.z=-s*.5;P('box',MS(0x140808),.9,.16,.04,0,.8,.97,b);castAll(b);scene.add(b);btReg(b)}b.visible=true;RX.boxT=t}
 /* sempre attivo, anche senza oggetti: sfida, rintocco, effetti a tempo degli attivi */
-function rxActTick(dt){
+function rxActTick(dt){rkTick(dt);
  if(RX.slowT>0)RX.slowT-=dt;if(RX.rateT>0){RX.rateT-=dt;if(SV.fx&&Math.random()<dt*20)SG.add({x:R.x+rnd(-.8,.8),y:rnd(.4,1.6),z:rnd(-.5,.5),vx:rnd(-1,1),vy:1.6,vz:0,life:.5,s0:.1,s1:0,c:CC(Math.random()<.5?0xff6ec7:0x37e0ff),k:.9,scroll:0})}
  if(RX.box&&RX.box.visible){RX.boxT-=dt;RX.box.position.set(R.x,Math.abs(Math.sin(T*9))*.05*Math.min(1,Math.abs(R.vx)),0);if(RX.boxT<=0||dying)RX.box.visible=false}
  if(RX.slowT>0&&!RG.n)for(const q of eshots)if(!q.lob&&q.vz){q.x-=(q.vx||0)*dt*.72;q.z-=q.vz*dt*.72}
@@ -225,9 +225,9 @@ function rxActTick(dt){
 
 /* ---------- sfida a tempo e patto oscuro ---------- */
 function rxChallenge(){const g=Math.round(16+3*cycle);RX.sf={t:12,g,k:0,done:0};spawnT=0;earlyN=2;SND.wave();toast($t(`Sfida: distruggi ${g} nemici in 12 secondi`,`Challenge: destroy ${g} enemies in 12 seconds`),'warn')}
-function rxPrize(){RX.sf=null;const ids=rgDraw(3);if(!ids.length)return;clearWorld();
+function rxPrize(){RX.sf=null;rkFeat('sf',1);const ids=rgDraw(3);if(!ids.length)return;clearWorld();
  rgPick({kind:'premio',k:$t('SFIDA VINTA','CHALLENGE WON'),t:$t('Scegli un oggetto','Choose an item'),list:rgItems(ids),ok:o=>{rgGive(o.id);rgBack()}})}
-function rxPactIds(n){return Object.keys(RGI).filter(k=>RGI[k].f==='p'&&!(run.it||[]).includes(k)).sort(()=>Math.random()-.5).slice(0,n)}
+function rxPactIds(n){return Object.keys(RGI).filter(k=>RGI[k].f==='p'&&rkOpen(k)&&!(run.it||[]).includes(k)).sort(()=>Math.random()-.5).slice(0,n)}
 function rxPact(d){const ids=(d&&d.L||rxPactIds(2)).filter(k=>RGI[k]&&!rgHas(k));clearWorld();if(!ids.length){rgBack();return}
  rgPick({kind:'patto',k:$t(`PATTO OSCURO · VITA MASSIMA ${maxHP()}`,`DARK PACT · MAX HEALTH ${maxHP()}`),t:$t('Firmi?','Will you sign?'),list:ids.map(id=>({k:'item',id,col:RGI[id].col})),skip:{t:$t('RIFIUTA E RIPARTI','REFUSE AND LEAVE'),f:rgBack},ok:o=>{const r=hp/maxHP();run.mh=Math.min(.6,(run.mh||0)+RGI[o.id].mh);hp=Math.max(1,maxHP()*r);SND.rg('pact');flashScreen('#7a3ac8',.6,.8);rgGive(o.id);rgBack()}})}
 

@@ -33,7 +33,7 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=d4b892cac2b3" as="script">
+<link rel="preload" href="game.js?v=20bf5449087b" as="script">
 <link rel="preload" href="audio.js?v=273396cc802f" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -46,7 +46,7 @@ PICTURE: la scena 3D a bassa risoluzione e tavolozza fissa occupa tutto lo scher
 COLOUR and TYPE: nero, bianco, rosso, arancio, ambra, giallo, rosa, ciano (tavolozza Retino); Chakra Petch 700 in maiuscolo per i titoli, con rilievo pieno arancio scuro e nero; M PLUS Rounded 1c per i testi
 LAYOUT: stato in alto, percorso del giro, barra armi in basso; fogli neri a schede che salgono dal basso
 */
-:root{color-scheme:dark;--k:#000;--w:#fff;--ink:#fff;--dim:#e6ddd6;--dred:#5a0a0a;--red:#ff2a2a;--org:#ff6a00;--amb:#ffb000;--yel:#ffee55;--ess:#cbb8ff;--ess2:#8a6cf0;--pink:#ff6ec7;--lpink:#ffb3c6;--cyan:#00e5ff;--teal:#0a6f88;--green:#3cff6a;--gold:#ffb000;--ext:#8a3400;--disp:'Chakra Petch','M PLUS Rounded 1c',system-ui,sans-serif;--pt:env(safe-area-inset-top,0px);--pb:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--k:#000;--w:#fff;--ink:#fff;--dim:#e6ddd6;--dred:#5a0a0a;--red:#ff2a2a;--org:#ff6a00;--amb:#ffb000;--yel:#ffee55;--ess:#cbb8ff;--ess2:#8a6cf0;--nu:#ff8ac8;--pink:#ff6ec7;--lpink:#ffb3c6;--cyan:#00e5ff;--teal:#0a6f88;--green:#3cff6a;--gold:#ffb000;--ext:#8a3400;--disp:'Chakra Petch','M PLUS Rounded 1c',system-ui,sans-serif;--pt:env(safe-area-inset-top,0px);--pb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 /* Il gioco vive sempre in una cornice 9:16 verticale, centrata: su schermi piu' larghi bande laterali, su telefoni
  piu' alti bande sopra e sotto. La trasformazione rende #app il riferimento anche degli elementi position:fixed. */
@@ -617,8 +617,8 @@ html[lang=en] .pc.sel::after{content:"SELECTED"}
 .armors{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding:3px}
 .ar{padding:9px 10px 8px;text-align:left;display:flex;flex-direction:column;gap:5px;--b:#4a4a4a;position:relative;box-shadow:4px 4px 0 0 #000}
 .ar.on{--b:var(--ag,var(--cyan));background-image:repeating-conic-gradient(color-mix(in srgb,var(--ag) 35%,#000) 0 25%,#000 0 100%);background-size:4px 4px;box-shadow:4px 4px 0 0 var(--dred)}
-html[lang=en] .ar.on::after{content:"EQUIPPED"}
-.ar.on::after{content:"INDOSSATA";position:absolute;top:-10px;right:6px;font-size:10px;font-weight:800;padding:1px 4px 0;background:#fff;color:#000}
+html[lang=en] .ar.on::after{content:"IN USE"}
+.ar.on::after{content:"IN USO";position:absolute;top:-10px;right:6px;font-size:10px;font-weight:800;padding:1px 4px 0;background:#fff;color:#000}
 .ar .sw{display:flex;gap:3px}.ar .sw i{width:14px;height:14px;border:2px solid #000;outline:1px solid #555}
 .ar b{font-size:14px;line-height:1.1}
 .ar small{font-size:13px;color:var(--dim);line-height:1.25}
@@ -943,7 +943,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 .hb b{font-family:var(--disp);font-size:15px!important;letter-spacing:.1em!important}
 .hb::after{content:"";position:absolute;left:var(--cf);bottom:0;width:38%;height:4px;background:var(--c)}
 #menu .hb:active{transform:translateY(2px)}
-.hb .dot{top:5px!important;right:30px!important}
+.hb .dot{position:absolute;width:12px;height:12px;background:var(--nu);border:2px solid #000;outline:1px solid var(--nu);top:4px!important;left:4px;right:auto!important;z-index:1}
 
 /* ---------- BARRA DELLE SCHERMATE ---------- */
 #mBar .ib,#mBar .coinbox{background-color:#000}
@@ -1259,7 +1259,14 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 #oGoal .gp i.n{background:repeating-linear-gradient(45deg,var(--red) 0 3px,#300 3px 6px);border-color:var(--red)}
 .cth{margin:10px 2px 6px;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--amb)}.cth em{font-style:normal;color:#fff}
 .wr .ctg{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--ic,#fff)}
-#mBar .coinbox{display:none}
+#mBar .coinbox{display:none}#menu:is([data-v=ar],[data-v=hub]) #mBar .coinbox{display:flex;color:var(--nu);--b:var(--nu);text-shadow:2px 2px 0 #3a0a28}
+.nu{display:inline-block;width:14px;height:15px;flex:none;vertical-align:-2px;background:radial-gradient(circle at 50% 50%,#fff 0 22%,var(--nu) 24% 58%,#a03a78 60%);clip-path:polygon(29% 0,71% 0,71% 13%,100% 13%,100% 87%,71% 87%,71% 100%,29% 100%,29% 87%,0 87%,0 13%,29% 13%)}/* nucleo: esagono rosa */
+#hObj .ob em .nu,#oStats .nu{width:11px;height:12px;vertical-align:-1px}#hObj .ob em:has(.nu){color:var(--nu)}
+.ubt{display:flex;align-items:center;gap:5px;min-width:58px;min-height:40px;justify-content:center;padding:4px 9px;font:inherit;font-size:16px;font-weight:800;color:#000;background:var(--nu);border:2px solid #fff;box-shadow:3px 3px 0 0 #000}.ubt .nu{background:radial-gradient(circle,#fff 0 22%,#a03a78 24% 58%,#3a0a28 60%)}.ubt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 0 #000}.ubt.no{background:#000;color:#8a8a8a;border-color:#4a4a4a}.ubt.no .nu{filter:grayscale(1)}
+.utg{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--ic)}
+.rv small u{text-decoration:none;color:#fff;font-weight:800}.rv .rvI{display:flex;gap:5px;align-items:center;color:var(--c)}.rv .rvI svg{width:16px;height:16px;flex:none}.rv.lk{background-color:#0b0b0b}.rv.lk>b,.rv.lk .sw{opacity:.5}.rv .rvL{color:#d0d0d0;display:flex;gap:5px;align-items:flex-start}.rv .rvL svg{width:11px;height:12px;flex:none;margin-top:2px;color:var(--amb)}
+.rvF{display:flex;align-items:center;gap:8px;margin-top:auto}.rvF>i{flex:1;height:8px;background:#1a1a1a;overflow:hidden}.rvF>i b{display:block;height:100%;background:var(--amb);transform-origin:left}.rvF em{font-style:normal;font-size:11px;font-weight:800;color:var(--amb)}.arP .rvF{margin-top:10px}
+.arS.rvS{grid-template-columns:auto 1fr}.rvS p{margin:0;font-size:14px;line-height:1.3;color:#fff}#oNext{margin-top:12px;line-height:1.5}
 .evx{position:absolute;right:12px;bottom:calc(10px + var(--pb));font-style:normal;font-size:11px;font-weight:800;letter-spacing:.1em;color:#7c8792}
 #evo.x2 .evx{color:var(--cyan)}
 #shop .zgo .btn{flex:1}
@@ -1333,7 +1340,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
   <div class="mbar" id="mBar" hidden>
     <button class="ib px back" id="mBack" aria-label="Indietro" data-en-aria="Back"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg></button>
     <div class="mtl" id="mTitle"></div>
-    <div class="coinbox px"><i class="cn"></i><span id="mC">0</span></div>
+    <div class="coinbox px" id="mCw" aria-label="Nuclei" data-en-aria="Cores"><i class="nu"></i><span id="mC">0</span></div>
     <button class="ib px" id="muteB" aria-label="Audio"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="4" width="3" height="4"/><rect x="4" y="3" width="1" height="6"/><rect x="5" y="2" width="1" height="8"/><rect x="6" y="1" width="1" height="10"/><rect x="8" y="4" width="1" height="4"/><rect x="10" y="3" width="1" height="6"/></svg></button>
   </div>
 
@@ -1387,11 +1394,11 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
   </div>
   <!-- 4. HANGAR -->
   <div class="mv" data-v="ha" hidden>
-    <section class="sheet px"><p class="mhint" data-en="Your rover. The armor sets will return here as new rovers to unlock">Il tuo rover. Le armature torneranno qui come nuovi rover da sbloccare</p><div class="tp"><div class="armors" id="mArm"></div></div></section>
+    <section class="sheet px"><p class="mhint" data-en="Every rover has a power, a flaw and an item it starts with. Feats unlock them">Ogni rover ha un potere, un difetto e un oggetto con cui parte. Si sbloccano con le imprese</p><div class="tp"><div class="armors" id="mArm"></div></div></section>
   </div>
   <!-- 5. ARSENALE -->
   <div class="mv" data-v="ar" hidden>
-    <section class="sheet px"><p class="mhint" data-en="What you can find during a run. Weapons and items last until the run ends">Quello che puoi trovare in corsa. Armi e oggetti durano fino a fine corsa</p><div class="tp"><div class="rows" id="mArs"></div></div></section>
+    <section class="sheet px"><nav class="tabs"><button data-t="ul" class="on" data-en="UNLOCK">SBLOCCA</button><button data-t="fd" data-en="FOUND">TROVATI</button></nav><div class="tp" data-p="ul"><p class="mhint" data-en="Bosses and goals give cores. What you unlock can show up in every run">I nuclei li danno i boss e gli obiettivi. Quello che sblocchi può capitare in ogni corsa</p><div class="rows" id="mUl"></div></div><div class="tp" data-p="fd" hidden><p class="mhint" data-en="What you can find during a run. Weapons and items last until the run ends">Quello che puoi trovare in corsa. Armi e oggetti durano fino a fine corsa</p><div class="rows" id="mArs"></div></div></section>
   </div>
   <!-- 6. BESTIARIO -->
   <div class="mv" data-v="bx" hidden>
@@ -1471,6 +1478,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
 <script src="audio.js?v=273396cc802f"></script>
-<script src="game.js?v=d4b892cac2b3"></script>
+<script src="game.js?v=20bf5449087b"></script>
 </body>
 </html>

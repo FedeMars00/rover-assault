@@ -21,8 +21,16 @@ Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri d
 ## Tappe
 1. FATTA (corretta in 2.0.0-prova4 dopo le osservazioni dell'utente): corsa di 5 giri, incontri lungo la strada, armeria, santuario, campo dei caduti, blaster + 1 arma, 15 oggetti passivi, 8 combinazioni.
 2. FATTA (2.0.0-prova5), in attesa del parere dell'utente: sfida a tempo, patto oscuro, 8 oggetti attivi, Zarko con 2 oggetti e la soffiata, 55 oggetti (42 passivi, 8 attivi, 5 del patto), 18 combinazioni.
-3. Base: seconda valuta, rover-personaggio, sblocchi.
+3. FATTA (2.0.0-prova6), in attesa del parere dell'utente: nuclei, 34 cose da sbloccare nella Raccolta, 6 rover con potere, difetto, oggetto iniziale e impresa.
 4. 100 oggetti, trasformazioni, equilibrio finale, rilascio.
+
+## Tappa 3 (src/src_base.js, marcatori `BK`)
+- ESSENZE SOLO DAI NEMICI (24 dicembre 2026, richiesta utente): il Campo dei caduti fa rialzare 9+giro nemici che valgono il triplo (`rkFallen`, `e.fal` in `coinKill`); gli obiettivi danno nuclei.
+- NUCLEI (EN "cores"), seconda risorsa: rosa `--nu` #ff8ac8, icona esagono `.nu`. Boss 2 (3 da Viridia, 4 su Umbra), boss asceso 8 + 2 x pianeta, prima vittoria su un pianeta +10, obiettivi 3 (boss 4). In corsa stanno in `run.nu`, passano in `SV.nu` a fine corsa (`rkBank` da `runEnd`): chiudere e riaprire non li raddoppia (`run.nk` = ultimo giro premiato). Col bot su Ferrox circa 8 a corsa; tutto costa 245 (circa 30 corse).
+- Sblocchi: `RKU` (id -> prezzo, `w_` = arma), aperti in `SV.ul`, controllo `rkOpen(k)` usato da `rgDraw`, `rgArms`, `rgWeapons`, `rxPactIds`. Le armi non dipendono piu' dal pianeta. Raccolta: schede SBLOCCA (`rkShop`, `rkBuy`) e TROVATI (`rgCatalog`).
+- Rover = vecchie armature: `RV` (vita, difetto, oggetto iniziale, impresa), nomi/poteri/storia in `ARMORS`/`LGEN.ARMORS`; `SV.worn` = in uso, `SV.armors[id]=3` = sbloccato. Contatori delle imprese in `SV.ft` (`rkFeat`: k nemici, nb boss senza colpi, inc archi, sf sfide, win vittorie). `maxHP`/`defense` leggono `RV`. La corsa sospesa ricorda il suo rover (`SV.rs.wo`). Simbionte: ricrescita in `rkTick`. Rottamaia: cadenza x0,92 in `rxRate`.
+- Bot SK 0.8 su Ferrox: rover di serie 0 vittorie su 8, gli altri da 1 a 3 su 5 con tutto sbloccato (poche corse).
+- Test: `base.py out.png [it|en]`, `rgsim.py` con `RV=brace UL=1`. Hook `__cg.rk`, `rkSet({nu})`, `rkFeat(k,n)`, `rkUlAll()`, `rkWear(id)`.
 
 ## Tappa 2 (src/src_items.js, marcatori `RX`)
 - Dati aggiunti a `RGI/RGC/RGP` con `Object.assign`. `a:N` = oggetto attivo (si ricarica con N punti: nemico 1, grosso 2, boss 8), uno solo in `run.ac={id,c}`, pulsante `#acB` sotto la linguetta delle armi (`rxBtn`, `rxUse`). `f:'p'` = oggetto del patto, peso 0 (mai negli altri posti), `mh` = quota di vita massima tolta (`run.mh`, tetto 60%, applicata in `maxHP`).
@@ -42,7 +50,7 @@ Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri d
 - Stato `pick` + `#pick`: schede in basso, piedistalli 3D in alto (`rgStageOn/Off`, `rgTick`, basi in `RGS.b` costruite alla prima visita, materiali ZM/ZG).
 - Effetti: `rgHit` (da `hitE`), `rgKill` (da `killE`), `rgCoin`, `rgHurt`, `rgLethal`, `rgPlay` (ogni passo). Regole: il danno e' in unita' `rgU()` = `D.hp` (vita dei nemici del giro), gli effetti partono A TEMPO (`RG.cd`) e non a ogni colpo, i danni degli oggetti hanno `wid` che comincia con `@` e fanno scattare solo fuoco e gelo (niente catene infinite). MAI togliere elementi da `eshots` dentro `hurt`: usare `RG.clr`.
 - Essenze (game.js): i nomi interni restano `SV.coins`, `run.coins`, `d.coin`, `coinKill`, `.cn`, `.coinbox`, id scorta `oro` (= Patto d'essenza); segnaposto delle battute `{essenze}`. Id cambiati: oggetto `barattolo` (era salvadanaio), luogo `caduti` (era deposito); `startRun` scarta gli id sconosciuti delle corse sospese. Chiosco: alambicco al posto del registratore (`r.drawer/r.crank/r.regFlag` = stantuffo, valvola, livello). Livelli cliente: Abituale, Fidato, Di famiglia. Marcatore alfa 0.5 tolto dallo shader. Limite noto: sul ghiaccio chiaro di Nivalis le scie appaiono bianche. Nessuna moneta a terra (tolti `spawnCoin`, `coinRow`, `COINI`, aspirazione, monete a rarita'). `coinKill(e,mul)` in `killE` accredita subito `d.coin` x `coinVal()` (`RGCOIN`; boss x3, diramazione x3, patto d'essenza x1,5) e `SOUL.give` fa volare scie di luce lilla nel rover (pool di 26, disegno con `SG`); `SOUL.pend` = parte che il contatore mostra solo all'arrivo. Un nemico che si schianta sul rover (`e.ram`) non da' niente. Casse: esperienza per l'arma (4, rare 14) e le rare riparano l'8%. Gli schemi che erano file di monete ora hanno nemici. Il vecchio capitolo "Monete" di `docs/corsa.md` non vale piu'. Suono `SND.rg('soul')`. Test: `soul.py out.png`.
-- Obiettivi della base: premio in essenze della corsa, proporzionato al pianeta scelto (`objNew`).
+- Obiettivi della base: premio in nuclei (vedi Tappa 3).
 - Aspetto: `RGD[id]` modello (stesso sul piedistallo e sul rover), `RGA[id]` posto sul rover, `rgLook`. Per un oggetto nuovo: `RGI`, `RGD`, `RGA`, effetto; controllo `__cg.rgCheck()`.
 - Nocciolo instabile: con raggio 2,1 il 70% degli scoppi non toccava nessuno (nemici distanti in media 3,4). Ora raggio 3,4, danno 20 (12 negli scoppi a catena, `q.ch`) e 3 schegge a ricerca se intorno non c'e' nessuno.
 - Equilibrio (game.js): `RGH/RGDM` (vita e danno per pianeta, dal primo all'ultimo giro), `RGHC/RGDC` (per giro), `RGXP` (esperienza), `rgPrice`, `runLen`, ondate `[1,1,2,2,3]`. CORROSO = +25% di danno subito. La cassa rara ripara l'8%.
@@ -51,5 +59,5 @@ Dettaglio di `CLAUDE.md`. Sul ramo `roguelite` questo file prevale sugli altri d
 - Test: `__cg.rg` (stato), `__cg.rgGive(...)`, `__cg.rgSet({cyc,coins,hp,x})`; script in `tools/rev`: `rgsim.py N` (corse intere col bot, `PL`, `SK`, `GOD`), `rgv.py out.png viste` (schermate), `rgflow.py` (flusso vero con ripresa), `rgperf.py`.
 
 ## Non ancora adeguato
-- Le armature non si ottengono: arrivano come rover nella tappa 3. Codice vecchio rimasto inattivo (capacita' del caricatore, partenza avanzata, `reviveRun`, vendita di armi e armature): da togliere prima del rilascio.
+- Codice vecchio rimasto inattivo (capacita' del caricatore, partenza avanzata, `reviveRun`, vendita di armi e armature): da togliere prima del rilascio.
 - Il README descrive ancora la versione 1.1.40.

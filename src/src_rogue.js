@@ -50,7 +50,7 @@ const RGP={
   ic:'<path d="M3 9h13l2-2h3v6h-8l-1 3H8l-1 4H3z"/><path d="M7 6h7"/>'},
  santuario:{col:0xffe0a0,n:['Santuario celeste','Celestial Shrine'],d:['Ripara il 40% e dà un oggetto su tre.','Heals 40% and gives one item of three.'],
   ic:'<ellipse cx="12" cy="5" rx="6" ry="2.200"/><path d="M5 21V11M19 21V11M3 21h18M9 21v-6a3 3 0 0 1 6 0v6"/>'},
- caduti:{col:0xcbb8ff,n:['Campo dei caduti','Field of the Fallen'],d:['Assorbi le essenze rimaste.','Absorb the essence left behind.'],
+ caduti:{col:0xcbb8ff,n:['Campo dei caduti','Field of the Fallen'],d:['I caduti si rialzano e valgono il triplo delle essenze.','The fallen rise, worth triple essence.'],
   ic:'<path d="M12 3c3 4 4.500 6.300 4.500 8.700a4.500 4.500 0 0 1-9 0C7.500 9.300 9 7 12 3z"/><path d="M4 21c.5-3 2-4.500 4-5M20 21c-.5-3-2-4.500-4-5M3 21h18"/>'},
 };
 const RGM={
@@ -239,15 +239,15 @@ function rgTake(){if(state!=='pick'||RG.busy||RG.sel<0)return;const o=RG.list[RG
 
 /* ---------- estrazioni ---------- */
 const rgWeapon=()=>WORDER.find(k=>k!=='blaster'&&k!=='drone'&&SV.weapons[k])||null;
-function rgDraw(n,not){const have=run.it||[],pool=Object.keys(RGI).filter(id=>RGI[id].w>0&&!(run.ac&&run.ac.id===id)&&!have.includes(id)&&!(not&&not.includes(id))&&!(id==='cuore'&&run.usH)),out=[];while(out.length<n&&pool.length){let s=0;for(const k of pool)s+=RGI[k].w*(RGC.some(c=>c.a===k&&have.includes(c.b)||c.b===k&&have.includes(c.a))?1.35:1);let r=Math.random()*s,i=0;for(;i<pool.length-1;i++){const k=pool[i];r-=RGI[k].w*(RGC.some(c=>c.a===k&&have.includes(c.b)||c.b===k&&have.includes(c.a))?1.35:1);if(r<0)break}out.push(pool.splice(i,1)[0])}return out}
+function rgDraw(n,not){const have=run.it||[],pool=Object.keys(RGI).filter(id=>RGI[id].w>0&&rkOpen(id)&&!(run.ac&&run.ac.id===id)&&!have.includes(id)&&!(not&&not.includes(id))&&!(id==='cuore'&&run.usH)),out=[];while(out.length<n&&pool.length){let s=0;for(const k of pool)s+=RGI[k].w*(RGC.some(c=>c.a===k&&have.includes(c.b)||c.b===k&&have.includes(c.a))?1.35:1);let r=Math.random()*s,i=0;for(;i<pool.length-1;i++){const k=pool[i];r-=RGI[k].w*(RGC.some(c=>c.a===k&&have.includes(c.b)||c.b===k&&have.includes(c.a))?1.35:1);if(r<0)break}out.push(pool.splice(i,1)[0])}return out}
 const rgItems=ids=>ids.map(id=>({k:'item',id,col:RGI[id].col}));
 /* prezzo di un'arma in armeria: cresce col valore dell'arma, col livello offerto e col giro */
-function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&WEAPONS[k].pl<=Math.min(4,SV.planet+1)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
+function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
 function rgWeapons(ids){const cur=rgWeapon(),l=Math.min(9,2+cycle),pool=(ids||[]).filter(k=>k!==cur&&WEAPONS[k]).slice(0,3);
  const L=pool.map((id,i)=>({k:'weapon',id,lvl:clamp(l+(i===2?1:i===1?0:-1),1,9),col:WEAPONS[id].col}));for(const o of L)o.pr=rgPrice(o.id,o.lvl);
  /* la prima arma della corsa e' sempre alla portata: la meno cara scende fino a quello che hai */
  if(!cur){const c=L.slice().sort((a,b)=>a.pr-b.pr)[0];c.pr=Math.min(c.pr,Math.max(10,Math.floor(SV.coins*.9/5)*5))}return L}
-const rgArms=()=>WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&WEAPONS[k].pl<=Math.min(4,SV.planet+1)).sort(()=>Math.random()-.5).slice(0,4);
+const rgArms=()=>WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k)).sort(()=>Math.random()-.5).slice(0,4);
 
 /* ---------- incontri lungo la strada (richiesta utente: nessuna scelta dopo Zarko, ma luoghi che capitano ogni tanto a meta' corsa) ----------
  rgPlan estrae a inizio giro quanti incontri ci sono (0-2), quando, se sono un arco solo o due affiancati, e cosa contengono: sta in run.pl, quindi
@@ -278,10 +278,9 @@ function rgRoad(dt){const P=run.pl;if(!P||TUT.on)return;const e=P.ev[RG.ei];
   if(a.z<12)out=0}
  if(!RG.said&&RG.arc[0].z>-46){RG.said=1;const n=RG.arc.map(a=>rgT(RGP[a.d.id].n));toast(n.length>1?$t(`${n[0]} o ${n[1]}: scegli un arco`,`${n[0]} or ${n[1]}: pick an arch`):$t(`${n[0]}: passa sotto l’arco per entrare`,`${n[0]}: drive under the arch to enter`),'good')}
  if(out)rgArcOff()}
-function rgEnter(d){const q=RGP[d.id];SND.rg('go');HAPT.play([10,30,14],1);flashScreen(rgHex(q.col),.35,.4);run.nEv=(run.nEv||0)+1;
- if(d.id==='caduti'){rgGain(d.v);fx.ring(R.x,.06,0,q.col,3.4,.5);toast($t(`Campo dei caduti: +${NF(d.v)} essenze`,`Field of the Fallen: +${NF(d.v)} essence`),'good');for(let i=0;i<14;i++)SOUL.give(rnd(-4,4),rnd(0,.6),rnd(-12,-4),0,1);return}
+function rgEnter(d){const q=RGP[d.id];SND.rg('go');HAPT.play([10,30,14],1);flashScreen(rgHex(q.col),.35,.4);run.nEv=(run.nEv||0)+1;rkFeat('inc',1);
+ if(d.id==='caduti'){fx.ring(R.x,.06,0,q.col,3.4,.5);rkFallen();return}
  if(d.id==='sfida'){rxChallenge();return}if(d.id==='patto'){rxPact(d);return}rgPlace(d.id,d)}
-const rgGain=v=>{SV.coins+=v;SV.rc=(SV.rc||0)+v;run.coins+=v};
 /* ritorno sulla strada, nello stesso punto del giro */
 function rgBack(){rgStageOff();R.g.visible=true;R.x=R.tx=0;S=0;spawnT=1;R.inv=Math.max(R.inv||0,1.2);PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}
 
@@ -301,7 +300,7 @@ function rgPlace(id,d){clearWorld();PP.fade=1;const L0=d&&d.L;
 /* giro successivo */
 function rgNext(){rgStageOff();clearWorld();R.g.visible=true;tS=0;cycle++;startCycle();S=0;PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}
 /* fine: vittoria dopo il boss dell'Ascesa */
-function rgWin(){SV.wins=(SV.wins||0)+1;gameOver('win')}
+function rgWin(){SV.wins=(SV.wins||0)+1;rkFeat('win',1);gameOver('win')}
 /* catalogo della base: cio' che si puo' trovare in corsa (SV.fd = gia' trovati) */
 function rgFound(w){const f=SV.fd||{};if(w===2)return Object.keys(RGI).length+WORDER.length-2;let n=0;for(const k in f)if(w?k.startsWith('w_'):RGI[k])n++;return n}
 function rgCatalog(){const f=SV.fd||{},row=(ic,c,n,d,ok,tg)=>`<div class="wr px${ok?'':' lk'}" style="--ic:${c}"><span class="ic">${ic}</span><div><b>${ok?n:'???'}</b><small>${ok?d:$t('Da trovare in corsa','To be found in a run')}</small></div><span class="ctg">${ok?tg:''}</span></div>`;

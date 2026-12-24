@@ -21,10 +21,10 @@ async def main():
       elif s=='play':await ev("()=>{__cg.killAll();if(__cg.phase==='arena')__cg.bossKill&&__cg.bossKill()}")
       await pg.wait_for_timeout(1000);t+=1
     print('premio',await st());await pg.mouse.up();await pg.click('.pkr[data-i="0"]');await pg.click('#pkB');await until("()=>__cg.s==='play'");print('preso',await st())
-    await until("()=>__cg.s==='shop'",60000);await pg.wait_for_timeout(800);print('zarko',await st(),await ev("()=>__cg.zit()"));await pg.click('#leaveB');await until("()=>__cg.s==='wait'");print('dopo zarko',await st(),await ev("()=>JSON.stringify(__cg.plan)"))
+    await until("()=>__cg.s==='shop'",60000);await pg.wait_for_timeout(800);print('zarko',await st(),await ev("()=>__cg.zit()"));await pg.click('#leaveB');await until("()=>__cg.s==='wait'");print('nuclei',await ev('()=>__cg.rk'));print('dopo zarko',await st(),await ev("()=>JSON.stringify(__cg.plan)"))
     # chiusura dell'app a inizio giro e ripresa: stesso giro, stessi incontri
     await pg.reload();await pg.wait_for_timeout(2500);print('ricaricato',await ev("()=>JSON.stringify(__cg.rsv)"));await ev("()=>{window.__god=1;__cg.lang('it');document.querySelector('[data-go=pl]').click()}");await pg.wait_for_timeout(900);print('goB',await ev("()=>document.getElementById('goB').textContent"));await ev("()=>document.getElementById('goB').click()")
-    await until("()=>__cg.s==='wait'||__cg.s==='play'",30000);print('ripresa',await st(),await ev("()=>JSON.stringify(__cg.plan)"))
+    await until("()=>__cg.s==='wait'||__cg.s==='play'",30000);print('nuclei dopo ripresa',await ev('()=>__cg.rk'));print('ripresa',await st(),await ev("()=>JSON.stringify(__cg.plan)"))
     # arco dell'armeria preso guidando, con due archi affiancati
     await pg.mouse.move(195,560);await pg.mouse.down();await until("()=>__cg.s==='play'",20000);await ev("()=>{window.__nosp=1;__cg.killAll()}");await pg.wait_for_timeout(1500)
     while await ev("()=>__cg.s")=='evo':await ev("()=>__cg.rgEvo()");await pg.wait_for_timeout(600)
@@ -45,6 +45,6 @@ async def main():
       if q=='pick':break
       if q=='evo':await ev("()=>{__cg.rgEvo();__cg.rgPlayNow()}")
     await pg.mouse.up();print('sfida',await st());await pg.click('.pkr[data-i="1"]');await pg.click('#pkB');await until("()=>__cg.s==='wait'");await ev("()=>__cg.rgPatto()");await pg.wait_for_timeout(500);print('patto',await st());await pg.click('.pkr[data-i="0"]');await pg.click('#pkB');await until("()=>__cg.s==='wait'");print('dopo patto',await st());await pg.mouse.move(195,560);await pg.mouse.down();await until("()=>__cg.s==='play'")
-    await pg.wait_for_timeout(5000);await ev("()=>{window.__god=0;__cg.kill()}");await pg.mouse.up();await until("()=>__cg.s==='over'");await pg.wait_for_timeout(1300);await pg.screenshot(path='/tmp/fl2.png');print('morte',await st());await pg.click('#menuB');await pg.wait_for_timeout(1500);print('base',await st(),await ev("()=>JSON.stringify(__cg.rsv)"))
+    await pg.wait_for_timeout(5000);await ev("()=>{window.__god=0;__cg.kill()}");await pg.mouse.up();await until("()=>__cg.s==='over'");await pg.wait_for_timeout(1300);await pg.screenshot(path='/tmp/fl2.png');print('morte',await st(),await ev('()=>__cg.rk'));await pg.click('#menuB');await pg.wait_for_timeout(1500);print('base',await st(),await ev("()=>JSON.stringify(__cg.rsv)"))
     print('errs',errs[:5]);await b.close()
 asyncio.run(main())
