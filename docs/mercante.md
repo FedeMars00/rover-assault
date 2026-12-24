@@ -2,6 +2,14 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Bancone 3x2 e scheda unica, 3.1.0 (24 dicembre 2026, approvato dall'utente; prevale su tutto cio' che segue sull'interfaccia)
+- `zItems`: al massimo 6 pezzi, tutti visibili in `.zgr` (3x2) senza scorrere. Primo tocco (`zClick` su `.zcl`): l'oggetto va sul vassoio, le caselle diventano una fila (`.zgr.row`) e sotto si apre `.zdt` (`zCard`). Si compra SOLO da `.zbuy`; ritoccare la casella torna alla griglia.
+- `#zbar` = stato (`zBarHTML`): vita con anteprima della riparazione, arma, oggetti (massimo 6, poi +N); quelli in combo col pezzo scelto si accendono (`.hl`) e vengono per primi.
+- Segni: `zMk` COMBO o 3/3 (completa la famiglia), -30% per l'offerta, CONSIGLIO per l'unico pezzo scelto da `zBest` (solo tra cio' che puoi pagare; motivo in `ZS.why`, battute `ZK.best`).
+- Tasto `#rrB` piccolo accanto a RIPARTI; sconto cliente = stellina `#sLoy` accanto alle essenze (`zStar`, `zLoy`). Cio' che non puoi pagare e' attenuato; nella scheda MANCANO N.
+- Arma in vendita solo se `!rgWeapon()` (hai solo il blaster): livello 2+cycle, prezzo 90% delle tue essenze ma mai sotto il 40% del listino, mai in offerta.
+- Prove: `tools/rev/zui.py` (immagini e acquisti; `WH=360x640 LG=en`, `ALL=1` = quali testi non entrano nella scheda).
+
 ## Mercante (chiosco-navicella)
 - Colori fissi su ogni pianeta: i materiali del chiosco (`ZM(c,r,m)` = tre finiture: opaca, satinata, metallo; `ZG` superfici luminose opache; `ZA` vetro additivo tenue; `zMark(root)` per le anteprime sul piedistallo) hanno `opacity` 0.75 SENZA trasparenza (`ZMK`): e' un marcatore nel canale alfa. Nello shader finale (`PP.mC`) i pixel con alfa 0.7..0.8 usano la tavolozza calda `SHOPPAL` (22 colori, uniform `sp`) invece di quella del pianeta e ignorano la tinta della zona. Le parti nuove del chiosco vanno fatte con `ZM/ZG/ZA` (mai `M/MS/GL`, che prenderebbero la palette del pianeta).
 - Patch su `gl.blendFunc/blendFuncSeparate` (subito dopo il renderer): le fusioni cambiano solo il colore, mai l'alfa, cosi' i marcatori (monete 0.5, chiosco 0.75) restano esatti anche sotto i bagliori additivi. Non usare opacita' 0.5 o 0.75 su altri materiali opachi.
@@ -18,7 +26,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 ## Vetrina sul bancone di Zarko (richiesta utente, 14 dicembre 2026)
 - Il vecchio piedistallo a destra con la colonna di luce ciano e' sostituito da un vassoio sul piano del bancone (`zInit`, posizione `ZDISP`): base di noce, bordo d'ottone con borchie, velluto prugna, giradischi d'ottone (`ZS.turn`), anello luminoso del colore dell'oggetto (`ZS.rim`, marcatore ZMK) e bagliore additivo (`ZS.glow`). L'oggetto scelto (`zModel`, scala `ZDISP.s`) cade sul vassoio con un rimbalzo (`zkRig`, `ZS.pvT`), all'atterraggio scintille e `SND.mk('tap')` (tonfo di legno + tintinnio), poi gira piano e ondeggia; in vendita gira veloce e pulsa.
 - Cartellina del prezzo `#zTag` (`zTagUpd`, ogni fotogramma ma scrive nel DOM solo se cambiano testo o posizione): carta crema appesa a un filo sopra l'oggetto, nome, prezzo (barrato se in offerta), PRESO ✓ in verde, prezzo smorzato se non bastano le monete (mai rosso); resta sotto il fumetto (`ZS.bubB`). Classe `.zd` per il venduto (NON `.dn`, e' la classe dei numeri di danno).
-- Test: script `/home/claude/rev/zsh.py out.png` (`IT=-1,0,100` = nessuno, seleziona 0, compra 0; `PL`, `WH`, `ZC=1` stampa `__cg.zcam()`, `SC='[px,py,pz,lx,ly,lz,fov];...'` camere di prova).
+- Test: `tools/rev/zui.py` (ha sostituito `zsh.py`).
 
 ## Dialoghi di Zarko (src_merchant)
 - `ZK`: ~300 battute. Saluto `zGreet()` per priorita': prima sosta in assoluto (`first`, poi 2 battute in coda), prima sosta su un pianeta (`plFirst` + un consiglio, `SV.zpl`), boss appena battuto (`boss[pianeta]`), tutte le armi a secco (`dry`), salute critica/bassa (`crit`/`lowhp`), arma in uso scarica o in riserva (`dryCur`/`lowAmmo`), stati ancora attivi dei colpi nemici (`status[k]`); altrimenti scelta pesata tra saluto del pianeta (`hello`), battuta della zona del giro (`zone[WV.n]`), giro avanzato (`vet`), ricco/al verde (`rich`/`broke`), senza armatura (`noArmor`), armatura del pianeta (`homeArmor`), arma al Lv.10 (`maxW`), solo blaster (`onlyBlaster`), chiave mancante (`noKey`), fedelta' (`tierHi`).
