@@ -144,8 +144,8 @@ const ZK={
   am:['Le tue armature. Tocca la i per leggere il potere di ognuna.','Cambia corazza quando vuoi: al Lv.3 ognuna ha un potere diverso.']},
  /* consigli quando il cliente non tocca niente per un po': prima quelli del pianeta, poi quelli generali */
  tip:[
-  ['La Vedetta prima ti punta col laser rosso: quando lo vedi sulla tua corsia, cambiala.','I bulloni del Frantumatore ti spingono di lato: occhio a dove finisci.',
-   'Dove cade il minerale della Benna resta una pozza di lava. Spostati prima che ti arrivi addosso.','I Frullini arrivano a sciami: un’arma che copre più corsie fa miracoli.'],
+  ['La Mantide prima ti punta col laser rosso: quando lo vedi sulla tua corsia, cambiala.','I colpi dello Scarabeo Frantoio ti spingono di lato: occhio a dove finisci.',
+   'Dove cade la brace della Falena resta una pozza di lava. Spostati prima che ti arrivi addosso.','Le Mosche Limaglia arrivano a sciami: un’arma che copre più corsie fa miracoli.'],
   ['La Zanna di ghiaccio ti gela i cingoli: sterzi tardi, quindi anticipa le curve.','Il fiocco della Guglia si spezza a metà strada in tre schegge. Non restare nel mezzo.',
    'La tenda d’aurora copre due corsie: la terza è sempre libera. Trovala in fretta.','L’arma gelata spara più lenta per un po’. Se puoi, schiva invece di sparare.'],
   ['Il seme della Testuggine arriva a balzi. Guarda il cerchio rosso, non il seme.','Gli aculei della Spinarola restano piantati e pungono per un po’. Meglio schivarli tutti.',

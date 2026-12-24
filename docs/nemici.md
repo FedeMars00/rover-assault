@@ -2,11 +2,14 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
-## Ferrox: mostri non boss (macchine della miniera Halvar)
-- Rifatti come macchine ostili; gli id delle specie restano quelli vecchi per non perdere i progressi del bestiario: `ferrocola`=Ronzone (drone a 4 rotori, volatore), `limaglia`=Frullino (disco da taglio volante, sciame), `trivellone`=Frantumatore (frantoio cingolato con rulli, cabina e cannone, corazzato), `sentinella`=Vedetta (torretta su treppiede con radar, sentinella), `zavorra`=Benna Volante (gru a 4 rotori con benna di minerale rovente, bombardiere; `my:-.6` = il colpo parte dalla benna).
-- Linguaggio visivo: scocca scura (`col` 0x3b302b, lampeggia quando colpita), strisce di pericolo gialle (`FXam`), metallo grigio scuro OPACO (`FXgy`, `FXdk`): su Ferrox grigi chiari o metallici lucidi finiscono sul rosa della palette. Occhi rossi = ostili. Helper `fxRotor` (anello + pale da far girare).
-- Lore del pianeta (`PLORE[0]`) aggiornata: le macchine restano in servizio, i batteri mangia-ferro sono nelle dune profonde (aggancio col boss).
-- Test: `__cg.lastE()` (posizione dell'ultimo nemico creato con `__cg.spawn`), `__cg.killAll()`; ritratti con `window.__cam`.
+## Ferrox: mostri non boss = insetti di rottami (3.2.0, 24 dicembre 2026)
+- Scelte dell'utente: tutti insetti, meta' animale e meta' macchina (sagoma animale, pezzi riconoscibili), minacciosi, solo piccoli tocchi al movimento. NIENTE droni a 4 eliche.
+- Sorgente `src/src_ferrox.js` (marcatori `FE`). Id invariati per i salvataggi: `ferrocola`=Ronzone (vespa, trapano come pungiglione), `limaglia`=Mosca Limaglia (ali = mezze lame di sega), `trivellone`=Scarabeo Frantoio (cofani che si aprono, corno-cannone, rullo in bocca, zampe in due tripodi), `sentinella`=Mantide Vedetta (tubi, falci seghettate, ali con occhi dipinti), `zavorra`=Falena Fornace (caldaia, collare di punte, uova di brace; `my:-.42` = il colpo parte dalla pancia).
+- Tecnica: ogni parte mobile e' UNA geometria a colori per vertice (`fePart(r,id,...)`, creata una volta e condivisa) + un'eventuale figlia luminosa (`FE.gm`). Il materiale di `feMat` fa lampeggiare tutto il corpo quando e' colpito. `FENS` = parti piccole che non proiettano ombra. Lamiere ritagliate con `fePlate(punti, spessore)`.
+- Animazioni: `feHit` = sussulto quando e' colpito, `feChg` = carica (scarabeo apre i cofani, mantide spalanca le ali, falena mostra la pancia), `e.rc.x` = contraccolpo.
+- `SPEC[id].mv(e,dt,vz)` = velocita' della specie con media INVARIATA (non cambia la difficolta'): la vespa a 15 m si impenna 0,42 s e poi scatta, la mosca pulsa, lo scarabeo va a passi, la falena a battiti.
+- Colori (`FEC`): le ruggini devono essere poco sature (`0x5a3420`, `0x8a5230`): 0x6e2611 e 0x8a3a1a illuminate finiscono sul ROSSO della palette, 0x0a6f88 sul ciano del rover; grigi chiari o lucidi sul rosa. Rossi solo gli occhi.
+- Test: `python3 tools/rev/enshot.py out.jpg 0` = ritratti dei cinque ruoli in quattro pose; `__cg.enPose(o,n,dt)`, `__cg.lastE()`, `__cg.killAll()`, `window.__cam`; `window.__still=1;window.__nosp=1` = il rover non si muove e non arrivano ondate.
 
 ## Colpi nemici dedicati (ES) ed effetti sul rover (STX)
 - Ogni nemico che spara ha un proiettile proprio: campo `sk` nei dati (`spDef` per le 15 specie che sparano, `ENEMY` di carnivora/golem/spettro in src_bestiary, boss in src_arena). `fireEnemy` passa a `ES[sk].fire(e,mx,my,mz,d)`; le raffiche dei boss usano `bsShot` (src_arena). Senza `sk` resta il vecchio `eShot`.
