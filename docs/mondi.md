@@ -2,6 +2,12 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Sei zone per pianeta e cambio mentre si guida, 3.0.0 (24 dicembre 2026, richiesta utente; prevale sulla sezione sotto)
+- Zone nuove (`WVAR[p][4..5]`, campo `ar`, modelli in `PTAR` di src_path): Ferrox Fonderia sepolta, Ponte dei relitti; Nivalis Lago sottile, Grotta dell'aurora; Viridia Radici giganti, Palude luminosa; Pyros Orlo del cratere, Foresta di cenere; Umbra Mare capovolto, Pioggia di stelle. `b` = zona di cui usano i conteggi dei bordi (`ptLay`).
+- `ptShift(k)`: i bordi vecchi passano in `BDO`, escono dietro la camera e si buttano; i nuovi nascono oltre la nebbia (z sotto -100). Il terreno affiora in 6 passate (`ptGround`), luci e nebbia sfumano (`ptEnvTick`). Niente dissolvenza nera. Geometrie preparate a inizio corsa (`ptWarm`); picco misurato sotto 8 ms.
+- Gli archi sopra la strada stanno a y 11-13 con i pilastri oltre |x| 6,4: piu' in basso coprono la strada.
+- Una zona nuova vuole nome in `LGEN.WVAR` e battuta in `ZK.zone` (italiano e inglese).
+
 ## Varianti del mondo (zone per giro)
 - `WVAR[pianeta]`: 4 zone coerenti col bioma; `worldRoll(i)` ne sceglie una diversa dalla precedente, `worldApply(i)` ridisegna terreno (`drawGround`, motivi dunes/cracks/lava/icecrack/patches/veins/speck), sfondo (`buildProps` con `WV.mix`, `pk`, `ps`, `px`), bordi (`bdLayer` con tag: conteggi `WV.bd[tag]`, altezze `WV.h[tag]`; tag preceduto da `=` = conteggio già scalato per layer accoppiati), nebbia, luci, sole, astro/anello e tinta (casuali solo se `WV.rnd`).
 - Chiamata in `startCycle`: al primo giro dentro l'intro, poi a ogni giro con dissolvenza dal nero. Il banner mostra `Giro N · <zona>`. Menu e selezione pianeta usano `WV0` (zona base).

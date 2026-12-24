@@ -54,13 +54,13 @@ const RGP={
   ic:'<path d="M12 3c3 4 4.500 6.300 4.500 8.700a4.500 4.500 0 0 1-9 0C7.500 9.300 9 7 12 3z"/><path d="M4 21c.5-3 2-4.500 4-5M20 21c-.5-3-2-4.500-4-5M3 21h18"/>'},
 };
 const RGM={
- calmo:{hp:.85,dmg:.9,coin:.85,c:'ok',n:['GIRO CALMO','CALM LOOP'],d:['essenze −15%','essence −15%']},
- normale:{hp:1,dmg:1,coin:1,c:'',n:['GIRO NORMALE','NORMAL LOOP'],d:['','']},
- duro:{hp:1.18,dmg:1.18,coin:1.5,c:'bad',n:['GIRO DURO','HARD LOOP'],d:['essenze +50%','essence +50%']},
+ calmo:{hp:.85,dmg:.9,coin:.85,c:'ok',n:['TRATTO CALMO','CALM STRETCH'],d:['essenze −15%','essence −15%']},
+ normale:{hp:1,dmg:1,coin:1,c:'',n:['TRATTO NORMALE','NORMAL STRETCH'],d:['','']},
+ duro:{hp:1.18,dmg:1.18,coin:1.5,c:'bad',n:['TRATTO DURO','HARD STRETCH'],d:['essenze +50%','essence +50%']},
 };
 //@@CODE
 /* ================= ROGUELITE =================
- Una corsa = RGN giri su un pianeta; il boss dell'Ascesa (giro 5) la chiude con la vittoria. Armi, oggetti ed essenze vivono solo nella corsa
+ Una corsa = 9-11 tappe estratte su un pianeta (src_path.js); il boss asceso la chiude con la vittoria. RGN = livelli di difficolta' (cycle 0..4). Armi, oggetti ed essenze vivono solo nella corsa
  (run.it = oggetti, run.pl = incontri del giro, run.md = tono del giro); restano i pianeti e il catalogo SV.fd.
  Il danno degli oggetti e' in unita' rgU() = vita dei nemici del giro: conta quanto l'arma con qualunque arma e a ogni giro, e parte a tempo
  (mai a ogni colpo), cosi' le armi a raffica non lo moltiplicano e il numero di proiettili resta limitato. */
@@ -264,24 +264,24 @@ const rgArms=()=>WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k)).so
  rgPlan estrae a inizio giro quanti incontri ci sono (0-2), quando, se sono un arco solo o due affiancati, e cosa contengono: sta in run.pl, quindi
  chiudere e riaprire il gioco non cambia niente. I pesi guardano come stai messo (vita, arma, essenze, ultimo incontro). Per entrare si guida sotto
  l'arco, per ignorarlo si passa di fianco: le pause a meta' giro sono sempre una scelta del giocatore. */
-function rgPlan(){if(!run)return;RG.ei=0;rgArcOff();if(run.pl&&run.pl.c===cycle)return;const c=cycle,noW=!rgWeapon(),f=hp/maxHP(),last=run.lastEv||'';
- run.clean=c>0&&!RX.bh;RX.bh=0;RX.feather=1;const inf=run.inf;run.inf=0;
- run.md=c===0||c>=RGN-1?'normale':Math.random()<.22?'calmo':Math.random()<.42?'duro':'normale';
+function rgPlan(){if(!run)return;RG.ei=0;rgArcOff();if(run.pl&&run.pl.c===run.si)return;const kd=ptSt().k,rd=kd==='strada',fst=rd&&!run.st1,c=cycle,noW=!rgWeapon(),f=hp/maxHP(),last=run.lastEv||'';
+ if(run.si%2===0)RX.feather=1;const inf=rd&&run.inf;if(rd){run.inf=0;run.st1=1}
+ run.md=!(rd||kd==='agguato')||c===0||c>=RGN-1?'normale':Math.random()<.22?'calmo':Math.random()<.42?'duro':'normale';
  const w=id=>(id===last?.35:1)*(id==='armeria'?(noW?3:.8+Math.min(.8,SV.coins/(900*PL.coin))):id==='santuario'?(f<.5?2:f<.75?1.2:.7):id==='patto'?(c===0||(run.mh||0)>=.5?0:run.clean?1.7:.35):id==='sfida'?(c===0?.6:1):.6);
- let n=c===0?1:RG.dry?Math.random()<.3?2:1:Math.random()<.22?0:Math.random()<.35?2:1;if(inf)n=2;RG.dry=n===0?1:0;const used=[],ev=[],sl=[.2,.46,.7].sort(()=>Math.random()-.5);
+ let n=!rd?0:fst?1:Math.random()<.45?2:1;if(inf)n=2;if(rd)RG.dry=n===0?1:0;const used=[],ev=[],sl=[.2,.46,.7].sort(()=>Math.random()-.5);
  const draw=()=>{const p=Object.keys(RGP).filter(k=>!used.includes(k));let s=0;for(const k of p)s+=w(k);let q=Math.random()*s;for(const k of p)if(w(k)>0&&(q-=w(k))<0){used.push(k);return k}const k=p[p.length-1];used.push(k);return k};
  const mk=id=>({id,v:id==='caduti'?Math.round(130*PL.coin*(1+.25*c)/5)*5:0,L:id==='armeria'?rgArms():id==='santuario'?rgDraw(5):id==='patto'?rxPactIds(2):null});
- for(let i=0;i<n;i++){const a=[];if(c===0&&noW){used.push('armeria');a.push(mk('armeria'))}else a.push(mk(draw()));if(used.length<Object.keys(RGP).length&&(inf||Math.random()<(c===0?.5:.4)))a.push(mk(draw()));ev.push({t:sl[i]+rnd(-.03,.03),a:a.sort(()=>Math.random()-.5)})}
- if(c===0)ev[0].t=rnd(.55,.68);/* al primo giro servono le essenze per comprare */
- ev.sort((a,b)=>a.t-b.t);const g=c===0?rnd(.2,.3):sl[2]+rnd(-.03,.03);run.pl={c,g,ev};if(used.length)run.lastEv=used[used.length-1];run.pl.inf=inf?1:0;run.pl.nu=rint(6,10)+(c>=RGN-1?rint(2,3):0)}
+ for(let i=0;i<n;i++){const a=[];if(fst&&noW){used.push('armeria');a.push(mk('armeria'))}else a.push(mk(draw()));if(used.length<Object.keys(RGP).length&&(inf||Math.random()<(fst?.5:.4)))a.push(mk(draw()));ev.push({t:sl[i]+rnd(-.03,.03),a:a.sort(()=>Math.random()-.5)})}
+ if(fst)ev[0].t=rnd(.55,.68);/* al primo giro servono le essenze per comprare */
+ ev.sort((a,b)=>a.t-b.t);const g=fst?rnd(.2,.3):sl[2]+rnd(-.03,.03);run.pl={c:run.si,g,ev};if(used.length)run.lastEv=used[used.length-1];run.pl.inf=inf?1:0;run.pl.nu=rint(6,10)+(ptFinal()?rint(2,3):0)}
 /* archi: gli stessi modelli di rgPed 'bivio', in pool per tipo di luogo */
 const RGK=[];
 function rgArcOff(){for(const a of RG.arc)rgArcFree(a);RG.arc.length=0}
 function rgArcFree(a){a.p.on=0;a.p.g.visible=false}
 function rgArc(d,x){let p=RGK.find(q=>!q.on&&q.id===d.id);if(!p){p=rgPed(x,-62,'bivio',RGP[d.id].col);p.id=d.id;p.g.scale.setScalar(1);p.it.scale.setScalar(1.25);p.li.scale.set(1.5,1.7,1.5);p.li.position.y=1.3;p.li.material.color.setHex(RGP[d.id].col);p.li.material.opacity=.26;p.li.visible=true;rgModel({k:'route',id:d.id},p.it);RGK.push(p);scene.add(p.g);btReg(p.g)}
  p.on=1;p.g.visible=true;p.g.position.set(x,0,-62);p.rm.color.setHex(RGP[d.id].col).multiplyScalar(1.1);RG.arc.push({p,x,z:-62,d})}
-function rgRoad(dt){const P=run.pl;if(!P||TUT.on)return;const e=P.ev[RG.ei];
- if(e&&!RG.arc.length&&phaseT>runLen*e.t){if(RX.sf||branchT>0||gate.visible&&gate.position.z<-20)e.t+=.02;else if(phaseT>runLen-4)RG.ei++;else{RG.ei++;const two=e.a.length>1,m=[-1.6,0,1.6][rint(0,2)];e.a.forEach((d,i)=>rgArc(d,two?(i?1.6:-1.6):m));RG.said=0;SND.rg('show')}}
+function rgRoad(dt){const P=run.pl;if(!P||TUT.on||PT.k!=='strada'||(PT.step>0||PT.sec&&PT.sec.on)&&!RG.arc.length)return;const e=P.ev[RG.ei];
+ if(e&&!RG.arc.length&&phaseT>runLen*e.t){if(RX.sf||branchT>0||gate.visible&&gate.position.z<-20)e.t+=.02;else if(phaseT>runLen-9)RG.ei++;else{RG.ei++;const two=e.a.length>1,m=[-1.6,0,1.6][rint(0,2)];e.a.forEach((d,i)=>rgArc(d,two?(i?1.6:-1.6):m));RG.said=0;SND.rg('show')}}
  if(!RG.arc.length)return;let out=1;
  for(const a of RG.arc){const pz=a.z;a.z+=S*dt;a.p.g.position.z=a.z;const it=a.p.it;it.rotation.y+=dt*1.1;it.position.y=a.p.hy+Math.sin(T*2+a.x)*.08;
   for(const q of enemies)if(!q.dead&&!q.d.crate&&!q.d.boss&&!q.gnud&&q.z<-38&&q.z>a.z-1&&q.z<a.z+14&&Math.abs(q.x-a.x)<.8){q.gnud=1;q.x=q.bx=a.x+(a.x>0||a.x===0&&q.t%2<1?-1.6:1.6)}
@@ -300,8 +300,8 @@ function rgRumor(){const have=(run&&run.it||[]).concat(run&&run.ac?run.ac.id:[])
  return pick([$t(`${a} e ${b} insieme... ho sentito dire che sono forti. Io non ho detto niente.`,`${a} and ${b} together... I’ve heard they’re strong. You didn’t hear it from me.`),$t(`Un cliente aveva ${a} e ${b}. Non è più tornato a comprare: non gli serviva altro.`,`A customer had ${a} and ${b}. Never came back to shop: he needed nothing else.`)])}
 /* ---------- flusso ---------- */
 /* dopo il boss (fase exit): 1 oggetto su 3 */
-function rgReward(){RG.got=cycle;const ids=rgDraw(3);if(!ids.length)return;
- rgPick({kind:'premio',k:$t(`BOTTINO DEL BOSS · GIRO ${cycle+1} DI ${RGN}`,`BOSS LOOT · LOOP ${cycle+1} OF ${RGN}`),t:$t('Scegli un oggetto','Choose an item'),list:rgItems(ids),ok:o=>{rgStageOff();rgGive(o.id);state='play';show(null);ui('hud').hidden=false;camMode='shop';camK=2.2;phaseT=Math.max(phaseT,1)}})}
+function rgReward(){RG.got=run.si;const ids=rgDraw(3);if(!ids.length)return;
+ rgPick({kind:'premio',k:PT.k==='arena'?$t('BOTTINO DELL’ARENA','ARENA LOOT'):$t('BOTTINO DEL BOSS','BOSS LOOT'),t:$t('Scegli un oggetto','Choose an item'),list:rgItems(ids),ok:o=>{rgStageOff();rgGive(o.id);state='play';show(null);ui('hud').hidden=false;const z=ptNx()&&ptNx().k==='zarko';camMode=z?'shop':'game';camK=z?2.2:5;phaseT=Math.max(phaseT,1.2)}})}
 /* luogo a meta' giro: d = incontro estratto da rgPlan (L = armi o oggetti gia' scelti) */
 function rgPlace(id,d){clearWorld();PP.fade=1;const L0=d&&d.L;
  if(id==='armeria'){const L=rgWeapons(L0||rgArms());
@@ -309,7 +309,7 @@ function rgPlace(id,d){clearWorld();PP.fade=1;const L0=d&&d.L;
  else{const m=maxHP(),g=Math.round(Math.min(m-hp,m*.4));hp=Math.min(m,hp+g);let ids=(L0||rgDraw(3)).filter(k=>RGI[k]&&!rgHas(k)).slice(0,3);if(ids.length<3)ids=ids.concat(rgDraw(3-ids.length,ids));if(!ids.length){rgBack();return}
   rgPick({kind:'santuario',k:g>0?$t(`SANTUARIO CELESTE · +${g} PV`,`CELESTIAL SHRINE · +${g} HP`):$t('SANTUARIO CELESTE · VITA PIENA','CELESTIAL SHRINE · FULL HEALTH'),t:$t('Accetta una benedizione','Accept a blessing'),list:rgItems(ids),ok:o=>{rgGive(o.id);rgBack()}})}}
 /* giro successivo */
-function rgNext(){rgStageOff();clearWorld();R.g.visible=true;tS=0;cycle++;startCycle();S=0;PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}
+function rgNext(){rgStageOff();clearWorld();R.g.visible=true;tS=0;ptEnter(run.si+1,'cut');S=0;PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}
 /* fine: vittoria dopo il boss dell'Ascesa */
 function rgWin(){SV.wins=(SV.wins||0)+1;rkFeat('win',1);gameOver('win')}
 /* catalogo della base: cio' che si puo' trovare in corsa (SV.fd = gia' trovati) */

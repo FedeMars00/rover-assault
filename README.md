@@ -1,6 +1,6 @@
 # Rover Assault
 
-Sparatutto arcade 3D per telefono, giocabile direttamente nel browser. Guidi un rover cingolato che avanza da solo: tieni premuto per sparare e trascina per cambiare corsia. Ogni giro è fatto di una corsa, un'arena con boss finale e una sosta al chiosco del mercante Zarko.
+Sparatutto arcade 3D per telefono, giocabile direttamente nel browser. Guidi un rover cingolato che avanza da solo: tieni premuto per sparare e trascina per cambiare corsia. Ogni corsa mescola tappe diverse: strade, imboscate, inseguimenti, ponti che crollano, guardiani, tre boss e le soste dal mercante Zarko.
 
 ## Giocare subito (GitHub Pages)
 
@@ -14,14 +14,17 @@ Si gioca meglio da telefono. Serve la connessione: three.js viene caricato da cd
 ## Come si gioca
 
 - **Tieni premuto:** spari. **Trascina:** sposti il rover tra le 5 corsie.
-- **Una corsa** è un pianeta in 5 giri: strada, arena col boss, sosta da Zarko. Il boss del quinto giro chiude la corsa con la vittoria.
+- **Una corsa** è un pianeta in 9-11 tappe estratte a caso, mai nello stesso ordine: tre boss, due o tre soste da Zarko, qualche bivio e, a volte, una zona segreta. Il terzo boss chiude la corsa con la vittoria.
+- **La barra in alto** mostra quanto manca al finale. Orme, fumo e luci lontane annunciano la tappa dopo.
 - **Se perdi, perdi tutto quello che avevi raccolto:** armi, oggetti ed essenze. Restano i nuclei e gli sblocchi.
 - **Archi sulla strada:** passaci sotto per entrare (armeria, santuario, sfida, patto oscuro, campo dei caduti), di fianco per ignorarli.
 - **Cerchi e strisce rosse:** pericolo in arrivo, cambia corsia.
+- **Doppio tocco** durante l'evoluzione di un'arma: salta alla fine dell'animazione.
 
 ## Contenuti
 
 - **5 pianeti:** Ferrox, Nivalis, Viridia, Pyros e Umbra, ognuno con nemici, boss, colonna sonora e zone proprie.
+- **30 zone** (6 per pianeta) che si alternano mentre guidi, 5 creature che ti inseguono, 5 guardiani e un attacco spettacolare per ogni boss.
 - **50 oggetti** che cambiano le regole (42 passivi, 8 attivi), 5 poteri del patto oscuro e 44 combinazioni.
 - **7 trasformazioni:** tre oggetti della stessa famiglia cambiano aspetto e potere del rover.
 - **6 rover** con potere, difetto e oggetto iniziale, da sbloccare con le imprese.

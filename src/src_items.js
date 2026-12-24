@@ -52,7 +52,7 @@ Object.assign(RGI,{
   ic:'<path d="M3 7h18v13H3zM3 11h18M3 15.500h18M9 7V4h6v3"/>'},
  campana:{f:'c',col:0xe8c060,w:1,p:180,n:['Campana del silenzio','Bell of Silence'],d:['All’inizio di ogni ondata e di ogni boss un rintocco stordisce tutti.','At the start of every wave and boss a toll stuns everyone.'],q:['Suona per loro.','It tolls for them.'],
   ic:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21.500h4M12 5V2.500"/>'},
- piuma:{f:'c',col:0xf4f0ff,w:.9,p:190,n:['Piuma d’angelo','Angel Feather'],d:['Il primo colpo di ogni giro non ti fa niente.','The first hit of every loop does nothing to you.'],q:['Di quale angelo, meglio non saperlo.','Which angel? Better not to ask.'],
+ piuma:{f:'c',col:0xf4f0ff,w:.9,p:190,n:['Piuma d’angelo','Angel Feather'],d:['Il primo colpo di ogni coppia di tappe non ti fa niente.','The first hit in every two stages does nothing to you.'],q:['Di quale angelo, meglio non saperlo.','Which angel? Better not to ask.'],
   ic:'<path d="M20 4C12 4 6 9 5.500 18.500M20 4c.5 7-4 12-12 12M4 21l1.500-2.500M10 11l5-.5M8.500 14l4 0"/>'},
  seme:{f:'c',col:0x7dffb0,w:.9,p:200,n:['Seme di stella','Star Seed'],d:['Sboccia ogni 10 secondi senza farti colpire: ti ripara e investe i nemici.','Blooms every 10 seconds you avoid damage: repairs you and blasts enemies.'],q:['Cresce solo con chi sta attento.','It only grows for the careful.'],
   ic:'<path d="M12 21v-8M12 13c-5 0-7-3-7-8 5 0 7 3 7 8zM12 15c4 0 6-2.500 6-6.500-4 0-6 2.500-6 6.500z"/><path d="M8 21h8"/>'},

@@ -64,7 +64,7 @@ function axStatus(e,dt,vz){
  if(e.dot){const d=e.dot;d.t-=dt;d.acc+=dt;if(Math.random()<dt*16)FXG.add({x:e.x+rnd(-.35,.35),y:e.y+rnd(0,.7),z:e.z+rnd(-.3,.3),vx:0,vy:rnd(1,2.2),vz:0,drag:1,life:rnd(.25,.45),s0:.1,s1:0,c:CC(Math.random()<.5?d.col:0xffffff),scroll:1});
   if(d.acc>=.25){d.acc-=.25;hitE(e,d.dps*.25,d.wid)}if(d.t<=0)e.dot=null}
  if(e.zcd>0)e.zcd-=dt;
- if(e.kb>.05){e.z-=e.kb*dt;e.kb=damp(e.kb,0,5,dt)}
+ if(e.kb>.05){if(e.d.boss)e.kb=0;/* i boss non arretrano: spinti oltre la portata non si potevano piu' colpire */if(e.z>-42)e.z-=e.kb*dt;e.kb=damp(e.kb,0,5,dt)}
  return vz;
 }
 function axTint(e,m){const b=m.userData.b.emissive;if(e.fl>0)b.setRGB(.9,.85,.8);else if(e.slow>0)b.setRGB(.06,.24,.34);else if(e.dot){const c=CC(e.dot.col);b.setRGB(c.r*.3,c.g*.3,c.b*.3)}else if(e.sh)b.setRGB(.18,.02,.3);else if(e.elite)b.setRGB(.28,.2,0);else b.setRGB(0,0,0)}
@@ -118,7 +118,7 @@ function axAcidLand(s){const L=s.L,r=L>=5?1.6:1.15;
  SND.ax('acid',s.x,s.z)}
 /* gittata minima nell'arena: le armi corte (fiamma, doppietta, criogeno, mine) arrivano sempre al boss o, prima di lui, al nemico piu' vicino:
    torrette e occhi stanno fermi in fondo e senza questo l'ondata non finiva mai. 0 = fuori dall'arena */
-function axBD(){if(phase!=='arena')return 0;let d=1e9;for(const e of enemies){if(!axOk(e)||e.d.crate)continue;const q=Math.max(0,-e.z-e.d.r*.5);if(e.d.boss)return q;if(q<d)d=q}return d>40?0:d}
+function axBD(){if(phase!=='arena'&&!(PT.foe&&foAlive()))return 0;let d=1e9;for(const e of enemies){if(!axOk(e)||e.d.crate)continue;const q=Math.max(0,-e.z-e.d.r*.5);if(e.d.boss)return q;if(q<d)d=q}return d>40?0:d}
 function axMineLand(s){s.fn=axMine;s.arm=.35;s.life=7.5;s.y=.1;s.m.rotation.set(0,rnd(0,6),0);fx.ring(s.x,.06,s.z,0xff2a2a,1.2,.3);fx.smoke(s.x,.2,s.z,PL.dust,3,.4);SND.ax('mineSet',s.x,s.z);return false}
 function axMine(s,dt){if(phase==='run'||phase==='toArena')s.z+=S*dt;s.arm-=dt;s.t2=(s.t2||0)+dt;const L=s.m.userData.light;if(L)L.scale.setScalar(s.arm>0?.08:(Math.sin(s.t2*(s.life<2?30:10))>0?.26:.08));
  let go=s.life<.05||s.z>3;if(s.arm<=0&&!go)for(const e of enemies)if(axOk(e)&&!e.d.crate&&e.y<1.8&&Math.hypot(e.x-s.x,e.z-s.z)<1.1+e.d.r){go=true;break}

@@ -3,9 +3,9 @@
 /* ================= MERCANTE ZARKO: dialoghi, anteprima, fedeltà, scorte ================= */
 const ZBD={
  scudo:{name:'Scudo d’emergenza',desc:'Riparti con uno scudo che assorbe i colpi',price:110,col:0xffd76a},
- oro:{name:'Patto d’essenza',desc:'I nemici distrutti valgono ×1,5 essenze per tutto il prossimo giro',price:150,col:0xcbb8ff},
+ oro:{name:'Patto d’essenza',desc:'I nemici distrutti valgono ×1,5 essenze fino alla prossima sosta',price:150,col:0xcbb8ff},
  kit:{name:'Kit di salvataggio',desc:'Sotto il 20% di salute ti ripara del 40%, una volta',price:130,col:0x7dffb0},
- over:{name:'Overclock',desc:'Cadenza di fuoco +25% per tutto il prossimo giro',price:170,col:0xff6ec7},
+ over:{name:'Overclock',desc:'Cadenza di fuoco +25% fino alla prossima sosta',price:170,col:0xff6ec7},
 };
 Object.assign(ICON,{
  scudo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v8M8 12h8"/></svg>',
@@ -18,7 +18,7 @@ Object.assign(ICON,{
    Ogni elenco e' una scelta casuale che evita le ultime frasi dette (zPick). */
 const ZK={
  first:['Benvenuto a bordo! Sono Zarko, mercante stellare. Tocca un oggetto e te lo metto sul bancone.',
-  'Le scorte, come lo scudo, valgono per tutto il giro dopo. Gli oggetti ti restano fino alla fine della corsa.',
+  'Le scorte, come lo scudo, valgono fino alla prossima sosta. Gli oggetti ti restano fino alla fine della corsa.',
   'Più spendi, più sconto ti faccio. Lo so: sono troppo buono per questo mestiere.'],
  /* prima sosta su ogni pianeta: cosa aspettarsi dai nemici del posto */
  plFirst:['Ferrox, la vecchia miniera Halvar. Le macchine lavorano ancora: solo che adesso lavorano contro di te.',
@@ -42,8 +42,8 @@ const ZK={
   ['Nel vuoto nessuno ti sente contrattare. Meglio così.','Umbra mi fa venire i brividi alla coda. Compra in fretta!','Qui persino le ombre hanno debiti con me.',
    'Parla piano: su Umbra anche il silenzio ascolta.','Ho acceso tutte le lucine. Il buio di Umbra le odia, io le adoro.',
    'Qualcosa mi ha fatto l’occhiolino dal vuoto. Spero fosse un cliente.','Su Umbra i conti tornano sempre. Anche quando non dovrebbero.','Le ombre qui hanno fame. Io ho merce. Coincidenze.']],
- /* una battuta per zona: il mondo cambia a ogni giro, Zarko se ne accorge */
- zone:{'Dune di ruggine':'Le dune di ruggine cantano col vento. Stonate, ma cantano.','Canyon rosso':'Nel canyon rosso l’eco ripete i prezzi. Due volte. Comodo, no?',
+ /* una battuta per zona: Zarko si accorge di dove siete */
+ zone:{'Fonderia sepolta':'La fonderia sepolta cola ancora metallo. Per chi, non si sa. Io non chiedo.','Ponte dei relitti':'Sotto i relitti, occhio alla testa. Io ci ho perso un’insegna.','Lago sottile':'Ghiaccio sottile. Io peso poco. Tu, meno poco.','Grotta dell’aurora':'Un’aurora dentro una grotta. Non chiedermi come. L’ingresso è gratis, per ora.','Radici giganti':'Quelle radici c’erano prima della strada. E ci saranno dopo.','Palude luminosa':'Nella palude brilla tutto. Anche quello che ti vuole mangiare.','Orlo del cratere':'Siamo sull’orlo del cratere. Vista splendida, assicurazione pessima.','Foresta di cenere':'Era una foresta. Adesso è un ricordo con le radici.','Mare capovolto':'Il mare è di sopra. Se piove, è un problema.','Pioggia di stelle':'Esprimi un desiderio. Io chiedo sempre clienti.','Dune di ruggine':'Le dune di ruggine cantano col vento. Stonate, ma cantano.','Canyon rosso':'Nel canyon rosso l’eco ripete i prezzi. Due volte. Comodo, no?',
   'Cimitero di rottami':'Il cimitero di rottami: metà della mia merce viene da qui. L’altra metà ci finirà.','Tempesta di sabbia':'Con questa tempesta non vedi a due corsie. Tieni gli occhi sui cerchi rossi.',
   'Distese di brina':'Le distese di brina sembrano tranquille. Sembrano.','Bufera':'Bufera! Ho legato il bancone al ponte. E me al bancone.',
   'Ghiacciaio':'Il ghiacciaio scricchiola. Non è un buon segno, ma fa atmosfera.','Bosco di ghiaccioli':'Nel bosco di ghiaccioli ogni ramo è una lancia. Guida dritto.',
@@ -73,12 +73,12 @@ const ZK={
   buio:'Hai ancora il buio negli occhi? Strizza i fari, passa.',cenere:'Sei coperto di cenere. Ti presto uno straccio? No, si vende anche quello.',abbaglio:'Sei ancora abbagliato. Guardami bene: sono io, Zarko. Il bello.'},
  rich:['Quante essenze! Ti brillano perfino i cingoli.','Con tutta quella luce addosso potresti comprarti mezzo negozio. Comincia dalla metà migliore.','{essenze} essenze? Ti stendo il tappeto rosso. Si paga a parte.'],
  broke:['Sei spento, cingolato: neanche un’essenza. Guardare è gratis, almeno per oggi.','Con {essenze} essenze non ti vendo nemmeno il bicchiere vuoto. Ma puoi guardare.'],
- vet:['Giro {giro} e sei ancora tutto intero. Comincio a credere in te.','Al giro {giro} i clienti di solito sono rottami. Tu no. Interessante.','Giro {giro}! Sei diventato un cliente abituale. I nemici pure, a quanto pare.'],
+ vet:['{giro} della strada e sei ancora tutto intero. Comincio a credere in te.','Al {giro} i clienti di solito sono rottami. Tu no. Interessante.','{giro}! Sei diventato un cliente abituale. I nemici pure, a quanto pare.'],
  noArmor:['Ancora col rover di serie? Nell’hangar ne hai altri, falli uscire!','Quel rover è affidabile. Come una lattina con i cingoli.'],
  homeArmor:['{armatura}! Quel rover è nato su questo pianeta. Hai gusto.','Con {armatura} qui sei di casa. Io invece sono di passaggio.'],
  maxW:['La tua {arma} è al massimo. Più di così serve solo una buona mira.','{arma} al Lv.10: un’opera d’arte. Peccato non avertela venduta io.'],
  onlyBlaster:['Ancora col blaster? Ti voglio bene, ma passa dall’armeria.','Il blaster è un classico. Anche le fionde lo erano.'],
- imp:['Senti quel ronzio? Al prossimo giro {boss} si mette l’aureola. Rossa. Non è mai un buon segno.','Giro dell’Ascesa in arrivo: il boss torna più cattivo, più grosso e con un anello che pulsa sulla testa. Preparati bene.'],
+ imp:['Senti quel ronzio? In fondo alla strada {boss} si mette l’aureola. Rossa. Non è mai un buon segno.','Il finale è vicino: il boss torna più cattivo, più grosso e con un anello che pulsa sulla testa. Preparati bene.'],
  impRoute:['Batti il boss asceso e ti si apre la rotta per il prossimo pianeta. Ma prima riparati: i rottami non comprano niente.'],
  impWin:['L’hai fatto. L’aureola si è spenta e il cielo è tornato del suo colore. Quasi.','Boss asceso a terra! Ho sentito l’onda d’urto fin qui: mi sono caduti tre bicchieri.'],
  fin:['L’hai riportata tra le stelle. Il cielo di Umbra è muto, per la prima volta. Io... io ti offro tutto il bancone. Quasi tutto.','Fine del viaggio? Macché. Le stelle non stanno mai ferme a lungo. Ma stasera, solo per stasera, hai vinto tu.'],
@@ -87,7 +87,7 @@ const ZK={
  /* oggetti: piu' frasi per oggetto */
  pitch:{ventaglio:['Il Ventaglio copre tutte le corsie. Ideale contro gli sciami.','Cinque colpi a ventaglio: nessuno sciame scappa.'],
   perforante:['Il Perforante trapassa intere colonne di nemici.','Mettili in fila e il Perforante fa il resto. È il suo hobby.'],
-  drone:['Un piccolo amico volante: un drone, due al Lv.10!','Decolla da solo all’inizio di ogni giro, senza munizioni. Che compagnia!'],
+  drone:['Un piccolo amico volante: un drone, due al Lv.10!','Decolla da solo appena parti, senza munizioni. Che compagnia!'],
   mortaio:['Granate ad arco, perfette contro chi si nasconde.','Il Mortaio colpisce dall’alto. I corazzati odiano le sorprese.'],
   ricerca:['I missili Ricerca trovano il bersaglio anche se ti distrai.','Spara e pensa ad altro: i Ricerca hanno più mira di te. Senza offesa.'],
   criogeno:['Il Criogeno congela tutto. Anche le mie battute.','Rallenta i nemici e li fa fragili. Freddo ma efficace, come me di mattina.'],
@@ -112,9 +112,9 @@ const ZK={
   info:['So cosa c’è più avanti. E so quanto vale saperlo.','Ho un cugino che pattuglia quella strada. Parla molto.'],
   gadget:['La chiave apre i varchi verso le diramazioni, dove i nemici valgono il triplo.','Più essenze e più rischi oltre il varco. Una chiave, un pianeta.'],
   scudo:['Uno scudo di riserva. Per quando le cose si mettono male.','Riparti già protetto. I primi colpi rimbalzano, tu sorridi.'],
-  oro:['Firma qui e ogni essenza varrà di più. Fidati di un rettile.','Patto d’essenza: ×1,5 per tutto il giro. Il patto più onesto che firmerai oggi.'],
+  oro:['Firma qui e ogni essenza varrà di più. Fidati di un rettile.','Patto d’essenza: ×1,5 fino alla prossima sosta. Il patto più onesto che firmerai oggi.'],
   kit:['Il Kit ti salva una volta. Una sola, non abusarne.','Sotto il 20% di salute ti rimette in piedi. Come un amico, ma automatico.'],
-  over:['Overclock: i circuiti scottano, ma che cadenza!','Cadenza +25% per un giro intero. I tuoi grilletti mi ringrazieranno.']},
+  over:['Overclock: i circuiti scottano, ma che cadenza!','Cadenza +25% fino alla prossima sosta. I tuoi grilletti mi ringrazieranno.']},
  pitchSale:['E oggi è in offerta, solo per te. Più o meno.','Questo è scontato del 30%. Mia madre piangerebbe.','In offerta! Prendilo prima che cambi idea.'],
  pitchHome:['Viene proprio da {pianeta}: qui funziona alla grande.','Merce del posto: su {pianeta} gioca in casa.'],
  /* acquisti */
@@ -127,7 +127,7 @@ const ZK={
   heal:['Ecco fatto: come appena uscito di fabbrica.','Ti ho rimesso in piedi. Sui cingoli, per essere precisi.','Lamiere lisce e bulloni stretti. Non rovinarle subito.'],
   info:['Non l’hai saputo da me.','Occhi aperti: due incontri, quattro archi. Scegli bene.'],
   gadget:['Con quella chiave nessun varco ti fermerà.','Chiave in tasca: quando vedi il varco verde, entraci.'],
-  boost:['Scorta caricata. Si attiva appena riparti.','Pronta per il prossimo giro. Te ne accorgerai.']},
+  boost:['Scorta caricata. Si attiva appena riparti.','Pronta per la strada. Te ne accorgerai.']},
  big:['Che acquisto! Stasera il mio cocktail avrà l’ombrellino.','Grazie! Con questo ci pago la manutenzione dell’astronave. E una lente nuova per gli occhialoni.'],
  lastCoins:['Ti restano {essenze} essenze. Coraggioso. O incosciente.','Hai speso quasi tutto. Mi piaci, cingolato.'],
  poor:['Niente essenze, niente merce. Le regole sono regole.','Il tuo serbatoio è a secco di essenze, cingolato.','Ti mancano {manca} essenze. I nemici là fuori ne sono pieni.',
@@ -153,7 +153,7 @@ const ZK={
   'La tendina a lato mette in pausa: dentro ci sono le armi e gli oggetti che hai.','Le armi crescono sparando: più colpi a segno, più livelli.',
   'Al Lv.5 e al Lv.10 ogni arma si evolve. Vale la pena insistere.','Certi oggetti insieme fanno scintille. Se vedi scritto COMBO, pensaci.',
   'I nemici distrutti dagli oggetti fanno crescere la tua arma lo stesso.','Lo scudo d’emergenza si ricarica solo qui. Pensaci prima del boss.',
-  'Ogni nemico che distruggi ti lascia la sua essenza. Se ti sbatte addosso, no.','Il giro duro rende di più: +50% essenze. Se sei messo bene, conviene.',
+  'Ogni nemico che distruggi ti lascia la sua essenza. Se ti sbatte addosso, no.','I tratti duri rendono di più: +50% essenze. Se sei messo bene, conviene.',
   'Più spendi da me, più sconto ottieni. È la mia unica debolezza.','Se ti colpisce qualcosa di strano, guarda in basso a sinistra: c’è scritto cosa ti ha fatto.'],
  chat:['Mio nipote voleva fare il mercante. Ora fa il pilota. Gli ho venduto io la nave, ovviamente.','Gli occhialoni? Li porto da quando ho parcheggiato in un anello di asteroidi. Lui era più duro.',
   'Sai perché ho la camicia a fiori? Perché le macchie di olio non si vedono.','Una volta ho venduto un buco nero a un buco nero. Non ha più pagato.',
@@ -164,7 +164,7 @@ const ZK={
  bye:['Buona caccia, cingolato!','Torna vivo: i clienti morti non pagano.','Ci vediamo alla prossima sosta!','Vai e fai rumore. Io conto le essenze.','Accendi i motori. E ricordati di me a ogni nemico che cade.'],
  byeLow:['Riparti così malconcio? Coraggioso. Io avrei comprato la riparazione.','Vai pure, ma la salute è bassa. Non dire che non te l’avevo detto.'],
  byeDry:['Riparti con un’arma scarica? Fidati: torna indietro e ricarica.'],
- byeBoost:['Scorte caricate: il prossimo giro parti avvantaggiato.','Con quello che hai preso, il prossimo giro sarà una passeggiata. Quasi.'],
+ byeBoost:['Scorte caricate: riparti avvantaggiato.','Con quello che hai preso, il prossimo tratto sarà una passeggiata. Quasi.'],
  poke:['Ehi, non toccare la merce! Ah, sei tu.','Uno sconto? No. Ma grazie per aver chiesto.','La coda? Ricresce, grazie.','Mi fai il solletico alle scaglie!',
   'Sì? Hai bisogno? Il bancone è da quella parte.','Sto lucidando il bicchiere. Il cliente può aspettare. Scherzo: il cliente ha sempre ragione. Quasi.'],
  pokeMore:['Tocca ancora e ti faccio pagare il contatto.','Ok, ho capito: sono affascinante. Adesso compra qualcosa.','Hai finito? Questi occhialoni valgono più di tutta la tua scocca.'],
@@ -177,14 +177,14 @@ const ZK={
 const ZH=[];
 function zPick(a){if(!a||!a.length)return '';const ok=a.filter(t=>!ZH.includes(t)),t=pick(ok.length?ok:a);ZH.push(t);if(ZH.length>40)ZH.shift();return t}
 function zFmt(t,o){o=o||{};const w=WEAPONS[SV.sel]||WEAPONS.blaster,A=ARMORS[SV.worn];
- return t.replace(/\{(\w+)\}/g,(m,k)=>k==='boss'?BOSS[SV.planet].name:k==='zona'?wvName():k==='pianeta'?PL.name:k==='arma'?w.name:k==='armatura'?(A?A.name:$t('corazza','plating')):k==='giro'?String(cycle+1):k==='essenze'?NF(Math.floor(SV.coins)):k==='manca'?NF(Math.ceil(o.manca||0)):m)}
+ return t.replace(/\{(\w+)\}/g,(m,k)=>k==='boss'?BOSS[SV.planet].name:k==='zona'?wvName():k==='pianeta'?PL.name:k==='arma'?w.name:k==='armatura'?(A?A.name:$t('corazza','plating')):k==='giro'?ptPct(run)+'%':k==='essenze'?NF(Math.floor(SV.coins)):k==='manca'?NF(Math.ceil(o.manca||0)):m)}
 /* saluto: cio' che e' appena successo conta piu' del pianeta (boss, armi a secco, salute, stati), poi una scelta pesata */
 function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>k!=='drone'&&SV.weapons[k]);SV.zpl=SV.zpl||{};
  if(!SV.met){SV.met=1;SV.zpl[P]=1;return[ZK.first[0],'wave',[ZK.first[1]]]}
  if(!SV.zpl[P]){SV.zpl[P]=1;return[ZK.plFirst[P],'wave',[zPick(ZK.tip[P])]]}
  if(arena&&arena.bd===2&&impCyc())return[zPick(ZS.fin?ZK.fin:ZS.newP===P?ZK.impNew:ZK.impWin),'laugh']
  if(arena&&arena.bd===2&&Math.random()<.85)return[zPick(ZK.boss[P]),'laugh']
- if((cycle+2)%IMPG===0&&Math.random()<.8)return[zPick(P===SV.planets-1&&SV.planets<PLANETS.length&&Math.random()<.5?ZK.impRoute:ZK.imp),'think']
+ if(ptLeft()===1&&Math.random()<.8)return[zPick(P===SV.planets-1&&SV.planets<PLANETS.length&&Math.random()<.5?ZK.impRoute:ZK.imp),'think']
  if(own.length&&own.every(k=>broken(k)))return[zPick(ZK.dry),'sad']
  if(hp<maxHP()*.18)return[zPick(ZK.crit),'sad']
  if(cur&&SV.sel!=='drone'&&broken(SV.sel))return[zPick(ZK.dryCur),'think']
@@ -229,16 +229,16 @@ function zItems(){/* roguelite: un oggetto, cure, scorte, chiave e scanner (tutt
  const bs=Object.keys(ZBD).filter(id=>!ZB.pend[id]).sort(()=>Math.random()-.5).slice(0,1).map(id=>({k:'boost',id,name:ZBD[id].name,desc:ZBD[id].desc,base:Math.round(ZBD[id].price*.7*k),ic:id,col:ZBD[id].col,tag:$t('Scorta','Supply'),tc:'t5'}));
  const ex=[];if(!hasKey())ex.push({k:'gadget',id:'chiave',name:keyName(),desc:$t(`Apre i varchi di ${PL.name} fino a fine corsa`,`Opens the gates on ${PL.name} until the run ends`),base:Math.round(110*PL.coin),ic:'key',col:0x37e0ff,tag:$t('Chiave','Key'),tc:'t2'});
  if(!SV.scan)ex.push({k:'scanner',id:'scanner',name:GADGETS.scanner.name,desc:GADGETS.scanner.desc,base:Math.round(80*PL.coin),ic:'scan',col:0x37e0ff,tag:$t('Accessorio','Gadget'),tc:'t2'});
- if(ex.length)L.push(pick(ex));if(cycle<RGN-1)L.push({k:'info',id:'info',name:$t('Soffiata di Zarko','Zarko’s Tip'),desc:$t('Nel prossimo giro due incontri sicuri, sempre con due archi tra cui scegliere','Next loop: two guaranteed encounters, always with two arches to choose from'),base:Math.round(75*k),ic:'info',col:0xffe0a0,tag:$t('Informazione','Info'),tc:'t2'});
+ if(ex.length)L.push(pick(ex));if(run.sg.slice(run.si+1).some(s=>s.k==='strada'))L.push({k:'info',id:'info',name:$t('Soffiata di Zarko','Zarko’s Tip'),desc:$t('Nella prossima strada due incontri sicuri, sempre con due archi tra cui scegliere','On the next road: two guaranteed encounters, always with two arches to choose from'),base:Math.round(75*k),ic:'info',col:0xffe0a0,tag:$t('Informazione','Info'),tc:'t2'});
  const all=L.concat(bs),s=pick(all);if(s){s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
  return all}
 function zDet(it){
  if(it.k==='item'){const I=RGI[it.id],at=I.a?`<p><em>${$t('ATTIVO','ACTIVE')}</em>${$t(`Si usa col pulsante sotto le armi, si ricarica con ${I.a} nemici`,`Use it with the button below your weapons; ${I.a} kills recharge it`)}${run&&run.ac?'. '+$t('Sostituisce','Replaces')+' '+rgT(RGI[run.ac.id].n):''}</p>`:'',c=rgWith(it.id);return `<p>${rgT(I.q)}</p><p class="zfam">${rfCard(it.id)}</p>`+at+c.map(x=>`<p><em>COMBO</em>${rgT(RGI[x.a===it.id?x.b:x.a].n)}: ${rgT(x.d)}</p>`).join('')}
  if(it.k==='heal')return `<p><em>${$t('SALUTE','HEALTH')}</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} ${$t('su','of')} ${maxHP()}</p>`;
  if(it.k==='scanner')return $t(`<p><em>EFFETTO</em>Barra della vita sopra ogni nemico (non i boss, che l'hanno già in alto)</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>EFFECT</em>A health bar above every enemy (not bosses: theirs is already at the top)</p><p><em>WORKS</em>Until the run ends</p>`);
- if(it.k==='info')return $t(`<p><em>VALE</em>Per il prossimo giro. Scegli guidando sotto l’arco che preferisci.</p>`,`<p><em>WORKS</em>For the next loop. Choose by driving under the arch you like.</p>`);
+ if(it.k==='info')return $t(`<p><em>VALE</em>Per la prossima strada. Scegli guidando sotto l’arco che preferisci.</p>`,`<p><em>WORKS</em>For the next road. Choose by driving under the arch you like.</p>`);
  if(it.k==='gadget')return $t(`<p><em>USO</em>Attraversa il varco della diramazione: si apre e porta alla strada dove i nemici valgono il triplo</p><p><em>VALE</em>Fino alla fine della corsa</p>`,`<p><em>USE</em>Drive through the detour gate: it opens onto a road where enemies are worth triple</p><p><em>WORKS</em>Until the run ends</p>`);
- if(it.k==='boost')return $t(`<p><em>DURATA</em>Tutto il prossimo giro, dalla partenza alla prossima sosta</p>`,`<p><em>LASTS</em>The whole next loop, from the start to the next pit stop</p>`);
+ if(it.k==='boost')return $t(`<p><em>DURATA</em>Dalla partenza fino alla prossima sosta</p>`,`<p><em>LASTS</em>From departure until the next pit stop</p>`);
  return `<p>${it.desc}</p>`}
 function zItemsHTML(stagger){
  if(!shopItems.length)return `<p class="empty">${$t('Oggi il carico è vuoto.','The hold is empty today.')}</p>`;
@@ -256,8 +256,8 @@ function zClick(e){const b=e.target.closest('.buy'),card=e.target.closest('.it')
  else if(it.k==='item'){rgGive(it.id);it.done=true}
  else if(it.k==='gadget'){SV.keys[SV.planet]=1;it.done=true;toast($t(`${it.name}: ora puoi aprire i varchi di ${PL.name}`,`${it.name}: you can now open the gates on ${PL.name}`),'good')}
  else if(it.k==='scanner'){SV.scan=1;it.done=true;toast($t('Scanner tattico: ora vedi la vita dei nemici','Tactical scanner: you can now see enemy health'),'good')}
- else if(it.k==='info'){run.inf=1;it.done=true;toast($t('Soffiata: due incontri doppi nel prossimo giro','Tip: two double encounters next loop'),'good')}
- else if(it.k==='boost'){ZB.pend[it.id]=1;it.done=true;toast($t(`${it.name}: attiva dal prossimo giro`,`${it.name}: active from the next loop`),'good')}
+ else if(it.k==='info'){run.inf=1;it.done=true;toast($t('Soffiata: due incontri doppi nella prossima strada','Tip: two double encounters on the next road'),'good')}
+ else if(it.k==='boost'){ZB.pend[it.id]=1;it.done=true;toast($t(`${it.name}: attiva appena riparti`,`${it.name}: active as soon as you leave`),'good')}
  zSpend(pr);ZS.sel=i;zPreview(it,true);{/* reazione all'acquisto: potere sbloccato, colpo grosso, ultime essenze, altrimenti per tipo */
   const t=it.k==='evo'&&SV.armors[it.id]===3?zPick(ZK.buy.evo3):pr>2000*PL.coin&&Math.random()<.5?zPick(ZK.big):SV.coins<pr*.15&&SV.coins<150*PL.coin&&Math.random()<.6?zPick(ZK.lastCoins):zPick(ZK.buy[it.k]||ZK.buy.weapon);
   zSay(t,pr>2000?'laugh':'happy')}SND.mercHappy();

@@ -23,7 +23,7 @@ if(!SV.ul){SV.ul={};for(const k in SV.fd||{})if(RKU[k])SV.ul[k]=1}
 SV.nu=SV.nu||0;SV.ft=SV.ft||{};for(const id in SV.armors)if(id!=='telaio')SV.armors[id]=3;
 /* ---------- nuclei ---------- */
 function rkGain(n){if(!run||!n)return;run.nu=(run.nu||0)+n;SND.rg('ready')}
-function rkBoss(){if(!run||run.nk===cycle)return;run.nk=cycle;if(!RX.bh)rkFeat('nb',1);
+function rkBoss(){if(!run||run.nk===run.si)return;run.nk=run.si;if(!RX.bh)rkFeat('nb',1);
  const n=run.pl&&run.pl.nu||8;/* 6-10, media 8; il boss asceso 2 o 3 in piu': estratti da rgPlan, chiudere e riaprire non li cambia */
  rkGain(n);setTimeout(()=>toast($t(`Nucleo del boss: +${n} nuclei per la base`,`Boss core: +${n} cores for the base`),'good'),900)}
 function rkBank(){const r=run||SV.rs&&SV.rs.run;if(!r||!r.nu)return;SV.nu=(SV.nu||0)+r.nu;r.nuT=r.nu;r.nu=0}

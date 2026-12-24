@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rover Assault</title>
-<meta name="claude:search" content="Rover Assault is a mobile lane shooter played with one thumb: drag to steer a small tank-robot across five lanes, hold to fire, fight bosses on five pixel-dithered planets and shop at a gecko merchant between loops. Low-poly 3D with a 16-colour retro palette, in Italian and English. Similar to arcade runner shooters.">
+<meta name="claude:search" content="Rover Assault is a mobile lane shooter played with one thumb: drag to steer a small tank-robot across five lanes, hold to fire, fight bosses on five pixel-dithered planets and shop at a gecko merchant. Every run shuffles its stages: chases, ambushes, bridges, secret zones and forks in the road. Low-poly 3D with a 16-colour retro palette, in Italian and English. Similar to arcade runner shooters.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -33,8 +33,8 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=0df7456d91a5" as="script">
-<link rel="preload" href="audio.js?v=273396cc802f" as="script">
+<link rel="preload" href="game.js?v=3d30c7a58b1e" as="script">
+<link rel="preload" href="audio.js?v=b4f14a17b305" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet"></noscript>
@@ -143,7 +143,7 @@ svg{display:block}
 #topR{display:flex;gap:12px;align-items:stretch;margin-left:auto}
 #route{position:absolute;left:14px;right:14px;top:calc(var(--pt) + 74px);display:flex;align-items:center;gap:12px;padding:4px 12px 3px;--b:#fff;box-shadow:none}
 #route .rg{font-size:14px;font-weight:800;color:var(--yel);white-space:nowrap;text-shadow:2px 2px 0 var(--dred)}
-.rt{position:relative;flex:1;height:30px;margin:0 22px 0 10px}
+.rt{position:relative;flex:1;height:20px;margin:0 22px 0 10px}
 .rt::before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 6px)}
 .rf{position:absolute;left:0;top:8px;height:4px;width:100%;background:var(--cyan);transform-origin:left;transform:scaleX(0);transition:transform .25s steps(12)}
 .nd{position:absolute;top:0;transform:translateX(-50%);display:grid;justify-items:center;gap:1px}
@@ -187,6 +187,11 @@ svg{display:block}
 #bossH .bn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #bossH .half{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;opacity:.85}
 /* entrata della barra del boss (bhStep): cornice che si apre dal centro, nome che si scrive, carica, aggancio. --bs = 1,3 nell'Ascesa */
+#route .rt .fin{position:absolute;right:-6px;top:4px;width:11px;height:11px;transform:rotate(45deg);background:#000;border:2px solid var(--red)}
+#midH{position:absolute;left:50%;top:calc(var(--pt) + 82px);transform:translateX(-50%);width:min(calc(var(--vw) * 62),300px);pointer-events:none;text-align:center;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000}
+#midH b{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+#midH .mb{position:relative;height:9px;--b:var(--red);background:#000;margin-top:2px}
+#midH .mb i{position:absolute;inset:2px;transform-origin:left;background:var(--red)}
 #bossH{--bs:1}
 #bossH:not(.go) :is(.bn,.bb){visibility:hidden}
 #bossH.go .bb{animation:bhOpen calc(.22s * var(--bs)) steps(6) both}
@@ -1077,7 +1082,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 /* C3 fine corsa: un obiettivo grande, la causa della sconfitta, seconda possibilita'; statistiche piccole sotto */
 #oGoal{margin:14px 0 8px;padding:12px 12px 10px;border:2px solid var(--amb,#ffb000);background:#000}
 #oGoal small{display:block;font-size:11px;letter-spacing:.12em;color:var(--amb,#ffb000)}#oGoal b{display:block;font-size:20px;margin:2px 0 8px;color:#fff}
-#oGoal .gp{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#oGoal .gp i{height:12px;background:#2a2a2a;border:1px solid #555}#oGoal .gp i.f{background:var(--amb,#ffb000);border-color:#fff}#oGoal .gp i.n{animation:gpN .5s steps(2) 3}
+#oGoal .gp{display:flex;gap:3px;align-items:flex-end}#oGoal .gp i{flex:1}#oGoal .gp i.b{height:18px}#oGoal .gp i.z{height:7px}#oGoal .gp i.z.f{background:#ff7ac0}#oGoal .gp i{height:12px;background:#2a2a2a;border:1px solid #555}#oGoal .gp i.f{background:var(--amb,#ffb000);border-color:#fff}#oGoal .gp i.n{animation:gpN .5s steps(2) 3}
 @keyframes gpN{50%{background:#fff}}
 #oGoal p{margin:8px 0 0;font-size:13px;color:#ddd}#oGoal p em{font-style:normal;color:#ffe23a}
 #oDeath{display:flex;gap:10px;align-items:center;margin:0 0 10px;padding:8px 10px;border:2px solid #ff4d5e;background:#000;font-size:13px;color:#fff}#oDeath small{display:block;color:#ff8a95;font-size:11px;letter-spacing:.1em}#oDeath p{margin:3px 0 0;color:#ffe23a}
@@ -1269,8 +1274,8 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 .rv small u{text-decoration:none;color:#fff;font-weight:800}.rv .rvI{display:flex;gap:5px;align-items:center;color:var(--c)}.rv .rvI svg{width:16px;height:16px;flex:none}.rv.lk{background-color:#0b0b0b}.rv.lk>b,.rv.lk .sw{opacity:.5}.rv .rvL{color:#d0d0d0;display:flex;gap:5px;align-items:flex-start}.rv .rvL svg{width:11px;height:12px;flex:none;margin-top:2px;color:var(--amb)}
 .rvF{display:flex;align-items:center;gap:8px;margin-top:auto}.rvF>i{flex:1;height:8px;background:#1a1a1a;overflow:hidden}.rvF>i b{display:block;height:100%;background:var(--amb);transform-origin:left}.rvF em{font-style:normal;font-size:11px;font-weight:800;color:var(--amb)}.arP .rvF{margin-top:10px}
 .arS.rvS{grid-template-columns:auto 1fr}.rvS p{margin:0;font-size:14px;line-height:1.3;color:#fff}#oNext{margin-top:12px;line-height:1.5}
+#evo:has(#evoGo:not([hidden])) .evx{display:none}
 .evx{position:absolute;right:12px;bottom:calc(10px + var(--pb));font-style:normal;font-size:11px;font-weight:800;letter-spacing:.1em;color:#7c8792}
-#evo.x2 .evx{color:var(--cyan)}
 #shop .zgo .btn{flex:1}
 .pkr .ptx>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 @media (max-height:670px){#pick .pks{max-height:calc(var(--vh) * 68);gap:6px;padding:10px}.pkr{padding:5px 8px}#pkL{gap:6px}.pkr .ptx>span{-webkit-line-clamp:2}#pick .btn.go{padding-top:9px;padding-bottom:9px}}
@@ -1297,15 +1302,13 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
     </div>
   </div>
   <div id="route" class="px">
-    <div class="rmeta"><span class="rg" id="rGiro">GIRO 1</span><span id="fastHUD" hidden aria-label="Velocità corsa 1,5 volte"><svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 0h3v2h2v2h2v2H6v2H4v2H1V8h2V6h2V4H3V2H1zM9 0h3v2h2v2h2v2h-2v2h-2v2H9V8h2V6h2V4h-2V2H9z"/></svg><b>1.5×</b></span></div>
-    <div class="rt"><i class="rf" id="progI"></i>
-      <span class="nd" data-n="0"><b></b><small data-en="RUN">CORSA</small></span>
-      <span class="nd" data-n="1"><b></b><small>ARENA</small></span>
-      <span class="nd" data-n="2"><b></b><small data-en="SHOP">SOSTA</small></span>
+    <div class="rmeta"><span class="rg" id="rGiro">0%</span><span id="fastHUD" hidden aria-label="Velocità corsa 1,5 volte"><svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 0h3v2h2v2h2v2H6v2H4v2H1V8h2V6h2V4H3V2H1zM9 0h3v2h2v2h2v2h-2v2h-2v2H9V8h2V6h2V4h-2V2H9z"/></svg><b>1.5×</b></span></div>
+    <div class="rt" role="img" aria-label="Distanza dal finale" data-en-aria="Distance to the finale"><i class="rf" id="progI"></i><b class="fin"></b>
     </div>
   </div>
   <div id="sub" class="px" hidden></div>
   <div id="bossH" hidden><div class="bn"><b id="bossN"></b><small id="bossS"></small></div><div class="bb px"><i id="bossTr"></i><i id="bossI"></i><i id="bossHd"></i><span class="qm q1"></span><span class="half q2"></span><span class="qm q3"></span><b class="sh"></b></div><div id="bossArmor" hidden><span id="bossArmorT">CORAZZA</span><div class="baSeg" aria-hidden="true"><b><i></i></b><b><i></i></b><b><i></i></b><b><i></i></b></div><span id="bossArmorP">100%</span></div></div>
+  <div id="midH" hidden><b id="midN"></b><div class="mb px"><i id="midI"></i></div></div>
   <div id="crit" hidden data-en="CRITICAL HEALTH">SALUTE CRITICA</div>
   <div class="bst" id="bst" hidden></div>
   <div id="drT" hidden><span data-en="DRONES">DRONI</span><b>0 s</b><i></i></div>
@@ -1427,7 +1430,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <div id="bxD" hidden><div class="bk"></div><div class="pn px"><i class="grab" aria-hidden="true"></i><button class="ib px" id="bxX" aria-label="Chiudi" data-en-aria="Close">✕</button><div id="bxStage"><canvas id="bxC" width="200" height="150" tabindex="0" role="img"></canvas><div id="bxSz" aria-hidden="false"><span data-en="SIZE">TAGLIA</span><span class="br"><i></i><i></i><i></i><i></i><i></i></span><b>M</b></div><button type="button" class="bxN p" id="bxPrev" aria-label="Creatura precedente" data-en-aria="Previous creature"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg></button><button type="button" class="bxN n" id="bxNext" aria-label="Creatura successiva" data-en-aria="Next creature"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M3.5 1.5 7 5 3.5 8.5"/></svg></button><div id="bxVt" aria-hidden="true"></div><div id="bxHint" aria-hidden="true"><svg viewBox="0 0 16 8" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/><rect x="12" y="1" width="1" height="6"/><rect x="13" y="2" width="1" height="4"/><rect x="14" y="3" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/></svg><span data-en="DRAG TO ROTATE">TRASCINA PER RUOTARE</span></div></div><div id="bxT"></div></div></div>
 
 <div id="shop" class="scr" hidden>
-  <div class="ztop"><span class="zsg"><i></i><span data-en="PIT STOP · LOOP">SOSTA · GIRO</span>&nbsp;<span id="sCyc">1</span></span><div class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></div></div>
+  <div class="ztop"><span class="zsg"><i></i><span data-en="PIT STOP ·">SOSTA ·</span>&nbsp;<span id="sCyc">0%</span></span><div class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></div></div>
   <div id="zTag" class="ztag" hidden aria-hidden="true"></div>
   <div class="merch"><div class="bub" role="button" tabindex="0" aria-label="Parla con Zarko" data-en-aria="Talk to Zarko"><b>ZARKO</b><p id="say" aria-live="polite"></p></div></div>
   <section class="sheet px zsh">
@@ -1438,7 +1441,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <div id="evo" class="scr nop" hidden>
   <div class="evotop"><small id="evoPh">ANALISI ARMA</small><div class="evsteps" id="evoSteps"><i></i><i></i><i></i><i></i></div><h2 id="evoN"></h2><div id="evoLv"></div></div>
-  <div class="evobot"><i class="evx" data-en="HOLD · ×2">TIENI PREMUTO · ×2</i><p id="evoInfo"></p><div class="evst px" id="evoSt"></div><p class="prompt px" id="evoGo" hidden><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b data-en="Touch and hold">Appoggia il dito</b><small data-en="to resume">per riprendere</small></span></p></div>
+  <div class="evobot"><i class="evx" data-en="DOUBLE TAP · SKIP">DOPPIO TOCCO · SALTA</i><p id="evoInfo"></p><div class="evst px" id="evoSt"></div><p class="prompt px" id="evoGo" hidden><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b data-en="Touch and hold">Appoggia il dito</b><small data-en="to resume">per riprendere</small></span></p></div>
 </div>
 <div id="wait" class="scr nop center" hidden><p class="prompt px"><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b data-en="Touch and hold">Appoggia il dito</b><small id="waitP">per partire</small></span></p><div class="hints px"><span class="hn"><span class="hi"><svg class="hk hf" viewBox="0 0 24 24" aria-hidden="true"><g class="sb"><rect x="10.3" y="0" width="3" height="4" rx=".8"/><rect x="10.3" y="5.2" width="3" height="2.2" rx=".8"/></g><circle class="rg" cx="11.8" cy="10.9" r="4.6"/><g class="fg"><g transform="translate(4.4 8.6) scale(.7)"><path class="hd" d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></g></g></svg></span><span class="ht"><em data-en="HOLD">TIENI PREMUTO</em><b data-en="FIRE">SPARA</b></span></span><span class="hn"><span class="hi"><svg class="hk hs" viewBox="0 0 24 24" aria-hidden="true"><g class="ar"><path d="M0 10.5 5.4 5.6v3.3h2.8v3.2H5.4v3.3z"/><path d="M24 10.5 18.6 5.6v3.3h-2.8v3.2h2.8v3.3z"/></g><g class="fg"><g transform="translate(4.4 8.6) scale(.7)"><path class="hd" d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></g></g></svg></span><span class="ht"><em data-en="DRAG">TRASCINA</em><b data-en="STEER">STERZA</b></span></span></div></div>
 <div id="count" class="scr nop center" hidden><b class="big" id="cN">3</b></div>
@@ -1448,7 +1451,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
     <div class="otitle"><span data-en="PAUSE">PAUSA</span><small data-en="The run is on hold">La corsa è ferma</small></div>
     <button class="btn go" id="resB" data-en="RESUME ▶">RIPRENDI ▶</button>
     <div class="opts"><button class="btn alt" id="oVis" hidden>VISTA</button><div class="vol" data-vol="mus"><span class="vl" data-en="MUSIC">MUSICA</span><input type="range" min="0" max="100" step="5" aria-label="MUSICA" data-en-aria="MUSIC"><output class="vv">100</output></div><div class="vol" data-vol="sfx"><span class="vl" data-en="SOUND EFFECTS">EFFETTI SONORI</span><input type="range" min="0" max="100" step="5" aria-label="EFFETTI SONORI" data-en-aria="SOUND EFFECTS"><output class="vv">100</output></div><button class="btn alt" id="oEco" data-o="eco">FPS</button><button class="btn alt" id="oFx" data-o="fx">EFFETTI VISIVI</button><button class="btn alt" data-o="vib">VIBRAZIONE</button><button class="btn alt" data-o="side">LISTA ARMI</button><button class="btn alt" data-o="steer">STERZO</button><button class="btn alt" data-o="diff">DIFFICOLTÀ</button><button class="btn alt" data-o="dmg">NUMERI DI DANNO</button><button class="btn alt" data-o="flash">RIDUCI LAMPI</button><button class="btn alt" data-o="txt">TESTO</button><div class="lsel" role="radiogroup" aria-label="Lingua / Language"><span class="lsl"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="4" y="0" width="4" height="1"/><rect x="2" y="1" width="2" height="1"/><rect x="8" y="1" width="2" height="1"/><rect x="1" y="2" width="1" height="2"/><rect x="10" y="2" width="1" height="2"/><rect x="0" y="4" width="1" height="4"/><rect x="11" y="4" width="1" height="4"/><rect x="1" y="8" width="1" height="2"/><rect x="10" y="8" width="1" height="2"/><rect x="2" y="10" width="2" height="1"/><rect x="8" y="10" width="2" height="1"/><rect x="4" y="11" width="4" height="1"/><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/><rect x="3" y="2" width="1" height="8"/><rect x="8" y="2" width="1" height="8"/></svg><b>LINGUA</b><small>LANGUAGE</small></span><button class="btn alt" data-lang="it" role="radio" lang="it">ITALIANO</button><button class="btn alt" data-lang="en" role="radio" lang="en">ENGLISH</button></div></div>
-    <button class="btn alt go" id="quitB" style="font-size:15px" data-en="Back to base (resume from the start of this loop)">Torna alla base (riprendi dall’inizio del giro)</button>
+    <button class="btn alt go" id="quitB" style="font-size:15px" data-en="Back to base (resume from the start of this stage)">Torna alla base (riprendi dall’inizio della tappa)</button>
     <button class="btn alt go" id="endRunB" style="font-size:15px" data-en="Abandon the run">Abbandona la corsa</button>
   </section>
 </div>
@@ -1476,7 +1479,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
-<script src="audio.js?v=273396cc802f"></script>
-<script src="game.js?v=0df7456d91a5"></script>
+<script src="audio.js?v=b4f14a17b305"></script>
+<script src="game.js?v=3d30c7a58b1e"></script>
 </body>
 </html>

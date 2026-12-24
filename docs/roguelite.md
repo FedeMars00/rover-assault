@@ -2,6 +2,19 @@
 
 Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dicembre 2026): questo file prevale sugli altri di `docs/` quando si contraddicono.
 
+## Percorso a tappe, 3.0.0 (24 dicembre 2026, richiesta utente; vale piu' di tutto il resto del file)
+File nuovi: `src/src_path.js` (marcatori `PT`: tappe, zone, passaggi, bivi, segrete, ostacoli), `src/src_foes.js` (`FO`: inseguimenti e guardiani), `src/src_sign.js` (`SB`: attacchi unici dei boss).
+- I 5 giri non esistono piu'. `ptNew` estrae 9-11 tappe in `run.sg` = `[{k,z,n,u?,alt?,sec?}]` (k tipo, z zona di `WVAR`, n avanzamento, u tipo di passaggio, alt = altra via del bivio, sec = ingresso segreto) piu' 2-3 `zarko`; `run.si` = tappa attuale, `run.sN` = tappe senza Zarko. Regole: mai due uguali di fila; primo boss tra 2a e 4a; terzo boss in fondo; una `strada` (con l'armeria) sempre prima del primo boss; Zarko mai vicino a un altro Zarko; 1-2 bivi mai davanti a un boss.
+- `cycle` 0..4 resta il livello di difficolta', ricavato dall'avanzamento. `impCyc()` = ultima tappa. `run.pl.c`, `run.nk`, `RG.got` si confrontano con `run.si`.
+- Flusso: `ptEnter(i,mode)` ('first' inizio o ripresa, 'cut' dopo una schermata, vuoto = guidando) -> `ptTick` -> a 7-10 s dalla fine `PT.step` 1 (bivio) o 2 (`ptPre`: zona nuova + indizi) -> `ptGo`. Arene e boss finiscono in `ptExit` (premio, poi si riparte o atterra Zarko). `ptBusy` impedisce il cambio durante sfide, archi, varchi, creature vive.
+- Tipi: strada, agguato, passo (tunnel, ponte, canyon: `ptStrip` + file di ostacoli `PTO`, corsie libere concatenate da `ptSafe`), caccia, mini, arena (sole ondate, da' un oggetto), boss, zarko, segreta.
+- Premi: boss 6-10 nuclei (asceso +2/3) e oggetto, cura del 25%; guardiano 3-5 nuclei e oggetto; creatura abbattuta 1-2 nuclei e oggetto (se la semini solo un po' di vita); segreta 3 nuclei e oggetto; arena oggetto. Circa 40 nuclei e 7 oggetti a corsa vinta.
+- Corse sospese: riprendono dall'inizio della tappa. Quelle della 2.x si chiudono da sole, con i nuclei accreditati. Record in percentuale: `SV.bp` (`ptBest` legge anche il vecchio `SV.best`).
+- HUD: `#route` = barra e percentuale fino al finale; `#midH` = vita di creature e guardiani.
+- Doppio tocco (entro 360 ms) sull'evoluzione: `evoTap`/`evoSkip`. Il x2 tenendo premuto e' stato tolto. Conto alla rovescia .75 s, suono sinusoidale morbido (`SND.count`).
+- Equilibrio: `RGBK` = danno dei boss per pianeta, con sconto al 2o e 3o boss. Bot (`SK=.8`, tutto sbloccato, 30 corse): Ferrox 23, Nivalis 18, Viridia 12, Pyros 6, Umbra 5. Corsa vinta: circa 6-7 minuti di gioco, come la 2.1.0.
+- Prove in `tools/rev`: `ptsim.py` (corse complete: PL, RV, UL, SK, GOD), `bosst.py` (durata e danni di un boss), `ptflow.py` (flusso col dito), `ptshot.py` (immagini di tappe e firme), `ptperf.py` (draw call e picchi). Debug: `__cg.pt`, `__cg.ptSet(lista,i)`.
+
 ## Rilascio 2.0.0 (24 dicembre 2026, approvato dall'utente)
 - Unito a `main` e messo nell'artifact ufficiale. Copia NORMALE: i file del repo senza flag `DEV_*` (si parte da Ferrox, gli altri pianeti si aprono vincendo).
 - Copia di prova con pianeti e bestiario aperti, solo per i test: `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html audio.js three.min.js manifest.json sw.js *.png /home/claude/dev/`.

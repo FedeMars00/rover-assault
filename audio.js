@@ -1060,7 +1060,8 @@ const S={
  repair(i){for(let k=0;k<5;k++)N({t:i*.16+k*.07,d:.025,v:.06,q:['bandpass',rnd(2500,3500),0,6]});MT({t:i*.16+.32,f:rnd(600,800),d:.3,v:.025,rev:.2});T({t:i*.16+.38,type:'triangle',f:mf(88+i*2),d:.3,v:.035,rev:.3})},
  toast(type){const m=type==='good'?[84,91]:type==='bad'?[76,69]:type==='warn'?[79,79]:[84,88];T({type:'square',f:mf(m[0]),d:.05,v:.018,q:['lowpass',5000]});T({t:.06,type:'square',f:mf(m[1]),d:.08,v:.018,q:['lowpass',5000]})},
  blip(){if(!ok('bl',45))return;T({type:'square',f:rnd(380,760),d:.045,v:.04,q:['bandpass',rnd(900,2200),0,2]})},
- count(n){T({type:'square',f:n?mf(72):mf(84),d:n?.14:.4,v:.05,q:['lowpass',4000],rev:.15});if(!n){T({type:'square',f:mf(88),d:.4,v:.035});T({type:'square',f:mf(91),d:.4,v:.03})}},
+ /* conto alla rovescia: gocce morbide e basse di volume (richiesta utente) */
+ count(n){T({type:'sine',f:n?mf(67+(3-n)*2):mf(74),d:n?.11:.32,v:n?.016:.02,a:.012,q:['lowpass',1400],rev:.25});if(!n)T({type:'sine',f:mf(81),d:.36,v:.009,a:.03,q:['lowpass',1600],rev:.35})},
  rev(){T({type:'sawtooth',f:60,f2:180,d:.45,v:.05,q:['lowpass',900,2500]})},
  gate(){tinkle(6,.4,.6,.014);T({type:'sine',f:300,f2:1800,d:.4,v:.05,rev:.4});N({d:.3,v:.05,q:['bandpass',800,5000,3]});T({t:.1,type:'square',f:mf(84),d:.2,v:.02,rev:.3})},
  branch(){N({d:.9,v:.1,a:.2,q:['bandpass',300,4000,1.5],rev:.4});[0,4,7,11].forEach((s,i)=>T({t:.1+i*.07,type:'triangle',f:mf(76+s),d:.5,v:.03,rev:.5}))},

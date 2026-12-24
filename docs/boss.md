@@ -2,6 +2,14 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Boss piu' lunghi e attacchi unici, 3.0.0 (24 dicembre 2026, richiesta utente; prevale sulle sezioni sotto)
+- Tre boss per corsa (`run.boss` = quanti battuti). Il primo e' sempre in forma base; varianti dal secondo; l'ultimo e' l'asceso.
+- Durata voluta `b.Tn` 40/46/52 s: `sgCap` (in `hitE`) e' il tetto morbido al danno al secondo; oltre la soglia l'eccesso conta poco, sotto c'e' un aiuto fino a x3. Misurati 44-54 s il primo, 50-60 il secondo, 51-61 il terzo.
+- `b.st==='firma'` (`sgTick`): attacco unico a meta' vita, e dal secondo boss anche verso il 22%. Divoraferro marea di ferro; Serafino cielo di vetro; Strangoliana notte in fiore; Drago sotto la strada; Vespera senza luce. Sempre una corsia sicura raggiungibile. Il boss prende il 35% dei danni mentre lo fa.
+- Seconda meta': attacco `file` ogni tre (`sgRows`: seghe, lastre, rovi, massi, stelle).
+- I boss non arretrano mai (z -16): la spinta del cannone sonico li portava oltre la portata dei colpi e lo scontro non finiva (trovato con le corse in serie di `ptsim.py`, 178 su 178 finite dopo la correzione).
+- Luci: `PT.dimT` (0..1) abbassa cielo e sole; `sgClear` rimette tutto a posto (chiamata da `bsDie` e `arClear`).
+
 ## Sblocco dei pianeti e boss dell'Ascesa
 - I pianeti NON si comprano (il campo `cost` di `PLANETS` non si usa piu'): il pianeta successivo si sblocca battendo il boss asceso del giro 5 sul pianeta piu' avanzato (`impUnlock`, chiamata a fine catena di esplosioni in `arTick` se `AR.chain.imp`; `SV.imp[pianeta]=1`, `SV.planets++`, banner + avviso dopo 2,2 s, `ZS.newP` per la battuta di Zarko). I salvataggi vecchi tengono i pianeti gia' comprati.
 - Ascesa = ogni 5 giri (`IMPG`, `impCyc()` = `(cycle+1)%5===0`: giri 5, 10, 15...); lo sblocco avviene solo la prima volta e solo dal pianeta piu' avanzato. Avviso a inizio giro, banner ASCESA all'arrivo del boss con lampo rosso scuro.
