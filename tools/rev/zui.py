@@ -34,5 +34,6 @@ async def main():
       print('testi che non entrano (px):',bad);await b.close();return
     await shop([],'',300,100);print('solo blaster',await ev("()=>[...document.querySelectorAll('#shop .zcl')].map(e=>e.innerText.replace(/\\n+/g,' '))"));await shot();i=await ev("()=>[...document.querySelectorAll('#shop .zcl')].findIndex(e=>/Lv\\./.test(e.innerText))");await pg.click(f'#shop .zcl[data-i="{i}"]');await pg.wait_for_timeout(900);await shot();await pg.click('#zBuy');await pg.wait_for_timeout(500);print('arma',await ev("()=>[__cg.rg.w,__cg.rg.co]"))
     await shop(['brace','lacrima','palla','prisma','cactus','lumaca','stella','paperella','campana'],'gatling',90,30,3);await shot();await pg.click('#shop .zcl[data-i="2"]');await pg.wait_for_timeout(900);await shot();print('taglio',await over());await pg.click('#zBuy');await pg.wait_for_timeout(300)
+    if await ev("()=>document.getElementById('leaveB').hidden"):await pg.click('#zBk')
     await pg.click('#leaveB');await pg.wait_for_timeout(600);print('riparti',await ev("()=>__cg.s"),'errs',errs);await b.close()
 asyncio.run(main())
