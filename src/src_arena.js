@@ -202,7 +202,7 @@ function wfIntroStart(e){const b=e.bs,full=!SV.wfN||!!b.imp,q=Object.assign({ful
  e.z=-16;e.x=e.bx=0;ui('bossH').hidden=true;CIN.k=0;CIN.lk=0;cinOn(true);AR.cin=1;AR.mk=1;esClear();R.inv=Math.max(R.inv||0,1);
  SND.ar('wfRumble',0,q.TR+.6);if(!full)window.addEventListener('pointerdown',wfTap)}
 function wfIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u<=0?0:u>=1?1:u*u*(3-2*u),r=e.r,imp=!!b.imp;
- const rd=dt/Math.max(.05,timeScale*(timeScale===1?runSpeed:1));b.ct+=rd;if(window.__wfT!=null)b.ct=window.__wfT;const t=b.ct;R.inv=Math.max(R.inv||0,.5);
+ const rd=dt/Math.max(.05,timeScale);b.ct+=rd;if(window.__wfT!=null)b.ct=window.__wfT;const t=b.ct;R.inv=Math.max(R.inv||0,.5);
  if(t<q.TR){/* 0 TREMORE */CIN.k=ss(Math.min(1,t/.8));CIN.lk=.55*CIN.k;AR.mk=Math.max(0,1-t/.75);
   CIN.p.set(R.x*.4,2.2,7.6);CIN.l.set(R.x*.15,.7,-14);CIN.f=56;
   const TH=q.full?[.3,.84,1.3]:[.22];for(let i=0;i<TH.length;i++)if(t>=TH[i]&&once('th'+i)){const k=q.full?(i+1)/TH.length:.8,z=q.full?-34+i*8:-20;
@@ -277,7 +277,7 @@ function niIntroStart(e){const b=e.bs,full=!SV.niN||!!b.imp,q=Object.assign({ful
  b.tc=t0+11*st+D+.08;e.z=-16;e.x=e.bx=0;ui('bossH').hidden=true;CIN.k=0;CIN.lk=0;cinOn(true);AR.cin=1;AR.mk=1;esClear();R.inv=Math.max(R.inv||0,1);
  if(!full)window.addEventListener('pointerdown',niTap)}
 function niIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u<=0?0:u>=1?1:u*u*(3-2*u),imp=!!b.imp,col=imp?0x8a0010:0x9ff3ff,CY=b.cy;
- const rd=dt/Math.max(.05,timeScale*(timeScale===1?runSpeed:1));b.ct+=rd;if(window.__niT!=null)b.ct=window.__niT;const t=b.ct;R.inv=Math.max(R.inv||0,.5);
+ const rd=dt/Math.max(.05,timeScale);b.ct+=rd;if(window.__niT!=null)b.ct=window.__niT;const t=b.ct;R.inv=Math.max(R.inv||0,.5);
  if(t<q.QU){/* 0 QUIETE: la neve si ferma a mezz'aria */const u=t/q.QU;CIN.k=ss(Math.min(1,t/.8));CIN.lk=.55*CIN.k;AR.mk=Math.max(0,1-t/.8);
   CIN.p.set(R.x*.4,2,7.4);CIN.l.set(R.x*.15,1.7,-14);CIN.f=56;
   if(u<.6&&Math.random()<rd*(SV.fx?110:55))SG.add({x:R.x+rnd(-6,6),y:rnd(.6,6.5),z:rnd(-20,4),vx:rnd(-.4,.4),vy:rnd(-1.6,-.7),vz:rnd(-.2,.2),drag:2.4,life:rnd(2.6,4),s0:rnd(.04,.08),s1:rnd(.03,.06),c:CC(0xeaf6ff),k:.8,scroll:0});
@@ -334,7 +334,7 @@ function vrIntroStart(e){const b=e.bs,full=!SV.vrN||!!b.imp,q=Object.assign({ful
  e.z=-16;e.x=e.bx=0;ui('bossH').hidden=true;CIN.k=0;CIN.lk=0;cinOn(true);AR.cin=1;AR.mk=1;esClear();R.inv=Math.max(R.inv||0,1);
  if(!full)window.addEventListener('pointerdown',vrTap)}
 function vrIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u<=0?0:u>=1?1:u*u*(3-2*u),r=e.r,imp=!!b.imp;
- const rd=dt/Math.max(.05,timeScale*(timeScale===1?runSpeed:1));b.ct+=rd;if(window.__vrT!=null)b.ct=window.__vrT;const t=b.ct;R.inv=Math.max(R.inv||0,.5);
+ const rd=dt/Math.max(.05,timeScale);b.ct+=rd;if(window.__vrT!=null)b.ct=window.__vrT;const t=b.ct;R.inv=Math.max(R.inv||0,.5);
  const sap=imp?0x8a0010:0xd8ff3c,mud=0x2a4a14;
  /* colpi di tamburo: una liana sfonda la palude */while(b.beatN<8&&t>=b.tb[b.beatN]){const i=b.beatN++;b.ivis=1;SND.ar('vrDrum',0,i);trauma=Math.max(trauma,.1+i*.025);
   const k=VRO[i],a=r.ten[k].a,x=Math.sin(a)*1.5,z=-16+Math.cos(a)*1.45;fx.smoke(x,.2,z,0x3a5a1a,6,.9,{vy:rnd(1.5,3.5),life:.8,scroll:0});
@@ -393,7 +393,7 @@ function dsIntroStart(e){const b=e.bs,full=!SV.dsN||!!b.imp,q=Object.assign({ful
  e.z=-16;e.x=e.bx=0;ui('bossH').hidden=true;CIN.k=0;CIN.lk=0;cinOn(true);AR.cin=1;AR.mk=1;esClear();R.inv=Math.max(R.inv||0,1);
  if(!full)window.addEventListener('pointerdown',dsTap)}
 function dsIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u<=0?0:u>=1?1:u*u*(3-2*u),r=e.r,imp=!!b.imp,lava=imp?0x8a0010:0xff6a00,emb=imp?0xb0001a:0xff9a2f;
- const rd=dt/Math.max(.05,timeScale*(timeScale===1?runSpeed:1));b.ct+=rd;if(window.__dsT!=null)b.ct=window.__dsT;const t=b.ct;R.inv=Math.max(R.inv||0,.5);
+ const rd=dt/Math.max(.05,timeScale);b.ct+=rd;if(window.__dsT!=null)b.ct=window.__dsT;const t=b.ct;R.inv=Math.max(R.inv||0,.5);
  b.ihb=Math.max(0,b.ihb-rd*3.5);dsLava(b.ipit>.05&&t<q.VO,(1+b.ihb*1.2)*Math.min(1,b.ipit)*(t<q.RS?1:Math.max(.25,1-(t-q.RS)/(q.VO-q.RS))));if(DSL&&DSL.visible)DSL.scale.set(4.6*b.ipit,.02,4.6*b.ipit);
  /* battiti del cuore sotto la lava */while(b.btN<b.bt.length&&t>=b.bt[b.btN]){const i=b.btN++;SND.ar('dsBeat',0,i);b.ihb=1;trauma=Math.max(trauma,.14+i*.06);HAPT.play([30,90,20]);
   fx.ring(0,.08,-16,lava,4+i*1.2,.5);fx.flash(0,.5,-16,lava,3+i,.3);for(let j=0;j<(SV.fx?18:9);j++)SG.add({x:rnd(-2,2),y:.2,z:-16+rnd(-1.6,1.6),vx:rnd(-1,1),vy:rnd(3,7),vz:rnd(-1,1),g:-12,life:rnd(.5,.9),s0:rnd(.05,.1),s1:0,c:CC(emb),k:1,scroll:0})}

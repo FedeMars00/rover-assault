@@ -20,7 +20,7 @@ Questo file contiene solo regole, flusso di lavoro e indice. Il dettaglio sta in
 | Dove sta una funzione o un dato, flag `DEV_*`, munizioni, drone, canne | `docs/codice.md` |
 | Fluidita', draw call, fusione delle mesh, batcher | `docs/prestazioni.md` |
 | Titolo, base, hangar, arsenale della home, mappa stellare e volo, bestiario 3D, opzioni, lingue, 9:16, giro della base | `docs/interfaccia.md` |
-| Essenze (nei docs vecchi: monete), chiavi, scanner, vibrazione, velocita' 1,5x, HUD, fine corsa, corsa sospesa, chiusura della corsa | `docs/corsa.md` |
+| Essenze (nei docs vecchi: monete), chiavi, scanner, vibrazione, HUD, fine corsa, corsa sospesa, chiusura della corsa | `docs/corsa.md` |
 | Armi: danni, livelli, tendina, colpi del rover, modelli Lv.10, Fulmine, Acido, schermata d'evoluzione | `docs/armi.md` |
 | Aspetto del rover, armature e loro poteri | `docs/rover-armature.md` |
 | Mostri non boss, colpi nemici (`ES`), stati sul rover (`STX`) | `docs/nemici.md` |
@@ -88,7 +88,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Salvataggio in `localStorage`, chiave `cingolo_save_v1`, da non cambiare. Prima di un `location.reload()` con un salvataggio nuovo usare `svLoad`.
 
 ## Scelte dell'utente da non annullare (dettagli in `docs/`)
-- Niente: pausa o rallentatore al dito alzato, modalita' o build per i giudici, laboratorio musicale pubblicato, evoluzione rapida (la schermata si vede sempre), collegamento tra versioni dello stesso ruolo nel bestiario.
+- Niente: velocita' 1,5x (tolta nella 3.14.0), pausa o rallentatore al dito alzato, modalita' o build per i giudici, laboratorio musicale pubblicato, evoluzione rapida (la schermata si vede sempre), collegamento tra versioni dello stesso ruolo nel bestiario.
 - Niente: sfera di carica dei nemici, aloni a spigolo (solo luci morbide `SG` o texture), luce dei colpi nemici piu' alta, scenografie dietro il boss, cerchi generici attorno alle armi (solo il blaster Lv.10), aureole verticali sui boss.
 - Musica SENZA melodia principale in tutto il gioco: partiture soliste e strumenti cancellati il 25 dicembre 2026, non riscriverli in nessuna forma (controllo: `python3 tools/rev/nolead.py`, prima di ogni rilascio); arena di Umbra senza musica (`VS_MUSIC=false`).
 - Riferimenti (Evangelion, Dune, ecc.) solo come atmosfera, mai elementi riconoscibili.
@@ -123,6 +123,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `index.html`, `game.js`, `audio.js` DAL REPO, senza flag `DEV_*` (dalla 2.0.0). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 25 DICEMBRE 2026: versione 3.13.0 (preparazione per l'App Store: font inclusi, grafica persa e ripresa, informativa, progetto iOS mai compilato; 3.12.2 armeria con due armi, prima arma davvero casuale; una sola arma che si trasforma, nube tra i pianeti, premi da uno o due oggetti, COMPRA al posto di RIPARTI da Zarko, ramo del bivio che si riallarga; 3.11.0 nemici rifatti su tutti i pianeti; 3.7.0 guardiani; 3.6.0 relitti e melodie cancellate; 3.5.0 Caldera) su `main` e nell'artifact. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
+- STATO AL 25 DICEMBRE 2026: versione 3.14.0 (velocita' 1,5x tolta; 3.13.0 preparazione per l'App Store: font inclusi, grafica persa e ripresa, informativa, progetto iOS mai compilato; 3.12.2 armeria con due armi, prima arma davvero casuale; una sola arma che si trasforma, nube tra i pianeti, premi da uno o due oggetti, COMPRA al posto di RIPARTI da Zarko, ramo del bivio che si riallarga; 3.11.0 nemici rifatti su tutti i pianeti; 3.7.0 guardiani; 3.6.0 relitti e melodie cancellate; 3.5.0 Caldera) su `main` e nell'artifact. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).

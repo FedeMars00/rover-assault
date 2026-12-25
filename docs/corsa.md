@@ -28,8 +28,8 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 ## Ripresa dopo l'evoluzione
 - `resumeEvo()` chiude l'evoluzione (tocco o spazio). Se l'evoluzione e' partita col boss appena sconfitto (`evoCalm`, calcolato in `startEvo`: catena `AR.chain` in corso, `arena.bd===2` o fase `exit`) si torna subito in `play` senza 3-2-1 e lo stesso tocco guida e spara; altrimenti `beginCount()`.
 
-## Velocità rigiocabilità 1,5×
-- `SV.runSpeeds` salva la scelta per pianeta (default 1×). `canFast(p)` richiede il pianeta successivo già sbloccato, non soltanto un record giro 5; Umbra resta 1× perché non ha un successore. Con flag DEV serve anche `SV.imp[p]`. Il selettore nella schermata Pianeti è bloccato finché non è disponibile. `runSpeed` è acquisito a ogni `startRun`, mantenuto durante la corsa e azzerato al ritorno al menu/game over. HUD sotto GIRO: doppia freccia verde e 1.5×, solo quando attivo. Il moltiplicatore si applica al dt di simulazione in play, non a menu, conto alla rovescia, mercante, evoluzione, musica o slow-motion. A 1,5× i sottopassi sono <=21 ms, il rendering resta al cap corrente; gli indicatori degli stati seguono il tempo simulato. Salvataggi esistenti compatibili. Nessun bonus a danni, XP o monete per evento.
+## Velocità della corsa (3.14.0, richiesta utente, 25 dicembre 2026)
+- La velocita' 1,5x e' stata tolta del tutto (selettore nella mappa, simbolo nell'HUD, sottopassi dedicati): la corsa ha una velocita' sola, non rimetterla. `SV.runSpeeds` si cancella dai salvataggi vecchi e una corsa sospesa a 1,5x riprende a velocita' normale (`SV.rs.sp` ignorato). In `play` due mezzi passi quando `dt` supera 21 ms.
 
 ## Fine corsa e HUD dei giri successivi (correzioni)
 - `#over .sheet.mid` sta sempre nello schermo: `max-height:100%`, scorre al suo interno, titolo/pulsanti in proporzione all'altezza (`--vh`), consiglio di `#oDeath` al massimo su 3 righe, `#revB` su una riga.

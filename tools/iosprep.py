@@ -9,9 +9,9 @@ O=sys.argv[1] if len(sys.argv)>1 else '/tmp'
 U='file://'+h.REPO+'/index.html'
 def diff(a,b):
     A,B=Image.open(a).convert('RGB'),Image.open(b).convert('RGB');return round(sum(ImageStat.Stat(ImageChops.difference(A,B)).mean)/3,2)
-MOCK='''(()=>{const N=JSON.parse(sessionStorage.getItem('nat')||'{}');window.__imp=[];
-window.Capacitor={isNativePlatform:()=>true,Plugins:{Haptics:{impact:o=>{__imp.push(o.style);return Promise.resolve()}},
-Preferences:{get:o=>Promise.resolve({value:N[o.key]??null}),set:o=>{N[o.key]=o.value;sessionStorage.setItem('nat',JSON.stringify(N));return Promise.resolve()}}}}})()'''
+# la memoria nativa simulata sta in Python: sessionStorage su file:// a volte si perde alla ricarica
+MOCK='''window.__imp=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{Haptics:{impact:o=>{__imp.push(o.style);return Promise.resolve()}},
+Preferences:{get:o=>__nget(o.key).then(value=>({value})),set:o=>__nset(o.key,o.value)}}}'''
 LOSE="()=>{const c=document.getElementById('c');window.__lx=(c.getContext('webgl2')||c.getContext('webgl')).getExtension('WEBGL_lose_context');__lx.loseContext()}"
 async def main():
   ko=[]
@@ -57,11 +57,12 @@ async def main():
     # ponte nativo simulato
     b,pg=await page_ctx(p);ev=lambda s,a=None:pg.evaluate(s,a);W=pg.wait_for_timeout
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    N={};await pg.expose_function('__nget',lambda k:N.get(k));await pg.expose_function('__nset',lambda k,v:N.__setitem__(k,v))
     await pg.add_init_script(MOCK);await pg.reload();await W(2000)
     ck('vibrazione visibile nelle opzioni',await ev("()=>!document.querySelector('[data-o=vib]').hidden||(document.querySelector('[data-go=op]').click(),!document.querySelector('[data-o=vib]').hidden)"))
     await ev("()=>{const v=document.querySelector('[data-o=vib]');v.click();v.click()}");await W(300);ck('colpi aptici',await ev("()=>__imp.length>0"),await ev("()=>__imp.join()"))
     await ev("()=>{const v=document.querySelector('[data-o=eco]');v.click()}");await W(3600)
-    eco=await ev("()=>JSON.parse(localStorage.getItem('cingolo_save_v1')).eco");nat=await ev("()=>JSON.parse(JSON.parse(sessionStorage.getItem('nat')).cingolo_save_v1).eco")
+    eco=await ev("()=>JSON.parse(localStorage.getItem('cingolo_save_v1')).eco");nat=json.loads(N.get('cingolo_save_v1','{}')).get('eco')
     ck('copia nativa scritta',eco==nat,eco)
     await ev("()=>{localStorage.clear();indexedDB.deleteDatabase('rover_assault')}")
     await pg.add_init_script("if(!sessionStorage.getItem('cl')){sessionStorage.setItem('cl',1);localStorage.clear()}")
