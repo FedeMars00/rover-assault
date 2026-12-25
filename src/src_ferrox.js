@@ -48,7 +48,7 @@ spDef(0,'sciame','limaglia','Mosca Limaglia',{col:0x3b302b,acc:0xffb000,boom:0xf
  (e,dt,yy)=>{const r=e.r,t=e.t,f=Math.sin(t*62)*.7+.25,h=feHit(e,dt);r.wings[1].rotation.z=f;r.wings[0].rotation.z=-f;/* a scatti, come una mosca */
   const k=Math.floor(t*7);r.body.rotation.y=damp(r.body.rotation.y,Math.sin(k*12.9)*.42,22,dt);r.body.rotation.x=damp(r.body.rotation.x,.1+Math.sin(k*7.7)*.2-h*.6,18,dt);sBank(e,dt,.15);
   sFx(e,dt,7,{vy:-.5,g:4,s0:.05,c:CC(0xffb000)});return yy+Math.sin(t*6)*.08+Math.sin(k*3.3)*.05},
- {role:'Sciame',k:25,short:'Mosca con mezze lame di sega al posto delle ali.',lore:'Nascono a decine dalla limatura che si ammucchia sotto le macchine. Da sole grattano, in sciame affettano una carrozzeria in un respiro.',tip:'Arrivano a zig-zag e in gruppo: le armi ad area le fermano tutte insieme.'});
+ {role:'Sciame',k:25,short:'Mosca con mezze lame di sega al posto delle ali.',lore:'Nascono a decine dalla limatura dei rover che si sono fermati qui. Da sole grattano, in sciame affettano una carrozzeria in un respiro.',tip:'Arrivano a zig-zag e in gruppo: le armi ad area le fermano tutte insieme.'});
 SPEC.limaglia.mv=(e,dt,vz)=>vz*(1+.38*Math.sin(e.t*9));
 
 spDef(0,'corazzato','trivellone','Scarabeo Frantoio',{sk:'bullone',col:0x3b302b,acc:0xffb000,boom:0xff6a00,my:1.02},

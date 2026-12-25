@@ -25,7 +25,7 @@ const PLANETS=[
  {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x0a1a3a,0x1f4a8a,0x3f7ae0,0x9ff3ff,0xdff6ff,0x7a5cff,0xff6ec7,0x3a4a6a,0x6a8ab0,0x0a3a5a],name:'Nivalis',sub:'Distese di ghiaccio',ground:0xcfe2f0,edge:0xa7c6de,lane:0x4f7fa8,sky:0xe3f2fb,fog:0xcbe3f3,props:'ice',pc:0x9fd0f0,orb:0x8fc7ef,dust:0xffffff,amb:'snow',hp:1.9,dmg:1.3,coin:1.7,cost:1500},
  {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x0e2a10,0x1f5a18,0x3c9a2a,0x8ad62a,0xd8ff3c,0xff3cac,0x7a4a1a,0xff8800,0x2a3a20,0x4a6a30],name:'Viridia',sub:'Giungla tossica',ground:0x5f9a45,edge:0x3f7a30,lane:0xc6ff3d,sky:0xb6e08a,fog:0x9fcf72,props:'tree',pc:0x2f6b2a,orb:0x7ccf4a,dust:0x8fbf62,amb:'spore',hp:3.2,dmg:1.7,coin:2.6,cost:4000},
  {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x200606,0x5a0a0a,0xa01408,0xff6a00,0xffb000,0xfff07a,0x4a3a3a,0xff3c8a,0x2a1a1a,0x7a2a10],name:'Pyros',sub:'Campi di lava',ground:0x4a3530,edge:0x2e1f1b,lane:0xff5a1f,sky:0x3a1812,fog:0x4a1e14,props:'lava',pc:0x2a1a17,orb:0xff6a2a,dust:0x5e4a44,amb:'ember',hp:5.2,dmg:2.2,coin:3.8,cost:9000},
- {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x07040a,0x1e0810,0x4a0a12,0x8a1420,0xff7a2a,0xd8fff0,0x6ae0c0,0x7a3ac8,0xff7ae0,0x2a1a3a],name:'Umbra',sub:'Mare cremisi',ground:0x7a1020,edge:0x4a0a14,lane:0x7af0c8,sky:0x07040a,fog:0x1e0810,props:'cross',pc:0xd8fff0,orb:0xf0e8e0,dust:0x6a2a30,amb:'spark',hp:8,dmg:2.8,coin:5.5,cost:18000},
+ {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x05040e,0x110a28,0x251650,0x4a2f96,0xff7a2a,0xf0e8ff,0x6ae0c0,0x7a3ac8,0xff7ae0,0xb8a0ff],name:'Umbra',sub:'Oceano di essenza',ground:0x3c2a80,edge:0x1a1040,lane:0xb8a0ff,sky:0x05040e,fog:0x110a28,props:'cross',pc:0xf0e8ff,orb:0xf0e8e0,dust:0x4a3a80,amb:'spark',hp:8,dmg:2.8,coin:5.5,cost:18000},
 ];
 const WEAPONS={
  blaster:{name:'Blaster',pl:0,price:0,wear:.05,rep:.5,col:0x37e0ff,rate:.16,dmg:10,desc:'Colpo singolo dritto, il più robusto'},
@@ -60,23 +60,23 @@ const ARMORS={
  telaio:{name:'Rover di serie',pl:-1,price:0,def:0,hp:0,pas:'',col:[0x2d5f78,0xf2c230],glow:0x37e0ff},
  rottame:{name:'Rottamaia',pl:0,price:500,def:.08,hp:20,col:[0x504b46,0xd9822b],glow:0xffb347,
   tag:'Lamiere di guerra saldate a mano',
-  lore:'Gli scavatori di Ferrox la saldano con le lamiere dei mezzi caduti nella guerra delle miniere. Ogni pezza porta inciso un nome: chi la indossa si porta dietro tutto il convoglio.',
+  lore:'La scocca del numero due. Su Ferrox si rompeva ogni giorno, e ogni giorno si riparava con le lamiere di chi era rimasto indietro. Ogni pezza porta inciso un nome. Quando i pezzi degli altri furono più dei suoi, si fermò ad ascoltarli. Non è più ripartito.',
   pas:'Elettrocalamita: la bobina sul retro strappa più essenza ai nemici (+20%)'},
  brina:{name:'Boreale',pl:1,price:1400,def:.1,hp:30,col:[0xd8e6f4,0x1f4a8a],glow:0x9ff3ff,
   tag:'Lenti d’osservatorio tagliate nel ghiaccio eterno',
-  lore:'Gli astronomi di Nivalis tagliavano le lenti dei telescopi nel ghiaccio eterno, che non si scioglie e non si scheggia. Quando gli osservatori finirono sotto la neve, le squadre di soccorso smontarono le lenti e le montarono sui loro mezzi: imbottiture contro il gelo, fari da bufera e, davanti al muso, un prisma che raccoglie la luce dell’aurora finché non diventa abbastanza densa da fermare qualunque cosa. Una volta sola. Poi bisogna aspettare.',
+  lore:'La scocca del numero cinque, trovata sotto la neve di Nivalis con i fari ancora accesi. Davanti al muso porta un prisma che raccoglie la luce dell’aurora finché non è abbastanza densa da fermare qualunque cosa. Una volta sola, poi bisogna aspettare. Lui ha aspettato. Nevicava.',
   pas:'Lente di guardia: un prisma d’aurora si ricarica in 7 s e annulla del tutto il colpo successivo (proiettili, esplosioni, urti)'},
  corteccia:{name:'Simbionte',pl:2,price:3000,def:.12,hp:45,col:[0x3e2814,0x3c9a2a],glow:0xd8ff3c,
   tag:'Una pianta che ha deciso di proteggerti',
-  lore:'Nelle paludi di Viridia i guaritori non curano le ferite: le danno da mangiare. Il manto è una colonia di cortecce, muschi e radici cresciuta sul metallo di un vecchio mezzo da esplorazione, con due piante carnivore sul dorso. Si nutre di tutto ciò che è velenoso: acido, spine, linfa, perfino il gelo e il buio degli altri mondi. Più ti avvelenano, più ingrassa. Quello che avanza te lo restituisce.',
+  lore:'La scocca del numero tre. Si fermò nella palude di Viridia per una notte sola, e la palude gli volle bene: corteccia, muschio, radici, due piante carnivore sul dorso. Si nutre di tutto ciò che è velenoso, e quello che avanza lo restituisce. Al mattino non aveva più voglia di andare da nessuna parte.',
   pas:'Ricrescita: se per 6 secondi non ti colpiscono la corteccia ricresce e ti ripara; gli stati negativi durano il 60% in meno e ogni stato nuovo che subisci viene divorato e ti cura del 3% della salute massima'},
  brace:{name:'Fucina',pl:3,price:6000,def:.14,hp:60,col:[0x2a1a17,0xff6a00],glow:0xffb000,
   tag:'Ossa di drago e una fucina accesa nel petto',
-  lore:'I campioni dell’arena di Pyros non comprano i rover: li forgiano con le ossa di ciò che hanno abbattuto. Questo è fatto con le costole di un drago, tenute insieme da basalto colato, e sul dorso porta una fucina che non si spegne mai. Più combatti, più si scalda. Ma il fuoco non sopporta di essere colpito, e quando succede si libera tutto in una volta.',
+  lore:'La scocca del numero sei, che arrivò su Pyros senza aver mai perso. Si evolveva a ogni scontro: ossa di drago, basalto, una fucina sul dorso che non si spegne mai. Più combatteva, più si scaldava. Quando non rimase nessuno da battere, il fuoco cominciò con lui.',
   pas:'Cuore di fucina: ogni nemico eliminato aggiunge calore (fino a 10 tacche, +3% di danno ciascuna); quando vieni colpito il calore esplode in un’onda di fuoco che brucia i nemici vicini e la fucina riparte da zero'},
  velo:{name:'Veglia',pl:4,price:11000,def:.17,hp:80,col:[0x2a2226,0xff6a14],glow:0xfff0d8,
-  tag:'Pietra della stella che ricade. Ti guarda ancora',
-  lore:'La stella di Umbra non cade una volta sola: ricade, e ogni volta lascia qualcosa nel mare cremisi. Chi vive sulla riva raccoglie i frammenti dei suoi anelli: pietra pallida che resta tiepida e occhi che non hanno mai smesso di aprirsi. Questo rover è montato con quei pezzi, con due zampe a lancia ripiegate sui fianchi e, sul dorso, una piccola stella con le sue lame di fuoco. Gli occhi vegliano su di te. Quando arriva il colpo che dovrebbe finirti, la stella decide che non è ancora il momento: si accende, ti rimette in piedi e poi chiude gli occhi fino al giro dopo.',
+  tag:'Pietra della stella che osserva. Ha ancora gli occhi aperti',
+  lore:'La scocca del numero dieci, l’unico che abbia visto Umbra. La stella lo guardò a lungo, e lui si spense senza un graffio. I suoi frammenti gli sono cresciuti addosso: pietra tiepida, occhi che non si chiudono, una piccola stella sul dorso. Quando arriva il colpo che dovrebbe finirti, la stella decide che non è ancora il momento. Forse le è dispiaciuto.',
   pas:'Non ancora: una volta per giro, un colpo che ti ucciderebbe ti lascia a 1 PV; per 2,5 s sei intoccabile e una croce di luce esplode intorno a te colpendo i nemici vicini'}
 };
 const AORDER=Object.keys(ARMORS);
@@ -142,7 +142,7 @@ const RGI={
   ic:'<path d="M12 20C5 15.500 3.500 12 3.500 9A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 20.500 9c0 3-1.500 6.500-8.500 11z"/><path d="M12 10v5M9.500 12.500h5"/>'},
  sterzata:{f:'r',col:0x00e5ff,w:1,p:170,n:['Sterzata siderale','Sidereal Swerve'],d:['Ogni cambio di corsia lancia in avanti un’onda tagliente.','Every lane change launches a cutting wave ahead.'],q:['Guidare male è diventato un’arte.','Bad driving is now an art form.'],
   ic:'<path d="M5 20c0-7 2-10 7-11M12 9l-3-3M12 9l-3 3"/><path d="M15 4c4 3 5 9 2 14M18 3c4.500 4 5.500 12 1.500 18"/>'},
- drone:{f:'r',col:0x7dffb0,w:1,p:200,n:['Drone orfano','Orphan Drone'],d:['Un drone ti segue e spara insieme a te.','A drone follows you and fires when you do.'],q:['Ha deciso che sei sua madre.','It has decided you’re its mother.'],
+ drone:{f:'r',col:0x7dffb0,w:1,p:200,n:['Drone orfano','Orphan Drone'],d:['Un drone ti segue e spara insieme a te.','A drone follows you and fires when you do.'],q:['Cercava il numero uno. Ha trovato te.','It was looking for number one. It found you.'],
   ic:'<rect x="7" y="9" width="10" height="7" rx="3.500"/><path d="M3 6h6M15 6h6M6 6v3M18 6v3M10 12.500h4"/>'},
  lacrima:{f:'c',col:0x9ff3ff,w:1,p:170,n:['Lacrima di Nivalis','Tear of Nivalis'],d:['I colpi rallentano. I nemici rallentati, se distrutti, vanno in frantumi.','Hits slow foes. Slowed foes shatter when destroyed.'],q:['Il ghiaccio ricorda.','Ice remembers.'],
   ic:'<path d="M12 3c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z"/><path d="M12 11v7M9 13l6 3M15 13l-6 3"/>'},
@@ -150,7 +150,7 @@ const RGI={
   ic:'<path d="M12 3 20 11 12 19 4 11z"/><path d="M12 19v3M12 7.500v4M12 14v.3"/>'},
  silenzio:{f:'c',col:0xc6a8ff,w:.9,p:190,n:['Silenzio sacro','Sacred Silence'],d:['Alza il dito 2 secondi per caricare: il colpo dopo trapassa tutto.','Lift your finger for 2 seconds to charge: the next shot pierces everything.'],q:['Shhh.','Shhh.'],
   ic:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.500 9.500v5M14.500 9.500v5"/>'},
- paperella:{f:'b',col:0xffffff,w:1,p:170,n:['Paperella quantica','Quantum Duck'],d:['Quando alzi il dito partono paperelle che travolgono tutti: più a lungo l’hai tenuto giù, più sono (fino a 3).','Lift your finger and ducks flatten everyone: the longer you held it down, the more you get (up to 3).'],q:['Qua e là. Nello stesso momento.','Quack here and quack there. At once.'],
+ paperella:{f:'b',col:0xffffff,w:1,p:170,n:['Paperella quantica','Quantum Duck'],d:['Quando alzi il dito partono paperelle che travolgono tutti: più a lungo l’hai tenuto giù, più sono (fino a 3).','Lift your finger and ducks flatten everyone: the longer you held it down, the more you get (up to 3).'],q:['Non è di questa galassia. Nemmeno un po’.','Not from this galaxy. Not even slightly.'],
   ic:'<path d="M4 13c0 4 3 6 8 6s8-2.500 8-7h-5c1.500-1 2-2.300 2-3.500A4 4 0 0 0 9 8.500c0 1.500.5 2.500 1 3.500-2.500 0-4-.5-6 1z"/><path d="M17 8.500h4"/><circle cx="13" cy="8" r=".6"/>'},
  rugiada:{f:'c',col:0x7dffb0,w:.8,p:190,n:['Rugiada celeste','Heavenly Dew'],d:['Ogni 15 nemici distrutti recuperi il 4% della vita.','Every 15 enemies destroyed you recover 4% health.'],q:['Una goccia per ogni alba spenta.','One drop for every dawn that went dark.'],
   ic:'<path d="M4 20C4 11 10 5 20 4c0 10-6 16-16 16z"/><path d="M4 20 13 11"/><circle cx="18" cy="17" r="2"/>'},
@@ -199,13 +199,13 @@ Object.assign(RGI,{
   ic:'<circle cx="12" cy="9" r="3"/><path d="M12 2v2M12 14v2M5 9h2M17 9h2M7 4l1.500 1.500M17 4l-1.500 1.500M7 14l1.500-1.500M17 14l-1.500-1.500M12 16v6M12 20c2 0 4-1 4-3"/>'},
  tamburo:{f:'b',col:0xff9a2f,w:1,p:180,n:['Tamburo di latta','Tin Drum'],d:['Ogni 24 colpi a segno un’onda sonora respinge chi è vicino.','Every 24 hits a shockwave shoves back anyone close.'],q:['Batte il quattro. Forte.','Keeps the beat. Loudly.'],
   ic:'<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.700 3.600 3 8 3s8-1.300 8-3V8M7 11l3 7M17 11l-3 7"/>'},
- bussola:{f:'r',col:0xc07a3c,w:1,p:170,n:['Bussola rotta','Broken Compass'],d:['I colpi che mancano tornano indietro: cercano un nemico e fanno il doppio.','Shots that miss come back, seek an enemy and deal double.'],q:['Il nord è dove dice lei.','North is wherever it says.'],
+ bussola:{f:'r',col:0xc07a3c,w:1,p:170,n:['Bussola rotta','Broken Compass'],d:['I colpi che mancano tornano indietro: cercano un nemico e fanno il doppio.','Shots that miss come back, seek an enemy and deal double.'],q:['Indica sempre la stessa stella.','It always points at the same star.'],
   ic:'<circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.500 13 13l-4.500 2.500L11 11z"/>'},
  ombrello:{f:'b',col:0xff7ac0,w:1,p:160,n:['Ombrello da cocktail','Cocktail Umbrella'],d:['Ti ripara da un attacco segnato in rosso a terra. Si riapre ogni 10 nemici distrutti.','Shields you from one attack marked in red on the ground. Reopens every 10 kills.'],q:['Zarko ne cerca uno uguale.','Zarko is missing one just like it.'],
   ic:'<path d="M3 12a9 9 0 0 1 18 0zM12 12v7a2.500 2.500 0 0 0 5 0M12 3v1"/>'},
  orologio:{f:'r',col:0x8a4f28,w:1,p:200,n:['Orologio a cucù','Cuckoo Clock'],d:['Se eviti un colpo o un nemico per un pelo, il cucù rallenta tutto per 2 secondi.','Barely dodge a shot or an enemy and the cuckoo slows everything for 2 seconds.'],q:['In ritardo di sei secoli.','Six centuries late.'],
   ic:'<path d="M5 10 12 4l7 6v8H5z"/><circle cx="12" cy="12.500" r="3"/><path d="M12 11v1.500l1 1M9 18v3M15 18v3"/>'},
- satellite:{f:'r',col:0xb8c0c8,w:1,p:200,n:['Satellite caduto','Fallen Satellite'],d:['Colpisci lo stesso nemico per più di un secondo: un raggio dal cielo lo centra.','Keep hitting the same enemy for over a second and a beam from the sky strikes it.'],q:['Qualcuno risponde ancora.','Someone up there still answers.'],
+ satellite:{f:'r',col:0xb8c0c8,w:1,p:200,n:['Satellite caduto','Fallen Satellite'],d:['Colpisci lo stesso nemico per più di un secondo: un raggio dal cielo lo centra.','Keep hitting the same enemy for over a second and a beam from the sky strikes it.'],q:['Trasmette ancora verso casa.','Still transmitting home.'],
   ic:'<rect x="9" y="9" width="6" height="6"/><path d="M9 12H2v-3h7M15 12h7V9h-7M12 15v3M9 21a3 3 0 0 1 6 0"/>'},
  stella:{f:'c',col:0xfff07a,w:1,p:190,n:['Stella cadente','Falling Star'],d:['Ogni 18 nemici distrutti piovono cinque stelle.','Every 18 kills five stars rain down.'],q:['Il desiderio era un altro.','That wasn’t the wish.'],
   ic:'<path d="m14 3 1.800 4.200 4.200.4-3.200 2.900 1 4.500-3.800-2.400L10 15l1-4.500-3.200-2.900 4.400-.4zM9 15l-6 6M6 12l-3 3M12 18l-3 3"/>'},
@@ -213,9 +213,9 @@ Object.assign(RGI,{
   ic:'<path d="M12 2c2 2.500 2.500 3.500 2.500 4.800a2.500 2.500 0 0 1-5 0C9.500 5.500 10 4.500 12 2z"/><path d="M8.500 12h7v9h-7zM12 9.500V12M6 21h12"/>'},
  bilancia:{f:'c',col:0xe8b060,w:1,p:190,n:['Bilancia celeste','Celestial Scales'],d:['A sinistra i tuoi colpi gelano, a destra bruciano.','On the left your hits freeze, on the right they burn.'],q:['Al centro, giudica.','In the middle, it judges.'],
   ic:'<path d="M12 3v17M7 21h10M4 7h16M4 7l-2.500 6h5zM20 7l-2.500 6h5z"/>'},
- anello:{f:'c',col:0xffe0a0,w:1,p:200,n:['Anello di Saturno','Saturn Ring'],d:['Attraversa tutta la strada in fretta: un anello cancella i colpi e taglia i nemici.','Cross the whole road quickly: a ring erases shots and slices enemies.'],q:['Saturno non se n’è accorto.','Saturn hasn’t noticed.'],
+ anello:{f:'c',col:0xffe0a0,w:1,p:200,n:['Anello di Saturno','Saturn Ring'],d:['Attraversa tutta la strada in fretta: un anello cancella i colpi e taglia i nemici.','Cross the whole road quickly: a ring erases shots and slices enemies.'],q:['Arriva da un altro universo. Lì se n’è accorto qualcuno.','From another universe. Someone there has noticed.'],
   ic:'<circle cx="12" cy="12" r="4.500"/><path d="M8 9C4 9.500 1.500 11 2 12.800c.6 2 5.500 2.200 11 .7s9.500-4 9-6c-.4-1.500-3-2-6.300-1.700"/>'},
- cactus:{f:'b',col:0x3aa05c,w:1,p:160,n:['Cactus da compagnia','Pet Cactus'],d:['Chi ti passa accanto si punge. Tanto.','Anyone passing beside you gets pricked. Badly.'],q:['Si chiama Bernardo. Abbraccialo.','His name is Bernard. Hug him.'],
+ cactus:{f:'b',col:0x3aa05c,w:1,p:160,n:['Cactus da compagnia','Pet Cactus'],d:['Chi ti passa accanto si punge. Tanto.','Anyone passing beside you gets pricked. Badly.'],q:['Si chiama Bernardo. Zarko dice che morde solo i concorrenti.','His name is Bernard. Zarko says he only bites competitors.'],
   ic:'<path d="M9.500 21V6a2.500 2.500 0 0 1 5 0v15M9.500 14H7a2 2 0 0 1-2-2v-2M14.500 12H17a2 2 0 0 0 2-2V8M7 21h10"/>'},
  yoyo:{f:'b',col:0xff3cac,w:1,p:180,n:['Yo-yo al plasma','Plasma Yo-yo'],d:['Mentre spari un yo-yo va e torna, tagliando tutto.','While you fire a yo-yo flies out and back, slicing through.'],q:['Trucco preferito: la decapitazione.','Favorite trick: around the neck.'],
   ic:'<circle cx="12" cy="15" r="6"/><circle cx="12" cy="15" r="1.800"/><path d="M12 9V2M10 2h4"/>'},
@@ -223,7 +223,7 @@ Object.assign(RGI,{
   ic:'<path d="M4 10v4h4l9 5V5l-9 5zM20 9v6M8 14v5h3"/>'},
  fungo:{f:'b',col:0xb08aff,w:1,p:180,n:['Fungo luminoso','Glowing Mushroom'],d:['I nemici distrutti lasciano una nube che ferisce e rallenta.','Destroyed enemies leave a cloud that hurts and slows.'],q:['Non è commestibile. Abbiamo provato.','Not edible. We checked.'],
   ic:'<path d="M3 12a9 8 0 0 1 18 0zM9.500 12v7a2.500 2.500 0 0 0 5 0v-7"/><path d="M8 8.500h.1M13 7h.1M16.500 9.500h.1"/>'},
- scatola:{f:'r',col:0xff7a2a,w:1,p:180,n:['Scatola nera','Black Box'],d:['Registra i danni che subisci. Ogni 20 PV persi lancia dodici missili.','Records the damage you take. Every 20 HP lost it launches twelve missiles.'],q:['Registra tutto. Non perdona niente.','Records everything. Forgives nothing.'],
+ scatola:{f:'r',col:0xff7a2a,w:1,p:180,n:['Scatola nera','Black Box'],d:['Registra i danni che subisci. Ogni 20 PV persi lancia dodici missili.','Records the damage you take. Every 20 HP lost it launches twelve missiles.'],q:['Era del nove. Ultima nota: «che bella luce».','It was number nine’s. Last entry: “what a lovely light.”'],
   ic:'<path d="M3 8h18v11H3zM7 8V5h10v3M3 13h18"/><circle cx="8" cy="16" r="1"/>'},
  dado:{f:'b',col:0xffffff,w:1,p:170,n:['Dado a sette facce','Seven-sided Die'],d:['Ogni 12 nemici distrutti senza farti colpire il dado gira. Quasi sempre fa del bene.','Every 12 kills without getting hit, the die rolls. Almost always something good.'],q:['La settima faccia ride.','The seventh side is laughing.'],
   ic:'<path d="M12 2.500 20.500 7.500v9L12 21.500 3.500 16.500v-9z"/><path d="M12 12v9.500M12 12 3.500 7.500M12 12l8.500-4.500"/><path d="M8 14h.1M16 14h.1M12 7h.1"/>'},
@@ -254,16 +254,16 @@ Object.assign(RGI,{
   ic:'<path d="M3 10h9l3-3h5v4h-3a6 6 0 1 1-11 3z"/><circle cx="10.500" cy="14" r="1.800"/><path d="M9 5l-1-2M12 4.500V2"/>'},
  leva:{a:18,f:'r',col:0xc6a8ff,w:.8,p:210,n:['Leva della gravità','Gravity Lever'],d:['Scaglia indietro i nemici e cancella i loro colpi.','Hurls enemies back and wipes their shots.'],q:['Su è un’opinione.','Up is an opinion.'],
   ic:'<path d="M5 20h14v-4H5zM12 16 16.500 5"/><circle cx="17" cy="4.500" r="2"/><path d="M3 12V5M1 7l2-2 2 2"/>'},
- jukebox:{a:26,f:'b',col:0xff6ec7,w:.8,p:230,n:['Jukebox alieno','Alien Jukebox'],d:['Per 6 secondi spari a velocità doppia.','For 6 seconds you fire twice as fast.'],q:['Un solo pezzo. Un gran pezzo.','One song only. Great song.'],
+ jukebox:{a:26,f:'b',col:0xff6ec7,w:.8,p:230,n:['Jukebox alieno','Alien Jukebox'],d:['Per 6 secondi spari a velocità doppia.','For 6 seconds you fire twice as fast.'],q:['Un solo pezzo. Un gran pezzo. Di un altro universo.','One song only. Great song. From another universe.'],
   ic:'<path d="M5 21V10a7 7 0 0 1 14 0v11zM8.500 10a3.500 3.500 0 0 1 7 0zM9 14h6M9 17.500h6"/>'},
  /* patto oscuro */
- corona:{f:'p',mh:.25,col:0xc9a0ff,w:0,p:0,n:['Corona spezzata','Shattered Crown'],d:['La tua arma spara quasi il doppio più in fretta. Sempre.','Your weapon fires almost twice as fast. Always.'],q:['Apparteneva a qualcuno che aveva fretta.','It belonged to someone in a hurry.'],
+ corona:{f:'p',mh:.25,col:0xc9a0ff,w:0,p:0,n:['Corona spezzata','Shattered Crown'],d:['La tua arma spara quasi il doppio più in fretta. Sempre.','Your weapon fires almost twice as fast. Always.'],q:['L’ultimo che l’ha portata aveva fretta.','The last one to wear it was in a hurry.'],
   ic:'<path d="M3 18V7l5 4 4-7 4 7 5-4v11zM3 21h18M12 11l-1.500 3h3L12 17"/>'},
  occhio:{f:'p',mh:.25,col:0xb08aff,w:0,p:0,n:['Occhio del vuoto','Eye of the Void'],d:['I nemici arrivano con metà della vita, i boss con tre quarti.','Enemies arrive with half their health, bosses with three quarters.'],q:['Li ha guardati prima lui.','It saw them first.'],
   ic:'<path d="M2 12c4-7 16-7 20 0-4 7-16 7-20 0z"/><path d="M12 8.500c1.500 2 1.500 5 0 7-1.500-2-1.500-5 0-7z"/>'},
  catena:{f:'p',mh:.2,col:0x9a8cff,w:0,p:0,n:['Catena del sole nero','Black Sun Chain'],d:['Ogni nemico distrutto rinasce come spettro e ne insegue un altro.','Every enemy destroyed rises as a ghost and hunts another.'],q:['Nessuno se ne va davvero.','No one ever really leaves.'],
   ic:'<rect x="3" y="8" width="8" height="5" rx="2.500"/><rect x="13" y="11" width="8" height="5" rx="2.500"/><path d="M9 11.500l6 2M12 3v2M12 19v2"/>'},
- cuorenero:{f:'p',mh:.25,col:0xd070d8,w:0,p:0,n:['Cuore nero','Black Heart'],d:['Ogni 6 nemici distrutti recuperi il 4% della vita.','Every 6 kills you recover 4% health.'],q:['Batte. Non per te.','It beats. Not for you.'],
+ cuorenero:{f:'p',mh:.25,col:0xd070d8,w:0,p:0,n:['Cuore nero','Black Heart'],d:['Ogni 6 nemici distrutti recuperi il 4% della vita.','Every 6 kills you recover 4% health.'],q:['Era dell’otto. Batte. Non per te.','It was number eight’s. It beats. Not for you.'],
   ic:'<path d="M12 21C5 16 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 16 12 21z" fill="currentColor"/>'},
  falce:{f:'p',mh:.2,col:0xe0d0ff,w:0,p:0,n:['Falce del debitore','Debtor’s Scythe'],d:['I nemici sotto il 40% della vita muoiono all’istante. I boss sotto il 10%.','Enemies below 40% health die instantly. Bosses below 10%.'],q:['Il conto, prego.','The bill, please.'],
   ic:'<path d="M7 21 14 4M14 4c5-1 8 2 8 7-2-3-5-4-9.500-3.500M9 12l4 1.500"/>'},
@@ -402,15 +402,15 @@ const RLI={
  zanna:{pl:3,g:'ombra',f:'r',col:0xe8c8a0,p:190,n:['Zanna di Caldera','Caldera’s Fang'],d:['Più un nemico ti è vicino, più i tuoi colpi gli fanno male: fino al triplo.','The closer an enemy gets, the harder your hits land: up to triple.'],q:['Caduta mentre rideva. Così pare.','It fell out mid-laugh. Or so they say.'],
   ic:'<path d="M5 4h14c0 7-3 14-7 17C8 18 5 11 5 4z"/><path d="M9 4c0 5 1 9 3 12M5 8h3M16.500 8H19"/>'},
  /* UMBRA: maree, debiti, buio, costellazioni */
- marea:{pl:4,g:'astri',f:'c',col:0x6ae0c0,p:190,n:['Marea nera','Black Tide'],d:['Spostati di due corsie in un colpo: un’onda trascina i nemici dalla stessa parte.','Sweep across two lanes at once: a wave drags enemies the same way.'],q:['La luna qui ha le sue idee.','The moon here has ideas of its own.'],
+ marea:{pl:4,g:'astri',f:'c',col:0x6ae0c0,p:190,n:['Marea nera','Black Tide'],d:['Spostati di due corsie in un colpo: un’onda trascina i nemici dalla stessa parte.','Sweep across two lanes at once: a wave drags enemies the same way.'],q:['L’oceano torna sempre a prendere le sue cose.','The ocean always comes back for its things.'],
   ic:'<path d="M2 9c3-4 6-4 9 0s6 4 11 0M2 15c3-4 6-4 9 0s6 4 11 0M17 3.500a3 3 0 1 0 3 4 3.500 3.500 0 0 1-3-4z"/>'},
  debito:{pl:4,g:'ombra',f:'c',col:0xd8b0ff,p:210,n:['Cambiale stellare','Stellar IOU'],d:['I danni arrivano 4 secondi dopo. Se intanto distruggi 4 nemici, non arrivano più.','Damage arrives 4 seconds late. Destroy 4 enemies first and it never arrives.'],q:['Firmata. Da te, a quanto pare.','Signed. By you, apparently.'],
   ic:'<path d="M5 3h11l3 3v15H5zM8 8h6M8 12h8M8 16h3"/><path d="M13 18c1-2 2-2 2.500-.5S17 18.500 18 17"/>'},
  buio:{pl:4,g:'ombra',f:'c',col:0x7a5cff,p:200,n:['Interruttore del buio','Dark Switch'],d:['Alza il dito per un secondo: si spegne la luce, nessuno ti vede e colpisci il doppio per 3 secondi.','Lift your finger for a second: the light goes out, no one sees you and you hit twice as hard for 3 seconds.'],q:['Click.','Click.'],
   ic:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 8h4v8h-4zM10 12h4M3 6l-1-1M21 6l1-1"/>'},
- rosario:{pl:4,g:'astri',f:'c',col:0xd8fff0,p:200,n:['Rosario di stelle','Star Rosary'],d:['Dove cade un nemico resta una stella. Le linee tra le stelle tagliano chi le attraversa.','A star stays where an enemy falls. The lines between stars cut whoever crosses them.'],q:['Un grano per ogni luce che si è spenta.','One bead for every light that went out.'],
+ rosario:{pl:4,g:'astri',f:'c',col:0xd8fff0,p:200,n:['Rosario di stelle','Star Rosary'],d:['Dove cade un nemico resta una stella. Le linee tra le stelle tagliano chi le attraversa.','A star stays where an enemy falls. The lines between stars cut whoever crosses them.'],q:['Dieci grani. E un posto libero.','Ten beads. And one empty place.'],
   ic:'<path d="M5 6l6 3 7-4M11 9l-2 7 8 3M18 5l-1 14"/><circle cx="5" cy="6" r="1.800"/><circle cx="11" cy="9" r="1.800"/><circle cx="18" cy="5" r="1.800"/><circle cx="9" cy="16" r="1.800"/><circle cx="17" cy="19" r="1.800"/>'},
- travaso:{pl:4,g:'astri',f:'c',col:0xffb08a,p:200,n:['Lacrima di Vespera','Vespera’s Tear'],d:['Il danno che avanza quando distruggi un nemico passa a quello più vicino.','Damage left over when you destroy an enemy passes on to the nearest one.'],q:['Piange raramente. E mai per noi.','She rarely weeps. And never for us.'],
+ travaso:{pl:4,g:'astri',f:'c',col:0xffb08a,p:200,n:['Lacrima di Vespera','Vespera’s Tear'],d:['Il danno che avanza quando distruggi un nemico passa a quello più vicino.','Damage left over when you destroy an enemy passes on to the nearest one.'],q:['Finora ne ha versate dieci.','So far she has shed ten.'],
   ic:'<path d="M8 3c3 4.500 4.500 6.500 4.500 9a4.500 4.500 0 0 1-9 0C3.500 9.500 5 7.500 8 3z"/><path d="M13 16c1.500 2.500 3 3 5 2.500M18 14c1.600 2.400 2.500 3.500 2.500 4.800a2.500 2.500 0 0 1-5 0C15.500 17.500 16.400 16.400 18 14z"/>'},
 };
 for(const k in RLI)RLI[k].w=3.6;
@@ -455,6 +455,18 @@ RGC.push(
  {a:'travaso',b:'nocciolo',n:['Effetto domino','Domino Effect'],d:['il danno in eccesso passa a tre nemici','leftover damage passes to three enemies']},
 );
 /*PI_DATA_END*/
+/*ST_DATA*/
+/* STORIA (3.17.0): inizio e finale raccontati. Nessuna battuta diretta: e' una narrazione, una frase alla volta, si avanza col tocco. [scena, IT, EN] */
+const STL=[
+ [['casa','Lontano da qui c’è un mondo che si sta spegnendo. Ha bruciato troppa essenza, e non ne è rimasta più.','Far from here, a world is going dark. It burned through too much essence, and there is none left.'],
+  ['dieci','Per trovarne altra ha costruito dei rover, e in ognuno ha messo un pezzo del proprio istinto. Ne ha mandati dieci. Non è tornato nessuno.','To find more, it built rovers, and put a piece of its own instinct in each one. It sent ten. None came back.'],
+  ['undici','Questo è l’undicesimo. Non è stato scelto. È solo il prossimo.','This is the eleventh. It wasn’t chosen. It’s just the next one.'],
+  ['occhio','Sopra i cinque pianeti, intanto, una stella ha aperto gli occhi.','Meanwhile, above the five planets, a star has opened its eyes.']],
+ [['mare','La stella è caduta nel suo oceano, e il ciclo si è spezzato.','The star fell into its ocean, and the cycle broke.'],
+  ['pianeti','Per un po’ non è successo niente. Poi, uno alla volta, i pianeti si sono riaccesi.','For a while, nothing happened. Then, one by one, the planets lit up again.'],
+  ['ritorno','Laggiù, lontano, qualcuno ha visto tornare le luci. Non saprà mai chi ringraziare.','Far away, someone saw the lights come back. They will never know who to thank.'],
+  ['resta','Undici poteva seguire la luce fino a casa. È rimasto. Domani i pianeti avranno di nuovo bisogno di lui.','Eleven could have followed the light home. It stayed. Tomorrow the planets will need it again.']]];
+/*ST_DATA_END*/
 /*SY_DATA*/
 /* STILI (3.15.0, richiesta utente: oggetti che cambiano il modo di giocare, non i numeri). Tre di movimento (scatto, scia, sfioro) e tre di sparo (carica, ancora, sangue).
    Possono cambiare i comandi (scatto = doppio tocco, carica = si spara lasciando il dito). sfioro e sangue costano un quarto della vita massima: stanno nel patto oscuro.
@@ -599,7 +611,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='3.16.0 · 2026-12-25';
+const VERSION='3.17.0 · 2026-12-25';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -907,9 +919,15 @@ function skyFil(n){const G=SKYF.g;G.visible=n>0;for(const m of[SKYF.h,SKYF.c])if
  for(let k=0;k<n;k++){const side=k%2?1:-1,a=rnd(.1,1.25),sp=rnd(28,62),up=rnd(2,8),grav=rnd(16,30);let px=ox,py=oy;const st=12;
   for(let t=1;t<=st;t++){const u=t/st,x=ox+side*Math.sin(a)*sp*u+rnd(-.9,.9),y=oy+up*u-grav*u*u+rnd(-.7,.7);quad(H,px,py,x,y,.9*(1-u*.5));quad(C,px,py,x,y,.22*(1-u*.6));
    if(t>4&&Math.random()<.28){let qx=x,qy=y;const b=side*rnd(.2,.8);for(let j=1;j<4;j++){const nx=qx+Math.cos(b)*side*3+rnd(-.6,.6),ny=qy-rnd(1.5,3);quad(H,qx,qy,nx,ny,.5);quad(C,qx,qy,nx,ny,.12);qx=nx;qy=ny}}px=x;py=y}}
- const st=(x,y,r,w)=>{quad(C,x-r,y,x+r,y,w);quad(C,x,y-r,x,y+r,w)};st(ox,oy,4.5,.22);st(ox,oy,1.4,.5);for(let k=0;k<7;k++)st(rnd(-90,90),rnd(14,34),rnd(1,2.2),.14);
+ const st=(x,y,r,w)=>{quad(C,x-r,y,x+r,y,w);quad(C,x,y-r,x,y+r,w)};st(ox,oy,11,.3);st(ox,oy,4,.7);for(let k=0;k<7;k++)st(rnd(-90,90),rnd(14,34),rnd(1,2.2),.14);
  const mk=(A,col)=>{const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(A,3));const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,fog:false,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;G.add(m);return m};
  SKYF.h=mk(H,new THREE.Color(0xff5a1a).multiplyScalar(.55));SKYF.c=mk(C,new THREE.Color(0xffc09a).multiplyScalar(1.15))}
+/* la stella che osserva (3.17.0): una sola mesh ferma nel cielo dei primi quattro pianeti, piu' grande man mano che ci si avvicina a Umbra (dove c'e' quella dei filamenti); da Viridia si vede l'occhio */
+const SKYE=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide}));SKYE.position.set(24,28,-196);SKYE.visible=false;SKYE.frustumCulled=false;scene.add(SKYE);
+function skyEye(i){SKYE.visible=i<4;if(i>3||SKYE.userData.i===i)return;SKYE.userData.i=i;const r=[3,4.6,6.6,9][i],V=[],C=[],cA=new THREE.Color([0xffffff,0x7a5cff,0xffffff,0xfff07a][i]),cE=new THREE.Color([0xffffff,0x7a5cff,0xff3cac,0xffffff][i]),cP=new THREE.Color(0x000000);
+ const tri=(c,z,...p)=>{for(let k=0;k<6;k+=2)V.push(p[k],p[k+1],z),C.push(c.r,c.g,c.b)},rh=(c,z,a,b)=>{tri(c,z,-a,0,0,b,a,0);tri(c,z,-a,0,a,0,0,-b)};
+ const w=r*.11;tri(cA,0,-w,0,0,r,w,0);tri(cA,0,-w,0,w,0,0,-r);tri(cA,0,0,-w,r*.8,0,0,w);tri(cA,0,0,-w,0,w,-r*.8,0);rh(cA,0,r*.24,r*.24);if(i>1){rh(cE,.2,r*.36,r*.2);rh(cP,.4,r*.07,r*.18)}
+ SKYE.geometry.dispose();SKYE.geometry=new THREE.BufferGeometry();SKYE.geometry.setAttribute('position',new THREE.Float32BufferAttribute(V,3));SKYE.geometry.setAttribute('color',new THREE.Float32BufferAttribute(C,3))}
 const skyRing=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:0xffffff,fog:false,transparent:true,opacity:.55}));skyRing.scale.set(80,80,30);skyRing.position.copy(skyOrb.position);skyRing.rotation.set(1.2,.3,.2);scene.add(skyRing);
 const props=[];
 function buildProps(p){
@@ -1473,7 +1491,7 @@ function pyTick(dt){const on=PL===PLANETS[3];if(!on){if(MET.on){for(const m of M
      rivolte verso la camera (+z): viste di taglio sarebbero sparite.
    - Barca (umBoat/umTick): costruita una volta, salpa ogni 9-16 s da lontano, avanza piu' lenta del mondo, beccheggia e rolla sulle
      stesse onde del mare (umWave in JS = shader), scia di SG. */
-const FLUOPAL=[0x0c2a14,0x1f7a3a,0x2fd25a,0x39ff6a,0x9dff5a,0xd6ffe0];
+const FLUOPAL=[0x0e0728,0x241258,0x4a2ca8,0x8a68ec,0xc4aaff,0xf8f0ff];
 const UMB={U:{uT:{value:0},uO:{value:0}},sea:null,gm:null,hm:null,hl:null,boat:null,bt:6,zone:-1};
 const umWave=(x,z,t)=>{const ax=Math.abs(x),am=Math.min(1,Math.max(0,(ax-4.8)/3.2))*(.6+.4*Math.min(1,Math.max(0,(ax-8)/12)));
  return am*(.22*Math.sin(.55*x+.42*z+1.3*t)+.13*Math.sin(.95*z-.38*x+1.9*t)+.06*Math.sin(1.8*x+1.4*z+2.7*t))};
@@ -1483,15 +1501,25 @@ function umSeaMat(){if(UMB.sea)return UMB.sea;const m=new THREE.MeshStandardMate
    vec4 wq=modelMatrix*instanceMatrix*vec4(position,1.);float zz=wq.z-uO,ax=abs(wq.x),am=clamp((ax-4.8)/3.2,0.,1.)*(.6+.4*clamp((ax-8.)/12.,0.,1.));
    float h=am*(.22*sin(.55*wq.x+.42*zz+1.3*uT)+.13*sin(.95*zz-.38*wq.x+1.9*uT)+.06*sin(1.8*wq.x+1.4*zz+2.7*uT));transformed.y+=h;vH=h+.04*sin(3.1*wq.x+2.3*zz+3.*uT);`);
   s.fragmentShader='varying float vH;\n'+s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
-   'vec4 diffuseColor=vec4(mix(mix(vec3(.02,.002,.006),vec3(.11,.01,.024),smoothstep(-.32,.08,vH)),vec3(.3,.12,.17),smoothstep(.2,.34,vH)),opacity);')};
+   'vec4 diffuseColor=vec4(mix(mix(vec3(.012,.006,.05),vec3(.1,.05,.36),smoothstep(-.3,.02,vH)),vec3(.5,.36,.95),smoothstep(.1,.27,vH)),opacity);')};
  return UMB.sea=m}
+/* fontane di luce dell'oceano (3.17.0, richiesta utente: niente croci verdi fisse, ma sfoghi animati). Tutto nello shader, nessun costo in piu':
+   la fase dipende dalla x dell'istanza (costante mentre il mondo scorre), ciclo di 6-9 s: sale, la stella si apre, trema, si affievolisce, buio.
+   h=0 modello (colonna sotto y 2,55, stella col centro a y 5); h=1 alone (piano 1x1 alto 12 unita' di modello) */
+function umJet(m,h){m.onBeforeCompile=s=>{s.uniforms.uT=UMB.U.uT;
+  s.vertexShader='uniform float uT;varying float vE;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   {float ix=instanceMatrix[3].x,ph=fract(ix*.7317),pr=6.+3.*fract(ix*3.171),c=fract(uT/pr+ph)*pr;
+   float up=1.-pow(1.-clamp(c/.7,0.,1.),3.),op=clamp((c-.55)/.35,0.,1.),dn=smoothstep(pr*.45,pr*.72,c);
+   float st=op*(1.+.35*exp(-(c-.9)*(c-.9)*14.))*(1.-dn)*(.94+.06*sin(uT*9.+ix)),w=up*(1.-smoothstep(pr*.3,pr*.62,c));vE=st;
+   `+(h?'transformed.xy*=st;transformed.y-=(5.*(1.-up))/12.;':'if(position.y<2.55&&abs(position.x)<.3){transformed.xz*=w;transformed.y=position.y<.5?0.:max(0.,5.*up-1.2*st);}else{transformed.x*=st;transformed.y=5.*up+(position.y-5.)*st;transformed.z*=st;}')+'}');
+  s.fragmentShader='varying float vE;\n'+(h?s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.a*=clamp(vE,0.,1.4);'):s.fragmentShader)};return m}
 /* texture dell'alone: stella sfumata a quattro punte lunghissime (canvas 128, una volta) */
 function umHaloTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,40);
  g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.25,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
  x.globalCompositeOperation='lighter';for(const [w,h] of[[3,64],[64,3]]){const gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=gr;x.beginPath();x.ellipse(64,64,w,h,0,0,Math.PI*2);x.fill()}const t=new THREE.CanvasTexture(c);return t}
 function umBorder(p){
- const MS1=0xe4e0ea,MS2=0xbab4c6,MS3=0x8e889c,MS4=0x4e4860,WET=0x1e0810,SHR=0x3a1020,FOAM=0xe8b8c0,F1=0x2fd25a,F2=0x39ff6a,F3=0xd6ffe0,F0=0x1f7a3a;
+ const MS1=0xe4e0ea,MS2=0xbab4c6,MS3=0x8e889c,MS4=0x4e4860,WET=0x110a28,SHR=0x251650,FOAM=0xd8c8ff,F1=0x7a58e0,F2=0xb494ff,F3=0xffffff;
  if(!GEO.nvLow)GEO.nvLow=new THREE.SphereGeometry(.5,8,5);if(!GEO.tri3)GEO.tri3=new THREE.ConeGeometry(.5,1,3);
  const {B,CY,S,G,sm,edge,rr}=fhTools(41),PI=Math.PI,lit=(a,fn)=>{a.G=1;fn();a.G=0};
  const stone=(a,c,x,y,z,sx,sy,sz)=>a(rr()<.5?'ico':'dode',c,x,y,z,sx,sy,sz,rr()*3,rr()*3,rr()*3);
@@ -1515,16 +1543,16 @@ function umBorder(p){
   /* 5. isolette sospese (solo nell'Arcipelago): sasso lunare capovolto con radici che pendono */
   float(a){a('dode',MS2,1.5,0,0,1.6,.9,1.4);a('nvLow',MS1,1.5,.35,0,1.4,.4,1.2);for(let k=0;k<4;k++)S(a,MS3,[1.2+k*.2,-.3,-.4+k*.25],[1.1+k*.25,-1.1-rr()*.6,-.5+k*.3],.07);lit(a,()=>a('ico',F2,1.5,.62,0,.12,.12,.12))}
  };
- /* stella a quattro punte: raggi lunghissimi e sottili (punta = ottaedro allungato), nucleo caldo, in piano x-y (verso la camera) */
- const starM=(a,H,W,col,k)=>{const y0=H;for(const [sx,sy,rz] of[[.3*k,H*2,0],[.3*k,W*2,PI/2]])a('oct',col,0,y0,0,sx,sy,.08,0,0,rz);
-  for(const [sx,sy,rz] of[[.55*k,H*.6,0],[.55*k,W*.6,PI/2]])a('oct',F2,0,y0,0,sx,sy,.12,0,0,rz);a('oct',F3,0,y0,0,.5,.5,.16,0,0,PI/4);a('ico',F3,0,y0,0,.3,.3,.3)};
- const stars={star:a=>starM(a,4,2.6,F1,1),starF:a=>starM(a,5.5,3.2,F1,1.6)};
+ /* fontana di luce: colonna (y 0..2,5) e stella a quattro punte col centro a y 5; UMB.jet nello shader la fa salire, aprire e spegnere */
+ const starM=(a,k)=>{a('cyl',F2,0,1.25,0,.2*k,2.5,.2*k);a('cyl',F3,0,1.25,0,.09*k,2.5,.24*k);
+  a('oct',F1,0,5,0,.3*k,4.8,.08);a('oct',F1,0,5,0,.3*k,4.4,.08,0,0,PI/2);a('oct',F2,0,5,0,.5*k,2.6,.12);a('oct',F2,0,5,0,.5*k,2.4,.12,0,0,PI/2);a('oct',F3,0,5,0,.6,.6,.16,0,0,PI/4);a('ico',F3,0,5,0,.36,.36,.36)};
+ const stars={star:a=>starM(a,1),starF:a=>starM(a,1.7)};
  if(!FHB.mat)FHB.mat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.96,metalness:0});
  if(!UMB.gm)UMB.gm=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,opacity:.25,fog:false});
- if(!UMB.hm){UMB.hm=new THREE.MeshBasicMaterial({map:umHaloTex(),color:0x39ff6a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:.5});UMB.hl=new THREE.PlaneGeometry(1,1)}
+ if(!UMB.hm){UMB.hm=new THREE.MeshBasicMaterial({map:umHaloTex(),color:0xa080ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:.5});UMB.jm=umJet(new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,opacity:.25,fog:false}),0);UMB.jh=umJet(UMB.hm.clone(),1);UMB.hl=new THREE.PlaneGeometry(1,1)}
  const zone=ptLay(4);UMB.zone=zone;
  /* conteggi per zona: base, Riva cremisi, Campo delle croci, Cielo spezzato, Arcipelago sospeso (edge, rocks, arch, spire, float, star, starF) */
- const L=[[30,12,3,4,0,18,16],[30,12,3,4,0,18,16],[30,8,2,3,0,34,30],[30,10,3,6,0,16,14],[30,18,4,5,12,14,12]][zone+1]||[30,12,3,4,0,18,16];
+ const L=[[30,12,3,4,0,26,24],[30,12,3,4,0,26,24],[30,8,2,3,0,46,42],[30,10,3,6,0,22,20],[30,18,4,5,12,20,18]][zone+1]||[30,12,3,4,0,26,24];
  const lay=(id,build,its,mats)=>{if(!its.length)return;const geo=fhGeometry(id,build);for(const [g,m] of[[geo,mats[0]],[geo.userData.glow,mats[1]]]){if(!g)continue;bdLayer(g,m,its.length,i=>({...its[i]}),'=fh');BD[BD.length-1].m.userData.fh=1}};
  const wrap=z=>((z+154)%170+170)%170-154;
  /* mare: 10 piastrelle per lato ogni 17 m (vicino: 5,3..25,3; lontano: 25,3..69) */
@@ -1537,8 +1565,8 @@ function umBorder(p){
  keys.forEach((k,j)=>{const b=bands[k];lay('um_'+k,models[k],fam(k,L[j],...b),[FHB.mat,UMB.gm])});
  /* stelle: nucleo + alone con le stesse posizioni (bdUpd le fa scorrere insieme) */
  for(const [k,n,lo,hi,s0,s1] of[['star',L[5],6.2,14,.55,1.05],['starF',L[6],16,40,1.1,2]]){const its=fam(k,n,lo,hi,s0,s1,.25,1);
-  bdLayer(fhGeometry('um_'+k,stars[k]),UMB.gm,its.length,i=>({...its[i],y:-.1}),'=fh');BD[BD.length-1].m.userData.fh=1;
-  const H=k==='star'?4:5.5;bdLayer(UMB.hl,UMB.hm,its.length,i=>{const o=its[i];return{...o,y:(H-.1)*o.sy,sx:o.sx*7,sy:o.sy*H*2.6,sz:1}},'=fh');BD[BD.length-1].m.userData.fh=1}
+  bdLayer(fhGeometry('um_'+k,stars[k]),UMB.jm,its.length,i=>({...its[i],y:-.1}),'=fh');BD[BD.length-1].m.userData.fh=1;
+  bdLayer(UMB.hl,UMB.jh,its.length,i=>{const o=its[i];return{...o,y:4.9*o.sy,sx:o.sx*7,sy:o.sy*12,sz:1}},'=fh');BD[BD.length-1].m.userData.fh=1}
  UMB.bt=rnd(3,7)}
 /* barca di pietre lunari: scafo di pietre fuse con prua a ricciolo che sale, costole d'osso, albero di sassi con una vela-membrana, lanterna fluo a prua */
 function umBoat(){if(UMB.boat)return UMB.boat;const {B,S,rr}=fhTools(53),PI=Math.PI,MS1=0xe4e0ea,MS2=0xbab4c6,MS3=0x8e889c,MS4=0x4e4860;
@@ -1548,7 +1576,7 @@ function umBoat(){if(UMB.boat)return UMB.boat;const {B,S,rr}=fhTools(53),PI=Math
   p=[0,.4,3];for(let i=1;i<=4;i++){const t=i/4,q=[0,.4+1.1*t,3+.6*Math.sin(t*2.4)];S(a,MS2,p,q,.26-.04*i);p=q}
   for(let i=0;i<5;i++){const z=-1.8+i*.9;for(const s of[-1,1]){S(a,MS3,[s*.75,.35,z],[s*.95,1.05,z+.1],.09);S(a,MS3,[s*.95,1.05,z+.1],[s*.7,1.5,z+.2],.07)}}
   for(let i=0;i<6;i++)st(i%2?MS3:MS2,0,.7+i*.55,.3,.34-.03*i,.32,.34-.03*i);S(a,MS4,[0,3.9,.3],[0,1.3,2.3],.03);
-  a('tri3',0xc8c0d4,0,2.3,1.05,1.3,2.6,.04,0,PI/2,-.35);a.G=1;a('ico',0xd6ffe0,0,2.45,-3.35,.2,.2,.2);a('oct',0x39ff6a,0,3.95,.3,.12,.28,.12);a.G=0;
+  a('tri3',0xc8c0d4,0,2.3,1.05,1.3,2.6,.04,0,PI/2,-.35);a.G=1;a('ico',0xffffff,0,2.45,-3.35,.2,.2,.2);a('oct',0xb494ff,0,3.95,.3,.12,.28,.12);a.G=0;
   for(let k=0;k<4;k++)st(MS4,(rr()-.5)*.8,-.2,-2+k*1.3,.6,.3,.5)});
  const g=new THREE.Group(),m1=new THREE.Mesh(geo,FHB.mat),m2=new THREE.Mesh(geo.userData.glow,UMB.gm);g.add(m1,m2);g.visible=false;scene.add(g);
  const h=new THREE.Mesh(UMB.hl,UMB.hm);h.scale.set(2.2,2.2,1);h.position.set(0,2.45,-3.35);g.add(h);UMB.boat={g,on:0,z:0,x:0,v:0,s:1};return UMB.boat}
@@ -1558,7 +1586,7 @@ function umTick(dt,S){const on=PL===PLANETS[4];UMB.U.uT.value=T;if(!on){if(UMB.b
  b.z+=(S-b.v)*dt;if(b.z>18){b.on=0;b.g.visible=false;UMB.bt=rnd(9,16);return}
  const zg=b.z-UMB.U.uO.value,h=umWave(b.x,zg,T),hf=umWave(b.x,zg-2.5,T),hs=umWave(b.x+1,zg,T);
  b.g.position.set(b.x+Math.sin(T*.3)*.4,h+.2,b.z);b.g.rotation.set((h-hf)*.45,Math.sin(T*.4)*.08,(hs-h)*.6);
- if(SV.fx&&Math.random()<dt*10)SG.add({x:b.x+rnd(-.5,.5),y:.05,z:b.z+3*b.s,vx:rnd(-.6,.6),vz:-b.v*.3,life:rnd(.8,1.3),s0:.35,s1:.9,c:CC(0xe8b8c0),k:.35,fade:1,scroll:1})}
+ if(SV.fx&&Math.random()<dt*10)SG.add({x:b.x+rnd(-.5,.5),y:.05,z:b.z+3*b.s,vx:rnd(-.6,.6),vz:-b.v*.3,life:rnd(.8,1.3),s0:.35,s1:.9,c:CC(0xb8a0ff),k:.35,fade:1,scroll:1})}
 function buildBorder(p){const bdL=(t,...a)=>bdLayer(...a,t);if(PP.mC){const xp=p.props==='cross'?FLUOPAL:OCEANPAL0;PP.mC.uniforms.op.value.forEach((c,i)=>c.setHex(xp[i]))}if(PYB.bk){for(const m of PYB.bk)scene.remove(m);PYB.bk=null;PYB.vol=null}for(const L of BD){scene.remove(L.m);if(L.m.userData.fh&&L.m.dispose)L.m.dispose()}BD.length=0;
  const dk=(c,f)=>new THREE.Color(c).multiplyScalar(f).getHex(),Z=()=>rnd(-154,16),pr=p.props,BM=c=>new THREE.MeshBasicMaterial({color:c});
  const spots=(n,x0,x1)=>Array.from({length:n},(_,i)=>({side:i%2?1:-1,x:rnd(x0,x1),z:Z(),s:rnd(.8,1.25),r:rnd(0,6)}));
@@ -1600,8 +1628,8 @@ const WVAR=[
   {n:'Colonnato nero',bd:{far:2.2},h:{far:1.6},mix:{lava:.8,column:1.4},ps:[1,2.8],px:[6,18],g:{pat:'patches'}},
   {n:'Orlo del cratere',ar:'orlo',b:0,hemi:1.05,g:{pat:'cracks',f:.38}},
   {n:'Foresta di cenere',ar:'cenere',b:2,amb:1.6,wx:1.5,fog:[28,88],hemi:.88,sun:.8,g:{pat:'speck',f:.42}}],
- [{n:'Riva cremisi',mix:{cross:1,orb:.12},g:{pat:'veins'},fil:10},
-  {n:'Campo delle croci',bd:{fine:2.2,far:2.2,spark:1.4},h:{far:1.3},mix:{cross:1.6,orb:.1},pk:1.4,g:{pat:'veins',f:.4},fil:8},
+ [{n:'Riva lilla',mix:{cross:1,orb:.12},g:{pat:'veins'},fil:10},
+  {n:'Campo delle fontane',bd:{fine:2.2,far:2.2,spark:1.4},h:{far:1.3},mix:{cross:1.6,orb:.1},pk:1.4,g:{pat:'veins',f:.4},fil:8},
   {n:'Cielo spezzato',bd:{patch:2.4,spark:2.4},amb:1.8,wx:1.8,hemi:.88,mix:{cross:.8,orb:.25},g:{pat:'veins'},fil:18},
   {n:'Arcipelago sospeso',bd:{float:3.2,spark:1.6},h:{float:1.4},mix:{cross:.7,float:1},g:{pat:'speck'},fil:8},
   {n:'Mare capovolto',ar:'capov',b:3,mix:{cross:.7,float:.6},hemi:.9,g:{pat:'veins',f:.36},fil:6},
@@ -1628,7 +1656,7 @@ function drawGround(){const g=gc.getContext('2d'),G=WV.g,lc=new THREE.Color(PL.l
  gtex.needsUpdate=true}
 /* applica la variante corrente: terreno, sfondo, bordi, nebbia, luci e cielo */
 function worldApply(i){ptOldClear();const r=WV.rnd,j=(a,b)=>r?rnd(a,b):(a+b)/2;
- drawGround();buildProps(PL);buildBorder(PL);skyFil(i===4?(WV.fil||10):0);
+ drawGround();buildProps(PL);buildBorder(PL);skyFil(i===4?(WV.fil||10):0);skyEye(i);
  scene.fog.near=WV.fog[0];scene.fog.far=WV.fog[1];
  const dark=i>=3;hemiBase=(dark?.55:.62)*WV.hemi*j(.93,1.07);hemi.intensity=hemiBase;sun.intensity=(dark?1.4:1.6)*WV.sun*j(.92,1.06);
  if(r)sun.position.set(rnd(-6,9),rnd(12,16),rnd(4.5,9));else sun.position.set(6,14,7);
@@ -2355,7 +2383,7 @@ spDef(0,'sciame','limaglia','Mosca Limaglia',{col:0x3b302b,acc:0xffb000,boom:0xf
  (e,dt,yy)=>{const r=e.r,t=e.t,f=Math.sin(t*62)*.7+.25,h=feHit(e,dt);r.wings[1].rotation.z=f;r.wings[0].rotation.z=-f;/* a scatti, come una mosca */
   const k=Math.floor(t*7);r.body.rotation.y=damp(r.body.rotation.y,Math.sin(k*12.9)*.42,22,dt);r.body.rotation.x=damp(r.body.rotation.x,.1+Math.sin(k*7.7)*.2-h*.6,18,dt);sBank(e,dt,.15);
   sFx(e,dt,7,{vy:-.5,g:4,s0:.05,c:CC(0xffb000)});return yy+Math.sin(t*6)*.08+Math.sin(k*3.3)*.05},
- {role:'Sciame',k:25,short:'Mosca con mezze lame di sega al posto delle ali.',lore:'Nascono a decine dalla limatura che si ammucchia sotto le macchine. Da sole grattano, in sciame affettano una carrozzeria in un respiro.',tip:'Arrivano a zig-zag e in gruppo: le armi ad area le fermano tutte insieme.'});
+ {role:'Sciame',k:25,short:'Mosca con mezze lame di sega al posto delle ali.',lore:'Nascono a decine dalla limatura dei rover che si sono fermati qui. Da sole grattano, in sciame affettano una carrozzeria in un respiro.',tip:'Arrivano a zig-zag e in gruppo: le armi ad area le fermano tutte insieme.'});
 SPEC.limaglia.mv=(e,dt,vz)=>vz*(1+.38*Math.sin(e.t*9));
 
 spDef(0,'corazzato','trivellone','Scarabeo Frantoio',{sk:'bullone',col:0x3b302b,acc:0xffb000,boom:0xff6a00,my:1.02},
@@ -2541,11 +2569,11 @@ const BXI={
  spettro:{pl:4,name:'Spettro',role:'Fantasma',k:12,short:'Presenza che appare e scompare.',lore:'È un ricordo della mente di Umbra che prende forma per pochi istanti. Quando svanisce non può essere colpito.',tip:'Colpiscilo solo quando è ben visibile.'},
  obelisco:{pl:4,name:'Obelisco',role:'Supporto',k:8,short:'Pilastro che protegge i nemici vicini.',lore:'Antico nodo della mente cristallina. Collega le creature vicine con fili di energia e ne assorbe i colpi.',tip:'Distruggilo per primo: gli altri tornano vulnerabili.'},
  occhio:{pl:4,name:'Occhio del vuoto',role:'Cecchino',k:8,short:'Occhio gigante che spara un raggio.',lore:'Ciò che resta dello sguardo della mente di Umbra. Fissa una corsia e la incendia di luce.',tip:'La corsia illuminata è il bersaglio: spostati subito.'},
- boss0:{pl:0,role:'Boss',k:1,short:'La vecchia talpa della miniera Halvar, diventata un verme di ferraglia.',lore:'Era la talpa meccanica che scavava le gallerie piu’ profonde di Halvar. Quando la miniera chiuse rimase sepolta sotto le dune, e i batteri mangia-ferro la colonizzarono: oggi si allunga inghiottendo rottami, nuota nella sabbia e torna in superficie solo per macinare cio’ che trova. La trivella sulla testa non si e’ mai fermata.',tip:'Quando si inabissa, segui la gobba di sabbia: esplode dove arriva, cambia corsia prima. Quando aspira, resisti al risucchio e schiva la ferraglia. Mentre e’ sotto terra non puoi colpirlo.'},
- boss1:{pl:1,role:'Boss',k:1,short:'Il cristallo vivente che veglia sui ghiacci di Nivalis.',lore:'Un cristallo grande come una torre, cresciuto per secoli nel silenzio del polo. Resta chiuso, sospeso a mezz’aria, e richiama a sé le creature del ghiaccio. Quando si apre, i suoi petali rivelano un nucleo che piega la luce in raggi capaci di tagliare la banchisa.',tip:'Quando si apre, guarda le corsie segnate e spostati: i raggi colpiscono solo lì. Quando ruota, cerca i varchi tra le spirali di gemme. Da chiuso evoca rinforzi: è il momento di colpirlo.'},
- boss2:{pl:2,role:'Boss',k:1,short:'Un polpo vegetale fatto di liane, foglie e linfa.',lore:'Nella palude piu’ profonda di Viridia una pianta strangolatrice ha imparato a muoversi come un animale. Il mantello e’ un bulbo di foglie gonfio di linfa, l’occhio a fessura spunta tra le foglie e otto fruste di liana tastano il terreno. Afferra, frusta, sputa inchiostro: tutto cio’ che cattura diventa concime.',tip:'Quando alza le fruste, guarda le corsie segnate: la liana si abbatte su tutta la corsia. Se il terreno sotto di te si muove, spostati subito: le radici si chiudono. Gonfia il mantello prima di sputare inchiostro.'},
- boss3:{pl:3,role:'Boss',k:1,short:'Un drago morto che il suo vulcano si rifiuta di seppellire.',lore:'Secoli fa l’ultimo drago di Pyros fu spezzato in vita e gettato nel cratere che oggi porta il suo nome. La lava non l’ha consumato: gli ha rivestito le ossa di ossidiana e gli ha messo nel petto un pezzo del nucleo, che batte ancora. La mascella gliel’hanno strappata perché smettesse di urlare. Urla lo stesso. Sotto la vita resta solo la spina dorsale, piantata nella lava: per questo si trascina sugli artigli. Quando perde la pazienza chiude le ali, si tuffa nel cratere e lascia che sia il pianeta a sputarlo dall’altra parte.',tip:'Quando le orbite si accendono ti sta prendendo la mira: cambia corsia appena le due linee rosse si fermano. Le onde dell’urlo lasciano libera una sola corsia. Quando il torace si spalanca, il cuore fa piovere lava. Se chiude le ali e affonda, guarda le crepe a terra.'},
- boss4:{pl:4,role:'Boss',k:1,short:'La stella che ricade sul mare cremisi: anelli di pietra pieni di occhi e ali di fuoco. Ti guarda come se ti conoscesse.',lore:'Vespera era la mente di Umbra, la stella che il pianeta pregava ogni sera. Non ha mai avuto un volto: solo anelli che girano uno dentro l’altro, pieni di occhi che non dormono, e ali fatte dello stesso fuoco che ancora ricade dal cielo. Le creature che vagano sul mare sono pezzi della sua mente, e lei li richiama a sé. Canta una ninna nanna che chiunque giura di aver già sentito.',tip:'Gli anelli rossi segnano dove cadranno i filamenti: spostati prima che si accendano. Le note della ninna nanna ondeggiano tutte insieme: segui il varco. Quando le zampe a lancia si alzano ai tuoi lati, esci dall’anello prima che si chiudano. Le linee rosse della costellazione lasciano sempre un passaggio.'},
+ boss0:{pl:0,role:'Boss',k:1,short:'Un tempo era il rover numero quattro. Non ha mai smesso di mangiare.',lore:'Il quarto dei dieci raccoglieva essenza come gli avevano insegnato. Nessuno gli aveva insegnato a fermarsi. Quando il serbatoio fu pieno passò ai rottami, poi alle gallerie della miniera, poi alle macchine che lo inseguivano, e a ogni boccone si allungava di un vagone. Oggi nuota sotto le dune e ha dimenticato di aver avuto i cingoli. In fondo alla gola, dicono, una spia ciano lampeggia ancora.',tip:'Quando si inabissa, segui la gobba di sabbia: esplode dove arriva, cambia corsia prima. Quando aspira, resisti al risucchio e schiva la ferraglia. Mentre e’ sotto terra non puoi colpirlo.'},
+ boss1:{pl:1,role:'Boss',k:1,short:'Un tempo era il rover numero sette. Ha scelto soltanto la luce.',lore:'Il settimo entrò in ogni santuario e non rifiutò mai un dono. La luce lo riparava, lo puliva, lo rendeva perfetto, finché di lui non rimase altro: un cristallo alto come una torre, sospeso nel silenzio del polo. Le statue di Nivalis lo credono un angelo. Quando i petali si aprono si vede il nucleo che cerca ancora la strada di casa, e taglia in due tutto ciò che illumina.',tip:'Quando si apre, guarda le corsie segnate e spostati: i raggi colpiscono solo lì. Quando ruota, cerca i varchi tra le spirali di gemme. Da chiuso evoca rinforzi: è il momento di colpirlo.'},
+ boss2:{pl:2,role:'Boss',k:1,short:'Una pianta che ha bevuto troppa essenza e ha imparato ad avere fame.',lore:'Nessuno l’ha mandata e nessuno l’ha persa: Strangoliana è nata qui. Nella palude più profonda l’essenza affiorava tra le radici, e una pianta ne ha bevuta finché non ha imparato a muoversi. Il mantello è un bulbo di foglie gonfio di linfa, l’occhio a fessura spunta tra le foglie e otto fruste di liana tastano il terreno. Se la abbatti, la palude se la ricorda e la fa ricrescere: quasi uguale, mai identica.',tip:'Quando alza le fruste, guarda le corsie segnate: la liana si abbatte su tutta la corsia. Se il terreno sotto di te si muove, spostati subito: le radici si chiudono. Gonfia il mantello prima di sputare inchiostro.'},
+ boss3:{pl:3,role:'Boss',k:1,short:'Un drago morto che il suo pianeta si rifiuta di dimenticare.',lore:'È ciò che resta di un popolo che viveva insieme ai draghi. L’ultimo fu spezzato in vita e gettato nel cratere che oggi porta il suo nome. L’essenza del vulcano gli ha rivestito le ossa di ossidiana e gli ha messo nel petto un cuore non suo, e da allora lo rimette in piedi ogni volta che muore. La mascella gliel’hanno strappata perché smettesse di urlare. Urla lo stesso. Chi lo ha ascoltato a lungo dice che non è rabbia: chiede di poter smettere.',tip:'Quando le orbite si accendono ti sta prendendo la mira: cambia corsia appena le due linee rosse si fermano. Le onde dell’urlo lasciano libera una sola corsia. Quando il torace si spalanca, il cuore fa piovere lava. Se chiude le ali e affonda, guarda le crepe a terra.'},
+ boss4:{pl:4,role:'Boss',k:1,short:'La stella che tiene in equilibrio la galassia. Ti guarda da quando sei atterrato.',lore:'Vespera non governa l’essenza e non l’ha mai desiderata: la tiene in equilibrio perché è il suo istinto, come per un cuore battere. L’essenza nasce sui pianeti, scende nell’oceano, torna a lei e ricomincia. È lei che ha attirato i rover, senza volerlo, come una luce attira le falene. In dieci si sono spenti lungo la strada. L’undicesimo continua ad avvicinarsi, e la stella sente qualcosa che somiglia alla curiosità. Canta una ninna nanna che chiunque giura di aver già sentito.',tip:'Gli anelli rossi segnano dove cadranno i filamenti: spostati prima che si accendano. Le note della ninna nanna ondeggiano tutte insieme: segui il varco. Quando le zampe a lancia si alzano ai tuoi lati, esci dall’anello prima che si chiudano. Le linee rosse della costellazione lasciano sempre un passaggio.'},
 };
 /*VR_DATA*/
 
@@ -2757,7 +2785,7 @@ spDef(3,'corazzato','basaltoide','Carceriere',{sk:'masso',col:0x9a8c86,acc:0xff6
   const hx=lerp(1.05,.62,c),hy=lerp(.62,1.95,c)-kick*1.1,hz=lerp(.34,.1,c)+kick*.7;guLeg(r.lu[1],r.ll[1],.7,1.3,-.08,hx,hy,hz,.5,.6,1,-.2,-.5);guLeg(r.lu[0],r.ll[0],-.7,1.3,-.08,-1,.66+Math.sin(ph)*.06,.36,.5,.6,-1,-.2,-.5);
   const a=t*(3+9*c),R2=.5*c,bx=hx+Math.cos(a)*R2+(1-c)*.12,byy=lerp(.33-by,hy+.62,c)-Math.min(1.6,kick*1.7),bz=hz+Math.sin(a)*R2+(1-c)*(.12+Math.sin(ph)*.08)+kick*.6;r.ball.position.set(bx,Math.max(.33-by,byy),bz);r.ball.rotation.x=t*(2*k+5*c);guSeg(r.chn,hx,hy,hz,bx,Math.max(.33-by,byy)+.1,bz,1);
   sSmoke(e,dt,3+8*c,rnd(-.4,.4),1.9,-.3,0x6a5c58);if(c>.2)sFx(e,dt,18*c,{x:e.x+bx,y:byy,z:e.z+bz,vy:1,vz:0,s0:.1,c:CC(0xff6a00)});return yy},
- {role:'Corazzato',k:10,short:'Demone dalle corna di toro con una gabbia nel petto.',lore:'Custodisce le anime che non vuole nessuno, compresa la propria: è quella che brucia dietro le sbarre. Ha perso la chiave secoli fa e da allora sospetta di chiunque passi.',tip:'Quando fa girare la palla sopra la testa sta per lanciarla: rotola dritta nella tua corsia.'});
+ {role:'Corazzato',k:10,short:'Demone dalle corna di toro con una gabbia nel petto.',lore:'Custodisce le luci che non vuole nessuno, compresa la propria: è quella che brucia dietro le sbarre. Accanto ce n’è una ciano, piccola. Ha perso la chiave secoli fa e da allora sospetta di chiunque passi.',tip:'Quando fa girare la palla sopra la testa sta per lanciarla: rotola dritta nella tua corsia.'});
 SPEC.basaltoide.mv=(e,dt,vz)=>vz*(1+.3*Math.sin(e.t*10.4));
 
 spDef(3,'torretta','fumarola','Il Sepolto',{sk:'lapillo',col:0x9a8c86,acc:0xff6a00,boom:0xff6a00,ek:'el',my:1.35,wy:2.75},
@@ -2928,7 +2956,7 @@ spDef(4,'torretta','prisma','Astrolabio inquieto',{sk:'rifrazione',col:0xb9c2ba,
   for(let i=0;i<3;i++){A[i].position.z=c*(.16*i)+k*.1*i;A[i].scale.setScalar(1+k*.12*(3-i)-c*.06)}
   r.eye.rotation.y=Math.sin(t*1.1)*.4*w;r.eye.rotation.x=-.26+Math.sin(t*1.6)*.12*w;umLd(r.lt,r.lb,Math.max(0,.8+c*.5-k*.5-h*.4)*(1-umBl(t,.6)*w));
   r.hn.forEach((m,i)=>{const s=i?1:-1;m.rotation.z=-s*(.08+.05*Math.sin(t*2))+s*c*.16;m.rotation.x=-.06+Math.sin(t*1.4+i)*.05-k*.15});if(c>.3)sFx(e,dt,14*c,{x:e.x+rnd(-.7,.7),y:1.3+rnd(-.6,.6),z:e.z+.3,vz:.5,s0:.08,c:CC(0xff7ae0)});return yy},
- {role:'Sentinella',k:12,short:'Occhio sospeso fra tre anelli, retto da due mani.',lore:'Misurava la posizione delle stelle. Quando la sua è caduta ha smesso di dormire, per paura di perderne un’altra. Le mani non si sa di chi siano. Nessuno ha avuto il coraggio di scavare.',tip:'Quando gli anelli si allineano come un bersaglio sta per sparare: il colpo rimbalza sul bordo.'});
+ {role:'Sentinella',k:12,short:'Occhio sospeso fra tre anelli, retto da due mani.',lore:'Misura la posizione delle stelle, e da un po’ ce n’è una che si sposta. Ha smesso di dormire per non perderla di vista. Le mani non si sa di chi siano. Nessuno ha avuto il coraggio di scavare.',tip:'Quando gli anelli si allineano come un bersaglio sta per sparare: il colpo rimbalza sul bordo.'});
 
 spDef(4,'bombarda','ombra','Serafino timido',{sk:'ombra',col:0xb9c2ba,acc:0xa020ff,boom:0xa020ff,ek:'ev',wy:1.75},
  (g,r)=>{const b=feMat(g),C=UMC,{B,CY,S,G}=fhTools(3),H=Math.PI/2;r.hull=guG(g);
@@ -2989,16 +3017,16 @@ SPB.occhio={/* L'Insonne: fissa una corsia finche' non prende fuoco */
   const w=1-L2;r.sh.position.y=.78*w;r.sh.rotation.set(1.3*w+Math.sin(t*.8)*.16*w,Math.sin(t*.6)*.2*w,r.sh.rotation.z+dt*(.8+5*c));r.sh.position.z=L2*.34;r.sh.scale.setScalar(lerp(.72,1,L2)-c*.14+(fr?.15:0));
   r.ten.forEach((m,j)=>{m.rotation.x=Math.sin(t*2.4+j)*.3-L2*.25;m.rotation.z=Math.cos(t*2+j*1.3)*.3;m.rotation.y=j*1.571+t*.3});if(lk&&!e.pv&&Math.random()<dt*22)FXG.add({x:e.x+rnd(-1,1),y:yy+rnd(-1,1),z:e.z+.5,vx:0,vy:0,vz:.6,life:.3,s0:.1,s1:0,c:CC(0xffb060),scroll:0});return yy+Math.sin(t*1.8)*.14}};
 Object.assign(BXI.spettro,{name:'Occhiolino',short:'Un occhio alto come una porta: strizza e sparisce.',lore:'Vuole solo fare amicizia, ma ogni volta che ti fa l’occhiolino il mondo si chiude insieme alla palpebra e lui si ritrova da un’altra parte. Saluta sempre, prima.',tip:'Mentre è chiuso non lo si può colpire: aspetta che si riapra in un’altra corsia.'});
-Object.assign(BXI.obelisco,{name:'Burattinaia',short:'Tiene i fili dei nemici vicini e li protegge.',lore:'Cuce le creature di Umbra al cielo perché non cadano come è caduta la stella. I fili tengono, le creature pure. Nessuna ha mai chiesto di essere cucita.',tip:'Distruggila per prima: senza fili gli altri tornano vulnerabili.'});
-Object.assign(BXI.occhio,{name:'L’Insonne',short:'Occhio gigante che fissa una corsia finché non prende fuoco.',lore:'Non chiude davvero gli occhi dalla notte in cui la stella è caduta, e si vede dalle borse. Ha perso ogni gara di sguardi: gli avversari bruciavano prima della fine.',tip:'La corsia illuminata è il bersaglio: esci subito.'});
+Object.assign(BXI.obelisco,{name:'Burattinaia',short:'Tiene i fili dei nemici vicini e li protegge.',lore:'Cuce le creature di Umbra al cielo, così la stella può guardare attraverso di loro. I fili tengono, le creature pure. Nessuna ha mai chiesto di essere cucita.',tip:'Distruggila per prima: senza fili gli altri tornano vulnerabili.'});
+Object.assign(BXI.occhio,{name:'L’Insonne',short:'Occhio gigante che fissa una corsia finché non prende fuoco.',lore:'Non chiude gli occhi da quando è partito il primo rover: qualcuno doveva tenere il conto. Si vede dalle borse. Ha perso ogni gara di sguardi: gli avversari bruciavano prima della fine.',tip:'La corsia illuminata è il bersaglio: esci subito.'});
 for(const k of['u1_lb','u1_lt','u2_lt','u2_cn','u3_lt','u3_lb','u3_or','u3_ha','u4_lt','u4_lb','u4_r2','u4_h-1','u4_h1','u5_te','u5_f-1','u5_f1','u6_ey','u6_d-1','u6_d1','u7_lt','u7_lb','u7_p','u8_lt','u8_lb','u8_ir','u8_pu','u8_tn'])FENS[k]=1;
 /*UM_CODE_END*/
 const PLORE=[
- 'Un tempo miniera della compagnia Halvar, abbandonata quando i giacimenti si esaurirono. I batteri mangia-ferro hanno cucito insieme le macchine rimaste: motori, lamiere e fanali sono diventati insetti, e difendono la miniera come un nido. Nelle dune più profonde è nato qualcosa di peggio. Chi si ferma viene smontato.',
- 'Un mondo congelato dove il sole è solo un ricordo. Il popolo che ci viveva scolpì guardiani di pietra e chiese loro di aspettarne il ritorno. Il ghiaccio ha coperto tutto: templi, porte, troni. Ora il motore del rover è la prima cosa calda da millenni, e le statue l’hanno scambiato per l’alba.',
- 'Una giungla che non dorme mai. Ci vive una tribù di spiriti che nessuno ha mai visto in faccia: si vedono solo le maschere, intagliate nel legno vivo e dipinte con linfa velenosa. I tamburi portano le notizie da un albero all’altro, e quando ti vede una maschera ti vede tutta la foresta.',
- 'Un pianeta fornace. Quando il vulcano di Caldera erutta, la cenere non si posa: si alza, prende le corna e cerca qualcuno con cui prendersela. I demoni sono quello che resta di antichi incendi, incatenati qui perché nessuno li voleva altrove. Dentro bruciano ancora.',
- 'Un mondo arrivato alla fine. Un mare cremisi ha sommerso tutto, migliaia di croci di luce segnano i punti dove la vita si è sciolta e dal cielo ricadono filamenti di fuoco. Le creature che restano sono schegge di Vespera: occhi, ali e anelli che non smettono di guardare. Aspettano che la stella torni su, e intanto fissano la cosa più luminosa che sia passata da secoli. Il tuo rover.',
+ 'Qui la compagnia Halvar scavava essenza, finché un giorno nella miniera non rimase più nessuno. Le macchine sì. I batteri mangia-ferro, gonfi di essenza, le hanno ricucite: motori, lamiere e fanali sono diventati insetti che difendono il nido. È il primo pianeta che ogni rover ha visto. Per qualcuno è stato anche l’ultimo. Di notte, bassa sull’orizzonte, c’è una stella che non compare su nessuna mappa.',
+ 'Il popolo che viveva qui scolpì guardiani di pietra e chiese loro di aspettare il ritorno del sole. Poi sparì, e l’essenza rimase chiusa nel ghiaccio a ripetere l’ultimo ordine ricevuto. Ora il motore del rover è la prima cosa calda da millenni, e le statue l’hanno scambiato per l’alba. La stella, da qui, sembra un poco più vicina.',
+ 'Una giungla cresciuta a essenza, che non dorme mai. Ci vive una tribù di spiriti che nessuno ha mai visto in faccia: si vedono solo le maschere, intagliate nel legno vivo e dipinte con linfa velenosa. I tamburi portano le notizie da un albero all’altro, e quando ti vede una maschera ti vede tutta la foresta. Le maschere più vecchie hanno un occhio in più, dipinto in alto. Dicono che qualcuno guardi anche loro.',
+ 'Un pianeta fornace, dove l’essenza non scorre: brucia. Quando il vulcano di Caldera erutta la cenere non si posa: si alza, prende le corna e cerca qualcuno con cui prendersela. Ogni demone è l’eco di un incendio antico. Se lo spegni, la cenere si ricorda com’era fatto e ricomincia. La stella ormai si vede anche di giorno, attraverso il fumo. Non sbatte mai le palpebre.',
+ 'L’ultimo pianeta, il più vicino alla stella. Tutta l’essenza della galassia scende qui, in un oceano senza fondo. Dove le correnti si incrociano l’oceano si sfoga: una colonna di luce sale, si apre in una stella a quattro punte e si spegne. Le creature sono gli sguardi di Vespera: occhi, ali e anelli mandati a vedere da vicino. Finora hanno soltanto guardato.',
 ];
 const ROLEOF={scarabeo:'Volatore',sciame:'Sciame',corazzato:'Corazzato',torretta:'Sentinella',bombarda:'Bombardiere'};
 /* i ruoli restano chiavi italiane (icone BXIC); a schermo passano da roleT */
@@ -3574,7 +3602,7 @@ function startRun(){
 const impCyc=()=>ptFinal();
 function impUnlock(){const pl=SV.planet;SV.imp=SV.imp||{};SV.imp[pl]=1;ZS.newP=-1;ZS.fin=0;
  /* boss finale: la prima volta che Vespera ascesa cade, il viaggio si chiude (il gioco continua coi giri successivi) */
- if(pl===PLANETS.length-1&&!SV.fin){SV.fin=1;ZS.fin=1;save();setTimeout(()=>{banner($t('Il cielo tace','The sky falls silent'),$t('Vespera è tornata tra le stelle','Vespera has returned to the stars'),1);flashScreen('#ffe8d8',.7,1);SND.unlock();
+ if(pl===PLANETS.length-1&&!SV.fin){SV.fin=1;ZS.fin=1;save();setTimeout(()=>{banner($t('Il ciclo si è spezzato','The cycle is broken'),$t('Vespera è caduta nel suo oceano','Vespera has fallen into her ocean'),1);flashScreen('#ffe8d8',.7,1);SND.unlock();
   setTimeout(()=>toast($t('Hai completato Rover Assault.','You’ve beaten Rover Assault.'),'good'),1800)},2200);return}
  if(pl===SV.planets-1&&SV.planets<PLANETS.length){SV.planets++;ZS.newP=pl;const p=PLANETS[SV.planets-1];save();
   setTimeout(()=>{banner($t('Nuovo pianeta','New planet'),$t(`${p.name} sbloccato`,`${p.name} unlocked`),1);toast($t(`Rotta per ${p.name} aperta`,`Route to ${p.name} open`),'good');SND.unlock();flashScreen(hex(p.lane),.7,.7)},2200)}
@@ -5286,11 +5314,11 @@ const PVC=[
   props:[{n:7,k:'volcano',c:0x2a1a1a,w:h=>h>.55,s:[.9,1.3]}],
   embers:{n:70,c:[0xffb000,0xff6a00,0xfff07a]},
   moons:[{r:.13,d:1.95,sp:.6,c:0x7a2a10,ph:4,inc:.2}]},
- {seed:31,f:1.8,amp:.075,atm:0xff5a1a,ai:1.1,amb:0x1e0810,tilt:.45,
+ {seed:31,f:1.8,amp:.075,atm:0xff5a1a,ai:1.1,amb:0x1a1038,tilt:.45,
   sh:h=>h,
-  col:(h,lat,n)=>Math.abs(n-.5)<.03?[0xff7a2a,1]:h<.42?[0x4a0a12]:h<.6?[0x8a1420]:h<.78?[0x1e0810]:[0x2a1a3a],
-  props:[{n:26,k:'cross',c:[0xd8fff0,0x6ae0c0,0xffffff],w:h=>h>=.42,s:[.8,1.5],glow:1}],
-  belt:{n:64,r:[1.45,1.9],c:[0xff7a2a,0x8a1420,0xffc09a],s:[.02,.05],band:[1.55,1.62,0x4a0a12],y:.02,shard:1,glow:1},
+  col:(h,lat,n)=>Math.abs(n-.5)<.03?[0xff7a2a,1]:h<.42?[0x1c1040]:h<.6?[0x4a2f96]:h<.78?[0x251650]:[0x8a68ec],
+  props:[{n:26,k:'cross',c:[0xe0d0ff,0xb494ff,0xffffff],w:h=>h>=.42,s:[.8,1.5],glow:1}],
+  belt:{n:64,r:[1.45,1.9],c:[0xff7a2a,0x4a2f96,0xffc09a],s:[.02,.05],band:[1.55,1.62,0x251650],y:.02,shard:1,glow:1},
   moons:[]},
 ];
 function pvGeo(k){let g;
@@ -5515,7 +5543,7 @@ function gxLaunch(){const i=GX.f;if(i>=SV.planets||GX.warp)return;audio();if(GX.
  const f=X.t2.subVectors(W.C,W.A).normalize();X.f0.copy(f);X.hf.set(f.x,0,f.z).normalize();rv.lookAt(X.t3.copy(W.A).sub(X.hf));X.qb.copy(rv.quaternion);
  for(let k=0;k<X.N;k++)X.h.set([W.A.x,W.A.y,W.A.z],k*3);X.tr.visible=true;X.ring.visible=false;
  /* camera: stacco netto di tre quarti davanti al rover (non attraversa il pianeta di partenza) */gxOrb(W.A,X.hf,.75,1.25,.2);GX.gl.copy(W.A);GX.k=4;GX.cp.copy(GX.gp);GX.cl.copy(GX.gl);GX.cam.fov=44;
- const P_=PLANETS[i];ui('gxCard').innerHTML=`<small>${$t('ROTTA','COURSE')} · RA-07</small><b>${P_.name.toUpperCase()}</b><span>${$t('Pianeta','Planet')} ${i+1}</span>`;ui('gxCard').className='';
+ const P_=PLANETS[i];ui('gxCard').innerHTML=`<small>${$t('ROTTA','COURSE')} · RA-11</small><b>${P_.name.toUpperCase()}</b><span>${$t('Pianeta','Planet')} ${i+1}</span>`;ui('gxCard').className='';
  GX.warp=W;state='warp';show(null);cinOn(true);SND.ar('gxGo',0,W.T+(nb?GXN.len:0))}
 /* ===== NUBE (3.12.0, richiesta utente): lasciando un pianeta vinto per un altro, a meta' volo il rover entra in una nube spaziale e perde tutto:
    gli oggetti si staccano uno alla volta, le essenze scivolano via, l'arma si smonta fino al Lv.1. Nessuna scritta, non si salta.
@@ -5696,7 +5724,7 @@ function tspFrame(rdt){if(!TSP.ok)tspBuild();
 TSP.GO=.75;
 function tspGo(){if(TSP.go||MV.v!=='title')return;MV.seen=true;audio();if(matchMedia('(prefers-reduced-motion: reduce)').matches||!TSP.ok){tspGoEnd();return}TSP.go=1e-4;ui('mvTitle').classList.add('out');SND.home('whoosh')}
 function tspGoEnd(){TSP.go=0;ui('mvTitle').classList.remove('out');const red=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!red){PP.fade=1;MV.cd=MVCAM.hub[1]+4.5;MV.cy=MVCAM.hub[0]+1.6}
- mNav('hub');if(!red){const h=document.querySelector('.mv[data-v=hub]'),b=ui('mBar');for(const x of[h,b]){x.classList.remove('boot');void x.offsetWidth;x.classList.add('boot')}clearTimeout(TSP.bt);TSP.bt=setTimeout(()=>{h.classList.remove('boot');b.classList.remove('boot')},1100)}}
+ mNav('hub');if(!red){const h=document.querySelector('.mv[data-v=hub]'),b=ui('mBar');for(const x of[h,b]){x.classList.remove('boot');void x.offsetWidth;x.classList.add('boot')}clearTimeout(TSP.bt);TSP.bt=setTimeout(()=>{h.classList.remove('boot');b.classList.remove('boot')},1100)}stoAuto(0)}
 
 /* ================= HANGAR DELLA HOME (officina con oblo') =================
    La base e le schermate Hangar/Arsenale/Bestiario/Opzioni non mostrano il pianeta: il rover sta su una piattaforma girevole in un
@@ -6606,11 +6634,11 @@ const AXM={
 /*AR_CODE*/
 /* ================= ARENE: scenografie, pericoli, boss ================= */
 const BOSS=[
- {name:'Divoraferro',sub:'Tiranno di Ferrox',minion:['scarabeo','sciame'],lane:[0xff6a00,0xffe23a],deb:[0x8a3a1a,0x5a2a12,0x2b2f36]},
- {name:'Serafino di Cristallo',sub:'Custode di Nivalis',minion:['sciame','scarabeo'],lane:[0x9ff3ff,0xffffff],deb:[0xdff6ff,0x9fd0f0,0x3f7ae0]},
- {name:'Strangoliana',sub:'Cuore di Viridia',minion:['mantide','sporina'],lane:[0xd8ff3c,0xff3cac],deb:[0xff3cac,0x2a3a20,0xd8ff3c]},
- {name:'Caldera',sub:'Signore di Pyros',minion:['magmite','fenice'],lane:[0xff6a00,0xffee55],deb:[0x2a1a17,0xff6a00,0x4a3a3a]},
- {name:'Vespera',sub:'La stella che ricade',minion:['spettro','scarabeo'],lane:[0xff9a4a,0xd8fff0],deb:[0xe8dcd0,0xff9a4a,0x7fffd0]},
+ {name:'Divoraferro',sub:'Un tempo, il numero quattro',minion:['scarabeo','sciame'],lane:[0xff6a00,0xffe23a],deb:[0x8a3a1a,0x5a2a12,0x2b2f36]},
+ {name:'Serafino di Cristallo',sub:'Un tempo, il numero sette',minion:['sciame','scarabeo'],lane:[0x9ff3ff,0xffffff],deb:[0xdff6ff,0x9fd0f0,0x3f7ae0]},
+ {name:'Strangoliana',sub:'Fame di Viridia',minion:['mantide','sporina'],lane:[0xd8ff3c,0xff3cac],deb:[0xff3cac,0x2a3a20,0xd8ff3c]},
+ {name:'Caldera',sub:'Memoria di Pyros',minion:['magmite','fenice'],lane:[0xff6a00,0xffee55],deb:[0x2a1a17,0xff6a00,0x4a3a3a]},
+ {name:'Vespera',sub:'La stella che osserva',minion:['spettro','scarabeo'],lane:[0xff9a4a,0xf0e8ff],deb:[0xe8dcd0,0xff9a4a,0xb8a0ff]},
 ];
 const ARACC=[0xff6a00,0x9ff3ff,0xff3cac,0xffb000,0xffb08a];
 const AR={hz:[],hzT:4,boss:null,warn:[],chain:null,slowT:0,tip:false,objPool:{},theme:-1};
@@ -6693,9 +6721,9 @@ function vsSky(k){if(!SKYF.h)return;for(const m of[SKYF.h,SKYF.c]){const t=m.mat
    lassu' la stella batte sempre piu' in fretta e i filamenti si accendono; il cielo tace di colpo; la stella precipita come un meteorite
    con una scia di luce; impatto sul mare cremisi; si rialza, si apre, gli occhi si aprono uno alla volta, poi la scheda col nome.
    Completa la prima volta e nelle Ascese, breve negli altri giri (SV.vsN = volte in cui e' stata vista). */
-const VSI={L:[['Hai mai guardato le stelle troppo a lungo?','Have you ever looked at the stars for too long?'],['Una di loro ha guardato te.','One of them was looking back.'],['Ora scende a cancellarti.','Now it descends to unmake you.']],
- F:[["Nessuno l'ha mai vista due volte.",'No one has ever seen her twice.'],['Si ricorda di te.','She remembers you.'],['Ha contato ogni tua corsa.','She has counted every one of your runs.'],['Stavolta non chiude gli occhi.','This time she will not close her eyes.']],
- FI:['Ha aperto tutti gli occhi.','She has opened every eye.']};
+const VSI={L:[['Ti osservava da quando sei atterrato.','She has been watching you since you landed.'],['Adesso guardare da lontano non le basta più.','Now, watching from afar is no longer enough.'],['Scende, incuriosita. Ti scruta. Quasi ti annusa.','She descends, curious. She studies you. She almost sniffs at you.']],
+ F:[['Non è odio. È istinto, come il tuo.','It isn’t hatred. It’s instinct, like yours.'],['Si ricorda di te.','She remembers you.'],['Ha contato ogni tua corsa.','She has counted every one of your runs.'],['Stavolta non chiude gli occhi.','This time she will not close her eyes.']],
+ FI:['Due istinti. Uno solo può restare.','Two instincts. Only one can stay.']};
 function cinOn(v){const c=ui('cin');if(v){c.hidden=false;void c.offsetWidth;c.classList.add('on');ui('app').classList.add('cinO')}
  else{if(c.hidden)return;c.classList.remove('on','card','sk');ui('app').classList.remove('cinO');ui('cinL').innerHTML='';setTimeout(()=>{if(!c.classList.contains('on'))c.hidden=true},600)}}
 /* testo lettera per lettera (ogni parola intera su una riga); restituisce i tempi di ogni lettera per il suono dedicato (vsType) */
@@ -6751,14 +6779,14 @@ function vsIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),Z0=-72,
   if(once('pl')){SND.ar('vsPlunge',0,d);b.ipx=e.x;b.ipy=b.iy;b.ipz=e.z;b.itr=0;ui('cinL').classList.add('out')}
   e.z=lerp(Z0,-16,k);b.iy=lerp(Y0,0,k);b.isc=1+.35*Math.min(1,u*2);b.ilift=1;b.istar=1.3;
   const wy=b.iy+3.2;b.itr-=rd;if(b.itr<=0){b.itr=.03;SG.beam(e.x,b.ipy+3.2,b.ipz,e.x,wy,e.z,0xff7a2a,1.1,.45,1);SG.beam(e.x,b.ipy+3.2,b.ipz,e.x,wy,e.z,0xfff4e0,.26,.35,1.25);b.ipy=b.iy;b.ipz=e.z}
-  for(let i=0;i<(SV.fx?4:2);i++)SG.add({x:e.x+rnd(-1.2,1.2),y:wy+rnd(-1,1.5),z:e.z+rnd(-1,1),vx:rnd(-.8,.8),vy:rnd(2,6),vz:rnd(-1.5,0),g:0,life:rnd(.4,.8),s0:rnd(.1,.22),s1:0,c:CC(Math.random()<.5?0xff9a2f:0x6ae0c0),k:1,scroll:0});
+  for(let i=0;i<(SV.fx?4:2);i++)SG.add({x:e.x+rnd(-1.2,1.2),y:wy+rnd(-1,1.5),z:e.z+rnd(-1,1),vx:rnd(-.8,.8),vy:rnd(2,6),vz:rnd(-1.5,0),g:0,life:rnd(.4,.8),s0:rnd(.1,.22),s1:0,c:CC(Math.random()<.5?0xff9a2f:0xb8a0ff),k:1,scroll:0});
   trauma=Math.max(trauma,k*.55);
   CIN.p.set(R.x*.1,lerp(2.9,4.6,k),lerp(11,9,k));CIN.l.set(e.x,lerp(wy,3.6,Math.sqrt(k)),e.z);CIN.f=lerp(63,52,k)}
  else{/* 5 IMPATTO, 6 SI RIALZA, 7 LO SGUARDO DI LEI, 8 IL NOME */
   if(once('imp')){e.z=-16;b.ilegs=1;shake(1);fovKick=9;flashScreen('#fff4e0',.9,.55);SND.ar('vsImpact',0);SND.ar('vsRing',0);HAPT.bossFinal();AR.dk=0;
-   for(let i=0;i<4;i++)setTimeout(()=>{if(AR.boss===e)fx.ring(e.x,.08,e.z,i%2?0x6ae0c0:0xfff4e0,7+i*4.5,.9)},i*110);
+   for(let i=0;i<4;i++)setTimeout(()=>{if(AR.boss===e)fx.ring(e.x,.08,e.z,i%2?0xb8a0ff:0xfff4e0,7+i*4.5,.9)},i*110);
    SG.cross(e.x,3.2,e.z+.4,0xfff4e0,10,.55,.85,1.4);SG.cross(e.x,3.2,e.z+.4,0xff7a2a,6,.3,.7,1.2);fx.flash(e.x,1.5,e.z,0xfff4e0,9,.4);
-   for(let i=0;i<(SV.fx?64:32);i++){const a=rnd(0,6.28),v=rnd(3,11);SG.add({x:e.x+Math.cos(a)*1.4,y:.3,z:e.z+Math.sin(a)*1.4,vx:Math.cos(a)*v,vy:rnd(3,9),vz:Math.sin(a)*v*.6,g:-14,dr:1.2,life:rnd(.7,1.4),s0:rnd(.1,.24),s1:0,c:CC(Math.random()<.6?0x8a1420:0xff7a2a),k:1,scroll:0})}}
+   for(let i=0;i<(SV.fx?64:32);i++){const a=rnd(0,6.28),v=rnd(3,11);SG.add({x:e.x+Math.cos(a)*1.4,y:.3,z:e.z+Math.sin(a)*1.4,vx:Math.cos(a)*v,vy:rnd(3,9),vz:Math.sin(a)*v*.6,g:-14,dr:1.2,life:rnd(.7,1.4),s0:rnd(.1,.24),s1:0,c:CC(Math.random()<.6?0x7a58e0:0xff7a2a),k:1,scroll:0})}}
   const r0=q.FA+q.FZ,v=Math.max(0,(t-r0)/(q.RI-r0)),vc=Math.min(1,v);
   b.iy=-2.4*(1-E.outB(vc));b.isc=1-.45*Math.exp(-4*vc)*Math.cos(9*vc);b.ilift=Math.max(0,1-vc*1.5);b.istar=.15+vc*.35;b.ieye=vc*1.25;
   if(t>r0)AR.dk=Math.min(.75,(t-r0)*.35);
@@ -7040,7 +7068,7 @@ function vfTick(dt){for(let i=VF.length-1;i>=0;i--){const f=VF[i];f.t+=dt;if(f.t
   while(f.si<N&&f.si<=p*N){const u0=f.si/N,u1=(f.si+1)/N,ax=q(u0,0),ay=q(u0,1),az=q(u0,2),bx=q(u1,0),by=q(u1,1),bz=q(u1,2);
    SG.beam(ax,ay,az,bx,by,bz,0xff5a1a,.55,.55,.9);SG.beam(ax,ay,az,bx,by,bz,0xffd2b0,.13,.5,1.15);
    if(f.si===3||f.si===5)SG.beam(bx,by,bz,bx+f.sd*rnd(.6,1.2),by-rnd(.8,1.4),bz,0xff7a3a,.25,.45,.8);f.si++}
-  if(f.t>=f.W&&!f.hit){f.hit=1;SG.cross(f.x,.7,f.z,0x7fffd0,2.4,.18,.9,1.2);SG.cross(f.x,.9,f.z,0x7fffd0,1.2,.07,1.8,.7);eFlash(f.x,.4,f.z,0xff9a5a,2,.2);sgSpark(f.x,.4,f.z,0xffb08a,8,5);fx.ring(f.x,.06,f.z,0xffb08a,2.4,.4);
+  if(f.t>=f.W&&!f.hit){f.hit=1;SG.cross(f.x,.7,f.z,0xcbb0ff,2.4,.18,.9,1.2);SG.cross(f.x,.9,f.z,0xcbb0ff,1.2,.07,1.8,.7);eFlash(f.x,.4,f.z,0xff9a5a,2,.2);sgSpark(f.x,.4,f.z,0xffb08a,8,5);fx.ring(f.x,.06,f.z,0xffb08a,2.4,.4);
    if(!dying&&Math.abs(R.x-f.x)<.75&&Math.abs(f.z)<.95){if(hurt(f.dmg,false)>0)stApply('fuoco',1.6,{dps:f.dmg*.05})}}
   if(f.hit&&f.si>=N)VF.splice(i,1)}}
 function vfClear(){VF.length=0}
@@ -7252,7 +7280,7 @@ function baHUD(e){
 /* --- varianti procedurali dal secondo ciclo --- */
 const BSAN=[{y:1.7,w:1.15,d:1.1,top:3.4},{y:2.6,w:1.35,d:.8,top:4.35},{y:2.2,w:1.3,d:1.1,top:3.6},{y:2.8,w:1.25,d:.9,top:4.95},{y:2.6,w:1.2,d:.9,top:4.8}];
 const BSCOL=[[0x5a2a12,0x2b2f36,0xc45a1a,0x7a5a3a],[0x5f98d8,0x8a7cf0,0x4fb8c8,0x7fb0e8],[0xff8800,0x7a4a1a,0xd8ff3c,0xc0308a],[0x2a1a17,0x7a2a10,0x4a3a3a,0x5a1a10],[0x968ca4,0xa49c8a,0x8c9c96,0xa08e8c]];
-const BSACC=[[0xffe23a,0x00e5ff,0xff2a2a],[0xff6ec7,0xffffff,0x7dffb0],[0xff3cac,0xffe23a,0x00e5ff],[0xffee55,0xff2a2a,0xff3c8a],[0xffd060,0x7fffd0,0xff7a3a]];
+const BSACC=[[0xffe23a,0x00e5ff,0xff2a2a],[0xff6ec7,0xffffff,0x7dffb0],[0xff3cac,0xffe23a,0x00e5ff],[0xffee55,0xff2a2a,0xff3c8a],[0xffd060,0xcbb0ff,0xff7a3a]];
 const BSMOD={
  blindato:{adj:'Blindato',look:'xPl',txt:'corazza ablativa'},vorticoso:{adj:'Vorticoso',look:'xOrb',txt:'raffiche a spirale'},evocatore:{adj:'Evocatore',look:'xHorn',txt:'rinforzi d’élite'},
  tempestoso:{adj:'Tempestoso',look:'xSpk',txt:'pioggia raddoppiata'},martellante:{adj:'Martellante',sc:1.12,txt:'colpi a ondata'},impetuoso:{adj:'Impetuoso',sc:.92,txt:'cariche laterali'},rabbioso:{adj:'Rabbioso',txt:'furia anticipata'}};
@@ -7516,7 +7544,7 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(b&&b.sdy)yy
  if(ph2&&Math.random()<dt*12)FXG.add({x:e.x+rnd(-1.6,1.6),y:rnd(.5,3.5),z:e.z+rnd(-1,1),vx:0,vy:rnd(1,2),vz:0,life:.5,s0:.12,s1:0,c:CC(ARACC[b.pl]),scroll:0});
  return yy}
 function bsDie(e){const b=e.bs,B=BOSS[b.pl];AR.boss=null;sgClear();PT.dimT=1;b.sdy=0;if(b.pl===3)cdDie(e);baHUD(null);arWarnHide();wormClear();vineClear();vfClear();b.cs=null;b.hw=b.hc=0;
- if(b.pl===4){/* Vespera: la porcellana va in pezzi, la stella sale e si spegne */const w=e.r.star.matrixWorld.elements;SG.cross(w[12],w[13],w[14],0xfff4e0,14,.6,1.8,2);SG.cross(e.x,3,e.z,0xffb08a,9,.35,1.2,1.4);SND.ar('vsDie',e.x);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(e.x,.3+k*.8,e.z,0xd8fff0,7+k*3,1),k*180)}b.grind=0;ui('bossH').hidden=true;b.q.length=0;
+ if(b.pl===4){/* Vespera: la porcellana va in pezzi, la stella sale e si spegne */const w=e.r.star.matrixWorld.elements;SG.cross(w[12],w[13],w[14],0x37e0ff,16,.7,2.4,2);SG.cross(w[12],w[13],w[14],0xffffff,8,.3,1.8,1.8);SND.ar('vsDie',e.x);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(e.x,.3+k*.8,e.z,0xd8fff0,7+k*3,1),k*180)}b.grind=0;ui('bossH').hidden=true;b.q.length=0;
  AR.chain={x:e.x,z:e.z,n:12,t:0,pl:b.pl,imp:b.imp};AR.slowT=performance.now()+1100;timeScale=.3;SND.ar('bossDie',e.x);flashScreen('#ffffff',.8,.6);shake(.5);hitstop=.12;HAPT.bossBlow();
  for(const o of enemies)if(!o.dead&&!o.d.boss&&!o.d.crate)killE(o,null);for(const q of eshots)put(q.k,q.m);eshots.length=0;
  SV.bossK=(SV.bossK||0)+1;run.boss=(run.boss||0)+1}
@@ -7555,7 +7583,7 @@ function arTick(dt){
  arHzUpd(dt);if(CD.fall)cdFall(dt);wormTick(dt);vineTick(dt);vfTick(dt);arBossUI(dt);
  const c=AR.chain;if(c){c.t+=dt;if(c.t>=.11){c.t=0;c.n--;const x=c.x+rnd(-2,2),y=rnd(.5,3.5),z=c.z+rnd(-1.2,1.2),k=rnd(.6,1.2);explode(x,y,z,pick(BOSS[c.pl].lane),k,{debris:BOSS[c.pl].deb});SND.boom(x,z,1,true);shake(.12);if(c.n>0)HAPT.bossPop((k-.6)/.6);
    if(c.n<=0){AR.chain=null;explode(c.x,1.5,c.z,ARACC[c.pl],2,{debris:BOSS[c.pl].deb});fx.ring(c.x,.06,c.z,0xffffff,9,.7);fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
-    banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.imp){impUnlock();/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4);flashScreen('#3a0004',.55,1);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
+    banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.pl===4){/* la stella sconfitta (3.17.0, richiesta utente): enorme stella ciano a quattro punte sopra l'oceano, il colore del rover */const L=c.imp?30:22;SG.cross(c.x,6,c.z,0x00b8ff,L,1.8,3.6,1.5);SG.cross(c.x,6,c.z,0x37e0ff,L*.7,1.1,3.4,1.8);SG.cross(c.x,6,c.z,0xffffff,L*.45,.6,3,2);SG.flash(c.x,6,c.z+.2,0xc8f6ff,5,.8);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,.1,c.z,k%2?0xb8a0ff:0x37e0ff,9+k*5,1.4),k*220)}if(c.imp){impUnlock();/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */{const V=c.pl===4;if(!V){SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4)}flashScreen(V?'#c8f6ff':'#3a0004',.55,1)}for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
 }
 function arClear(){sgClear();cdFallEnd();wormClear();vineClear();vfClear();vsSky(1);if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
 function arRings(){vsRings();for(const h of AR.hz){if(h.t<0)continue;const u=h.u||0,bl=Math.abs(Math.sin(u*u*Math.PI*7))>.35;ring(h.x,h.z,1.1*(1.25-.25*u),0xff2a2a);if(bl||u>.8)ring(h.x,h.z,1.32*(1.25-.25*u),0xff2a2a);ring(h.x,h.z,Math.max(.08,1.05*u),0xff2a2a);warnAt(h.x,1.35+Math.sin(T*9)*.1,h.z)}}
@@ -7578,7 +7606,7 @@ Object.assign(ICON,{
 /* Battute di Zarko. Segnaposto: {boss} {zona} {pianeta} {arma} {armatura} {giro} {essenze} {manca} {nemici} {oggetto}.
    Ogni elenco e' una scelta casuale che evita le ultime frasi dette (zPick). */
 const ZK={
- first:['Benvenuto a bordo! Sono Zarko, mercante stellare. Tocca un oggetto e te lo metto sul bancone.',
+ first:['Benvenuto a bordo del Ciringhito! Sono Zarko. Vengo da lontano: un altro universo, per capirci. Tocca un oggetto e te lo metto sul bancone.',
   'Le scorte, come lo scudo, valgono fino alla prossima sosta. Gli oggetti ti restano fino alla fine della corsa.',
   'Più spendi, più sconto ti faccio. Lo so: sono troppo buono per questo mestiere.'],
  /* prima sosta su ogni pianeta: cosa aspettarsi dai nemici del posto */
@@ -7612,14 +7640,14 @@ const ZK={
   'Palude acida':'Palude acida: qui si sciolgono pure le lamiere. Non fermarti nelle pozze!','Foresta fitta':'Foresta fitta: le cose ti arrivano addosso dai lati. Tieni le corsie libere.',
   'Campi di basalto':'Campi di basalto: i massi qui rotolano da soli. A volte verso di te.','Fiumi di lava':'Fiumi di lava, panorama splendido. Non sporgerti per la foto.',
   'Bocche vulcaniche':'Le bocche vulcaniche sputano lapilli. Dove vedi il cerchio rosso, non restare.','Colonnato nero':'Il colonnato nero: pietra antica, fuoco nuovo. Io vendo entrambi.',
-  'Riva cremisi':'Il mare qui è rosso e caldo. Non chiedermi di cosa è fatto: non lo voglio sapere nemmeno io.','Campo delle croci':'Tutte quelle croci di luce... Non toccarle, non contarle, e soprattutto non venderle. Ci ho provato.',
+  'Riva lilla':'Un oceano intero di essenza. Ho provato a metterlo in bottiglia: è tornato indietro da solo.','Campo delle fontane':'Vedi quelle colonne di luce? È l’oceano che si sfoga. Anche a me capita, ma con meno stile.',
   'Cielo spezzato':'Senti come crepita il cielo? Quei fili di fuoco cadono da giorni. Ho chiuso l’ombrellone, per sicurezza.','Arcipelago sospeso':'Arcipelago sospeso: isole che galleggiano nel nulla. Come i miei margini di guadagno.'},
  /* boss appena battuto */
  boss:[['Il Divoraferro in pezzi! Quella punta di trivella la rivendo come cavatappi. Molto grande.','Hai battuto il Divoraferro? Ho sentito tremare le dune fin qui e ho rovesciato il cocktail.','Niente più verme sotto la sabbia. Le dune di Ferrox ringraziano. Io pure: tonnellate di rottame di prima scelta.'],
   ['Il Serafino di Cristallo è andato in frantumi davanti a te! Ho i brividi, e non per il freddo.','Hai abbattuto il Serafino? Raccogli pure le schegge: le uso come ghiaccio nei cocktail.','Il Serafino di Cristallo si è chiuso per sempre. Nivalis stanotte dormirà più tranquilla. Io no: troppo entusiasmo.'],
   ['La Strangoliana è stata potata! Che giardiniere che sei.','Hai sbrogliato la Strangoliana? Con le foglie ci faccio un’insalata. Enorme.','Niente più fruste nella palude. Viridia respira. Anche i miei polmoni, più o meno.'],
   ['Caldera ha smesso di bruciare. Direi ‘riposa in pace’, ma ci ha già provato una volta.','Hai battuto Caldera? Quella lingua... me la sogno stanotte. Un drink? A me serve.','Ha smesso di urlare. Pyros sembra quasi silenziosa. Quasi: sento ancora un battito. Sarà il mio.'],
-  ['Vespera è caduta. Di nuovo. Stavolta però credo che resti giù. Credo.','Quella ninna nanna... mia nonna la cantava uguale. Mia nonna era una lucertola. Come fa a saperla?','Hai fatto smettere di cantare una stella. Non so se offrirti da bere o chiedere scusa a nome dell’universo.']],
+  ['Vespera è caduta. Di nuovo. Stavolta però credo che resti giù. Credo.','Quella ninna nanna... mia nonna la cantava uguale. E mia nonna era di un altro universo. Come fa a saperla?','Hai fatto smettere di cantare una stella. Non so se offrirti da bere o chiedere scusa a nome dell’universo.']],
  /* situazioni */
  dry:['Tutte le armi a secco! Così non vai da nessuna parte: scheda MUNIZIONI, subito.','Clic, clic, clic. Il suono più triste dell’universo. Ricarica, cingolato!'],
  dryCur:['La tua {arma} è scarica. O la ricarichi o la cambi, ma così non spara.','Hai la {arma} vuota. Bel ferro da guardare, poco utile da usare.'],
@@ -7642,7 +7670,7 @@ const ZK={
  imp:['Senti quel ronzio? In fondo alla strada {boss} si mette l’aureola. Rossa. Non è mai un buon segno.','Il finale è vicino: il boss torna più cattivo, più grosso e con un anello che pulsa sulla testa. Preparati bene.'],
  impRoute:['Batti il boss asceso e ti si apre la rotta per il prossimo pianeta. Ma prima riparati: i rottami non comprano niente.'],
  impWin:['L’hai fatto. L’aureola si è spenta e il cielo è tornato del suo colore. Quasi.','Boss asceso a terra! Ho sentito l’onda d’urto fin qui: mi sono caduti tre bicchieri.'],
- fin:['L’hai riportata tra le stelle. Il cielo di Umbra è muto, per la prima volta. Io... io ti offro tutto il bancone. Quasi tutto.','Fine del viaggio? Macché. Le stelle non stanno mai ferme a lungo. Ma stasera, solo per stasera, hai vinto tu.'],
+ fin:['L’hai spenta. O accesa: dipende da che parte guardi. I pianeti hanno già ricominciato a brillare. Piano.','Potevi andartene, sai? Avevo anche un passaggio da venderti. Buono. Non l’hai nemmeno guardato.'],
  impNew:['Nuova rotta aperta! Ti seguo col chiosco, come sempre: dove vai tu, si vende.'],
  noKey:['Hai visto i varchi verdi? Con la chiave di {pianeta} li apri e trovi le diramazioni piene di nemici preziosi.'],
  /* oggetti: piu' frasi per oggetto */
@@ -7726,7 +7754,14 @@ const ZK={
   'Il segreto del mio successo? Sorridere, annuire e mai fare credito.','Questa palma viene da un pianeta che non esiste più. Le piante sopravvivono a tutto. Anche ai clienti.',
   'Ho un concorrente su Umbra. Vende le stesse cose al doppio. Lui però è un’ombra: non lo vede nessuno.','Lucido questo bicchiere da tre anni. Un giorno ci verserò qualcosa.',
   'Il mio motto: chi spende sorride, chi risparmia… risparmia. Anche quello va bene.','Lo sai che le mie scaglie cambiano colore quando faccio un affare? Guarda bene. Visto? No? Compra qualcosa.',
-  'Questa nave ha quattro motori, un alambicco e un mercante. In ordine di importanza: l’alambicco.','Non dormo mai. Dormire costa ore, e le ore costano essenze.'],
+  'Questa nave ha quattro motori, un alambicco e un mercante. In ordine di importanza: l’alambicco.','Non dormo mai. Dormire costa ore, e le ore costano essenze.','Non sono di queste parti. E per ‘parti’ intendo universo.',
+  'La mia nave, il Ciringhito, sente dove qualcuno ha bisogno di comprare. Poi ci va. Io mi limito a salire.',
+  'Stelle che guardano, rover che si spengono... Brutta storia. Non è la mia: io vendo.',
+  'Paperelle, ombrellini, cactus: se ti chiedi cosa c’entrano con questa galassia, niente. Li porto io.',
+  'Prima di te ne ho serviti dieci. Bravi clienti. Compravano sempre troppo, o sempre la stessa cosa.',
+  'Come fai a capirmi? Mi capiscono dappertutto. Quando si vende, le parole si trovano.',
+  'Cosa ci faccio con le essenze? Di là valgono moltissimo. Di là dove? Eh.',
+  'Ognuno ha il suo istinto. Tu vai avanti, lei guarda, io faccio lo scontrino.'],
  bye:['Buona caccia, cingolato!','Torna vivo: i clienti morti non pagano.','Ci vediamo alla prossima sosta!','Vai e fai rumore. Io conto le essenze.','Accendi i motori. E ricordati di me a ogni nemico che cade.'],
  byeLow:['Riparti così malconcio? Coraggioso. Io avrei comprato la riparazione.','Vai pure, ma la salute è bassa. Non dire che non te l’avevo detto.'],
  byeDry:['Riparti con un’arma scarica? Fidati: torna indietro e ricarica.'],
@@ -8327,7 +8362,7 @@ function rgPlace(id,d){clearWorld();PP.fade=1;const L0=d&&d.L;
 /* giro successivo */
 function rgNext(){rgStageOff();clearWorld();R.g.visible=true;tS=0;ptEnter(run.si+1,'cut');S=0;PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}
 /* fine: vittoria dopo il boss dell'Ascesa */
-function rgWin(){SV.wins=(SV.wins||0)+1;rkFeat('win',1);gameOver('win')}
+function rgWin(){SV.wins=(SV.wins||0)+1;rkFeat('win',1);gameOver('win');if(SV.planet===PLANETS.length-1)stoAuto(1)}
 /* catalogo della base: cio' che si puo' trovare in corsa (SV.fd = gia' trovati) */
 function rgFound(w){const f=SV.fd||{};if(w===2)return Object.keys(RGI).length+WORDER.length-2;let n=0;for(const k in f)if(w?k.startsWith('w_'):RGI[k])n++;return n}
 /* combinazioni scoperte; delle altre si vede il nome del pezzo gia' trovato, come indizio */
@@ -9817,7 +9852,7 @@ function loop(now){
  if(now-last<1000/((TSP.go?0:FPSCAP[state])||(SV.eco?30:60))-2.5)return;
  const rdt=Math.min(.05,(now-last)/1000);last=now;T+=rdt;
  try{audioTick(rdt)}catch(e){if(!window.__audErr){window.__audErr=1;console.warn('audio',e)}} /* un errore audio non deve mai fermare il gioco */
- if(GLX.lost)return;
+ if(GLX.lost||STO.on)return;/* storia aperta: il 3D sta fermo */
  if(state==='evo'&&evo){if(curPal!==PALE){setPal(PALE);curPal=PALE}if(window.__evT!=null){while(evo.t<window.__evT-1e-6)updEvo(Math.min(1/60,window.__evT-evo.t));updEvo(0)}else updEvo(Math.min(.05,rdt));updDN(rdt,0);PP.bs=1.3;PP.th=PP.ldr?.9:2.2;PP.ca=damp(PP.ca,0,4,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);PP.fade=damp(PP.fade,0,7,rdt);PP.sat=1.18;PP.tint.setRGB(1,1,1);PP.low=0;draw(evoScene,evoCam);return}
  hgSync();
  if(GX.on&&state==='menu'||state==='warp'){gxFrame(rdt);return}/* mappa stellare e volo: solo la loro scena */
@@ -9946,7 +9981,7 @@ addEventListener('resize',()=>setTimeout(rotChk,80));addEventListener('orientati
  g('errB').addEventListener('click',()=>{audio();const p=g('errT');p.hidden=!p.hidden;if(!p.hidden){let L=[];try{L=JSON.parse(localStorage.getItem(ERRK)||'[]')}catch(e){}p.textContent=L.length?L.join('\n'):$t('Nessun errore registrato.','No errors logged.')}})}
 const perfSplit=()=>{const r={};scene.updateMatrixWorld();btSync();renderer.info.autoReset=false;renderer.info.reset();draw(scene,camera);r.all=renderer.info.render.calls;const se=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;renderer.info.reset();draw(scene,camera);r.noShadow=renderer.info.render.calls;renderer.shadowMap.enabled=se;const pp=PP.on;PP.on=false;renderer.info.reset();draw(scene,camera);r.noPP=renderer.info.render.calls;PP.on=pp;renderer.info.autoReset=true;r.bk=BT.bk.size;let sh=0;BT.bk.forEach(b=>{if(b.castShadow||(b.m&&b.m.castShadow))sh++});r.bkShadow=sh;return JSON.stringify(r)};
 function txtApply(){const a=ui('app');a.classList.toggle('ts1',(SV.txt|0)===1);a.classList.toggle('ts2',(SV.txt|0)===2)}
-function renderOpts(){for(const v of document.querySelectorAll('.vol')){const k=v.dataset.vol,n=k==='mus'?SV.mvol:SV.svol,i=v.querySelector('input');if(+i.value!==n)i.value=n;i.style.setProperty('--p',n+'%');v.querySelector('.vv').textContent=n?n:$t('MUTO','MUTE');v.classList.toggle('z',!n)}
+function renderOpts(){for(const b of document.querySelectorAll('[data-sto="1"]'))b.hidden=!((SV.sto|0)&2)&&!DEV_PL;for(const v of document.querySelectorAll('.vol')){const k=v.dataset.vol,n=k==='mus'?SV.mvol:SV.svol,i=v.querySelector('input');if(+i.value!==n)i.value=n;i.style.setProperty('--p',n+'%');v.querySelector('.vv').textContent=n?n:$t('MUTO','MUTE');v.classList.toggle('z',!n)}
  for(const b of document.querySelectorAll('[data-o=vib]'))b.hidden=!HAPT.ok;for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-checked',String(b.dataset.lang===SV.lang));ui('oVis').textContent=$t('VISTA ','VIEW ')+(SV.vis==='nitida'?$t('NITIDA','SHARP'):$t('RETINO','DITHER'));document.querySelectorAll('[data-o]').forEach(b=>{const f=OPTL[b.dataset.o];if(f)b.textContent=f()});
  const h=ui('opHint');if(h)h.textContent=(SV.eco?$t('30 FPS: consuma meno batteria. ','30 FPS: saves battery. '):$t('60 FPS: massima fluidità. ','60 FPS: maximum smoothness. '))+(SV.fx?$t('Effetti visivi completi.','Full visual effects.'):$t('Effetti visivi ridotti: niente scossoni, meteo e particelle decorative.','Reduced visual effects: no screen shake, weather or decorative particles.'))}
 ui('oVis').addEventListener('click',()=>{SV.vis=SV.vis==='nitida'?'retino':'nitida';ppSize();save();renderOpts();SND.ui()});
@@ -9974,7 +10009,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(b&&!b.
    Stessa struttura degli oggetti italiani: applyLang() sostituisce i campi (e rimette gli originali tornando all'italiano).
    Nomi propri dei pianeti invariati. Le battute di Zarko sono adattate, non tradotte parola per parola. */
 const LGEN={
- PLANETS:[{sub:'Rust Desert'},{sub:'Ice Plains'},{sub:'Toxic Jungle'},{sub:'Lava Fields'},{sub:'Crimson Sea'}],
+ PLANETS:[{sub:'Rust Desert'},{sub:'Ice Plains'},{sub:'Toxic Jungle'},{sub:'Lava Fields'},{sub:'Sea of Essence'}],
  WEAPONS:{
   blaster:{name:'Blaster',desc:'Single straight shot, the toughest of the lot'},
   ventaglio:{name:'Spread',desc:'A fan of shots across every lane'},
@@ -10000,28 +10035,28 @@ const LGEN={
  ARMORS:{
   telaio:{name:'Stock Rover'},
   rottame:{name:'Scrapper',tag:'War scrap, welded by hand',
-   lore:'Ferrox’s diggers weld it from the plating of vehicles lost in the mine wars. Every patch has a name carved into it: whoever wears it carries the whole convoy along.',
+   lore:'The hull of number two. On Ferrox it broke every day, and every day it patched itself with plates from those left behind. Every patch has a name carved into it. When there was more of the others in it than itself, it stopped to listen to them. It never started again.',
    pas:'Electromagnet: the coil on the back rips more essence out of enemies (+20%)'},
   brina:{name:'Boreal',tag:'Observatory lenses cut from eternal ice',
-   lore:'Nivalis’ astronomers cut their telescope lenses from eternal ice, which never melts and never chips. When the observatories were buried under the snow, the rescue crews took the lenses down and mounted them on their vehicles: quilted padding against the frost, blizzard lamps and, above the nose, a prism that gathers the aurora’s light until it’s dense enough to stop anything. Just once. Then you wait.',
+   lore:'The hull of number five, found under the snow of Nivalis with its lamps still on. The prism on its nose gathers the aurora’s light until it is dense enough to stop anything. Just once, then you have to wait. It waited. It was snowing.',
    pas:'Guard Lens: an aurora prism charges up in 7 s and completely cancels the next hit (shots, explosions, rams)'},
   corteccia:{name:'Symbiont',tag:'A plant that decided to protect you',
-   lore:'In Viridia’s swamps, healers don’t treat wounds: they feed them. The mantle is a colony of bark, moss and roots grown over the metal of an old survey vehicle, with two pitcher plants on its back. It feeds on anything poisonous: acid, thorns, sap, even the frost and darkness of other worlds. The more they poison you, the fatter it gets. Whatever’s left over, it gives back to you.',
+   lore:'The hull of number three. It stopped in the swamp of Viridia for a single night, and the swamp grew fond of it: bark, moss, roots, two pitcher plants on its back. It feeds on anything poisonous and gives back what is left over. By morning it no longer wanted to go anywhere.',
    pas:'Regrowth: go 6 seconds without being hit and the bark grows back, repairing you; negative statuses last 60% less, and every new status you suffer is devoured and heals you for 3% of your maximum health'},
   brace:{name:'Forge',tag:'Dragon bones and a forge burning in its chest',
-   lore:'Pyros’ arena champions don’t buy rovers: they forge them from the bones of whatever they’ve brought down. This one is made of a dragon’s ribs held together with poured basalt, and on its back burns a forge that never goes out. The more you fight, the hotter it gets. But fire can’t stand being hit, and when it is, it lets everything out at once.',
+   lore:'The hull of number six, which reached Pyros without ever losing. It evolved with every fight: dragon bones, basalt, a forge on its back that never goes out. The more it fought, the hotter it burned. When there was no one left to beat, the fire started on it.',
    pas:'Forge Heart: every enemy you kill adds heat (up to 10 notches, +3% damage each); when you get hit the heat bursts into a wave of fire that burns nearby enemies, and the forge starts over'},
-  velo:{name:'Vigil',tag:'Stone from the falling star. It is still watching',
-   lore:'Umbra’s star doesn’t fall just once: it falls again and again, and every time it leaves something behind in the crimson sea. The people on the shore gather the shards of its rings: pale stone that stays warm, and eyes that never stopped opening. This rover is built from those pieces, with two lance legs folded along its flanks and, on its back, a small star with its blades of fire. The eyes keep watch over you. When the hit that should finish you arrives, the star decides it isn’t time yet: it flares, puts you back on your treads, then closes its eyes until the next loop.',
+  velo:{name:'Vigil',tag:'Stone from the watching star. Its eyes are still open',
+   lore:'The hull of number ten, the only one that ever saw Umbra. The star looked at it for a long time, and it went dark without a scratch. Splinters of her grew over it: warm stone, eyes that never close, a small star on its back. When the hit that should finish you arrives, the star decides it isn’t time yet. Perhaps she was sorry.',
    pas:'Not Yet: once every two stages, a hit that would kill you leaves you at 1 HP; for 2.5 s nothing can touch you, and a cross of light bursts around you, striking nearby enemies'}
  },
  GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies'}},
  EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},ventaglio:{5:'Seven shots per burst',10:'Nine shots per burst'},perforante:{6:'A second parallel beam'},mortaio:{8:'Two grenades per launch'},ricerca:{5:'Two missiles per launch',10:'Three missiles per launch'},drone:{10:'Two drones with explosive missiles'},
   criogeno:{5:'Wider cone: five shards',10:'Frozen enemies shatter into fragments'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},acido:{5:'Wider, longer-lasting splats',10:'Twin jet: the splats slow enemies down'},boomerang:{5:'Mini-nuke: wider area blast',10:'Nuke: mushroom cloud and twin shockwaves across five lanes'},aculei:{5:'Double row of spines',10:'Poison spines'},mine:{5:'Two mines per throw',10:'Cluster mines'},fiamma:{5:'Longer jet',10:'Wider flame, double burn'},meteora:{5:'Three meteors per call',10:'Four meteors that leave lava behind'},doppietta:{5:'Nine pellets',10:'Incendiary buckshot'},gatling:{5:'Twin rotary barrel',10:'Explosive tracers'},buconero:{5:'Wider, longer pull',10:'Devastating collapse'},prisma:{5:'The beam splits in two',10:'The beam splits in three'},sonico:{5:'Wider wave',10:'A wave across the whole road'},cristallo:{5:'Five fragments per impact',10:'Fragments split again'}},
- WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'},{n:'Buried Foundry'},{n:'Wreck Bridge'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'},{n:'Thin Lake'},{n:'Aurora Cave'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'},{n:'Giant Roots'},{n:'Glowing Marsh'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'},{n:'Crater’s Edge'},{n:'Ash Forest'}],[{n:'Crimson Shore'},{n:'Field of Crosses'},{n:'Shattered Sky'},{n:'Floating Archipelago'},{n:'Upturned Sea'},{n:'Star Rain'}]],
+ WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'},{n:'Buried Foundry'},{n:'Wreck Bridge'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'},{n:'Thin Lake'},{n:'Aurora Cave'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'},{n:'Giant Roots'},{n:'Glowing Marsh'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'},{n:'Crater’s Edge'},{n:'Ash Forest'}],[{n:'Lilac Shore'},{n:'Field of Fountains'},{n:'Shattered Sky'},{n:'Floating Archipelago'},{n:'Upturned Sea'},{n:'Star Rain'}]],
  SPEC:{
   ferrocola:{name:'Buzzer',info:{short:'A sheet-metal wasp with a drill for a stinger.',lore:'A pump motor, two cans and a drill: the iron-eating bacteria stitched them together and the swarm did the rest. It guards the nest, and the nest is the whole mine.',tip:'When it rears up and shows its stinger, it’s about to dash: switch lanes right then.'}},
-  limaglia:{name:'Filings Fly',info:{short:'A fly with half saw blades for wings.',lore:'They hatch by the dozen from the filings piling up under the machines. Alone they scratch; as a swarm they slice a chassis in one breath.',tip:'They zigzag in groups: area weapons stop them all at once.'}},
+  limaglia:{name:'Filings Fly',info:{short:'A fly with half saw blades for wings.',lore:'They hatch by the dozen from the filings of the rovers that stopped here. Alone they scratch; as a swarm they slice a chassis in one breath.',tip:'They zigzag in groups: area weapons stop them all at once.'}},
   trivellone:{name:'Crusher Beetle',info:{short:'A car-sized rhino beetle with a cannon for a horn.',lore:'It used to be the quarry’s crusher. The bacteria gave it six legs and an appetite: it chews rock, metal and anyone in its way. The old boiler still burns under its hoods.',tip:'Slow but sturdy: when it lifts its wing cases it’s about to fire, so switch lanes.'}},
   sentinella:{name:'Lookout Mantis',info:{short:'A pipe mantis with saw-toothed scythes and twin barrels under its snout.',lore:'The guard tower of Halvar’s depots learned to lie in wait. It sways like scrap in the wind until something warm passes in front of its lamps.',tip:'If it flings open its painted wings, it’s aiming: wait for the shot, then slip into its lane.'}},
   zavorra:{name:'Furnace Moth',info:{short:'A sheet-metal moth brooding embers in its belly.',lore:'The light of the old furnace draws it in: it lands, fills up on molten ore and takes off again. The eggs it drops don’t hatch, they explode.',tip:'When it lifts its wings and shows its belly, it’s about to drop: watch the shadow on the ground and move.'}},
@@ -10037,13 +10072,13 @@ const LGEN={
   vescicola:{name:'Gourd Balloon',info:{short:'A gas-filled gourd with a basket below and an enthusiastic thrower.',lore:'The gourd swells on its own with swamp gas. The thrower swells with pride: he’s the only one in the tribe with a vehicle. He doesn’t know how to get down, but the aim from up there is excellent.',tip:'When he lifts the little gourd over his head he’s about to throw it: leave the circle, the puddle corrodes.'}},
   tizzone:{name:'Grinling',info:{short:'A little devil, all head and teeth, laughing to itself.',lore:'It’s born when ash settles on a bad idea. It never stops laughing because it got the joke. Nobody has ever asked which one, and it is keen to explain it up close.',tip:'When it stops laughing and opens wide, it’s about to lunge: change lanes.'}},
   faville:{name:'Burning Skull',info:{short:'A small horned skull with a mane of fire.',lore:'Demons lose their heads easily, and the heads never notice. They keep flying, chattering their teeth and giving orders to a body that is no longer there.',tip:'They zigzag in groups: rapid-fire or area weapons work best.'}},
-  basaltoide:{name:'Jailer',info:{short:'A bull-horned demon with a cage in its chest.',lore:'It guards the souls nobody wants, its own included: that’s the one burning behind the bars. It lost the key centuries ago and has suspected every passerby since.',tip:'When it whirls the ball over its head it’s about to let go: it rolls straight down your lane.'}},
+  basaltoide:{name:'Jailer',info:{short:'A bull-horned demon with a cage in its chest.',lore:'It guards the lights nobody wants, its own included: that’s the one burning behind the bars. There is a small cyan one next to it. It lost the key centuries ago and has suspected every passerby since.',tip:'When it whirls the ball over its head it’s about to let go: it rolls straight down your lane.'}},
   fumarola:{name:'The Buried One',info:{short:'A demon buried up to its neck, hands clawing at the road.',lore:'They buried it alive because it talked too much. It kept going. The ground around it cracked from embarrassment, and now it spits embers at anyone who won’t stop to listen.',tip:'It throws its head back before it spits: see where the red circle lands and move.'}},
   cenerario:{name:'Ash Sexton',info:{short:'A hooded demon swinging a censer.',lore:'It blesses roads in reverse. The incense is made from whatever is left of those who didn’t move, so its services are always very well attended.',tip:'The wider the censer swings, the closer the throw: the cloud blinds you, so stay out of the circle.'}},
   scheggia:{name:'Peeper',info:{short:'A winged eye that spies on everyone from behind its lids.',lore:'Vespera blinked too hard and it flew off. It has been peeping at every passerby since, claiming it’s only looking for the way home.',tip:'When its lids fly open it’s about to dart: one clean hit is enough to shut them.'}},
   lucciole:{name:'Monocle',info:{short:'A snobbish little eye in a gold ring, chain included.',lore:'It travels in groups because on its own it wouldn’t know whom to criticize. It watches you, sighs, adjusts its chain and dives in: elegance above all.',tip:'They move in wide waves: wait for them to come back to the center.'}},
   monolite:{name:'Watchful Chariot',info:{short:'A chariot on eye-covered wheels, wings folded.',lore:'It carried Vespera’s light from one end of the sky to the other. The eyes on its wheels see the road, the sky, the road, the sky. It has been carsick for four thousand years.',tip:'It’s tall and lasts a long time: start shooting early, and get away from the sphere it throws.'}},
-  prisma:{name:'Restless Astrolabe',info:{short:'An eye hanging inside three rings, held up by two hands.',lore:'It measured where the stars were. When its own star fell it stopped sleeping, for fear of losing another. Nobody knows whose hands those are. Nobody has been brave enough to dig.',tip:'When the rings line up like a target it’s about to fire: the shot bounces off the edge.'}},
+  prisma:{name:'Restless Astrolabe',info:{short:'An eye hanging inside three rings, held up by two hands.',lore:'It measures where the stars are, and lately one of them has been moving. It stopped sleeping so as not to lose sight of it. Nobody knows whose hands those are. Nobody has been brave enough to dig.',tip:'When the rings line up like a target it’s about to fire: the shot bounces off the edge.'}},
   ombra:{name:'Shy Seraph',info:{short:'It has six wings: two for flying and four for hiding.',lore:'It’s gorgeous and can’t stand it. It covers its face so nobody will look, and when it has to look back it cries with embarrassment. Sadly, its tears open cracks in reality.',tip:'It opens the wings over its face before it drops: the tear lands on the circle, so go around it.'}},
  },
  BXI:{
@@ -10055,20 +10090,20 @@ const LGEN={
   golem:{name:'Chained Colossus',short:'A gigantic demon held still by four iron plates.',lore:'The plates aren’t armor: they were there to keep it quiet. Every shot that knocks one off is a favor you’re doing it, and it says thank you with both hands.',tip:'At half health the plates blow off: from then on your shots hit twice as hard.'},
   fenice:{name:'Ember Harpy',short:'A winged demon with burning feathers that dives at you.',lore:'It used to sing, beautifully they say. Then its throat caught fire and its repertoire shrank to a single note, which always ends against somebody.',tip:'When it stops and screams it has picked your lane: leave it at once.'},
   spettro:{name:'Wink',short:'An eye as tall as a door: it winks and it’s gone.',lore:'It only wants to make friends, but every time it winks at you the world closes along with its lid and it ends up somewhere else. It always waves goodbye first.',tip:'You can’t hit it while it’s shut: wait for it to open again in another lane.'},
-  obelisco:{name:'Puppeteer',short:'It holds the strings of nearby enemies and protects them.',lore:'It sews Umbra’s creatures to the sky so they won’t fall the way the star did. The strings hold, and so do the creatures. None of them ever asked to be sewn.',tip:'Destroy it first: without strings the others become vulnerable again.'},
-  occhio:{name:'The Sleepless',short:'A giant eye that stares at a lane until it catches fire.',lore:'It hasn’t really closed since the night the star fell, and the bags show. It has lost every staring contest: its opponents burned up before the end.',tip:'The lit lane is the target: get out of it right away.'},
-  boss0:{short:'The old Halvar mine mole, turned into a scrap-metal worm.',lore:'It was the mechanical mole that dug Halvar’s deepest tunnels. When the mine shut down it was left buried under the dunes, and the iron-eating bacteria moved in: now it grows by swallowing scrap, swims through the sand and only surfaces to grind whatever it finds. The drill on its head has never stopped.',tip:'When it dives, follow the sand hump: it erupts where it ends, so switch lanes before it gets there. When it inhales, fight the pull and dodge the scrap. While it’s underground you can’t hit it.'},
-  boss1:{short:'The living crystal that watches over Nivalis’ ice.',lore:'A crystal as tall as a tower, grown for centuries in the silence of the pole. It stays closed, hanging in mid-air, and calls the creatures of the ice to its side. When it opens, its petals reveal a core that bends light into beams sharp enough to slice the pack ice.',tip:'When it opens, watch the marked lanes and move: the beams only strike there. When it spins, look for the gaps between the gem spirals. While closed it summons help: that’s your moment to hit it.'},
-  boss2:{short:'A plant octopus made of vines, leaves and sap.',lore:'In Viridia’s deepest swamp a strangler plant has learned to move like an animal. Its mantle is a bulb of leaves swollen with sap, its slit eye peers out between the leaves and eight vine whips feel the ground. It grabs, it lashes, it spits ink: everything it catches becomes fertiliser.',tip:'When it raises its whips, watch the marked lanes: the vine slams down along the whole lane. If the ground under you starts moving, get out: the roots snap shut. It swells its mantle before it spits ink.'},
-  boss3:{short:'A dead dragon its own volcano refuses to bury.',lore:'Centuries ago the last dragon of Pyros was snapped in half and thrown into the crater that now bears its name. The lava didn’t consume it: it coated its bones in obsidian and set a piece of the core in its chest, still beating. They tore off its jaw to stop the screaming. It screams anyway. Below the waist there’s nothing left but its spine, rooted in the lava, so it drags itself on its claws. When it runs out of patience it folds its wings, dives into the crater and lets the planet spit it out on the other side.',tip:'When its eye sockets light up, it’s taking aim: switch lanes as soon as the two red lines stop moving. The scream waves leave a single lane free. When the ribcage swings open, the heart rains lava. If it folds its wings and sinks, watch the cracks in the ground.'},
-  boss4:{short:'The star that falls back onto the crimson sea: stone rings full of eyes and wings of fire. It looks at you as if it knew you.',lore:'Vespera was Umbra’s mind, the star the planet prayed to every evening. It never had a face: only rings turning one inside the other, full of eyes that never sleep, and wings made of the same fire that still falls from the sky. The creatures roaming the sea are pieces of its mind, and it calls them back. It sings a lullaby that everyone swears they’ve heard before.',tip:'Red rings mark where the filaments will fall: move before they light up. The lullaby notes all sway together: follow the gap. When the spear legs rise on either side of you, get out of the ring before they snap shut. The constellation’s red lines always leave one way through.'},
+  obelisco:{name:'Puppeteer',short:'It holds the strings of nearby enemies and protects them.',lore:'It sews Umbra’s creatures to the sky, so the star can look through them. The strings hold, and so do the creatures. None of them ever asked to be sewn.',tip:'Destroy it first: without strings the others become vulnerable again.'},
+  occhio:{name:'The Sleepless',short:'A giant eye that stares at a lane until it catches fire.',lore:'It hasn’t closed since the first rover set out: someone had to keep count. The bags show. It has lost every staring contest: its opponents burned up before the end.',tip:'The lit lane is the target: get out of it right away.'},
+  boss0:{short:'It used to be rover number four. It never stopped eating.',lore:'The fourth of the ten gathered essence just as it had been taught. Nobody had taught it to stop. When its tank was full it moved on to scrap, then to the mine tunnels, then to the machines that chased it, and with every bite it grew one wagon longer. Now it swims under the dunes and has forgotten it ever had treads. Deep in its throat, they say, a cyan light is still blinking.',tip:'When it dives, follow the sand hump: it erupts where it ends, so switch lanes before it gets there. When it inhales, fight the pull and dodge the scrap. While it’s underground you can’t hit it.'},
+  boss1:{short:'It used to be rover number seven. It chose only the light.',lore:'The seventh entered every shrine and never turned down a gift. The light repaired it, cleaned it, made it perfect, until nothing else was left: a crystal as tall as a tower, hanging in the silence of the pole. The statues of Nivalis believe it is an angel. When its petals open you can see the core still looking for the way home, slicing through everything it lights up.',tip:'When it opens, watch the marked lanes and move: the beams only strike there. When it spins, look for the gaps between the gem spirals. While closed it summons help: that’s your moment to hit it.'},
+  boss2:{short:'A plant that drank too much essence and learned to be hungry.',lore:'Nobody sent it and nobody lost it: Stranglevine was born here. In the deepest swamp essence seeped up between the roots, and one plant drank until it learned to move. Its mantle is a bulb of leaves swollen with sap, its slit eye peers out between them and eight vine whips feel the ground. Bring it down and the swamp remembers it, and grows it back: almost the same, never identical.',tip:'When it raises its whips, watch the marked lanes: the vine slams down along the whole lane. If the ground under you starts moving, get out: the roots snap shut. It swells its mantle before it spits ink.'},
+  boss3:{short:'A dead dragon its own planet refuses to forget.',lore:'It is all that remains of a people who lived alongside dragons. The last one was snapped in half and thrown into the crater that now bears its name. The volcano’s essence coated its bones in obsidian and put a heart in its chest that isn’t its own, and has set it back up every time it dies. They tore off its jaw to stop the screaming. It screams anyway. Those who have listened long enough say it isn’t rage: it is asking to be allowed to stop.',tip:'When its eye sockets light up, it’s taking aim: switch lanes as soon as the two red lines stop moving. The scream waves leave a single lane free. When the ribcage swings open, the heart rains lava. If it folds its wings and sinks, watch the cracks in the ground.'},
+  boss4:{short:'The star that keeps the galaxy in balance. She has been watching you since you landed.',lore:'Vespera does not rule essence and never wanted it: she keeps it in balance because that is her instinct, the way a heart beats. Essence is born on the planets, flows down to the ocean, returns to her and starts over. She is what drew the rovers here, without meaning to, the way a light draws moths. Ten went dark along the road. The eleventh keeps getting closer, and the star feels something much like curiosity. She sings a lullaby that everyone swears they’ve heard before.',tip:'Red rings mark where the filaments will fall: move before they light up. The lullaby notes all sway together: follow the gap. When the spear legs rise on either side of you, get out of the ring before they snap shut. The constellation’s red lines always leave one way through.'},
  },
  PLORE:[
-  'Once a mine of the Halvar company, abandoned when the deposits ran dry. Iron-eating bacteria have stitched the leftover machines together: engines, sheet metal and headlights became insects, and they defend the mine like a nest. In the deepest dunes, something worse was born. Whoever stops gets taken apart.',
-  'A frozen world where the sun is just a memory. The people who lived here carved guardians in stone and asked them to wait for its return. The ice covered everything: temples, gates, thrones. Now the rover’s engine is the first warm thing in millennia, and the statues have mistaken it for the dawn.',
-  'A jungle that never sleeps. A tribe of spirits lives here that nobody has ever seen face to face: all you ever see is their masks, carved in living wood and painted with poisonous sap. Drums carry the news from tree to tree, and when one mask sees you, the whole forest sees you.',
-  'A furnace planet. When Caldera’s volcano erupts, the ash doesn’t settle: it rises, grows horns and looks for someone to take it out on. The demons are what’s left of ancient fires, chained here because nobody wanted them anywhere else. Inside, they are still burning.',
-  'A world that has reached its end. A crimson sea has drowned everything, thousands of crosses of light mark where life dissolved, and threads of fire rain down from the sky. The creatures left are splinters of Vespera: eyes, wings and rings that never stop watching. They’re waiting for the star to go back up, and meanwhile they stare at the brightest thing to pass by in centuries. Your rover.'],
+  'The Halvar company used to mine essence here, until one day there was nobody left in the mine. The machines stayed. Iron-eating bacteria, swollen with essence, stitched them back together: engines, plates and headlights became insects defending a nest. It is the first planet every rover saw. For some it was also the last. At night, low on the horizon, there is a star that isn’t on any map.',
+  'The people who lived here carved guardians in stone and asked them to wait for the sun to return. Then they vanished, and the essence stayed locked in the ice, repeating the last order it was given. Now the rover’s engine is the first warm thing in millennia, and the statues have mistaken it for the dawn. From here, the star looks a little closer.',
+  'A jungle raised on essence that never sleeps. A tribe of spirits lives here that nobody has ever seen face to face: all you see is their masks, carved in living wood and painted with poisonous sap. Drums carry the news from tree to tree, and when one mask sees you, the whole forest sees you. The oldest masks have one more eye, painted at the top. They say someone is watching them too.',
+  'A furnace planet where essence doesn’t flow: it burns. When Caldera’s volcano erupts, the ash doesn’t settle: it rises, grows horns and looks for someone to take it out on. Every demon is the echo of an ancient fire. Put one out, and the ash remembers its shape and starts again. By now you can see the star even in daylight, through the smoke. It never blinks.',
+  'The last planet, the closest to the star. All the essence in the galaxy flows down here, into an ocean with no floor. Where the currents cross, the ocean lets go: a column of light rises, opens into a four-pointed star and goes out. The creatures are Vespera’s glances: eyes, wings and rings sent for a closer look. So far, all they have done is watch.'],
  STX:{gelo:{n:'SLOWED'},torpore:{n:'SLOWED'},visco:{n:'SLOWED'},fuoco:{n:'BURNING'},veleno:{n:'BURNING'},spine:{n:'BURNING'},acido:{n:'CORRODED'},risucchio:{n:'CORRODED'},emp:{n:'JAMMED'},gelarma:{n:'JAMMED'},buio:{n:'BLINDED'},cenere:{n:'BLINDED'},abbaglio:{n:'BLINDED'}},
  ES:{
   bullone:{n:'Induction Core',d:'Plasma compressed by magnetic rings: hits hard and shoves the rover out of its lane.'},
@@ -10104,14 +10139,14 @@ const LGEN={
   gemma:{n:'Frost Gem',d:'The Seraph spins and sows ice gems in spirals in every direction: they drift down slowly, but there are lots of them. A hit freezes your treads.'},
   abisso:{n:'Abyss Orb',d:'Dark-red orbs that throb between red and black, hurled by an ascended boss: they black out your sight for a moment.'},
  },
- BOSS:[{name:'Ironmaw',sub:'Tyrant of Ferrox'},{name:'Crystal Seraph',sub:'Warden of Nivalis'},{name:'Stranglevine',sub:'Heart of Viridia'},{name:'Caldera',sub:'Lord of Pyros'},{name:'Vespera',sub:'The Falling Star'}],
+ BOSS:[{name:'Ironmaw',sub:'Once, number four'},{name:'Crystal Seraph',sub:'Once, number seven'},{name:'Stranglevine',sub:'Hunger of Viridia'},{name:'Caldera',sub:'Memory of Pyros'},{name:'Vespera',sub:'The Watching Star'}],
  BSMOD:{blindato:{adj:'Armored',txt:'core shields'},vorticoso:{adj:'Whirling',txt:'spiral volleys'},evocatore:{adj:'Summoner',txt:'elite reinforcements'},tempestoso:{adj:'Stormy',txt:'double rain'},martellante:{adj:'Hammering',txt:'wave shots'},impetuoso:{adj:'Reckless',txt:'side charges'},rabbioso:{adj:'Rabid',txt:'early rage'}},
  ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'},oro:{name:'Essence Pact',desc:'Destroyed enemies are worth ×1.5 essence until the next pit stop'},kit:{name:'Rescue Kit',desc:'Below 20% health it repairs you by 40%, once'},over:{name:'Overclock',desc:'Fire rate +25% until the next pit stop'}},
  ZTIER:['New customer','Regular','Trusted','Family'],
 };
 /* Battute di Zarko in inglese: stessa forma di ZK (stessi elenchi, stesse posizioni, stessi segnaposto). */
 LGEN.ZK={
- first:['Welcome aboard! I’m Zarko, star merchant. Tap an item and I’ll put it on the counter for you.',
+ first:['Welcome aboard the Ciringhito! I’m Zarko. I come from far away: another universe, roughly. Tap an item and I’ll put it on the counter for you.',
   'Supplies, like the shield, last until the next pit stop. Items stay with you until the run ends.',
   'The more you spend, the bigger the discount. I know: I’m too nice for this business.'],
  plFirst:['Ferrox, the old Halvar mine. The machines are still working: they just work against you now.',
@@ -10143,13 +10178,13 @@ LGEN.ZK={
   'Palude acida':'Acid swamp: even sheet metal melts here. Don’t linger in the puddles!','Foresta fitta':'Deep forest: things come at you from the sides. Keep your lanes clear.',
   'Campi di basalto':'Basalt fields: boulders here roll all by themselves. Sometimes toward you.','Fiumi di lava':'Lava rivers, gorgeous view. Don’t lean out for the photo.',
   'Bocche vulcaniche':'The volcanic vents spit lapilli. Wherever you see a red circle, don’t stay.','Colonnato nero':'The black colonnade: ancient stone, fresh fire. I sell both.',
-  'Riva cremisi':'The sea here is red and warm. Don’t ask me what it’s made of: I don’t want to know either.','Campo delle croci':'All those crosses of light... Don’t touch them, don’t count them, and above all don’t sell them. I tried.',
+  'Riva lilla':'A whole ocean of essence. I tried bottling it: it went back on its own.','Campo delle fontane':'See those columns of light? That’s the ocean letting off steam. I do it too, with less style.',
   'Cielo spezzato':'Hear the sky crackle? Those threads of fire have been falling for days. I folded the beach umbrella, just in case.','Arcipelago sospeso':'Floating archipelago: islands drifting in nothing. Like my profit margins.'},
  boss:[['Ironmaw in pieces! I’ll resell that drill bit as a corkscrew. A big one.','You beat Ironmaw? I felt the dunes shake from here and spilled my cocktail.','No more worm under the sand. Ferrox’s dunes thank you. So do I: tons of top-quality scrap.'],
   ['The Crystal Seraph shattered right in front of you! I’ve got chills, and not from the cold.','You brought down the Seraph? Pick up the shards: I’ll use them as ice in the cocktails.','The Crystal Seraph has closed for good. Nivalis will sleep easier tonight. I won’t: too excited.'],
   ['Stranglevine got pruned! What a gardener you are.','You untangled Stranglevine? I’ll make a salad out of the leaves. A huge one.','No more whips in the swamp. Viridia can breathe. So can my lungs, more or less.'],
   ['Caldera has finally burned out. I’d say ‘rest in peace’, but it already tried that once.','You beat Caldera? That tongue... I’ll be seeing it in my sleep. Want a drink? I need one.','It stopped screaming. Pyros sounds almost quiet now. Almost: I still hear a heartbeat. Must be mine.'],
-  ['Vespera has fallen. Again. This time I think it stays down. I think.','That lullaby... my grandma sang it exactly the same way. My grandma was a lizard. How does it know it?','You made a star stop singing. Not sure whether to buy you a drink or apologize on behalf of the universe.']],
+  ['Vespera has fallen. Again. This time I think it stays down. I think.','That lullaby... my grandma sang it exactly the same way. And my grandma was from another universe. How does she know it?','You made a star stop singing. Not sure whether to buy you a drink or apologize on behalf of the universe.']],
  dry:['Every weapon bone-dry! You won’t get anywhere like this: AMMO tab, right now.','Click, click, click. The saddest sound in the universe. Reload, tread-head!'],
  dryCur:['Your {arma} is empty. Reload it or swap it, but like that it won’t fire.','Your {arma} is out. Lovely hardware to look at, not much use otherwise.'],
  lowAmmo:['Your {arma} is nearly dry. A refill now costs less than a funeral later.','{arma} ammo is on reserve. I’m telling you as a friend. A friend who sells ammo.'],
@@ -10171,7 +10206,7 @@ LGEN.ZK={
  imp:['Hear that hum? At the end of the road {boss} puts on the halo. A red one. Never a good sign.','The finale is close: the boss comes back meaner, bigger, with a ring throbbing over its head. Get ready.'],
  impRoute:['Beat the ascended boss and the route to the next planet opens up. But patch up first: scrap doesn’t buy anything.'],
  impWin:['You did it. The halo went out and the sky got its colour back. Almost.','Ascended boss down! I felt the shockwave from here: three glasses hit the floor.'],
- fin:['You sent it back among the stars. Umbra’s sky is silent, for the first time ever. I... I’m buying you the whole counter. Almost the whole counter.','End of the journey? Nah. Stars never stay still for long. But tonight, just for tonight, you won.'],
+ fin:['You put her out. Or lit her up: depends where you’re standing. The planets are already glowing again. Slowly.','You could have left, you know? I even had a ride to sell you. A good one. You didn’t so much as look at it.'],
  impNew:['New route open! I’ll follow you with the kiosk, as always: wherever you go, business follows.'],
  noKey:['Seen the green gates? With the {pianeta} key you open them and find detours full of precious enemies.'],
  pitch:{ventaglio:['The Spread covers every lane. Perfect against swarms.','Five shots in a fan: no swarm gets away.'],
@@ -10252,7 +10287,14 @@ LGEN.ZK={
   'The secret of my success? Smile, nod, and never give credit.','This palm comes from a planet that no longer exists. Plants survive everything. Even customers.',
   'I’ve got a competitor on Umbra. Sells the same stuff at twice the price. But he’s a shadow: nobody ever sees him.','I’ve been polishing this glass for three years. Someday I’ll pour something into it.',
   'My motto: those who spend, smile. Those who save... save. That’s fine too.','Did you know my scales change color when I close a deal? Look closely. See? No? Buy something.',
-  'This ship has four engines, one still and one merchant. In order of importance: the still.','I never sleep. Sleep costs hours, and hours cost essence.'],
+  'This ship has four engines, one still and one merchant. In order of importance: the still.','I never sleep. Sleep costs hours, and hours cost essence.','I’m not from around here. And by ‘here’ I mean this universe.',
+  'My ship, the Ciringhito, senses where someone needs to buy something. Then it goes. I just climb aboard.',
+  'Stars that watch, rovers going dark... Sad story. Not mine, though: I sell.',
+  'Ducks, little umbrellas, cacti: if you’re wondering what they have to do with this galaxy, nothing. I bring them.',
+  'I served ten before you. Good customers. They always bought too much, or always the same thing.',
+  'How come you understand me? Everyone does, everywhere. When there’s a sale to make, the words turn up.',
+  'What do I do with the essence? It’s worth a fortune over there. Over where? Ah.',
+  'Everyone has their instinct. You keep going, she keeps watching, I write the receipt.'],
  bye:['Happy hunting, tread-head!','Come back alive: dead customers don’t pay.','See you at the next pit stop!','Go make some noise. I’ll count the essence.','Fire up the engines. And think of me whenever an enemy falls.'],
  byeLow:['Heading out that banged up? Brave. I’d have bought the repair.','Off you go, but your health is low. Don’t say I didn’t warn you.'],
  byeDry:['Heading out with an empty gun? Trust me: come back and reload.'],
@@ -10266,6 +10308,53 @@ LGEN.ZK={
  tierHi:['','My regular customer! I saved the best goods for you. The second best.','My trusted customer, what a pleasure. I polished the counter for you.','Here comes family! Rolling out the red carpet. Free, this time.'],
 };
 /*LG_DATA_END*/
+/*ST_CODE*/
+/* ================= STORIA: scene in pixel su un canvas 2D piccolo (180x320), 20 fotogrammi al secondo, solo mentre sono aperte; il motore 3D intanto e' fermo (STO.on nel ciclo).
+   Si vedono una volta (SV.sto: bit 1 inizio, bit 2 finale) e si riaprono dalle opzioni. Nei test automatici non partono da sole (navigator.webdriver) */
+const STO={on:0,k:0,i:0,t:0,ty:0,raf:0,x:null,bg:{},L:0,end:null,W:180,H:320};
+const STP=[0xd9773a,0x8fc7ef,0x7ccf4a,0xff6a2a,0x8a68ec].map(c=>hex(c));
+function stRng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+/* fondale: cielo sfumato a retino e stelle fisse, disegnato una volta per scena */
+function stBack(id,a,b,n){if(STO.bg[id])return STO.bg[id];const c=document.createElement('canvas');c.width=STO.W;c.height=STO.H;const x=c.getContext('2d'),B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],r=stRng(id.length*991+7);
+ x.fillStyle=a;x.fillRect(0,0,STO.W,STO.H);x.fillStyle=b;for(let y=60;y<STO.H;y++){const v=(y-60)/190*16;for(let i=0;i<STO.W;i++)if(B[(y&3)*4+(i&3)]<v-1)x.fillRect(i,y,1,1)}
+ for(let i=0;i<n;i++){x.fillStyle=r()<.2?'#ffffff':'#5a5488';x.fillRect(r()*STO.W|0,r()*200|0,1,1)}return STO.bg[id]=c}
+const stQ=(c,x,y,w,h)=>{STO.x.fillStyle=c;STO.x.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function stDisc(cx,cy,r,c,d,lx){const x=STO.x;for(let y=-r;y<=r;y++){const w=Math.sqrt(r*r-y*y)|0;x.fillStyle=d;x.fillRect(cx-w|0,cy+y|0,w*2,1);const s=w*(lx==null?.2:lx);x.fillStyle=c;x.fillRect(cx-w|0,cy+y|0,Math.max(0,w+s),1);const n=Math.min(6,r/6|0);x.fillStyle=d;for(let k=0;k<n;k++)if((y+k)&1&&w>r*.3)x.fillRect((cx+s|0)-1-k,cy+y|0,1,1)}}
+/* stella a quattro punte: raggi che si assottigliano */
+function stStar(cx,cy,r,c,w){if(r<1)return;for(let i=0;i<=r;i++){const k=Math.max(1,Math.round(w*Math.pow(1-i/r,2.2)));stQ(c,cx-(k>>1),cy-i,k,1);stQ(c,cx-(k>>1),cy+i,k,1);stQ(c,cx-i*.8,cy-(k>>1),1,k);stQ(c,cx+i*.8,cy-(k>>1),1,k)}}
+function stRover(x,y,on,s){const q=(c,a,b,w,h)=>stQ(c,x+a*s,y+b*s,w*s,h*s);q('#0b0818',-17,-7,34,7);q('#2b2f46',-16,-6,32,5);for(let i=0;i<5;i++)q('#0b0818',-14+i*6.4,-5,3,3);
+ q('#8a8ea6',-13,-14,26,7);q('#c9cbe0',-13,-14,26,1);q('#5a5e78',-13,-9,26,2);q('#8a8ea6',-7,-20,13,6);q('#c9cbe0',-7,-20,13,1);q('#5a5e78',6,-18,12,2);q('#5a5e78',-9,-26,1,8);
+ q('#0b0818',-10,-13,1,4);q('#0b0818',-8,-13,1,4);if(on){q('#00e5ff',11,-13,2,3);q('#00e5ff',-9,-27,1,1)}}
+function stRidge(y,c,sd){const r=stRng(sd);let h=0;for(let i=0;i<STO.W;i+=3){h+=(r()-.5)*2.4;h*=.93;stQ(c,i,y+h,3,STO.H-y)}}
+function stHome(t,back){const r=stRng(41),n=130;stDisc(90,302,170,'#24224e','#0f0d28',.5);for(let i=0;i<n;i++){const g=i%9,a=(g-4)*.15+(r()-.5)*.13,d=8+(g*37%62)+r()*24,x=90+Math.sin(a)*(170-d),y=302-Math.cos(a)*(170-d),T0=.6+r()*4.6,on=back?t>T0:t<T0;
+  if(on){const f=back?t-T0<.25:T0-t<.25;stQ(f?'#ffffff':i%3?'#ffc35a':'#ffe6a8',x,y,i%3?1:2,i%7?1:2);if(i%4===0)stQ('#ffc35a',x+2,y+1,1,1)}else if(!back||i%2)stQ('#2c2a54',x,y,1,1)}}
+function stSea(y0,t){for(let y=y0;y<STO.H;y++){const k=(y-y0)/60;stQ(k<.12?'#4a2ca8':'#241258',0,y,STO.W,1)}for(let j=0;j<26;j++){const y=y0+3+j*j*.13+j*1.6,w=8+j*1.7,s=j%2?1:-1;for(let i=-1;i<5;i++){const x=((i*52+j*23+s*t*(4+j*.5))%260+260)%260-40;stQ(j%3?'#5a3ac0':'#8a68ec',x,y,w,j>14?2:1);if((i+j)%4===0)stQ('#c4aaff',x+w*.3,y,w*.3,1)}}}
+const STD={
+ casa(t){stHome(t,0)},
+ dieci(t){stDisc(90,376,170,'#24224e','#0f0d28',.5);const r=stRng(5);for(let i=0;i<10;i++){const a=t-.3-i*.28,x1=14+i*17+(r()-.5)*8,y1=34+r()*92,off=4.6+((i*7)%10)*.34;if(a<0)continue;const u=Math.min(1,a/1.5),e=1-(1-u)*(1-u),x=90+(x1-90)*e,y=232+(y1-232)*e;
+   if(u<1)for(let k=1;k<9;k++){const v=Math.max(0,e-k*.022);stQ(k<4?'#9fefff':'#2a6a9a',90+(x1-90)*v,232+(y1-232)*v,1,2)}const dead=t>off;if(dead)stQ('#3a3560',x,y,1,1);else{stQ(off-t<.3&&(t*14&1)?'#3a3560':'#ffffff',x-.5,y-.5,2,2);if(u>=1)stQ('#00e5ff',x-2,y,1,1),stQ('#00e5ff',x+2,y,1,1)}}},
+ undici(t){stDisc(140,62,17,'#d9773a','#5a2a18',.1);stRidge(214,'#1a1030',9);const on=t>1.3&&!(t<1.7&&(t*16&1));if(on){for(let i=0;i<46;i++)if((i&1)||i<18)stQ(i<18?'#0f5a78':'#0c3350',100+i*1.7,195-i*.16,2,3+i*.34)}stRover(78,214+(on?Math.sin(t*9)*.5:0),on,1.3);stRidge(222,'#0d0820',4)},
+ occhio(t){for(let i=0;i<5;i++)stDisc(26+i*32,206-i*22,[9,8,10,9,11][i],STP[i],'#14102a',.1);const o=Math.max(0,Math.min(1,(t-1.4)/.9)),X=120,Y=58;stStar(X,Y,38+Math.sin(t*2.2)*2+o*8,'#ffc09a',7);stStar(X,Y,15,'#ffffff',5);
+   if(o>0){const w=19,h=10*o;for(let i=-w;i<=w;i++){const k=h*(1-(i*i)/(w*w));stQ('#fff4e0',X+i,Y-k,1,Math.max(1,k*2))}if(o>.4){const px=X-6*Math.min(1,Math.max(0,t-2.6)),py=Y+2.5*Math.min(1,Math.max(0,t-2.6));stQ('#ff7a2a',px-4,py-5,8,10);stQ('#ff7a2a',px-5,py-3,10,6);stQ('#0b0818',px-1,py-5,3,10)}}},
+ mare(t){stSea(150,t);const u=Math.min(1,t/3.2),y=64+100*u*u,k=1-Math.max(0,(t-3)/2.4);if(k>0){stStar(90,Math.min(y,152),Math.min(70,20+t*22)*k,'#37e0ff',9);stStar(90,Math.min(y,152),Math.min(34,10+t*10)*k,'#ffffff',7)}
+   if(t>3)for(let j=0;j<3;j++){const q=(t-3-j*.5);if(q>0&&q<3.4){const w=q*34;stQ(q<1.6?'#9fefff':'#5a3ac0',90-w,156+j*6+q*5,w*.7,1);stQ(q<1.6?'#9fefff':'#5a3ac0',90+w*.3,156+j*6+q*5,w*.7,1)}}},
+ pianeti(t){const P=[[34,190,15],[70,126,13],[112,176,17],[146,112,14],[90,62,20]];P.forEach((p,i)=>{const a=t-1.5-i*.8;if(a<0)stDisc(p[0],p[1],p[2],'#2a2740','#14102a',.1);else{if(a<.5)stStar(p[0],p[1],p[2]*2.4*(1-a*1.4),'#ffffff',5);stDisc(p[0],p[1],p[2],a<.12?'#ffffff':STP[i],'#1c1636',.1);if(a>.5)for(let k=0;k<3;k++){const v=(t*.35+k/3+i*.2)%1;stQ('#c4aaff',p[0]+Math.sin(k*2+i+v*3)*6,p[1]-p[2]-v*20,1,1)}}})},
+ ritorno(t){stHome(t,1);for(let i=0;i<34;i++){const v=(t*.16+i/34)%1;if(t*.5<1-v)continue;stQ(i%3?'#c4aaff':'#ffffff',150-60*v*v-Math.sin(v*5+i)*3,10+160*v,1,2)}},
+ resta(t){stSea(176,t*.7);stRidge(206,'#140c2c',9);for(let i=0;i<40;i++){const v=(t*.09+i/40)%1;stQ(i%4?'#8a68ec':'#f8f0ff',70+Math.sin(v*7+i*.9)*3*(1-v)+60*v*v,176-170*v,1,v<.5?2:1)}STP.forEach((c,i)=>stDisc(20+i*35,[40,26,48,30,44][i],[4,3,5,4,5][i],c,'#14102a',.1));const b=Math.sin(t*1.3)>-.86;stRover(70,207,b,.8);stRidge(212,'#0a0618',4)}};
+const STB={casa:['#05040e','#14122e'],dieci:['#05040e','#14122e'],undici:['#07050f','#3a1a2a'],occhio:['#05040e','#1c1240'],mare:['#05040e','#241258'],pianeti:['#05040e','#1a1236'],ritorno:['#05040e','#1a1636'],resta:['#05040e','#2a1a5a']};
+function stDraw(){const id=STL[STO.k][STO.i][0];STO.x.drawImage(stBack(id,STB[id][0],STB[id][1],id==='resta'?40:90),0,0);STD[id](window.__stT!=null?window.__stT:STO.t)}
+function stLine(){const l=STL[STO.k][STO.i],el=ui('stoL');let h='',d=.25;for(const w of $t(l[1],l[2]).split(' ')){h+='<span class="w">';for(const ch of w){d+=.026;h+=`<i style="animation-delay:${d.toFixed(2)}s">${ch}</i>`}h+='</span> ';d+=/[.,]$/.test(w)?.22:.03}el.className='';el.innerHTML=h;STO.ty=d+.2;STO.t=0;ui('stoN').textContent=(STO.i+1)+'/'+STL[STO.k].length}
+function stLoop(now){if(!STO.on)return;STO.raf=requestAnimationFrame(stLoop);const d=(now-STO.L)/1000;if(d<.048)return;STO.L=now;STO.t+=Math.min(.1,d);stDraw();const r=STO.t>STO.ty;if(r!==STO.rd){STO.rd=r;ui('sto').classList.toggle('rd',r)}}
+function stoPlay(k,end){if(STO.on)return;const c=ui('stoC');c.width=STO.W;c.height=STO.H;STO.x=c.getContext('2d');STO.on=1;STO.k=k;STO.i=0;STO.end=end||null;STO.L=0;STO.rd=null;ui('stoS').textContent=$t('SALTA','SKIP');ui('sto').hidden=false;stLine();STO.raf=requestAnimationFrame(stLoop)}
+function stoEnd(){if(!STO.on)return;STO.on=0;cancelAnimationFrame(STO.raf);STO.bg={};SV.sto=(SV.sto|0)|(STO.k+1);save();ui('sto').hidden=true;const f=STO.end;STO.end=null;f&&f()}
+/* un tocco mentre la frase si scrive la mostra intera, poi passa alla successiva */
+function stTap(){if(!STO.on)return;if(STO.t<STO.ty){STO.ty=0;ui('stoL').className='all';return}SND.ui();if(++STO.i>=STL[STO.k].length)stoEnd();else stLine()}
+ui('sto').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();if(e.target.closest('#stoS')){SND.ui();stoEnd()}else stTap()});
+addEventListener('keydown',e=>{if(STO.on&&(e.key===' '||e.key==='Enter'||e.key==='Escape')){e.stopImmediatePropagation();e.preventDefault();e.key==='Escape'?stoEnd():stTap()}},true);
+for(const b of document.querySelectorAll('[data-sto]'))b.addEventListener('click',()=>{audio();SND.ui();stoPlay(+b.dataset.sto)});
+/* prima volta: dopo il tocco sul titolo (inizio) e sopra il resoconto della corsa vinta contro la stella ascesa (finale) */
+const stoAuto=k=>{if(!((SV.sto|0)&(k+1))&&(!navigator.webdriver||window.__sto))stoPlay(k)};
+/*ST_CODE_END*/
 /*LG_CODE*/
 /* ================= LINGUA: applicazione =================
    lsw: per ogni campo con versione inglese salva l'originale (proprieta' nascosta __it) e mette quello della lingua scelta.
@@ -10294,7 +10383,7 @@ function setLang(l){if(l===SV.lang)return;SV.lang=l;EN=l==='en';save();applyLang
 /*LG_CODE_END*/
 
 /* debug per i test */
-window.__cg={get rs(){return {...RS,ht:run&&run.ht,cs:run&&run.cs,sa:run&&run.sa,mh:run&&run.mh}},rsDash(d){return rsDash(d)},get gs(){return {...GS}},get rcd(){return RG.cd},rsPlace(k){run.rl=-1;PT.k='boss';if(k==='patto')run.ht=0;else{run.mh=.6;run.cs=9}return rsPlace()},get gx(){return GX},get rsv(){return {rs:SV.rs,rc:SV.rc||0,coins:SV.coins,bank:bankC(),cyc:cycle,st:state,ph:phase,run:run&&run.coins,shots:shots.length}},get br(){return AR.boss&&AR.boss.r},get bsE(){return AR.boss},get cd(){return CD},get rp(){return RP},get ene(){return enemies},get axz(){return AX.zones},get shs(){return shots},fxStep(d){efxUpd(d,S);ifxUpd(d,S);emitUpd(d);FXG.update(d,S);SG.update(d,S);FXS.update(d,S);FXD.update(d,S)},step(n){for(let i=0;i<(n||1);i++){const d=1/60;update(d);if(AR.slowT){AR.slowT=0;timeScale=0}efxUpd(d,0);ifxUpd(d,0);emitUpd(d);FXG.update(d,0);SG.update(d,0);FXS.update(d,0);FXD.update(d,0)}},wfN(n){SV.wfN=n},niN(n){SV.niN=n},vrN(n){SV.vrN=n},dsN(n){SV.dsN=n},get wf(){const e=AR.boss,b=e&&e.bs;return b?{st:b.st,ct:+(b.ct||0).toFixed(2),full:b.iq?b.iq.full:null,vis:b.ivis,dv:+(b.idv||0).toFixed(2),eyes:b.eyN,cin:AR.cin|0,mk:AR.mk,z:e.z,hp:+(e.hp/e.hp0).toFixed(3),bh:BH.on?BH.ph:9}:null},get cst(){return {state,phase,n:coins.length,air:coins.filter(c=>c.air).length,vac:R.vacOn|0,bd:arena&&arena.bd,z:coins.slice(0,3).map(c=>[+c.x.toFixed(1),+c.y.toFixed(1),+c.z.toFixed(1)])}},heroDbg(k){if(k==='noenv'){for(const m of HERO.mats){m.envMap=null;m.needsUpdate=true}for(const b of BT.bk.values())if(b.mat.userData.hero){b.mat.envMap=null;b.mat.needsUpdate=true}}if(k==='nobatch'){for(const e of BT.ents)e.o.layers.set(0);for(const b of BT.bk.values())b.im.visible=false;BT.ents.length=0}return HERO.env?HERO.env.mapping+' '+HERO.env.image+' '+(HERO.rt.width):'noenv'},get arms(){return JSON.stringify(SV.armors)+' '+SV.worn},zpv(id,k){zPreview({k:k||'armor',id,col:ARMORS[id].glow})},zm(id,k){const g=zModel({k:k||'armor',id});g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);return b.getSize(new V3()).toArray().map(v=>+v.toFixed(2))},get boltOn(){return BOLT.on||0},get pvbm(){return !!PVW.bm+" "+PVW.cv.map(c=>c&&c.constructor.name).join(",")},perfDraw(){const L=new Map([[R.g,'rover'],[shopM,'shop'],[gate,'gate'],[walls,'walls']]);props.forEach(p=>L.set(p,'props'));enemies.forEach(e=>L.set(e.m,'nemico'));shots.forEach(c=>L.set(c.m,'colpo'));eshots.forEach(c=>L.set(c.m,'colpoN'));
+window.__cg={win(){rgWin()},sto(k){stoPlay(k)},stoI(i){STO.i=i;stLine()},stoDraw(){stDraw()},get rs(){return {...RS,ht:run&&run.ht,cs:run&&run.cs,sa:run&&run.sa,mh:run&&run.mh}},rsDash(d){return rsDash(d)},get gs(){return {...GS}},get rcd(){return RG.cd},rsPlace(k){run.rl=-1;PT.k='boss';if(k==='patto')run.ht=0;else{run.mh=.6;run.cs=9}return rsPlace()},get gx(){return GX},get rsv(){return {rs:SV.rs,rc:SV.rc||0,coins:SV.coins,bank:bankC(),cyc:cycle,st:state,ph:phase,run:run&&run.coins,shots:shots.length}},get br(){return AR.boss&&AR.boss.r},get bsE(){return AR.boss},get cd(){return CD},get rp(){return RP},get ene(){return enemies},get axz(){return AX.zones},get shs(){return shots},fxStep(d){efxUpd(d,S);ifxUpd(d,S);emitUpd(d);FXG.update(d,S);SG.update(d,S);FXS.update(d,S);FXD.update(d,S)},step(n){for(let i=0;i<(n||1);i++){const d=1/60;update(d);if(AR.slowT){AR.slowT=0;timeScale=0}efxUpd(d,0);ifxUpd(d,0);emitUpd(d);FXG.update(d,0);SG.update(d,0);FXS.update(d,0);FXD.update(d,0)}},wfN(n){SV.wfN=n},niN(n){SV.niN=n},vrN(n){SV.vrN=n},dsN(n){SV.dsN=n},get wf(){const e=AR.boss,b=e&&e.bs;return b?{st:b.st,ct:+(b.ct||0).toFixed(2),full:b.iq?b.iq.full:null,vis:b.ivis,dv:+(b.idv||0).toFixed(2),eyes:b.eyN,cin:AR.cin|0,mk:AR.mk,z:e.z,hp:+(e.hp/e.hp0).toFixed(3),bh:BH.on?BH.ph:9}:null},get cst(){return {state,phase,n:coins.length,air:coins.filter(c=>c.air).length,vac:R.vacOn|0,bd:arena&&arena.bd,z:coins.slice(0,3).map(c=>[+c.x.toFixed(1),+c.y.toFixed(1),+c.z.toFixed(1)])}},heroDbg(k){if(k==='noenv'){for(const m of HERO.mats){m.envMap=null;m.needsUpdate=true}for(const b of BT.bk.values())if(b.mat.userData.hero){b.mat.envMap=null;b.mat.needsUpdate=true}}if(k==='nobatch'){for(const e of BT.ents)e.o.layers.set(0);for(const b of BT.bk.values())b.im.visible=false;BT.ents.length=0}return HERO.env?HERO.env.mapping+' '+HERO.env.image+' '+(HERO.rt.width):'noenv'},get arms(){return JSON.stringify(SV.armors)+' '+SV.worn},zpv(id,k){zPreview({k:k||'armor',id,col:ARMORS[id].glow})},zm(id,k){const g=zModel({k:k||'armor',id});g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);return b.getSize(new V3()).toArray().map(v=>+v.toFixed(2))},get boltOn(){return BOLT.on||0},get pvbm(){return !!PVW.bm+" "+PVW.cv.map(c=>c&&c.constructor.name).join(",")},perfDraw(){const L=new Map([[R.g,'rover'],[shopM,'shop'],[gate,'gate'],[walls,'walls']]);props.forEach(p=>L.set(p,'props'));enemies.forEach(e=>L.set(e.m,'nemico'));shots.forEach(c=>L.set(c.m,'colpo'));eshots.forEach(c=>L.set(c.m,'colpoN'));
  const agg={};for(const c of scene.children){c.traverseVisible(o=>{if(!(o.isMesh||o.isPoints)||o.layers.mask!==1)return;const m=o.material,k=(L.get(c)||(o.isInstancedMesh?'ISTANZE':c.type))+' '+m.type.replace('Mesh','').replace('Material','')+(m.transparent?' T':'')+(m.blending===2?' ADD':'')+(m.map?' map':'')+(m.vertexColors?' vc':'');agg[k]=(agg[k]||0)+1})}
  return Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,25).map(e=>e[1]+' '+e[0]).join('\n')},btCompare(){const gl=renderer.getContext(),W=PP.lowW,H=PP.lowH,rd=()=>{const a=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,a);return a};
  const T0=T;scene.updateMatrixWorld();btSync();draw(scene,camera);const A=rd();

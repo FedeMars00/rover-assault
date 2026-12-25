@@ -20,7 +20,7 @@ const RGI={
   ic:'<path d="M12 20C5 15.500 3.500 12 3.500 9A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 20.500 9c0 3-1.500 6.500-8.500 11z"/><path d="M12 10v5M9.500 12.500h5"/>'},
  sterzata:{f:'r',col:0x00e5ff,w:1,p:170,n:['Sterzata siderale','Sidereal Swerve'],d:['Ogni cambio di corsia lancia in avanti un’onda tagliente.','Every lane change launches a cutting wave ahead.'],q:['Guidare male è diventato un’arte.','Bad driving is now an art form.'],
   ic:'<path d="M5 20c0-7 2-10 7-11M12 9l-3-3M12 9l-3 3"/><path d="M15 4c4 3 5 9 2 14M18 3c4.500 4 5.500 12 1.500 18"/>'},
- drone:{f:'r',col:0x7dffb0,w:1,p:200,n:['Drone orfano','Orphan Drone'],d:['Un drone ti segue e spara insieme a te.','A drone follows you and fires when you do.'],q:['Ha deciso che sei sua madre.','It has decided you’re its mother.'],
+ drone:{f:'r',col:0x7dffb0,w:1,p:200,n:['Drone orfano','Orphan Drone'],d:['Un drone ti segue e spara insieme a te.','A drone follows you and fires when you do.'],q:['Cercava il numero uno. Ha trovato te.','It was looking for number one. It found you.'],
   ic:'<rect x="7" y="9" width="10" height="7" rx="3.500"/><path d="M3 6h6M15 6h6M6 6v3M18 6v3M10 12.500h4"/>'},
  lacrima:{f:'c',col:0x9ff3ff,w:1,p:170,n:['Lacrima di Nivalis','Tear of Nivalis'],d:['I colpi rallentano. I nemici rallentati, se distrutti, vanno in frantumi.','Hits slow foes. Slowed foes shatter when destroyed.'],q:['Il ghiaccio ricorda.','Ice remembers.'],
   ic:'<path d="M12 3c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z"/><path d="M12 11v7M9 13l6 3M15 13l-6 3"/>'},
@@ -28,7 +28,7 @@ const RGI={
   ic:'<path d="M12 3 20 11 12 19 4 11z"/><path d="M12 19v3M12 7.500v4M12 14v.3"/>'},
  silenzio:{f:'c',col:0xc6a8ff,w:.9,p:190,n:['Silenzio sacro','Sacred Silence'],d:['Alza il dito 2 secondi per caricare: il colpo dopo trapassa tutto.','Lift your finger for 2 seconds to charge: the next shot pierces everything.'],q:['Shhh.','Shhh.'],
   ic:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.500 9.500v5M14.500 9.500v5"/>'},
- paperella:{f:'b',col:0xffffff,w:1,p:170,n:['Paperella quantica','Quantum Duck'],d:['Quando alzi il dito partono paperelle che travolgono tutti: più a lungo l’hai tenuto giù, più sono (fino a 3).','Lift your finger and ducks flatten everyone: the longer you held it down, the more you get (up to 3).'],q:['Qua e là. Nello stesso momento.','Quack here and quack there. At once.'],
+ paperella:{f:'b',col:0xffffff,w:1,p:170,n:['Paperella quantica','Quantum Duck'],d:['Quando alzi il dito partono paperelle che travolgono tutti: più a lungo l’hai tenuto giù, più sono (fino a 3).','Lift your finger and ducks flatten everyone: the longer you held it down, the more you get (up to 3).'],q:['Non è di questa galassia. Nemmeno un po’.','Not from this galaxy. Not even slightly.'],
   ic:'<path d="M4 13c0 4 3 6 8 6s8-2.500 8-7h-5c1.500-1 2-2.300 2-3.500A4 4 0 0 0 9 8.500c0 1.500.5 2.500 1 3.500-2.500 0-4-.5-6 1z"/><path d="M17 8.500h4"/><circle cx="13" cy="8" r=".6"/>'},
  rugiada:{f:'c',col:0x7dffb0,w:.8,p:190,n:['Rugiada celeste','Heavenly Dew'],d:['Ogni 15 nemici distrutti recuperi il 4% della vita.','Every 15 enemies destroyed you recover 4% health.'],q:['Una goccia per ogni alba spenta.','One drop for every dawn that went dark.'],
   ic:'<path d="M4 20C4 11 10 5 20 4c0 10-6 16-16 16z"/><path d="M4 20 13 11"/><circle cx="18" cy="17" r="2"/>'},
@@ -322,7 +322,7 @@ function rgPlace(id,d){clearWorld();PP.fade=1;const L0=d&&d.L;
 /* giro successivo */
 function rgNext(){rgStageOff();clearWorld();R.g.visible=true;tS=0;ptEnter(run.si+1,'cut');S=0;PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}
 /* fine: vittoria dopo il boss dell'Ascesa */
-function rgWin(){SV.wins=(SV.wins||0)+1;rkFeat('win',1);gameOver('win')}
+function rgWin(){SV.wins=(SV.wins||0)+1;rkFeat('win',1);gameOver('win');if(SV.planet===PLANETS.length-1)stoAuto(1)}
 /* catalogo della base: cio' che si puo' trovare in corsa (SV.fd = gia' trovati) */
 function rgFound(w){const f=SV.fd||{};if(w===2)return Object.keys(RGI).length+WORDER.length-2;let n=0;for(const k in f)if(w?k.startsWith('w_'):RGI[k])n++;return n}
 /* combinazioni scoperte; delle altre si vede il nome del pezzo gia' trovato, come indizio */

@@ -56,7 +56,7 @@ spDef(3,'corazzato','basaltoide','Carceriere',{sk:'masso',col:0x9a8c86,acc:0xff6
   const hx=lerp(1.05,.62,c),hy=lerp(.62,1.95,c)-kick*1.1,hz=lerp(.34,.1,c)+kick*.7;guLeg(r.lu[1],r.ll[1],.7,1.3,-.08,hx,hy,hz,.5,.6,1,-.2,-.5);guLeg(r.lu[0],r.ll[0],-.7,1.3,-.08,-1,.66+Math.sin(ph)*.06,.36,.5,.6,-1,-.2,-.5);
   const a=t*(3+9*c),R2=.5*c,bx=hx+Math.cos(a)*R2+(1-c)*.12,byy=lerp(.33-by,hy+.62,c)-Math.min(1.6,kick*1.7),bz=hz+Math.sin(a)*R2+(1-c)*(.12+Math.sin(ph)*.08)+kick*.6;r.ball.position.set(bx,Math.max(.33-by,byy),bz);r.ball.rotation.x=t*(2*k+5*c);guSeg(r.chn,hx,hy,hz,bx,Math.max(.33-by,byy)+.1,bz,1);
   sSmoke(e,dt,3+8*c,rnd(-.4,.4),1.9,-.3,0x6a5c58);if(c>.2)sFx(e,dt,18*c,{x:e.x+bx,y:byy,z:e.z+bz,vy:1,vz:0,s0:.1,c:CC(0xff6a00)});return yy},
- {role:'Corazzato',k:10,short:'Demone dalle corna di toro con una gabbia nel petto.',lore:'Custodisce le anime che non vuole nessuno, compresa la propria: è quella che brucia dietro le sbarre. Ha perso la chiave secoli fa e da allora sospetta di chiunque passi.',tip:'Quando fa girare la palla sopra la testa sta per lanciarla: rotola dritta nella tua corsia.'});
+ {role:'Corazzato',k:10,short:'Demone dalle corna di toro con una gabbia nel petto.',lore:'Custodisce le luci che non vuole nessuno, compresa la propria: è quella che brucia dietro le sbarre. Accanto ce n’è una ciano, piccola. Ha perso la chiave secoli fa e da allora sospetta di chiunque passi.',tip:'Quando fa girare la palla sopra la testa sta per lanciarla: rotola dritta nella tua corsia.'});
 SPEC.basaltoide.mv=(e,dt,vz)=>vz*(1+.3*Math.sin(e.t*10.4));
 
 spDef(3,'torretta','fumarola','Il Sepolto',{sk:'lapillo',col:0x9a8c86,acc:0xff6a00,boom:0xff6a00,ek:'el',my:1.35,wy:2.75},
