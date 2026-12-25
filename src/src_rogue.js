@@ -261,9 +261,13 @@ const rgItems=ids=>ids.map(id=>({k:'item',id,col:RGI[id].col}));
 function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
 function rgWeapons(ids){const cur=rgWeapon(),pool=(ids||[]).filter(k=>k!==cur&&WEAPONS[k]).slice(0,3);
  const L=pool.map(id=>({k:'weapon',id,lvl:wLv(id),col:WEAPONS[id].col}));for(const o of L)o.pr=rgPrice(o.id,o.lvl);
- /* la prima arma della corsa e' sempre alla portata: la meno cara scende fino a quello che hai */
- if(!cur){const c=L.slice().sort((a,b)=>a.pr-b.pr)[0];c.pr=Math.min(c.pr,Math.max(10,Math.floor(SV.coins*.9/5)*5))}return L}
-const rgArms=()=>WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k)).sort(()=>Math.random()-.5).slice(0,4);
+ /* prima arma della corsa (3.12.1, richiesta utente: usciva quasi sempre il ventaglio, la meno cara): le tre armi costano uguale e sono tutte alla portata,
+    cosi' la scelta dipende solo dall'estrazione */
+ if(!cur&&L.length){const m=Math.round(L.reduce((s,o)=>s+o.pr,0)/L.length/5)*5,p=Math.min(m,Math.max(10,Math.floor(SV.coins*.9/5)*5));for(const o of L)o.pr=p}return L}
+/* mescolata uniforme (sort con Math.random favorisce chi sta gia' davanti) */
+const rgMix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a};
+/* armi che possono uscire: tutte quelle aperte (RKU w_* si sbloccano nella base), con la stessa probabilita' */
+const rgArms=()=>rgMix(WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k))).slice(0,4);
 
 /* ---------- incontri lungo la strada (richiesta utente: nessuna scelta dopo Zarko, ma luoghi che capitano ogni tanto a meta' corsa) ----------
  rgPlan estrae a inizio giro quanti incontri ci sono (0-2), quando, se sono un arco solo o due affiancati, e cosa contengono: sta in run.pl, quindi

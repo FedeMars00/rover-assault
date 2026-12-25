@@ -2,6 +2,11 @@
 
 Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dicembre 2026): questo file prevale sugli altri di `docs/` quando si contraddicono.
 
+## Prima arma casuale, 3.12.1 (25 dicembre 2026, richiesta utente: usciva quasi sempre il ventaglio; prevale su cio' che segue)
+- Tutte le armi aperte escono con la stessa probabilita' (`rgArms`, mescolata uniforme `rgMix`: non usare `sort(()=>Math.random()-.5)` per estrarre, favorisce chi sta davanti). Quelle in `RKU` (`w_*`) solo dopo lo sblocco nella base.
+- Zarko (a chi ha solo il blaster) propone un'arma a caso, non piu' la meno cara. In armeria, per la prima arma, le tre costano uguale (media, al massimo il 90% delle essenze) e sono tutte alla portata: prima lo era solo la meno cara. Dalla seconda in poi prezzo per arma.
+- Prova: `tools/rev/armi.py` (frequenze). Prima: Zarko ventaglio 87% senza sblocchi; ora 12-13% ciascuna delle 8 armi. Bot 60 corse: Ferrox 41, Nivalis 20, Viridia 23, Pyros 11, Umbra 14 (stabile).
+
 ## Oggetti, arma unica e viaggio tra i pianeti, 3.12.0 (25 dicembre 2026, richieste utente; prevale su tutto il resto)
 - OGGETTI GRATUITI: `rgGift` con `rgFreeN()` = uno solo (40%, "Prendi o lascia", scheda gia' aperta, PRENDI o LASCIA E RIPARTI) oppure due tra cui scegliere; mai tre. I boss ne danno sempre due. Vale per arena, guardiano, creatura, zona segreta, sfida e santuario. Armeria (si paga) e patto invariati.
 - UNA SOLA ARMA: mai blaster piu' un'altra. `wTake(id,end)` toglie l'arma attuale e avvia l'evoluzione con `fid` (arma di partenza): il blaster si smonta e diventa la nuova, si vede sempre. Livelli in `wLv`: dal blaster se ne perdono `WLS`=[1,2,2,3,3] secondo il pianeta dell'arma (minimo Lv.1); tra due armi non base livello ed esperienza restano uguali. Armeria e Zarko mostrano gia' il livello che si avra'. `wCur()` = arma attuale; `rgWeapon()` = la stessa, null se blaster.
