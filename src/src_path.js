@@ -102,7 +102,7 @@ function ptOldUpd(dz){for(let q=BDO.length-1;q>=0;q--){const L=BDO[q];for(let i=
   if(!L.it.length){scene.remove(L.m);if(L.m.userData.fh&&L.m.dispose)L.m.dispose();BDO.splice(q,1);continue}bdMat(L)}}
 function ptOldClear(){for(const L of BDO){scene.remove(L.m);if(L.m.userData.fh&&L.m.dispose)L.m.dispose()}BDO.length=0}
 /* luci e nebbia: subito (now) o sfumando verso la zona nuova */
-function ptWarm(){/* geometrie delle zone di questa corsa pronte prima di partire: nessuno scatto al cambio di zona */PT.dry=1;for(const s of run.sg)for(const z of[s.z,s.alt&&s.alt.z]){const v=z!=null&&WVAR[SV.planet][z];if(v&&v.ar)PTAR[v.ar]()}PT.dry=0}
+function ptWarm(){/* geometrie delle zone di questa corsa pronte prima di partire: nessuno scatto al cambio di zona */PT.dry=1;for(const s of run.sg)for(const z of[s.z,s.alt&&s.alt.z]){const v=z!=null&&WVAR[SV.planet][z];if(v&&v.ar)PTAR[v.ar]()}PT.dry=0;if(run.sg.some(s=>s.k==='mini'||s.alt&&s.alt.k==='mini'))guWarm(SV.planet)}
 function ptEnv(now){const dark=SV.planet>=3;PT.hB=(dark?.55:.62)*WV.hemi;PT.sB=(dark?1.4:1.6)*WV.sun;PT.fN=WV.fog[0];PT.fF=WV.fog[1];if(now){scene.fog.near=PT.fN;scene.fog.far=PT.fF;hemiBase=PT.hC=PT.hB;PT.sC=PT.sB;PT.dim=PT.dimT=1;ptOldClear();ptStripClear()}}
 function ptEnvTick(dt){if(PT.hC==null)return;PT.hC=damp(PT.hC,PT.hB,1.1,dt);PT.sC=damp(PT.sC,PT.sB,1.1,dt);PT.dim=damp(PT.dim,PT.dimT,2.2,dt);
  const F=scene.fog,dk=PT.dim<.6?.8:1;F.near=damp(F.near,PT.fN*dk,1.1,dt);F.far=damp(F.far,PT.fF*dk,1.1,dt);hemiBase=PT.hC*PT.dim;if(!SPK.k)sun.intensity=PT.sC*PT.dim;
@@ -260,7 +260,7 @@ function ptSecTick(dt){tS=7;PT.dimT=.55;if(SV.fx&&Math.random()<dt*16)SG.add({x:
 function ptNu(n){run.nu=(run.nu||0)+n;dmgNum(R.x,2.4,0,$t(`+${n} NUCLEI`,`+${n} CORES`),0xff8ac8,'st');if(SND.ready)SND.unlock()}
 function ptPrize(kind,nu){ptNu(nu);const ids=rgDraw(3);if(!ids.length)return;clearWorld();PT.dimT=1;rgPick({kind:'premio',k:kind==='segreta'?$t('TESORO DELLA ZONA SEGRETA','SECRET ZONE TREASURE'):kind==='caccia'?$t('TROFEO DI CACCIA','HUNTING TROPHY'):$t('BOTTINO DEL GUARDIANO','GUARDIAN LOOT'),t:$t('Scegli un oggetto','Choose an item'),list:rgItems(ids),ok:o=>{rgGive(o.id);rgBack();runLen=phaseT+7}})}
 /* ---------- inseguimento e mini-boss: vita, durata, premio ---------- */
-function ptFoeTick(dt,s){if(PT.foeOut>0){PT.foeOut-=dt;if(PT.foeOut<=0){if(s.k==='caccia')foChaseOn();else foMiniOn()}}
+function ptFoeTick(dt,s){if(GU.cr)guCorpseTick(dt);if(PT.foeOut>0){PT.foeOut-=dt;if(PT.foeOut<=0){if(s.k==='caccia')foChaseOn();else foMiniOn()}}
  if(s.k==='caccia'){tS=PT.step>1?9:12.5+.3*cycle;if(PT.foe&&!foAlive()&&!PT.done){PT.done=1;PT.pz=1.4}
   else if(PT.foe&&!PT.done&&phaseT>=runLen-8.2){PT.done=1;foFlee();runLen=phaseT+7.4}}
  else{tS=PT.done?8:6.2;if(PT.foe&&!PT.done){runLen=phaseT+20;if(!foAlive()){PT.done=1;PT.pz=1.5;AR.hz.length=0;for(const e of enemies)if(!e.dead&&!e.d.crate)killE(e,null)}}

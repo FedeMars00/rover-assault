@@ -2,6 +2,19 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Guardiani della strada (3.7.0, 25 dicembre 2026, richiesta utente: 3 mosse uniche, disegno piu' interessante, animazioni dedicate, un po' piu' di vita)
+`src/src_guard.js` (marcatori `GU`). Tappa `mini`. Vita 700 (era 560), `Tn` 20 (era 16); meta' vita: 1,15 s di furia, poi avvisi del 10% piu' corti e pause piu' brevi. Tra una mossa e l'altra, ogni due attese, una raffica leggera (`foVolley`).
+| Pianeta | Guardiano | Mosse (`GUM[pl]`) |
+|---|---|---|
+| Ferrox | Magnete, granchio-gru | attrazione + rottame scagliato; morsa di rottami dai due lati con un varco; calpestio con le zampe davanti |
+| Nivalis | Il Vetraio, canna da soffio | bolle incandescenti che rimbalzano; vetrata che si alza e cade con una lastra mancante; prisma, due raggi a forbice col varco che si sposta |
+| Viridia | Rovo Matrigno, fiore carnivoro | croce di spine (due fruste); radici cercatrici sottoterra; morso col collo che si allunga, tre volte. A meta' vita due figlie (`mini2b`) che attaccano a turno (`e.dly`) |
+| Pyros | Il Fucinatore, gigante con la fornace nel petto | martellate, quattro corsie una dopo l'altra; incudine alla catena (percorso a U); fiato di fornace, centro e lati alternati |
+| Umbra | Trino, tre maschere | trittico, tuffi in fila; pendolo, raggi paralleli che oscillano; costellazione, linee tra le stelle. Le copie (`mini4b`) si rimescolano ogni due mosse, il vero ha il cuore bianco |
+- Collisione: SOLO `fz*` (rosso = colpisce), avvisi `guT(e)`; contatto continuo `guBurn`. Oggetti: `guThrow` (lancio con arco o rimbalzi), `guOwn`/`guFree` (pezzi della mossa), `GUO` (geometrie). Tutto si libera con `guEnd`/`guThClear`/`foClear`.
+- Animazioni `GUA[pl]`: arti a due ossa `guLeg`, collo e fruste `guRope`, `e.tchg` = carica, `e.dth` = crollo (1,25 s, `GU.cr`). Entrate in `guIntro`. `guWarm` crea i modelli prima della corsa: nessuno scatto.
+- Misure: 103-130 draw call durante il guardiano (prima 90-106), aggiornamento .04-.07 ms. Bot: danno medio 13-27 alla tappa 2, 25-57 alla tappa 4; durata 21-25 s e 25-40 s (prima 17-22 e 21-40). Corse complete: Ferrox 15/24, Nivalis 10/24, Viridia 8/24, Pyros 8/24, Umbra 6/24.
+
 ## Ferrox: mostri non boss = insetti di rottami (3.2.0, 24 dicembre 2026)
 - Scelte dell'utente: tutti insetti, meta' animale e meta' macchina (sagoma animale, pezzi riconoscibili), minacciosi, solo piccoli tocchi al movimento. NIENTE droni a 4 eliche.
 - Sorgente `src/src_ferrox.js` (marcatori `FE`). Id invariati per i salvataggi: `ferrocola`=Ronzone (vespa, trapano come pungiglione), `limaglia`=Mosca Limaglia (ali = mezze lame di sega), `trivellone`=Scarabeo Frantoio (cofani che si aprono, corno-cannone, rullo in bocca, zampe in due tripodi), `sentinella`=Mantide Vedetta (tubi, falci seghettate, ali con occhi dipinti), `zavorra`=Falena Fornace (caldaia, collare di punte, uova di brace; `my:-.42` = il colpo parte dalla pancia).

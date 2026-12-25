@@ -7,6 +7,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Aggiornato il 25 dicembre
 - `ptflow.py` = flusso vero col dito (conto alla rovescia, evoluzione, bottino, Zarko, ripresa, morte, salvataggio vecchio): atteso `errs []`.
 - Immagini: `ptshot.py` (tappe), `fkshot.py` (bivio), `enshot.py` (nemici standard), `chshot.py` (mosse delle creature), `zui.py` (Zarko); `grid.py` = collage.
 - 3.5.0/3.6.0: `cd.py` (Caldera, fotogramma per fotogramma), `relv.py` (relitti in azione), `misura.py`/`combos.py` (forza degli oggetti, combinazioni), `nolead.py` (nessuna melodia, obbligatorio prima del rilascio).
+- 3.7.0, guardiani: `gushot.py out.jpg pianeta mossa` (0-2 mosse, -1 entrata, 9 attesa, 8 crollo; `Z=2` da vicino), `gusim.py N pianeti` (danno e durata col bot, `FOM=k` una sola mossa), `guperf.py` (draw call).
 - Misure: `ptperf.py` (draw call e picchi), `chsim.py` (danno negli inseguimenti), `chhit.py` (bordo della collisione), `bosst.py` (un boss).
 - `tools/ed.py` = modifiche sicure: il testo da cambiare deve comparire una volta sola.
 
@@ -18,6 +19,9 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Aggiornato il 25 dicembre
 - Prima di aggiungere un ostacolo a `PTOB`, un nome CSS o una costante globale cercare se il nome esiste gia': vince in silenzio l'ultima definizione.
 - Il gioco salva all'uscita e sovrascrive `localStorage`: per provare un salvataggio usare `add_init_script` di Playwright (con `rgl:1`).
 - `__cg.freeze(0)` ferma il tempo; poi avanzare con `__cg.sim(1/60)`. `window.__god`, `__nosp` (niente ondate), `__still` (rover fermo).
+- `SG.beam` e' un piano rivolto alla camera: lungo la strada si accorcia. Per un raggio che arriva fino al rover usare `guRay` (quattro tratti).
+- Alla morte di un nemico il suo modello torna nel pool nello stesso fotogramma: per un'animazione di crollo riprenderlo dopo (`guCorpseTick`).
+- `0*undefined` e' NaN e fa sparire il modello: nelle animazioni usare `(e.mt||0)` per i campi che nascono con la prima mossa.
 - Due script di immagini in parallelo devono scrivere file temporanei diversi.
 - Lo stato della pubblicazione su GitHub Pages non si puo' leggere dalla sessione: dirlo all'utente e indicare la versione da controllare nel gioco.
 
@@ -26,6 +30,5 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Aggiornato il 25 dicembre
 - Rilascio abituale: `main`, `roguelite` (stesso commit) e artifact ufficiale. All'utente dire "aggiornato", non "pubblicato".
 
 ## Idee rimaste aperte (da fare solo se richieste)
-- Guardiani della strada: hanno circa 2 mosse a testa e la collisione vecchia; si puo' riusare il sistema `fz*`/`FOM` di `docs/nemici.md`.
 - Nemici standard di Nivalis, Viridia, Pyros e Umbra da rifare come quelli di Ferrox (`src/src_ferrox.js` e' il modello).
 - Bivio: la fase lenta dura circa 7 s; l'utente deve ancora dire se va bene.
