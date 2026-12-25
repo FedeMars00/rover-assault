@@ -71,7 +71,7 @@ const rgHas=id=>RG.has[id]===1,rgOwn=id=>RG.has[id]===1||RG.ac===id,rgCombo=(a,b
 const rgIcon=ic=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
 /* effetti attivi, aspetto sul rover e combinazioni secondo gli oggetti della corsa */
 function rgSync(){for(const k in RG.has)delete RG.has[k];const L=run&&run.it||[];for(const id of L)if(RGI[id])RG.has[id]=1;RG.n=L.length;RG.ac=run&&run.ac?run.ac.id:null;
- RG.pl=L.some(id=>RLI[id])?1:0;RG.cb=RGC.filter(c=>rgCombo(c.a,c.b));rfSync();rgLook();if(!rgHas('drone')&&SV.weapons.drone){delete SV.weapons.drone;droneStop()}
+ RG.pl=L.some(id=>RLI[id])?1:0;RG.st=L.some(id=>RSI[id])?1:0;RG.cb=RGC.filter(c=>rgCombo(c.a,c.b));rfSync();rgLook();if(!rgHas('drone')&&SV.weapons.drone){delete SV.weapons.drone;droneStop()}
  if(!rgHas('custodi')&&RG.orb)for(const o of RG.orb)o.m.visible=false;
  ui('app').classList.toggle('w1',RG.n===0&&WORDER.filter(k=>k!=='drone'&&SV.weapons[k]).length<2);barDirty=true}
 function rgReset(){RG.ch=0;RG.sw=0;RG.lx=R.x;RG.kc=0;RG.cc=0;RG.oa=0;RG.clr=0;for(const k in RG.cd)RG.cd[k]=0;for(const q of RG.Q)q.on=0;RG.qn=0;if(RG.orb)for(const o of RG.orb){o.cd=0;o.m.visible=false}rxReset();RX.kn=0}
@@ -82,7 +82,7 @@ const rgCbSay=c=>$t(`Combo ${rgT(c.n)}: ${rgT(c.d)}`,`${rgT(c.n)} combo: ${rgT(c
 const rgWith=id=>RGC.filter(c=>c.a===id&&rgOwn(c.b)||c.b===id&&rgOwn(c.a));
 function rgGive(id,quiet){if(!run||!RGI[id])return;if(RGI[id].a){run.ac={id,c:RGI[id].a};SV.fd=SV.fd||{};SV.fd[id]=1;rxBtn();const old=RG.cb;rgSync();const nc=rgNewCb(old);if(quiet)return;const I=RGI[id];R.hop=1;fx.ring(R.x,.05,0,I.col,2.6,.5);toast(nc?rgCbSay(nc):(SV.acN||0)<3?`${rgT(I.n)}: ${$t('tocca il pulsante sotto le armi per usarlo','tap the button below your weapons to use it')}`:`${rgT(I.n)} · ${rgT(I.d)}`,'good');SV.acN=(SV.acN||0)+1;return}run.it=run.it||[];if(run.it.includes(id))return;run.it.push(id);SV.fd=SV.fd||{};SV.fd[id]=1;const old=RG.cb;rgSync();const nc=rgNewCb(old);
  if(quiet)return;const I=RGI[id];R.hop=1;fx.ring(R.x,.05,0,I.col,2.6,.5);fx.spark(R.x,1,0,I.col,14,5,{scroll:0});
- toast(nc?rgCbSay(nc):`${rgT(I.n)} · ${rgT(I.q)}`,'good');if(nc)SND.unlock()}
+ toast(nc&&!I.h?rgCbSay(nc):`${rgT(I.n)} · ${rgT(I.h||I.q)}`,'good');if(nc)SND.unlock()}
 
 /* ---------- effetti in gioco ---------- */
 function rgQueue(x,y,z,ice,ch){for(const q of RG.Q)if(!q.on){q.on=1;q.t=.09;q.ch=ch?1:0;q.x=x;q.y=y;q.z=z;q.ice=ice;RG.qn++;return}}
@@ -235,10 +235,10 @@ const rgFreeN=()=>Math.random()<.4?1:2;
 function rgGift(o){const one=o.ids.length<2,f=x=>{if(x)rgGive(x.id);o.end()};
  rgPick({kind:o.kind,k:o.k,t:one?$t('Prendi o lascia','Take it or leave it'):o.t||$t('Scegli un oggetto','Choose an item'),list:rgItems(o.ids),one,skip:one?{t:$t('LASCIA E RIPARTI','LEAVE IT'),f:()=>f(null)}:null,ok:f})}
 function rgCard(o,i){const on=RG.sel===i;let ic,nm,ds,ex='',rt='';
- if(o.k==='item'){const I=RGI[o.id];ic=I.ic;nm=rgT(I.n);ds=rgT(I.d);ex+=rfCard(o.id);for(const x of rgWith(o.id))ex+=`<em class="cmb">${$t('COMBO CON','COMBO WITH')} ${rgT(RGI[x.a===o.id?x.b:x.a].n).toUpperCase()}: ${rgT(x.d)}</em>`;if(I.a)ex+=`<em class="act">${$t('ATTIVO','ACTIVE')} · ${$t(`si ricarica con ${I.a} nemici`,`recharges with ${I.a} kills`)}</em>`+(run&&run.ac&&run.ac.id!==o.id?`<em class="rep">${$t('Sostituisce','Replaces')} ${rgT(RGI[run.ac.id].n)}</em>`:'');if(I.mh)ex+=`<em class="mh">${$t('PREZZO','PRICE')}: −${Math.round(I.mh*100)}% ${$t('vita massima','max health')}</em>`;if(on)ex+=`<i class="qt">${rgT(I.q)}</i>`}
+ if(o.k==='item'){const I=RGI[o.id];ic=I.ic;nm=rgT(I.n);ds=rgT(I.d);if(I.f==='c'||I.f==='p')ex+=`<em class="or ${I.f==='c'?'ce':'os'}">${I.f==='c'?$t('CELESTE','CELESTIAL'):$t('OSCURO','DARK')}</em>`;ex+=rfCard(o.id);for(const x of rgWith(o.id))ex+=`<em class="cmb">${$t('COMBO CON','COMBO WITH')} ${rgT(RGI[x.a===o.id?x.b:x.a].n).toUpperCase()}: ${rgT(x.d)}</em>`;if(I.a)ex+=`<em class="act">${$t('ATTIVO','ACTIVE')} · ${$t(`si ricarica con ${I.a} nemici`,`recharges with ${I.a} kills`)}</em>`+(run&&run.ac&&run.ac.id!==o.id?`<em class="rep">${$t('Sostituisce','Replaces')} ${rgT(RGI[run.ac.id].n)}</em>`:'');if(I.mh)ex+=`<em class="mh">${$t('PREZZO','PRICE')}: −${Math.round(I.mh*100)}% ${$t('vita massima','max health')}</em>`;if(on)ex+=`<i class="qt">${rgT(I.q)}</i>`}
  else if(o.k==='weapon'){const W=WEAPONS[o.id];nm=`${W.name}<u>Lv.${o.lvl}</u>`;ds=W.desc;const poor=SV.coins<o.pr;rt=`<span class="pr${poor?' no':''}"><i class="cn"></i>${NF(o.pr)}</span>`;const cw=wCur(),cl=(SV.weapons[cw]||{lvl:1}).lvl;if(on)ex=`<em class="rep">${$t(`${WEAPONS[cw].name} Lv.${cl} diventa ${W.name} Lv.${o.lvl}`,`${WEAPONS[cw].name} Lv.${cl} becomes ${W.name} Lv.${o.lvl}`)}</em>`}
  else{const Q=RGP[o.id];ic=Q.ic;nm=rgT(Q.n);ds=rgT(Q.d)}
- return `<button type="button" class="pkr${on?' on':''}" data-i="${i}" aria-pressed="${on}" style="--c:${rgHex(o.col)};--i:${i}"><span class="pic">${o.k==='weapon'?ICON[o.id]:rgIcon(ic)}</span><span class="ptx"><b>${nm}</b><span>${ds}</span>${ex}</span>${rt}</button>`}
+ return `<button type="button" class="pkr${on?' on':''}${o.k==='item'&&RGI[o.id].f==='c'?' ce':o.k==='item'&&RGI[o.id].f==='p'?' os':''}" data-i="${i}" aria-pressed="${on}" style="--c:${rgHex(o.col)};--i:${i}"><span class="pic">${o.k==='weapon'?ICON[o.id]:rgIcon(ic)}</span><span class="ptx"><b>${nm}</b><span>${ds}</span>${ex}</span>${rt}</button>`}
 function rgPickDraw(go){const o=RG.o,L=RG.list,s=RG.sel;ui('pkK').textContent=o.k;ui('pkT').textContent=o.t;ui('pkC').hidden=o.kind!=='armeria';ui('pkCn').textContent=NF(SV.coins);
  ui('pkL').innerHTML=L.map(rgCard).join('');ui('pkL').classList.toggle('go',!!go);const b=ui('pkB'),x=L[s];b.disabled=s<0;b.classList.toggle('off',s<0||x.k==='weapon'&&SV.coins<x.pr);
  b.innerHTML=s<0?$t('TOCCA PER SCEGLIERE','TAP TO CHOOSE'):x.k==='weapon'?(SV.coins<x.pr?$t(`MANCANO ${NF(x.pr-SV.coins)} ESSENZE`,`${NF(x.pr-SV.coins)} ESSENCE SHORT`):$t('COMPRA','BUY')+' ▶'):x.k==='item'?(o.kind==='patto'?$t('FIRMA','SIGN'):$t('PRENDI','TAKE IT'))+' ▶':$t('VAI','GO')+' ▶';
@@ -255,7 +255,9 @@ const rgWeapon=()=>{const c=wCur();return c==='blaster'?null:c};
 const RGCW=2.2,rgAff=(k,h)=>RGC.some(c=>c.a===k&&h.includes(c.b)||c.b===k&&h.includes(c.a))?RGCW:1;
 /* bussola e lente servono solo con armi che sparano proiettili dritti: con le altre non si propongono */
 const RGW={bussola:['ventaglio','aculei','gatling','cristallo'],lente:['ventaglio','aculei','gatling','cristallo','criogeno','doppietta']},rgFit=id=>!RGW[id]||!rgWeapon()||RGW[id].includes(rgWeapon());
-function rgDraw(n,not){const have=(run.it||[]).concat(run.ac?run.ac.id:[]),pool=Object.keys(RGI).filter(id=>RGI[id].w>0&&plHere(id)&&rkOpen(id)&&rgFit(id)&&!have.includes(id)&&!(not&&not.includes(id))&&!(id==='cuore'&&run.usH)),out=[];while(out.length<n&&pool.length){let s=0;for(const k of pool)s+=RGI[k].w*rgAff(k,have);let r=Math.random()*s,i=0;for(;i<pool.length-1;i++){const k=pool[i];r-=RGI[k].w*rgAff(k,have);if(r<0)break}out.push(pool.splice(i,1)[0])}return out}
+/* ce = solo oggetti celestiali (santuario); se non bastano si completa con gli altri */
+function rgDraw(n,not,ce){if(ce){const a=rgDrawF(n,not,'c');return a.length<n?a.concat(rgDrawF(n-a.length,(not||[]).concat(a))):a}return rgDrawF(n,not)}
+function rgDrawF(n,not,ff){const have=(run.it||[]).concat(run.ac?run.ac.id:[]),pool=Object.keys(RGI).filter(id=>RGI[id].w>0&&(!ff||RGI[id].f===ff)&&plHere(id)&&rkOpen(id)&&rgFit(id)&&rsFit(id)&&!have.includes(id)&&!(not&&not.includes(id))&&!(id==='cuore'&&run.usH)),out=[];while(out.length<n&&pool.length){let s=0;for(const k of pool)s+=RGI[k].w*rgAff(k,have);let r=Math.random()*s,i=0;for(;i<pool.length-1;i++){const k=pool[i];r-=RGI[k].w*rgAff(k,have);if(r<0)break}out.push(pool.splice(i,1)[0])}return out}
 const rgItems=ids=>ids.map(id=>({k:'item',id,col:RGI[id].col}));
 /* prezzo di un'arma in armeria: cresce col valore dell'arma, col livello offerto e col giro */
 function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
@@ -276,10 +278,10 @@ const rgArms=()=>rgMix(WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+
 function rgPlan(){if(!run)return;RG.ei=0;rgArcOff();if(run.pl&&run.pl.c===run.si)return;const kd=ptSt().k,rd=kd==='strada',fst=rd&&!run.st1,c=cycle,noW=!rgWeapon(),f=hp/maxHP(),last=run.lastEv||'';
  if(run.si%2===0)RX.feather=1;const inf=rd&&run.inf;if(rd){run.inf=0;run.st1=1}
  run.md=!(rd||kd==='agguato')||c===0||c>=RGN-1?'normale':Math.random()<.22?'calmo':Math.random()<.42?'duro':'normale';
- const w=id=>(id===last?.35:1)*(id==='armeria'?(noW?3:.8+Math.min(.8,SV.coins/(900*PL.coin))):id==='santuario'?(f<.5?2:f<.75?1.2:.7):id==='patto'?(c===0||(run.mh||0)>=.5?0:run.clean?1.7:.35):id==='sfida'?(c===0?.6:1):.6);
+ const w=id=>(id===last?.35:1)*(id==='armeria'?(noW?3:.8+Math.min(.8,SV.coins/(900*PL.coin))):id==='santuario'?.8+1.4*rsLight():id==='patto'?(c===0||(run.mh||0)>=.5?0:.1+1.7*rsDark()):id==='sfida'?(c===0?.6:1):.6);
  let n=!rd?0:fst?1:Math.random()<.45?2:1;if(inf)n=2;if(rd)RG.dry=n===0?1:0;const used=[],ev=[],sl=[.2,.46,.7].sort(()=>Math.random()-.5);
  const draw=()=>{const p=Object.keys(RGP).filter(k=>!used.includes(k));let s=0;for(const k of p)s+=w(k);let q=Math.random()*s;for(const k of p)if(w(k)>0&&(q-=w(k))<0){used.push(k);return k}const k=p[p.length-1];used.push(k);return k};
- const mk=id=>({id,v:id==='caduti'?Math.round(130*PL.coin*(1+.25*c)/5)*5:0,L:id==='armeria'?rgArms():id==='santuario'?rgDraw(5):id==='patto'?rxPactIds(2):null});
+ const mk=id=>({id,v:id==='caduti'?Math.round(130*PL.coin*(1+.25*c)/5)*5:0,L:id==='armeria'?rgArms():id==='santuario'?rgDraw(5,null,1):id==='patto'?rxPactIds(2):null});
  for(let i=0;i<n;i++){const a=[];if(fst&&noW){used.push('armeria');a.push(mk('armeria'))}else a.push(mk(draw()));if(used.length<Object.keys(RGP).length&&(inf||Math.random()<(fst?.5:.4)))a.push(mk(draw()));ev.push({t:sl[i]+rnd(-.03,.03),a:a.sort(()=>Math.random()-.5)})}
  if(fst)ev[0].t=rnd(.55,.68);/* al primo giro servono le essenze per comprare */
  ev.sort((a,b)=>a.t-b.t);const g=fst?rnd(.2,.3):sl[2]+rnd(-.03,.03);run.pl={c:run.si,g,ev};if(used.length)run.lastEv=used[used.length-1];run.pl.inf=inf?1:0;run.pl.nu=rint(6,10)+(ptFinal()?rint(2,3):0)}
@@ -315,8 +317,8 @@ function rgReward(){RG.got=run.si;const ids=rgDraw(PT.k==='boss'?2:rgFreeN());if
 function rgPlace(id,d){clearWorld();PP.fade=1;const L0=d&&d.L;
  if(id==='armeria'){const L=rgWeapons(L0||rgArms());
   rgPick({kind:'armeria',k:$t('ARMERIA ABBANDONATA','ABANDONED ARMORY'),t:$t('Scegli un’arma','Choose a weapon'),list:L,skip:{t:$t('ESCI SENZA COMPRARE','LEAVE WITHOUT BUYING'),f:rgBack},ok:o=>{spendC(o.pr);shownCoins=SV.coins;SND.buy();rgStageOff();wTake(o.id,()=>{rgBack();beginCount()})}})}
- else{const m=maxHP(),g=Math.round(Math.min(m-hp,m*.4));hp=Math.min(m,hp+g);const N=rgFreeN();let ids=(L0||rgDraw(N)).filter(k=>RGI[k]&&!rgHas(k)).slice(0,N);if(ids.length<N)ids=ids.concat(rgDraw(N-ids.length,ids));if(!ids.length){rgBack();return}
-  rgGift({kind:'santuario',k:g>0?$t(`SANTUARIO CELESTE · +${g} PV`,`CELESTIAL SHRINE · +${g} HP`):$t('SANTUARIO CELESTE · VITA PIENA','CELESTIAL SHRINE · FULL HEALTH'),t:$t('Accetta una benedizione','Accept a blessing'),ids,end:rgBack})}}
+ else{const m=maxHP(),g=Math.round(Math.min(m-hp,m*.4));hp=Math.min(m,hp+g);const N=rgFreeN();let ids=(L0||rgDraw(N,null,1)).filter(k=>RGI[k]&&!rgHas(k)).slice(0,N);if(ids.length<N)ids=ids.concat(rgDraw(N-ids.length,ids,1));if(!ids.length){(d&&d.end||rgBack)();return}
+  rgGift({kind:'santuario',k:g>0?$t(`SANTUARIO CELESTE · +${g} PV`,`CELESTIAL SHRINE · +${g} HP`):$t('SANTUARIO CELESTE · VITA PIENA','CELESTIAL SHRINE · FULL HEALTH'),t:d&&d.cl?$t('Nessuno ti è sfuggito: scegli','No one got past you: choose'):$t('Accetta una benedizione','Accept a blessing'),ids,end:d&&d.end||rgBack})}}
 /* giro successivo */
 function rgNext(){rgStageOff();clearWorld();R.g.visible=true;tS=0;ptEnter(run.si+1,'cut');S=0;PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}
 /* fine: vittoria dopo il boss dell'Ascesa */

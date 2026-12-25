@@ -2,6 +2,18 @@
 
 Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dicembre 2026): questo file prevale sugli altri di `docs/` quando si contraddicono.
 
+## Stili di gioco, patto oscuro e santuario, 3.15.0 (25 dicembre 2026, richieste utente; prevale su cio' che segue)
+- Richiesta: oggetti che cambiano il modo di giocare, su movimento e sparo, anche con comandi diversi, alcuni con un prezzo vero. `src/src_style.js` (marcatori `SY`, dati `RSI`, stato `RS`, `RG.st`=1 se la corsa ne ha uno). `h` = istruzione mostrata quando si prende.
+- Movimento: `scatto` (doppio tocco a sinistra o a destra: due corsie, taglia e cancella i colpi; `rsTap` nel pointerdown, ricarica 1 s, invulnerabile .4 s), `scia` (muovendosi parte in avanti una scia che brucia; fermi da 1,2 s arma x.65), `sfioro` (patto, -25%: ogni colpo o nemico evitato di poco carica, al 5o vampata).
+- Sparo: `carica` (tenere premuto carica, il rilascio scarica tutto: `rsFire` al posto dello sparo; a 1,7 s e' pieno, a 2,6 s parte da solo al 75%; `RSW` corregge arma per arma, misurato circa 1,35 volte lo sparo normale col rilascio giusto), `ancora` (stessa corsia: danno fino a x2 in 4 s, si azzera spostandosi), `sangue` (patto, -25%: danno x1,8, sparare consuma 1,6% di vita al secondo fino al 15%, i nemici distrutti la restituiscono).
+- 6 combinazioni (87 in tutto, 86 oggetti). `RSNO`: scia non si propone con ancora o lumaca.
+- PATTO OSCURO: `run.ht` = colpi presi dall'ultimo boss (al massimo uno ogni .5 s). Dopo il primo e il secondo boss esce con probabilita' `rsDark()`: 100% senza colpi, circa 73% con 2, 50% con 4, 29% con 6, 0 da 10. Il titolo dice quante volte si e' stati colpiti. Mai oltre meta' della vita ceduta.
+- SANTUARIO CELESTE: `run.cs` = tappe ripulite (strada, agguato, inseguimento, passaggio con almeno 5 nemici: 1 se non passa nessuno, .5 sopra il 90%, .2 sopra l'80%; avviso "Tappa ripulita"). Dopo un'arena o un boss esce con `rsLight()` = 32% per tappa, massimo 90%, al massimo due a corsa, poi il conto riparte. Offre solo oggetti celestiali. Un solo luogo per volta: il patto ha la precedenza.
+- Gli stessi conteggi pesano gli archi sulla strada in `rgPlan`. `rsPlace` da `ptExit`, `rsEnd` riporta alla guida senza conto alla rovescia.
+- Schede: etichetta CELESTE o OSCURO e bordo a sinistra.
+- Prove: bot su Viridia 9/28 (prima 7/28), Ferrox 12/20: difficolta' stabile. Il bot tiene sempre premuto: `carica` per lui vale meno che per una persona. Script: `win.py`, `runs.py` (colpi, tappe ripulite, luoghi usciti), `dps.py`.
+- DA FARE (proposto, non ancora fatto): 17 oggetti scattano da soli a tempo (tuono, paperella, calamita, specchio, girasole, ombrello, orologio, satellite, anello, dado, trivella, pressa, sottile, semina, nettare, marea, buio); a gruppi vanno legati a un gesto del giocatore.
+
 ## Armeria e prima arma casuale, 3.12.1 e 3.12.2 (25 dicembre 2026, richiesta utente: usciva quasi sempre il ventaglio; prevale su cio' che segue)
 - Tutte le armi aperte escono con la stessa probabilita' (`rgArms`, mescolata uniforme `rgMix`: non usare `sort(()=>Math.random()-.5)` per estrarre, favorisce chi sta davanti). Quelle in `RKU` (`w_*`) solo dopo lo sblocco nella base.
 - Zarko (a chi ha solo il blaster) propone un'arma a caso, non piu' la meno cara. In armeria le proposte sono DUE, mai tre (3.12.2, richiesta utente). Per la prima arma costano uguale (media, al massimo il 90% delle essenze) e sono tutte alla portata: prima lo era solo la meno cara. Dalla seconda in poi prezzo per arma.

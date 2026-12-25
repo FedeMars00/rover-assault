@@ -138,7 +138,7 @@ Object.assign(RGP,{
 const RX={hk:0,mg:{a:null,b:null,t:0},ar:0,arN:0,rec:0,grow:0,bite:0,sling:0,cl:[],hz:0,sf:null,ac:null,box:null,ghost:null,yo:0,rev:0,still:0,slowT:0,rateT:0,beamT:0,beamK:0,drum:0,kills:0,souls:0,bh:0,wave:'',feather:1,acV:-1,acId:''};
 for(let i=0;i<8;i++)RX.cl.push({t:0,x:0,z:0,k:0});
 const rxAct=()=>run&&run.ac&&RGI[run.ac.id]?run.ac:null;
-function rxReset(){plReset();RX.rev=0;RX.still=0;RX.drum=0;RX.kills=0;RX.grow=0;RX.rec=0;RX.bite=0;RX.wave='';RX.yo=0;rxClear()}
+function rxReset(){plReset();rsReset();RX.rev=0;RX.still=0;RX.drum=0;RX.kills=0;RX.grow=0;RX.rec=0;RX.bite=0;RX.wave='';RX.yo=0;rxClear()}
 function rxClear(){plClear();for(const c of RX.cl)c.t=0;RX.mg.t=0;RX.mg.a=RX.mg.b=null;RX.ar=0;RX.sling=0;RX.hk=0;if(RX.sw)RX.sw.visible=false;RX.sf=null;RX.slowT=0;RX.rateT=0;RX.beamT=0;if(RX.box)RX.box.visible=false;if(RX.ghost)RX.ghost.visible=false}
 /* cadenza dell'arma */
 function rxRate(){let k=SV.worn==='rottame'?.92:1;if(RG.n){if(rgHas('ingranaggio'))k*=1+.6*Math.min(1,RX.rev/4);if(rgHas('corona'))k*=1.8}if(RX.rateT>0)k*=2;return k}
@@ -205,7 +205,7 @@ function rxPlay(dt,firing,live,u){if(run.tf&&run.tf.length)rfPlay(dt,firing,live
  /* nubi del fungo */
  if(rgHas('fungo'))for(const c of RX.cl){if(c.t<=0)continue;c.t-=dt;c.z+=S*dt*.35;c.k-=dt;if(SV.fx&&Math.random()<dt*16)SG.add({x:c.x+rnd(-1,1),y:rnd(.1,.9),z:c.z+rnd(-1,1),vx:rnd(-.2,.2),vy:.35,vz:0,life:.8,s0:.2,s1:.03,c:CC(rgHas('brace')?0xff8a3d:0xb08aff),k:.65,scroll:0});
   if(c.k<=0){c.k=.3;for(const e of enemies)if(rxOk(e)&&Math.hypot(e.x-c.x,e.z-c.z)<1.5+e.d.r){e.slow=Math.max(e.slow||0,.5);if(rgHas('brace'))axDot(e,7*u,1.6,0xff6a00,'@fuoco');hitE(e,4.5*u,'@spore')}}}
- if(RG.pl)plPlay(dt,firing,live,u);
+ if(RG.pl)plPlay(dt,firing,live,u);if(RG.st)rsPlay(dt,firing,live,u);
 }
 /* anello che si allarga attorno al rover (anello di Saturno, fioritura): una sola mesh, costruita la prima volta */
 function rxSweep(col,v){let m=RX.sw;if(!m){const g=new THREE.RingGeometry(.9,1,56).rotateX(-Math.PI/2);m=RX.sw=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=3;m.visible=false;scene.add(m)}
@@ -229,7 +229,7 @@ function rxHit(e,wp){if(!wp)return;const u=rgU();
  if(rgHas('tamburo')&&++RX.drum>=(RX.rateT>0&&RG.ac==='jukebox'?8:24)){RX.drum=0;fx.ring(R.x,.06,0,0xff9a2f,7,.5);fx.ring(R.x,.5,-1,0xffe0a0,4.5,.35);shake(.12);SND.rg('drum');for(const o of enemies)if(rxOk(o)&&o.z>-13){if(rgHas('trombetta')&&!o.d.boss)o.st=Math.max(o.st,0)+1.5;if(o!==e)hitE(o,16*u,'@tamburo')}rxPush(3.2,13);
   if(rgHas('cactus'))for(let i=0;i<12;i++){const a=i/12*Math.PI*2;addShot('b',0x9ad86a,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,14*u,'@spine')}}
  if(rgHas('falce')&&!e.dead&&e.hp>0&&!e.inv&&e.hp<e.hp0*(e.d.boss?.1:.4)){if(rgHas('seme'))RX.grow+=.5;fx.flash(e.x,e.y+.5,e.z,0xe0d0ff,1.8,.16);hitE(e,e.hp+1,'@falce')}}
-function rxKill(e,wid){const u=rgU();rfKill();if(RG.pl)plKill(e,wid);
+function rxKill(e,wid){const u=rgU();rfKill();if(RG.pl)plKill(e,wid);if(RG.st)rsKill(e);
  if(rgHas('stella')&&++RX.kills>=18){RX.kills=0;rxStars(5)}
  if(rgHas('cuorenero')&&(RX.kn+=rgHas('brace')&&e.dot?2:1)>=6){RX.kn=0;rxHeal(.04,0)}
  if(rgHas('fungo')&&e.z<-1&&e.z>-30&&!(RG.cd.fun>0)){RG.cd.fun=.35;rxCloud(e.x,e.z)}
@@ -245,7 +245,7 @@ function rxShield(k){if(run&&!k&&rgHas('ombrello')&&!(RG.cd.omb>0)){RG.cd.omb=12
 function rxToll(){const u=rgU();RX.toll=1.1;SND.rg('bell');fx.ring(R.x,.06,-6,0xe8c060,12,.9)}
 
 /* ---------- oggetto attivo: pulsante #acB, si ricarica coi nemici distrutti ---------- */
-function rxCharge(e){rkFeat('k',1);if(RX.sf&&!RX.sf.done)RX.sf.k++;const a=rxAct();if(!a)return;const m=RGI[a.id].a;if(a.c>=m)return;a.c=Math.min(m,a.c+(e.d.boss?8:e.d.xp>=3?2:1)*(RF.on.giochi?2:1));if(a.c>=m){SND.rg('ready');retrig(ui('acB'),'full')}}
+function rxCharge(e){rkFeat('k',1);if(!e.ram)RS.kl++;if(RX.sf&&!RX.sf.done)RX.sf.k++;const a=rxAct();if(!a)return;const m=RGI[a.id].a;if(a.c>=m)return;a.c=Math.min(m,a.c+(e.d.boss?8:e.d.xp>=3?2:1)*(RF.on.giochi?2:1));if(a.c>=m){SND.rg('ready');retrig(ui('acB'),'full')}}
 function rxBtn(){const a=rxAct(),b=ui('acB');if(!a){if(!b.hidden)b.hidden=true;RX.acId='';return}
  if(RX.acId!==a.id){RX.acId=a.id;RX.acV=-1;b.hidden=false;const I=RGI[a.id];b.style.setProperty('--wc',rgHex(I.col));ui('acI').innerHTML=rgIcon(I.ic);b.setAttribute('aria-label',rgT(I.n));_hw.delete('acF|transform')}
  const v=Math.round(a.c/RGI[a.id].a*20);if(v!==RX.acV){RX.acV=v;hs(ui('acF'),'transform',`scaleY(${v/20})`);b.classList.toggle('rdy',v>=20)}}
@@ -280,8 +280,8 @@ function rxChallenge(){const g=Math.round(16+3*cycle);RX.sf={t:12,g,k:0,done:0};
 function rxPrize(){RX.sf=null;rkFeat('sf',1);const ids=rgDraw(rgFreeN());if(!ids.length)return;clearWorld();
  rgGift({kind:'premio',k:$t('SFIDA VINTA','CHALLENGE WON'),ids,end:rgBack})}
 function rxPactIds(n){return Object.keys(RGI).filter(k=>RGI[k].f==='p'&&rkOpen(k)&&!(run.it||[]).includes(k)).sort(()=>Math.random()-.5).slice(0,n)}
-function rxPact(d){const ids=(d&&d.L||rxPactIds(2)).filter(k=>RGI[k]&&!rgHas(k));clearWorld();if(!ids.length){rgBack();return}
- rgPick({kind:'patto',k:$t(`PATTO OSCURO · VITA MASSIMA ${maxHP()}`,`DARK PACT · MAX HEALTH ${maxHP()}`),t:$t('Firmi?','Will you sign?'),list:ids.map(id=>({k:'item',id,col:RGI[id].col})),skip:{t:$t('RIFIUTA E RIPARTI','REFUSE AND LEAVE'),f:rgBack},ok:o=>{const r=hp/maxHP();run.mh=Math.min(.6,(run.mh||0)+RGI[o.id].mh);hp=Math.max(1,maxHP()*r);SND.rg('pact');flashScreen('#7a3ac8',.6,.8);rgGive(o.id);rgBack()}})}
+function rxPact(d){const ids=(d&&d.L||rxPactIds(2)).filter(k=>RGI[k]&&!rgHas(k));const end=d&&d.end||rgBack,h=d&&d.ht;clearWorld();if(!ids.length){end();return}
+ rgPick({kind:'patto',k:$t(`PATTO OSCURO · VITA MASSIMA ${maxHP()}`,`DARK PACT · MAX HEALTH ${maxHP()}`),t:h==null?$t('Firmi?','Will you sign?'):h===0?$t('Mai colpito: il buio ti vuole. Firmi?','Never hit: the dark wants you. Sign?'):$t(`Colpito solo ${h} ${h===1?'volta':'volte'}. Firmi?`,`Hit only ${h} ${h===1?'time':'times'}. Sign?`),list:ids.map(id=>({k:'item',id,col:RGI[id].col})),skip:{t:$t('RIFIUTA E RIPARTI','REFUSE AND LEAVE'),f:end},ok:o=>{const r=hp/maxHP();run.mh=Math.min(.6,(run.mh||0)+RGI[o.id].mh);hp=Math.max(1,maxHP()*r);SND.rg('pact');flashScreen('#7a3ac8',.6,.8);rgGive(o.id);end()}})}
 
 /* ---------- modelli ---------- */
 Object.assign(AXB,{yo(g){RGD.yoyo(g);SHOT.tail(g,0xff3cac,.2,.5,.1)}});
