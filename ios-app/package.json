@@ -1,0 +1,22 @@
+{
+  "name": "rover-assault-ios",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepara": "node prepara.mjs",
+    "sync": "node prepara.mjs && cap sync ios",
+    "apri": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}

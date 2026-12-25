@@ -31,13 +31,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="three.min.js" as="script">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=3748dfca9e0a" as="script">
-<link rel="preload" href="audio.js?v=6a1e545453d9" as="script">
-<!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" href="game.js?v=611a230c906d" as="script">
+<link rel="preload" href="audio.js?v=87be03f14499" as="script">
+<!-- font inclusi nel gioco (fonts.css, generato da tools/fonts/mkfonts.py), non bloccanti: la pagina compare subito -->
+<link href="fonts.css?v=2c0c632936a9" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="fonts.css?v=2c0c632936a9" rel="stylesheet"></noscript>
 <style>
 /*
 VOICE: retinatura elettrica: nero pieno, colori saturi, pixel netti, energia da schermo anni '90
@@ -1142,11 +1140,13 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 /* K: scheda INFO delle opzioni */
 .info{margin-top:14px;padding:10px 12px;display:grid;gap:8px;background:#000;border:2px solid #444;font-size:12px;color:#ddd}
+#privT{display:grid;gap:8px;font-size:13px;line-height:1.45;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}#privT[hidden]{display:none}#privT p{margin:0}
 .info .it{font-size:11px;letter-spacing:.16em;color:var(--amb,#ffb000)}.info p{margin:0}.info .pv{color:#9fb}.info .ib2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .info .btn{font-size:12px;padding:9px 8px;min-height:44px}.info textarea{width:100%;min-height:70px;font:11px monospace;background:#111;color:#7dffb0;border:1px solid #555}
 .info pre{white-space:pre-wrap;font-size:10px;max-height:140px;overflow:auto;background:#111;padding:6px;margin:0}.info small{font-size:11px;color:#aaa}
 
 #rotO{position:fixed;inset:0;z-index:99;background:#000;color:#fff;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}#rotO[hidden]{display:none}#rotO svg{width:56px;height:56px;color:#00e5ff}#rotO b{font-size:22px;letter-spacing:.08em}#rotO span{font-size:14px;color:#aaa}
+#glO{position:fixed;inset:0;z-index:98;background:#000;color:#fff;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}#glO[hidden]{display:none}#glO b{font-size:18px}#glO span{font-size:14px;color:#aaa;max-width:260px}#glO .btn{padding:14px 26px 12px;font-size:15px;min-height:46px}
 
 /* opzioni piu' numerose: il pannello scorre al suo interno (mai la pagina) */
 .mv[data-v=op] .sheet{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
@@ -1335,6 +1335,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <div id="banner"></div>
 <div id="cin" hidden aria-live="polite"><i class="lb t"></i><i class="lb b"></i><small id="cinSk" data-en="TAP TO CONTINUE">TOCCA PER CONTINUARE</small><p id="cinL"></p><div id="gxCard"></div><div id="cinC"><svg class="ce" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="#e8fff6"><rect x="4" y="3" width="4" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="2"/><rect x="2" y="7" width="8" height="1"/><rect x="4" y="8" width="4" height="1"/></g><rect x="5" y="4" width="2" height="4" fill="#8a1420"/></svg><small id="cinK"></small><b id="cinN"></b><em id="cinS"></em><span id="cinF"></span></div></div>
 <div id="toasts"></div>
+<div id="glO" hidden role="alert"><b data-en="Graphics paused">Grafica interrotta</b><span data-en="The phone stopped the graphics. Your run resumes from the start of the current stage.">Il telefono ha fermato la grafica. La corsa riprende dall’inizio della tappa.</span><button class="btn" id="glB" data-en="RELOAD">RICARICA</button></div>
 <div id="rotO" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M19 8a7 7 0 0 1 0 8"/></svg><b data-en="Rotate your phone">Ruota il telefono</b><span data-en="Rover Assault is played upright">Rover Assault si gioca in verticale</span></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1437,6 +1438,12 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
        <p class="pv" data-en="Privacy: no data collected, no ads, your save stays on this device.">Privacy: nessun dato raccolto, nessuna pubblicità, il salvataggio resta su questo dispositivo.</p>
        <div class="ib2"><button class="btn alt" id="expB" data-en="EXPORT SAVE">ESPORTA SALVATAGGIO</button><button class="btn alt" id="impB" data-en="IMPORT SAVE">IMPORTA SALVATAGGIO</button></div>
        <textarea id="saveTx" hidden spellcheck="false" aria-label="Codice del salvataggio" data-en-aria="Save code"></textarea><button class="btn alt" id="impGo" hidden data-en="LOAD THIS CODE">CARICA QUESTO CODICE</button>
+       <button class="btn alt" id="privB" aria-expanded="false" aria-controls="privT" data-en="PRIVACY POLICY">INFORMATIVA PRIVACY</button><div id="privT" hidden>
+        <p data-en="Rover Assault does not collect, send or share personal data. There are no accounts, ads, purchases, analytics or tracking.">Rover Assault non raccoglie, non invia e non condivide dati personali. Non ci sono account, pubblicità, acquisti, statistiche o tracciamento.</p>
+        <p data-en="On this device only: your save (progress, options) and a log of the last 20 technical errors. They can be part of your device backup, which you control.">Solo su questo dispositivo: il salvataggio (progressi, opzioni) e un registro degli ultimi 20 errori tecnici. Possono rientrare nel backup del dispositivo, che gestisci tu.</p>
+        <p data-en="To delete everything, delete the app or, in the browser, clear the site data.">Per cancellare tutto basta eliminare l’app o, nel browser, i dati del sito.</p>
+        <p data-en="The web version is hosted by third parties (GitHub Pages, claude.ai), which may log technical data such as the IP address under their own policies.">La versione web è ospitata da terzi (GitHub Pages, claude.ai), che possono registrare dati tecnici come l’indirizzo IP secondo le loro informative.</p>
+        <p data-en="Contact: github.com/FedeMars00/rover-assault/issues · Updated 25 December 2026">Contatti: github.com/FedeMars00/rover-assault/issues · Aggiornata il 25 dicembre 2026</p></div>
        <button class="btn alt" id="errB" data-en="ERROR LOG">REGISTRO ERRORI</button><pre id="errT" hidden></pre></div><button class="ib px" id="visB" hidden aria-label="Vista nitida" data-en-aria="Sharp view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button></section>
   </div>
 </div>
@@ -1494,7 +1501,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
-<script src="audio.js?v=6a1e545453d9"></script>
-<script src="game.js?v=3748dfca9e0a"></script>
+<script src="audio.js?v=87be03f14499"></script>
+<script src="game.js?v=611a230c906d"></script>
 </body>
 </html>

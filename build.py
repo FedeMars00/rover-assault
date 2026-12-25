@@ -15,7 +15,7 @@ print('built')
 # Cache bust: same version in preload and script tags, based on Git blob content.
 # The origin and localStorage keys remain unchanged.
 h=open('index.html',encoding='utf-8').read()
-for fn in ('game.js','audio.js'):
+for fn in ('game.js','audio.js','fonts.css'):
     data=open(fn,'rb').read()
     v=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()[:12]
     h,n=re.subn(r'((?:src|href)=")'+re.escape(fn)+r'(?:\?v=[^"]*)?(")',lambda m:m[1]+fn+'?v='+v+m[2],h)

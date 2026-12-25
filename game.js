@@ -519,6 +519,9 @@ const ICON={
 
 /* ================= SALVATAGGIO ================= */
 const KEY='cingolo_save_v1';
+/* APP iOS (Capacitor, docs/ios.md): i plugin nativi arrivano gia' pronti in window.Capacitor.Plugins; nel browser NAT e' null */
+const NAT=(()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()?C.Plugins||{}:null}catch(e){return null}})();
+const BOOT0=(()=>{try{return!localStorage.getItem(KEY)}catch(e){return true}})();/* nessun salvataggio all'avvio */
 const defSave=()=>({rgl:1,coins:0,earned:0,weapons:{blaster:{lvl:1,xp:0,cond:100}},sel:'blaster',armors:{telaio:0},worn:'telaio',gadgets:{},bx:{},planets:1,planet:0,kills:0,best:{},runSpeeds:{},muted:false,mus:true,musV:1,sfx:true,fx:true,eco:false,keys:{},vis:'retino'});
 let SV;
 try{const r=localStorage.getItem(KEY);const o=r?JSON.parse(r):null;SV=Object.assign(defSave(),o||{});
@@ -535,13 +538,20 @@ if(SV.sel==='drone')SV.sel='blaster';delete SV.droneOn;
 SV.keys=SV.keys||{};if(SV.fx==null)SV.fx=true;delete SV.gfx;if(SV.gadgets&&SV.gadgets.chiave){SV.keys[0]=1;delete SV.gadgets.chiave}
 {const AM={magnete:'rottame',linfa:'brina',egida:'corteccia',specchio:'brace',bastione:'velo'};for(const k in AM)if(SV.armors[k]!=null){const n=AM[k];SV.armors[n]=Math.max(SV.armors[n]??-1,SV.armors[k]);delete SV.armors[k]}if(AM[SV.worn])SV.worn=AM[SV.worn]}
 /* K3: copia di riserva in IndexedDB (scritta al massimo ogni 3 s) e richiesta di archiviazione persistente */
+/* nell'app una copia va anche nelle preferenze native, che iOS non svuota mai da solo e che entrano nel backup del telefono.
+   Finche' non si e' letta la copia nativa (rd) non la si sovrascrive. */
+const NSV={P:NAT&&NAT.Preferences||null,rd:!BOOT0,put(v){if(this.P&&this.rd)try{this.P.set({key:KEY,value:v}).catch(()=>{})}catch(e){}}};
+if(NSV.P&&BOOT0)NSV.P.get({key:KEY}).then(r=>{if(r&&r.value){svLoad(r.value);IDB.put(r.value);location.reload()}else NSV.rd=true}).catch(()=>{NSV.rd=true});
 const IDB={db:null,t:0,pend:false,open(cb){if(this.db)return cb(this.db);try{const r=indexedDB.open('rover_assault',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{this.db=r.result;cb(this.db)};r.onerror=()=>{}}catch(e){}},
  put(v){this.open(db=>{try{db.transaction('s','readwrite').objectStore('s').put(v,KEY)}catch(e){}})},
  get(cb){this.open(db=>{try{const q=db.transaction('s').objectStore('s').get(KEY);q.onsuccess=()=>cb(q.result)}catch(e){}})}};
-const save=()=>{let j;try{j=JSON.stringify(SV);localStorage.setItem(KEY,j)}catch(e){}if(j&&!IDB.pend){IDB.pend=true;setTimeout(()=>{IDB.pend=false;try{IDB.put(JSON.stringify(SV))}catch(e){}},3000)}};
+/* dopo aver messo in localStorage un salvataggio recuperato o importato si ricarica: da li' in poi save() non deve piu' scrivere
+   (alla chiusura della pagina 'visibilitychange' salverebbe la partita vecchia sopra quella nuova) */
+let svOff=false;const svLoad=v=>{localStorage.setItem(KEY,v);svOff=true};
+const save=()=>{if(svOff)return;let j;try{j=JSON.stringify(SV);localStorage.setItem(KEY,j)}catch(e){}if(j&&!IDB.pend){IDB.pend=true;setTimeout(()=>{IDB.pend=false;if(svOff)return;try{const v=JSON.stringify(SV);IDB.put(v);NSV.put(v)}catch(e){}},3000)}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 /* se il salvataggio locale e' sparito (dati del browser cancellati) ma la copia di riserva c'e', si ripristina */
-try{if(!localStorage.getItem(KEY))IDB.get(v=>{if(v&&!localStorage.getItem(KEY)){try{localStorage.setItem(KEY,v);location.reload()}catch(e){}}})}catch(e){}
+try{if(!localStorage.getItem(KEY))IDB.get(v=>{if(v&&!localStorage.getItem(KEY)){try{svLoad(v);location.reload()}catch(e){}}})}catch(e){}
 if(!SV.runSpeeds||typeof SV.runSpeeds!=='object'||Array.isArray(SV.runSpeeds))SV.runSpeeds={};
 /* ================= LINGUA (italiano / inglese) =================
  Ogni testo scritto nel codice passa da $t('italiano','english'). I dati (armi, armature, bestiario, zone, colpi nemici,
@@ -559,7 +569,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='3.12.2 · 2026-12-25';
+const VERSION='3.13.0 · 2026-12-25';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -3840,12 +3850,18 @@ function addXP(id,x){
    (<20 ms = tocco secco, 30-50 = botta, >80 = schianto) e il peso con le pause tra un impulso e l'altro.
    navigator.vibrate interrompe il disegno in corso: una sequenza con priorita' maggiore (boss, morte) non viene spezzata
    dalle minori finche' non finisce, e i colpi ravvicinati non si accavallano in un ronzio continuo. */
-const HAPT={ok:typeof navigator!=='undefined'&&typeof navigator.vibrate==='function',until:0,pri:0,last:0,lastA:0,
+/* Nell'app iOS lo stesso disegno diventa una sequenza di colpi del motore aptico (plugin Haptics): leggero, medio o forte secondo
+   la durata dell'impulso; gli impulsi lunghi sono colpi forti ravvicinati. */
+const HNT={P:NAT&&NAT.Haptics||null,tm:[],hit(s){this.P.impact({style:s}).catch(()=>{})},
+ play(p){for(const t of this.tm)clearTimeout(t);this.tm.length=0;let at=0;for(let i=0;i<p.length;i++){if(!(i&1)){const d=p[i],s=d<12?'LIGHT':d<28?'MEDIUM':'HEAVY',n=d<60?1:Math.min(4,Math.round(d/40));
+   for(let k=0;k<n;k++){const t=at+k*40;if(t<=0)this.hit(s);else this.tm.push(setTimeout(()=>this.hit(s),t))}}at+=p[i]}return true}};
+const vibGo=p=>HNT.P?HNT.play(p===0?[]:p):navigator.vibrate(p);
+const HAPT={ok:!!HNT.P||typeof navigator!=='undefined'&&typeof navigator.vibrate==='function',until:0,pri:0,last:0,lastA:0,
  on(){return this.ok&&SV.vib!==0&&!document.hidden},
  play(p,pri){if(!this.on())return false;const now=performance.now();pri=pri||1;if(now<this.until&&pri<this.pri)return false;
   const pat=(Array.isArray(p)?p:[p]).map(v=>Math.max(1,Math.round(v)));let tot=0;for(const v of pat)tot+=v;
-  try{if(navigator.vibrate(pat)===false)return false}catch(e){return false}this.until=now+tot;this.pri=pri;return true},
- stop(){if(this.ok)try{navigator.vibrate(0)}catch(e){}this.until=0;this.pri=0},
+  try{if(vibGo(pat)===false)return false}catch(e){return false}this.until=now+tot;this.pri=pri;return true},
+ stop(){if(this.ok)try{vibGo(0)}catch(e){}this.until=0;this.pri=0},
  /* colpito: la forza segue il danno (frazione della vita massima); proiettile = impatto secco + piccolo contraccolpo,
     esplosione/speronamento = botta piena, rimbalzo e coda che si spegne; se il colpo ti porta sotto il 25% segue un battito (lub-dub) */
  hurt(d,heavy,max,low){const now=performance.now(),f=clamp(d/(max*.22),0,1),a=13+f*25;
@@ -5789,12 +5805,13 @@ function hgBuild(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x04
  /* statici fusi (stesso materiale = una sola mesh) */
  mergeLeaves(st);
  /* mappa d'ambiente per i riflessi del rover: interno scuro e caldo, oblo' blu alle spalle, fari in alto */
- try{if(!HERO.pm)HERO.pm=new THREE.PMREMGenerator(renderer);const es=new THREE.Scene(),mt=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
-   vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'varying vec3 vD;void main(){vec3 d=normalize(vD);float h=d.y;vec3 c=mix(vec3(.05,.045,.04),vec3(.16,.17,.2),smoothstep(-.25,.35,h));float w=max(dot(d,normalize(vec3(0.,.15,-1.))),0.);c+=vec3(.2,.38,.9)*smoothstep(.86,.97,w)*.7;float l=max(dot(d,normalize(vec3(.25,1.,.45))),0.);c+=vec3(1.,.9,.75)*(pow(l,60.)*.9+pow(l,6.)*.06);float a=max(dot(d,normalize(vec3(-.6,.4,.3))),0.);c+=vec3(1.,.6,.25)*pow(a,30.)*1.2;c+=vec3(.05,.6,.7)*smoothstep(.04,0.,abs(h+.08))*.25;gl_FragColor=linearToOutputTexel(vec4(c,1.));}'});
-  es.add(new THREE.Mesh(new THREE.SphereGeometry(10,32,16),mt));const rt=HERO.pm.fromScene(es,.02,.1,50);HNG.env=rt.texture;mt.dispose()}catch(e){HNG.env=null}
+ hgEnvMake();
  HNG.fx=[IFX.flash.m,IFX.ring.m,FXG.m,SG.m].filter(Boolean);
  HNG.ok=true}
+function hgEnvMake(){try{if(!HERO.pm)HERO.pm=new THREE.PMREMGenerator(renderer);const es=new THREE.Scene(),mt=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+   vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'varying vec3 vD;void main(){vec3 d=normalize(vD);float h=d.y;vec3 c=mix(vec3(.05,.045,.04),vec3(.16,.17,.2),smoothstep(-.25,.35,h));float w=max(dot(d,normalize(vec3(0.,.15,-1.))),0.);c+=vec3(.2,.38,.9)*smoothstep(.86,.97,w)*.7;float l=max(dot(d,normalize(vec3(.25,1.,.45))),0.);c+=vec3(1.,.9,.75)*(pow(l,60.)*.9+pow(l,6.)*.06);float a=max(dot(d,normalize(vec3(-.6,.4,.3))),0.);c+=vec3(1.,.6,.25)*pow(a,30.)*1.2;c+=vec3(.05,.6,.7)*smoothstep(.04,0.,abs(h+.08))*.25;gl_FragColor=linearToOutputTexel(vec4(c,1.));}'});
+  es.add(new THREE.Mesh(new THREE.SphereGeometry(10,32,16),mt));const rt=HERO.pm.fromScene(es,.02,.1,50);HNG.env=rt.texture;mt.dispose()}catch(e){HNG.env=null}}
 /* il rover entra ed esce dall'hangar */
 function hgSync(){const want=state==='menu'&&MV.v!=='title'&&MV.v!=='pl'&&!GX.on;if(want===HNG.on)return;
  if(want){if(!HNG.ok)hgBuild();HNG.sc.add(R.g);HNG.on=true;hgEnv(true)}else{scene.add(R.g);HNG.on=false;hgEnv(false)}}
@@ -6233,7 +6250,7 @@ function nxGo(nx){runEnd();SV.planet=nx;save();toMenu();mNav('pl');setTimeout(()
 /* pausa: un tocco fuori dal pannello riprende la corsa come RIPRENDI (pressione e rilascio entrambi fuori, e non il tocco che l'ha aperta) */
 {let dn=false;const pz=ui('pause');pz.addEventListener('pointerdown',e=>{dn=state==='pause'&&!e.target.closest('.sheet')&&performance.now()-pauseT0>300});
  pz.addEventListener('click',e=>{if(!dn||state!=='pause'||e.target.closest('.sheet'))return;dn=false;audio();SND.tab();ui('resB').click()})}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.suspend();if(document.hidden&&state==='play'){state='pause';touching=false;dragId=null;show('pause');ui('hud').hidden=true}save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.suspend();if(document.hidden&&state==='play'){state='pause';touching=false;dragId=null;show('pause');ui('hud').hidden=true}save();if(document.hidden&&NSV.P&&!svOff)NSV.put(JSON.stringify(SV))/* iOS puo' chiudere l'app prima dei 3 s della copia */});
 
 /*AX_CODE*/
 /* ================= ARSENALE ESTESO ================= */
@@ -9683,6 +9700,16 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!ui('ask').hidden){e.prev
  if((e.key==='Escape'||e.key==='p'||e.key==='P')&&(state==='play'||state==='count')){e.preventDefault();pauseGame();return}keys[e.key]=true;if(e.key===' '){e.preventDefault();if(state==='wait')beginCount();else if(state==='evo'&&evo){if(evo.ready)resumeEvo();else if(!e.repeat)evoTap()}}const n=+e.key;if(n>0){const o=WORDER.filter(i=>SV.weapons[i]);if(o[n-1])selectW(o[n-1])}});
 addEventListener('keyup',e=>{keys[e.key]=false});
 
+/* ================= CONTESTO GRAFICO PERSO (3.13.0) =================
+ iOS puo' togliere la grafica (app in secondo piano, memoria piena). three.js rimette da solo geometrie, texture e shader; qui la corsa
+ va in pausa, si salva, si rifanno le mappe d'ambiente (disegnate una volta sola) e, se entro GLT non torna, si propone di ricaricare. */
+const GLX={lost:false,t:0},GLT=4000;
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(GLX.lost)return;GLX.lost=true;pauseGame();save();
+ GLX.t=setTimeout(()=>{if(GLX.lost)ui('glO').hidden=false},GLT)});
+canvas.addEventListener('webglcontextrestored',()=>{clearTimeout(GLX.t);HERO.pm=null;HERO.rt=null;heroEnv();if(HNG.ok){hgEnvMake();if(HNG.on)hgEnv(true)}
+ GLX.lost=false;ui('glO').hidden=true;last=performance.now()});
+ui('glB').addEventListener('click',()=>{save();location.reload()});
+
 /* ================= CICLO ================= */
 let last=performance.now(),hudT=0,lastN=-1;
 /* frame rate per stato: 60 in gioco e nelle animazioni (30 con "risparmio batteria"), 30 nei menu e al mercante, 20 in pausa.
@@ -9694,6 +9721,7 @@ function loop(now){
  if(now-last<1000/((TSP.go?0:FPSCAP[state])||(SV.eco?30:60))-2.5)return;
  const rdt=Math.min(.05,(now-last)/1000);last=now;T+=rdt;
  try{audioTick(rdt)}catch(e){if(!window.__audErr){window.__audErr=1;console.warn('audio',e)}} /* un errore audio non deve mai fermare il gioco */
+ if(GLX.lost)return;
  if(state==='evo'&&evo){if(curPal!==PALE){setPal(PALE);curPal=PALE}if(window.__evT!=null){while(evo.t<window.__evT-1e-6)updEvo(Math.min(1/60,window.__evT-evo.t));updEvo(0)}else updEvo(Math.min(.05,rdt));updDN(rdt,0);PP.bs=1.3;PP.th=PP.ldr?.9:2.2;PP.ca=damp(PP.ca,0,4,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);PP.fade=damp(PP.fade,0,7,rdt);PP.sat=1.18;PP.tint.setRGB(1,1,1);PP.low=0;draw(evoScene,evoCam);return}
  hgSync();
  if(GX.on&&state==='menu'||state==='warp'){gxFrame(rdt);return}/* mappa stellare e volo: solo la loro scena */
@@ -9817,7 +9845,8 @@ addEventListener('resize',()=>setTimeout(rotChk,80));addEventListener('orientati
  g('expB').addEventListener('click',()=>{audio();save();const c=btoa(unescape(encodeURIComponent(JSON.stringify(SV))));const tx=g('saveTx');tx.hidden=false;tx.value=c;tx.select();g('impGo').hidden=true;
   try{navigator.clipboard.writeText(c).then(()=>toast($t('Codice del salvataggio copiato','Save code copied'),'good'),()=>toast($t('Copia il codice qui sotto','Copy the code below'),null))}catch(e){toast($t('Copia il codice qui sotto','Copy the code below'),null)}});
  g('impB').addEventListener('click',()=>{audio();const tx=g('saveTx');tx.hidden=false;tx.value='';tx.placeholder=$t('Incolla qui il codice','Paste the code here');g('impGo').hidden=false;tx.focus()});
- g('impGo').addEventListener('click',()=>{audio();try{const o=JSON.parse(decodeURIComponent(escape(atob(g('saveTx').value.trim()))));if(!o||typeof o!=='object'||!o.weapons)throw 0;localStorage.setItem(KEY,JSON.stringify(o));IDB.put(JSON.stringify(o));toast($t('Salvataggio caricato','Save loaded'),'good');setTimeout(()=>location.reload(),700)}catch(e){toast($t('Codice non valido','Invalid code'),'bad');SND.deny()}});
+ g('impGo').addEventListener('click',()=>{audio();try{const o=JSON.parse(decodeURIComponent(escape(atob(g('saveTx').value.trim()))));if(!o||typeof o!=='object'||!o.weapons)throw 0;svLoad(JSON.stringify(o));IDB.put(JSON.stringify(o));NSV.put(JSON.stringify(o));toast($t('Salvataggio caricato','Save loaded'),'good');setTimeout(()=>location.reload(),700)}catch(e){toast($t('Codice non valido','Invalid code'),'bad');SND.deny()}});
+ g('privB').addEventListener('click',()=>{audio();SND.ui();const p=g('privT');p.hidden=!p.hidden;g('privB').setAttribute('aria-expanded',String(!p.hidden))});
  g('errB').addEventListener('click',()=>{audio();const p=g('errT');p.hidden=!p.hidden;if(!p.hidden){let L=[];try{L=JSON.parse(localStorage.getItem(ERRK)||'[]')}catch(e){}p.textContent=L.length?L.join('\n'):$t('Nessun errore registrato.','No errors logged.')}})}
 const perfSplit=()=>{const r={};scene.updateMatrixWorld();btSync();renderer.info.autoReset=false;renderer.info.reset();draw(scene,camera);r.all=renderer.info.render.calls;const se=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;renderer.info.reset();draw(scene,camera);r.noShadow=renderer.info.render.calls;renderer.shadowMap.enabled=se;const pp=PP.on;PP.on=false;renderer.info.reset();draw(scene,camera);r.noPP=renderer.info.render.calls;PP.on=pp;renderer.info.autoReset=true;r.bk=BT.bk.size;let sh=0;BT.bk.forEach(b=>{if(b.castShadow||(b.m&&b.m.castShadow))sh++});r.bkShadow=sh;return JSON.stringify(r)};
 function txtApply(){const a=ui('app');a.classList.toggle('ts1',(SV.txt|0)===1);a.classList.toggle('ts2',(SV.txt|0)===2)}

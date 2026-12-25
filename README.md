@@ -9,7 +9,7 @@ Sparatutto arcade 3D per telefono, giocabile direttamente nel browser. Guidi un 
 3. In **Build and deployment** scegli **Deploy from a branch**, poi il branch `main` e la cartella `/ (root)`, e premi **Save**.
 4. Dopo un minuto circa il gioco è online all'indirizzo `https://<tuo-utente>.github.io/<nome-repo>/`. Condividi quel link con gli amici.
 
-Si gioca meglio da telefono. Serve la connessione: three.js viene caricato da cdnjs.
+Si gioca meglio da telefono. Tutti i file, font compresi, sono nel repository.
 
 ## Come si gioca
 
@@ -50,6 +50,8 @@ python3 -m http.server 8000
 | `audio.js` | Musica procedurale ed effetti sonori |
 | `src/` | Armi, bestiario, arene, mercante, roguelite e lingue (inseriti in `game.js` da `build.py`) |
 | `build.py` | Rigenera `game.js` dopo aver modificato un file in `src/` |
+| `ios-app/` | Progetto per iPhone (istruzioni in `docs/ios.md`) |
+| `privacy.html`, `assistenza.html` | Informativa e assistenza |
 | `CLAUDE.md` | Regole di sviluppo e indice |
 | `docs/` | Note tecniche di dettaglio, per argomento |
 

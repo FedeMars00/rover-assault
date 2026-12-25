@@ -29,6 +29,7 @@ Questo file contiene solo regole, flusso di lavoro e indice. Il dettaglio sta in
 | Zarko: chiosco, vetrina, battute, sfuriata | `docs/mercante.md` |
 | Musica, volumi dei brani, suoni della home | `docs/audio.md` |
 | Anteprima dei link, cache su GitHub Pages | `docs/pubblicazione-web.md` |
+| App per iPhone (Capacitor), ponte nativo, contesto grafico perso, informativa privacy | `docs/ios.md` |
 | Script di prova, regole imparate, idee rimaste aperte | `docs/prove.md` |
 | Tutorial, scelte per il pubblico casual (codici A1..L6), storico | `docs/revisione-giudici.md` |
 
@@ -41,7 +42,7 @@ Il gioco è pubblicato come artifact "Rover Assault":
 - slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`
 - link https://claude.ai/artifact/3fC4cCctfLUyYaTEaJioZ7
 
-Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `game.js`, `audio.js` e (se cambiano) `three.min.js`, `manifest.json`, `sw.js`, icone. Prendi la `base_version` corrente da `get_artifact`. Non creare un artifact nuovo.
+Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `game.js`, `audio.js` e (se cambiano) `fonts.css`, `three.min.js`, `manifest.json`, `sw.js`, icone. Prendi la `base_version` corrente da `get_artifact`. Non creare un artifact nuovo.
 
 ## File
 
@@ -49,6 +50,8 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 |---|---|
 | `index.html` | Markup e tutto il CSS (HUD, menu, negozio, pausa) |
 | `game.js` | Motore completo, racchiuso in un unico blocco `{ 'use strict'; ... }` |
+| `fonts.css` | Font inclusi (generato da `tools/fonts/mkfonts.py`): mai richieste a Google Fonts o ad altri siti |
+| `ios-app/` | Progetto iOS, usa i file del gioco dalla radice (`docs/ios.md`) |
 | `audio.js` | Espone `window.SND`: Web Audio, musica procedurale ed effetti |
 | `src/src_arsenal.js` | Armi aggiunte (dalla 7ª alla 20ª) |
 | `src/src_bestiary.js` | Mostri di Viridia, Pyros e Umbra |
@@ -82,7 +85,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - **Colori con significato fisso:** ciano per il giocatore, rosso per il pericolo, lilla per le essenze. Mai usare il rosso per cose innocue.
 - Materiali: `M`, `MS`, `GL` (luminoso) e `ADDM` (additivo). Primitive: `P(geo, mat, sx, sy, sz, x, y, z, parent)`.
 - Il davanti dei nemici è `+z`; il giocatore sta a `z = 0`; i nemici arrivano da `z` negativo.
-- Salvataggio in `localStorage`, chiave `cingolo_save_v1`, da non cambiare.
+- Salvataggio in `localStorage`, chiave `cingolo_save_v1`, da non cambiare. Prima di un `location.reload()` con un salvataggio nuovo usare `svLoad`.
 
 ## Scelte dell'utente da non annullare (dettagli in `docs/`)
 - Niente: pausa o rallentatore al dito alzato, modalita' o build per i giudici, laboratorio musicale pubblicato, evoluzione rapida (la schermata si vede sempre), collegamento tra versioni dello stesso ruolo nel bestiario.
@@ -115,11 +118,11 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   1. `python3 build.py` (aggiorna anche gli hash in index.html), poi `node --check game.js && node --check audio.js`.
   2. Aggiornare la documentazione: il dettaglio nel file giusto di `docs/`; `CLAUDE.md` solo se cambiano regole, flusso, indice o stato attuale. `CLAUDE.md` deve restare breve (sotto i 15 KB).
   3. Commit e push su `main` e `roguelite` (stesso commit) con le righe finali `Co-Authored-By: Claude ... <noreply@anthropic.com>` e `Claude-Session: <link della sessione>`.
-  4. Copia dev, solo per i test (pianeti e bestiario aperti): `bash tools/dev.sh` (fa anche il punto 1), cioe' `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html audio.js three.min.js manifest.json sw.js *.png /home/claude/dev/`
+  4. Copia dev, solo per i test (pianeti e bestiario aperti): `bash tools/dev.sh` (fa anche il punto 1), cioe' `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html audio.js fonts.css three.min.js manifest.json sw.js *.png /home/claude/dev/`
   5. (Laboratorio musicale: artifact ELIMINATO il 12 dicembre 2026 su richiesta dell'utente, non ripubblicarlo ne' ricrearlo.)
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `index.html`, `game.js`, `audio.js` DAL REPO, senza flag `DEV_*` (dalla 2.0.0). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 25 DICEMBRE 2026: versione 3.12.2 (armeria con due armi, prima arma davvero casuale; una sola arma che si trasforma, nube tra i pianeti, premi da uno o due oggetti, COMPRA al posto di RIPARTI da Zarko, ramo del bivio che si riallarga; 3.11.0 nemici rifatti su tutti i pianeti; 3.7.0 guardiani; 3.6.0 relitti e melodie cancellate; 3.5.0 Caldera) su `main` e nell'artifact. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
+- STATO AL 25 DICEMBRE 2026: versione 3.13.0 (preparazione per l'App Store: font inclusi, grafica persa e ripresa, informativa, progetto iOS mai compilato; 3.12.2 armeria con due armi, prima arma davvero casuale; una sola arma che si trasforma, nube tra i pianeti, premi da uno o due oggetti, COMPRA al posto di RIPARTI da Zarko, ramo del bivio che si riallarga; 3.11.0 nemici rifatti su tutti i pianeti; 3.7.0 guardiani; 3.6.0 relitti e melodie cancellate; 3.5.0 Caldera) su `main` e nell'artifact. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).

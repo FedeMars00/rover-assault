@@ -17,7 +17,7 @@ function ok(k,ms){const t=performance.now();if(lastT[k]&&t-lastT[k]<ms)return fa
 function G(v,dest){const g=ctx.createGain();g.gain.value=v;if(dest)g.connect(dest);return g}
 
 function init(){
- if(ctx){if(ctx.state==='suspended'&&(prefs.mv>0||prefs.sv>0))ctx.resume().catch(()=>{});return true}
+ if(ctx){if((ctx.state==='suspended'||ctx.state==='interrupted')/* iOS: telefonata, Siri */&&(prefs.mv>0||prefs.sv>0))ctx.resume().catch(()=>{});return true}
  try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
  comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.25;
  master=G(.9);master.connect(comp);comp.connect(ctx.destination);
@@ -902,7 +902,7 @@ const S={
  setPrefs(m,s){prefs.mv=clamp(+m,0,1);prefs.sv=clamp(+s,0,1);if(!ready)return;const t=ctx.currentTime,M=vc(prefs.mv),X=vc(prefs.sv);
   busM.gain.setTargetAtTime(MUSL*musK*M,t,.05);revM.gain.setTargetAtTime(ECO?M*.35:M,t,.05);dlyM.gain.setTargetAtTime(M,t,.05);
   for(const g of[busS,busA,revS,dlyS])g.gain.setTargetAtTime(X,t,.05);
-  if(!M&&!X){if(ctx.state==='running')setTimeout(()=>{if(!prefs.mv&&!prefs.sv&&ctx.state==='running')ctx.suspend().catch(()=>{})},250)}else if(ctx.state==='suspended')ctx.resume().catch(()=>{})},
+  if(!M&&!X){if(ctx.state==='running')setTimeout(()=>{if(!prefs.mv&&!prefs.sv&&ctx.state==='running')ctx.suspend().catch(()=>{})},250)}else if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{})},
  suspend(){if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{})},
  _g(){return ready?{st:ctx.state,m:+busM.gain.value.toFixed(3),s:+busS.gain.value.toFixed(3),a:+busA.gain.value.toFixed(3),rm:+revM.gain.value.toFixed(3),rs:+revS.gain.value.toFixed(3),dm:+dlyM.gain.value.toFixed(3),ds:+dlyS.gain.value.toFixed(3)}:null},
  shot(id,x,lv,ex){

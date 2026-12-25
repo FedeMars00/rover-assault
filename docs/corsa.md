@@ -20,7 +20,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Test: `__cg.scan(v)`, `__cg.hpE(f)` (vita di tutti i nemici a frazione f), `__cg.zit()` (merce che proporrebbe il mercante), `__cg.shopNow()`.
 
 ## Vibrazione (HAPT)
-- Vibration API (Android/Chrome; su iPhone Safari non esiste e il pulsante si nasconde). Opzione VIBRAZIONE (`SV.vib`, `[data-o=vib]`), all'accensione un impulso di prova.
+- Vibration API (Android/Chrome; su iPhone Safari non esiste e il pulsante si nasconde; nell'app iOS passa dal motore aptico, `docs/ios.md`). Opzione VIBRAZIONE (`SV.vib`, `[data-o=vib]`), all'accensione un impulso di prova.
 - Disegni: colpito da proiettile = impatto secco + contraccolpo (`[a,24,a*.32]`, a = 13-38 ms secondo il danno sulla vita massima); esplosione o speronamento = botta, rimbalzo e coda; scudo = tocco da 7 ms; Velo che respinge = doppio tic; se il colpo porta sotto il 25% segue un battito (lub-dub); boss: colpo di grazia `bossBlow`, uno scoppio per esplosione della catena (`bossPop(k)`, durata secondo la dimensione), onda d'urto finale `bossFinal`; morte del rover `die`.
 - Priorita' (1 piccoli, 2 colpito, 3 boss, 4 morte): un disegno non viene interrotto da uno di priorita' minore finche' dura; colpi entro 70 ms non piu' forti vengono ignorati. Si ferma quando la pagina va in background.
 - Test: sostituire `navigator.vibrate` con un registratore (init script); `__cg.hurtT(d,ex)` infligge danno anche in god mode.
