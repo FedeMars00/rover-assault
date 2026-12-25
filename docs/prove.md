@@ -1,0 +1,30 @@
+# Prove e metodo di lavoro
+
+Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Aggiornato il 25 dicembre 2026.
+
+## Script piu' usati (dopo `bash tools/dev.sh`, da `/home/claude/rev` con `REPO=/home/claude/dev`)
+- `anal.sh N pianeti` = corse complete col bot: vittorie, danno medio per tappa, morti, durata dei boss. `ptsim.py` e' la singola serie.
+- `ptflow.py` = flusso vero col dito (conto alla rovescia, evoluzione, bottino, Zarko, ripresa, morte, salvataggio vecchio): atteso `errs []`.
+- Immagini: `ptshot.py` (tappe), `fkshot.py` (bivio), `enshot.py` (nemici standard), `chshot.py` (mosse delle creature), `zui.py` (Zarko); `grid.py` = collage.
+- Misure: `ptperf.py` (draw call e picchi), `chsim.py` (danno negli inseguimenti), `chhit.py` (bordo della collisione), `bosst.py` (un boss).
+- `tools/ed.py` = modifiche sicure: il testo da cambiare deve comparire una volta sola.
+
+## Regole imparate
+- Equilibrio: obiettivo dell'utente Ferrox 65% di vittorie del bot (`SK=.8`, tutto sbloccato). Con 20 corse l'errore e' di circa 10 punti: per differenze piccole ne servono almeno 150.
+- Due core: al massimo 2 simulazioni insieme; un comando dura al massimo 600 s.
+- Le simulazioni non dicono se una cosa si VEDE: guardare sempre i fotogrammi. Esempi veri: creature eliminate perche' passavano dietro la camera (sembravano abbattute), segni rossi nascosti sotto il rover, rosso che diventava rosa su Nivalis.
+- La tavolozza a 16 colori cambia le tinte illuminate: provare ogni colore nuovo sul pianeta giusto. Ferrox: ruggini poco sature, niente grigi chiari o lucidi.
+- Prima di aggiungere un ostacolo a `PTOB`, un nome CSS o una costante globale cercare se il nome esiste gia': vince in silenzio l'ultima definizione.
+- Il gioco salva all'uscita e sovrascrive `localStorage`: per provare un salvataggio usare `add_init_script` di Playwright (con `rgl:1`).
+- `__cg.freeze(0)` ferma il tempo; poi avanzare con `__cg.sim(1/60)`. `window.__god`, `__nosp` (niente ondate), `__still` (rover fermo).
+- Due script di immagini in parallelo devono scrivere file temporanei diversi.
+- Lo stato della pubblicazione su GitHub Pages non si puo' leggere dalla sessione: dirlo all'utente e indicare la versione da controllare nel gioco.
+
+## Lavorare con l'utente
+- Usa il telefono e non e' uno sviluppatore: parole semplici, risposte brevi, tono neutro, immagini prima/dopo. Per i cambi grandi poche domande a scelta, poi si fa tutto fino al rilascio.
+- Rilascio abituale: `main`, `roguelite` (stesso commit) e artifact ufficiale. All'utente dire "aggiornato", non "pubblicato".
+
+## Idee rimaste aperte (da fare solo se richieste)
+- Guardiani della strada: hanno circa 2 mosse a testa e la collisione vecchia; si puo' riusare il sistema `fz*`/`FOM` di `docs/nemici.md`.
+- Nemici standard di Nivalis, Viridia, Pyros e Umbra da rifare come quelli di Ferrox (`src/src_ferrox.js` e' il modello).
+- Bivio: la fase lenta dura circa 7 s; l'utente deve ancora dire se va bene.
