@@ -56,8 +56,8 @@ const ZK={
  /* boss appena battuto */
  boss:[['Fameterna in pezzi! Quella punta di trivella la rivendo come cavatappi. Molto grande.','Hai battuto Fameterna? Ho sentito tremare le dune fin qui e ho rovesciato il cocktail.','Niente più verme sotto la sabbia. Le dune di Robigo ringraziano. Io pure: tonnellate di rottame di prima scelta.'],
   ['Candore è andato in frantumi davanti a te! Ho i brividi, e non per il freddo.','Hai abbattuto Candore? Raccogli pure le schegge: le uso come ghiaccio nei cocktail.','Candore si è chiuso per sempre. Manes stanotte dormirà più tranquillo. Io no: troppo entusiasmo.'],
-  ['La Strangoliana è stata potata! Che giardiniere che sei.','Hai sbrogliato la Strangoliana? Con le foglie ci faccio un’insalata. Enorme.','Niente più fruste nella palude. Persona respira. Anche i miei polmoni, più o meno.'],
-  ['Caldera ha smesso di bruciare. Direi ‘riposa in pace’, ma ci ha già provato una volta.','Hai battuto Caldera? Quella lingua... me la sogno stanotte. Un drink? A me serve.','Ha smesso di urlare. Favilla sembra quasi silenziosa. Quasi: sento ancora un battito. Sarà il mio.'],
+  ['Dilago si è asciugato. Tu no: hai qualcosa di rosa sui cingoli.','Hai battuto Dilago? Dimmi solo che non ne hai portato un pezzo a bordo. Guarda bene.','Persona respira di nuovo. Io ho comunque disinfettato il bancone. Due volte.'],
+  ['Deriva si è fermato. Direi ‘riposa in pace’, ma ci ha già provato una volta.','Hai battuto Deriva? Quella lingua... me la sogno stanotte. Un drink? A me serve.','Ha smesso di urlare. Favilla sembra quasi silenziosa. Quasi: sento ancora un battito. Sarà il mio.'],
   ['Numen è caduto. Di nuovo. Stavolta però credo che resti giù. Credo.','Quella ninna nanna... mia nonna la cantava uguale. E mia nonna era di un altro universo. Come fa a saperla?','Hai fatto smettere di cantare una stella. Non so se offrirti da bere o chiedere scusa a nome dell’universo.']],
  /* situazioni */
  dry:['Tutte le armi a secco! Così non vai da nessuna parte: scheda MUNIZIONI, subito.','Clic, clic, clic. Il suono più triste dell’universo. Ricarica, cingolato!'],

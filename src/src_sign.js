@@ -49,7 +49,7 @@ function sgVetro(e,b,d,t,dt){const N=sgN(b,3,2),TT=1.75,g=SGS.sky,u=g.userData,o
   if(fire&&!b.rh){b.rh=1;arWarnHide();PT.lanes=[];shake(.35);fovKick=2.5;SND.ar('bossSlam1',e.x);SND.bx('crystalBreak',R.x,0);HAPT.play([30,20,20]);if(!dying&&b.rays.some(r=>Math.abs(R.x-r.x)<.8))hurt(d.dmg*.9,true);for(const r of b.rays)fx.debris(r.x,.3,0,[0xdff6ff,r.c,0xffffff],6,5,.14,{scroll:0})}
   if(v>W+.35)b.rays=null}
  if(t>1.2+N*TT+1){for(const q of u.pr)q.visible=false;sgEnd(e)}}
-/* ---------- Strangoliana: notte, un fiore immenso alle spalle, il polline segna la corsia sicura e le liane battono tutte le altre ---------- */
+/* ---------- Dilago: notte, un fiore malato immenso alle spalle, il polline segna l'unica corsia asciutta e la massa allaga tutte le altre ---------- */
 function sgFlower(){if(!SGS.flw){const g=new THREE.Group(),pk=new THREE.MeshBasicMaterial({color:0xff3cac,fog:false}),dk=new THREE.MeshBasicMaterial({color:0x8a1460,fog:false}),li=new THREE.MeshBasicMaterial({color:0xd8ff3c,fog:false});g.userData.p=[];
   for(const [n,l,w,m,z] of[[9,17,6,dk,-1],[9,13,4.6,pk,0],[7,8,3,dk,1]]){const im=new THREE.InstancedMesh(GEO.oct,m,n);im.frustumCulled=false;g.add(im);g.userData.p.push({im,n,l,w,z})}
   const c=new THREE.Mesh(GEO.sph,li);c.scale.set(4.4,4.4,2);c.position.z=2;g.add(c);g.position.set(0,9,-46);scene.add(g);SGS.flw=g}SGS.flw.visible=true;SGS.flw.userData.k=0;SGS.flw.scale.setScalar(.01)}
@@ -57,7 +57,7 @@ function sgFiore(e,b,d,t,dt){const N=sgN(b,3,2),TT=1.95,g=SGS.flw,out=t>1.5+N*TT
  for(const q of g.userData.p){for(let i=0;i<q.n;i++){const a=i/q.n*6.283+q.z*.3,op=.35+.65*k,r=q.l*.5*op;dummy.position.set(Math.cos(a)*r,Math.sin(a)*r,q.z);dummy.rotation.set(0,0,a-Math.PI/2);dummy.scale.set(q.w*op*(1+.05*Math.sin(t*2+i)),q.l,.8);dummy.updateMatrix();q.im.setMatrixAt(i,dummy.matrix)}q.im.instanceMatrix.needsUpdate=true}
  if(t>1.5&&b.fk<N&&t>1.5+b.fk*TT){b.fk++;b.sl=ptSafe(b.sf,1,0,4)[0];b.st0=t;b.sw=0;PT.lanes=LANES.filter((x,i)=>i!==b.sl);SND.ar('bossCall',LANES[b.sl])}
  if(b.sl!=null){const v=t-b.st0,x=LANES[b.sl];if(v<1.5)for(let i=0;i<(SV.fx?3:2);i++)if(Math.random()<dt*42)SG.add({x:x+rnd(-.55,.55),y:rnd(.15,1.1),z:rnd(-26,1.5),vx:0,vy:rnd(.1,.5),vz:rnd(6,10),life:.9,s0:.08,s1:.24,ease:E.bell,c:CC(Math.random()<.7?0xd8ff3c:0xffffff),k:1.1,scroll:0});
-  if(!b.sw&&v>(cycle<2?.75:.6)){b.sw=1;let j=0;for(let i=0;i<5;i++)if(i!==b.sl)vineLash(LANES[i],e,{dmg:d.dmg*.85},.08*j++);e.pu=1.2;SND.ar('bossSlam2',e.x)}if(v>1.75){b.sl=null;PT.lanes=[]}}
+  if(!b.sw&&v>(cycle<2?.75:.6)){b.sw=1;let j=0;for(let i=0;i<5;i++)if(i!==b.sl)dlFlow(LANES[i],e,{dmg:d.dmg*.85},.08*j++);e.pu=1.2;SND.ar('bossSlam2',e.x)}if(v>1.75){b.sl=null;PT.lanes=[]}}
  if(out&&t>1.5+N*TT+.9)sgEnd(e)}
 /* ---------- Drago di Favilla: chiude le ali e si tuffa nel pozzo, le crepe si accendono ed eruttano, poi esce da un lato e scavalca la pista in volo (3.5.0: e' il modello vero) ---------- */
 function sgCrack(i){let m=SGS.crk[i];if(!m){const g=fhGeometry('sg_crk',a=>{const {B,rr}=fhTools(77);a.G=1;let x=0;for(let k=0;k<20;k++){const nx=(rr()-.5)*.7,z=-k*1.75,L=Math.hypot(nx-x,1.75),r=Math.atan2(nx-x,-1.75);B(a,0xff6a00,(x+nx)/2,.05,z-.87,.3,.03,L+.1,0,-r+Math.PI,0);B(a,0xfff07a,(x+nx)/2,.07,z-.87,.1,.03,L,0,-r+Math.PI,0);if(k%3===0)B(a,0xff6a00,nx+(rr()-.5)*.5,.05,z,.12,.03,.9,0,rr()*3,0);x=nx}a.G=0;B(a,0x000000,0,-1,0,.01,.01,.01)});if(!PT.gmO)PT.gmO=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,fog:false});m=SGS.crk[i]=new THREE.Mesh(g.userData.glow,PT.gmO);m.frustumCulled=false;scene.add(m)}return m}

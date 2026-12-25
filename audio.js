@@ -327,7 +327,7 @@ const SONGS=[
    tamburello), conchiglia che chiama all'inizio delle sezioni (MI.conch), canto in coro sui tempi forti nella ripresa; rane e uccelli della giungla.
    Intro e ponte misteriosi: bordone di legno (MI.throat), pad scuro, solo tamburi a mano.
    Ai giri alti: tamburello dal 3, taiko nel tema A dal 5.
-   Boss "La Strangoliana": rito tribale, 106 BPM: huehuetl e tom di guerra in botta e risposta, teponaztli, battito di mani,
+   Boss "La Dilago": rito tribale, 106 BPM: huehuetl e tom di guerra in botta e risposta, teponaztli, battito di mani,
    bordone e sub, conchiglia ogni 4 battute, fischio della morte (MI.skull) all'ingresso della seconda meta', coro a colpi, conga che accelerano a fine giro. */
  { g:1,name:'Respiro della palude',tempo:100,arena:106,swing:.1,div:4,spb:16,bars:32,
   ch:CH(`Gm7/16 C9/16 Gm7/16 C9/16
@@ -590,8 +590,8 @@ const ESX={
  grido(p,v){if(!ok('egd',140))return;/* Caldera: fiammelle che urlano, voce senza bocca */T({type:'sawtooth',f:880,f2:470,d:.5,v:.02*v,vib:[7,22],pan:p,q:['bandpass',1300,800,5],rev:.5});T({type:'sawtooth',f:1320,f2:700,d:.45,v:.012*v,vib:[6,30],pan:p,q:['bandpass',2400,1500,6],rev:.5});N({d:.4,v:.035*v,a:.05,q:['bandpass',1800,900,2],pan:p})},
  nota(p,v){if(!ok('ent',260))return;MT({f:rnd(1500,2100),d:.6,v:.016*v,pan:p,rat:[1,3.01,5.2],rev:.6})},
  lacrima(p,v){if(!ok('ela',80))return;/* Numen: goccia di luce */T({type:'sine',f:1500,f2:620,d:.09,v:.035*v,pan:p,rev:.4});T({t:.05,type:'sine',f:2300,f2:1800,d:.12,v:.012*v,pan:p,rev:.5})},
- baccello(p,v){if(!ok('eba',80))return;/* Strangoliana: baccello che scoppia, semi che sferragliano */T({type:'sine',f:420,f2:160,d:.08,v:.07*v,pan:p});N({d:.04,v:.06*v,q:['bandpass',1400,0,4],pan:p});grains(4,.12,{t:.03,v:.015*v,pan:p,q:['bandpass',2600,0,5]})},
- inchiostro(p,v){if(!ok('ein',90))return;/* Strangoliana: grumo d'inchiostro sputato dal sifone, gorgoglio */T({type:'sine',f:150,f2:80,d:.2,v:.1*v,pan:p});N({d:.25,v:.06*v,q:['bandpass',500,1400,4],pan:p});T({t:.06,type:'sine',f:300,f2:700,d:.08,v:.025*v,pan:p})},
+ baccello(p,v){if(!ok('eba',80))return;/* Dilago: baccello che scoppia, semi che sferragliano */T({type:'sine',f:420,f2:160,d:.08,v:.07*v,pan:p});N({d:.04,v:.06*v,q:['bandpass',1400,0,4],pan:p});grains(4,.12,{t:.03,v:.015*v,pan:p,q:['bandpass',2600,0,5]})},
+ inchiostro(p,v){if(!ok('ein',90))return;/* Dilago: grumo d'inchiostro sputato dal sifone, gorgoglio */T({type:'sine',f:150,f2:80,d:.2,v:.1*v,pan:p});N({d:.25,v:.06*v,q:['bandpass',500,1400,4],pan:p});T({t:.06,type:'sine',f:300,f2:700,d:.08,v:.025*v,pan:p})},
  ferraglia(p,v){if(!ok('efe',70))return;/* Fameterna: ferraglia sputata dalla trivella */MT({f:rnd(380,520),d:.22,v:.03*v,pan:p,rat:[1,2.31,3.87]});grains(5,.12,{v:.02*v,pan:p,q:['bandpass',2800,0,4]});T({type:'sine',f:130,f2:60,d:.12,v:.08*v,pan:p})},
  gemma(p,v){if(!ok('egm',60))return;/* Candore: gemme a spirale, campanella di cristallo */MT({f:rnd(2100,2700),d:.35,v:.014*v,pan:p,rat:[1,2.76,5.4],rev:.4})},
  knock(p,v){T({type:'sine',f:110,f2:55,d:.18,v:.14});N({d:.18,v:.06,q:['bandpass',600,0,1.5],pan:p})},
@@ -674,7 +674,7 @@ function bossVoice(k,p,t){t=t||1;
   else if(k==='charge'){[0,5,12].forEach((s,i)=>T({type:'sine',f:mf(60+s),f2:mf(72+s),d:t,v:.016,a:t*.7,vib:[6,4],rev:.6}));tinkle(Math.round(10*t),t,p,.01)}
   else if(k==='roar'||k==='rise'){[0,3,7,10].forEach((s,i)=>T({t:i*.05,type:'triangle',f:mf(55+s),d:1.8,v:.025,a:.3,vib:[4,3],rev:.8}));tinkle(14,1.4,p,.014)}
   else if(k==='die'){tinkle(36,2.6,0,.02);[0,4,7,11,14].forEach((s,i)=>MT({t:i*.18,f:mf(79+s),d:1.6,v:.02,rev:.7}))}}
- else if(BP===2){/* Strangoliana: legno che scricchiola, linfa, gorgoglio di palude */
+ else if(BP===2){/* Dilago: legno che scricchiola, linfa, gorgoglio di palude */
   if(k==='shot'){T({type:'sine',f:320,f2:140,d:.12,v:.07,pan:p});N({d:.1,v:.05,q:['bandpass',800,0,4],pan:p})}
   else if(k==='call'){FM({f:70,f2:55,d:.9,v:.05,ratio:.75,idx:6,vib:[7,6],pan:p,rev:.4});N({t:.2,d:.6,v:.04,q:['bandpass',400,900,5],pan:p})}
   else if(k==='charge'){N({d:t,v:.07,a:t*.5,q:['bandpass',300,900,8],pan:p});for(let i=0;i<Math.round(5*t);i++)T({t:i*.19,type:'square',f:rnd(70,110),d:.04,v:.02,pan:p,q:['lowpass',700]})}
@@ -765,7 +765,7 @@ const ARS={
  niOpen(p){[40,52,59,64,66,67,71].forEach((m,i)=>T({type:'sawtooth',f:mf(m),d:2.6,a:.18,v:.016,q:['lowpass',900,2600],qt:.6,vib:[4.8+i*.2,3],rev:.85,pan:(i-3)*.15}));
   MT({f:mf(52),d:3.8,v:.05,rev:.95,rat:[1,2,2.76,3.5,5.4]});MT({t:.03,f:mf(64),d:3,v:.03,rev:.95});tinkle(30,2.2,p,.015);N({d:1.3,v:.08,a:.05,q:['highpass',3500],rev:.6});T({type:'sine',f:52,f2:30,d:1.3,v:.34})},
  niHymn(p){[47,55,59,62,67].forEach((m,i)=>T({type:'triangle',f:mf(m),d:1.8,a:.08,v:.02,q:['lowpass',2200],vib:[5,2.5],rev:.8,pan:(i-2)*.2}));N({d:1.1,v:.13,a:.05,q:['bandpass',2200,500,1],rev:.4});tinkle(18,1.3,p,.012)},
- /* IL RITO DELLA PALUDE (ingresso della Strangoliana, src_arena vrIntro): uccelli in fuga, tamburi rituali, bolle, sonaglio, conchiglia, occhio, grido */
+ /* IL RITO DELLA PALUDE (ingresso della Dilago, src_arena vrIntro): uccelli in fuga, tamburi rituali, bolle, sonaglio, conchiglia, occhio, grido */
  /* LA CARCASSA (ingresso del Caldera, src_arena dsIntro): lava che ribolle, cuore sotto la lava, bracci che sfondano, strappi d'ossa, occhi, scatto, urlo (niente voci) */
  /* Caldera: colpo d'ala (k=1: ali che esplodono aperte), artiglio che graffia la roccia */
  cdFlap(p,k){k=k?1.7:1;N({d:.42*k,v:.13*k,a:.09,q:['bandpass',340,110,1.1],pan:p,rev:.25});T({type:'sine',f:74,f2:36,d:.3*k,v:.12*k,a:.03,pan:p})},

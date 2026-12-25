@@ -45,7 +45,7 @@ const RLI={
   ic:'<path d="M9 2l7 5 2 8-6 7-6-6 1-8z"/><path d="M9 2l3 9 6 4M12 11l-6 5M12 11v11"/>'},
  fenice:{pl:3,g:'luce',f:'c',col:0xffb347,p:210,n:['Uovo di fenice','Phoenix Egg'],d:['Ogni 24 nemici distrutti una fenice attraversa la strada. Se ti colpiscono, si scalda prima.','Every 24 kills a phoenix sweeps the road. Getting hit warms it sooner.'],q:['Scalda più di una coperta.','Better than a blanket.'],
   ic:'<path d="M12 3c4 0 7 6 7 10.500a7 7 0 0 1-14 0C5 9 8 3 12 3z"/><path d="M12 18c-2.500-1.500-2.500-4 0-7 2.500 3 2.500 5.500 0 7zM5.500 11l3 1M18.500 11l-3 1"/>'},
- zanna:{pl:3,g:'ombra',f:'r',col:0xe8c8a0,p:190,n:['Zanna di Caldera','Caldera’s Fang'],d:['Più un nemico ti è vicino, più i tuoi colpi gli fanno male: fino al triplo.','The closer an enemy gets, the harder your hits land: up to triple.'],q:['Caduta mentre rideva. Così pare.','It fell out mid-laugh. Or so they say.'],
+ zanna:{pl:3,g:'ombra',f:'r',col:0xe8c8a0,p:190,n:['Zanna di Deriva','Deriva’s Fang'],d:['Più un nemico ti è vicino, più i tuoi colpi gli fanno male: fino al triplo.','The closer an enemy gets, the harder your hits land: up to triple.'],q:['Caduta mentre rideva. Così pare.','It fell out mid-laugh. Or so they say.'],
   ic:'<path d="M5 4h14c0 7-3 14-7 17C8 18 5 11 5 4z"/><path d="M9 4c0 5 1 9 3 12M5 8h3M16.500 8H19"/>'},
  /* AUGURA: maree, debiti, buio, costellazioni */
  marea:{pl:4,g:'astri',f:'c',col:0x6ae0c0,p:190,n:['Marea nera','Black Tide'],d:['Spostati di due corsie in un colpo: un’onda trascina i nemici dalla stessa parte.','Sweep across two lanes at once: a wave drags enemies the same way.'],q:['L’oceano torna sempre a prendere le sue cose.','The ocean always comes back for its things.'],

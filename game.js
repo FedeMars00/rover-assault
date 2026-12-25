@@ -401,7 +401,7 @@ const RLI={
   ic:'<path d="M9 2l7 5 2 8-6 7-6-6 1-8z"/><path d="M9 2l3 9 6 4M12 11l-6 5M12 11v11"/>'},
  fenice:{pl:3,g:'luce',f:'c',col:0xffb347,p:210,n:['Uovo di fenice','Phoenix Egg'],d:['Ogni 24 nemici distrutti una fenice attraversa la strada. Se ti colpiscono, si scalda prima.','Every 24 kills a phoenix sweeps the road. Getting hit warms it sooner.'],q:['Scalda più di una coperta.','Better than a blanket.'],
   ic:'<path d="M12 3c4 0 7 6 7 10.500a7 7 0 0 1-14 0C5 9 8 3 12 3z"/><path d="M12 18c-2.500-1.500-2.500-4 0-7 2.500 3 2.500 5.500 0 7zM5.500 11l3 1M18.500 11l-3 1"/>'},
- zanna:{pl:3,g:'ombra',f:'r',col:0xe8c8a0,p:190,n:['Zanna di Caldera','Caldera’s Fang'],d:['Più un nemico ti è vicino, più i tuoi colpi gli fanno male: fino al triplo.','The closer an enemy gets, the harder your hits land: up to triple.'],q:['Caduta mentre rideva. Così pare.','It fell out mid-laugh. Or so they say.'],
+ zanna:{pl:3,g:'ombra',f:'r',col:0xe8c8a0,p:190,n:['Zanna di Deriva','Deriva’s Fang'],d:['Più un nemico ti è vicino, più i tuoi colpi gli fanno male: fino al triplo.','The closer an enemy gets, the harder your hits land: up to triple.'],q:['Caduta mentre rideva. Così pare.','It fell out mid-laugh. Or so they say.'],
   ic:'<path d="M5 4h14c0 7-3 14-7 17C8 18 5 11 5 4z"/><path d="M9 4c0 5 1 9 3 12M5 8h3M16.500 8H19"/>'},
  /* AUGURA: maree, debiti, buio, costellazioni */
  marea:{pl:4,g:'astri',f:'c',col:0x6ae0c0,p:190,n:['Marea nera','Black Tide'],d:['Spostati di due corsie in un colpo: un’onda trascina i nemici dalla stessa parte.','Sweep across two lanes at once: a wave drags enemies the same way.'],q:['L’oceano torna sempre a prendere le sue cose.','The ocean always comes back for its things.'],
@@ -613,7 +613,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='4.2.0 · 2026-12-25';
+const VERSION='4.3.0 · 2026-12-25';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2137,6 +2137,84 @@ function sBank(e,dt,k){e.m.rotation.z=damp(e.m.rotation.z,clamp(-e.vx*(k||.12),-
 function sFx(e,dt,rate,o){if(!e.pv&&Math.random()<dt*rate)FXG.add(Object.assign({x:e.x+rnd(-.25,.25),y:e.m.position.y,z:e.z-.2,vx:0,vy:0,vz:-1,life:.35,s0:.08,s1:0,scroll:0},o))}
 function sSmoke(e,dt,rate,x,y,z,col){if(!e.pv&&Math.random()<dt*rate)FXS.add({x:e.x+x,y,z:e.z+z,vx:rnd(-.2,.2),vy:rnd(.8,1.4),vz:.4,drag:1,life:.7,s0:0,s1:.22,ease:E.bell,vr:2,c:CC(col),scroll:1})}
 
+/*DL_DATA*/
+
+/*DL_DATA_END*/
+/*DL_CODE*/
+/* ================= DILAGO, boss di Persona (4.3.0, richiesta utente: non piu' un polpo) =================
+ Un rover evoluto fino a perdere la forma: una massa viva tra un frutto troppo maturo e un'infezione. Niente occhi, niente zampe, niente tentacoli: non e' un animale.
+ Il corpo e' UNA mesh (sfera a 1280 triangoli, colori per vertice) deformata nello shader (DLU): ribolle, si gonfia (uInf), si scioglie (uMelt), si spacca davanti come un frutto (uOpen)
+ e mostra polpa, semi e nocciolo luminoso. r.mant gruppo della massa, r.eye e r.siph punti vuoti (spaccatura e cima), r.ten 8 colonie [{a,g,b}] che gli girano attorno,
+ r.bub bolle che crescono e scoppiano, r.wr quello che resta del rover, r.core nocciolo.
+ Mosse (chiavi interne di prima): whip = si scioglie e allaga le corsie segnate; grab = contagio, macchie che ti inseguono una dopo l'altra e scoppiano; ink = si divide e lancia pezzi di se'. */
+const DLU={uT:{value:0},uInf:{value:0},uMelt:{value:0},uOpen:{value:0}};
+function dlBody(){if(!GEO.dlB){const g=new THREE.IcosahedronGeometry(1,7),p=g.attributes.position,n=p.count,c=new Float32Array(n*3),A=[0xff3cac,0xd8ff3c,0x8ad62a,0x4a1236,0xff8ad0].map(h=>new THREE.Color(h));
+  for(let i=0;i<n;i+=3){const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3,y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3,z=(p.getZ(i)+p.getZ(i+1)+p.getZ(i+2))/3;
+   const v=Math.sin(x*5.1+z*3.3)+Math.sin(y*6.3-x*2.7)+Math.sin(z*5.7+y*4.1),m=Math.sin(x*11+y*7)*Math.sin(z*9-y*8);let q=A[0];if(y<-.45+.18*Math.sin(x*6+z*5))q=A[2];if(Math.abs(v)<.2)q=A[3];else if(v>1.75)q=A[1];else if(m>.72)q=A[4];
+   for(let k=0;k<3;k++){c[(i+k)*3]=q.r;c[(i+k)*3+1]=q.g;c[(i+k)*3+2]=q.b}}
+  g.setAttribute('color',new THREE.BufferAttribute(c,3));GEO.dlB=g}
+ if(!MC.dlM){const m=MC.dlM=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.92,metalness:0});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,DLU);s.vertexShader='uniform float uT,uInf,uMelt,uOpen;varying float vK;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 n0=normalize(position);
+   float f=.15*sin(n0.x*3.1+uT*1.3)*sin(n0.y*2.7-uT*.9+1.)+.11*sin(n0.z*4.3+uT*1.7+n0.x*2.)+.07*sin(n0.y*7.+uT*2.6+n0.z*5.)+.05*sin(n0.x*9.-uT*2.1);
+   float dn=max(0.,-n0.y),dF=dot(n0,vec3(0.,.17,.985)),ca=uOpen*smoothstep(.74,.95,dF),li=uOpen*smoothstep(.5,.7,dF)*(1.-smoothstep(.7,.86,dF));vK=ca;
+   vec3 transformed=n0*vec3(1.32,1.42,1.26)*(1.+f+.24*uInf+.2*li);transformed.xz*=1.+.62*pow(dn,1.4)+uMelt*(.75+.5*dn);transformed.y*=1.-.86*uMelt;
+   transformed.z-=ca*1.15;transformed.y+=.1+.12*sin(uT*1.9)*(1.-uMelt);transformed.y=max(transformed.y-uMelt*.7,-1.1);`);
+   s.fragmentShader='varying float vK;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.42,.06),smoothstep(.12,.4,vK));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.7,.95,.08),smoothstep(.72,.95,vK));')}}
+ return new THREE.Mesh(GEO.dlB,MC.dlM)}
+/* macchia: contorno irregolare, bordo rosa e cuore scuro; usata sotto il boss, nelle corsie allagate e nel contagio */
+function dlPud(){if(!GEO.dlP){const V=[],N=20,r=k=>.5*(1+.13*Math.sin(k*2.3)+.09*Math.sin(k*3.7+1));for(let k=0;k<N;k++){const a=k/N*6.2832,b=(k+1)/N*6.2832;V.push(0,0,0,Math.cos(b)*r((k+1)%N),0,Math.sin(b)*r((k+1)%N)*-1,Math.cos(a)*r(k),0,-Math.sin(a)*r(k))}
+  for(let i=0;i<V.length;i+=9){const t=[V[i+3],V[i+4],V[i+5]];V[i+3]=V[i+6];V[i+4]=V[i+7];V[i+5]=V[i+8];V[i+6]=t[0];V[i+7]=t[1];V[i+8]=t[2]}
+  GEO.dlP=new THREE.BufferGeometry();GEO.dlP.setAttribute('position',new THREE.Float32BufferAttribute(V,3));GEO.dlP.computeVertexNormals()}
+ const g=new THREE.Group();[[0xff3cac,1,.012],[0x2a3a20,.86,.022],[0x8ad62a,.52,.032]].forEach(([c,s,y],i)=>{const m=new THREE.Mesh(GEO.dlP,MC['dl'+c]||(MC['dl'+c]=new THREE.MeshStandardMaterial({color:c,roughness:1,side:THREE.DoubleSide})));m.scale.set(s,1,s);m.position.y=y;m.rotation.y=i*1.9;g.add(m)});return g}
+function dlBuild(r,g,b){const pink=MS(0xff3cac),lime=MS(0xd8ff3c),dk=MS(0x2a3a20),gr=MS(0x8ad62a);
+ r.pud=dlPud();r.pud.scale.set(6,1,5.6);g.add(r.pud);r.mant=new THREE.Group();r.mant.position.y=1.15;g.add(r.mant);r.dlB=dlBody();r.mant.add(r.dlB);
+ r.eye=new THREE.Object3D();r.eye.position.set(0,.3,1);r.siph=new THREE.Object3D();r.siph.position.set(0,1.7,.2);r.mant.add(r.eye);r.mant.add(r.siph);
+ r.core=P('sph',GL(0xd8ff3c),.5,.6,.4,0,.28,.32,r.mant);r.seed=new THREE.Group();r.seed.position.set(0,.28,.45);r.mant.add(r.seed);for(let k=0;k<7;k++){const a=k*.9;P('oct',dk,.13,.26,.1,Math.cos(a)*.42,Math.sin(a)*.5,0,r.seed).rotation.z=a-1.57}
+ r.bub=[];for(let k=0;k<9;k++){const a=k*2.4,y=-.3+(k*.37%1.5),q=P('sph',k%3===0?lime:k%3===1?pink:gr,.4,.4,.4,Math.cos(a)*(1.35-.25*Math.abs(y)),y,Math.sin(a)*(1.25-.25*Math.abs(y)),r.mant);r.bub.push({q,p:k*.73,s:.26+.09*(k%4)})}
+ /* cio' che resta del rover, a mollo nella massa: un pezzo di cingolo, una lamiera e il faro */
+ r.wr=new THREE.Group();r.mant.add(r.wr);{const c=new THREE.Group();c.position.set(1.18,.2,.35);c.rotation.set(.3,.5,.9);r.wr.add(c);P('box',dk,.3,.95,.34,0,0,0,c);for(let k=0;k<4;k++)P('box',MS(0x4a4e58),.36,.1,.4,0,-.36+k*.24,0,c);
+  const p=P('box',MS(0x8a8a8a),.7,.5,.1,-.85,.85,-.55,r.wr);p.rotation.set(.4,-.8,.5);P('box',GL(0x00e5ff),.14,.14,.12,-.62,.95,.78,r.wr);P('box',dk,.22,.22,.12,-.62,.95,.72,r.wr)}
+ r.ten=[];for(let k=0;k<8;k++){const a=k*.785+.39,q=new THREE.Group();q.position.set(Math.sin(a)*2,0,Math.cos(a)*1.9);g.add(q);P('sph',k%2?pink:gr,1,.62,.9,0,.1,0,q);const t=P('sph',lime,.34,.34,.34,.1,.42,.12,q);P('sph',b,.6,.4,.6,.42,.05,-.2,q);r.ten.push({a,g:q,b:t})}}
+/* movimento comune (gioco, ingresso, bestiario): inf gonfio, melt sciolto, op spaccatura */
+function dlPose(e,dt,inf,melt,op){const r=e.r;DLU.uT.value+=dt*(1+inf);DLU.uInf.value=inf;DLU.uMelt.value=melt;DLU.uOpen.value=op;MC.dlM.emissive.copy(r.bM.emissive);MC.dlM.emissiveIntensity=r.bM.emissiveIntensity;
+ const h=e.bs&&e.bs.imp?.55:1;MC.dlM.color.setRGB(h,h*(h<1?.7:1),h);r.core.visible=r.seed.visible=op>.12;if(op>.12){const k=Math.min(1,op*1.2);r.core.scale.set(.5*k*(1+.12*Math.sin(e.t*6)),.6*k,.4*k);r.seed.scale.setScalar(k)}
+ const s1=1-melt;for(const o of r.bub){const u=(e.t*.45+o.p)%1,k=u<.86?Math.sin(u/.86*1.57):(1-u)/.14*1.5;o.q.scale.setScalar(Math.max(.01,o.s*k*(1+inf*.6)*Math.max(.05,s1)))}
+ r.wr.rotation.y+=dt*.22;r.wr.position.y=Math.sin(e.t*.9)*.12-melt*1.1;r.wr.visible=melt<.6;r.pud.scale.set((6+melt*3+.25*Math.sin(e.t*1.7)),1,(5.6+melt*2.6+.25*Math.cos(e.t*1.4)));r.pud.rotation.y+=dt*.05}
+function dlTen(e,k,rad,s){const q=e.r.ten[k],a=q.a+e.t*.12;q.g.position.set(Math.sin(a)*rad,0,Math.cos(a)*rad*.95);const w=1+.14*Math.sin(e.t*2.6+k*1.3);q.g.scale.set(Math.max(.001,s*w),Math.max(.001,s*(2-w)),Math.max(.001,s*w));q.b.scale.setScalar(.34*(1+.35*Math.sin(e.t*4+k*2)))}
+function dlAnim(e,dt){const b=e.bs,r=e.r,c=e.chg;
+ if(b.st==='enter'&&b.iq){/* ingresso (vrIntro): a ogni tamburo spunta una colonia, poi confluiscono e la massa sale; b.idep profondita', b.ilid spaccatura, b.iinf gonfiore */e.m.visible=!!b.ivis;const t=b.ct,up=1-b.idep/4.6;
+  r.mant.position.y=1.15;r.mant.visible=up>.01;dlPose(e,dt,b.iinf,Math.max(0,1-up),b.ilid);const cv=sat((t-b.iq.TA+.2)/(b.iq.EM-b.iq.TA));r.pud.scale.multiplyScalar(Math.max(.05,Math.min(1,.12*b.beatN)));r.pud.scale.y=1;
+  r.ten.forEach((q,k)=>{const a=b.ta&&b.ta[k];let s=0,rad=lerp(4.4,1.9,E.ioC(cv));if(a){const u=(t-a.t0)/a.d;s=u<=0?0:u<1?E.outB(u)*1.15:1.15;const v=(t-a.sl)/.25;if(v>0)rad+=Math.sin(Math.min(1,v)*3.14)*1.5}dlTen(e,k,rad,s*lerp(1,.72,cv))});return}
+ const tl=b.st==='tele',rc=b.st==='rec',fl=b.atk==='whip'||b.atk==='file',ct=b.atk==='grab',sp=b.atk==='ink';
+ b.dM=damp(b.dM||0,fl?(tl?.25+.45*c:rc&&b.tt>.3?.85:0):0,rc?9:5,dt);b.dI=damp(b.dI||0,sp&&tl?c:ct&&tl?.4*c:0,7,dt);b.dO=damp(b.dO||0,ct&&(tl||rc&&b.tt>.4)||b.atk==='volley'&&tl||b.st==='sgn'?1:sp&&rc?.5:.0,5,dt);
+ dlPose(e,dt,b.dI,b.dM,b.dO);r.mant.position.y=1.15;r.mant.rotation.y=damp(r.mant.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z),-.5,.5),3,dt);r.mant.rotation.z=Math.sin(e.t*.8)*.05;for(let k=0;k<8;k++)dlTen(e,k,1.9+b.dM*1.7+.12*Math.sin(e.t+k),.72+b.dM*.5)}
+/* --- allagamento: la massa corre lungo la corsia, travolge e lascia uno strato appiccicoso --- */
+const DLF=[],DLN=10;
+function dlfMk(){const g=new THREE.Group(),s=[];for(let i=0;i<DLN;i++){const q=dlPud(),m=P('sph',i%2?MS(0xff3cac):MS(0x8ad62a),.8,.34,.9,(i%3-1)*.35,.1,0,q);q.userData.m=m;g.add(q);s.push(q)}const h=new THREE.Group();g.add(h);P('sph',MS(0xff3cac),1.7,1.25,1.5,0,.25,0,h);P('sph',MS(0x8ad62a),1.1,.8,1,.45,.2,.45,h);P('sph',MS(0xd8ff3c),.5,.5,.5,-.4,.65,.4,h);g.userData.s=s;g.userData.h=h;return g}
+function dlFlow(x,e,d,delay){DLF.push({x,z0:e.z+1.4,t:-delay,d,m:null,hit:0,st:0})}
+/* --- contagio: una macchia sotto il rover si gonfia e scoppia, poi ne nasce un'altra dove sei andato --- */
+const DLS=[];
+function dlsMk(){const g=dlPud(),q=new THREE.Group();g.add(q);P('sph',MS(0xff3cac),1,.8,1,0,.1,0,q);P('sph',MS(0xd8ff3c),.5,.5,.5,.12,.42,.15,q);P('sph',MS(0x8ad62a),.6,.4,.5,-.38,.05,.2,q);g.userData.q=q;return g}
+function dlSpot(x,n,d,pre){DLS.push({x,z:-.4,n,d,pre,t:0,m:null,w:null,hit:0})}
+function dlTick(dt){
+ for(let i=DLF.length-1;i>=0;i--){const o=DLF[i];o.t+=dt;if(o.t<0)continue;if(!o.m){o.m=get('dlflow',dlfMk);SND.es('h_goo',o.x,-6)}
+  const u=sat(o.t/.46),fr=lerp(o.z0,1.6,u*u*(1.6-.6*u)),L=1.6-o.z0,out=sat((o.t-1.5)/.5),h=o.m.userData.h;h.visible=u<1||o.t<.62;h.position.set(o.x+Math.sin(o.t*22)*.08,0,fr);h.scale.set(1+.12*Math.sin(o.t*30),(u<1?1:1-(o.t-.46)/.16)*(1+.2*Math.sin(o.t*26)),1.1);
+  o.m.userData.s.forEach((q,j)=>{const z=o.z0+(j+.5)/DLN*L,k=sat((fr-z)/1.4)*(1-out);q.visible=k>.01;q.position.set(o.x,.05+j*.004,z);q.rotation.y=j*1.7;q.scale.set(1.95*k,1,L/DLN*2.1*k);q.userData.m.scale.y=.34*(1+.4*Math.sin(o.t*7+j*1.9))*k});
+  if(u<1&&SV.fx&&Math.random()<dt*50)SG.add({x:o.x+rnd(-.7,.7),y:.5,z:fr,vx:rnd(-2,2),vy:rnd(2,5),vz:rnd(0,3),g:13,life:.5,s0:.1,s1:.02,c:CC(Math.random()<.6?0xff3cac:0xd8ff3c),k:.9,scroll:0});
+  if(!o.hit&&fr>-.9){o.hit=1;shake(.26);fovKick=2;SND.boom(o.x,-1,.6,false);HAPT.play([18,30,12]);if(!dying&&Math.abs(R.x-o.x)<.95&&hurt(o.d.dmg*.9,false)>0)stApply('visco',1.8)}
+  else if(o.hit&&!o.st&&o.t<1.5&&!dying&&Math.abs(R.x-o.x)<.7){o.st=1;stApply('visco',.9)}
+  if(out>=1){put('dlflow',o.m);DLF.splice(i,1)}}
+ for(let i=DLS.length-1;i>=0;i--){const o=DLS[i];o.t+=dt;if(!o.m){o.m=get('dlspot',dlsMk);o.m.position.set(o.x,.015,o.z);o.w=get('vgring',()=>{const r=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false}));r.rotation.x=Math.PI/2;return r});o.w.position.set(o.x,.06,o.z);o.w.scale.set(2.2,2.2,.5);SND.es('lock',o.x,o.z)}
+  const u=sat(o.t/o.pre),q=o.m.userData.q,out=sat((o.t-o.pre-.25)/.5),k=(.35+.65*u)*(1-out);o.m.scale.set(2.5*k,1,2.5*k);const sw=o.hit?Math.max(.01,1-(o.t-o.pre)/.1):u*u*(1+.16*Math.sin(o.t*(18+22*u)));q.scale.set(.42*sw,1.25*sw,.42*sw);q.visible=sw>.02;
+  o.w.visible=!o.hit;o.w.material.opacity=.35+.4*Math.abs(Math.sin(o.t*14));
+  if(!o.hit&&o.t>=o.pre){o.hit=1;shake(.2);SND.es('h_goo',o.x,o.z);eFlash(o.x,.5,o.z,0xff3cac,2.2,.16);for(let j=0;j<(SV.fx?16:8);j++)SG.add({x:o.x,y:.5,z:o.z,vx:rnd(-4,4),vy:rnd(2,6),vz:rnd(-3,3),g:13,life:rnd(.4,.7),s0:.12,s1:.03,c:CC(Math.random()<.6?0xff3cac:0xd8ff3c),k:1,scroll:0});
+   if(!dying&&Math.abs(R.x-o.x)<1.05&&hurt(o.d.dmg*.55,false)>0)stApply('veleno',2.2,{dps:o.d.dmg*.05});
+   if(o.n>1&&AR.boss){const dx=clamp(R.x-o.x,-1.9,1.9);dlSpot(clamp(Math.abs(dx)<.5?R.x:o.x+dx,-XMAX,XMAX),o.n-1,o.d,Math.max(.5,o.pre*.92))}}
+  if(out>=1){put('dlspot',o.m);put('vgring',o.w);DLS.splice(i,1)}}}
+function dlClear(){for(const o of DLF)if(o.m)put('dlflow',o.m);for(const o of DLS){if(o.m)put('dlspot',o.m);if(o.w)put('vgring',o.w)}DLF.length=DLS.length=0}
+/* morte: scoppia come un frutto marcio, schizzi ovunque e una macchia che resta */
+function dlDie(e){for(let i=0;i<(SV.fx?70:36);i++){const a=rnd(0,6.28),v=rnd(3,11);SG.add({x:e.x+Math.cos(a),y:rnd(.6,3.4),z:e.z+Math.sin(a),vx:Math.cos(a)*v,vy:rnd(3,9),vz:Math.sin(a)*v*.8,g:13,life:rnd(.8,1.5),s0:rnd(.12,.3),s1:.03,c:CC(pick([0xff3cac,0xff3cac,0xd8ff3c,0x8ad62a,0xff8ad0])),k:1,scroll:0})}fx.ring(e.x,.06,e.z,0xff3cac,9,.9);fx.ring(e.x,.06,e.z,0xd8ff3c,6,.7)}
+/*DL_CODE_END*/
 /*CD_DATA*/
 /*CDM*/
 /* generato da tools/caldera/build_model.py: non modificare a mano */
@@ -2573,8 +2651,8 @@ const BXI={
  occhio:{pl:4,name:'Occhio del vuoto',role:'Cecchino',k:8,short:'Occhio gigante che spara un raggio.',lore:'Ciò che resta dello sguardo della mente di Augura. Fissa una corsia e la incendia di luce.',tip:'La corsia illuminata è il bersaglio: spostati subito.'},
  boss0:{pl:0,role:'Boss',k:1,short:'Un rover caduto per fame. Più mangia, più si allunga.',lore:'Raccoglieva essenza come gli avevano insegnato. Nessuno gli aveva insegnato a fermarsi. Quando il serbatoio fu pieno passò ai rottami, poi alle gallerie della miniera, poi alle macchine che lo inseguivano. Frantuma, ingoia, si allunga di un pezzo e ricomincia, sempre dallo stesso punto. Oggi nuota sotto le dune e non ricorda di aver avuto dei cingoli. In fondo alla gola una spia ciano lampeggia ancora.',tip:'Quando si inabissa, segui la gobba di sabbia: esplode dove arriva, cambia corsia prima. Quando aspira, resisti al risucchio e schiva la ferraglia. Mentre e’ sotto terra non puoi colpirlo.'},
  boss1:{pl:1,role:'Boss',k:1,short:'Un rover accecato dalla troppa luce, murato nel suo stesso vetro.',lore:'Entrò in ogni santuario e non rifiutò mai un dono celeste. La luce lo riparava, lo puliva, lo rendeva perfetto. L’essenza che non riusciva più a contenere gli si è indurita addosso in lastre di vetro, una sull’altra, sempre più spesse. Da fuori è splendido. Da dentro si vede soltanto bianco. Quando le lastre si aprono, il suo faro cerca ancora la strada e taglia in due tutto ciò che illumina.',tip:'Quando si apre, guarda le corsie segnate e spostati: i raggi colpiscono solo lì. Quando ruota, cerca i varchi tra le spirali di gemme. Da chiuso evoca rinforzi: è il momento di colpirlo.'},
- boss2:{pl:2,role:'Boss',k:1,short:'Un rover che si è evoluto finché non è rimasto niente di meccanico.',lore:'A ogni scontro cambiava un pezzo, e il pezzo nuovo era sempre un po’ più vivo del vecchio. I cavi sono diventati liane, il serbatoio un bulbo di foglie gonfio di linfa, il faro un occhio a fessura. Otto fruste tastano il terreno dove prima giravano i cingoli. Nessuno, nella palude, sa dire in che giorno abbia smesso di essere un rover. Nemmeno lui.',tip:'Quando alza le fruste, guarda le corsie segnate: la liana si abbatte su tutta la corsia. Se il terreno sotto di te si muove, spostati subito: le radici si chiudono. Gonfia il mantello prima di sputare inchiostro.'},
- boss3:{pl:3,role:'Boss',k:1,short:'Un rover caduto nel buio, chiuso nelle ossa di un drago.',lore:'Accettò ogni patto che trovò su Favilla, e a ogni patto cedeva un pezzo di sé. Quando non gli rimase più niente da dare, il vulcano gli offrì le ossa dell’ultimo drago, e lui prese anche quelle. L’ossidiana ha coperto tutto. Nel petto batte un cuore che non è il suo. Ha perso la mascella e urla lo stesso. Chi lo ha ascoltato a lungo dice che non è rabbia: rivuole indietro quello che ha ceduto.',tip:'Quando le orbite si accendono ti sta prendendo la mira: cambia corsia appena le due linee rosse si fermano. Le onde dell’urlo lasciano libera una sola corsia. Quando il torace si spalanca, il cuore fa piovere lava. Se chiude le ali e affonda, guarda le crepe a terra.'},
+ boss2:{pl:2,role:'Boss',k:1,short:'Un rover che si è evoluto fino a perdere la forma. Dilaga.',lore:'A ogni scontro cambiava un pezzo, e il pezzo nuovo era sempre un po’ più vivo del vecchio. Prima ha perso i cingoli, poi il muso, poi il contorno. Adesso non è una pianta e non è un animale: è materia che cresce, matura, cola e contagia quello che tocca. A guardare bene, dentro galleggiano ancora una lamiera e un faro. Nella palude nessuno sa dire dove finisca lui e dove cominci il resto.',tip:'Quando si scioglie, guarda le corsie segnate: le allaga fino in fondo e lascia uno strato appiccicoso. Il contagio nasce dove sei tu, scoppia e ti insegue: continua a spostarti nella stessa direzione. Quando si gonfia, sta per lanciare pezzi di sé.'},
+ boss3:{pl:3,role:'Boss',k:1,short:'Un rover andato alla deriva. Non ha sbagliato strada: si è lasciato portare.',lore:'Su Favilla accettò un patto, poi un altro. Nessuno era un errore e nessuno era la scelta giusta: ogni volta il buio lo spostava di poco, e lui lo lasciava fare. A un certo punto la strada non c’era più, e non gli è mancata. Le ossa che porta addosso erano già lì ad aspettare qualcuno. Il cuore che gli batte nel petto non è il suo. Urla, ma non chiede aiuto: è il rumore che fa una cosa che va, senza sapere dove.',tip:'Quando le orbite si accendono ti sta prendendo la mira: cambia corsia appena le due linee rosse si fermano. Le onde dell’urlo lasciano libera una sola corsia. Quando il torace si spalanca, il cuore fa piovere lava. Se chiude le ali e affonda, guarda le crepe a terra.'},
  boss4:{pl:4,role:'Boss',k:1,short:'La stella che tiene in equilibrio la galassia. Ti guarda da quando sei atterrato.',lore:'Numen non governa l’essenza e non l’ha mai desiderata: la tiene in equilibrio perché è il suo istinto, come per un cuore battere. L’essenza nasce sui pianeti, scende nell’oceano, torna a lui e ricomincia. È lui che ha attirato i rover, senza volerlo, come una luce attira le falene. Tutti gli altri sono caduti lungo la strada. L’ultimo continua ad avvicinarsi, e la stella sente qualcosa che somiglia alla curiosità. Canta una ninna nanna che chiunque giura di aver già sentito.',tip:'Gli anelli rossi segnano dove cadranno i filamenti: spostati prima che si accendano. Le note della ninna nanna ondeggiano tutte insieme: segui il varco. Quando le zampe a lancia si alzano ai tuoi lati, esci dall’anello prima che si chiudano. Le linee rosse della costellazione lasciano sempre un passaggio.'},
 };
 /*VR_DATA*/
@@ -3027,7 +3105,7 @@ const PLORE=[
  'Qui la compagnia Halvar scavava essenza, finché un giorno nella miniera non rimase più nessuno. Le macchine sì. I batteri mangia-ferro, gonfi di essenza, le hanno ricucite: motori, lamiere e fanali sono diventati insetti che difendono il nido. È il primo pianeta che ogni rover ha visto. Per qualcuno è stato anche l’ultimo. Di notte, bassa sull’orizzonte, c’è una stella che non compare su nessuna mappa.',
  'Il popolo che viveva qui scolpì guardiani di pietra e chiese loro di aspettare il ritorno del sole. Poi sparì, e l’essenza rimase chiusa nel ghiaccio a ripetere l’ultimo ordine ricevuto. Ora il motore del rover è la prima cosa calda da millenni, e le statue l’hanno scambiato per l’alba. La stella, da qui, sembra un poco più vicina.',
  'Una giungla cresciuta a essenza, che non dorme mai. Ci vive una tribù di spiriti che nessuno ha mai visto in faccia: si vedono solo le maschere, intagliate nel legno vivo e dipinte con linfa velenosa. I tamburi portano le notizie da un albero all’altro, e quando ti vede una maschera ti vede tutta la foresta. Le maschere più vecchie hanno un occhio in più, dipinto in alto. Dicono che qualcuno guardi anche loro.',
- 'Un pianeta fornace, dove l’essenza non scorre: brucia. Quando il vulcano di Caldera erutta la cenere non si posa: si alza, prende le corna e cerca qualcuno con cui prendersela. Ogni demone è l’eco di un incendio antico. Se lo spegni, la cenere si ricorda com’era fatto e ricomincia. La stella ormai si vede anche di giorno, attraverso il fumo. Non sbatte mai le palpebre.',
+ 'Un pianeta fornace, dove l’essenza non scorre: brucia. Quando il vulcano erutta la cenere non si posa: si alza, prende le corna e cerca qualcuno con cui prendersela. Ogni demone è l’eco di un incendio antico. Se lo spegni, la cenere si ricorda com’era fatto e ricomincia. La stella ormai si vede anche di giorno, attraverso il fumo. Non sbatte mai le palpebre.',
  'L’ultimo pianeta, il più vicino alla stella. Tutta l’essenza della galassia scende qui, in un oceano senza fondo. Dove le correnti si incrociano l’oceano si sfoga: una colonna di luce sale, si apre in una stella a quattro punte e si spegne. Le creature sono gli sguardi di Numen: occhi, ali e anelli mandati a vedere da vicino. Finora hanno soltanto guardato.',
 ];
 const ROLEOF={scarabeo:'Volatore',sciame:'Sciame',corazzato:'Corazzato',torretta:'Sentinella',bombarda:'Bombardiere'};
@@ -4533,7 +4611,7 @@ const ES={
   tr(s,dt){if(Math.random()<dt*esRate(14))SG.add({x:s.x+rnd(-.08,.08),y:s.y+rnd(-.08,.08),z:s.z-.25,vx:0,vy:.2,vz:-.4,life:.4,s0:.07,s1:0,c:CC(0xb0001a),k:.9,scroll:0});if(Math.random()<dt*esRate(7))fx.smoke(s.x,s.y,s.z-.2,0x140006,1,.22,{vy:.3,life:.45,scroll:0})},
   hit(s,ok){eFlash(s.x,.8,0,0xb0001a,1.6,.16);sgSpark(s.x,.8,0,0xb0001a,7,4);fx.smoke(s.x,.8,0,0x140006,2,.4,{scroll:0});SND.es('h_void',s.x,0);if(ok)stApply('buio',1.2)}},
  /* Caldera: fiammella pallida dell'urlo, ha due buchi scuri come occhi; le onde arrivano in fila lasciando libera una corsia */
- grido:{sc:1.1,n:'Eco dell’urlo',d:'L’urlo di Caldera prende forma: file di fiammelle pallide con due buchi al posto degli occhi. Ogni onda lascia libera una sola corsia. Chi viene toccato prende fuoco.',c:0xfff07a,
+ grido:{sc:1.1,n:'Eco dell’urlo',d:'L’urlo di Deriva prende forma: file di fiammelle pallide con due buchi al posto degli occhi. Ogni onda lascia libera una sola corsia. Chi viene toccato prende fuoco.',c:0xfff07a,
   mk(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);P('sph',GLE(0xfff07a),.42,.56,.28,0,.04,0,c);P('cone',GLE(0xff9a2f),.3,.4,.2,0,.38,0,c);for(const sd of[-1,1])P('sph',MS(0x0a0605),.1,.13,.06,sd*.09,.1,.14,c);P('sph',MS(0x0a0605),.08,.12,.06,0,-.1,.14,c);
    esRim(g,.5);g.userData.c=c;g.userData.h=esHalo(g,0xfff07a,.32,.56,.56,.56,0,0,0,.6);return g},
   mv(s,dt){if(s.y>.95)s.y=damp(s.y,.9,1.4,dt)},
@@ -4557,17 +4635,17 @@ const ES={
   an(s,dt){const k=1+.1*Math.sin(s.t*14);s.m.userData.c.scale.set(1/k,k,1)},
   tr(s,dt){if(Math.random()<dt*esRate(9))SG.add({x:s.x+rnd(-.06,.06),y:s.y,z:s.z-.3,vx:0,vy:-.4,vz:-.5,life:.45,s0:.07,s1:0,c:CC(0xbff8e8),k:.8,scroll:0})},
   hit(s,ok){eFlash(s.x,.8,0,0xbff8e8,1.4,.15);sgSpark(s.x,.8,0,0xd8fff0,7,4);fx.ring(s.x,.06,0,0xbff8e8,1.4,.35);SND.es('h_splash',s.x,0);if(ok)stApply('buio',1.1)}},
- /* Strangoliana: baccello spinoso lanciato dalle fruste, gira su se stesso; chi viene colpito si ritrova le spine nella scocca */
- baccello:{sc:1.05,n:'Baccello spinoso',d:'Baccelli irti di spine scagliati dalle fruste: si piantano nella scocca e continuano a far male.',c:0xff3cac,
+ /* Dilago: baccello spinoso sputato dalla massa, gira su se stesso; chi viene colpito si ritrova le spine nella scocca */
+ baccello:{sc:1.05,n:'Baccello spinoso',d:'Baccelli irti di spine sputati dalla massa: si piantano nella scocca e continuano a far male.',c:0xff3cac,
   mk(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);P('sph',GLE(0x8ad62a),.3,.42,.3,0,0,0,c);P('sph',MS(0x2a3a20),.34,.18,.34,0,-.06,0,c);for(let i=0;i<6;i++){const a=i*1.047;P('cone',GLE(0xff3cac),.07,.22,.07,Math.cos(a)*.17,.05,Math.sin(a)*.17,c).rotation.set(Math.sin(a)*1.3,0,-Math.cos(a)*1.3)}
    esRim(g,.5);g.userData.c=c;g.userData.h=esHalo(g,0xff3cac,.3,.5,.5,.5,0,0,0,.8);return g},
   init(s){s.rs=rnd(6,10)},mv(s,dt){if(s.y>1)s.y=damp(s.y,.85,1.2,dt)},
   an(s,dt){s.m.userData.c.rotation.y+=dt*s.rs;s.m.userData.c.rotation.x=Math.sin(s.t*9)*.4},
   tr(s,dt){if(Math.random()<dt*esRate(8))SG.add({x:s.x,y:s.y,z:s.z-.2,vx:0,vy:-.3,vz:0,life:.35,s0:.05,s1:0,c:CC(Math.random()<.5?0xff3cac:0x8ad62a),k:.9,scroll:0})},
   hit(s,ok){eFlash(s.x,.8,0,0xff3cac,1.2,.12);sgSpark(s.x,.8,0,0x8ad62a,7,4);SND.es('h_prick',s.x,0);if(ok)stApply('spine',2.4,{dps:s.dmg*.05})}},
- /* Strangoliana: grumo d'inchiostro di linfa sputato dal sifone ad arco; dove cade lascia una pozza corrosiva */
- inchiostro:{n:'Inchiostro di linfa',d:'La Strangoliana gonfia il mantello e spruzza dal sifone grumi di linfa scura: dove cadono resta una pozza che corrode la corazza.',c:0x8ad62a,lobT:1,ex:1,
-  mk(){const g=new THREE.Group();P('sph',MS(0x1a2a12),.4,.36,.4,0,0,0,g);P('sph',GLE(0x8ad62a),.2,.2,.2,.08,.08,.12,g);esRim(g,.6);g.userData.h=esHalo(g,0x8ad62a,.35,.6,.6,.6,0,0,0);return g},
+ /* Dilago: pezzo vivo che si stacca dalla massa; dove cade lascia una pozza corrosiva */
+ inchiostro:{n:'Brandello vivo',d:'Dilago si divide e lancia pezzi di sé: dove cadono resta una pozza che corrode la corazza.',c:0x8ad62a,lobT:1,ex:1,
+  mk(){const g=new THREE.Group();P('sph',MS(0xff3cac),.46,.4,.46,0,0,0,g);P('sph',MS(0x4a1236),.24,.22,.24,-.16,.08,.08,g);P('sph',GLE(0xd8ff3c),.2,.2,.2,.1,.1,.14,g);esRim(g,.6);g.userData.h=esHalo(g,0x8ad62a,.35,.6,.6,.6,0,0,0);return g},
   an(s,dt){const k=1+.15*Math.sin(s.t*16);s.m.scale.set(k,1/k,k)},
   tr(s,dt){if(Math.random()<dt*esRate(12))fx.smoke(s.x,s.y,s.z,0x1a2a12,1,.35,{vy:-.2,life:.5,scroll:0})},
   land(s,hit){eFlash(s.x,.3,s.z,0x8ad62a,2,.2);for(let i=0;i<10;i++)fx.smoke(s.x+rnd(-.6,.6),.25,s.z+rnd(-.6,.6),0x1a2a12,1,.7,{vy:rnd(.5,1.5),life:.8,scroll:1});SND.es('h_acid',s.x,s.z);if(hit)stApply('acido',1.6,{ammo:5});esZone('acido',s.x,s.z,1,3.4,s.dmg)}},
@@ -6137,7 +6215,7 @@ function bxvStep(d){if(!BXV.ok||!BXV.m)return;BXV.t+=d;
    if(au>0)BXV.pitch=damp(BXV.pitch,BXV.P0,1.2,d)}}
  if(BXV.frz){BXV.yaw=BXV.frz.y;BXV.pitch=BXV.frz.p}
  const e=BXV.e,r=e.r;e.t+=d;e.chg=Math.pow(Math.max(0,Math.sin(BXV.t*1.3)),4);let yy=0;
- if(BXV.s)yy=BXV.s.an(e,d,0,2.5);else if(r.cdm)cdIdle(e,d);/* Caldera: animato anche qui */else yy=Math.sin(BXV.t*2)*.08;
+ if(BXV.s)yy=BXV.s.an(e,d,0,2.5);else if(r.dlB)dlPose(e,d,.12*Math.sin(BXV.t*.9),0,sat(Math.sin(BXV.t*.55)*2-.6)),r.ten.forEach((q,k)=>dlTen(e,k,1.9,.72));else if(r.cdm)cdIdle(e,d);/* Caldera: animato anche qui */else yy=Math.sin(BXV.t*2)*.08;
  
  BXV.m.position.y=BXV.oy+yy;BXV.piv.rotation.y=BXV.yaw;BXV.turn.rotation.y=BXV.yaw;BXV.ring.scale.setScalar(1+.04*Math.sin(BXV.t*3));
  bxCamAt(BXV.cam,BXV.pitch,BXV.f.ty);
@@ -6638,8 +6716,8 @@ const AXM={
 const BOSS=[
  {name:'Fameterna',sub:'Caduto per fame',minion:['scarabeo','sciame'],lane:[0xff6a00,0xffe23a],deb:[0x8a3a1a,0x5a2a12,0x2b2f36]},
  {name:'Candore',sub:'Caduto per troppa luce',minion:['sciame','scarabeo'],lane:[0x9ff3ff,0xffffff],deb:[0xdff6ff,0x9fd0f0,0x3f7ae0]},
- {name:'Strangoliana',sub:'Caduta per troppe evoluzioni',minion:['mantide','sporina'],lane:[0xd8ff3c,0xff3cac],deb:[0xff3cac,0x2a3a20,0xd8ff3c]},
- {name:'Caldera',sub:'Caduto nel buio',minion:['magmite','fenice'],lane:[0xff6a00,0xffee55],deb:[0x2a1a17,0xff6a00,0x4a3a3a]},
+ {name:'Dilago',sub:'Caduto per troppe evoluzioni',minion:['mantide','sporina'],lane:[0xd8ff3c,0xff3cac],deb:[0xff3cac,0x2a3a20,0xd8ff3c]},
+ {name:'Deriva',sub:'Andato alla deriva',minion:['magmite','fenice'],lane:[0xff6a00,0xffee55],deb:[0x2a1a17,0xff6a00,0x4a3a3a]},
  {name:'Numen',sub:'La stella che osserva',minion:['spettro','scarabeo'],lane:[0xff9a4a,0xf0e8ff],deb:[0xe8dcd0,0xff9a4a,0xb8a0ff]},
 ];
 const ARACC=[0xff6a00,0x9ff3ff,0xff3cac,0xffb000,0xffb08a];
@@ -6942,7 +7020,7 @@ function niIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u
 function niIntroEnd(e){const b=e.bs,r=e.r;b.st='idle';e.inv=false;b.ivis=1;e.m.visible=true;for(const q of r.pet)q.p.scale.setScalar(1);r.orb.scale.setScalar(1);r.base.scale.setScalar(1);r.op=0;b.pa=null;
  CIN.k=0;CIN.lk=0;AR.cin=0;AR.mk=null;window.removeEventListener('pointerdown',niTap);cinOn(false);bhArm(.1);b.cd=bhDur(b.imp)+.3;SV.niN=(SV.niN||0)+1;save();b.iq=null;
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>bsModName(m)+': '+bsModText(m)).join(' · '),'warn')},900)}
-/* IL RITO DELLA PALUDE — ingresso della Strangoliana (Persona), senza testo. Tono rituale, tribale; orologio proprio b.ct in tempo reale.
+/* IL RITO DELLA PALUDE — ingresso della Dilago (Persona), senza testo. Tono rituale, tribale; orologio proprio b.ct in tempo reale.
    0 LA GIUNGLA TACE: bande, la musica si spegne; dagli alberi si alzano in volo gli uccelli, gridano e spariscono, poi silenzio. Camera bassa dietro il rover.
    1 I TAMBURI: stacco su un campo alto. Tamburi rituali sempre piu' in fretta: a ogni colpo una frusta di liana sfonda la palude e si drizza verso il cielo.
    2 LA DANZA: stacco basso tra le liane, che ondeggiano tutte insieme come in una danza; la palude ribolle, un sonaglio di semi.
@@ -6963,8 +7041,8 @@ function vrIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u
  const rd=dt/Math.max(.05,timeScale);b.ct+=rd;if(window.__vrT!=null)b.ct=window.__vrT;const t=b.ct;R.inv=Math.max(R.inv||0,.5);
  const sap=imp?0x8a0010:0xd8ff3c,mud=0x2a4a14;
  /* colpi di tamburo: una liana sfonda la palude */while(b.beatN<8&&t>=b.tb[b.beatN]){const i=b.beatN++;b.ivis=1;SND.ar('vrDrum',0,i);trauma=Math.max(trauma,.1+i*.025);
-  const k=VRO[i],a=r.ten[k].a,x=Math.sin(a)*1.5,z=-16+Math.cos(a)*1.45;fx.smoke(x,.2,z,0x3a5a1a,6,.9,{vy:rnd(1.5,3.5),life:.8,scroll:0});
-  for(let j=0;j<(SV.fx?14:7);j++)SG.add({x:x+rnd(-.4,.4),y:.3,z:z+rnd(-.4,.4),vx:rnd(-2,2),vy:rnd(4,8),vz:rnd(-2,2),g:-16,life:rnd(.5,.8),s0:rnd(.05,.1),s1:0,c:CC(Math.random()<.5?sap:0x9fe060),k:.9,scroll:0});fx.ring(x,.05,z,0x9fe060,1.6,.5)}
+  const k=VRO[i],a=r.ten[k].a+e.t*.12,x=Math.sin(a)*6.4,z=-16+Math.cos(a)*6;fx.smoke(x,.2,z,0x4a1236,6,.9,{vy:rnd(1.5,3.5),life:.8,scroll:0});
+  for(let j=0;j<(SV.fx?14:7);j++)SG.add({x:x+rnd(-.4,.4),y:.3,z:z+rnd(-.4,.4),vx:rnd(-2,2),vy:rnd(4,8),vz:rnd(-2,2),g:-16,life:rnd(.5,.8),s0:rnd(.05,.1),s1:0,c:CC(Math.random()<.5?sap:0xff3cac),k:.9,scroll:0});fx.ring(x,.05,z,0xff3cac,2.2,.5)}
  if(t<q.GT){/* 0 LA GIUNGLA TACE */const u=t/q.GT;CIN.k=ss(Math.min(1,t/.8));CIN.lk=.55*CIN.k;AR.mk=Math.max(0,1-t/.7);
   CIN.p.set(R.x*.4,1.9,7.4);CIN.l.set(R.x*.15,2.6,-14);CIN.f=58;
   if(t>.2&&once('birds')){SND.ar('vrHush',0);for(let i=0;i<(SV.fx?44:22);i++){const sd=Math.random()<.5?-1:1;fx.debris(sd*rnd(3.4,6),rnd(2.4,5),rnd(-30,-9),[0x6a8a2a,0x9fe060,0x3c9a2a],1,3,.17,{g:-3.5,vx:sd*rnd(1,3),vr:rnd(-20,20),life:rnd(1.4,2),bounce:0,scroll:0,sq:[1.8,.25,.7]})}
@@ -6998,7 +7076,7 @@ function vrIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u
   if(u>.55&&once('band'))cinOn(false);
   if(t>=q.GR)vrIntroEnd(e)}
  return 0}
-function vrIntroEnd(e){const b=e.bs,r=e.r;b.st='idle';e.inv=false;b.ivis=1;e.m.visible=true;r.mant.position.y=1.15;r.mant.scale.setScalar(1);for(const tn of r.ten)tn.segs[0].parent.position.y=.3;b.ta=null;
+function vrIntroEnd(e){const b=e.bs,r=e.r;b.st='idle';e.inv=false;b.ivis=1;e.m.visible=true;r.mant.position.y=1.15;r.mant.visible=true;b.ta=null;
  CIN.k=0;CIN.lk=0;AR.cin=0;AR.mk=null;window.removeEventListener('pointerdown',vrTap);cinOn(false);bhArm(.1);b.cd=bhDur(b.imp)+.3;SV.vrN=(SV.vrN||0)+1;save();b.iq=null;
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>bsModName(m)+': '+bsModText(m)).join(' · '),'warn')},900)}
 /* IL RISVEGLIO DI CALDERA — ingresso del drago di Favilla, senza testo. Horror: attese lunghe, scatti improvvisi, movimenti a strappi; niente voci ne' cori.
@@ -7137,23 +7215,7 @@ function bsBuild(t,g0,b,dk,mid,r,d){const pl=+t.slice(4),acc=GL(d.acc).clone(),g
   for(let k=0;k<6;k++){const a=k*Math.PI/3;P('oct',k%2?MS(0x9fd0f0):MS(0xe6f6ff),.3,.8,.3,Math.cos(a)*1.7,0,Math.sin(a)*1.7,r.base).rotation.z=.25}
   r.coreH=esHalo(r.body,0x9ff3ff,.6,2.1,2.1,2.1,.7,-.05,0,0);r.coreH.userData.i=.05;delete r.body.userData.sgl;SG.ext.push(r.coreH)}
  else if(pl===2){
-  /* Strangoliana: polpo vegetale nella palude. r.mant mantello a bulbo di foglie (respira, si gonfia), r.eye occhio a fessura con palpebre di foglia
-     (r.lids), r.siph sifone, r.ten 8 fruste di liana (catene di 7 segmenti con foglie e ventose rosa), r.core occhio luminoso */
-  const vine=MS(0x6a8a2a),vdk=MS(0x3a5a1a),leaf=M(0x3c9a2a),lf2=M(0x1f5a18),pink=MS(0xff3cac);
-  P('cyl',M(0x2a4a14),5.4,.03,5.4,0,.015,0,g);P('cyl',MS(0x1a2a12),4.2,.04,4.2,0,.02,0,g);for(let k=0;k<6;k++){const a=k*1.05+.4;P('cyl',leaf,.7,.03,.7,Math.cos(a)*2.4,.04,Math.sin(a)*2.2,g)}
-  r.mant=new THREE.Group();r.mant.position.y=1.15;g.add(r.mant);
-  P('sph',b,2.3,2.5,2.2,0,1.1,-.15,r.mant);P('sph',vdk,2.4,1.1,2.3,0,.2,-.1,r.mant);
-  for(let k=0;k<10;k++){const a=k*.628,y=.5+(k%2)*.75;const l=P('oct',k%3?leaf:lf2,.9,.08,1.7,Math.cos(a)*1.02,y,Math.sin(a)*.98,r.mant);l.rotation.set(0,-a+Math.PI/2,0);l.rotateX(-1.05)}
-  for(let k=0;k<5;k++){const a=k*1.257;const l=P('oct',k%2?leaf:pink,.45,.06,1.1,Math.cos(a)*.35,2.35,Math.sin(a)*.35-.15,r.mant);l.rotation.set(0,-a+Math.PI/2,0);l.rotateX(-.5)}
-  for(let k=0;k<4;k++){const a=k*1.57+.8;P('box',MS(0xff3cac),.05,1.3,.05,Math.cos(a)*1.13,1.3,Math.sin(a)*1.08-.15,r.mant).rotation.z=Math.cos(a)*.35}
-  r.eye=new THREE.Group();r.eye.position.set(0,1.05,.95);r.mant.add(r.eye);P('sph',MS(0xb8c870),.95,.7,.5,0,0,0,r.eye);r.core=P('sph',MS(0xd8ff3c),.62,.5,.32,0,0,.1,r.eye);P('box',MS(0x0a0605),.5,.13,.1,0,0,.26,r.eye);P('sph',MS(0x0a0605),.12,.12,.08,0,0,.27,r.eye);
-  r.lids=[1,-1].map(sd=>{const l=P('oct',lf2,1.15,.12,.75,0,sd*.3,.05,r.eye);l.rotation.x=sd*.2;return l});
-  r.siph=P('cyl6',vdk,.32,.7,.32,.85,.75,.55,r.mant);r.siph.rotation.set(1.1,0,-.5);P('cyl6',pink,.22,.08,.22,1.03,.98,.82,r.mant).rotation.set(1.1,0,-.5);
-  r.ten=[];for(let k=0;k<8;k++){const a=k*.785+.39,tg=new THREE.Group();tg.position.set(Math.sin(a)*1.05,.3,Math.cos(a)*1.0);tg.rotation.y=a;g.add(tg);let par=tg;const segs=[];
-   for(let j=0;j<7;j++){const sg=new THREE.Group();sg.position.z=j?.56:0;sg.userData.b0=j?(j>4?-.38:.1):-.4;/* stese sulla palude, punta arricciata */sg.rotation.x=sg.userData.b0;par.add(sg);const w=.46-j*.05;
-    P('cyl6',j%2?vine:vdk,w,.6,w,0,0,.28,sg).rotation.x=Math.PI/2;if(j%2===0&&j<6)P('sph',pink,w*.45,w*.3,w*.45,0,-w*.42,.22,sg);
-    if(j%2===1){const l=P('oct',j%4===1?leaf:lf2,.42,.05,.7,(k%2?.22:-.22),.06,.24,sg);l.rotation.set(0,k%2?.5:-.5,k%2?-.6:.6)}segs.push(sg);par=sg}
-   P('cone',pink,.12,.36,.12,0,0,.56,par).rotation.x=Math.PI/2;r.ten.push({segs,a,front:Math.abs(Math.sin(a))<.6&&Math.cos(a)>0})}}
+  /* Dilago: tutto in src_dilago.js */dlBuild(r,g,b)}
  else if(pl===3){
   /* Caldera (3.5.0): il pozzo resta qui, il drago e' il modello dell'utente (cdBuild in src_caldera.js) */
   const ob=M(0x3a2420,{emissive:0x2a0c06,emissiveIntensity:.6,roughness:.85,metalness:.04}),blk=MS(0x0a0605),lav=GL(0xff6a00);let sd0=11;const rr=()=>(sd0=(sd0*16807)%2147483647)/2147483647;
@@ -7326,7 +7388,7 @@ function nuAnim(e,dt,yy){const r=e.r,B=e.boss;r.ring.rotation.z+=dt*4;e.m.rotati
  if(B&&!B.dead){const dx=B.x-e.x,dz=B.z-e.z,dy=(B.y+2.5)-yy,l=Math.hypot(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2);r.beam.scale.set(.08,.08,l);r.beam.lookAt(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2)}return yy}
 function bsSpawn(e){const pl=+e.type.slice(4);if(SND.bossPl)SND.bossPl(pl);/* voce del boss: timbro del suo mondo (audio.js bossVoice) */e.bs={pl,st:'enter',t:0,cd:1.4,ph:1,seq:0,q:[],lanes:[],tt:0,t0:1};e.inv=true;e.z=-46;e.x=e.bx=0;AR.boss=e;const vt0=bsVariant(e);if(e.r.cdm)cdLook(e.r,e.bs);{/* bestiario: varianti viste di questo boss (SV.bxv) */const o=(SV.bxv||(SV.bxv={}))['boss'+pl]||(SV.bxv['boss'+pl]={});for(const m of e.bs.mods)o[m]=1;if(e.bs.imp)o.imp=1}const vt=e.bs.imp?$t('Asceso','Ascended')+(vt0?' · '+vt0:''):vt0;e.bs.vt=vt;{const k=Math.min(2,run.boss||0);e.hp*=[1.85,1.75,1.6][k]*(e.bs.imp?1.45:1);e.hp0=e.hp;e.bs.Tn=[40,46,52][k]}bsArmorInit(e);
  ui('bossN').textContent=BOSS[pl].name;ui('bossS').textContent=vt||BOSS[pl].sub;ui('bossH').classList.toggle('var',!!vt);ui('bossH').classList.toggle('imp',!!e.bs.imp);ui('bossH').classList.remove('p2');AR.bhp=1;AR.btr=1;bhArm(-1);
- shake(.2);if(pl===4){/* Numen: cinematica d'ingresso (vsIntro) */const r=e.r;r.skyK=1;r.skyL=-1;r.eo=0;r.eoL=0;r.part=0;r.lift=0;r.hwC=0;r.hcC=0;e.bs.cs=null;e.bs.hgX=null;vsIntroStart(e)}else if(pl===0)wfIntroStart(e);else if(pl===1)niIntroStart(e);else if(pl===2)vrIntroStart(e);else if(pl===3)dsIntroStart(e);/* Caldera: cinematica d'ingresso (dsIntro) *//* Strangoliana: cinematica d'ingresso (vrIntro) *//* Candore: cinematica d'ingresso (niIntro) *//* Fameterna: cinematica d'ingresso (wfIntro) */else{SND.ar('bossRise',0);fx.portal(0,2,-40,ARACC[pl],1.2)}}
+ shake(.2);if(pl===4){/* Numen: cinematica d'ingresso (vsIntro) */const r=e.r;r.skyK=1;r.skyL=-1;r.eo=0;r.eoL=0;r.part=0;r.lift=0;r.hwC=0;r.hcC=0;e.bs.cs=null;e.bs.hgX=null;vsIntroStart(e)}else if(pl===0)wfIntroStart(e);else if(pl===1)niIntroStart(e);else if(pl===2)vrIntroStart(e);else if(pl===3)dsIntroStart(e);/* Caldera: cinematica d'ingresso (dsIntro) *//* Dilago: cinematica d'ingresso (vrIntro) *//* Candore: cinematica d'ingresso (niIntro) *//* Fameterna: cinematica d'ingresso (wfIntro) */else{SND.ar('bossRise',0);fx.portal(0,2,-40,ARACC[pl],1.2)}}
 function bsBeh(e,dt,vz){const b=e.bs,d=e.d,B=BOSS[b.pl];b.t+=dt;
  for(let i=b.q.length-1;i>=0;i--){b.q[i].t-=dt;if(b.q[i].t<=0){const f=b.q[i].f;b.q.splice(i,1);f()}}
  sgCapTick(b,dt);if(b.st==='firma')return sgTick(e,dt);
@@ -7354,30 +7416,8 @@ function bsBeh(e,dt,vz){const b=e.bs,d=e.d,B=BOSS[b.pl];b.t+=dt;
   if(b.tt<=0){e.tchg=0;bsExec(e)}}
  else if(b.st==='rec'){b.tt-=dt;if(b.tt<=0){b.st='idle';b.dash=0;b.cd=(b.ph>1?rnd(.7,1.2):rnd(1.3,2))*(bsHas(b,'rabbioso')?.75:1)*(b.imp?.7:1)}}
  return 0}
-/* --- Strangoliana: fruste di liana che si abbattono sulle corsie e radici che si chiudono sotto il rover --- */
-const VL=[];
-function vlMk(){const g=new THREE.Group(),v=MS(0x4a5a1a),dk=MS(0x2a3a20),lf=M(0x3c9a2a),pk=MS(0xff3cac),seg=[];for(let i=0;i<16;i++){const sg=new THREE.Group();g.add(sg);const w=.42-i*.017;
-  P('cyl6',i%2?v:dk,w,1.12,w,0,0,0,sg).rotation.x=Math.PI/2;if(i%3===1){const l=P('oct',lf,.42,.05,.75,.25,.08,0,sg);l.rotation.set(0,.4,-.6)}if(i%2===0)P('sph',pk,w*.5,w*.3,w*.5,0,-w*.4,0,sg);seg.push(sg)}
- P('cone',pk,.14,.4,.14,0,0,.7,seg[15]).rotation.x=Math.PI/2;g.userData.seg=seg;return g}
-function vineLash(x,e,d,delay){VL.push({x,z0:e.z+1.6,t:-delay,d,m:null,hit:0,e})}
-function vgMk(){const g=new THREE.Group(),c=[];P('cyl',MS(0x2a3a20),1.9,.04,1.9,0,.02,0,g);for(let i=0;i<7;i++){const a=i*.9,t=new THREE.Group();t.position.set(Math.cos(a)*.95,0,Math.sin(a)*.95);t.rotation.y=-a;g.add(t);
-  P('cone',MS(0x4a5a1a),.22,1.4,.22,0,.7,0,t);P('cone',MS(0xff3cac),.08,.3,.08,0,1.45,0,t);P('oct',M(0x3c9a2a),.3,.04,.5,0,.5,.1,t).rotation.x=.6;c.push(t)}g.userData.c=c;return g}
-const VG=[];function vineGrab(x,d,delay){VG.push({x,z:-.4,t:-delay,d,m:null,hit:0,w:null})}
-function vineTick(dt){
- for(let i=VL.length-1;i>=0;i--){const o=VL[i];o.t+=dt;if(o.t<0)continue;if(!o.m){o.m=get('vlash',vlMk);o.m.position.set(0,0,0)}
-  const seg=o.m.userData.seg,L=o.z0-(-.6)>0?0:0,len=2.2-o.z0,dz=(Math.abs(o.z0)+1.2)/16,t=o.t,sl=Math.min(1,t/.32),ret=t>.9?Math.min(1,(t-.9)/.5):0;
-  for(let j=0;j<16;j++){const u=j/15,z=o.z0+u*(-o.z0+1.2)*(1-ret*.95),lag=clamp(sl*1.6-u*.6,0,1),y=(1-lag)*(3.2*Math.sin(u*Math.PI*.9)+1.2*(1-u))+.18+ret*u*.3;seg[j].position.set(o.x+Math.sin(u*9+t*6)*.06*(1-lag),y,z);seg[j].rotation.set(-(1-lag)*1.1*(1-u),0,Math.sin(u*7)*.1);seg[j].scale.set(1,1,dz*16/(1.12*16)*1.05)}
-  if(!o.hit&&sl>=1){o.hit=1;shake(.32);fovKick=2;SND.boom(o.x,-1,.8,false);HAPT.play([18,30,12]);for(let k=0;k<10;k++){const z=lerp(o.z0,1,k/9);fx.smoke(o.x+rnd(-.5,.5),.2,z,0x2a3a20,1,.6,{vy:rnd(.5,1.5),life:.6,scroll:0});if(k%3===0)SG.add({x:o.x,y:.3,z,vx:rnd(-2,2),vy:rnd(1,3),vz:0,g:9,life:.5,s0:.08,s1:0,c:CC(0x8ad62a),k:1,scroll:0})}
-   if(!dying&&Math.abs(R.x-o.x)<.95){if(hurt(o.d.dmg*.9,false)>0)esKnock(o.x,.9)}}
-  if(t>1.45){put('vlash',o.m);VL.splice(i,1)}}
- for(let i=VG.length-1;i>=0;i--){const o=VG[i];o.t+=dt;if(o.t<0)continue;if(!o.m){o.m=get('vgrab',vgMk);o.m.position.set(o.x,0,o.z);o.w=get('vgring',()=>{const r=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false}));r.rotation.x=Math.PI/2;return r});o.w.position.set(o.x,.06,o.z);o.w.scale.set(2.2,2.2,.5);SND.es('lock',o.x,o.z)}
-  const t=o.t,c=o.m.userData.c,pre=.8;o.w.visible=t<pre+.1;o.w.material.opacity=.35+.4*Math.abs(Math.sin(t*14));
-  const up=t<pre?t/pre*.25:t<pre+.12?.25+(t-pre)/.12*.75:t<pre+.8?1:Math.max(0,1-(t-pre-.8)/.4),cl=t<pre?0:Math.min(1,(t-pre)/.18);
-  c.forEach((q,k)=>{q.scale.set(1,up,1);q.rotation.z=-cl*.85;q.position.y=-.2+up*.2});
-  if(t<pre&&Math.random()<dt*25)fx.smoke(o.x+rnd(-.9,.9),.1,o.z+rnd(-.9,.9),0x2a3a20,1,.35,{vy:.8,life:.4,scroll:0});
-  if(!o.hit&&t>=pre+.1){o.hit=1;shake(.2);SND.es('h_goo',o.x,o.z);if(!dying&&Math.abs(R.x-o.x)<1.05){if(hurt(o.d.dmg*.6,false)>0)stApply('visco',2.4)}}
-  if(t>pre+1.25){put('vgrab',o.m);put('vgring',o.w);VG.splice(i,1)}}}
-function vineClear(){for(const o of VL)if(o.m)put('vlash',o.m);for(const o of VG){if(o.m)put('vgrab',o.m);if(o.w)put('vgring',o.w)}VL.length=VG.length=0}
+/* --- Dilago: fruste di liana che si abbattono sulle corsie e radici che si chiudono sotto il rover --- */
+
 /* --- Fameterna: gobbe di sabbia che corrono lungo una corsia e trivella che erutta alla fine --- */
 const WM=[];
 function wmMk(){const g=new THREE.Group(),sand=MS(0xc47a40);P('sph',sand,1.7,.6,2.3,0,0,0,g);P('sph',MS(0xa8662f),1.1,.42,1.5,0,.12,-.35,g);
@@ -7443,9 +7483,9 @@ function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],mx=e.x,my=e.y+(d.my||2),mz=e.
   PP.ca=Math.max(PP.ca,.6);fovKick=2.5;SND.ar('bossCall',e.x);b.tt=W*.5+.5}
  else if(b.atk==='heart'){/* il cuore batte tre volte: a ogni battito un'onda e pozze di lava davanti al rover */const N=b.ph>1?4:3;for(let k=0;k<N;k++)b.q.push({t:k*.55,f:()=>{if(e.dead)return;b.hbt=1;const w=e.r.core.matrixWorld.elements;fx.ring(w[12],.2,w[14],0xff6a00,6,.6);eFlash(w[12],w[13],w[14],0xff6a00,3,.2);shake(.18);SND.ar('bossSlam3',e.x);HAPT.play([20,40,12]);
    for(let j=0;j<2;j++){const x=j?R.x:LANES[rint(0,4)],z=rnd(-6,-2.5);esZone('lava',x,z,.95,3.2,d.dmg*.4);for(let q=0;q<6;q++)SG.add({x,y:.3,z,vx:rnd(-2,2),vy:rnd(2,4),vz:rnd(-1,1),g:10,life:.6,s0:.08,s1:0,c:CC(0xff9a2f),k:1.2,scroll:0})}}});b.tt=N*.55+.5}
- else if(b.atk==='whip'){/* Strangoliana: una frusta di liana si abbatte su ogni corsia segnata, dal boss fino al rover */arWarnHide();b.lanes.forEach((x,i)=>vineLash(x,e,d,i*.12));e.pu=1.2;b.tt=1.1;SND.ar('bossSlam2',e.x)}
- else if(b.atk==='grab'){/* radici che spuntano sotto il rover e si chiudono: INVISCHIATO; in furia una seconda trappola sulla corsia vicina */vineGrab(R.x,d,0);if(b.ph>1)vineGrab(clamp(R.x+(Math.random()<.5?-1.7:1.7),-XMAX,XMAX),d,.45);b.tt=1.3}
- else if(b.atk==='ink'){/* mantello gonfio: il sifone spruzza grumi d'inchiostro ad arco sulle corsie */const n=b.ph>1?5:4,w=e.r.siph.matrixWorld.elements;for(let k=0;k<n;k++)b.q.push({t:k*.12,f:()=>{if(e.dead)return;const s2=esFire('inchiostro',w[12],w[13],w[14]+.3,{dmg:d.dmg*.55});esLob(s2,k===0?R.x:rnd(-XMAX,XMAX),rnd(-2.5,.5),1.05,3.2);eFlash(w[12],w[13],w[14],0x8ad62a,1,.12);fx.smoke(w[12],w[13],w[14],0x1a2a12,2,.5,{vy:1,life:.6,scroll:0})}});SND.ar('bossShot',e.x);b.tt=1.2}
+ else if(b.atk==='whip'){/* Dilago: si scioglie e allaga le corsie segnate, fino al rover */arWarnHide();b.lanes.forEach((x,i)=>dlFlow(x,e,d,i*.14));e.pu=1.2;b.tt=1.25;SND.ar('bossSlam2',e.x)}
+ else if(b.atk==='grab'){/* contagio: macchie che inseguono il rover una dopo l'altra */const n=b.ph>1?5:3,pre=b.ph>1?.66:.8;dlSpot(R.x,n,d,pre);b.tt=n*pre*.95+.3}
+ else if(b.atk==='ink'){/* si divide: pezzi vivi lanciati ad arco sulle corsie, dove cadono resta una pozza */const n=b.ph>1?6:4,w=e.r.siph.matrixWorld.elements;for(let k=0;k<n;k++)b.q.push({t:k*.13,f:()=>{if(e.dead)return;const s2=esFire('inchiostro',w[12]+rnd(-.8,.8),w[13],w[14]+.3,{dmg:d.dmg*.55});esLob(s2,k===0?R.x:rnd(-XMAX,XMAX),rnd(-2.5,.5),1.05,3.6);eFlash(w[12],w[13],w[14],0xff3cac,1.2,.12);fx.smoke(w[12],w[13],w[14],0x4a1236,2,.5,{vy:1,life:.6,scroll:0})}});SND.ar('bossShot',e.x);b.tt=1.3}
  else if(b.atk==='grind'){/* Fameterna: aspira (il rover viene tirato verso la sua corsia) e sputa ferraglia tritata, vedi bsBeh */b.grind=b.ph>1?2.6:2.1;b.gT=.25;e.pu=1;SND.ar('bossCharge',e.x,b.grind);b.tt=b.grind+.4}
  else if(b.atk==='burrow'){/* Fameterna: si inabissa, una gobba di sabbia corre lungo la corsia e alla fine erutta la trivella (wormTick) */const T=b.ph>1?1.05:1.3,gap=.35;b.sub=1;e.inv=true;
   b.lanes.forEach((x,i)=>wormMound(x,e.z+2.5,T,i*gap,d));const end=T+(b.lanes.length-1)*gap+1;b.q.push({t:end,f:()=>{b.sub=0;e.inv=false;shake(.25);fovKick=2;SND.ar('bossRise',e.x);for(let k=0;k<10;k++)fx.smoke(e.x+rnd(-2.5,2.5),.3,e.z+rnd(-1.5,1.5),PL.dust,1,1.4,{scroll:0})}});b.tt=end+.5;SND.ar('bossSlam0',e.x)}
@@ -7495,20 +7535,7 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(b&&b.sdy)yy
   r.coreH.userData.i=.04+o*.8+(tele&&bm?c*.5:0)+(b.spin>0?.25:0);
   if(tele&&bm&&Math.random()<dt*40){const w=r.body.matrixWorld.elements,a=rnd(0,6.28),rr=rnd(2.4,3.4),dx=Math.cos(a)*rr,dy=rnd(-1.4,1.4),dz=Math.sin(a)*rr*.6;
    SG.add({x:w[12]+dx,y:w[13]+dy,z:w[14]+dz,vx:-dx/.32,vy:-dy/.32,vz:-dz/.32,life:.32,s0:.06,s1:.02,c:CC(0xdff6ff),k:1.2,scroll:0})}}
- else if(b.pl===2){/* Strangoliana: fruste che ondeggiano come tentacoli, quelle davanti si alzano per la frustata, mantello che respira e si gonfia per l'inchiostro */
-  if(b.st==='enter'&&b.iq){/* ingresso cinematico (vrIntro): mantello sommerso b.idep, gonfio b.iinf, palpebre b.ilid, liane che sfondano la palude (b.ta: t0 salita, sl abbattuta) */e.m.visible=!!b.ivis;const t=b.ct,inf=b.iinf;
-   r.mant.position.y=1.15-b.idep;r.mant.scale.set(1+.04*Math.sin(e.t*2)+inf*.24,1+.05*Math.sin(e.t*2+1)+inf*.14,1+.04*Math.sin(e.t*2)+inf*.24);r.mant.rotation.y=Math.sin(e.t*.6)*.08;
-   r.eye.rotation.y=damp(r.eye.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z),-.5,.5),4,dt);const op=.32*b.ilid;r.lids[0].position.y=op;r.lids[1].position.y=-op;
-   r.ten.forEach((tn,k)=>{const a=b.ta&&b.ta[k],tg=tn.segs[0].parent;let st=0,dep=0;if(a){const u=(t-a.t0)/a.d;dep=u<=0?VRD:u<1?VRD*(1-E.outC(u)):0;st=1;const v=(t-a.sl)/.2;if(v>0)st=v<1?1-v*v:0;if(Math.cos(tn.a)>.2)st*=1-(b.ibow||0)}
-    tg.position.y=.3-dep;const sw=Math.sin(t*2.6)*.32,sw2=Math.sin(t*2.1+k*.3)*.12;
-    tn.segs.forEach((sg,j)=>{const rest=sg.userData.b0+Math.sin(e.t*2.2-j*.8+k)*.12*(j?1:.3),up=j===0?-1.42:j<5?.05+Math.sin(t*3-j*.7+k)*.08:-.32;sg.rotation.x=lerp(rest,up,st);sg.rotation.y=lerp(Math.sin(e.t*1.6-j*.6+k*1.7)*.16,sw*(j/6)+sw2,st)})});
-   return yy}
-  const tl=b.st==='tele',wh=b.atk==='whip',gb=b.atk==='grab',ik=b.atk==='ink';const inf=tl&&ik?c:b.st==='rec'&&ik?Math.max(0,b.tt-.4):0;
-  r.mant.scale.set(1+.04*Math.sin(e.t*2)+inf*.22,1+.05*Math.sin(e.t*2+1)+inf*.12,1+.04*Math.sin(e.t*2)+inf*.22);r.mant.rotation.y=Math.sin(e.t*.6)*.08;
-  r.eye.rotation.y=damp(r.eye.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z),-.5,.5),4,dt);const bl=(e.t%3.4)<.14||tl&&gb?1:0,op=.32*(1-bl);r.lids[0].position.y=op;r.lids[1].position.y=-op;
-  const rise=tl&&wh?c:b.st==='rec'&&wh?-Math.max(0,(b.tt-.5)*1.4):0;
-  r.ten.forEach((t,k)=>{const fr=t.front;t.segs.forEach((sg,j)=>{let x=sg.userData.b0+Math.sin(e.t*2.2-j*.8+k)*.12*(j?1:.3);if(gb&&tl)x+=j?.18:.25;if(fr&&j>0)x+=-rise*.32;if(fr&&j===0)x-=rise*.9;sg.rotation.x=x;sg.rotation.y=Math.sin(e.t*1.6-j*.6+k*1.7)*.16})});
-  if(tl&&gb&&Math.random()<dt*20)fx.smoke(R.x+rnd(-.6,.6),.15,rnd(-1.2,0),0x2a3a20,1,.4,{vy:rnd(.6,1.4),life:.5,scroll:0})}
+ else if(b.pl===2){/* Dilago: tutto in src_dilago.js */dlAnim(e,dt);if(b.st==='enter'&&b.iq)return yy}
  else if(b.pl===3){/* Caldera: tutto in src_caldera.js */if(b.st==='enter'&&b.iq)e.m.scale.multiplyScalar(b.ipit);cdAnim(e,dt)}
  else{/* Numen: fluttua sopra il mare; l'anello gira piano, i petali respirano, gli occhi sbattono fuori tempo, il grande occhio segue il rover,
      le lame si alzano prima che i filamenti ricadano, le zampe restano piantate nel mare e si chiudono a tenaglia sull'artiglio */
@@ -7553,7 +7580,7 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(b&&b.sdy)yy
   if(pu>.96&&!b.ipk){b.ipk=1;const w=r.xImp.matrixWorld.elements;fx.ring(w[12],w[13],w[14],0x8a0010,4.6,.9);SG.cross(w[12],w[13],w[14],0xb0001a,ph2?4.2:3,.22,.45,.55)}else if(pu<.5)b.ipk=0}
  if(ph2&&Math.random()<dt*12)FXG.add({x:e.x+rnd(-1.6,1.6),y:rnd(.5,3.5),z:e.z+rnd(-1,1),vx:0,vy:rnd(1,2),vz:0,life:.5,s0:.12,s1:0,c:CC(ARACC[b.pl]),scroll:0});
  return yy}
-function bsDie(e){const b=e.bs,B=BOSS[b.pl];AR.boss=null;sgClear();PT.dimT=1;b.sdy=0;if(b.pl===3)cdDie(e);baHUD(null);arWarnHide();wormClear();vineClear();vfClear();b.cs=null;b.hw=b.hc=0;
+function bsDie(e){const b=e.bs,B=BOSS[b.pl];AR.boss=null;sgClear();PT.dimT=1;b.sdy=0;if(b.pl===3)cdDie(e);else if(b.pl===2)dlDie(e);baHUD(null);arWarnHide();wormClear();dlClear();vfClear();b.cs=null;b.hw=b.hc=0;
  if(b.pl===4){/* Numen: la porcellana va in pezzi, la stella sale e si spegne */const w=e.r.star.matrixWorld.elements;SG.cross(w[12],w[13],w[14],0x37e0ff,16,.7,2.4,2);SG.cross(w[12],w[13],w[14],0xffffff,8,.3,1.8,1.8);SND.ar('vsDie',e.x);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(e.x,.3+k*.8,e.z,0xd8fff0,7+k*3,1),k*180)}b.grind=0;ui('bossH').hidden=true;b.q.length=0;
  AR.chain={x:e.x,z:e.z,n:12,t:0,pl:b.pl,imp:b.imp};AR.slowT=performance.now()+1100;timeScale=.3;SND.ar('bossDie',e.x);flashScreen('#ffffff',.8,.6);shake(.5);hitstop=.12;HAPT.bossBlow();
  for(const o of enemies)if(!o.dead&&!o.d.boss&&!o.d.crate)killE(o,null);for(const q of eshots)put(q.k,q.m);eshots.length=0;
@@ -7590,12 +7617,12 @@ function arTick(dt){
  if(AR.slowT&&performance.now()>AR.slowT){AR.slowT=0;if(!dying)timeScale=1}
  if(phase==='arena'&&arena&&!dying&&state==='play'){
   if(!AR.boss&&!arena.bd&&arena.pause<=0&&arena.wave>0){AR.hzT-=dt;if(AR.hzT<=0){AR.hzT=rnd(3.4,5.6)/(1+.1*cycle);arHazard(Math.random()<.6?R.x:LANES[rint(0,4)],0)}}}
- arHzUpd(dt);if(CD.fall)cdFall(dt);wormTick(dt);vineTick(dt);vfTick(dt);arBossUI(dt);
+ arHzUpd(dt);if(CD.fall)cdFall(dt);wormTick(dt);dlTick(dt);vfTick(dt);arBossUI(dt);
  const c=AR.chain;if(c){c.t+=dt;if(c.t>=.11){c.t=0;c.n--;const x=c.x+rnd(-2,2),y=rnd(.5,3.5),z=c.z+rnd(-1.2,1.2),k=rnd(.6,1.2);explode(x,y,z,pick(BOSS[c.pl].lane),k,{debris:BOSS[c.pl].deb});SND.boom(x,z,1,true);shake(.12);if(c.n>0)HAPT.bossPop((k-.6)/.6);
    if(c.n<=0){AR.chain=null;explode(c.x,1.5,c.z,ARACC[c.pl],2,{debris:BOSS[c.pl].deb});fx.ring(c.x,.06,c.z,0xffffff,9,.7);fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
     banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.pl===4){/* la stella sconfitta (3.17.0, richiesta utente): enorme stella ciano a quattro punte sopra l'oceano, il colore del rover */const L=c.imp?30:22;SG.cross(c.x,6,c.z,0x00b8ff,L,1.8,3.6,1.5);SG.cross(c.x,6,c.z,0x37e0ff,L*.7,1.1,3.4,1.8);SG.cross(c.x,6,c.z,0xffffff,L*.45,.6,3,2);SG.flash(c.x,6,c.z+.2,0xc8f6ff,5,.8);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,.1,c.z,k%2?0xb8a0ff:0x37e0ff,9+k*5,1.4),k*220)}if(c.imp){impUnlock();/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */{const V=c.pl===4;if(!V){SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4)}flashScreen(V?'#c8f6ff':'#3a0004',.55,1)}for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
 }
-function arClear(){sgClear();cdFallEnd();wormClear();vineClear();vfClear();vsSky(1);if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
+function arClear(){sgClear();cdFallEnd();wormClear();dlClear();vfClear();vsSky(1);if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
 function arRings(){vsRings();for(const h of AR.hz){if(h.t<0)continue;const u=h.u||0,bl=Math.abs(Math.sin(u*u*Math.PI*7))>.35;ring(h.x,h.z,1.1*(1.25-.25*u),0xff2a2a);if(bl||u>.8)ring(h.x,h.z,1.32*(1.25-.25*u),0xff2a2a);ring(h.x,h.z,Math.max(.08,1.05*u),0xff2a2a);warnAt(h.x,1.35+Math.sin(T*9)*.1,h.z)}}
 /*AR_CODE_END*/
 /*MK_CODE*/
@@ -7655,8 +7682,8 @@ const ZK={
  /* boss appena battuto */
  boss:[['Fameterna in pezzi! Quella punta di trivella la rivendo come cavatappi. Molto grande.','Hai battuto Fameterna? Ho sentito tremare le dune fin qui e ho rovesciato il cocktail.','Niente più verme sotto la sabbia. Le dune di Robigo ringraziano. Io pure: tonnellate di rottame di prima scelta.'],
   ['Candore è andato in frantumi davanti a te! Ho i brividi, e non per il freddo.','Hai abbattuto Candore? Raccogli pure le schegge: le uso come ghiaccio nei cocktail.','Candore si è chiuso per sempre. Manes stanotte dormirà più tranquillo. Io no: troppo entusiasmo.'],
-  ['La Strangoliana è stata potata! Che giardiniere che sei.','Hai sbrogliato la Strangoliana? Con le foglie ci faccio un’insalata. Enorme.','Niente più fruste nella palude. Persona respira. Anche i miei polmoni, più o meno.'],
-  ['Caldera ha smesso di bruciare. Direi ‘riposa in pace’, ma ci ha già provato una volta.','Hai battuto Caldera? Quella lingua... me la sogno stanotte. Un drink? A me serve.','Ha smesso di urlare. Favilla sembra quasi silenziosa. Quasi: sento ancora un battito. Sarà il mio.'],
+  ['Dilago si è asciugato. Tu no: hai qualcosa di rosa sui cingoli.','Hai battuto Dilago? Dimmi solo che non ne hai portato un pezzo a bordo. Guarda bene.','Persona respira di nuovo. Io ho comunque disinfettato il bancone. Due volte.'],
+  ['Deriva si è fermato. Direi ‘riposa in pace’, ma ci ha già provato una volta.','Hai battuto Deriva? Quella lingua... me la sogno stanotte. Un drink? A me serve.','Ha smesso di urlare. Favilla sembra quasi silenziosa. Quasi: sento ancora un battito. Sarà il mio.'],
   ['Numen è caduto. Di nuovo. Stavolta però credo che resti giù. Credo.','Quella ninna nanna... mia nonna la cantava uguale. E mia nonna era di un altro universo. Come fa a saperla?','Hai fatto smettere di cantare una stella. Non so se offrirti da bere o chiedere scusa a nome dell’universo.']],
  /* situazioni */
  dry:['Tutte le armi a secco! Così non vai da nessuna parte: scheda MUNIZIONI, subito.','Clic, clic, clic. Il suono più triste dell’universo. Ricarica, cingolato!'],
@@ -9770,7 +9797,7 @@ function sgVetro(e,b,d,t,dt){const N=sgN(b,3,2),TT=1.75,g=SGS.sky,u=g.userData,o
   if(fire&&!b.rh){b.rh=1;arWarnHide();PT.lanes=[];shake(.35);fovKick=2.5;SND.ar('bossSlam1',e.x);SND.bx('crystalBreak',R.x,0);HAPT.play([30,20,20]);if(!dying&&b.rays.some(r=>Math.abs(R.x-r.x)<.8))hurt(d.dmg*.9,true);for(const r of b.rays)fx.debris(r.x,.3,0,[0xdff6ff,r.c,0xffffff],6,5,.14,{scroll:0})}
   if(v>W+.35)b.rays=null}
  if(t>1.2+N*TT+1){for(const q of u.pr)q.visible=false;sgEnd(e)}}
-/* ---------- Strangoliana: notte, un fiore immenso alle spalle, il polline segna la corsia sicura e le liane battono tutte le altre ---------- */
+/* ---------- Dilago: notte, un fiore malato immenso alle spalle, il polline segna l'unica corsia asciutta e la massa allaga tutte le altre ---------- */
 function sgFlower(){if(!SGS.flw){const g=new THREE.Group(),pk=new THREE.MeshBasicMaterial({color:0xff3cac,fog:false}),dk=new THREE.MeshBasicMaterial({color:0x8a1460,fog:false}),li=new THREE.MeshBasicMaterial({color:0xd8ff3c,fog:false});g.userData.p=[];
   for(const [n,l,w,m,z] of[[9,17,6,dk,-1],[9,13,4.6,pk,0],[7,8,3,dk,1]]){const im=new THREE.InstancedMesh(GEO.oct,m,n);im.frustumCulled=false;g.add(im);g.userData.p.push({im,n,l,w,z})}
   const c=new THREE.Mesh(GEO.sph,li);c.scale.set(4.4,4.4,2);c.position.z=2;g.add(c);g.position.set(0,9,-46);scene.add(g);SGS.flw=g}SGS.flw.visible=true;SGS.flw.userData.k=0;SGS.flw.scale.setScalar(.01)}
@@ -9778,7 +9805,7 @@ function sgFiore(e,b,d,t,dt){const N=sgN(b,3,2),TT=1.95,g=SGS.flw,out=t>1.5+N*TT
  for(const q of g.userData.p){for(let i=0;i<q.n;i++){const a=i/q.n*6.283+q.z*.3,op=.35+.65*k,r=q.l*.5*op;dummy.position.set(Math.cos(a)*r,Math.sin(a)*r,q.z);dummy.rotation.set(0,0,a-Math.PI/2);dummy.scale.set(q.w*op*(1+.05*Math.sin(t*2+i)),q.l,.8);dummy.updateMatrix();q.im.setMatrixAt(i,dummy.matrix)}q.im.instanceMatrix.needsUpdate=true}
  if(t>1.5&&b.fk<N&&t>1.5+b.fk*TT){b.fk++;b.sl=ptSafe(b.sf,1,0,4)[0];b.st0=t;b.sw=0;PT.lanes=LANES.filter((x,i)=>i!==b.sl);SND.ar('bossCall',LANES[b.sl])}
  if(b.sl!=null){const v=t-b.st0,x=LANES[b.sl];if(v<1.5)for(let i=0;i<(SV.fx?3:2);i++)if(Math.random()<dt*42)SG.add({x:x+rnd(-.55,.55),y:rnd(.15,1.1),z:rnd(-26,1.5),vx:0,vy:rnd(.1,.5),vz:rnd(6,10),life:.9,s0:.08,s1:.24,ease:E.bell,c:CC(Math.random()<.7?0xd8ff3c:0xffffff),k:1.1,scroll:0});
-  if(!b.sw&&v>(cycle<2?.75:.6)){b.sw=1;let j=0;for(let i=0;i<5;i++)if(i!==b.sl)vineLash(LANES[i],e,{dmg:d.dmg*.85},.08*j++);e.pu=1.2;SND.ar('bossSlam2',e.x)}if(v>1.75){b.sl=null;PT.lanes=[]}}
+  if(!b.sw&&v>(cycle<2?.75:.6)){b.sw=1;let j=0;for(let i=0;i<5;i++)if(i!==b.sl)dlFlow(LANES[i],e,{dmg:d.dmg*.85},.08*j++);e.pu=1.2;SND.ar('bossSlam2',e.x)}if(v>1.75){b.sl=null;PT.lanes=[]}}
  if(out&&t>1.5+N*TT+.9)sgEnd(e)}
 /* ---------- Drago di Favilla: chiude le ali e si tuffa nel pozzo, le crepe si accendono ed eruttano, poi esce da un lato e scavalca la pista in volo (3.5.0: e' il modello vero) ---------- */
 function sgCrack(i){let m=SGS.crk[i];if(!m){const g=fhGeometry('sg_crk',a=>{const {B,rr}=fhTools(77);a.G=1;let x=0;for(let k=0;k<20;k++){const nx=(rr()-.5)*.7,z=-k*1.75,L=Math.hypot(nx-x,1.75),r=Math.atan2(nx-x,-1.75);B(a,0xff6a00,(x+nx)/2,.05,z-.87,.3,.03,L+.1,0,-r+Math.PI,0);B(a,0xfff07a,(x+nx)/2,.07,z-.87,.1,.03,L,0,-r+Math.PI,0);if(k%3===0)B(a,0xff6a00,nx+(rr()-.5)*.5,.05,z,.12,.03,.9,0,rr()*3,0);x=nx}a.G=0;B(a,0x000000,0,-1,0,.01,.01,.01)});if(!PT.gmO)PT.gmO=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,fog:false});m=SGS.crk[i]=new THREE.Mesh(g.userData.glow,PT.gmO);m.frustumCulled=false;scene.add(m)}return m}
@@ -10112,15 +10139,15 @@ const LGEN={
   occhio:{name:'The Sleepless',short:'A giant eye that stares at a lane until it catches fire.',lore:'It hasn’t closed since the first rover set out: someone had to keep count. The bags show. It has lost every staring contest: its opponents burned up before the end.',tip:'The lit lane is the target: get out of it right away.'},
   boss0:{short:'A rover that fell to hunger. The more it eats, the longer it gets.',lore:'It gathered essence just as it had been taught. Nobody had taught it to stop. When its tank was full it moved on to scrap, then to the mine tunnels, then to the machines that chased it. It crushes, it swallows, it grows one piece longer and starts over, always from the same point. Now it swims under the dunes and doesn’t remember ever having treads. Deep in its throat a cyan light is still blinking.',tip:'When it dives, follow the sand hump: it erupts where it ends, so switch lanes before it gets there. When it inhales, fight the pull and dodge the scrap. While it’s underground you can’t hit it.'},
   boss1:{short:'A rover blinded by too much light, walled inside its own glass.',lore:'It entered every shrine and never turned down a celestial gift. The light repaired it, cleaned it, made it perfect. The essence it could no longer hold hardened on it in slabs of glass, one over another, thicker and thicker. From the outside it is splendid. From the inside there is only white. When the slabs open, its lamp still searches for the road, slicing through everything it lights up.',tip:'When it opens, watch the marked lanes and move: the beams only strike there. When it spins, look for the gaps between the gem spirals. While closed it summons help: that’s your moment to hit it.'},
-  boss2:{short:'A rover that kept evolving until nothing mechanical was left.',lore:'With every fight it changed one part, and the new part was always a little more alive than the old one. Its cables became vines, its tank a bulb of leaves swollen with sap, its lamp a slit eye. Eight whips feel the ground where its treads used to turn. Nobody in the swamp can say on which day it stopped being a rover. Not even the rover.',tip:'When it raises its whips, watch the marked lanes: the vine slams down along the whole lane. If the ground under you starts moving, get out: the roots snap shut. It swells its mantle before it spits ink.'},
-  boss3:{short:'A rover that fell into the dark, sealed inside a dragon’s bones.',lore:'It accepted every pact it found on Favilla, and with every pact it gave away a piece of itself. When it had nothing left to give, the volcano offered it the bones of the last dragon, and it took those too. Obsidian covered everything. A heart that isn’t its own beats in its chest. It lost its jaw and it screams anyway. Those who have listened long enough say it isn’t rage: it wants back what it gave away.',tip:'When its eye sockets light up, it’s taking aim: switch lanes as soon as the two red lines stop moving. The scream waves leave a single lane free. When the ribcage swings open, the heart rains lava. If it folds its wings and sinks, watch the cracks in the ground.'},
+  boss2:{short:'A rover that evolved until it lost its shape. It spreads.',lore:'With every fight it changed one part, and the new part was always a little more alive than the old one. First it lost its treads, then its nose, then its outline. Now it isn’t a plant and it isn’t an animal: it is matter that grows, ripens, drips and infects whatever it touches. Look closely and a metal plate and a headlamp are still floating inside. In the swamp nobody can say where it ends and everything else begins.',tip:'When it melts, watch the marked lanes: it floods them all the way and leaves a sticky layer. The contagion starts where you are, bursts and chases you: keep moving the same way. When it swells, it is about to hurl pieces of itself.'},
+  boss3:{short:'A rover gone adrift. It didn’t take the wrong road: it let itself be carried.',lore:'On Favilla it accepted one pact, then another. None was a mistake and none was the right choice: each time the dark moved it a little, and it let the dark do it. At some point the road was gone, and it never missed it. The bones it wears were already there, waiting for someone. The heart beating in its chest isn’t its own. It screams, but it isn’t asking for help: that is the sound of a thing that goes on without knowing where.',tip:'When its eye sockets light up, it’s taking aim: switch lanes as soon as the two red lines stop moving. The scream waves leave a single lane free. When the ribcage swings open, the heart rains lava. If it folds its wings and sinks, watch the cracks in the ground.'},
   boss4:{short:'The star that keeps the galaxy in balance. She has been watching you since you landed.',lore:'Numen does not rule essence and never wanted it: it keeps essence in balance because that is its instinct, the way a heart beats. Essence is born on the planets, flows down to the ocean, returns to it and starts over. It is what drew the rovers here, without meaning to, the way a light draws moths. All the others fell along the road. The last one keeps getting closer, and the star feels something much like curiosity. It sings a lullaby that everyone swears they’ve heard before.',tip:'Red rings mark where the filaments will fall: move before they light up. The lullaby notes all sway together: follow the gap. When the spear legs rise on either side of you, get out of the ring before they snap shut. The constellation’s red lines always leave one way through.'},
  },
  PLORE:[
   'The Halvar company used to mine essence here, until one day there was nobody left in the mine. The machines stayed. Iron-eating bacteria, swollen with essence, stitched them back together: engines, plates and headlights became insects defending a nest. It is the first planet every rover saw. For some it was also the last. At night, low on the horizon, there is a star that isn’t on any map.',
   'The people who lived here carved guardians in stone and asked them to wait for the sun to return. Then they vanished, and the essence stayed locked in the ice, repeating the last order it was given. Now the rover’s engine is the first warm thing in millennia, and the statues have mistaken it for the dawn. From here, the star looks a little closer.',
   'A jungle raised on essence that never sleeps. A tribe of spirits lives here that nobody has ever seen face to face: all you see is their masks, carved in living wood and painted with poisonous sap. Drums carry the news from tree to tree, and when one mask sees you, the whole forest sees you. The oldest masks have one more eye, painted at the top. They say someone is watching them too.',
-  'A furnace planet where essence doesn’t flow: it burns. When Caldera’s volcano erupts, the ash doesn’t settle: it rises, grows horns and looks for someone to take it out on. Every demon is the echo of an ancient fire. Put one out, and the ash remembers its shape and starts again. By now you can see the star even in daylight, through the smoke. It never blinks.',
+  'A furnace planet where essence doesn’t flow: it burns. When the volcano erupts, the ash doesn’t settle: it rises, grows horns and looks for someone to take it out on. Every demon is the echo of an ancient fire. Put one out, and the ash remembers its shape and starts again. By now you can see the star even in daylight, through the smoke. It never blinks.',
   'The last planet, the closest to the star. All the essence in the galaxy flows down here, into an ocean with no floor. Where the currents cross, the ocean lets go: a column of light rises, opens into a four-pointed star and goes out. The creatures are Numen’s glances: eyes, wings and rings sent for a closer look. So far, all they have done is watch.'],
  STX:{gelo:{n:'SLOWED'},torpore:{n:'SLOWED'},visco:{n:'SLOWED'},fuoco:{n:'BURNING'},veleno:{n:'BURNING'},spine:{n:'BURNING'},acido:{n:'CORRODED'},risucchio:{n:'CORRODED'},emp:{n:'JAMMED'},gelarma:{n:'JAMMED'},buio:{n:'BLINDED'},cenere:{n:'BLINDED'},abbaglio:{n:'BLINDED'}},
  ES:{
@@ -10150,14 +10177,14 @@ const LGEN={
   frammento:{n:'Void Fragment',d:'Volleys of void shards that chase the rover and put out your sight.'},
   nota:{n:'Lullaby Note',d:'Arcs of pale little stars swaying slowly in unison, with a gap that drifts. Touch one and you go numb.'},
   lacrima:{n:'Tear of Light',d:'Pale tears falling from the great eye: get hit and everything blurs for a moment.'},
-  grido:{n:'Scream Echo',d:'Caldera’s scream takes shape: rows of pale little flames with two holes for eyes. Each wave leaves just one lane free. Touch one and you catch fire.'},
-  baccello:{n:'Thorn Pod',d:'Thorn-covered pods flung by the whips: they stick in your hull and keep hurting.'},
-  inchiostro:{n:'Sap Ink',d:'Stranglevine swells its mantle and sprays dark sap from its siphon: where it lands it leaves a puddle that corrodes your plating.'},
+  grido:{n:'Scream Echo',d:'Deriva’s scream takes shape: rows of pale little flames with two holes for eyes. Each wave leaves just one lane free. Touch one and you catch fire.'},
+  baccello:{n:'Thorn Pod',d:'Thorn-covered pods spat out by the mass: they stick in your hull and keep hurting.'},
+  inchiostro:{n:'Living Scrap',d:'Dilago splits and hurls pieces of itself: where they land they leave a puddle that corrodes your plating.'},
   ferraglia:{n:'Red-hot Scrap',d:'Chunks of sheet metal and bolts chewed up by the drill and spat out still glowing: they hit hard and shove you sideways.'},
   gemma:{n:'Frost Gem',d:'Candore spins and sows ice gems in spirals in every direction: they drift down slowly, but there are lots of them. A hit freezes your treads.'},
   abisso:{n:'Abyss Orb',d:'Dark-red orbs that throb between red and black, hurled by an ascended boss: they black out your sight for a moment.'},
  },
- BOSS:[{name:'Fameterna',sub:'Fallen to hunger'},{name:'Candore',sub:'Fallen to light'},{name:'Stranglevine',sub:'Fallen to change'},{name:'Caldera',sub:'Fallen to the dark'},{name:'Numen',sub:'The Watching Star'}],
+ BOSS:[{name:'Fameterna',sub:'Fallen to hunger'},{name:'Candore',sub:'Fallen to light'},{name:'Dilago',sub:'Fallen to change'},{name:'Deriva',sub:'Gone adrift'},{name:'Numen',sub:'The Watching Star'}],
  BSMOD:{blindato:{adj:'Armored',txt:'core shields'},vorticoso:{adj:'Whirling',txt:'spiral volleys'},evocatore:{adj:'Summoner',txt:'elite reinforcements'},tempestoso:{adj:'Stormy',txt:'double rain'},martellante:{adj:'Hammering',txt:'wave shots'},impetuoso:{adj:'Reckless',txt:'side charges'},rabbioso:{adj:'Rabid',txt:'early rage'}},
  ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'},oro:{name:'Essence Pact',desc:'Destroyed enemies are worth ×1.5 essence until the next pit stop'},kit:{name:'Rescue Kit',desc:'Below 20% health it repairs you by 40%, once'},over:{name:'Overclock',desc:'Fire rate +25% until the next pit stop'}},
  ZTIER:['New customer','Regular','Trusted','Family'],
@@ -10200,8 +10227,8 @@ LGEN.ZK={
   'Cielo spezzato':'Hear the sky crackle? Those threads of fire have been falling for days. I folded the beach umbrella, just in case.','Arcipelago sospeso':'Floating archipelago: islands drifting in nothing. Like my profit margins.'},
  boss:[['Fameterna in pieces! I’ll resell that drill bit as a corkscrew. A big one.','You beat Fameterna? I felt the dunes shake from here and spilled my cocktail.','No more worm under the sand. Robigo’s dunes thank you. So do I: tons of top-quality scrap.'],
   ['Candore shattered right in front of you! I’ve got chills, and not from the cold.','You brought down Candore? Pick up the shards: I’ll use them as ice in the cocktails.','Candore has closed for good. Manes will sleep easier tonight. I won’t: too excited.'],
-  ['Stranglevine got pruned! What a gardener you are.','You untangled Stranglevine? I’ll make a salad out of the leaves. A huge one.','No more whips in the swamp. Persona can breathe. So can my lungs, more or less.'],
-  ['Caldera has finally burned out. I’d say ‘rest in peace’, but it already tried that once.','You beat Caldera? That tongue... I’ll be seeing it in my sleep. Want a drink? I need one.','It stopped screaming. Favilla sounds almost quiet now. Almost: I still hear a heartbeat. Must be mine.'],
+  ['Dilago has dried up. You haven’t: there’s something pink on your treads.','You beat Dilago? Just tell me you didn’t bring a piece of it aboard. Look carefully.','Persona can breathe again. I disinfected the counter anyway. Twice.'],
+  ['Deriva has finally come to a stop. I’d say ‘rest in peace’, but it already tried that once.','You beat Deriva? That tongue... I’ll be seeing it in my sleep. Want a drink? I need one.','It stopped screaming. Favilla sounds almost quiet now. Almost: I still hear a heartbeat. Must be mine.'],
   ['Numen has fallen. Again. This time I think it stays down. I think.','That lullaby... my grandma sang it exactly the same way. And my grandma was from another universe. How does it know it?','You made a star stop singing. Not sure whether to buy you a drink or apologize on behalf of the universe.']],
  dry:['Every weapon bone-dry! You won’t get anywhere like this: AMMO tab, right now.','Click, click, click. The saddest sound in the universe. Reload, tread-head!'],
  dryCur:['Your {arma} is empty. Reload it or swap it, but like that it won’t fire.','Your {arma} is out. Lovely hardware to look at, not much use otherwise.'],
