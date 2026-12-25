@@ -168,9 +168,9 @@ const RGC=[
 ];
 /* luoghi tra un giro e l'altro */
 const RGP={
- armeria:{col:0xffb000,n:['Armeria abbandonata','Abandoned Armory'],d:['Un’arma su tre, in cambio di essenze.','One weapon of three, for essence.'],
+ armeria:{col:0xffb000,n:['Armeria abbandonata','Abandoned Armory'],d:['Un’arma su due, in cambio di essenze.','One weapon out of two, for essence.'],
   ic:'<path d="M3 9h13l2-2h3v6h-8l-1 3H8l-1 4H3z"/><path d="M7 6h7"/>'},
- santuario:{col:0xffe0a0,n:['Santuario celeste','Celestial Shrine'],d:['Ripara il 40% e dà un oggetto su tre.','Heals 40% and gives one item of three.'],
+ santuario:{col:0xffe0a0,n:['Santuario celeste','Celestial Shrine'],d:['Ripara il 40% e offre uno o due oggetti: ne prendi uno.','Heals 40% and offers one or two items: take one.'],
   ic:'<ellipse cx="12" cy="5" rx="6" ry="2.200"/><path d="M5 21V11M19 21V11M3 21h18M9 21v-6a3 3 0 0 1 6 0v6"/>'},
  caduti:{col:0xcbb8ff,n:['Campo dei caduti','Field of the Fallen'],d:['I caduti si rialzano e valgono il triplo delle essenze.','The fallen rise, worth triple essence.'],
   ic:'<path d="M12 3c3 4 4.500 6.300 4.500 8.700a4.500 4.500 0 0 1-9 0C7.500 9.300 9 7 12 3z"/><path d="M4 21c.5-3 2-4.500 4-5M20 21c-.5-3-2-4.500-4-5M3 21h18"/>'},
@@ -559,7 +559,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='3.12.1 · 2026-12-25';
+const VERSION='3.12.2 · 2026-12-25';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -8234,9 +8234,9 @@ function rgDraw(n,not){const have=(run.it||[]).concat(run.ac?run.ac.id:[]),pool=
 const rgItems=ids=>ids.map(id=>({k:'item',id,col:RGI[id].col}));
 /* prezzo di un'arma in armeria: cresce col valore dell'arma, col livello offerto e col giro */
 function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
-function rgWeapons(ids){const cur=rgWeapon(),pool=(ids||[]).filter(k=>k!==cur&&WEAPONS[k]).slice(0,3);
+function rgWeapons(ids){const cur=rgWeapon(),pool=(ids||[]).filter(k=>k!==cur&&WEAPONS[k]).slice(0,2);/* due armi al massimo (3.12.2, richiesta utente) */
  const L=pool.map(id=>({k:'weapon',id,lvl:wLv(id),col:WEAPONS[id].col}));for(const o of L)o.pr=rgPrice(o.id,o.lvl);
- /* prima arma della corsa (3.12.1, richiesta utente: usciva quasi sempre il ventaglio, la meno cara): le tre armi costano uguale e sono tutte alla portata,
+ /* prima arma della corsa (3.12.1, richiesta utente: usciva quasi sempre il ventaglio, la meno cara): le armi proposte costano uguale e sono tutte alla portata,
     cosi' la scelta dipende solo dall'estrazione */
  if(!cur&&L.length){const m=Math.round(L.reduce((s,o)=>s+o.pr,0)/L.length/5)*5,p=Math.min(m,Math.max(10,Math.floor(SV.coins*.9/5)*5));for(const o of L)o.pr=p}return L}
 /* mescolata uniforme (sort con Math.random favorisce chi sta gia' davanti) */
@@ -8283,7 +8283,7 @@ function rgBack(){rgStageOff();R.g.visible=true;R.x=R.tx=0;S=0;spawnT=1;R.inv=Ma
 function rgRumor(){const have=(run&&run.it||[]).concat(run&&run.ac?run.ac.id:[]),o=RGC.filter(c=>!rgCombo(c.a,c.b)&&plHere(c.a)&&plHere(c.b)),h=o.filter(c=>have.includes(c.a)||have.includes(c.b)),c=pick(h.length?h:o);if(!c)return '';const a=rgT(RGI[c.a].n),b=rgT(RGI[c.b].n);
  return pick([$t(`${a} e ${b} insieme... ho sentito dire che sono forti. Io non ho detto niente.`,`${a} and ${b} together... I’ve heard they’re strong. You didn’t hear it from me.`),$t(`Un cliente aveva ${a} e ${b}. Non è più tornato a comprare: non gli serviva altro.`,`A customer had ${a} and ${b}. Never came back to shop: he needed nothing else.`)])}
 /* ---------- flusso ---------- */
-/* dopo il boss (fase exit): 1 oggetto su 3 */
+/* dopo il boss (fase exit): 1 oggetto su 2 */
 function rgReward(){RG.got=run.si;const ids=rgDraw(PT.k==='boss'?2:rgFreeN());if(!ids.length)return;
  rgGift({kind:'premio',k:PT.k==='arena'?$t('BOTTINO DELL’ARENA','ARENA LOOT'):$t('BOTTINO DEL BOSS','BOSS LOOT'),ids,end:()=>{rgStageOff();state='play';show(null);ui('hud').hidden=false;const z=ptNx()&&ptNx().k==='zarko';camMode=z?'shop':'game';camK=z?2.2:5;phaseT=Math.max(phaseT,1.2)}})}
 /* luogo a meta' giro: d = incontro estratto da rgPlan (L = armi o oggetti gia' scelti) */
@@ -9050,7 +9050,7 @@ function ptSecTick(dt){tS=7;PT.dimT=.55;if(SV.fx&&Math.random()<dt*16)SG.add({x:
  if(phaseT<runLen-4){PT.spT-=dt;if(PT.spT<=0){PT.spT=1.05;for(let i=0;i<2;i++)spawnE('lume',LANES[rint(0,4)],-40-i*4,{t:rnd(0,6)})}}
  else if(!PT.done&&phaseT>runLen-1.4&&!enemies.some(e=>!e.dead&&e.z<-4)){PT.done=1;ptPrize('segreta',3)}
  runLen=Math.max(runLen,PT.done?0:phaseT+1.3)}
-/* premio dopo mini-boss e zona segreta: nuclei e 1 oggetto su 3 */
+/* premio dopo mini-boss e zona segreta: nuclei e un oggetto (rgGift: uno o due proposti) */
 function ptNu(n){run.nu=(run.nu||0)+n;dmgNum(R.x,2.4,0,$t(`+${n} NUCLEI`,`+${n} CORES`),0xff8ac8,'st');if(SND.ready)SND.unlock()}
 function ptPrize(kind,nu){ptNu(nu);const ids=rgDraw(rgFreeN());if(!ids.length)return;clearWorld();PT.dimT=1;rgGift({kind:'premio',k:kind==='segreta'?$t('TESORO DELLA ZONA SEGRETA','SECRET ZONE TREASURE'):kind==='caccia'?$t('TROFEO DI CACCIA','HUNTING TROPHY'):$t('BOTTINO DEL GUARDIANO','GUARDIAN LOOT'),ids,end:()=>{rgBack();runLen=phaseT+7}})}
 /* ---------- inseguimento e mini-boss: vita, durata, premio ---------- */

@@ -2,9 +2,9 @@
 
 Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dicembre 2026): questo file prevale sugli altri di `docs/` quando si contraddicono.
 
-## Prima arma casuale, 3.12.1 (25 dicembre 2026, richiesta utente: usciva quasi sempre il ventaglio; prevale su cio' che segue)
+## Armeria e prima arma casuale, 3.12.1 e 3.12.2 (25 dicembre 2026, richiesta utente: usciva quasi sempre il ventaglio; prevale su cio' che segue)
 - Tutte le armi aperte escono con la stessa probabilita' (`rgArms`, mescolata uniforme `rgMix`: non usare `sort(()=>Math.random()-.5)` per estrarre, favorisce chi sta davanti). Quelle in `RKU` (`w_*`) solo dopo lo sblocco nella base.
-- Zarko (a chi ha solo il blaster) propone un'arma a caso, non piu' la meno cara. In armeria, per la prima arma, le tre costano uguale (media, al massimo il 90% delle essenze) e sono tutte alla portata: prima lo era solo la meno cara. Dalla seconda in poi prezzo per arma.
+- Zarko (a chi ha solo il blaster) propone un'arma a caso, non piu' la meno cara. In armeria le proposte sono DUE, mai tre (3.12.2, richiesta utente). Per la prima arma costano uguale (media, al massimo il 90% delle essenze) e sono tutte alla portata: prima lo era solo la meno cara. Dalla seconda in poi prezzo per arma.
 - Prova: `tools/rev/armi.py` (frequenze). Prima: Zarko ventaglio 87% senza sblocchi; ora 12-13% ciascuna delle 8 armi. Bot 60 corse: Ferrox 41, Nivalis 20, Viridia 23, Pyros 11, Umbra 14 (stabile).
 
 ## Oggetti, arma unica e viaggio tra i pianeti, 3.12.0 (25 dicembre 2026, richieste utente; prevale su tutto il resto)
