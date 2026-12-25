@@ -23,6 +23,12 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Restano accordi, bassi, pad, bordoni, arpeggi, percussioni, conchiglia di Viridia (una nota sola). Chi aggiunge musica resta dentro questi ruoli.
 - `python3 tools/rev/nolead.py` fallisce se torna una partitura solista: lanciarlo prima di ogni rilascio. `tools/must.py` suona tutti i temi, `SND._meter()` misura il volume, `SND._seek(b)` salta a una battuta.
 
+## Nessuna linea che si muove (3.14.2, 25 dicembre 2026; l'utente sentiva ancora una melodia su piu' pianeti)
+- Le partiture soliste erano gia' via, ma arpeggi, campanelle e cori che cambiavano nota si sentivano come una melodia. REGOLA: sopra al basso ogni strumento suona o l'accordo intero (tenuto o in un colpo solo) o UNA nota ferma ripetuta per tutto il brano, scelta tra quelle comuni agli accordi. Vale piu' delle descrizioni sopra.
+- Note ferme: Ferrox oud mi (64); Nivalis campanelle si (83, 95) e campana del boss mi (64), arpa ad accordi interi; Viridia coro sol+re (67, 74); Pyros violoncelli al galoppo sulla fondamentale, colpi in cluster su do (48); Umbra campane di vetro re (86, boss 74); base sonar la (69).
+- `chH(c,o)`: accordo a voci ferme (note raccolte sempre nella stessa ottava) per cori, archi, arpa e vibrafono di Zarko; `chT` resta per i pad.
+- `tools/rev/nolead.js` (chiamato da `nolead.py`) suona a secco ogni brano e fallisce se uno strumento sopra al basso cambia nota.
+
 ## Sound design della home
 - `SND.home(k,arg)` usa sintesi Web Audio one-shot sui bus esistenti, con firma melodica comune e feedback differenziati per boot/hub/pianeti/hangar/arsenale/bestiario/opzioni, dossier, equip, lancio, toggle, volume e rotazione. `SND.homeMix(v)` smussa il gain della musica originale in base alla vista, senza riavviare la partitura. `mNav` suona solo per transizioni reali; click generico escluso dai controlli con cue dedicato. Nessun file audio, loop o timer nuovo. Rispetta mute e volumi, le chiamate durante le partite rimangono invariate.
 

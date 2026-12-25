@@ -191,6 +191,8 @@ function CH(str){const out=[];let t=0;for(const tk of str.trim().split(/\s+/)){i
 /* "A4/2 D5/3 r/2 C5+E5/4 ~/2": durata in step (r = pausa, ~ = prolunga la nota precedente, + = bicordo) */
 const cn=(c,i,o)=>{const n=c.iv.length,k=Math.floor(i/n),j=((i%n)+n)%n;return 12*(o+1)+c.r+c.iv[j]+12*k};
 const chT=(c,o)=>c.iv.slice(0,4).map((x,j)=>cn(c,j,o));
+/* accordo a voci ferme: le stesse note raccolte sempre nella stessa ottava, cosi' cori, archi e vibrafono cambiano armonia senza che la voce alta disegni una melodia */
+const chH=(c,o)=>c.iv.slice(0,4).map(x=>12*(o+1)+4+((c.r+x-4)%12+12)%12).sort((a,b)=>a-b);
 /* forma di ogni brano (32 battute): intro 4, tema A 8, tema B 8, ripresa A' 8, ponte 4 */
 const SECB=b=>b<4?'I':b<12?'A':b<20?'B':b<28?'C':'R';
 const FILL=b=>b===3||b===11||b===19||b===27||b===31;
@@ -256,7 +258,8 @@ const SONGS=[
    film del deserto, nessuna citazione). Ai giri alti entrano tamburello e
    taiko nel tema A.
    Boss "Il Divoraferro": minaccia dal sottosuolo, 96 BPM a mezzo tempo: basso reese che trema, cassa pesante come un cuore,
-   taiko sul terzo tempo, darbuka che accelera nella seconda meta', onda di rumore prima del ritorno. */
+   taiko sul terzo tempo, darbuka che accelera nella seconda meta', onda di rumore prima del ritorno.
+   REGOLA (3.14.2): sopra al basso nessuno strumento cambia nota dentro un accordo. Solo accordi interi o una nota ferma ripetuta. Controllo: tools/rev/nolead.py. */
  { g:1.1,name:'Sabbie di Halvar',tempo:92,arena:96,swing:0,div:4,spb:16,bars:32,
   ch:CH(`E5/16 E5/16 F/16 E5/16
    E/16 F/16 E/16 Dm/16 Am/16 G/16 F/16 E/16
@@ -279,14 +282,14 @@ const SONGS=[
     C:{G:'X.....x.X.......',g:'..x.o.x...o.x.o.',z:'..o...o...o...o.',y:s===0?'X':''},R:{G:'X.......X.......',y:b%2?'X...x...X...x...':'X.......x.......'}}[sec];
    DR(at,s,dar,1);
    if(cy>=2&&sec!=='I')DR(at,s,{m:'..x...x...x...x.'},.8);if(cy>=4&&sec==='A'&&s===0)MI.taiko(at,.7);
-   if(full&&hit('x..x..x.x..x..x.',s))MI.pluck(at,cn(c,[0,2,1,3,2,1,3,2][(s>>1)%8],4),.7,s%4?.4:-.4);
+   if(full&&hit('x..x..x.x..x..x.',s))MI.pluck(at,64,s%8?.5:.65,s%4?.4:-.4);
    if(sec==='R'&&s===0)MI.swell(at,sp*16,.6+(b%4)*.15);if(s===0&&(b===12||b===20||b===28))MI.crash(at,.6);}},
 /* NIVALIS — "Il silenzio dei ghiacci": malinconia nordica (atmosfera ispirata alle musiche di neve dei JRPG anni '90, nessuna citazione).
-   Mi minore, 84 BPM, 4/4 (piu' avventuroso e misterioso che triste, richiesta utente). Arpeggio d'arpa come un pianoforte lontano, pad freddi, sub morbido, campane di vetro rade; archi nel tema B e nella ripresa,
+   Mi minore, 84 BPM, 4/4 (piu' avventuroso e misterioso che triste, richiesta utente). Accordi d'arpa come un pianoforte lontano, pad freddi, sub morbido, campane di vetro rade; archi nel tema B e nella ripresa,
    un coro sottile nel ponte. Percussioni d'esplorazione: tom e taiko al galoppo, shaker, rim.
    Ai giri alti: ride leggero dal 3, taiko nel tema A dal 5.
    Boss "Il Serafino di Cristallo": sacro e solenne, 80 BPM: organo, coro a piene voci, campana che rintocca a ogni battuta,
-   voce solista con le campane di vetro, archi in tremolo e timpani (taiko) nella seconda meta'. */
+   campane di vetro ferme, archi in tremolo e timpani (taiko) nella seconda meta'. */
  { g:1.15,name:'Il silenzio dei ghiacci',tempo:84,arena:80,swing:0,div:4,spb:16,bars:32,
   ch:CH(`Em/16 Em/16 Cmaj7/16 D/16
    Em/16 Cmaj7/16 G/16 D/16 Am7/16 Em/16 C/16 B7/16
@@ -296,21 +299,21 @@ const SONGS=[
   bch:CH(`Em/16 C/16 D/16 Em/16 Am/16 C/16 B7/16 B7/16`),
   play(a,b,s,at,sp,X,soft){const cy=Math.min(M.cycle||0,8);
    if(X){const ab=(b%8)*16+s,c=this.bch[ab],q=BSEC(b);
-    if(c.first){UMI.choir(at,chT(c,4),sp*16,q==='Q'?1:.8);UMI.organ(at,cn(c,0,2),sp*16,.9);UMI.organ(at,cn(c,2,3),sp*16,.55);if(q==='Q')UMI.strings(at,chT(c,4),sp*16,.8,true)}
-    if(s===0)MI.bell(at,cn(c,0,4),sp*10,.8);
+    if(c.first){UMI.choir(at,chH(c,4),sp*16,q==='Q'?1:.8);UMI.organ(at,cn(c,0,2),sp*16,.9);UMI.organ(at,59,sp*16,.55);if(q==='Q')UMI.strings(at,chH(c,4),sp*16,.8,true)}
+    if(s===0)MI.bell(at,64,sp*10,.8);
     DR(at,s,{K:q==='P'?'X...............':'',y:q==='Q'?'X.......X.......':'',R:q==='Q'?'x...x...x...x...':''},1);
     if(s===0&&b%4===0)MI.crash(at,.45);
-    if(s%4===2)MI.glass(at,cn(c,[2,1,3,4][(s>>2)%4],5),.2,s%8?.5:-.5);return}
+    if(s%4===2)MI.glass(at,83,.2,s%8?.5:-.5);return}
    const c=this.ch[a],sec=SECB(b);
    if(c.first)MI.pad(at,chT(c,3),sp*16*1.3,.6,900);
    if(s===0)MI.sub(at,cn(c,0,2),sp*12,.6);
-   if(s%2===0)MI.harp(at,cn(c,[0,1,2,3,4,3,2,1][s/2],3),(sec==='I'?.38:.48)*(s%4?.8:1),s%4?.3:-.3);
-   if(s===0)MI.glass(at,cn(c,0,6),.3,b%2?.5:-.5);
-   /* "ting": campanelle di vetro sui controtempi, sulle note dell'accordo (piu' rade nell'intro) */
-   {const ti=[3,7,11,14].indexOf(s);if(ti>=0&&(sec!=='I'||ti%2))MI.glass(at,cn(c,[2,4,1,3][ti],5)+(ti===3?12:0),sec==='I'?.16:.2,ti%2?.6:-.6)}
-   if(s===8&&(sec==='B'||sec==='C'))MI.chime(at,cn(c,1,6),.5);
-   if((sec==='B'||sec==='C')&&c.first)UMI.strings(at,chT(c,4),sp*16,sec==='C'?.65:.5,false);
-   if(sec==='R'&&c.first)UMI.choir(at,chT(c,4),sp*16,.55);
+   /* arpa: l'accordo intero in un colpo solo, due volte a battuta (l'arpeggio si sentiva come una melodia) */
+   if(s===0||s===8)chH(c,3).slice(0,3).forEach((m,i)=>MI.harp(at,m,(sec==='I'?.3:.38)*(s?.75:1),(i-1)*.35));
+   /* "ting": campanelle di vetro sui controtempi, sempre sul si, nota comune a tutti gli accordi (piu' rade nell'intro) */
+   {const ti=[3,7,11,14].indexOf(s);if(ti>=0&&(sec!=='I'||ti%2))MI.glass(at,83,sec==='I'?.16:.2,ti%2?.6:-.6)}
+   if(s===8&&(sec==='B'||sec==='C'))MI.chime(at,95,.4);
+   if((sec==='B'||sec==='C')&&c.first)UMI.strings(at,chH(c,4),sp*16,sec==='C'?.65:.5,false);
+   if(sec==='R'&&c.first)UMI.choir(at,chH(c,4),sp*16,.55);
    /* percussioni d'avventura (niente spazzole): ostinato di tom e taiko al galoppo (3-3-2), shaker che corre, rim lontani */
    if(sec==='I')DR(at,s,{y:b>=1?'X.........x.....':'',t:b===3?'..........x.x.xx':''},.5);
    else if(sec==='R')DR(at,s,{y:'X.....x...x.....',z:'..x...x...x...x.',T:b===31?'........x.x.xxxx':''},.62);
@@ -344,7 +347,7 @@ const SONGS=[
     if(s===0&&b%8===4)MI.skull(at,.9);
     if(s===0)MI.throat(at,cn(c,0,2),sp*16,.75);if(hit('x.....x...x.....',s))MI.sub(at,cn(c,0,1),sp*4,.8);
     if(c.first)MI.choir(at,chT(c,3),sp*16,P?.6:.45);
-    if(!P&&hit('x..x..x...x.....',s))MI.choir(at,chT(c,4),sp*2,.9);
+    if(!P&&hit('x..x..x...x.....',s))MI.choir(at,[67,74],sp*2,.9);
     tep(at,s,'x..x..x.x.......','........x..x..x.',.85);
     if(Math.random()<.04)MI.croak(at,.8);if(Math.random()<.02)MI.bird(at,.7);return}
    const c=this.ch[a],sec=SECB(b),I=sec==='I',R=sec==='R';
@@ -359,8 +362,8 @@ const SONGS=[
      m:cy>=2?'..x...x...x...x.':''},.9);
     if(cy>=4&&sec==='A'&&s===4)MI.taiko(at,.5);
     if(hit('x.......x.......',s))MI.sub(at,cn(c,0,2),sp*6,.7);
-    /* canto in coro sui tempi forti nella ripresa */
-    if(sec==='C'&&hit('x.......x.......',s))MI.choir(at,[cn(c,0,4),cn(c,0,4)+7],sp*3,.8)}
+    /* canto in coro sui tempi forti nella ripresa: sempre sol e re, un richiamo fermo */
+    if(sec==='C'&&hit('x.......x.......',s))MI.choir(at,[67,74],sp*3,.8)}
    else{if(s===0)MI.sub(at,cn(c,0,2),sp*12,.6);
     if(hit('x..x..x.x..x..x.',s))MI.log(at,s%3?62:55,soft?.5:I?.55:.65);
     if(!soft&&(R||b>=2))DR(at,s,{g:'..x..x....x..x..',G:R?'x.........x.....':'',z:'x.x.x.x.x.x.x.x.',t:b===31?'........x.x.xxxx':''},R?.75:.5)}
@@ -390,21 +393,21 @@ const SONGS=[
     DR(at,s,{K:P?'X..x............':'X..x....X..x....',y:P?'........x.......':'X.....x.X.....x.',S:!P&&b%8===7?'........x.x.xxxx':'',a:P?'':'............x...'},1);
     if(s===0){MI.bell(at,cn(c,0,2),sp*12,1);UMI.organ(at,cn(c,0,2),sp*16,.8)}
     if(s===0&&b%4===0)MI.crash(at,.45);
-    /* archi gravi in ostinato al galoppo */
-    if(hit('x.xx.xx.x.xx.xx.',s))MI.cello(at,cn(c,[0,0,2,0,1,0,2,1][(s>>1)%8],3),sp*1.2,1);
-    if(c.first)UMI.strings(at,chT(c,3),sp*16,P?.6:.85,false);
-    if(!P&&hit('x......x..x.....',s))clus(at,cn(c,0,3),sp*2,.75);
+    /* archi gravi al galoppo, fermi sulla fondamentale */
+    if(hit('x.xx.xx.x.xx.xx.',s))MI.cello(at,cn(c,0,2),sp*1.2,1);
+    if(c.first)UMI.strings(at,chH(c,3),sp*16,P?.6:.85,false);
+    if(!P&&hit('x......x..x.....',s))clus(at,48,sp*2,.75);
     if(s===8&&b%4===2)MI.scrape(at,.9);return}
    const c=this.ch[a],sec=SECB(b),I=sec==='I',R=sec==='R';
    /* fondo: organo grave, archi scuri tenuti, bordone di gola, gong */
-   if(c.first){UMI.organ(at,cn(c,0,2),sp*16,I?.6:.85);if(!I)UMI.strings(at,chT(c,3),sp*16,R?.5:.55,false)}
+   if(c.first){UMI.organ(at,cn(c,0,2),sp*16,I?.6:.85);if(!I)UMI.strings(at,chH(c,3),sp*16,R?.5:.55,false)}
    if(s===0&&b%2===0){MI.throat(at,cn(c,0,2),sp*32,.6);MI.bell(at,cn(c,0,2),sp*14,I?.7:.95)}
    if(!soft&&!I&&!R){
     DR(at,s,{K:sec==='C'&&cy>=2?'X.x...x.X.x.x...':'X.....x...X.....',S:'........X.......',y:sec==='C'?'X.......X.......':'',
      a:'....x.......x...',t:FILL(b)?'..........x.x.xx':'',T:FILL(b)?'...........x.x.x':''},1);
     if(cy>=4&&sec==='A'&&s===0)MI.taiko(at,.6);if(s===0&&b%4===0)MI.crash(at,.5);
     if(hit('x..x..x.........',s))MI.gtr(at,cn(c,0,2),sp*1.4,.6,true);
-    if(sec==='B'&&s===8&&b%2===1)clus(at,cn(c,0,3),sp*3,.8);
+    if(sec==='B'&&s===8&&b%2===1)clus(at,48,sp*3,.8);
     if(s===0||s===8)MI.sub(at,cn(c,0,1),sp*7,.8)}
    else if(!soft){DR(at,s,I?{y:b>=1?'X.........x.....':''}:{y:'X.....x...x.....',T:b===31?'........x.xxxxxx':'',a:'............x...'},I?.6:.85);
     if(R&&(s===0||s===8))MI.sub(at,cn(c,0,1),sp*7,.7)}
@@ -428,8 +431,8 @@ const SONGS=[
    if(X){const ab=(b%8)*16+s,c=this.bch[ab],q=BSEC(b),P=q==='P';
     if(s===0){UMI.organ(at,cn(c,0,1),sp*16,1);MI.bell(at,38,sp*16,1);MI.sub(at,26,sp*14,.8)}
     /* coro celeste terribile: accordo pieno con la seconda minore sopra */
-    if(c.first){const ch=chT(c,4);UMI.choir(at,ch.concat([ch[0]+13]),sp*16,1);UMI.strings(at,ch,sp*16,.8,true)}
-    if(!P&&hit('x..x..x...x..x..',s)){UMI.choir(at,chT(c,4),sp*2,.9);MI.bell(at,cn(c,0,5),sp*4,.5)}
+    if(c.first){const ch=chH(c,4);UMI.choir(at,ch.concat([75]),sp*16,1);UMI.strings(at,ch,sp*16,.8,true)}
+    if(!P&&hit('x..x..x...x..x..',s)){UMI.choir(at,chH(c,4),sp*2,.9);MI.bell(at,74,sp*4,.5)}
     if(s%4===0)MI.vsyn(at,38,sp*3,.5,.7);
     DR(at,s,{K:P?'X.......X.......':'X..x..X.X..x..X.',y:P?'X...............':'X.......X.......',T:b%8===7?'........x.x.xxxx':''},1);
     if(s===0&&b%4===0)MI.crash(at,.55);return}
@@ -440,8 +443,8 @@ const SONGS=[
    /* battito grave sulla sola fondamentale (nessun motivo): il filtro si apre lungo il brano */
    const op=Math.min(1,b/28+(cy>=4?.2:0));
    if(!R&&b>=2&&s%8===0)MI.vsyn(at,38,sp*5,I?.5:B?.65:.8,op);
-   /* luccichio: campane di vetro in 3 contro 4 */
-   if(!I&&s%3===0)MI.glass(at,cn(c,(s/3|0)%4,6),R?.12:.18,s%2?.7:-.7);
+   /* luccichio: campane di vetro in 3 contro 4, sempre sul re */
+   if(!I&&s%3===0)MI.glass(at,86,R?.12:.18,s%2?.7:-.7);
    /* colpi lenti e immensi, gong */
    if(!soft&&!I&&!R)DR(at,s,{y:C?'X.......x.......':B?'X...............':'',K:'X.........x.....'},.8);
    if(s===0&&b%4===0&&!I)MI.bell(at,38,sp*16,R?.7:1);
@@ -450,7 +453,7 @@ const SONGS=[
 
 
 /* HOME — "Profondità": tema proprio della home (riferimento d'atmosfera: musica sommersa e sospesa alla Uematsu, nessuna citazione).
-   Re minore, 76 BPM, 4/4. Pad scuri filtrati e sub profondo, arpeggio ipnotico come un sonar, ping di vetro ogni 4 battute,
+   Re minore, 76 BPM, 4/4. Pad scuri filtrati e sub profondo, una nota ripetuta come un sonar, ping di vetro ogni 4 battute,
    battito morbido senza batteria piena. Nella mappa stellare (HM.v==='pl') il ritmo sparisce e tutto si apre. */
 const HOME={g:.92,name:'Profondità',tempo:76,arena:76,swing:0,div:4,spb:16,bars:32,
  ch:CH(`Dm9/16 Dm9/16 Bbmaj7/16 Bbmaj7/16
@@ -462,9 +465,9 @@ const HOME={g:.92,name:'Profondità',tempo:76,arena:76,swing:0,div:4,spb:16,bars
   if(c.first)MI.pad(at,chT(c,3),sp*c.d*1.5,map?1.15:.85,map?1100:650);
   if(s===0)MI.sub(at,cn(c,0,2),sp*(map?16:11),map?.7:.85);
   if(!map&&s===8&&sec!=='I'&&sec!=='R')MI.sub(at,cn(c,0,2),sp*5,.45);
-  /* sonar: arpeggio sulle note dell'accordo, piu' rado nella mappa */
-  if(b>0&&(map?s%4===0:s%2===0)){const k=[0,2,1,3,2,4,1,3][(s/2)%8];MI.arp(at,cn(c,k,4),(sec==='I'||map?.38:.5)*(s%4?.75:1))}
-  if(s===0&&b%4===0)MI.glass(at,cn(c,0,6),map?.5:.32,b%8?.5:-.5);
+  /* sonar: un solo la ripetuto, nota comune a tutti gli accordi (l'arpeggio si sentiva come una melodia) */
+  if(b>0&&s%(map?8:4)===0)MI.arp(at,69,(sec==='I'||map?.38:.5)*(s%8?.7:1));
+  if(s===0&&b%4===0)MI.glass(at,81,map?.5:.32,b%8?.5:-.5);
   /* battito morbido, mai batteria piena */
   if(!map&&sec!=='I'&&sec!=='R'){DR(at,s,{k:'x.......x.......',z:sec==='B'?'..o...o...o...o.':''},.5);if(sec==='B'&&s===12)MI.rim(at,.35)}}};
 /* fine partita: quattro accordi gravi in re minore che si posano, nessuna frase solista, suonati una volta */
@@ -484,7 +487,7 @@ const SHOP={tempo:104,swing:.22,
   if(hit('x.....x.x.....x.',s))MI.walk(at,cn(c,s===6||s===14?2:0,2),sp*2.2,.85);
   /* chitarra bossa: accordo pizzicato a strappo */
   if(hit('x..x..x...x..x..',s))chT(c,3).slice(1,4).forEach((m,i)=>MI.pluck(at+i*.012,m,.42,i%2?.3:-.3));
-  if(s===2||s===10)MI.vibe(at,chT(c,4).slice(0,3),B?.45:.6);
+  if(s===2||s===10)MI.vibe(at,chH(c,4).slice(0,3),B?.45:.6);
   if(B&&c.first)MI.pad(at,chT(c,4),sp*c.d*1.2,.5,1400);
   if(s===15&&b%4===3)MI.bird(at,.7);else if(Math.random()<.012)MI.bird(at,.45)}};
 
