@@ -28,6 +28,26 @@ RGC.push(
 /* coppie che si annullano a vicenda: non si propongono insieme */
 const RSNO=[['scia','ancora'],['scia','lumaca']];
 //@@CODE
+/* ================= GESTI (3.16.0, richiesta utente: niente oggetti che scattano da soli a tempo) =================
+ Un solo posto che legge cosa fa il giocatore; gli oggetti lo consultano. Valgono per un passo: tn (cambio di corsia finito; from = corsia lasciata), big (due corsie in un colpo,
+ col segno), cross (strada attraversata da bordo a bordo in meno di 2,5 s), rel (dito alzato: vale i secondi in cui e' stato giu'), near (colpo o nemico evitato per un pelo).
+ Durano: hold (secondi nella stessa corsia), lift (secondi col dito alzato), ctr (appena tornati al centro da un bordo), bolt (fulmine carico), dk e ok (nemici distrutti per dado e ombrello). */
+const GS={x0:0,from:0,tn:0,tc:0,big:0,bd:0,ox:0,side:0,st:9,cs:0,cross:0,ctr:0,hx:0,hold:0,lift:0,dn:0,rel:0,near:0,nc:0,bolt:0,dk:0,ok:10};
+function gsReset(){const x=R.x;GS.x0=GS.ox=GS.hx=GS.from=x;GS.tn=GS.tc=GS.big=GS.bd=GS.side=GS.cs=GS.cross=GS.ctr=GS.hold=GS.lift=GS.dn=GS.rel=GS.near=GS.nc=GS.bolt=GS.dk=0;GS.st=9;GS.ok=10}
+function gsTick(dt,live){const x=R.x,v=Math.abs(R.vx),dn=touching||!!keys[' '];GS.tn=GS.big=GS.cross=GS.rel=GS.near=0;if(GS.tc>0)GS.tc-=dt;if(GS.nc>0)GS.nc-=dt;if(GS.ctr>0)GS.ctr-=dt;
+ if(dn){GS.dn+=dt;GS.lift=0}else{if(GS.dn>.5&&live)GS.rel=GS.dn;GS.dn=0;GS.lift+=dt}
+ if(!live||dying)return;
+ if(Math.abs(x-GS.hx)>.7){GS.hx=x;GS.hold=0}else GS.hold+=dt;
+ if(Math.abs(x-GS.x0)>1.4&&GS.tc<=0){GS.tn=1;GS.tc=.4;GS.from=GS.x0;GS.x0=x;if(!GS.bolt){GS.bolt=1;if(rgHas('tuono'))fx.spark(x,1,-.6,0xbfeaff,SV.fx?8:4,5)}}else if(v<.5)GS.x0=x;
+ if(v<.5){GS.ox=x;GS.bd=0}else if(!GS.bd&&Math.abs(x-GS.ox)>2.6){GS.bd=1;GS.big=Math.sign(x-GS.ox)}
+ GS.st+=dt;const s=x<-2.5?-1:x>2.5?1:0;if(s){if(GS.side===-s&&GS.st<2.5)GS.cross=1;GS.side=s;GS.st=0;GS.cs=1}else if(GS.cs&&Math.abs(x)<.8&&v<4){GS.cs=0;if(GS.st<1.5)GS.ctr=2}
+ const sf=rgHas('sfioro'),sp=rgHas('specchio');if(!(sf||sp||rgHas('orologio')))return;
+ for(let i=eshots.length-1;i>=0;i--){const q=eshots[i];if(q.gz||q.lob||q.z<-.9||q.z>1.1)continue;const d=Math.abs(q.x-x);if(d<=.55||d>=1.9)continue;q.gz=1;GS.near=1;const qx=q.x,qy=q.y,qz=q.z;
+  if(sp&&(sf||GS.nc<=0)){GS.nc=.5;put(q.k,q.m);eshots.splice(i,1);rxBack(qx,qz);SND.rg('ward',x)}if(sf){rsGraze(qx,qy,qz);if(RS.gz===0)break}}
+ for(const e of enemies)if(e.passed&&!e.gz&&!e.dead&&!e.d.crate&&!e.d.boss&&!e.ram){e.gz=1;if(Math.abs(e.x-x)<2.2+e.d.r*.5){GS.near=1;if(sf){rsGraze(e.x,.7,e.z);if(RS.gz===0)break}}}}
+function gsKill(){GS.dk++;if(GS.ok<10&&++GS.ok===10&&rgHas('ombrello')){fx.ring(R.x,1.6,0,0xff7ac0,1.8,.35);SND.rg('ready')}}
+/* il nemico piu' robusto nella corsia del rover */
+function gsAhead(){let b=null,v=0;for(const e of enemies)if(rxOk(e)&&e.z<-3&&e.z>-34&&Math.abs(e.x-R.x)<.8+e.d.r*.5&&e.hp>v){v=e.hp;b=e}return b}
 /* ================= STILI: effetti =================
  Agganci: rsFire (al posto dello sparo con carica), rsDmg (hitE, solo armi), rsPlay (rxPlay), rsKill (rxKill), rsTap/rsUp (tocchi), rsStage/rsPass/rsPlace (luoghi).
  RG.st = 1 se la corsa ha almeno uno stile: senza, il costo e' un confronto. */
@@ -64,8 +84,6 @@ function rsPlay(dt,firing,live,u){const x=R.x;if(RS.cd>0)RS.cd-=dt;if(RS.ds>0){R
  if(rgHas('scia')){RS.sc+=Math.abs(x-RS.sx);if(live&&RS.sc>.85){RS.sc=0;axZone('scia',x,-2,1.15,2.3,34*u,0xff5a1a,'@scia')}for(const q of AX.zones)if(q.kind==='scia'){q.z-=8*dt;for(const e of enemies)if(!(e.sct>T)&&rxOk(e)&&e.y<1.8&&Math.hypot(e.x-q.x,e.z-q.z)<q.r+e.d.r*.6){e.sct=T+.6;axDot(e,20*u,2.2,0xff6a00,'@scia');fx.fire(e.x,e.y+.3,e.z,.6)}if(!q.sp&&q.t>q.life-.12&&rgHas('nocciolo')){q.sp=1;rgQueue(q.x,.5,q.z,0,1)}}}RS.sx=x;
  if(rgHas('ancora')){if(Math.abs(x-RS.ax)>.75){if(RS.an>.35)fx.ring(RS.ax,.06,0,0x8ab8ff,1.6,.25);RS.an=0;RS.ax=x;RS.af=0}else if(live&&firing)RS.an=Math.min(1,RS.an+dt*(rgHas('lumaca')?.5:.25));if(RS.an>=1&&!RS.af){RS.af=1;fx.ring(x,.06,0,0x8ab8ff,2.6,.4);dmgNum(x,2,0,$t('ANCORATO','ANCHORED'),0xa8ccff,'st');SND.rg('ward',x)}
   if(SV.fx&&RS.an>.15&&Math.random()<dt*22*RS.an){const s=Math.random()<.5?-1:1;SG.add({x:x+s*.95,y:.1,z:rnd(-.7,.7),vx:0,vy:rnd(1,2.2),vz:0,life:.4,s0:.08+RS.an*.09,s1:0,c:CC(0x8ab8ff),k:.9,scroll:0})}}
- if(rgHas('sfioro')&&live&&!dying){const sp=rgHas('specchio');for(let i=eshots.length-1;i>=0;i--){const q=eshots[i];if(q.gz||q.lob||q.z<-.9||q.z>1.1)continue;const d=Math.abs(q.x-x);if(d>.55&&d<2){q.gz=1;const qx=q.x,qy=q.y,qz=q.z;if(sp){put(q.k,q.m);eshots.splice(i,1);rxBack(qx,qz)}rsGraze(qx,qy,qz);if(RS.gz===0)break}}
-  for(const e of enemies)if(e.passed&&!e.gz&&!e.dead&&!e.d.crate&&!e.d.boss&&!e.ram){e.gz=1;const d=Math.abs(e.x-x);if(d<2.2+e.d.r*.5){rsGraze(e.x,.7,e.z);if(RS.gz===0)break}}}
  RS.sg=0;if(rgHas('sangue')&&firing&&live&&!dying){const m=maxHP();if(hp>m*.15){RS.sg=1;hp=Math.max(m*.15,hp-m*.016*dt);if(SV.fx&&Math.random()<dt*14)SG.add({x:x+rnd(-.3,.3),y:.9,z:rnd(-1.2,-.4),vx:0,vy:.5,vz:-3,life:.35,s0:.1,s1:0,c:CC(0xff6ec7),k:.9,scroll:0})}}}
 function rsKill(e){if(!rgHas('sangue')||dying)return;const m=maxHP(),v=m*(e.d.boss?.1:e.d.xp>=3?.03:.012),g=Math.min(v,m-hp);hp+=g;if(rgHas('cuorenero')&&v>g&&shield<30)shield=Math.min(30,shield+v-g);if(SV.fx)SG.add({x:e.x,y:e.y+.5,z:e.z,vx:(R.x-e.x)*2.4,vy:.6,vz:-e.z*2.4,life:.4,s0:.16,s1:.05,c:CC(0xff6ec7),k:1,scroll:0})}
 /* ================= PATTO OSCURO E SANTUARIO CELESTE (richiesta utente, 25 dicembre 2026) =================

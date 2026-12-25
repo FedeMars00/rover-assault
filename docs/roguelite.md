@@ -12,7 +12,12 @@ Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dice
 - Gli stessi conteggi pesano gli archi sulla strada in `rgPlan`. `rsPlace` da `ptExit`, `rsEnd` riporta alla guida senza conto alla rovescia.
 - Schede: etichetta CELESTE o OSCURO e bordo a sinistra.
 - Prove: bot su Viridia 9/28 (prima 7/28), Ferrox 12/20: difficolta' stabile. Il bot tiene sempre premuto: `carica` per lui vale meno che per una persona. Script: `win.py`, `runs.py` (colpi, tappe ripulite, luoghi usciti), `dps.py`.
-- DA FARE (proposto, non ancora fatto): 17 oggetti scattano da soli a tempo (tuono, paperella, calamita, specchio, girasole, ombrello, orologio, satellite, anello, dado, trivella, pressa, sottile, semina, nettare, marea, buio); a gruppi vanno legati a un gesto del giocatore.
+- 3.16.0: i 17 oggetti che scattavano da soli a tempo ora partono da un gesto. I gesti si leggono in un solo posto, `GS`/`gsTick` in `src/src_style.js` (chiamato da `rgPlay`; `gsKill`, `gsReset`); un oggetto nuovo deve consultare quelli, non contare secondi. In prova: `__cg.gs`, `__cg.rcd`; il bot (`rgStep`) alza il dito circa 1 s ogni 5.
+  - cambio di corsia: tuono (carica il fulmine, parte al colpo dopo), calamita, semina (pianta dov'eri); due corsie in un colpo: marea (stessa direzione); da bordo a bordo entro 2,5 s: anello; ritorno al centro da un bordo: pressa;
+  - corsia tenuta: trivella 1,4 s, girasole 1,5 s, sottile 1,1 s (il piu' robusto davanti, `gsAhead`);
+  - dito alzato: paperella (una ogni 1,6 s di dito tenuto giu', massimo 3), nettare .45 s, buio .9 s (niente rallentatore);
+  - schivata per un pelo: specchio, orologio (attesa minima 6 s); stesso nemico colpito per 1,2 s: satellite; nemici distrutti: ombrello ogni 10, dado ogni 12 senza farsi colpire.
+  - Restano a tempo per scelta: seme di stella (sboccia se non ti colpiscono), trasformazioni, combinazioni di caldaia e alveare.
 
 ## Armeria e prima arma casuale, 3.12.1 e 3.12.2 (25 dicembre 2026, richiesta utente: usciva quasi sempre il ventaglio; prevale su cio' che segue)
 - Tutte le armi aperte escono con la stessa probabilita' (`rgArms`, mescolata uniforme `rgMix`: non usare `sort(()=>Math.random()-.5)` per estrarre, favorisce chi sta davanti). Quelle in `RKU` (`w_*`) solo dopo lo sblocco nella base.

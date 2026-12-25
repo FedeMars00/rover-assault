@@ -4,25 +4,25 @@
 Object.assign(RGI,{
  eco:{f:'c',col:0xa8c8ff,w:1,p:190,n:['Ombra gemella','Twin Shadow'],d:['Un’ombra ti specchia dall’altro lato della strada e spara con te.','A shadow mirrors you across the road and fires along.'],q:['Saluta quando non guardi.','It waves when you look away.'],
   ic:'<path d="M12 3v18" stroke-dasharray="2 3"/><rect x="3" y="9" width="6" height="7"/><rect x="15" y="9" width="6" height="7"/><path d="M6 9V5M18 9V5"/>'},
- calamita:{f:'b',col:0x7fd0c8,w:1,p:180,n:['Calamita ubriaca','Tipsy Magnet'],d:['Ogni 3 secondi attira due nemici e li fa sbattere tra loro.','Every 3 seconds it yanks two enemies together until they crash.'],q:['Combina incontri. Tutti disastrosi.','A matchmaker. Every date is a disaster.'],
+ calamita:{f:'b',col:0x7fd0c8,w:1,p:180,n:['Calamita ubriaca','Tipsy Magnet'],d:['Ogni cambio di corsia attira due nemici e li fa sbattere tra loro.','Every lane change yanks two enemies together until they crash.'],q:['Combina incontri. Tutti disastrosi.','A matchmaker. Every date is a disaster.'],
   ic:'<path d="M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4zM5 8h4M15 8h4"/>'},
  rampino:{f:'r',col:0xffb000,w:1,p:170,n:['Rampino gravitazionale','Gravity Hook'],d:['I nemici vengono trascinati davanti alla tua canna.','Enemies get dragged in front of your barrel.'],q:['Fa tutto lui. Tu mira.','It does the work. You aim.'],
   ic:'<path d="M12 3v11M12 14a4 4 0 1 1-4 4M8 18l-2-2M8 18l2-2"/><circle cx="12" cy="4" r="1.500"/>'},
- specchio:{f:'c',col:0xdff6ff,w:1,p:190,n:['Specchio di luna','Moon Mirror'],d:['Ogni 4 secondi rimanda al mittente un colpo che ti passa vicino.','Every 4 seconds it sends back a shot that comes near you.'],q:['Riflette. A volte troppo.','It reflects. Sometimes too much.'],
+ specchio:{f:'c',col:0xdff6ff,w:1,p:190,n:['Specchio di luna','Moon Mirror'],d:['Ogni colpo che eviti per un pelo torna al mittente.','Every shot you barely dodge goes back to its sender.'],q:['Riflette. A volte troppo.','It reflects. Sometimes too much.'],
   ic:'<ellipse cx="12" cy="9" rx="6" ry="6.500"/><path d="M12 15.500V21M9 21h6M9.500 7.500l2-2.500"/>'},
  lumaca:{f:'b',col:0x9ad86a,w:1,p:170,n:['Lumaca spaziale','Space Snail'],d:['Se tieni la corsia, nemici e colpi vicini diventano lentissimi.','Hold your lane and nearby enemies and shots turn painfully slow.'],q:['Non ha fretta. Nemmeno gli altri.','In no hurry. Now nobody is.'],
   ic:'<circle cx="10" cy="12" r="5.500"/><path d="M10 12a2 2 0 1 1 2 2M3 19h15c2 0 3-2 3-5v-4M21 10l1-3M19.500 10l-.5-3"/>'},
- girasole:{f:'b',col:0xffd23a,w:1,p:180,n:['Girasole carnivoro','Hungry Sunflower'],d:['Ogni 5 secondi azzanna il nemico più vicino.','Every 5 seconds it chomps the nearest enemy.'],q:['Segue il sole. E la carne.','Follows the sun. And meat.'],
+ girasole:{f:'b',col:0xffd23a,w:1,p:180,n:['Girasole carnivoro','Hungry Sunflower'],d:['Se tieni la corsia un secondo e mezzo, azzanna il nemico più vicino.','Hold your lane for a second and a half and it chomps the nearest enemy.'],q:['Segue il sole. E la carne.','Follows the sun. And meat.'],
   ic:'<circle cx="12" cy="9" r="3"/><path d="M12 2v2M12 14v2M5 9h2M17 9h2M7 4l1.500 1.500M17 4l-1.500 1.500M7 14l1.500-1.500M17 14l-1.500-1.500M12 16v6M12 20c2 0 4-1 4-3"/>'},
  tamburo:{f:'b',col:0xff9a2f,w:1,p:180,n:['Tamburo di latta','Tin Drum'],d:['Ogni 24 colpi a segno un’onda sonora respinge chi è vicino.','Every 24 hits a shockwave shoves back anyone close.'],q:['Batte il quattro. Forte.','Keeps the beat. Loudly.'],
   ic:'<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.700 3.600 3 8 3s8-1.300 8-3V8M7 11l3 7M17 11l-3 7"/>'},
  bussola:{f:'r',col:0xc07a3c,w:1,p:170,n:['Bussola rotta','Broken Compass'],d:['I colpi che mancano tornano indietro: cercano un nemico e fanno il doppio.','Shots that miss come back, seek an enemy and deal double.'],q:['Il nord è dove dice lei.','North is wherever it says.'],
   ic:'<circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.500 13 13l-4.500 2.500L11 11z"/>'},
- ombrello:{f:'b',col:0xff7ac0,w:1,p:160,n:['Ombrello da cocktail','Cocktail Umbrella'],d:['Ogni 12 secondi ti ripara da un attacco segnato in rosso a terra.','Every 12 seconds it shields you from an attack marked in red on the ground.'],q:['Zarko ne cerca uno uguale.','Zarko is missing one just like it.'],
+ ombrello:{f:'b',col:0xff7ac0,w:1,p:160,n:['Ombrello da cocktail','Cocktail Umbrella'],d:['Ti ripara da un attacco segnato in rosso a terra. Si riapre ogni 10 nemici distrutti.','Shields you from one attack marked in red on the ground. Reopens every 10 kills.'],q:['Zarko ne cerca uno uguale.','Zarko is missing one just like it.'],
   ic:'<path d="M3 12a9 9 0 0 1 18 0zM12 12v7a2.500 2.500 0 0 0 5 0M12 3v1"/>'},
- orologio:{f:'r',col:0x8a4f28,w:1,p:200,n:['Orologio a cucù','Cuckoo Clock'],d:['Ogni 12 secondi il cucù rallenta nemici e colpi per 2 secondi.','Every 12 seconds the cuckoo slows enemies and shots for 2 seconds.'],q:['In ritardo di sei secoli.','Six centuries late.'],
+ orologio:{f:'r',col:0x8a4f28,w:1,p:200,n:['Orologio a cucù','Cuckoo Clock'],d:['Se eviti un colpo o un nemico per un pelo, il cucù rallenta tutto per 2 secondi.','Barely dodge a shot or an enemy and the cuckoo slows everything for 2 seconds.'],q:['In ritardo di sei secoli.','Six centuries late.'],
   ic:'<path d="M5 10 12 4l7 6v8H5z"/><circle cx="12" cy="12.500" r="3"/><path d="M12 11v1.500l1 1M9 18v3M15 18v3"/>'},
- satellite:{f:'r',col:0xb8c0c8,w:1,p:200,n:['Satellite caduto','Fallen Satellite'],d:['Ogni 6 secondi un raggio dal cielo colpisce il nemico più robusto.','Every 6 seconds a sky beam hits the toughest enemy.'],q:['Qualcuno risponde ancora.','Someone up there still answers.'],
+ satellite:{f:'r',col:0xb8c0c8,w:1,p:200,n:['Satellite caduto','Fallen Satellite'],d:['Colpisci lo stesso nemico per più di un secondo: un raggio dal cielo lo centra.','Keep hitting the same enemy for over a second and a beam from the sky strikes it.'],q:['Qualcuno risponde ancora.','Someone up there still answers.'],
   ic:'<rect x="9" y="9" width="6" height="6"/><path d="M9 12H2v-3h7M15 12h7V9h-7M12 15v3M9 21a3 3 0 0 1 6 0"/>'},
  stella:{f:'c',col:0xfff07a,w:1,p:190,n:['Stella cadente','Falling Star'],d:['Ogni 18 nemici distrutti piovono cinque stelle.','Every 18 kills five stars rain down.'],q:['Il desiderio era un altro.','That wasn’t the wish.'],
   ic:'<path d="m14 3 1.800 4.200 4.200.4-3.200 2.900 1 4.500-3.800-2.400L10 15l1-4.500-3.200-2.900 4.400-.4zM9 15l-6 6M6 12l-3 3M12 18l-3 3"/>'},
@@ -30,7 +30,7 @@ Object.assign(RGI,{
   ic:'<path d="M12 2c2 2.500 2.500 3.500 2.500 4.800a2.500 2.500 0 0 1-5 0C9.500 5.500 10 4.500 12 2z"/><path d="M8.500 12h7v9h-7zM12 9.500V12M6 21h12"/>'},
  bilancia:{f:'c',col:0xe8b060,w:1,p:190,n:['Bilancia celeste','Celestial Scales'],d:['A sinistra i tuoi colpi gelano, a destra bruciano.','On the left your hits freeze, on the right they burn.'],q:['Al centro, giudica.','In the middle, it judges.'],
   ic:'<path d="M12 3v17M7 21h10M4 7h16M4 7l-2.500 6h5zM20 7l-2.500 6h5z"/>'},
- anello:{f:'c',col:0xffe0a0,w:1,p:200,n:['Anello di Saturno','Saturn Ring'],d:['Ogni 8 secondi un anello si allarga: cancella i colpi e taglia i nemici.','Every 8 seconds a ring sweeps outward, erasing shots and slicing enemies.'],q:['Saturno non se n’è accorto.','Saturn hasn’t noticed.'],
+ anello:{f:'c',col:0xffe0a0,w:1,p:200,n:['Anello di Saturno','Saturn Ring'],d:['Attraversa tutta la strada in fretta: un anello cancella i colpi e taglia i nemici.','Cross the whole road quickly: a ring erases shots and slices enemies.'],q:['Saturno non se n’è accorto.','Saturn hasn’t noticed.'],
   ic:'<circle cx="12" cy="12" r="4.500"/><path d="M8 9C4 9.500 1.500 11 2 12.800c.6 2 5.500 2.200 11 .7s9.500-4 9-6c-.4-1.500-3-2-6.300-1.700"/>'},
  cactus:{f:'b',col:0x3aa05c,w:1,p:160,n:['Cactus da compagnia','Pet Cactus'],d:['Chi ti passa accanto si punge. Tanto.','Anyone passing beside you gets pricked. Badly.'],q:['Si chiama Bernardo. Abbraccialo.','His name is Bernard. Hug him.'],
   ic:'<path d="M9.500 21V6a2.500 2.500 0 0 1 5 0v15M9.500 14H7a2 2 0 0 1-2-2v-2M14.500 12H17a2 2 0 0 0 2-2V8M7 21h10"/>'},
@@ -42,7 +42,7 @@ Object.assign(RGI,{
   ic:'<path d="M3 12a9 8 0 0 1 18 0zM9.500 12v7a2.500 2.500 0 0 0 5 0v-7"/><path d="M8 8.500h.1M13 7h.1M16.500 9.500h.1"/>'},
  scatola:{f:'r',col:0xff7a2a,w:1,p:180,n:['Scatola nera','Black Box'],d:['Registra i danni che subisci. Ogni 20 PV persi lancia dodici missili.','Records the damage you take. Every 20 HP lost it launches twelve missiles.'],q:['Registra tutto. Non perdona niente.','Records everything. Forgives nothing.'],
   ic:'<path d="M3 8h18v11H3zM7 8V5h10v3M3 13h18"/><circle cx="8" cy="16" r="1"/>'},
- dado:{f:'b',col:0xffffff,w:1,p:170,n:['Dado a sette facce','Seven-sided Die'],d:['Ogni 9 secondi fa succedere qualcosa. Quasi sempre di buono.','Every 9 seconds it makes something happen. Usually good.'],q:['La settima faccia ride.','The seventh side is laughing.'],
+ dado:{f:'b',col:0xffffff,w:1,p:170,n:['Dado a sette facce','Seven-sided Die'],d:['Ogni 12 nemici distrutti senza farti colpire il dado gira. Quasi sempre fa del bene.','Every 12 kills without getting hit, the die rolls. Almost always something good.'],q:['La settima faccia ride.','The seventh side is laughing.'],
   ic:'<path d="M12 2.500 20.500 7.500v9L12 21.500 3.500 16.500v-9z"/><path d="M12 12v9.500M12 12 3.500 7.500M12 12l8.500-4.500"/><path d="M8 14h.1M16 14h.1M12 7h.1"/>'},
  ingranaggio:{f:'r',col:0x9aa6b2,w:1,p:190,n:['Ingranaggio impazzito','Mad Gear'],d:['Più a lungo tieni premuto, più spari in fretta. Se lasci, si ferma.','The longer you hold, the faster you fire. Let go and it stops.'],q:['Manca il freno. Di serie.','No brake. That’s stock.'],
   ic:'<circle cx="12" cy="12" r="3"/><path d="M12 2.500v4M12 17.500v4M2.500 12h4M17.500 12h4M5.300 5.300l2.800 2.800M15.900 15.900l2.800 2.800M18.700 5.300l-2.800 2.800M8.100 15.900l-2.800 2.800"/><circle cx="12" cy="12" r="6.500"/>'},
@@ -164,19 +164,18 @@ function rxCloud(x,z){let c=RX.cl[0];for(const q of RX.cl)if(q.t<c.t)c=q;c.t=3.4
 /* ogni passo di gioco: rx = passivi (solo se RG.n), rxActTick = attivo e sfida (sempre) */
 function rxPlay(dt,firing,live,u){if(run.tf&&run.tf.length)rfPlay(dt,firing,live,u);const cd=RG.cd,x=R.x;
  /* colpi nemici: specchio, lumaca, cucu', sfiorata (cartello + scatola) */
- const spe=rgHas('specchio')&&!(cd.spe>0),grz=rgCombo('cartello','scatola')&&!(cd.graz>0);
+ const grz=rgCombo('cartello','scatola')&&!(cd.graz>0);
  RX.still=Math.abs(R.vx)<1.2?Math.min(1,RX.still+dt*2.2):0;const lum=rgHas('lumaca')&&RX.still>.5;
- if(spe||grz||lum||RX.slowT>0)for(let i=eshots.length-1;i>=0;i--){const q=eshots[i],dx=q.x-x;if(q.lob)continue;
+ if(grz||lum||RX.slowT>0)for(let i=eshots.length-1;i>=0;i--){const q=eshots[i],dx=q.x-x;if(q.lob)continue;
   let k=0;if(RX.slowT>0)k=.72;if(lum&&q.z>-9&&Math.abs(dx)<3.2)k=Math.max(k,.62);if(k&&q.vz){q.x-=(q.vx||0)*dt*k;q.z-=q.vz*dt*k}
-  if(grz&&q.z>-.8&&q.z<.8&&Math.abs(dx)>.6&&Math.abs(dx)<1.7){cd.graz=2.5;rgSign();break}
-  if(spe&&q.z>-3&&q.z<.4&&Math.abs(dx)<1.9){cd.spe=4;rxBack(q.x,q.z);SND.rg('ward',x);put(q.k,q.m);eshots.splice(i,1);break}}
+  if(grz&&q.z>-.8&&q.z<.8&&Math.abs(dx)>.6&&Math.abs(dx)<1.7){cd.graz=2.5;rgSign();break}}
  if(lum&&!(cd.lum>0)){cd.lum=.25;for(const e of enemies)if(rxOk(e)&&e.z>-18&&e.z<2&&Math.abs(e.x-x)<3.4){e.slow=Math.max(e.slow||0,.45);if(!e.d.boss)e.st=Math.max(e.st,0)+.2}if(live&&rgHas('fungo')&&!(cd.lf>0)){cd.lf=1.7;rxCloud(clamp(x+rnd(-1.6,1.6),-3.4,3.4),rnd(-11,-5))}}
  if(lum&&SV.fx&&Math.random()<dt*10){const a=rnd(0,6.28);SG.add({x:x+Math.cos(a)*2.4,y:.2,z:-2+Math.sin(a)*2.4,vx:0,vy:.3,vz:0,life:.6,s0:.09,s1:0,c:CC(0x9ad86a),k:.6,scroll:0})}
  if(RX.sling>0)RX.sling-=dt;if(rgHas('rampino')&&live){const pw=RX.sling>0?10:1.15;for(const e of enemies)if(rxOk(e)&&!e.d.boss&&e.type!=='torretta'&&e.z<-5&&e.z>-34){const d=clamp(x-e.x,-1,1)*Math.min(1,dt*pw);e.x+=d;e.bx+=d}}
  if(rgHas('calamita')){const M=RX.mg;if(M.t>0){const a=M.a,b=M.b;M.t-=dt;if(a.dead||b.dead){M.t=0;M.a=M.b=null}
    else{const bz=b.d.boss,mx=bz?b.x:(a.x+b.x)/2,mz=bz?b.z+b.d.r*.7:(a.z+b.z)/2,k=Math.min(1,dt/Math.max(dt,M.t));rxDrag(a,mx,mz,k);if(!bz)rxDrag(b,mx,mz,k);
     if(M.t<=0){fx.flash(mx,.7,mz,0xffffff,2.2,.16);fx.ring(mx,.06,mz,0x7fd0c8,2.6,.35);fx.spark(mx,.7,mz,0x7fd0c8,12,8);shake(.09);SND.rg('sign',mx);hitE(a,44*u,'@urto');hitE(b,44*u,'@urto');if(rgHas('rampino'))rgQueue(mx,.6,mz,0,1);M.a=M.b=null}}}
-  else if(live&&!(cd.cal>0)){let a=rgNear(x,-9,null,30),b=a&&rgNear(a.x,a.z,a,13);if(a&&b){if(a.d.boss){const t=a;a=b;b=t}if(!a.d.boss){cd.cal=3;M.a=a;M.b=b;M.t=.28;ZAP.bolt(a.x,a.y+.5,a.z,b.x,b.y+.5,b.z,0x7fd0c8,{w:.12,life:.28,jag:.16,n:9})}}}}
+  else if(live&&GS.tn&&!(cd.cal>0)){let a=rgNear(x,-9,null,30),b=a&&rgNear(a.x,a.z,a,13);if(a&&b){if(a.d.boss){const t=a;a=b;b=t}if(!a.d.boss){cd.cal=1.6;M.a=a;M.b=b;M.t=.28;ZAP.bolt(a.x,a.y+.5,a.z,b.x,b.y+.5,b.z,0x7fd0c8,{w:.12,life:.28,jag:.16,n:9})}}}}
  if(rgHas('occhio'))for(const e of enemies)if(!e.oc&&!e.dead&&!e.d.crate&&e.w>=.5&&!e.inv){e.oc=1;e.hp*=e.d.boss?.75:.5}
  /* colpi propri: bussola e lente */
  const bus=rgHas('bussola'),len=rgHas('lente'),lp=len&&rgHas('prisma');if(bus||len)for(const s of shots){if(s.fn||s.mort||s.hom||!(WEAPONS[s.wid]||lp&&s.wid==='@prisma'))continue;
@@ -185,14 +184,14 @@ function rxPlay(dt,firing,live,u){if(run.tf&&run.tf.length)rfPlay(dt,firing,live
   if(len&&!s.pierce&&s.vz<0){let b=null,bd=3.4;for(const e of enemies){if(!rxOk(e)||e.z>s.z||e.z<s.z-14)continue;const d=Math.abs(e.x-s.x);if(d<bd){bd=d;b=e}}if(b){s.vx=damp(s.vx,clamp((b.x-s.x)*6,-18,18),11,dt);s.m.rotation.y=Math.atan2(s.vx,s.vz)+Math.PI}}}
  /* a tempo */
  if(live&&!dying){
-  if(rgHas('girasole')&&!(cd.gir>0)){const e=rgNear(x,-1,null,11);if(e){cd.gir=RX.bite>0?(RX.bite--,.28):5;fx.beam(x,1,-.4,e.z,0xffd23a,.3,.22);ZAP.bolt(x,1.2,-.3,e.x,e.y+.5,e.z,0x9ad86a,{w:.16,life:.3,jag:.12,n:8});fx.flash(e.x,e.y+.4,e.z,0xffd23a,2,.2);hitE(e,70*u,'@morso');SND.rg('bite');if(rgHas('rugiada'))rxHeal(.02,0)}}
-  if(rgHas('orologio')&&!(cd.oro>0)){cd.oro=12;RX.slowT=Math.max(RX.slowT,2);for(const e of enemies)if(rxOk(e))e.slow=Math.max(e.slow||0,2);fx.ring(x,.06,-4,0xffe0a0,9,.7);SND.rg('cuckoo');if(rgCombo('clessidra','orologio'))rxFill(.25);if(rgHas('satellite'))cd.sat=0,RX.sat3=2}
-  if(rgHas('satellite')&&!(cd.sat>0)){const e=rxTough();if(e){if(RX.sat3>0){RX.sat3--;cd.sat=.35}else cd.sat=RX.beamT>0?.4:6;rxStrike(e)}}
-  if(rgHas('anello')){if(!(cd.ane>0)&&(eshots.length>0||enemies.some(e=>rxOk(e)&&e.z>-16))){cd.ane=8;RX.ar=.6;RX.arN++;rxSweep(0xffe0a0,17);fx.ring(x,.5,0,0xffe0a0,3,.3);SND.rg('ward',x)}
+  if(rgHas('girasole')&&!(cd.gir>0)&&(RX.bite>0||GS.hold>1.5)){const e=rgNear(x,-1,null,11);if(e){cd.gir=RX.bite>0?(RX.bite--,.28):2.6;fx.beam(x,1,-.4,e.z,0xffd23a,.3,.22);ZAP.bolt(x,1.2,-.3,e.x,e.y+.5,e.z,0x9ad86a,{w:.16,life:.3,jag:.12,n:8});fx.flash(e.x,e.y+.4,e.z,0xffd23a,2,.2);hitE(e,70*u,'@morso');SND.rg('bite');if(rgHas('rugiada'))rxHeal(.02,0)}}
+  if(rgHas('orologio')&&GS.near&&!(cd.oro>0)){cd.oro=6;if(rgHas('ecogelo'))plEchoes(2);RX.slowT=Math.max(RX.slowT,2);for(const e of enemies)if(rxOk(e))e.slow=Math.max(e.slow||0,2);fx.ring(x,.06,-4,0xffe0a0,9,.7);SND.rg('cuckoo');if(rgCombo('clessidra','orologio'))rxFill(.25);if(rgHas('satellite'))cd.sat=0,RX.sat3=3}
+  if(rgHas('satellite')&&!(cd.sat>0)&&(RX.sat3>0||RX.beamT>0)){const e=rxTough();if(e){if(RX.sat3>0){RX.sat3--;cd.sat=.35}else cd.sat=.4;rxStrike(e)}}
+  if(rgHas('anello')){if(GS.cross&&!(cd.ane>0)){cd.ane=2;RX.ar=.6;RX.arN++;rxSweep(0xffe0a0,17);fx.ring(x,.5,0,0xffe0a0,3,.3);SND.rg('ward',x)}
    if(RX.ar>0){const r1=RX.ar+=dt*17;for(let i=eshots.length-1;i>=0;i--){const q=eshots[i];if(Math.hypot(q.x-x,q.z)<r1){fx.spark(q.x,q.y,q.z,0xffe0a0,3,3);put(q.k,q.m);eshots.splice(i,1)}}
     for(const e of enemies)if(rxOk(e)&&e.arN!==RX.arN&&Math.hypot(e.x-x,e.z)<r1+e.d.r){e.arN=RX.arN;fx.spark(e.x,e.y+.4,e.z,0xffe0a0,6,6);hitE(e,26*u,'@anello')}if(r1>14)RX.ar=0}}
   if(rgHas('seme')){const o=RX.grow;RX.grow=Math.min(10,o+dt);const g=RG.look.seme;if(g&&g.visible&&(o*4|0)!==(RX.grow*4|0))g.scale.setScalar((g.userData.bs||.26)*(.55+.11*RX.grow));if(RX.grow>=10&&enemies.some(e=>rxOk(e)&&e.z>-18)){RX.grow=0;rxBloom(u)}}
-  if(rgHas('dado')&&!(cd.dado>0)&&enemies.length){cd.dado=9;rxDice(u)}
+  if(rgHas('dado')&&GS.dk>=12&&enemies.length){GS.dk=0;rxDice(u)}
   if(rgHas('cactus')&&!(cd.cac>0))for(const e of enemies)if(rxOk(e)&&e.z>-1.8&&e.z<2&&Math.abs(e.x-x)<2.9){cd.cac=.12;hitE(e,70*u,'@spine');fx.spark(e.x,e.y+.3,e.z,0x9ad86a,8,6);SND.rg('bite');break}
   if(rgHas('candela')&&firing&&!(cd.can>0)&&(hp<maxHP()*.5||rgHas('brace'))){cd.can=hp<maxHP()*.5?.32:.62;rxHoming(rgNear(x,-4,null,34),x+rnd(-.4,.4),-.8,rnd(-6,6),-16,13*u,0xffb347,'@fiamma')}
   if(firing){RX.rev=Math.min(4,RX.rev+dt);
@@ -225,21 +224,23 @@ function rxDice(u){const f=rint(0,6),x=R.x;let n;SND.rg('roll');
  dmgNum(x,2,0,n,0xffffff,'st')}
 /* colpo a segno dell'arma */
 function rxHit(e,wp){if(!wp)return;const u=rgU();
+ /* satellite: tempo passato a colpire lo stesso nemico (pause fino a 0,8 s) */
+ if(rgHas('satellite')&&!e.dead){const n=run.t,d=n-(e.fcT==null?-9:e.fcT);e.fcT=n;e.fc=d<.8?(e.fc||0)+d:0;if(e.fc>=1.2&&!(RG.cd.sat>0)){e.fc=0;RG.cd.sat=2;rxStrike(e)}}
  if(rgHas('bilancia')){if(R.x<-.35)e.slow=Math.max(e.slow||0,1.1);else if(R.x>.35)axDot(e,9*u,2,0xff6a00,'@fuoco')}
  if(rgHas('tamburo')&&++RX.drum>=(RX.rateT>0&&RG.ac==='jukebox'?8:24)){RX.drum=0;fx.ring(R.x,.06,0,0xff9a2f,7,.5);fx.ring(R.x,.5,-1,0xffe0a0,4.5,.35);shake(.12);SND.rg('drum');for(const o of enemies)if(rxOk(o)&&o.z>-13){if(rgHas('trombetta')&&!o.d.boss)o.st=Math.max(o.st,0)+1.5;if(o!==e)hitE(o,16*u,'@tamburo')}rxPush(3.2,13);
   if(rgHas('cactus'))for(let i=0;i<12;i++){const a=i/12*Math.PI*2;addShot('b',0x9ad86a,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,14*u,'@spine')}}
  if(rgHas('falce')&&!e.dead&&e.hp>0&&!e.inv&&e.hp<e.hp0*(e.d.boss?.1:.4)){if(rgHas('seme'))RX.grow+=.5;fx.flash(e.x,e.y+.5,e.z,0xe0d0ff,1.8,.16);hitE(e,e.hp+1,'@falce')}}
-function rxKill(e,wid){const u=rgU();rfKill();if(RG.pl)plKill(e,wid);if(RG.st)rsKill(e);
+function rxKill(e,wid){const u=rgU();rfKill();if(RG.pl)plKill(e,wid);if(RG.st)rsKill(e);gsKill();
  if(rgHas('stella')&&++RX.kills>=18){RX.kills=0;rxStars(5)}
  if(rgHas('cuorenero')&&(RX.kn+=rgHas('brace')&&e.dot?2:1)>=6){RX.kn=0;rxHeal(.04,0)}
  if(rgHas('fungo')&&e.z<-1&&e.z>-30&&!(RG.cd.fun>0)){RG.cd.fun=.35;rxCloud(e.x,e.z)}
  if(rgHas('trombetta')&&e.d.xp>=3&&!e.d.boss){for(const o of enemies)if(rxOk(o)&&!o.d.boss)o.st=Math.max(o.st,0)+3;fx.ring(R.x,.06,-3,0xffee55,8,.5);SND.rg('horn')}
  if(rgHas('catena')&&wid!=='@spettro'&&shots.length<120){const o=rgNear(e.x,e.z,e,24);if(o)rxHoming(o,e.x,e.z,rnd(-6,6),4,20*u,0x9a8cff,'@spettro')}}
 function rxCrate(e){if(!rgHas('doppiofondo'))return;rgQueue(e.x,.6,e.z,0,1);const u=rgU();for(let i=0;i<4;i++){const o=rgNear(e.x,e.z,null,16);if(o)rxHoming(o,e.x,e.z,rnd(-9,9),rnd(-9,2),12*u,0xd9a441,'@cassa')}rxHeal(.02,0);if(rgHas('dado'))rxDice(u)}
-function rxHurt(d){RX.grow=0;if(RG.pl)plHurt();if(rgHas('scatola')&&(RX.rec+=d)>=20){RX.rec=0;const u=rgU();for(let i=0;i<12;i++)rxHoming(rgNear(R.x+(i-5.5)*.6,-8,null,36),R.x+(i-5.5)*.18,-.3,(i-5.5)*2.4,-9,30*u,0xff7a2a,'@scatola');SND.rg('sign');dmgNum(R.x,2,0,$t('REGISTRATO','RECORDED'),0xff7a2a,'st')}}
+function rxHurt(d){RX.grow=0;GS.dk=0;if(RG.pl)plHurt();if(rgHas('scatola')&&(RX.rec+=d)>=20){RX.rec=0;const u=rgU();for(let i=0;i<12;i++)rxHoming(rgNear(R.x+(i-5.5)*.6,-8,null,36),R.x+(i-5.5)*.18,-.3,(i-5.5)*2.4,-9,30*u,0xff7a2a,'@scatola');SND.rg('sign');dmgNum(R.x,2,0,$t('REGISTRATO','RECORDED'),0xff7a2a,'st')}}
 /* prima del danno: vero = il colpo non fa niente */
 /* k = da dove arriva: 1 proiettile, 2 urto, 0 attacco ad area (quelli segnati in rosso a terra) */
-function rxShield(k){if(run&&!k&&rgHas('ombrello')&&!(RG.cd.omb>0)){RG.cd.omb=12;R.inv=.4;const x=R.x;fx.ring(x,1.7,0,0xff7ac0,2.2,.4);fx.ring(x,1.2,0,0xffffff,1.6,.3);fx.spark(x,1.8,0,0xff7ac0,14,6);dmgNum(x,2,0,$t('OMBRELLO','UMBRELLA'),0xff7ac0,'st');SND.rg('ward',x);if(rgHas('paperella'))for(let i=0;i<4;i++)rgDuckAt(-2.7+i*1.8);return true}
+function rxShield(k){if(run&&!k&&rgHas('ombrello')&&GS.ok>=10){GS.ok=0;R.inv=.4;const x=R.x;fx.ring(x,1.7,0,0xff7ac0,2.2,.4);fx.ring(x,1.2,0,0xffffff,1.6,.3);fx.spark(x,1.8,0,0xff7ac0,14,6);dmgNum(x,2,0,$t('OMBRELLO','UMBRELLA'),0xff7ac0,'st');SND.rg('ward',x);if(rgHas('paperella'))for(let i=0;i<4;i++)rgDuckAt(-2.7+i*1.8);return true}
  if(run&&rgHas('piuma')&&RX.feather){RX.feather=0;R.inv=1;fx.ring(R.x,.06,0,0xffffff,3,.5);SG.flash(R.x,1,0,0xf4f0ff,2.4,.3);for(let i=0;i<10;i++)SG.add({x:R.x+rnd(-.8,.8),y:rnd(.8,2),z:rnd(-.6,.6),vx:rnd(-.6,.6),vy:-.5,vz:0,life:1.1,s0:.12,s1:0,c:CC(0xf4f0ff),k:.9,scroll:0});dmgNum(R.x,2,0,$t('PIUMA','FEATHER'),0xf4f0ff,'st');SND.rg('ward',R.x);return true}return run&&RG.pl?plShield():false}
 /* inizio di ondata o boss (controllato da rxActTick: niente aggancio in piu' nell'arena) */
 function rxToll(){const u=rgU();RX.toll=1.1;SND.rg('bell');fx.ring(R.x,.06,-6,0xe8c060,12,.9)}
