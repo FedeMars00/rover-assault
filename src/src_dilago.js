@@ -4,7 +4,7 @@
  Un rover evoluto fino a perdere la forma: una massa viva tra un frutto troppo maturo e un'infezione. Niente occhi, niente zampe, niente tentacoli: non e' un animale.
  Il corpo e' UNA mesh (sfera a 1280 triangoli, colori per vertice) deformata nello shader (DLU): ribolle, si gonfia (uInf), si scioglie (uMelt), si spacca davanti come un frutto (uOpen)
  e mostra polpa, semi e nocciolo luminoso. r.mant gruppo della massa, r.eye e r.siph punti vuoti (spaccatura e cima), r.ten 8 colonie [{a,g,b}] che gli girano attorno,
- r.bub bolle che crescono e scoppiano, r.wr quello che resta del rover, r.core nocciolo.
+ r.bub bolle che crescono e scoppiano, r.core nocciolo. Del rover non resta NIENTE (richiesta utente): e' l'unico boss che non deve ricordarlo.
  Mosse (chiavi interne di prima): whip = si scioglie e allaga le corsie segnate; grab = contagio, macchie che ti inseguono una dopo l'altra e scoppiano; ink = si divide e lancia pezzi di se'. */
 const DLU={uT:{value:0},uInf:{value:0},uMelt:{value:0},uOpen:{value:0}};
 function dlBody(){if(!GEO.dlB){const g=new THREE.IcosahedronGeometry(1,7),p=g.attributes.position,n=p.count,c=new Float32Array(n*3),A=[0xff3cac,0xd8ff3c,0x8ad62a,0x4a1236,0xff8ad0].map(h=>new THREE.Color(h));
@@ -30,15 +30,12 @@ function dlBuild(r,g,b){const pink=MS(0xff3cac),lime=MS(0xd8ff3c),dk=MS(0x2a3a20
  r.eye=new THREE.Object3D();r.eye.position.set(0,.3,1);r.siph=new THREE.Object3D();r.siph.position.set(0,1.7,.2);r.mant.add(r.eye);r.mant.add(r.siph);
  r.core=P('sph',GL(0xd8ff3c),.5,.6,.4,0,.28,.32,r.mant);r.seed=new THREE.Group();r.seed.position.set(0,.28,.45);r.mant.add(r.seed);for(let k=0;k<7;k++){const a=k*.9;P('oct',dk,.13,.26,.1,Math.cos(a)*.42,Math.sin(a)*.5,0,r.seed).rotation.z=a-1.57}
  r.bub=[];for(let k=0;k<9;k++){const a=k*2.4,y=-.3+(k*.37%1.5),q=P('sph',k%3===0?lime:k%3===1?pink:gr,.4,.4,.4,Math.cos(a)*(1.35-.25*Math.abs(y)),y,Math.sin(a)*(1.25-.25*Math.abs(y)),r.mant);r.bub.push({q,p:k*.73,s:.26+.09*(k%4)})}
- /* cio' che resta del rover, a mollo nella massa: un pezzo di cingolo, una lamiera e il faro */
- r.wr=new THREE.Group();r.mant.add(r.wr);{const c=new THREE.Group();c.position.set(1.18,.2,.35);c.rotation.set(.3,.5,.9);r.wr.add(c);P('box',dk,.3,.95,.34,0,0,0,c);for(let k=0;k<4;k++)P('box',MS(0x4a4e58),.36,.1,.4,0,-.36+k*.24,0,c);
-  const p=P('box',MS(0x8a8a8a),.7,.5,.1,-.85,.85,-.55,r.wr);p.rotation.set(.4,-.8,.5);P('box',GL(0x00e5ff),.14,.14,.12,-.62,.95,.78,r.wr);P('box',dk,.22,.22,.12,-.62,.95,.72,r.wr)}
  r.ten=[];for(let k=0;k<8;k++){const a=k*.785+.39,q=new THREE.Group();q.position.set(Math.sin(a)*2,0,Math.cos(a)*1.9);g.add(q);P('sph',k%2?pink:gr,1,.62,.9,0,.1,0,q);const t=P('sph',lime,.34,.34,.34,.1,.42,.12,q);P('sph',b,.6,.4,.6,.42,.05,-.2,q);r.ten.push({a,g:q,b:t})}}
 /* movimento comune (gioco, ingresso, bestiario): inf gonfio, melt sciolto, op spaccatura */
 function dlPose(e,dt,inf,melt,op){const r=e.r;DLU.uT.value+=dt*(1+inf);DLU.uInf.value=inf;DLU.uMelt.value=melt;DLU.uOpen.value=op;MC.dlM.emissive.copy(r.bM.emissive);MC.dlM.emissiveIntensity=r.bM.emissiveIntensity;
  const h=e.bs&&e.bs.imp?.55:1;MC.dlM.color.setRGB(h,h*(h<1?.7:1),h);r.core.visible=r.seed.visible=op>.12;if(op>.12){const k=Math.min(1,op*1.2);r.core.scale.set(.5*k*(1+.12*Math.sin(e.t*6)),.6*k,.4*k);r.seed.scale.setScalar(k)}
  const s1=1-melt;for(const o of r.bub){const u=(e.t*.45+o.p)%1,k=u<.86?Math.sin(u/.86*1.57):(1-u)/.14*1.5;o.q.scale.setScalar(Math.max(.01,o.s*k*(1+inf*.6)*Math.max(.05,s1)))}
- r.wr.rotation.y+=dt*.22;r.wr.position.y=Math.sin(e.t*.9)*.12-melt*1.1;r.wr.visible=melt<.6;r.pud.scale.set((6+melt*3+.25*Math.sin(e.t*1.7)),1,(5.6+melt*2.6+.25*Math.cos(e.t*1.4)));r.pud.rotation.y+=dt*.05}
+ r.pud.scale.set((6+melt*3+.25*Math.sin(e.t*1.7)),1,(5.6+melt*2.6+.25*Math.cos(e.t*1.4)));r.pud.rotation.y+=dt*.05}
 function dlTen(e,k,rad,s){const q=e.r.ten[k],a=q.a+e.t*.12;q.g.position.set(Math.sin(a)*rad,0,Math.cos(a)*rad*.95);const w=1+.14*Math.sin(e.t*2.6+k*1.3);q.g.scale.set(Math.max(.001,s*w),Math.max(.001,s*(2-w)),Math.max(.001,s*w));q.b.scale.setScalar(.34*(1+.35*Math.sin(e.t*4+k*2)))}
 function dlAnim(e,dt){const b=e.bs,r=e.r,c=e.chg;
  if(b.st==='enter'&&b.iq){/* ingresso (vrIntro): a ogni tamburo spunta una colonia, poi confluiscono e la massa sale; b.idep profondita', b.ilid spaccatura, b.iinf gonfiore */e.m.visible=!!b.ivis;const t=b.ct,up=1-b.idep/4.6;
