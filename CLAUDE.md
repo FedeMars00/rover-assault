@@ -58,7 +58,7 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_base.js` | Roguelite, tappa 3: nuclei, sblocchi, rover e imprese |
 | `src/src_forms.js` | Roguelite, tappa 4: famiglie di oggetti e trasformazioni |
 | `src/src_path.js` | 3.0.0: percorso a tappe, cambio di zona, passaggi, bivi, zone segrete, 10 zone nuove |
-| `src/src_foes.js` | 3.0.0: creature degli inseguimenti e guardiani |
+| `src/src_foes.js` | Creature degli inseguimenti (3 mosse uniche ciascuna, 3.4.0) e guardiani |
 | `src/src_sign.js` | 3.0.0: attacchi unici dei boss, tetto morbido al danno |
 | `src/src_ferrox.js` | 3.2.0: i cinque nemici standard di Ferrox (insetti di rottami) |
 | `src/src_lang.js` | Versione inglese di tutti i dati e delle battute di Zarko (`LGEN`), `applyLang`, `setLang` |
@@ -111,6 +111,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `index.html`, `game.js`, `audio.js` DAL REPO, senza flag `DEV_*` (dalla 2.0.0). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 25 DICEMBRE 2026: versione 3.3.0 (percorso a tappe, bivi con strada che si apre davvero, bancone di Zarko rifatto, nemici standard di Ferrox rifatti come insetti di rottami; gli altri 4 pianeti hanno ancora i nemici vecchi) su `main` e nell'artifact, nessun lavoro a meta'. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
+- STATO AL 25 DICEMBRE 2026: versione 3.4.0 (percorso a tappe, bivi con strada che si apre davvero, creature che inseguono con 3 mosse uniche e collisione esatta, bancone di Zarko rifatto, nemici standard di Ferrox rifatti come insetti di rottami; gli altri 4 pianeti hanno ancora i nemici vecchi) su `main` e nell'artifact, nessun lavoro a meta'. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).
