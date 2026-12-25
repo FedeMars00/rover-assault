@@ -1,5 +1,5 @@
-# un nemico comune da vicino, in piu' pose: python3 ense.py out.jpg pianeta tipo [raggio] [alzata]  (tipo = ruolo o creatura speciale); ENV WARN=1 lascia il segnale rosso
-import asyncio,sys,os
+# un nemico comune da vicino, in piu' pose: python3 ense.py out.jpg pianeta tipo [raggio] [alzata]  (tipo = ruolo o creatura speciale); ENV POSA='{"os":"lock"}' = campi in piu' nella posa carica; WARN=1 lascia il segnale rosso
+import asyncio,sys,os,json
 sys.path.insert(0,'/home/claude/tools')
 from h import *
 from PIL import Image
@@ -12,7 +12,7 @@ async def main():
     for i,t in enumerate(TT):
       r=RR[i%len(RR)];Y=YY[i%len(YY)]
       await ev("t=>{__cg.killAll();__cg.freeze(1);__cg.spawn(t,0,-12);window.__nowarn=1}",t);await pg.wait_for_timeout(500);await ev("()=>__cg.freeze(0)")
-      for k,(o,n) in enumerate([({'chg':0,'tchg':0},25),({'chg':0,'tchg':0},20),({'chg':1,'tchg':1},30),({'chg':0,'tchg':0},34)]):
+      for k,(o,n) in enumerate([({'chg':0,'tchg':0},25),({'chg':0,'tchg':0},20),(dict({'chg':1,'tchg':1},**json.loads(os.environ.get('POSA','{}'))),30),({'chg':0,'tchg':0},34)]):
         q=await ev("([o,n])=>{const e=__cg.ene[__cg.ene.length-1];e.m.visible=true;return __cg.enPose(o,n)||(()=>{for(let i=0;i<n;i++){Object.assign(e,o);__cg.bxPose(e,.016)}return[e.m.position.x,e.m.position.y,e.m.position.z]})()}",[o,n]);x,y,z=q
         a=[.62,-.62,.15,0][k];import math
         cam=[x+r*1.2*math.sin(a),y+Y+r*.36,z+r*1.2*math.cos(a),x,y+Y,z,36] if k<3 else [x+.2,y+6.6,z+8.4,x,y+Y*.6,z,30]

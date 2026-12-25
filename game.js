@@ -116,8 +116,8 @@ Object.assign(ENEMY,{
  golem:{sk:'meteora',hp:290,spd:1.4,ground:1,r:.95,y:0,xp:6,coin:[6,10],dmg:34,col:0x4a3530,acc:0xff6a00,shoot:3.3,shell:1,ek:'el',my:2.2,armor:1,cus:1,boom:0xff6a00,holdA:[-15,-10],wy:3.7},
  fenice:{hp:42,spd:4.5,r:.6,y:1.7,xp:3,coin:[3,5],dmg:26,col:0xff6a00,acc:0xfff07a,aim:1,cus:1,boom:0xffb000},
  spettro:{sk:'lamento',hp:40,spd:4,r:.55,y:1.15,xp:3,coin:[3,4],dmg:20,col:0x5a10b0,acc:0xff00d8,shoot:2.9,ek:'ev',my:.1,cus:1,boom:0xff00d8},
- obelisco:{hp:125,spd:0,ground:1,r:.7,y:0,xp:4,coin:[4,7],dmg:20,col:0x2a0a5a,acc:0xa020ff,cus:1,boom:0xa020ff,drop:1},
- occhio:{hp:78,spd:2.6,r:.72,y:1.75,xp:4,coin:[4,6],dmg:24,col:0x100620,acc:0x00ff9a,cus:1,boom:0x00ff9a,holdA:[-20,-14]},
+ obelisco:{hp:125,spd:0,ground:1,r:.7,y:0,xp:4,coin:[4,7],dmg:20,col:0x2a0a5a,acc:0xa020ff,cus:1,boom:0xa020ff,drop:1,wy:4.1},
+ occhio:{hp:78,spd:2.6,r:.72,y:1.75,xp:4,coin:[4,6],dmg:24,col:0x100620,acc:0x00ff9a,cus:1,boom:0x00ff9a,holdA:[-20,-14],wy:1.55},
 });
 /*BX_DATA_END*/
 /*RG_DATA*/
@@ -559,7 +559,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='3.10.0 · 2026-12-25';
+const VERSION='3.11.0 · 2026-12-25';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2075,19 +2075,6 @@ function sAim(e,dt,tur){const tg=Math.atan2(R.x-e.x,-e.z);e.yaw=damp(e.yaw,clamp
 function sBank(e,dt,k){e.m.rotation.z=damp(e.m.rotation.z,clamp(-e.vx*(k||.12),-.6,.6),8,dt)}
 function sFx(e,dt,rate,o){if(!e.pv&&Math.random()<dt*rate)FXG.add(Object.assign({x:e.x+rnd(-.25,.25),y:e.m.position.y,z:e.z-.2,vx:0,vy:0,vz:-1,life:.35,s0:.08,s1:0,scroll:0},o))}
 function sSmoke(e,dt,rate,x,y,z,col){if(!e.pv&&Math.random()<dt*rate)FXS.add({x:e.x+x,y,z:e.z+z,vx:rnd(-.2,.2),vy:rnd(.8,1.4),vz:.4,drag:1,life:.7,s0:0,s1:.22,ease:E.bell,vr:2,c:CC(col),scroll:1})}
-function bugLegs(g,r,dk){r.legs=[];for(const s of[-1,1])for(const z of[-.25,.05,.35]){const l=new THREE.Group();l.position.set(s*.34,-.14,z);P('box',dk,.05,.32,.05,s*.06,-.14,0,l).rotation.z=s*.35;g.add(l);r.legs.push(l)}}
-function anBug(e,dt,yy,f,amp){const r=e.r;if(r.wings){r.wings[0].rotation.z=Math.sin(e.t*f)*amp+.2;r.wings[1].rotation.z=-r.wings[0].rotation.z}
- if(r.ely){const op=.4+.12*Math.sin(e.t*3);r.ely[0].rotation.z=op;r.ely[1].rotation.z=-op}if(r.legs)r.legs.forEach((l,j)=>l.rotation.x=Math.sin(e.t*8+j*1.3)*.4);
- sBank(e,dt);e.m.rotation.x=.12;return yy+Math.sin(e.t*5)*.1}
-function walk4(e,f,a){e.r.legs.forEach((l,j)=>l.rotation.x=Math.sin(e.t*f+((j&1)?Math.PI:0)+(j>1?Math.PI/2:0))*a)}
-function manta(g,r,b,dk,edge,eye,pod){r.hull=new THREE.Group();g.add(r.hull);P('sph',b,1.2,.34,1.5,0,0,0,r.hull);P('sph',dk,.7,.2,.9,0,.12,-.1,r.hull);
- for(const s of[-1,1])P('box',GLm(eye),.1,.05,.05,s*.22,.06,.7,r.hull);
- r.wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(s*.5,0,0);r.hull.add(w);P('box',b,1.15,.06,1,s*.56,0,-.05,w);P('box',ADDM(edge),1.1,.02,.06,s*.56,0,.46,w);P('box',dk,.9,.07,.04,s*.5,.01,-.2,w);return w});
- r.tail=new THREE.Group();r.tail.position.z=-.7;r.hull.add(r.tail);P('box',dk,.1,.06,1.1,0,0,-.5,r.tail);P('oct',ADDM(edge),.16,.06,.3,0,0,-1.05,r.tail);
- r.pods=[-.3,0,.3].map(x=>P('sph',ADDM(pod),.2,.2,.2,x,-.18,.15,r.hull));
- r.bar=new THREE.Group();r.bar.position.set(0,-.25,.2);r.hull.add(r.bar);r.ch=charge(r.bar,.05);r.ch.material=ADDM(pod);r.mz=.2}
-function anManta(e,dt,yy,f){const r=e.r,w=Math.sin(e.t*f);r.wings[0].rotation.z=w*.35;r.wings[1].rotation.z=-w*.35;r.tail.rotation.y=Math.sin(e.t*f*.5)*.3;
- r.hull.rotation.z=Math.sin(e.t*1.2)*.08;r.hull.rotation.x=-e.rc.x*.1;spr(e.rc,0,200,12,dt);r.pods.forEach((p,j)=>p.scale.setScalar(.2*(1+.3*Math.sin(e.t*6+j*2)+e.chg*.5)));return yy+w*.08}
 
 /*CD_DATA*/
 /*CDM*/
@@ -2511,34 +2498,6 @@ spDef(1,'bombarda','aurelia','Vittoria senza volto',{sk:'aurora',col:0x4a5674,ac
 SPEC.aurelia.mv=(e,dt,vz)=>vz*(1+.25*Math.cos(e.t*3.4));
 for(const k of['n1_leg','n1_tail','n1_v-1','n1_v1','n2_lid','n2_ray','n3_jaw','n3_tail','n3_lf','n3_lb','n4_for','n4_arl','n4_head','n5_s2','n1_head','n4_leg','n4_arm','n5_v1','n5_v-1'])FENS[k]=1;
 /*NV_CODE_END*/
-/* ---------- UMBRA: cristalli che pensano, la luce è cibo ---------- */
-spDef(4,'scarabeo','scheggia','Scheggia',{col:0x5a10b0,acc:0x00ff9a,boom:0xff00d8,ek:'ev'},
- (g,r,b,dk)=>{P('oct',b,.5,.5,1.3,0,0,0,g);P('oct',M(0xa020ff),.3,.3,.8,0,.12,-.1,g);P('box',GLm(0x00ff9a),.22,.06,.05,0,.05,.6,g);
-  r.wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(s*.18,.05,0);P('oct',TRm(0xff7ae0,.7),.9,.04,.4,s*.45,0,0,w);g.add(w);return w})},
- (e,dt,yy)=>{const r=e.r;r.wings[0].rotation.z=Math.sin(e.t*20)*.5+.1;r.wings[1].rotation.z=-r.wings[0].rotation.z;sBank(e,dt);e.m.rotation.x=.1;sFx(e,dt,8,{s0:.06,c:CC(0xff7ae0)});return yy+Math.sin(e.t*4)*.12},
- {role:'Volatore',k:20,short:'Frammento di cristallo che vola con ali prismatiche.',lore:'È un pensiero staccato dalla mente di Umbra. Cerca la luce per ricordare chi era.',tip:'Veloce e leggera: basta un colpo pieno.'});
-spDef(4,'sciame','lucciole','Lucciole del vuoto',{col:0x100620,acc:0xff7ae0,boom:0xff00d8,ek:'ev'},
- (g,r,b,dk)=>{r.core=P('ico',b,.35,.35,.35,0,0,0,g);r.ring=P('tor',GLm(0xa020ff),.9,.9,.9,0,0,0,g);r.sp=[];for(let i=0;i<4;i++)r.sp.push(P('oct',GLm(0xff7ae0),.12,.2,.12,0,0,0,g))},
- (e,dt,yy)=>{const r=e.r;r.core.rotation.y+=dt*2;r.ring.rotation.x+=dt*2.5;r.ring.rotation.y+=dt*1.5;r.sp.forEach((s,j)=>{const a=e.t*3+j*1.571;s.position.set(Math.cos(a)*.45,Math.sin(a*2)*.15,Math.sin(a)*.45);s.rotation.y+=dt*5});sBank(e,dt,.15);return yy+Math.sin(e.t*5)*.1},
- {role:'Sciame',k:25,short:'Luci del vuoto che orbitano attorno a un nucleo buio.',lore:'Ruotano senza sosta per non spegnersi. Insieme formano piccole costellazioni affamate.',tip:'Si muovono a onde larghe: aspetta che tornino verso il centro.'});
-spDef(4,'corazzato','monolite','Monolite errante',{sk:'gravita',col:0x2a0a5a,acc:0xa020ff,boom:0xa020ff,ek:'ev',my:2.1},
- (g,r,b,dk)=>{r.body=new THREE.Group();g.add(r.body);P('box',b,.9,1.5,.7,0,1.2,0,r.body);r.runes=[];for(let i=0;i<4;i++)r.runes.push(P('box',ADDM(0xa020ff),.5-i*.08,.04,.02,0,.75+i*.28,.36,r.body));for(const s of[-1,1])P('oct',M(0x6a4aa0),.25,.6,.25,s*.55,1.1,0,r.body);
-  r.legs=[];for(const z of[-.25,.25])for(const s of[-1,1]){const l=new THREE.Group();l.position.set(s*.35,.55,z);P('oct',MS(0x3a2a6a),.18,.9,.18,0,-.3,0,l);g.add(l);r.legs.push(l)}
-  r.tur=new THREE.Group();r.tur.position.set(0,2.05,0);g.add(r.tur);P('oct',M(0xff7ae0),.45,.6,.45,0,.1,0,r.tur);r.vis=P('box',GLm(0x00ff9a),.25,.05,.04,0,.05,.22,r.tur);
-  r.bar=new THREE.Group();r.bar.position.set(0,.05,.2);r.tur.add(r.bar);r.ch=charge(r.bar,.05);r.ch.material=ADDM(0xa020ff);r.mz=.4},
- (e,dt,yy)=>{const r=e.r;walk4(e,4,.3);r.body.position.y=Math.abs(Math.sin(e.t*4))*.06;r.runes.forEach((q,j)=>q.scale.x=(.5-j*.08)*(.6+.4*Math.sin(e.t*3+j)));sAim(e,dt,r.tur);r.tur.position.y=2.05+Math.sin(e.t*2)*.06+r.body.position.y;return yy},
- {role:'Corazzato',k:10,short:'Monolite di cristallo che cammina.',lore:'Le rune sul corpo sono memorie della mente antica. Cammina verso la luce più forte e la assorbe con il cristallo in cima.',tip:'È alto e facile da colpire, ma resiste a lungo: inizia presto.'});
-spDef(4,'torretta','prisma','Prisma sentinella',{sk:'rifrazione',col:0x6a4aa0,acc:0xff7ae0,boom:0xff00d8,ek:'ev',my:1.2},
- (g,r,b,dk)=>{P('cyl6',MS(0x1a1040),1,.25,1,0,.12,0,g);P('cyl6',GLm(0xa020ff),1.05,.04,1.05,0,.26,0,g);for(let i=0;i<3;i++){const a=i*2.094;P('oct',MS(0x3a2a6a),.14,.5,.14,Math.cos(a)*.4,.45,Math.sin(a)*.4,g)}
-  r.tur=new THREE.Group();r.tur.position.set(0,1.2,0);g.add(r.tur);r.pr=P('oct',b,.6,1,.6,0,0,0,r.tur);r.vis=P('oct',GLm(0xff7ae0),.2,.32,.2,0,0,.18,r.tur);r.ring=P('tor',MS(0xff7ae0),1,1,1,0,0,0,r.tur);r.ring.rotation.x=Math.PI/2;
-  r.bar=new THREE.Group();r.bar.position.set(0,0,.3);r.tur.add(r.bar);r.ch=charge(r.bar,.05);r.ch.material=ADDM(0xff7ae0);r.mz=.4},
- (e,dt,yy)=>{const r=e.r;sAim(e,dt,r.tur);r.tur.position.y=1.2+Math.sin(e.t*2)*.08;r.ring.rotation.z+=dt*(1+e.chg*6);r.vis.scale.setScalar(1+e.chg*.6);return yy},
- {role:'Sentinella',k:12,short:'Prisma sospeso che rifrange la luce in colpi.',lore:'Raccoglie ogni bagliore e lo restituisce concentrato. Non dorme e non si sposta mai.',tip:'Mira lentamente: spostati quando il nucleo si accende.'});
-spDef(4,'bombarda','ombra','Ombra alata',{sk:'ombra',col:0x100620,acc:0xa020ff,boom:0xa020ff,ek:'ev'},
- (g,r,b,dk)=>{manta(g,r,b,dk,0xa020ff,0x00ff9a,0xff7ae0);for(let i=0;i<4;i++)P('oct',M(0x6a4aa0),.14,.36,.14,-.3+i*.2,-.22,-.25,r.hull).rotation.x=Math.PI},
- (e,dt,yy)=>{sFx(e,dt,6,{s0:.06,c:CC(0xa020ff),scroll:1});return anManta(e,dt,yy,2.4)},
- {role:'Bombardiere',k:12,short:'Manta del vuoto con il ventre di cristalli.',lore:'Nuota nel buio tra le stelle di Umbra. Lascia cadere schegge che esplodono in lampi di luce.',tip:'Le sacche sotto il ventre si accendono prima del lancio.'});
-
 /* creature speciali (già esistenti) e boss: solo schede del bestiario */
 const BXI={
  mantide:{pl:2,name:'Mantide fogliare',role:'Predatrice',k:12,short:'Predatrice che balza da una corsia all’altra.',lore:'Caccia saltando sulle foglie larghe. La rete di spore le dice dove sei prima ancora che ti veda.',tip:'Guarda dove sta per atterrare: il salto è annunciato.'},
@@ -2856,12 +2815,159 @@ Object.assign(BXI.golem,{name:'Colosso in catene',short:'Demone gigantesco tenut
 Object.assign(BXI.fenice,{name:'Arpia di brace',short:'Demone alato con le piume accese che si lancia in picchiata.',lore:'Un tempo cantava, dicono benissimo. Poi la gola ha preso fuoco e il repertorio si è ridotto a una nota sola, che finisce sempre contro qualcuno.',tip:'Quando si ferma e urla ha scelto la tua corsia: cambiala subito.'});
 for(const k of['p1_jw','p1_tl','p1_ft','p2_jw','p3_jw','p3_au','p3_ch','p4_jw','p4_h-1','p4_h1','p5_ar','p5_s2','p6_jw','p7_au','p7_p0','p8_tl','p8_hd'])FENS[k]=1;
 /*PY_CODE_END*/
+/*UM_DATA*/
+
+/*UM_DATA_END*/
+/*UM_CODE*/
+/* ---------- UMBRA: occhi e anelli (3.11.0, richiesta utente: creature fatte di occhi, ali e anelli, nate da Vespera) ----------
+ Schegge cadute dalla stella: globi chiari con palpebre vere (due mezze sfere che ruotano), piume pallide, anelli viola e d'oro.
+ Vespera e' pietra e fuoco, il guardiano Trino sono tre maschere: qui ogni creatura ha UN occhio protagonista e un gesto suo. */
+const UMC={iv:0xb9c2ba,il:0xe4efe8,id:0x7e8088,vi:0x7a3ac8,vl:0xa06ae0,vd:0x3c2258,pk:0xff7ae0,go:0xe07a30,gl:0xffb060,wh:0xffffff,bk:0x07040a,mi:0x6ae0c0,rs:0x8a1420};
+/* bulbo che guarda +z: bianco, iride luminosa, pupilla (sl = fessura verticale), riflesso */
+function umEye(a,x,y,z,d,c,sl,ng){const {CY,B}=fhTools(3),H=Math.PI/2;a('sp6',UMC.il,x,y,z,d,d,d);a('sp6',UMC.pk,x,y,z-d*.1,d*1.01,d*.8,d*.86);if(!ng)a.G=1;CY(a,c||UMC.vi,x,y,z+d*.44,d*.6,d*.12,H,0,0,'cyl6');a.G=0;if(sl)a('oct',UMC.bk,x,y,z+d*.5,d*.2,d*.5,d*.1);else CY(a,UMC.bk,x,y,z+d*.47,d*.3,d*.12,H,0,0,'cyl6');if(!ng)a.G=1;B(a,UMC.wh,x+d*.13,y+d*.14,z+d*.53,d*.11,d*.11,d*.04);a.G=0}
+/* occhietto da anello: tre pezzi, senza luce propria */
+function umEy2(a,x,y,z,d,c){const {B}=fhTools(3);a('oct',UMC.wh,x,y,z,d*1.5,d,d*.6);a('oct',c||UMC.vi,x,y,z+d*.18,d*.62,d*.7,d*.35);B(a,UMC.bk,x,y,z+d*.33,d*.2,d*.32,d*.08)}
+/* palpebra: mezza sfera col bordo sull'equatore; up=1 sopra (con le ciglia), 0 sotto. Aperta = ruotata indietro */
+function umLid(a,d,c,up,lash){const R=d*.545;a(new THREE.SphereGeometry(R,9,3,0,6.2832,0,1.5708),c,0,0,0,1,1,1,up?0:Math.PI);const n=lash||0;for(let i=0;i<n;i++){const q=(i/(n-1)-.5)*2;a('cn4',UMC.vd,Math.sin(q)*R*1.12,up?.02:-.02,Math.cos(q)*R*1.12,d*.09,d*.24,d*.06,(up?1:2.1)*Math.cos(q)+(up?0:0),0,-Math.sin(q)*1.2)}}
+function umRing(a,R,t,n,c,x,y,z,rx,ry,rz){a(new THREE.TorusGeometry(R,t,4,n),c,x||0,y||0,z||0,1,1,1,rx||0,ry||0,rz||0)}
+/* ala di piume nel piano verticale (guarda il giocatore): n piume dal gomito, da a0 ad a1 */
+function umWg(a,s,n,L,a0,a1,K,w){const {S,G}=fhTools(3),ex=L*.42,ey=Math.sin(a0)*L*.3;S(a,UMC.iv,[0,0,0],[s*ex,ey,0],w*.55);for(let i=0;i<n;i++){const u=n>1?i/(n-1):0,q=a0+(a1-a0)*u,k=1-u*.75;G(a,s*ex*k,ey*k,.012*(i%2)-.02*i,0,0,s>0?q:Math.PI-q,()=>{a(vrFace([[-.5,-.4],[.2,-.5],[.5,0],[.2,.5],[-.5,.4]],.035,L*(1-u*.32),w),K[i%K.length],L*(1-u*.32)*.42,0,0,1,1,1);a(vrFace([[-.5,-.4],[.2,-.5],[.5,0],[.2,.5],[-.5,.4]],.035,L*.3,w*.45),UMC.vl,L*(1-u*.32)*.7,0,.012,1,1,1)})}}
+/* mano pallida: palmo in basso, dita verso +y */
+function umHand(a,s,k){const {S}=fhTools(3);a('dode',UMC.iv,0,0,0,k*.62,k*.6,k*.3);for(let i=0;i<4;i++){const x=(-.21+i*.14)*k,h=(i===1||i===2?.44:.34)*k;S(a,UMC.il,[x,k*.2,0],[x*1.15,k*.2+h*.55,k*.04],k*.12);S(a,UMC.iv,[x*1.15,k*.2+h*.55,k*.04],[x*1.2,k*.2+h,k*.13],k*.1);a('cn4',UMC.vi,x*1.2,k*.24+h,k*.16,k*.08,k*.14,k*.06,.5)}S(a,UMC.il,[-s*k*.22,-k*.05,0],[-s*k*.44,k*.16,k*.08],k*.12)}
+/* battito di ciglia: 0 aperto, 1 chiuso; ph sfasa gli individui */
+const umBl=(t,ph,f)=>{const u=(t*(f||.36)+ph)%1;return u<.055?Math.sin(u/.055*Math.PI):0};
+/* apre e chiude le due palpebre: o = 0 chiuse, 1 aperte, 1.4 spalancate */
+const umLd=(T,B,o)=>{T.rotation.x=.12-o*.82;B.rotation.x=-.12+o*.7};
+
+spDef(4,'scarabeo','scheggia','Sbircione',{col:0xb9c2ba,acc:0xff7ae0,boom:0xff00d8,ek:'ev'},
+ (g,r)=>{const b=feMat(g),C=UMC,{B,CY,S}=fhTools(3),H=Math.PI/2;r.body=guG(g);
+  r.eye=fePart(r,'u1_ey',r.body,b,a=>{umEye(a,0,0,0,.64,C.pk);S(a,C.pk,[0,0,-.28],[.03,-.05,-.44],.13,'tb5');S(a,C.go,[.03,-.05,-.44],[-.03,.0,-.62],.09,'tb5');S(a,C.go,[-.03,0,-.62],[.04,.1,-.76],.06,'tb5')});
+  r.lt=fePart(r,'u1_lt',r.body,b,a=>umLid(a,.64,C.vi,1,5));r.lb=fePart(r,'u1_lb',r.body,b,a=>umLid(a,.64,C.vd,0));
+  r.wings=[-1,1].map(s=>fePart(r,'u1_w'+s,r.body,b,a=>{S(a,C.iv,[0,0,0],[s*.44,.02,.1],.12);for(let i=0;i<5;i++)nvFea(a,[C.il,C.vl,C.iv][i%3],s,s*(.1+i*.09),.012*(i%2),.06,1.45-i*.32,.5+i*.05,.17,.04);a('oct',C.pk,s*.46,.03,.12,.14,.1,.14)},s*.28,.04,-.08));
+  r.hal=fePart(r,'u1_ha',r.body,b,a=>{umRing(a,.5,.04,10,C.go);for(let i=0;i<5;i++){const q=i*1.257;a('oct',C.gl,Math.cos(q)*.56,Math.sin(q)*.56,0,.12,.22,.07,0,0,q-H)}},0,.04,-.26)},
+ (e,dt,yy)=>{const r=e.r,t=e.t,h=feHit(e,dt),q=e.dv0||0,ph=e.pv?0:(e.bx||0)*.13+1,f=Math.sin(t*17);r.wings.forEach((w,i)=>{const s=i?1:-1;w.rotation.z=s*(f*.62*(1-q*.6)+.12);w.rotation.y=s*q*.55});
+  /* sbircia: si socchiude, guarda di lato, poi spalanca e scatta */
+  const pk2=Math.sin(t*1.7+ph*3);r.eye.rotation.y=damp(r.eye.rotation.y,q>.3?0:clamp((R.x-e.x)*.12,-.45,.45)+(pk2>.5?.4:pk2<-.6?-.4:0),12,dt);r.eye.rotation.x=-.32+Math.sin(t*2.3)*.12;
+  umLd(r.lt,r.lb,Math.max(0,.62+q*.75-h*.5)*(1-umBl(t,ph,.5)));r.hal.rotation.z+=dt*(1.4+q*9);r.body.rotation.x=damp(r.body.rotation.x,.1+q*.2,10,dt);sBank(e,dt,.14);sFx(e,dt,5+12*q,{s0:.07,c:CC(Math.random()<.5?0xff7ae0:0xffb060)});return yy-f*.03+Math.sin(t*4)*.1},
+ {role:'Volatore',k:20,short:'Occhio alato che spia tutti da dietro le palpebre.',lore:'Vespera ha battuto le ciglia troppo forte e lui è volato via. Da allora sbircia chiunque passi, con la scusa di cercare la strada di casa.',tip:'Quando spalanca le palpebre sta per scattare: basta un colpo pieno per chiudergliele.'});
+SPEC.scheggia.mv=(e,dt,vz)=>{if(e.dsT==null){if(e.z<-16||e.z>-9.5)return vz;e.dsT=0}e.dsT+=dt;const u=e.dsT;e.dv0=damp(e.dv0||0,u>.34&&u<.95?1:0,13,dt);return vz*(u<.4?.4:u<.8?1.6:1)};
+
+spDef(4,'sciame','lucciole','Monocolo',{col:0xb9c2ba,acc:0xffb060,boom:0xff00d8,ek:'ev'},
+ (g,r)=>{const b=feMat(g),C=UMC,{B,CY,S}=fhTools(3);r.body=guG(g);
+  r.eye=fePart(r,'u2_ey',r.body,b,a=>umEye(a,0,0,0,.42,C.vl));r.lt=fePart(r,'u2_lt',r.body,b,a=>umLid(a,.42,C.vi,1,3));
+  r.ring=fePart(r,'u2_rg',r.body,b,a=>{umRing(a,.34,.05,12,C.go);umRing(a,.34,.025,12,C.gl,0,0,.05);for(const s of[-1,1])a('oct',C.gl,0,s*.4,0,.12,.14,.1)});
+  /* catenella d'oro e ciondolo, come un vero monocolo */
+  r.ch0=fePart(r,'u2_cn',r.body,b,a=>{for(let i=0;i<4;i++)B(a,i%2?C.go:C.gl,Math.sin(i*.8)*.05,-.06-i*.1,0,.05,.09,.03,0,i%2?1.57:0,.2);a('oct',C.pk,.03,-.5,0,.12,.2,.12)},.3,-.18,0)},
+ (e,dt,yy)=>{const r=e.r,t=e.t,h=feHit(e,dt),ph=e.pv?0:(e.bx||0)*.21+.4;r.ring.rotation.y=Math.sin(t*3.4)*.95;r.ring.rotation.x=-.2+Math.sin(t*2.1)*.35;r.eye.rotation.y=clamp((R.x-e.x)*.14,-.5,.5)+Math.sin(t*3.3)*.22;r.eye.rotation.x=-.3+Math.cos(t*2.7)*.16;
+  r.lt.rotation.x=.12-(.55+.3*Math.sin(t*1.9+ph)-h*.6)*(1-umBl(t,ph,.6))*.9;r.ch0.rotation.z=Math.sin(t*5.2)*.5-clamp((e.vx||0)*.1,-.6,.6);r.ch0.rotation.x=Math.cos(t*4.1)*.3+.3;r.body.rotation.z=Math.sin(t*2.6)*.16;sBank(e,dt,.15);sFx(e,dt,5,{s0:.06,c:CC(Math.random()<.5?0xffb060:0xff7ae0)});return yy+Math.sin(t*5)*.1},
+ {role:'Sciame',k:25,short:'Occhietto snob dentro un anello d’oro con la catenella.',lore:'Gira in gruppo perché da solo non saprebbe chi criticare. Ti osserva, sospira, si sistema la catenella e si butta: l’eleganza prima di tutto.',tip:'Si muovono a onde larghe: aspetta che tornino verso il centro.'});
+SPEC.lucciole.mv=(e,dt,vz)=>vz*(1+.36*Math.sin(e.t*8));
+
+spDef(4,'corazzato','monolite','Carro vegliante',{sk:'gravita',col:0x7a3ac8,acc:0xa020ff,boom:0xa020ff,ek:'ev',my:2.1,wy:3},
+ (g,r)=>{const b=feMat(g),C=UMC,{B,CY,S,G}=fhTools(3),H=Math.PI/2;r.body=guG(g);
+  /* due ruote con gli occhi sul battistrada: rotolano sulla strada */
+  r.wh=[-1,1].map(s=>fePart(r,'u3_wh',g,b,a=>{umRing(a,.6,.17,12,C.vi,0,0,0,0,H);umRing(a,.6,.08,12,C.go,.12,0,0,0,H);umRing(a,.6,.08,12,C.go,-.12,0,0,0,H);for(let i=0;i<4;i++)B(a,i%2?C.iv:C.id,0,0,0,.09,1.06,.12,i*.785);a('dode',C.gl,0,0,0,.4,.32,.32);for(let i=0;i<7;i++)G(a,0,0,0,i*.8976,0,0,()=>umEy2(a,0,0,.75,.21,i%2?C.pk:C.vl))},s*.74,.77,0));
+  fePart(r,'u3_bd',r.body,b,a=>{CY(a,C.go,0,.77,0,.14,1.3,0,0,H,'cyl6');a('tp6',C.iv,0,.72,-.04,.8,.56,.66);for(let i=0;i<7;i++){const q=(i-3)*.42;G(a,Math.sin(q)*.36,.9,Math.cos(q)*.3-.04,.12,q,0,()=>a(vrFace([[-.5,.5],[.5,.5],[.5,-.3],[0,-.5],[-.5,-.3]],.05,.17,.62),i%2?C.il:C.id,0,-.26,0,1,1,1))}a('dode',C.vd,0,1.16,-.14,.86,.5,.7);umRing(a,.4,.06,10,C.go,0,1.03,.02,H)});
+  r.eg=guG(r.body,0,1.46,.04);r.eye=fePart(r,'u3_ey',r.eg,b,a=>umEye(a,0,0,0,.84,C.vl,1));r.lt=fePart(r,'u3_lt',r.eg,b,a=>umLid(a,.84,C.vi,1,7));r.lb=fePart(r,'u3_lb',r.eg,b,a=>umLid(a,.84,C.vd,0));
+  r.wings=[-1,1].map(s=>fePart(r,'u3_w'+s,r.body,b,a=>umWg(a,s,6,.98,1.25,-.35,[C.il,C.iv,C.id],.26),s*.34,1.36,-.32));
+  r.hal=fePart(r,'u3_ha',r.eg,b,a=>{umRing(a,.42,.05,12,C.gl,0,0,0,H);for(let i=0;i<6;i++){const q=i*1.047;a('cn4',C.go,Math.sin(q)*.44,.09,Math.cos(q)*.44,.1,.2,.1)}},0,.66,0);
+  r.orb=fePart(r,'u3_or',r.eg,b,a=>{a.G=1;a('ico',C.vi,0,0,0,.5,.5,.5);a('oct',C.pk,0,0,0,.62,.2,.2);a('oct',C.pk,0,0,0,.2,.62,.2);a.G=0},0,.72,0);
+  r.tur=guG(r.eg,0,.64,0);r.bar=guG(r.tur,0,0,.2);r.ch=charge(r.bar,.05);r.ch.material=ADDM(0xa020ff);r.mz=.4},
+ (e,dt,yy,vz)=>{const r=e.r,t=e.t,h=feHit(e,dt),c=feChg(e,dt),v=vz==null?2:Math.abs(vz),k=Math.max(0,e.rc.x);sAim(e,dt,r.tur);if(!e.pv||1){r.wh[0].rotation.x+=dt*v/.77;r.wh[1].rotation.x+=dt*v/.77*1.0}
+  const j=Math.abs(Math.sin(t*6.5))*.035;r.body.position.y=j;r.body.rotation.z=Math.sin(t*3.2)*.035;r.body.rotation.x=.03-c*.06+k*.15;r.eg.rotation.y=e.yaw*.5;
+  /* carica: guarda in alto, verso la sfera che si gonfia dentro l'aureola */
+  r.eye.rotation.y=e.yaw*.5+Math.sin(t*1.3)*.16*(1-c);r.eye.rotation.x=-.2+Math.sin(t*1.9)*.09-c*.5+k*.5;umLd(r.lt,r.lb,Math.max(0,.86+c*.5-h*.45)*(1-umBl(t,.3)*(1-c)));
+  r.wings.forEach((w,i)=>{const s=i?1:-1;w.rotation.z=s*(.05+Math.sin(t*2.2)*.08+c*.3-k*.35);w.rotation.y=-s*(.25-c*.2)});r.hal.rotation.y+=dt*(1.2+9*c);r.hal.position.y=.66+Math.sin(t*2)*.03+c*.08;
+  r.orb.visible=c>.05;r.orb.scale.setScalar(Math.max(.01,c*(1+.1*Math.sin(t*28))));r.orb.position.y=.76+c*.1;r.orb.rotation.set(t*3,t*2,0);if(c>.2)sFx(e,dt,16*c,{x:e.x+rnd(-.5,.5),y:2.3+rnd(-.2,.4),z:e.z+rnd(-.3,.3),s0:.08,c:CC(0xa020ff)});return yy},
+ {role:'Corazzato',k:10,short:'Cocchio di ruote piene di occhi, con le ali ripiegate.',lore:'Trasportava la luce di Vespera da un capo all’altro del cielo. Gli occhi sulle ruote vedono la strada, il cielo, la strada, il cielo. Ha la nausea da quattromila anni.',tip:'È alto e resiste a lungo: inizia a sparargli presto, e allontanati dalla sfera che lancia.'});
+SPEC.monolite.mv=(e,dt,vz)=>vz*(1+.22*Math.sin(e.t*3.2));
+
+spDef(4,'torretta','prisma','Astrolabio inquieto',{sk:'rifrazione',col:0xb9c2ba,acc:0xff7ae0,boom:0xff00d8,ek:'ev',my:1.2,wy:2.45},
+ (g,r)=>{const b=feMat(g),C=UMC,{B,CY,S,G}=fhTools(3),H=Math.PI/2;
+  /* due mani escono dalla strada e reggono gli anelli */
+  fePart(r,'u4_bs',g,b,a=>{CY(a,C.vd,0,.05,0,1.2,.1,0,0,0,'cyl6');for(let i=0;i<8;i++){const q=i*.785;a('dode',i%2?C.id:C.vd,Math.sin(q)*.62,.05,Math.cos(q)*.6,.3,.2,.26,0,q,.3)}});
+  r.hn=[-1,1].map(s=>fePart(r,'u4_h'+s,g,b,a=>{S(a,C.id,[s*.12,-.1,0],[s*.06,.3,0],.24,'tb5');umRing(a,.17,.035,8,C.go,s*.08,.22,0,H);G(a,s*.03,.42,.02,0,0,-s*.12,()=>umHand(a,-s,.8))},s*.46,0,.06));
+  r.tur=guG(g,0,1.32,0);const rg=(id,R,t,c,n,k,d)=>fePart(r,id,r.tur,b,a=>{umRing(a,R,t,14,c);for(let i=0;i<n;i++){const q=i/n*6.283+.4;if(k)umEy2(a,Math.cos(q)*R,Math.sin(q)*R,t*1.1,d,k);else a('oct',C.gl,Math.cos(q)*(R+.02),Math.sin(q)*(R+.02),0,.1,.18,.1,0,0,q-H)}});
+  r.rg=[rg('u4_r0',.74,.055,C.vi,6,C.pk,.2),rg('u4_r1',.58,.045,C.il,4,C.vl,.15),rg('u4_r2',.44,.04,C.go,8,0,0)];
+  r.eye=fePart(r,'u4_ey',r.tur,b,a=>umEye(a,0,0,0,.54,C.pk));r.lt=fePart(r,'u4_lt',r.tur,b,a=>umLid(a,.54,C.vi,1,5));r.lb=fePart(r,'u4_lb',r.tur,b,a=>umLid(a,.54,C.vd,0));
+  r.bar=guG(r.tur,0,0,.3);r.ch=charge(r.bar,.05);r.ch.material=ADDM(0xff7ae0);r.mz=.4},
+ (e,dt,yy)=>{const r=e.r,t=e.t,h=feHit(e,dt),c=feChg(e,dt,9),k=Math.max(0,e.rc.x),w=1-c;sAim(e,dt,r.tur);r.tur.position.y=1.32+Math.sin(t*2)*.05+c*.05;r.tur.position.z=-k*.2;
+  /* gli anelli vagano ognuno sul suo asse; quando carica si allineano verso il rover come un bersaglio */
+  const A=r.rg;A[0].rotation.set(Math.sin(t*.9)*1.3*w,Math.sin(t*.7+1)*1.2*w,t*.5);A[1].rotation.set(Math.sin(t*1.3+2)*1.5*w,Math.cos(t*1.1)*1.4*w,-t*.8);A[2].rotation.set(Math.cos(t*1.7)*1.6*w,Math.sin(t*1.5)*1.6*w,t*(1.2));
+  for(let i=0;i<3;i++){A[i].position.z=c*(.16*i)+k*.1*i;A[i].scale.setScalar(1+k*.12*(3-i)-c*.06)}
+  r.eye.rotation.y=Math.sin(t*1.1)*.4*w;r.eye.rotation.x=-.26+Math.sin(t*1.6)*.12*w;umLd(r.lt,r.lb,Math.max(0,.8+c*.5-k*.5-h*.4)*(1-umBl(t,.6)*w));
+  r.hn.forEach((m,i)=>{const s=i?1:-1;m.rotation.z=-s*(.08+.05*Math.sin(t*2))+s*c*.16;m.rotation.x=-.06+Math.sin(t*1.4+i)*.05-k*.15});if(c>.3)sFx(e,dt,14*c,{x:e.x+rnd(-.7,.7),y:1.3+rnd(-.6,.6),z:e.z+.3,vz:.5,s0:.08,c:CC(0xff7ae0)});return yy},
+ {role:'Sentinella',k:12,short:'Occhio sospeso fra tre anelli, retto da due mani.',lore:'Misurava la posizione delle stelle. Quando la sua è caduta ha smesso di dormire, per paura di perderne un’altra. Le mani non si sa di chi siano. Nessuno ha avuto il coraggio di scavare.',tip:'Quando gli anelli si allineano come un bersaglio sta per sparare: il colpo rimbalza sul bordo.'});
+
+spDef(4,'bombarda','ombra','Serafino timido',{sk:'ombra',col:0xb9c2ba,acc:0xa020ff,boom:0xa020ff,ek:'ev',wy:1.75},
+ (g,r)=>{const b=feMat(g),C=UMC,{B,CY,S,G}=fhTools(3),H=Math.PI/2;r.hull=guG(g);
+  fePart(r,'u5_bd',r.hull,b,a=>{a('dode',C.vd,0,0,-.22,.62,.66,.4);umRing(a,.62,.05,12,C.go,0,.06,-.3);for(let i=0;i<8;i++){const q=i*.785+.39;a('cn4',i%2?C.gl:C.go,Math.cos(q)*.76,.06+Math.sin(q)*.76,-.3,.12,.3,.06,0,0,q-H)}});
+  r.eye=fePart(r,'u5_ey',r.hull,b,a=>umEye(a,0,0,0,.66,C.pk,1),0,.02,.02);
+  /* sei ali: due per volare, due sui piedi, due sul viso (cardine esterno, si aprono come ante) */
+  r.wings=[-1,1].map(s=>fePart(r,'u5_w'+s,r.hull,b,a=>umWg(a,s,6,1.18,.75,-.5,[C.il,C.iv,C.vl],.27),s*.26,.1,-.2));
+  r.low=[-1,1].map(s=>fePart(r,'u5_l'+s,r.hull,b,a=>umWg(a,s,4,.84,-1.0,-1.75,[C.iv,C.id,C.vl],.22),s*.12,-.2,-.06));
+  r.fc=[-1,1].map(s=>fePart(r,'u5_f'+s,r.hull,b,a=>umWg(a,-s,5,.72,1.05,-.75,[C.il,C.iv,C.id],.25),s*.46,-.08,s>0?.36:.42));
+  r.tear=fePart(r,'u5_te',r.hull,b,a=>{a.G=1;a('oct',C.vi,0,-.04,0,.3,.36,.3);a('cn4',C.pk,0,.18,0,.16,.3,.16);a.G=0},0,-.42,.3);
+  r.bar=guG(r.hull,0,-.35,.3);r.ch=charge(r.bar,.05);r.ch.material=ADDM(0xa020ff);r.mz=.3},
+ (e,dt,yy)=>{const r=e.r,t=e.t,h=feHit(e,dt),c=feChg(e,dt,9);spr(e.rc,0,220,13,dt);const k=Math.max(0,e.rc.x),f=Math.sin(t*4.2);
+  r.wings.forEach((w,i)=>{const s=i?1:-1;w.rotation.z=s*(.1+f*.34+c*.2);w.rotation.y=-s*(.2+f*.12)});r.low.forEach((w,i)=>{const s=i?1:-1;w.rotation.z=s*(-.1+Math.sin(t*4.2-1.1)*.14+c*.35);w.rotation.x=.25+Math.sin(t*2.1)*.08});
+  /* si copre il viso; ogni tanto sbircia; per lanciare scopre l'occhio e lascia cadere una lacrima */
+  const pe=Math.max(0,Math.sin(t*1.6)-.72)*1.2,o=Math.min(1,c*1.15+pe+h*.25);r.fc.forEach((w,i)=>{const s=i?1:-1;w.rotation.y=s*o*2.35;w.rotation.x=-.05*o});
+  r.eye.rotation.x=-.2+c*.32-k*.3;r.eye.rotation.y=clamp((R.x-e.x)*.1,-.4,.4)*(1-c*.4)+(1-c)*Math.sin(t*2.2)*.2;r.tear.visible=c>.1;r.tear.scale.setScalar(Math.max(.01,c));r.tear.position.y=-.32-c*.16;
+  r.hull.rotation.z=Math.sin(t*1.4)*.06;r.hull.rotation.x=.06+c*.12-k*.2;sFx(e,dt,5,{x:e.x+rnd(-.9,.9),s0:.07,vy:-.4,c:CC(Math.random()<.5?0xa020ff:0xd8fff0)});return yy-f*.07},
+ {role:'Bombardiere',k:12,short:'Ha sei ali: due per volare e quattro per nascondersi.',lore:'È bellissimo e non lo sopporta. Si copre il viso per non essere guardato e, quando deve guardare lui, piange dall’imbarazzo. Le lacrime purtroppo aprono crepe nella realtà.',tip:'Apre le ali sul viso prima di lanciare: la lacrima cade sul cerchio, giraci intorno.'});
+SPEC.ombra.mv=(e,dt,vz)=>vz*(1+.25*Math.cos(e.t*4.2));
+
+/* ---- creature speciali di Umbra ---- */
+SPB.spettro={/* Occhiolino: un occhio in piedi come una porta. Sparire = strizzarsi; mentre lo fa, saluta */
+ build(g,r){const b=feMat(g),C=UMC,{B,CY,S,G}=fhTools(3),H=Math.PI/2,AL=[[0,-.5],[.3,-.28],[.42,0],[.3,.28],[0,.5],[-.3,.28],[-.42,0],[-.3,-.28]];r.body=guG(g);
+  fePart(r,'u6_bk',r.body,b,a=>{a(vrFace(AL,.1,1.32,1.74),C.go,0,0,-.14,1,1,1);a(vrFace(AL,.1,1.12,1.52),C.vd,0,0,-.09,1,1,1);for(let i=0;i<14;i++){const q=i/14*6.283+.224,x=Math.cos(q)*.6,y=Math.sin(q)*.84;a('cn4',i%2?C.il:C.vl,x*1.06,y*1.06,-.1,.13,i%2?.42:.3,.05,0,0,Math.atan2(y,x)-H)}});
+  r.eye=fePart(r,'u6_ey',r.body,b,a=>{a('sp6',C.il,0,0,.02,.82,1.16,.36);a.G=1;CY(a,C.pk,0,0,.2,.54,.05,H,0,0,'cyl6');a.G=0;CY(a,C.vi,0,0,.215,.4,.05,H,0,0,'cyl6');a('oct',C.bk,0,0,.24,.16,.42,.06);a.G=1;B(a,C.wh,.1,.13,.26,.1,.1,.03);a.G=0});
+  /* ante: due mezze mandorle col cardine sul bordo */
+  r.dr=[-1,1].map(s=>fePart(r,'u6_d'+s,r.body,b,a=>{const m=[[0,-.72],[0,.72],[-.24,.52],[-.44,.26],[-.52,0],[-.44,-.26],[-.24,-.52]].map(p=>[p[0]*s,p[1]]);a(vrFace(s>0?m:m.slice().reverse(),.07,1,1),C.vi,0,0,0,1,1,1);for(let i=0;i<5;i++)B(a,C.vd,-s*(.3-Math.abs(i-2)*.07),-.44+i*.22,.05,.34-Math.abs(i-2)*.08,.045,.05,0,0,s*(i-2)*.14)},s*.55,0,.1));
+  r.hands=[-1,1].map(s=>fePart(r,'u6_h'+s,g,b,a=>{umHand(a,s,.56);umRing(a,.13,.03,8,C.go,0,-.18,0,H)},s*.86,-.1,.24))},
+ an(e,dt,yy){const r=e.r,t=e.t,h=feHit(e,dt),p=e.ph,o=p==='gone'?0:p==='out'?clamp(e.pt/.28,0,1):p==='in'?clamp(1-e.pt/.28,0,1):e.pv?1-umBl(t,.2,.3):1,q=e.op=o;
+  /* prima si chiudono le ante, poi l'occhio si stringe in una fessura di luce */
+  const d=clamp(1-(q-.35)/.65,0,1),n=clamp(q/.45,0,1);r.dr.forEach((w,i)=>{const s=i?1:-1;w.rotation.y=s*(1-d)*(2.5+Math.sin(t*3)*.08)});r.body.scale.set(.05+.95*n,1+(1-n)*.35,1);r.eye.visible=n>.2;r.eye.rotation.y=clamp((R.x-e.x)*.08,-.3,.3)*n;r.eye.position.x=clamp((R.x-e.x)*.03,-.1,.1)+Math.sin(t*2.6)*.04;
+  r.hands.forEach((m,i)=>{const s=i?1:-1,wv=i&&d>.05;m.visible=n>.1;m.scale.setScalar(Math.max(.01,n));m.position.set(s*lerp(.35,.8,n),-.5+Math.sin(t*3+i*2)*.1+(wv?.3*d:0),.62);m.rotation.z=-s*.25+(wv?Math.sin(t*24)*.5:Math.sin(t*2+i)*.12);m.rotation.x=-h*.6});
+  yy+=Math.sin(t*2.2)*.16;e.m.rotation.z=damp(e.m.rotation.z,clamp(-e.vx*.1,-.5,.5),6,dt);if(!e.pv&&q<.9&&Math.random()<dt*24)FXG.add({x:e.x+rnd(-.2,.2),y:yy+rnd(-.8,.8),z:e.z,vx:rnd(-1.2,1.2),vy:rnd(-.2,.6),vz:0,life:.4,s0:.1,s1:0,c:CC(0xff00d8),scroll:0});return yy}};
+SPB.obelisco={/* Burattinaia: i fili che proteggono i vicini partono dall'occhio nell'aureola (quota 3,05: vedi bxPre) */
+ build(g,r){const b=feMat(g),C=UMC,{B,CY,S,G}=fhTools(3),H=Math.PI/2;
+  r.robe=fePart(r,'u7_rb',g,b,a=>{a('tp6',C.vd,0,.95,0,.98,1.9,.86);for(let k=0;k<2;k++)for(let i=0;i<9;i++){const q=i*.698+k*.35,y=k?1.42:.55,R2=k?.36:.5;G(a,Math.sin(q)*R2,y,Math.cos(q)*R2*.9,-.13,q,0,()=>a(vrFace([[-.32,.5],[.32,.5],[.5,-.36],[0,-.5],[-.5,-.36]],.05,k?.3:.42,k?.95:1.05),[C.iv,C.vi,C.id][(i+k)%3],0,0,0,1,1,1))}a('dode',C.iv,0,2.02,0,.82,.44,.6);umRing(a,.3,.05,10,C.go,0,2.2,0,H);S(a,C.il,[0,2.1,0],[0,2.62,0],.15,'tb5');for(let i=0;i<3;i++)umEy2(a,0,1.72-i*.4,.46+i*.06,.24-i*.02,i%2?C.vl:C.pk)});
+  /* quattro braccia: due per lato, muovono i fili */
+  r.arms=[-1,1].map(s=>fePart(r,'u7_a'+s,g,b,a=>{for(const [x,y,z,X,Y,k] of[[.52,.12,.12,.78,.66,.42],[.6,-.3,.22,1.02,.12,.38]]){S(a,C.il,[0,y*.4,0],[s*x,y,z],.11,'tb5');S(a,C.iv,[s*x,y,z],[s*X,Y,z+.12],.09,'tb5');G(a,s*X,Y+.12,z+.14,.3,0,-s*.25,()=>umHand(a,s,k))}},s*.3,2.02,.02));
+  /* marionette: occhietti appesi alle dita */
+  r.pu=[-1,1].map(s=>fePart(r,'u7_p',g,b,a=>{B(a,C.gl,0,-.42,0,.022,.84,.022);umEy2(a,0,-.92,0,.26,C.pk);B(a,C.gl,-.12,-.3,-.06,.022,.6,.022);umEy2(a,-.12,-.66,-.06,.2,C.vl)},s*1.28,2.1,.34));
+  r.top=guG(g,0,3.05,0);r.ring=fePart(r,'u7_rg',r.top,b,a=>{umRing(a,.56,.055,14,C.go);for(let i=0;i<12;i++){const q=i*.5236;a('cn4',i%2?C.gl:C.il,Math.cos(q)*.7,Math.sin(q)*.7,0,.1,i%2?.22:.36,.05,0,0,q-H)}},0,0,-.08);
+  r.eye=fePart(r,'u7_ey',r.top,b,a=>umEye(a,0,0,0,.6,C.vl));r.lt=fePart(r,'u7_lt',r.top,b,a=>umLid(a,.6,C.vi,1,5));r.lb=fePart(r,'u7_lb',r.top,b,a=>umLid(a,.6,C.vd,0))},
+ an(e,dt,yy){const r=e.r,t=e.t,h=feHit(e,dt);r.top.position.y=3.05+Math.sin(t*2)*.12;r.top.rotation.z=Math.sin(t*1.1)*.1;r.ring.rotation.z+=dt*.7;r.eye.rotation.y=clamp((R.x-e.x)*.1,-.5,.5)+Math.sin(t*.9)*.35;r.eye.rotation.x=-.05+Math.sin(t*1.4)*.14;umLd(r.lt,r.lb,Math.max(0,.8-h*.5)*(1-umBl(t,.4)));
+  r.robe.rotation.y=Math.sin(t*.8)*.07;r.robe.rotation.z=Math.sin(t*1.1)*.015;r.arms.forEach((m,i)=>{const s=i?1:-1,q=t*2.3+i*Math.PI;m.rotation.z=s*(Math.sin(q)*.2+.08);m.rotation.x=Math.cos(q*.7)*.12;m.position.y=2.02+Math.sin(q)*.05;const u=r.pu[i];u.position.y=2.14+Math.sin(q)*.27;u.position.x=s*(1.28-Math.sin(q)*.04);u.rotation.z=Math.sin(t*3.1+i)*.22;u.rotation.x=Math.cos(t*2.7+i)*.16});return yy}};
+SPB.occhio={/* L'Insonne: fissa una corsia finche' non prende fuoco */
+ build(g,r){const b=feMat(g),C=UMC,{B,CY,S,G}=fhTools(3),H=Math.PI/2;
+  r.eg=guG(g);r.eye=fePart(r,'u8_ey',r.eg,b,a=>{a('sp6',C.il,0,0,0,1.12,1.12,1.12);a('ico',C.pk,0,0,-.08,1.08,1.02,1);for(const [q,l] of[[.5,.5],[2.4,.46],[3.9,.5],[5.4,.42]]){const x=Math.cos(q),y=Math.sin(q);S(a,C.rs,[x*.5,y*.5,.22],[x*.36,y*.4,.42],.03);S(a,C.rs,[x*.36,y*.4,.42],[x*.32,y*.26,.47],.022)}});
+  r.iris=fePart(r,'u8_ir',r.eg,b,a=>{CY(a,C.vd,0,0,0,.66,.05,H,0,0,'cyl6');a.G=1;CY(a,C.mi,0,0,.02,.56,.05,H,0,0,'cyl6');for(let i=0;i<6;i++){const q=i*1.047;B(a,C.wh,Math.cos(q)*.2,Math.sin(q)*.2,.05,.1,.022,.02,0,0,q)}a.G=0},0,0,.5);
+  r.pup=fePart(r,'u8_pu',r.eg,b,a=>{CY(a,C.bk,0,0,0,.26,.06,H,0,0,'cyl6');B(a,C.wh,.07,.08,.03,.06,.06,.02)},0,0,.545);
+  r.lt=fePart(r,'u8_lt',g,b,a=>umLid(a,1.12,C.vi,1,7));r.lb=fePart(r,'u8_lb',g,b,a=>umLid(a,1.12,C.vd,0));
+  /* corona di occhietti: vaga, poi si mette a mirino */
+  r.sh=fePart(r,'u8_cr',g,b,a=>{umRing(a,.98,.05,16,C.go);for(let i=0;i<8;i++){const q=i*.785;umEy2(a,Math.cos(q)*.98,Math.sin(q)*.98,.06,.24,i%2?C.pk:C.vl);a('cn4',C.gl,Math.cos(q+.39)*1.1,Math.sin(q+.39)*1.1,0,.11,.26,.06,0,0,q+.39-H)}});
+  r.ten=[0,1,2,3].map(i=>{const q=i*1.571+.785;return fePart(r,'u8_tn',g,b,a=>{S(a,C.pk,[0,0,0],[.06,-.34,0],.13,'tb5');S(a,C.go,[.06,-.34,0],[-.05,-.66,0],.09,'tb5');S(a,C.go,[-.05,-.66,0],[.05,-.92,0],.06,'tb5');a('oct',C.vl,.05,-1,0,.14,.2,.14)},Math.cos(q)*.26,-.46,Math.sin(q)*.26-.06)})},
+ an(e,dt,yy){const r=e.r,t=e.t,h=feHit(e,dt),c=feChg(e,dt,10),lk=e.os==='lock',fr=e.os==='fire',L2=gd(e,'lkv',lk||fr||e.pv&&e.chg>0?1:0,7,dt),dx=R.x-e.x;
+  r.eg.rotation.y=damp(r.eg.rotation.y,L2>.5?0:clamp(Math.atan2(dx,-e.z),-.7,.7)+Math.sin(t*1.2)*.12,7,dt);r.eg.rotation.x=damp(r.eg.rotation.x,L2>.5?0:-.2,4,dt);if(lk){r.eg.position.x=Math.sin(t*47)*.014*c;r.eg.position.y=Math.cos(t*41)*.014*c}else r.eg.position.x=r.eg.position.y=0;
+  /* assonnato quando vaga, si sgrana quando mira, si strizza quando spara */
+  umLd(r.lt,r.lb,Math.max(0,fr?.5+.08*Math.sin(t*50):lerp(.72+.12*Math.sin(t*.9),1.2,L2)-h*.3)*(1-umBl(t,.1,.3)*(1-L2)));r.pup.scale.setScalar(lerp(1.1,.42,L2)+(fr?.9:0));r.iris.scale.setScalar(1+c*.25+(fr?.2:0));
+  const w=1-L2;r.sh.position.y=.78*w;r.sh.rotation.set(1.3*w+Math.sin(t*.8)*.16*w,Math.sin(t*.6)*.2*w,r.sh.rotation.z+dt*(.8+5*c));r.sh.position.z=L2*.34;r.sh.scale.setScalar(lerp(.72,1,L2)-c*.14+(fr?.15:0));
+  r.ten.forEach((m,j)=>{m.rotation.x=Math.sin(t*2.4+j)*.3-L2*.25;m.rotation.z=Math.cos(t*2+j*1.3)*.3;m.rotation.y=j*1.571+t*.3});if(lk&&!e.pv&&Math.random()<dt*22)FXG.add({x:e.x+rnd(-1,1),y:yy+rnd(-1,1),z:e.z+.5,vx:0,vy:0,vz:.6,life:.3,s0:.1,s1:0,c:CC(0x00ff9a),scroll:0});return yy+Math.sin(t*1.8)*.14}};
+Object.assign(BXI.spettro,{name:'Occhiolino',short:'Un occhio alto come una porta: strizza e sparisce.',lore:'Vuole solo fare amicizia, ma ogni volta che ti fa l’occhiolino il mondo si chiude insieme alla palpebra e lui si ritrova da un’altra parte. Saluta sempre, prima.',tip:'Mentre è chiuso non lo si può colpire: aspetta che si riapra in un’altra corsia.'});
+Object.assign(BXI.obelisco,{name:'Burattinaia',short:'Tiene i fili dei nemici vicini e li protegge.',lore:'Cuce le creature di Umbra al cielo perché non cadano come è caduta la stella. I fili tengono, le creature pure. Nessuna ha mai chiesto di essere cucita.',tip:'Distruggila per prima: senza fili gli altri tornano vulnerabili.'});
+Object.assign(BXI.occhio,{name:'L’Insonne',short:'Occhio gigante che fissa una corsia finché non prende fuoco.',lore:'Non chiude davvero gli occhi dalla notte in cui la stella è caduta, e si vede dalle borse. Ha perso ogni gara di sguardi: gli avversari bruciavano prima della fine.',tip:'La corsia illuminata è il bersaglio: esci subito.'});
+for(const k of['u1_lb','u1_lt','u2_lt','u2_cn','u3_lt','u3_lb','u3_or','u3_ha','u4_lt','u4_lb','u4_r2','u4_h-1','u4_h1','u5_te','u5_f-1','u5_f1','u6_ey','u6_d-1','u6_d1','u7_lt','u7_lb','u7_p','u8_lt','u8_lb','u8_ir','u8_pu','u8_tn'])FENS[k]=1;
+/*UM_CODE_END*/
 const PLORE=[
  'Un tempo miniera della compagnia Halvar, abbandonata quando i giacimenti si esaurirono. I batteri mangia-ferro hanno cucito insieme le macchine rimaste: motori, lamiere e fanali sono diventati insetti, e difendono la miniera come un nido. Nelle dune più profonde è nato qualcosa di peggio. Chi si ferma viene smontato.',
  'Un mondo congelato dove il sole è solo un ricordo. Il popolo che ci viveva scolpì guardiani di pietra e chiese loro di aspettarne il ritorno. Il ghiaccio ha coperto tutto: templi, porte, troni. Ora il motore del rover è la prima cosa calda da millenni, e le statue l’hanno scambiato per l’alba.',
  'Una giungla che non dorme mai. Ci vive una tribù di spiriti che nessuno ha mai visto in faccia: si vedono solo le maschere, intagliate nel legno vivo e dipinte con linfa velenosa. I tamburi portano le notizie da un albero all’altro, e quando ti vede una maschera ti vede tutta la foresta.',
  'Un pianeta fornace. Quando il vulcano di Caldera erutta, la cenere non si posa: si alza, prende le corna e cerca qualcuno con cui prendersela. I demoni sono quello che resta di antichi incendi, incatenati qui perché nessuno li voleva altrove. Dentro bruciano ancora.',
- 'Un mondo arrivato alla fine. Un mare cremisi ha sommerso tutto, migliaia di croci di luce segnano i punti dove la vita si è sciolta e dal cielo ricadono filamenti di fuoco. Le creature che restano sono frammenti di una mente antica andata in pezzi: cercano di ricomporsi assorbendo ogni bagliore, e il tuo rover è il più luminoso da secoli.',
+ 'Un mondo arrivato alla fine. Un mare cremisi ha sommerso tutto, migliaia di croci di luce segnano i punti dove la vita si è sciolta e dal cielo ricadono filamenti di fuoco. Le creature che restano sono schegge di Vespera: occhi, ali e anelli che non smettono di guardare. Aspettano che la stella torni su, e intanto fissano la cosa più luminosa che sia passata da secoli. Il tuo rover.',
 ];
 const ROLEOF={scarabeo:'Volatore',sciame:'Sciame',corazzato:'Corazzato',torretta:'Sentinella',bombarda:'Bombardiere'};
 /* i ruoli restano chiavi italiane (icone BXIC); a schermo passano da roleT */
@@ -7520,8 +7626,8 @@ const ZK={
    'La pozza della Mongolfiera corrode la corazza: i colpi fanno più male. Non passarci sopra.','La linfa della Maschera carnivora ti incolla i cingoli: muoviti presto e di poco.'],
   ['Il masso del Carceriere rotola sulla corsia e ti butta fuori. Cambia corsia prima che arrivi.','Il lapillo del Sepolto cade dove eri: il cerchio rosso ti dice dove.',
    'La nube di cenere del Sacrestano ti toglie la vista. Esci dal cerchio, non aspettare.','La meteora del Colosso fa un’onda larga quasi tre corsie. Vai sul bordo opposto.'],
-  ['La sfera del Monolite ti attira verso di sé. Allontanati presto, che più è vicina più tira.','Il cristallo del Prisma rimbalza sul bordo e torna sulla tua corsia. Non fidarti dell’angolo.',
-   'La crepa dell’Ombra ti risucchia energia e ti rende fragile. Girale intorno.','Lo Spettro serpeggia e sparisce a tratti: segui il cerchio rosso, lui non mente.']],
+  ['La sfera del Carro ti attira verso di sé. Allontanati presto, che più è vicina più tira.','L’impulso dell’Astrolabio rimbalza sul bordo e torna sulla tua corsia. Non fidarti dell’angolo.',
+   'La lacrima del Serafino ti risucchia energia e ti rende fragile. Girale intorno.','Occhiolino strizza, sparisce e riappare altrove: segui il cerchio rosso, lui non mente.']],
  tipGen:['I cerchi rossi a terra dicono dove arriva il colpo. Sono i tuoi migliori amici. Dopo di me.','Se vedi un arco sulla strada, passaci sotto: armerie, santuari, resti di chi è caduto. Se non ti va, scansalo.',
   'La tendina a lato mette in pausa: dentro ci sono le armi e gli oggetti che hai.','Le armi crescono sparando: più colpi a segno, più livelli.',
   'Al Lv.5 e al Lv.10 ogni arma si evolve. Vale la pena insistere.','Certi oggetti insieme fanno scintille. Se vedi scritto COMBO, pensaci.',
@@ -7777,26 +7883,9 @@ function bxPat(p,z){const L=()=>LANES[rint(0,4)],c=cycle;
   case 'obelisk':{const li=rint(1,3);spawnE('obelisco',LANES[li],z);for(const s of[-1,1])spawnE('scarabeo',LANES[li+s],z-2.5);spawnE('scarabeo',LANES[li],z-5);break}
   case 'eye':for(let i=0;i<(c>=2?2:1);i++)spawnE('occhio',L(),z-i*6);break;
  }}
-/* materiali per istanza (dissolvenza dello spettro) */
-const bxT=(c,o)=>M(c,Object.assign({transparent:true},o||{}));
 function bxBuild(t,g,b,dk,mid,r,d){
- if(d.fo)return foBuild(t,g,b,dk,r,d);if(d.boss)return bsBuild(t,g,b,dk,mid,r,d);if(d.nuc)return nuBuild(g,r,d);if(SPB[t]){SPB[t].build(g,r);return}const acc=GL(d.acc);
- if(t==='spettro'){
-  b.transparent=true;r.mats=[b];const dkm=bxT(0x100620),hm=bxT(0x2a0a5a);r.mats.push(dkm,hm);
-  P('cone',b,.95,1.35,.95,0,-.2,0,g);P('sph',hm,.62,.6,.62,0,.5,-.02,g);P('sph',dkm,.42,.42,.3,0,.46,.14,g);
-  r.eyes=[-1,1].map(s=>P('box',GL(d.acc),.11,.06,.04,s*.1,.5,.3,g));
-  r.hands=[-1,1].map(s=>P('oct',hm,.2,.28,.2,s*.62,0,.25,g));
-  r.tat=[];for(let i=0;i<7;i++){const a=i*.9,p=P('box',b,.12,.45,.05,Math.cos(a)*.42,-.95,Math.sin(a)*.42,g);p.rotation.y=-a;r.tat.push(p)}
- }else if(t==='obelisco'){
-  P('cyl6',MS(0x100620),1.25,.28,1.25,0,.14,0,g);P('cyl6',GL(d.acc),1.32,.05,1.32,0,.3,0,g);P('oct',b,.62,2.5,.62,0,1.45,0,g);
-  for(let i=0;i<4;i++){const a=i*1.571+.785;P('box',ADDM(0xa020ff),.04,1,.04,Math.cos(a)*.2,1.4,Math.sin(a)*.2,g)}
-  r.top=new THREE.Group();r.top.position.y=3.05;g.add(r.top);P('oct',M(0xff7ae0,{emissive:0x5a0a3a}),.45,.75,.45,0,0,0,r.top);P('oct',GL(0xffffff),.12,.2,.12,0,0,0,r.top);r.ring=P('tor',ADDM(0xa020ff),1.3,1.3,1.3,0,0,0,r.top);r.ring.rotation.x=Math.PI/2;
-  for(let i=0;i<3;i++){const a=i*2.094;P('oct',GL(0xa020ff),.16,.3,.16,Math.cos(a)*.62,0,Math.sin(a)*.62,r.top)}
- }else if(t==='occhio'){
-  r.eye=new THREE.Group();g.add(r.eye);P('sph',MS(0xdff6ff),1.05,1.05,1.05,0,0,0,r.eye);r.iris=P('cyl',GL(d.acc),.5,.06,.5,0,0,.5,r.eye);r.iris.rotation.x=Math.PI/2;r.pup=P('cyl',MS(0x000000),.22,.08,.22,0,0,.53,r.eye);r.pup.rotation.x=Math.PI/2;
-  r.lidT=P('sph',b,1.14,.5,1.14,0,.44,0,g);r.lidB=P('sph',b,1.14,.4,1.14,0,-.48,0,g);
-  r.ten=[];for(let i=0;i<5;i++){const a=i*1.257,tg=new THREE.Group();tg.position.set(Math.cos(a)*.32,-.5,Math.sin(a)*.32);g.add(tg);P('box',b,.09,.6,.09,0,-.3,0,tg);P('box',b,.06,.45,.06,0,-.8,0,tg);r.ten.push(tg)}
-  r.sh=new THREE.Group();g.add(r.sh);for(let i=0;i<6;i++){const a=i*1.047;P('oct',GL(0xa020ff),.14,.3,.14,Math.cos(a)*1,0,Math.sin(a)*1,r.sh)}
+ if(d.fo)return foBuild(t,g,b,dk,r,d);if(d.boss)return bsBuild(t,g,b,dk,mid,r,d);if(d.nuc)return nuBuild(g,r,d);if(SPB[t])SPB[t].build(g,r);
+ if(t==='occhio'){/* corsia minacciata dal raggio */
   const w=new THREE.Group(),wm=new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-3}),we=new THREE.MeshBasicMaterial({color:0xff2a2a,fog:false});const f=new THREE.Mesh(GEO.box,wm);w.add(f);for(const s of[-.5,.5]){const l=new THREE.Mesh(GEO.box,we);l.position.x=s;l.scale.x=.07;w.add(l)}w.userData.f=f;w.userData.mat=wm;w.visible=false;scene.add(w);g.userData.warn=w;
  }
 }
@@ -7863,13 +7952,6 @@ function bxBeh(e,dt,vz,ar){const t=e.type,d=e.d;if(d.fo)return foBeh(e,dt);if(d.
   return e.os==='idle'?vz:0}
  return vz}
 function bxAnim(e,dt,yy,vz){const t=e.type,r=e.r,m=e.m;e.chg=e.tchg||0;if(e.d.fo)return foAnim(e,dt,yy);if(e.d.boss)return bsAnim(e,dt,yy);if(e.d.nuc)return nuAnim(e,dt,yy);if(SPB[t])return SPB[t].an(e,dt,yy,vz);
- if(t==='spettro'){const tgt=e.ph==='vis'?1:e.ph==='gone'?0:e.ph==='out'?e.pt/.28:1-e.pt/.28;e.op=tgt;r.mats.forEach(mm=>mm.opacity=.15+.85*e.op);r.eyes.forEach(x=>x.visible=e.op>.4);r.hands.forEach((h,j)=>{h.position.y=Math.sin(e.t*3+j*2)*.12;h.rotation.y+=dt*3});
-  r.tat.forEach((p,j)=>p.rotation.x=Math.sin(e.t*5+j)*.3);yy+=Math.sin(e.t*2.2)*.16;m.scale.x*=.6+.4*e.op;m.scale.z*=.6+.4*e.op;m.scale.y*=1+(1-e.op)*.5;m.rotation.z=damp(m.rotation.z,clamp(-e.vx*.1,-.5,.5),6,dt);
-  if(e.op<.9&&Math.random()<dt*24)FXG.add({x:e.x+rnd(-.4,.4),y:yy+rnd(-.6,.6),z:e.z,vx:0,vy:rnd(.5,1.5),vz:0,life:.4,s0:.1,s1:0,c:CC(0xff00d8),scroll:0})}
- else if(t==='obelisco'){r.top.position.y=3.05+Math.sin(e.t*2)*.12;r.top.rotation.y+=dt*1.6;r.ring.scale.setScalar(1.3*(1+.08*Math.sin(e.t*5)));r.ring.rotation.z+=dt}
- else if(t==='occhio'){const dx=R.x-e.x,dz=-e.z;r.eye.rotation.y=damp(r.eye.rotation.y,clamp(Math.atan2(dx,dz),-.7,.7),6,dt);r.eye.rotation.x=damp(r.eye.rotation.x,.25,4,dt);
-  const op=e.os==='lock'?1:e.os==='fire'?1.2:.6+.08*Math.sin(e.t*3);r.lidT.position.y=.4+op*.1;r.lidB.position.y=-.44-op*.08;r.pup.scale.set(e.os==='lock'?.5:1,1,e.os==='lock'?.5:1);r.iris.scale.setScalar(1+e.chg*.4);
-  r.ten.forEach((g,j)=>{g.rotation.x=Math.sin(e.t*2.4+j)*.35;g.rotation.z=Math.cos(e.t*2+j*1.3)*.35});r.sh.rotation.y+=dt*(e.os==='lock'?5:1.2);r.sh.rotation.x=Math.sin(e.t)*.3;yy+=Math.sin(e.t*1.8)*.14}
  return yy}
 function bxDie(e){const t=e.type,x=e.x,y=e.y,z=e.z;if(e.d.fo)return foDie(e);if(e.d.boss)return bsDie(e);
  if(t==='mantide'){for(let i=0;i<14;i++)FXG.add({x,y:.9,z,vx:rnd(-4,4),vy:rnd(2,6),vz:rnd(-4,4),g:16,life:rnd(.4,.8),s0:.12,s1:0,c:CC(Math.random()<.6?0xd8ff3c:0xff8800),scroll:1});fx.decal(x,z,.8,4)}
@@ -9753,11 +9835,11 @@ const LGEN={
   basaltoide:{name:'Jailer',info:{short:'A bull-horned demon with a cage in its chest.',lore:'It guards the souls nobody wants, its own included: that’s the one burning behind the bars. It lost the key centuries ago and has suspected every passerby since.',tip:'When it whirls the ball over its head it’s about to let go: it rolls straight down your lane.'}},
   fumarola:{name:'The Buried One',info:{short:'A demon buried up to its neck, hands clawing at the road.',lore:'They buried it alive because it talked too much. It kept going. The ground around it cracked from embarrassment, and now it spits embers at anyone who won’t stop to listen.',tip:'It throws its head back before it spits: see where the red circle lands and move.'}},
   cenerario:{name:'Ash Sexton',info:{short:'A hooded demon swinging a censer.',lore:'It blesses roads in reverse. The incense is made from whatever is left of those who didn’t move, so its services are always very well attended.',tip:'The wider the censer swings, the closer the throw: the cloud blinds you, so stay out of the circle.'}},
-  scheggia:{name:'Shard',info:{short:'A crystal fragment flying on prismatic wings.',lore:'A thought broken off from Umbra’s mind. It seeks the light to remember who it was.',tip:'Fast and light: one clean hit is enough.'}},
-  lucciole:{name:'Void Fireflies',info:{short:'Void lights orbiting a dark core.',lore:'They spin nonstop so they don’t go out. Together they form small, hungry constellations.',tip:'They move in wide waves: wait for them to swing back to the center.'}},
-  monolite:{name:'Wandering Monolith',info:{short:'A crystal monolith that walks.',lore:'The runes on its body are memories of the ancient mind. It walks toward the brightest light and absorbs it with the crystal on top.',tip:'Tall and easy to hit, but it lasts: start early.'}},
-  prisma:{name:'Sentinel Prism',info:{short:'A floating prism that refracts light into shots.',lore:'It gathers every glimmer and gives it back concentrated. It never sleeps and never moves.',tip:'It aims slowly: move when the core lights up.'}},
-  ombra:{name:'Winged Shade',info:{short:'A void manta with a crystal belly.',lore:'It swims through the dark between Umbra’s stars. It drops shards that burst into flashes of light.',tip:'The sacs under its belly light up before the drop.'}},
+  scheggia:{name:'Peeper',info:{short:'A winged eye that spies on everyone from behind its lids.',lore:'Vespera blinked too hard and it flew off. It has been peeping at every passerby since, claiming it’s only looking for the way home.',tip:'When its lids fly open it’s about to dart: one clean hit is enough to shut them.'}},
+  lucciole:{name:'Monocle',info:{short:'A snobbish little eye in a gold ring, chain included.',lore:'It travels in groups because on its own it wouldn’t know whom to criticize. It watches you, sighs, adjusts its chain and dives in: elegance above all.',tip:'They move in wide waves: wait for them to come back to the center.'}},
+  monolite:{name:'Watchful Chariot',info:{short:'A chariot on eye-covered wheels, wings folded.',lore:'It carried Vespera’s light from one end of the sky to the other. The eyes on its wheels see the road, the sky, the road, the sky. It has been carsick for four thousand years.',tip:'It’s tall and lasts a long time: start shooting early, and get away from the sphere it throws.'}},
+  prisma:{name:'Restless Astrolabe',info:{short:'An eye hanging inside three rings, held up by two hands.',lore:'It measured where the stars were. When its own star fell it stopped sleeping, for fear of losing another. Nobody knows whose hands those are. Nobody has been brave enough to dig.',tip:'When the rings line up like a target it’s about to fire: the shot bounces off the edge.'}},
+  ombra:{name:'Shy Seraph',info:{short:'It has six wings: two for flying and four for hiding.',lore:'It’s gorgeous and can’t stand it. It covers its face so nobody will look, and when it has to look back it cries with embarrassment. Sadly, its tears open cracks in reality.',tip:'It opens the wings over its face before it drops: the tear lands on the circle, so go around it.'}},
  },
  BXI:{
   mantide:{name:'Blade Dancer',short:'A spirit with two machetes that dances from lane to lane.',lore:'Its dance has only two steps: one toward you, and one to where you were about to go. The tribe applauds from a safe distance.',tip:'It crouches before it leaps: the circle on the ground shows where it lands.'},
@@ -9767,9 +9849,9 @@ const LGEN={
   magmite:{name:'Gravedigger',short:'A demon that swims under the road: only the blade on its back shows.',lore:'It digs made-to-measure graves before it has even met the client. A true professional: it watches you pass, takes your measurements and surfaces where you’ll end up.',tip:'You can’t hit it while it’s under: follow the blade and shoot when it surfaces.'},
   golem:{name:'Chained Colossus',short:'A gigantic demon held still by four iron plates.',lore:'The plates aren’t armor: they were there to keep it quiet. Every shot that knocks one off is a favor you’re doing it, and it says thank you with both hands.',tip:'At half health the plates blow off: from then on your shots hit twice as hard.'},
   fenice:{name:'Ember Harpy',short:'A winged demon with burning feathers that dives at you.',lore:'It used to sing, beautifully they say. Then its throat caught fire and its repertoire shrank to a single note, which always ends against somebody.',tip:'When it stops and screams it has picked your lane: leave it at once.'},
-  spettro:{name:'Specter',short:'A presence that appears and vanishes.',lore:'A memory of Umbra’s mind that takes shape for a few moments. While it’s faded out, it can’t be hit.',tip:'Only shoot it when it’s fully visible.'},
-  obelisco:{name:'Obelisk',short:'A pillar that shields nearby enemies.',lore:'An ancient node of the crystal mind. It links nearby creatures with threads of energy and soaks up their hits.',tip:'Destroy it first: the others become vulnerable again.'},
-  occhio:{name:'Void Eye',short:'A giant eye that fires a beam.',lore:'What remains of the gaze of Umbra’s mind. It stares at a lane and sets it ablaze with light.',tip:'The lit lane is the target: get out of it right away.'},
+  spettro:{name:'Wink',short:'An eye as tall as a door: it winks and it’s gone.',lore:'It only wants to make friends, but every time it winks at you the world closes along with its lid and it ends up somewhere else. It always waves goodbye first.',tip:'You can’t hit it while it’s shut: wait for it to open again in another lane.'},
+  obelisco:{name:'Puppeteer',short:'It holds the strings of nearby enemies and protects them.',lore:'It sews Umbra’s creatures to the sky so they won’t fall the way the star did. The strings hold, and so do the creatures. None of them ever asked to be sewn.',tip:'Destroy it first: without strings the others become vulnerable again.'},
+  occhio:{name:'The Sleepless',short:'A giant eye that stares at a lane until it catches fire.',lore:'It hasn’t really closed since the night the star fell, and the bags show. It has lost every staring contest: its opponents burned up before the end.',tip:'The lit lane is the target: get out of it right away.'},
   boss0:{short:'The old Halvar mine mole, turned into a scrap-metal worm.',lore:'It was the mechanical mole that dug Halvar’s deepest tunnels. When the mine shut down it was left buried under the dunes, and the iron-eating bacteria moved in: now it grows by swallowing scrap, swims through the sand and only surfaces to grind whatever it finds. The drill on its head has never stopped.',tip:'When it dives, follow the sand hump: it erupts where it ends, so switch lanes before it gets there. When it inhales, fight the pull and dodge the scrap. While it’s underground you can’t hit it.'},
   boss1:{short:'The living crystal that watches over Nivalis’ ice.',lore:'A crystal as tall as a tower, grown for centuries in the silence of the pole. It stays closed, hanging in mid-air, and calls the creatures of the ice to its side. When it opens, its petals reveal a core that bends light into beams sharp enough to slice the pack ice.',tip:'When it opens, watch the marked lanes and move: the beams only strike there. When it spins, look for the gaps between the gem spirals. While closed it summons help: that’s your moment to hit it.'},
   boss2:{short:'A plant octopus made of vines, leaves and sap.',lore:'In Viridia’s deepest swamp a strangler plant has learned to move like an animal. Its mantle is a bulb of leaves swollen with sap, its slit eye peers out between the leaves and eight vine whips feel the ground. It grabs, it lashes, it spits ink: everything it catches becomes fertiliser.',tip:'When it raises its whips, watch the marked lanes: the vine slams down along the whole lane. If the ground under you starts moving, get out: the roots snap shut. It swells its mantle before it spits ink.'},
@@ -9781,7 +9863,7 @@ const LGEN={
   'A frozen world where the sun is just a memory. The people who lived here carved guardians in stone and asked them to wait for its return. The ice covered everything: temples, gates, thrones. Now the rover’s engine is the first warm thing in millennia, and the statues have mistaken it for the dawn.',
   'A jungle that never sleeps. A tribe of spirits lives here that nobody has ever seen face to face: all you ever see is their masks, carved in living wood and painted with poisonous sap. Drums carry the news from tree to tree, and when one mask sees you, the whole forest sees you.',
   'A furnace planet. When Caldera’s volcano erupts, the ash doesn’t settle: it rises, grows horns and looks for someone to take it out on. The demons are what’s left of ancient fires, chained here because nobody wanted them anywhere else. Inside, they are still burning.',
-  'A world that has reached its end. A crimson sea has drowned everything, thousands of crosses of light mark where life dissolved, and threads of fire rain down from the sky. The creatures left are fragments of an ancient mind that shattered: they try to piece themselves together by absorbing every glimmer, and your rover is the brightest thing in centuries.'],
+  'A world that has reached its end. A crimson sea has drowned everything, thousands of crosses of light mark where life dissolved, and threads of fire rain down from the sky. The creatures left are splinters of Vespera: eyes, wings and rings that never stop watching. They’re waiting for the star to go back up, and meanwhile they stare at the brightest thing to pass by in centuries. Your rover.'],
  STX:{gelo:{n:'SLOWED'},torpore:{n:'SLOWED'},visco:{n:'SLOWED'},fuoco:{n:'BURNING'},veleno:{n:'BURNING'},spine:{n:'BURNING'},acido:{n:'CORRODED'},risucchio:{n:'CORRODED'},emp:{n:'JAMMED'},gelarma:{n:'JAMMED'},buio:{n:'BLINDED'},cenere:{n:'BLINDED'},abbaglio:{n:'BLINDED'}},
  ES:{
   bullone:{n:'Induction Core',d:'Plasma compressed by magnetic rings: hits hard and shoves the rover out of its lane.'},
@@ -9952,8 +10034,8 @@ LGEN.ZK={
    'The Gourd Balloon’s puddle corrodes your plating: hits hurt more. Don’t drive over it.','The Carnivorous Mask’s sap glues your treads: move early, and just a little.'],
   ['The Jailer’s boulder rolls down the lane and knocks you out. Switch lanes before it gets there.','The Buried One’s lapillus lands where you were: the red circle tells you where.',
    'The Sexton’s cloud takes away your sight. Get out of the circle, don’t wait.','The Colossus’s meteor sends a wave almost three lanes wide. Go to the far edge.'],
-  ['The Monolith’s sphere pulls you in. Get away early: the closer it is, the harder it pulls.','The Prism’s crystal bounces off the edge and comes back to your lane. Don’t trust the angle.',
-   'The Shade’s rift drains your energy and leaves you fragile. Drive around it.','The Specter weaves and fades in and out: follow the red circle, it never lies.']],
+  ['The Chariot’s sphere pulls you in. Get away early: the closer it is, the harder it pulls.','The Astrolabe’s pulse bounces off the edge and comes back to your lane. Don’t trust the angle.',
+   'The Seraph’s tear drains your energy and leaves you fragile. Drive around it.','Wink shuts, vanishes and turns up elsewhere: follow the red circle, it never lies.']],
  tipGen:['The red circles on the ground show where the shot will land. They’re your best friends. After me.','See an arch on the road? Drive under it: armories, shrines, what’s left of the fallen. Don’t feel like it? Go around.',
   'The side drawer pauses the game: your weapons and items are in there.','Weapons grow as you shoot: more hits, more levels.',
   'At Lv.5 and Lv.10 every weapon evolves. It’s worth sticking with it.','Some items throw sparks together. When you read COMBO, think it over.',

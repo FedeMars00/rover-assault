@@ -32,3 +32,8 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Aggiornato il 25 dicembre
 ## Idee rimaste aperte (da fare solo se richieste)
 - Nemici standard di Nivalis, Viridia, Pyros e Umbra da rifare come quelli di Ferrox (`src/src_ferrox.js` e' il modello).
 - Bivio: la fase lenta dura circa 7 s; l'utente deve ancora dire se va bene.
+
+## Prove dei nemici (3.8.0 - 3.11.0)
+- `tools/rev/ense.py out.jpg pianeta tipo1,tipo2 raggi alzate`: ritratti in 4 pose (la terza e' la carica; ENV `POSA='{"os":"lock","lx":0,"ot":1.1}'` aggiunge campi per le creature speciali).
+- `tools/rev/enrun.py out.jpg pianeta "tipo:x:z,...;..."`: vista di gioco e conteggio dei disegni per ogni scena.
+- `tools/rev/bxp.py out.jpg pianeta [en]`: tutte le schede del bestiario.

@@ -8,8 +8,8 @@ Object.assign(ENEMY,{
  golem:{sk:'meteora',hp:290,spd:1.4,ground:1,r:.95,y:0,xp:6,coin:[6,10],dmg:34,col:0x4a3530,acc:0xff6a00,shoot:3.3,shell:1,ek:'el',my:2.2,armor:1,cus:1,boom:0xff6a00,holdA:[-15,-10],wy:3.7},
  fenice:{hp:42,spd:4.5,r:.6,y:1.7,xp:3,coin:[3,5],dmg:26,col:0xff6a00,acc:0xfff07a,aim:1,cus:1,boom:0xffb000},
  spettro:{sk:'lamento',hp:40,spd:4,r:.55,y:1.15,xp:3,coin:[3,4],dmg:20,col:0x5a10b0,acc:0xff00d8,shoot:2.9,ek:'ev',my:.1,cus:1,boom:0xff00d8},
- obelisco:{hp:125,spd:0,ground:1,r:.7,y:0,xp:4,coin:[4,7],dmg:20,col:0x2a0a5a,acc:0xa020ff,cus:1,boom:0xa020ff,drop:1},
- occhio:{hp:78,spd:2.6,r:.72,y:1.75,xp:4,coin:[4,6],dmg:24,col:0x100620,acc:0x00ff9a,cus:1,boom:0x00ff9a,holdA:[-20,-14]},
+ obelisco:{hp:125,spd:0,ground:1,r:.7,y:0,xp:4,coin:[4,7],dmg:20,col:0x2a0a5a,acc:0xa020ff,cus:1,boom:0xa020ff,drop:1,wy:4.1},
+ occhio:{hp:78,spd:2.6,r:.72,y:1.75,xp:4,coin:[4,6],dmg:24,col:0x100620,acc:0x00ff9a,cus:1,boom:0x00ff9a,holdA:[-20,-14],wy:1.55},
 });
 //@@CODE
 /* ================= BESTIARIO DEI PIANETI ================= */
@@ -35,26 +35,9 @@ function bxPat(p,z){const L=()=>LANES[rint(0,4)],c=cycle;
   case 'obelisk':{const li=rint(1,3);spawnE('obelisco',LANES[li],z);for(const s of[-1,1])spawnE('scarabeo',LANES[li+s],z-2.5);spawnE('scarabeo',LANES[li],z-5);break}
   case 'eye':for(let i=0;i<(c>=2?2:1);i++)spawnE('occhio',L(),z-i*6);break;
  }}
-/* materiali per istanza (dissolvenza dello spettro) */
-const bxT=(c,o)=>M(c,Object.assign({transparent:true},o||{}));
 function bxBuild(t,g,b,dk,mid,r,d){
- if(d.fo)return foBuild(t,g,b,dk,r,d);if(d.boss)return bsBuild(t,g,b,dk,mid,r,d);if(d.nuc)return nuBuild(g,r,d);if(SPB[t]){SPB[t].build(g,r);return}const acc=GL(d.acc);
- if(t==='spettro'){
-  b.transparent=true;r.mats=[b];const dkm=bxT(0x100620),hm=bxT(0x2a0a5a);r.mats.push(dkm,hm);
-  P('cone',b,.95,1.35,.95,0,-.2,0,g);P('sph',hm,.62,.6,.62,0,.5,-.02,g);P('sph',dkm,.42,.42,.3,0,.46,.14,g);
-  r.eyes=[-1,1].map(s=>P('box',GL(d.acc),.11,.06,.04,s*.1,.5,.3,g));
-  r.hands=[-1,1].map(s=>P('oct',hm,.2,.28,.2,s*.62,0,.25,g));
-  r.tat=[];for(let i=0;i<7;i++){const a=i*.9,p=P('box',b,.12,.45,.05,Math.cos(a)*.42,-.95,Math.sin(a)*.42,g);p.rotation.y=-a;r.tat.push(p)}
- }else if(t==='obelisco'){
-  P('cyl6',MS(0x100620),1.25,.28,1.25,0,.14,0,g);P('cyl6',GL(d.acc),1.32,.05,1.32,0,.3,0,g);P('oct',b,.62,2.5,.62,0,1.45,0,g);
-  for(let i=0;i<4;i++){const a=i*1.571+.785;P('box',ADDM(0xa020ff),.04,1,.04,Math.cos(a)*.2,1.4,Math.sin(a)*.2,g)}
-  r.top=new THREE.Group();r.top.position.y=3.05;g.add(r.top);P('oct',M(0xff7ae0,{emissive:0x5a0a3a}),.45,.75,.45,0,0,0,r.top);P('oct',GL(0xffffff),.12,.2,.12,0,0,0,r.top);r.ring=P('tor',ADDM(0xa020ff),1.3,1.3,1.3,0,0,0,r.top);r.ring.rotation.x=Math.PI/2;
-  for(let i=0;i<3;i++){const a=i*2.094;P('oct',GL(0xa020ff),.16,.3,.16,Math.cos(a)*.62,0,Math.sin(a)*.62,r.top)}
- }else if(t==='occhio'){
-  r.eye=new THREE.Group();g.add(r.eye);P('sph',MS(0xdff6ff),1.05,1.05,1.05,0,0,0,r.eye);r.iris=P('cyl',GL(d.acc),.5,.06,.5,0,0,.5,r.eye);r.iris.rotation.x=Math.PI/2;r.pup=P('cyl',MS(0x000000),.22,.08,.22,0,0,.53,r.eye);r.pup.rotation.x=Math.PI/2;
-  r.lidT=P('sph',b,1.14,.5,1.14,0,.44,0,g);r.lidB=P('sph',b,1.14,.4,1.14,0,-.48,0,g);
-  r.ten=[];for(let i=0;i<5;i++){const a=i*1.257,tg=new THREE.Group();tg.position.set(Math.cos(a)*.32,-.5,Math.sin(a)*.32);g.add(tg);P('box',b,.09,.6,.09,0,-.3,0,tg);P('box',b,.06,.45,.06,0,-.8,0,tg);r.ten.push(tg)}
-  r.sh=new THREE.Group();g.add(r.sh);for(let i=0;i<6;i++){const a=i*1.047;P('oct',GL(0xa020ff),.14,.3,.14,Math.cos(a)*1,0,Math.sin(a)*1,r.sh)}
+ if(d.fo)return foBuild(t,g,b,dk,r,d);if(d.boss)return bsBuild(t,g,b,dk,mid,r,d);if(d.nuc)return nuBuild(g,r,d);if(SPB[t])SPB[t].build(g,r);
+ if(t==='occhio'){/* corsia minacciata dal raggio */
   const w=new THREE.Group(),wm=new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-3}),we=new THREE.MeshBasicMaterial({color:0xff2a2a,fog:false});const f=new THREE.Mesh(GEO.box,wm);w.add(f);for(const s of[-.5,.5]){const l=new THREE.Mesh(GEO.box,we);l.position.x=s;l.scale.x=.07;w.add(l)}w.userData.f=f;w.userData.mat=wm;w.visible=false;scene.add(w);g.userData.warn=w;
  }
 }
@@ -121,13 +104,6 @@ function bxBeh(e,dt,vz,ar){const t=e.type,d=e.d;if(d.fo)return foBeh(e,dt);if(d.
   return e.os==='idle'?vz:0}
  return vz}
 function bxAnim(e,dt,yy,vz){const t=e.type,r=e.r,m=e.m;e.chg=e.tchg||0;if(e.d.fo)return foAnim(e,dt,yy);if(e.d.boss)return bsAnim(e,dt,yy);if(e.d.nuc)return nuAnim(e,dt,yy);if(SPB[t])return SPB[t].an(e,dt,yy,vz);
- if(t==='spettro'){const tgt=e.ph==='vis'?1:e.ph==='gone'?0:e.ph==='out'?e.pt/.28:1-e.pt/.28;e.op=tgt;r.mats.forEach(mm=>mm.opacity=.15+.85*e.op);r.eyes.forEach(x=>x.visible=e.op>.4);r.hands.forEach((h,j)=>{h.position.y=Math.sin(e.t*3+j*2)*.12;h.rotation.y+=dt*3});
-  r.tat.forEach((p,j)=>p.rotation.x=Math.sin(e.t*5+j)*.3);yy+=Math.sin(e.t*2.2)*.16;m.scale.x*=.6+.4*e.op;m.scale.z*=.6+.4*e.op;m.scale.y*=1+(1-e.op)*.5;m.rotation.z=damp(m.rotation.z,clamp(-e.vx*.1,-.5,.5),6,dt);
-  if(e.op<.9&&Math.random()<dt*24)FXG.add({x:e.x+rnd(-.4,.4),y:yy+rnd(-.6,.6),z:e.z,vx:0,vy:rnd(.5,1.5),vz:0,life:.4,s0:.1,s1:0,c:CC(0xff00d8),scroll:0})}
- else if(t==='obelisco'){r.top.position.y=3.05+Math.sin(e.t*2)*.12;r.top.rotation.y+=dt*1.6;r.ring.scale.setScalar(1.3*(1+.08*Math.sin(e.t*5)));r.ring.rotation.z+=dt}
- else if(t==='occhio'){const dx=R.x-e.x,dz=-e.z;r.eye.rotation.y=damp(r.eye.rotation.y,clamp(Math.atan2(dx,dz),-.7,.7),6,dt);r.eye.rotation.x=damp(r.eye.rotation.x,.25,4,dt);
-  const op=e.os==='lock'?1:e.os==='fire'?1.2:.6+.08*Math.sin(e.t*3);r.lidT.position.y=.4+op*.1;r.lidB.position.y=-.44-op*.08;r.pup.scale.set(e.os==='lock'?.5:1,1,e.os==='lock'?.5:1);r.iris.scale.setScalar(1+e.chg*.4);
-  r.ten.forEach((g,j)=>{g.rotation.x=Math.sin(e.t*2.4+j)*.35;g.rotation.z=Math.cos(e.t*2+j*1.3)*.35});r.sh.rotation.y+=dt*(e.os==='lock'?5:1.2);r.sh.rotation.x=Math.sin(e.t)*.3;yy+=Math.sin(e.t*1.8)*.14}
  return yy}
 function bxDie(e){const t=e.type,x=e.x,y=e.y,z=e.z;if(e.d.fo)return foDie(e);if(e.d.boss)return bsDie(e);
  if(t==='mantide'){for(let i=0;i<14;i++)FXG.add({x,y:.9,z,vx:rnd(-4,4),vy:rnd(2,6),vz:rnd(-4,4),g:16,life:rnd(.4,.8),s0:.12,s1:0,c:CC(Math.random()<.6?0xd8ff3c:0xff8800),scroll:1});fx.decal(x,z,.8,4)}
