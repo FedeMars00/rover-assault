@@ -106,7 +106,7 @@ function ambience(kind){
  a.g.gain.setTargetAtTime(p.v,ctx.currentTime,1.2);L.amb=a;
 }
 let ambNext=0;
-/* Tappeto d'angoscia (arena di Umbra, al posto della musica): due sub che battono, vento che respira, aria acuta; eventi rari (campane stonate, sussurri, coro a cluster, scricchiolii, battiti lontani). Bus musica: segue il volume della musica. */
+/* Tappeto d'angoscia (arena di Augura, al posto della musica): due sub che battono, vento che respira, aria acuta; eventi rari (campane stonate, sussurri, coro a cluster, scricchiolii, battiti lontani). Bus musica: segue il volume della musica. */
 const DRD={k:0,tk:0,n:null,next:0,off:0};
 function dread(k,fast){if(!ready)return;k=Math.max(0,+k||0);if(Math.abs(k-DRD.tk)<.01&&!fast)return;const t=ctx.currentTime,up=k>DRD.tk;DRD.tk=k;
  if(k>0&&!DRD.n){const g=G(0,busM),lp=bq('lowpass',130,.7);lp.connect(g);const o1=loopOsc('sine',36.7),o2=loopOsc('sine',37.35),o3=loopOsc('sine',77.8),g1=G(.1,lp),g2=G(.085,lp),g3=G(.045,g);o1.connect(g1);o2.connect(g2);o3.connect(g3);const o4=loopOsc('triangle',146.8),f4=bq('lowpass',420,.7),g4=G(.03,g),tr=loopOsc('sine',.21),tg=G(.02);o4.connect(f4);f4.connect(g4);tr.connect(tg);tg.connect(g4.gain);
@@ -216,7 +216,7 @@ Object.assign(MI,{
 });
 function drumFill(at,s,v){if(s>=12){MI.snare(at,(.35+(s-12)*.18)*v);if(s===14)MI.tom(at,50,.6*v);if(s===15)MI.tom(at,45,.7*v)}}
 
-/* Umbra only: synthetic orchestral voices, limited layers and slow releases. */
+/* Augura only: synthetic orchestral voices, limited layers and slow releases. */
 const UMI={
  strings(at,notes,d,v,bright){for(let i=0;i<notes.length;i++){const m=notes[i],pan=(i-1.5)*.24;
   T({at,type:'sawtooth',f:mf(m),d,a:Math.min(.48,d*.18),hold:d*.55,v:.021*v,det:i%2?7:-7,q:['lowpass',bright?1900:1000],bus:'m',rev:.33,pan});
@@ -252,7 +252,7 @@ function DR(at,s,p,v){for(const k in p){const c=p[k][s];if(!c||c==='.')continue;
 /* forma per battuta del tema boss (8 battute) */
 const BSEC=b=>b%8<4?'P':'Q';
 const SONGS=[
-/* FERROX — "Sabbie di Halvar": deserto mediorientale in 4/4 (mi hijaz: mi-fa-sol#-la-si-do-re), 92 BPM. Bordone di gola sul mi grave
+/* ROBIGO — "Sabbie di Halvar": deserto mediorientale in 4/4 (mi hijaz: mi-fa-sol#-la-si-do-re), 92 BPM. Bordone di gola sul mi grave
    per tutto il brano, pad scuri, darbuka sul ritmo maqsum
    (doum = conga grave, tek = conga acuta), oud pizzicato nella ripresa, taiko enormi che crescono fino al ponte (atmosfera da grande
    film del deserto, nessuna citazione). Ai giri alti entrano tamburello e
@@ -284,7 +284,7 @@ const SONGS=[
    if(cy>=2&&sec!=='I')DR(at,s,{m:'..x...x...x...x.'},.8);if(cy>=4&&sec==='A'&&s===0)MI.taiko(at,.7);
    if(full&&hit('x..x..x.x..x..x.',s))MI.pluck(at,64,s%8?.5:.65,s%4?.4:-.4);
    if(sec==='R'&&s===0)MI.swell(at,sp*16,.6+(b%4)*.15);if(s===0&&(b===12||b===20||b===28))MI.crash(at,.6);}},
-/* NIVALIS — "Il silenzio dei ghiacci": malinconia nordica (atmosfera ispirata alle musiche di neve dei JRPG anni '90, nessuna citazione).
+/* MANES — "Il silenzio dei ghiacci": malinconia nordica (atmosfera ispirata alle musiche di neve dei JRPG anni '90, nessuna citazione).
    Mi minore, 84 BPM, 4/4 (piu' avventuroso e misterioso che triste, richiesta utente). Accordi d'arpa come un pianoforte lontano, pad freddi, sub morbido, campane di vetro rade; archi nel tema B e nella ripresa,
    un coro sottile nel ponte. Percussioni d'esplorazione: tom e taiko al galoppo, shaker, rim.
    Ai giri alti: ride leggero dal 3, taiko nel tema A dal 5.
@@ -322,7 +322,7 @@ const SONGS=[
      r:'....x.......x.o.',z:'x.ox.ox.x.ox.ox.',y:sec==='C'?'X.......X.......':sec==='B'&&b%2===0?'X...............':'',
      h:sec==='C'?'..x...x...x...x.':''},.6)}
    if(cy>=2&&sec!=='I')DR(at,s,{R:'x...x...x...x...'},.45);if(cy>=4&&sec==='A'&&s===0)MI.taiko(at,.5);}},
-/* VIRIDIA — "Respiro della palude": rito della giungla di sapore azteco (solo atmosfera, nessuna citazione), sol dorico, 100 BPM, quasi dritto.
+/* PERSONA — "Respiro della palude": rito della giungla di sapore azteco (solo atmosfera, nessuna citazione), sol dorico, 100 BPM, quasi dritto.
    Teponaztli (tamburo a fessura a due toni = MI.log su sol e re), huehuetl (taiko e tom gravi), sonagli alle caviglie (shaker,
    tamburello), conchiglia che chiama all'inizio delle sezioni (MI.conch), canto in coro sui tempi forti nella ripresa; rane e uccelli della giungla.
    Intro e ponte misteriosi: bordone di legno (MI.throat), pad scuro, solo tamburi a mano.
@@ -370,7 +370,7 @@ const SONGS=[
    if(Math.random()<(soft?.02:.035))MI.croak(at,.6);
    if(Math.random()<(I||R?.05:.025))MI.bird(at,.8);}},
 
-/* PYROS — "Cenere e zolfo": infernale e pesante (solo atmosfera, nessuna citazione). Do minore con il re bemolle frigio, 84 BPM a mezzo tempo.
+/* FAVILLA — "Cenere e zolfo": infernale e pesante (solo atmosfera, nessuna citazione). Do minore con il re bemolle frigio, 84 BPM a mezzo tempo.
    Scuro e horror ma asciutto (richiesta utente: niente cori, voci o lamenti "da fantasmi"): tutto nel registro grave.
    Organo grave, bordone di gola, archi scuri tenuti, gong grave (campana due ottave sotto) ogni due battute, cassa e rullante
    pesanti a mezzo tempo, incudine della fucina sui tempi deboli, power chord stoppati, catene trascinate (MI.scrape), braci.
@@ -415,11 +415,11 @@ const SONGS=[
    if(!soft&&s===4&&(I||R?b%2===1:b%8===6))MI.scrape(at,I||R?.8:.6);
    if(Math.random()<.04)MI.glitch(at,.45);}},
 
-/* UMBRA — "La stella che ascolta": terrore cosmico (atmosfera ispirata ai finali di fantascienza in cui qualcosa di alieno imita
+/* AUGURA — "La stella che ascolta": terrore cosmico (atmosfera ispirata ai finali di fantascienza in cui qualcosa di alieno imita
    chi lo guarda; nessuna citazione). Re minore con mi bemolle e la bemolle, 66 BPM, 4/4. Bordone enorme e sub, pad che si apre
    lentamente lungo il brano, un battito di sintetizzatore grave (MI.vsyn) fermo sulla sola fondamentale. Campane di vetro in 3 contro 4, gong, colpi
    lenti e immensi. Niente cori nella corsa. Ai giri alti: filtro piu' aperto dal 5.
-   Boss "Vespera": coro celeste terribile a piena voce con la seconda minore sopra, archi, organo, gong, tamburi a battito che raddoppiano nella seconda meta'. */
+   Boss "Numen": coro celeste terribile a piena voce con la seconda minore sopra, archi, organo, gong, tamburi a battito che raddoppiano nella seconda meta'. */
  { g:.7,name:'La stella che ascolta',tempo:66,arena:84,swing:0,div:4,spb:16,bars:32,
   ch:CH(`Dm/16 Dm/16 Eb/16 Dm/16
    Dm/16 Dm/16 Bbaug/16 Eb/16 Dm/16 Gm/16 Ebmaj7#11/16 A7b9/16
@@ -589,7 +589,7 @@ const ESX={
  abisso(p,v){if(!ok('eab',110))return;/* Ascesa: battito scuro dal fondo, anello che vibra */T({type:'sine',f:70,f2:34,d:.45,v:.2*v});FM({f:110,f2:55,d:.5,v:.04*v,ratio:1.505,idx:7,pan:p,rev:.4});N({d:.3,v:.05*v,q:['lowpass',500],pan:p})},
  grido(p,v){if(!ok('egd',140))return;/* Caldera: fiammelle che urlano, voce senza bocca */T({type:'sawtooth',f:880,f2:470,d:.5,v:.02*v,vib:[7,22],pan:p,q:['bandpass',1300,800,5],rev:.5});T({type:'sawtooth',f:1320,f2:700,d:.45,v:.012*v,vib:[6,30],pan:p,q:['bandpass',2400,1500,6],rev:.5});N({d:.4,v:.035*v,a:.05,q:['bandpass',1800,900,2],pan:p})},
  nota(p,v){if(!ok('ent',260))return;MT({f:rnd(1500,2100),d:.6,v:.016*v,pan:p,rat:[1,3.01,5.2],rev:.6})},
- lacrima(p,v){if(!ok('ela',80))return;/* Vespera: goccia di luce */T({type:'sine',f:1500,f2:620,d:.09,v:.035*v,pan:p,rev:.4});T({t:.05,type:'sine',f:2300,f2:1800,d:.12,v:.012*v,pan:p,rev:.5})},
+ lacrima(p,v){if(!ok('ela',80))return;/* Numen: goccia di luce */T({type:'sine',f:1500,f2:620,d:.09,v:.035*v,pan:p,rev:.4});T({t:.05,type:'sine',f:2300,f2:1800,d:.12,v:.012*v,pan:p,rev:.5})},
  baccello(p,v){if(!ok('eba',80))return;/* Strangoliana: baccello che scoppia, semi che sferragliano */T({type:'sine',f:420,f2:160,d:.08,v:.07*v,pan:p});N({d:.04,v:.06*v,q:['bandpass',1400,0,4],pan:p});grains(4,.12,{t:.03,v:.015*v,pan:p,q:['bandpass',2600,0,5]})},
  inchiostro(p,v){if(!ok('ein',90))return;/* Strangoliana: grumo d'inchiostro sputato dal sifone, gorgoglio */T({type:'sine',f:150,f2:80,d:.2,v:.1*v,pan:p});N({d:.25,v:.06*v,q:['bandpass',500,1400,4],pan:p});T({t:.06,type:'sine',f:300,f2:700,d:.08,v:.025*v,pan:p})},
  ferraglia(p,v){if(!ok('efe',70))return;/* Divoraferro: ferraglia sputata dalla trivella */MT({f:rnd(380,520),d:.22,v:.03*v,pan:p,rat:[1,2.31,3.87]});grains(5,.12,{v:.02*v,pan:p,q:['bandpass',2800,0,4]});T({type:'sine',f:130,f2:60,d:.12,v:.08*v,pan:p})},
@@ -686,7 +686,7 @@ function bossVoice(k,p,t){t=t||1;
   else if(k==='charge'){N({d:t,v:.09,a:t*.8,q:['bandpass',300,1800,2],pan:p});T({type:'sawtooth',f:55,f2:90,d:t,v:.035,a:t*.6,vib:[13,8],q:['lowpass',600],dst:true})}
   else if(k==='roar'||k==='rise'){T({type:'sawtooth',f:300,f2:120,d:1.2,v:.05,vib:[9,25],q:['bandpass',900,500,3],dst:true,rev:.5});N({d:1.3,v:.12,a:.05,q:['lowpass',1600,300],pan:p,dst:true})}
   else if(k==='die'){for(let i=0;i<14;i++)MT({t:i*.11,f:rnd(500,1100),d:.15,v:.02,rat:[1,1.8,2.7]});N({d:2.2,v:.14,q:['lowpass',1400,80],dst:true,rev:.5})}}
- else{/* Vespera: coro senza parole, campane lontane, aria che si piega */
+ else{/* Numen: coro senza parole, campane lontane, aria che si piega */
   if(k==='shot'){MT({f:mf(rnd(76,86)|0),d:.7,v:.014,pan:p,rat:[1,3.01,5.2],rev:.7})}
   else if(k==='call'){[0,4,7,11].forEach((s,i)=>T({t:i*.08,type:'triangle',f:mf(62+s),d:1.6,v:.022,a:.25,vib:[5,2],rev:.8}))}
   else if(k==='charge'){[0,7,12,16].forEach(s=>T({type:'triangle',f:mf(50+s),f2:mf(62+s),d:t,v:.014,a:t*.8,vib:[5,2],rev:.8}));N({d:t,v:.03,a:t,q:['highpass',4000],rev:.6})}
@@ -712,7 +712,7 @@ const ARS={
  bossShot(p){bossVoice('shot',p);N({d:.2,v:.12,q:['bandpass',1200,400,1],pan:p,dst:true});T({type:'square',f:420,f2:110,d:.2,v:.05,pan:p,q:['lowpass',3000]});T({type:'sine',f:120,f2:50,d:.2,v:.15})},
  bossCall(p){bossVoice('call',p);FM({f:mf(57),d:.7,v:.05,ratio:1.5,idx:4,rev:.5,pan:p});T({t:.1,type:'sawtooth',f:mf(64),f2:mf(52),d:.6,v:.03,q:['lowpass',2000],rev:.4})},
  bossDie(p){bossVoice('die',p);N({d:2.6,v:.4,q:['lowpass',2600,60],rev:.6,dst:true});T({type:'sine',f:70,f2:18,d:2.4,v:.45});T({type:'sawtooth',f:300,f2:30,d:2,v:.08,dst:true,q:['lowpass',1500,100]});tinkle(20,2,0,.018)},
- /* Vespera (boss finale di Umbra): coro che scende, carillon un po' stonato, applauso enorme, occhi che si aprono, costellazione, porcellana che va in pezzi */
+ /* Numen (boss finale di Augura): coro che scende, carillon un po' stonato, applauso enorme, occhi che si aprono, costellazione, porcellana che va in pezzi */
  vsDesc(p){[0,7,12,16,19].forEach((s,i)=>T({t:i*.2,type:'triangle',f:mf(48+s),d:3.2-i*.15,v:.03,a:1.1,vib:[4.5,mf(48+s)*.012],q:['lowpass',2400],rev:.8}));tinkle(14,2.6,p,.012);T({type:'sine',f:mf(36),d:3,v:.12,a:1})},
  vsLull(p){if(!ok('vsl',300))return;[76,74,72,71,69,71,72,67].forEach((m,i)=>MT({t:i*.14,f:mf(m)*(1+(i%3?.006:-.009)),d:.55,v:.022,pan:p,rev:.6,rat:[1,3,5.2]}))},
  vsFall(p){if(!ok('vsf',70))return;T({type:'sine',f:2400,f2:500,d:.3,v:.028,pan:p,rev:.5});N({t:.22,d:.25,v:.12,q:['bandpass',2200,600,1.5],pan:p,rev:.4});T({t:.22,type:'sine',f:160,f2:60,d:.25,v:.16})},
@@ -722,7 +722,7 @@ const ARS={
  /* mappa stellare: il rover accende i getti e vola fino al pianeta, poi entra in atmosfera */
  gxGo(p,d){d=d||3.6;N({d:.5,v:.12,q:['lowpass',900,200],dst:true});T({type:'sawtooth',f:55,f2:150,d:d*.8,v:.06,a:.3,q:['lowpass',700,2400],dst:true});N({t:.3,d:d*.7,v:.045,a:d*.5,q:['bandpass',600,3500,1.4]});T({type:'sine',f:110,f2:440,d:d*.75,v:.05,a:.4,vib:[7,6]});[0,7,12].forEach((s,i)=>T({t:.2+i*.15,type:'triangle',f:mf(55+s),d:1.6,v:.025,a:.3,rev:.7}))},
  gxEntry(p){N({d:1.1,v:.2,a:.15,q:['lowpass',1400,120],dst:true,rev:.4});T({type:'sine',f:80,f2:30,d:1,v:.35});N({t:.05,d:.6,v:.04,q:['highpass',3000],rev:.5})},
- /* ingresso cinematico di Vespera */
+ /* ingresso cinematico di Numen */
  vsCall(p,d){d=d||2.3;/* il cielo chiama: un coro che si gonfia a semitoni per tutta la durata e un vetro che sale (il battito e' a parte: vsBeat, a tempo con la stella) */
   [0,1,7,12,13].forEach((s,i)=>T({t:i*d*.14,type:'triangle',f:mf(50+s),f2:mf(50+s)*1.012,d:d+.5-i*d*.1,v:.024,a:d*.7,vib:[3.2+i*.4,mf(50+s)*.012],q:['lowpass',900,2600],rev:.9}));
   T({type:'sine',f:mf(86),f2:mf(98),d:d+.3,v:.007,a:d*.9,rev:.9,vib:[6,9]});N({d:d+.2,v:.03,a:d*.9,q:['bandpass',1200,4200,6],rev:.6});tinkle(Math.round(d*5),d,p,.007)},

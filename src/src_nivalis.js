@@ -1,7 +1,7 @@
 //@@DATA
 //@@CODE
-/* ---------- NIVALIS: statue risvegliate (3.8.0, richiesta utente: guardiani di pietra della civilta' sepolta, maestosi e inquietanti) ----------
- Stessa tecnica degli insetti di Ferrox (fePart). Regola del disegno: statue ROTTE. I pezzi non si toccano, li tiene insieme una luce viola
+/* ---------- MANES: statue risvegliate (3.8.0, richiesta utente: guardiani di pietra della civilta' sepolta, maestosi e inquietanti) ----------
+ Stessa tecnica degli insetti di Robigo (fePart). Regola del disegno: statue ROTTE. I pezzi non si toccano, li tiene insieme una luce viola
  che si vede nelle fessure; neve sulle parti alte, ghiaccio dove mancano pezzi. Pietra scura per staccare dalla strada chiara. Occhi rosa. */
 const NVC={dk:0x2e3850,st:0x435070,sl:0x5a6e96,lt:0x7a90b8,sn:0xffffff,ic:0xc4efff,bl:0x3f7ae0,dp:0x1f3a78,vi:0x7a5cff,pk:0xff6ec7,bk:0x141a2c};
 /* penna o scheggia piatta: parte da (x,y,z) verso l'angolo an (0 = in fuori, PI/2 = indietro), lunga L, larga w */

@@ -1,8 +1,8 @@
 //@@DATA
 //@@CODE
-/* ---------- UMBRA: occhi e anelli (3.11.0, richiesta utente: creature fatte di occhi, ali e anelli, nate da Vespera) ----------
+/* ---------- AUGURA: occhi e anelli (3.11.0, richiesta utente: creature fatte di occhi, ali e anelli, nate da Numen) ----------
  Schegge cadute dalla stella: globi chiari con palpebre vere (due mezze sfere che ruotano), piume pallide, anelli viola e d'oro.
- Vespera e' pietra e fuoco, il guardiano Trino sono tre maschere: qui ogni creatura ha UN occhio protagonista e un gesto suo. */
+ Numen e' pietra e fuoco, il guardiano Trino sono tre maschere: qui ogni creatura ha UN occhio protagonista e un gesto suo. */
 const UMC={iv:0xb9c2ba,il:0xe4efe8,id:0x7e8088,vi:0x7a3ac8,vl:0xa06ae0,vd:0x3c2258,pk:0xff7ae0,go:0xe07a30,gl:0xffb060,wh:0xffffff,bk:0x07040a,mi:0x6ae0c0,rs:0x8a1420};
 /* bulbo che guarda +z: bianco, iride luminosa, pupilla (sl = fessura verticale), riflesso */
 function umEye(a,x,y,z,d,c,sl,ng){const {CY,B}=fhTools(3),H=Math.PI/2;a('sp6',UMC.il,x,y,z,d,d,d);a('sp6',UMC.pk,x,y,z-d*.1,d*1.01,d*.8,d*.86);if(!ng)a.G=1;CY(a,c||UMC.vi,x,y,z+d*.44,d*.6,d*.12,H,0,0,'cyl6');a.G=0;if(sl)a('oct',UMC.bk,x,y,z+d*.5,d*.2,d*.5,d*.1);else CY(a,UMC.bk,x,y,z+d*.47,d*.3,d*.12,H,0,0,'cyl6');if(!ng)a.G=1;B(a,UMC.wh,x+d*.13,y+d*.14,z+d*.53,d*.11,d*.11,d*.04);a.G=0}
@@ -30,7 +30,7 @@ spDef(4,'scarabeo','scheggia','Sbircione',{col:0xb9c2ba,acc:0xff7ae0,boom:0xff00
   /* sbircia: si socchiude, guarda di lato, poi spalanca e scatta */
   const pk2=Math.sin(t*1.7+ph*3);r.eye.rotation.y=damp(r.eye.rotation.y,q>.3?0:clamp((R.x-e.x)*.12,-.45,.45)+(pk2>.5?.4:pk2<-.6?-.4:0),12,dt);r.eye.rotation.x=-.32+Math.sin(t*2.3)*.12;
   umLd(r.lt,r.lb,Math.max(0,.62+q*.75-h*.5)*(1-umBl(t,ph,.5)));r.hal.rotation.z+=dt*(1.4+q*9);r.body.rotation.x=damp(r.body.rotation.x,.1+q*.2,10,dt);sBank(e,dt,.14);sFx(e,dt,5+12*q,{s0:.07,c:CC(Math.random()<.5?0xff7ae0:0xffb060)});return yy-f*.03+Math.sin(t*4)*.1},
- {role:'Volatore',k:20,short:'Occhio alato che spia tutti da dietro le palpebre.',lore:'Vespera ha battuto le ciglia troppo forte e lui è volato via. Da allora sbircia chiunque passi, con la scusa di cercare la strada di casa.',tip:'Quando spalanca le palpebre sta per scattare: basta un colpo pieno per chiudergliele.'});
+ {role:'Volatore',k:20,short:'Occhio alato che spia tutti da dietro le palpebre.',lore:'Numen ha battuto le ciglia troppo forte e lui è volato via. Da allora sbircia chiunque passi, con la scusa di cercare la strada di casa.',tip:'Quando spalanca le palpebre sta per scattare: basta un colpo pieno per chiudergliele.'});
 SPEC.scheggia.mv=(e,dt,vz)=>{if(e.dsT==null){if(e.z<-16||e.z>-9.5)return vz;e.dsT=0}e.dsT+=dt;const u=e.dsT;e.dv0=damp(e.dv0||0,u>.34&&u<.95?1:0,13,dt);return vz*(u<.4?.4:u<.8?1.6:1)};
 
 spDef(4,'sciame','lucciole','Monocolo',{col:0xb9c2ba,acc:0xffb060,boom:0xff00d8,ek:'ev'},
@@ -60,7 +60,7 @@ spDef(4,'corazzato','monolite','Carro vegliante',{sk:'gravita',col:0x7a3ac8,acc:
   r.eye.rotation.y=e.yaw*.5+Math.sin(t*1.3)*.16*(1-c);r.eye.rotation.x=-.2+Math.sin(t*1.9)*.09-c*.5+k*.5;umLd(r.lt,r.lb,Math.max(0,.86+c*.5-h*.45)*(1-umBl(t,.3)*(1-c)));
   r.wings.forEach((w,i)=>{const s=i?1:-1;w.rotation.z=s*(.05+Math.sin(t*2.2)*.08+c*.3-k*.35);w.rotation.y=-s*(.25-c*.2)});r.hal.rotation.y+=dt*(1.2+9*c);r.hal.position.y=.66+Math.sin(t*2)*.03+c*.08;
   r.orb.visible=c>.05;r.orb.scale.setScalar(Math.max(.01,c*(1+.1*Math.sin(t*28))));r.orb.position.y=.76+c*.1;r.orb.rotation.set(t*3,t*2,0);if(c>.2)sFx(e,dt,16*c,{x:e.x+rnd(-.5,.5),y:2.3+rnd(-.2,.4),z:e.z+rnd(-.3,.3),s0:.08,c:CC(0xa020ff)});return yy},
- {role:'Corazzato',k:10,short:'Cocchio di ruote piene di occhi, con le ali ripiegate.',lore:'Trasportava la luce di Vespera da un capo all’altro del cielo. Gli occhi sulle ruote vedono la strada, il cielo, la strada, il cielo. Ha la nausea da quattromila anni.',tip:'È alto e resiste a lungo: inizia a sparargli presto, e allontanati dalla sfera che lancia.'});
+ {role:'Corazzato',k:10,short:'Cocchio di ruote piene di occhi, con le ali ripiegate.',lore:'Trasportava la luce di Numen da un capo all’altro del cielo. Gli occhi sulle ruote vedono la strada, il cielo, la strada, il cielo. Ha la nausea da quattromila anni.',tip:'È alto e resiste a lungo: inizia a sparargli presto, e allontanati dalla sfera che lancia.'});
 SPEC.monolite.mv=(e,dt,vz)=>vz*(1+.22*Math.sin(e.t*3.2));
 
 spDef(4,'torretta','prisma','Astrolabio inquieto',{sk:'rifrazione',col:0xb9c2ba,acc:0xff7ae0,boom:0xff00d8,ek:'ev',my:1.2,wy:2.45},
@@ -99,7 +99,7 @@ spDef(4,'bombarda','ombra','Serafino timido',{sk:'ombra',col:0xb9c2ba,acc:0xa020
  {role:'Bombardiere',k:12,short:'Ha sei ali: due per volare e quattro per nascondersi.',lore:'È bellissimo e non lo sopporta. Si copre il viso per non essere guardato e, quando deve guardare lui, piange dall’imbarazzo. Le lacrime purtroppo aprono crepe nella realtà.',tip:'Apre le ali sul viso prima di lanciare: la lacrima cade sul cerchio, giraci intorno.'});
 SPEC.ombra.mv=(e,dt,vz)=>vz*(1+.25*Math.cos(e.t*4.2));
 
-/* ---- creature speciali di Umbra ---- */
+/* ---- creature speciali di Augura ---- */
 SPB.spettro={/* Occhiolino: un occhio in piedi come una porta. Sparire = strizzarsi; mentre lo fa, saluta */
  build(g,r){const b=feMat(g),C=UMC,{B,CY,S,G}=fhTools(3),H=Math.PI/2,AL=[[0,-.5],[.3,-.28],[.42,0],[.3,.28],[0,.5],[-.3,.28],[-.42,0],[-.3,-.28]];r.body=guG(g);
   fePart(r,'u6_bk',r.body,b,a=>{a(vrFace(AL,.1,1.32,1.74),C.go,0,0,-.14,1,1,1);a(vrFace(AL,.1,1.12,1.52),C.vd,0,0,-.09,1,1,1);for(let i=0;i<14;i++){const q=i/14*6.283+.224,x=Math.cos(q)*.6,y=Math.sin(q)*.84;a('cn4',i%2?C.il:C.vl,x*1.06,y*1.06,-.1,.13,i%2?.42:.3,.05,0,0,Math.atan2(y,x)-H)}});
@@ -139,6 +139,6 @@ SPB.occhio={/* L'Insonne: fissa una corsia finche' non prende fuoco */
   const w=1-L2;r.sh.position.y=.78*w;r.sh.rotation.set(1.3*w+Math.sin(t*.8)*.16*w,Math.sin(t*.6)*.2*w,r.sh.rotation.z+dt*(.8+5*c));r.sh.position.z=L2*.34;r.sh.scale.setScalar(lerp(.72,1,L2)-c*.14+(fr?.15:0));
   r.ten.forEach((m,j)=>{m.rotation.x=Math.sin(t*2.4+j)*.3-L2*.25;m.rotation.z=Math.cos(t*2+j*1.3)*.3;m.rotation.y=j*1.571+t*.3});if(lk&&!e.pv&&Math.random()<dt*22)FXG.add({x:e.x+rnd(-1,1),y:yy+rnd(-1,1),z:e.z+.5,vx:0,vy:0,vz:.6,life:.3,s0:.1,s1:0,c:CC(0xffb060),scroll:0});return yy+Math.sin(t*1.8)*.14}};
 Object.assign(BXI.spettro,{name:'Occhiolino',short:'Un occhio alto come una porta: strizza e sparisce.',lore:'Vuole solo fare amicizia, ma ogni volta che ti fa l’occhiolino il mondo si chiude insieme alla palpebra e lui si ritrova da un’altra parte. Saluta sempre, prima.',tip:'Mentre è chiuso non lo si può colpire: aspetta che si riapra in un’altra corsia.'});
-Object.assign(BXI.obelisco,{name:'Burattinaia',short:'Tiene i fili dei nemici vicini e li protegge.',lore:'Cuce le creature di Umbra al cielo, così la stella può guardare attraverso di loro. I fili tengono, le creature pure. Nessuna ha mai chiesto di essere cucita.',tip:'Distruggila per prima: senza fili gli altri tornano vulnerabili.'});
+Object.assign(BXI.obelisco,{name:'Burattinaia',short:'Tiene i fili dei nemici vicini e li protegge.',lore:'Cuce le creature di Augura al cielo, così la stella può guardare attraverso di loro. I fili tengono, le creature pure. Nessuna ha mai chiesto di essere cucita.',tip:'Distruggila per prima: senza fili gli altri tornano vulnerabili.'});
 Object.assign(BXI.occhio,{name:'L’Insonne',short:'Occhio gigante che fissa una corsia finché non prende fuoco.',lore:'Non chiude gli occhi da quando è partito il primo rover: qualcuno doveva tenere il conto. Si vede dalle borse. Ha perso ogni gara di sguardi: gli avversari bruciavano prima della fine.',tip:'La corsia illuminata è il bersaglio: esci subito.'});
 for(const k of['u1_lb','u1_lt','u2_lt','u2_cn','u3_lt','u3_lb','u3_or','u3_ha','u4_lt','u4_lb','u4_r2','u4_h-1','u4_h1','u5_te','u5_f-1','u5_f1','u6_ey','u6_d-1','u6_d1','u7_lt','u7_lb','u7_p','u8_lt','u8_lb','u8_ir','u8_pu','u8_tn'])FENS[k]=1;

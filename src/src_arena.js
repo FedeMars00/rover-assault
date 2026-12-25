@@ -12,9 +12,9 @@ Object.assign(ENEMY,{
 const BOSS=[
  {name:'Divoraferro',sub:'Un tempo, il numero quattro',minion:['scarabeo','sciame'],lane:[0xff6a00,0xffe23a],deb:[0x8a3a1a,0x5a2a12,0x2b2f36]},
  {name:'Serafino di Cristallo',sub:'Un tempo, il numero sette',minion:['sciame','scarabeo'],lane:[0x9ff3ff,0xffffff],deb:[0xdff6ff,0x9fd0f0,0x3f7ae0]},
- {name:'Strangoliana',sub:'Fame di Viridia',minion:['mantide','sporina'],lane:[0xd8ff3c,0xff3cac],deb:[0xff3cac,0x2a3a20,0xd8ff3c]},
- {name:'Caldera',sub:'Memoria di Pyros',minion:['magmite','fenice'],lane:[0xff6a00,0xffee55],deb:[0x2a1a17,0xff6a00,0x4a3a3a]},
- {name:'Vespera',sub:'La stella che osserva',minion:['spettro','scarabeo'],lane:[0xff9a4a,0xf0e8ff],deb:[0xe8dcd0,0xff9a4a,0xb8a0ff]},
+ {name:'Strangoliana',sub:'Fame di Persona',minion:['mantide','sporina'],lane:[0xd8ff3c,0xff3cac],deb:[0xff3cac,0x2a3a20,0xd8ff3c]},
+ {name:'Caldera',sub:'Memoria di Favilla',minion:['magmite','fenice'],lane:[0xff6a00,0xffee55],deb:[0x2a1a17,0xff6a00,0x4a3a3a]},
+ {name:'Numen',sub:'La stella che osserva',minion:['spettro','scarabeo'],lane:[0xff9a4a,0xf0e8ff],deb:[0xe8dcd0,0xff9a4a,0xb8a0ff]},
 ];
 const ARACC=[0xff6a00,0x9ff3ff,0xff3cac,0xffb000,0xffb08a];
 const AR={hz:[],hzT:4,boss:null,warn:[],chain:null,slowT:0,tip:false,objPool:{},theme:-1};
@@ -85,29 +85,29 @@ function arHzUpd(dt){for(let i=AR.hz.length-1;i>=0;i--){const h=AR.hz[i];h.t+=dt
 function arWarn(i){let w=AR.warn[i];if(!w){w=new THREE.Group();const wm=new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-3}),we=new THREE.MeshBasicMaterial({color:0xff2a2a,fog:false});w.add(new THREE.Mesh(GEO.box,wm));for(const s of[-.5,.5]){const l=new THREE.Mesh(GEO.box,we);l.position.x=s;l.scale.x=.07;w.add(l)}w.userData.mat=wm;scene.add(w);AR.warn[i]=w}return w}
 function arWarnHide(){for(const w of AR.warn)w.visible=false}
 /* --- boss --- */
-/* --- Vespera (boss finale di Umbra): aiuti senza allocazioni per fotogramma --- */
+/* --- Numen (boss finale di Augura): aiuti senza allocazioni per fotogramma --- */
 const VSA=new THREE.Vector3(),VSB=new THREE.Vector3(),VSC=new THREE.Vector3(),VSU=new THREE.Vector3(0,1,0),VSM=new THREE.Matrix4(),VF=[];
 /* cilindro m (alto 1 lungo y) steso tra i punti a e c */
 function vsSeg(m,a,c){VSC.subVectors(c,a);const L=VSC.length()||1e-3;m.position.addVectors(a,c).multiplyScalar(.5);m.scale.y=L;m.quaternion.setFromUnitVectors(VSU,VSC.multiplyScalar(1/L))}
 /* braccio di sotto: spalla S, mano H, gomito alzato tanto piu' quanto il braccio e' steso (hw) */
 function vsArm(a,hw){VSB.addVectors(a.S,a.H).multiplyScalar(.5);VSB.x+=a.sd*(.35+hw*.4);VSB.y+=.15+hw*1.4;VSB.z-=.1;vsSeg(a.up,a.S,VSB);vsSeg(a.fo,VSB,a.H);a.h.position.copy(a.H)}
-/* i filamenti del cielo di Umbra si spengono mentre Vespera scende (sono lei) */
+/* i filamenti del cielo di Augura si spengono mentre Numen scende (sono lei) */
 function vsSky(k){if(!SKYF.h)return;for(const m of[SKYF.h,SKYF.c]){const t=m.material;if(!t.userData.c0)t.userData.c0=t.color.clone();t.color.copy(t.userData.c0).multiplyScalar(k)}SKYF.g.visible=k>.01}
-/* ===== ingresso di Vespera: la stella si stacca dal cielo e si fionda sul pianeta (cinematica prima della lotta) =====
+/* ===== ingresso di Numen: la stella si stacca dal cielo e si fionda sul pianeta (cinematica prima della lotta) =====
    lassu' la stella batte sempre piu' in fretta e i filamenti si accendono; il cielo tace di colpo; la stella precipita come un meteorite
    con una scia di luce; impatto sul mare cremisi; si rialza, si apre, gli occhi si aprono uno alla volta, poi la scheda col nome.
    Completa la prima volta e nelle Ascese, breve negli altri giri (SV.vsN = volte in cui e' stata vista). */
-const VSI={L:[['Ti osservava da quando sei atterrato.','She has been watching you since you landed.'],['Adesso guardare da lontano non le basta più.','Now, watching from afar is no longer enough.'],['Scende, incuriosita. Ti scruta. Quasi ti annusa.','She descends, curious. She studies you. She almost sniffs at you.']],
- F:[['Non è odio. È istinto, come il tuo.','It isn’t hatred. It’s instinct, like yours.'],['Si ricorda di te.','She remembers you.'],['Ha contato ogni tua corsa.','She has counted every one of your runs.'],['Stavolta non chiude gli occhi.','This time she will not close her eyes.']],
+const VSI={L:[['Ti osservava da quando sei atterrato.','It has been watching you since you landed.'],['Adesso guardare da lontano non gli basta più.','Now, watching from afar is no longer enough.'],['Scende, incuriosito. Ti scruta. Quasi ti annusa.','It descends, curious. It studies you. It almost sniffs at you.']],
+ F:[['Non è odio. È istinto, come il tuo.','It isn’t hatred. It’s instinct, like yours.'],['Si ricorda di te.','It remembers you.'],['Ha contato ogni tua corsa.','It has counted every one of your runs.'],['Stavolta non chiude gli occhi.','This time it will not close its eyes.']],
  FI:['Due istinti. Uno solo può restare.','Two instincts. Only one can stay.']};
 function cinOn(v){const c=ui('cin');if(v){c.hidden=false;void c.offsetWidth;c.classList.add('on');ui('app').classList.add('cinO')}
  else{if(c.hidden)return;c.classList.remove('on','card','sk');ui('app').classList.remove('cinO');ui('cinL').innerHTML='';setTimeout(()=>{if(!c.classList.contains('on'))c.hidden=true},600)}}
 /* testo lettera per lettera (ogni parola intera su una riga); restituisce i tempi di ogni lettera per il suono dedicato (vsType) */
 function cinLine(it,en,snd){const el=ui('cinL');el.classList.remove('out','all');let h='',d=0;const ds=[],js=[];for(const w of $t(it,en).split(' ')){h+='<span class="w">';for(const ch of w){d+=.045+Math.random()*.06;const j=Math.random()<.14;ds.push(d);js.push(j);h+=`<i style="animation-delay:${d.toFixed(2)}s"${j?' class="j"':''}>${ch}</i>`}h+='</span> ';d+=.16}el.innerHTML=h;if(snd!==false)SND.ar('vsType',0,{d:ds,j:js});const e=AR.boss;if(e&&e.bs)e.bs.lnEnd=performance.now()+(d+.35)*1000;return d}
 function cinCard(e,on){const c=ui('cin');if(!on){c.classList.remove('card');return}const b=e.bs,f=b.imp?VSI.FI:VSI.F[Math.min(SV.vsN||0,VSI.F.length-1)];
- ui('cinK').textContent=b.imp?$t('ASCESA · BOSS FINALE','ASCENSION · FINAL BOSS'):$t('BOSS FINALE · UMBRA','FINAL BOSS · UMBRA');ui('cinN').textContent=BOSS[4].name;ui('cinS').textContent=b.vt||BOSS[4].sub;ui('cinF').textContent=$t(f[0],f[1]);c.classList.add('card')}
-/* LA DISCESA — sceneggiatura dell'ingresso di Vespera (tempi di fine di ogni scena; orologio proprio b.ct in tempo reale, il mondo intanto va al rallentatore).
-   0 SILENZIO: la musica e' gia' muta (arena di Umbra), il mondo rallenta, le bande si chiudono, calo di pressione; camera bassa dietro il rover.
+ ui('cinK').textContent=b.imp?$t('ASCESA · BOSS FINALE','ASCENSION · FINAL BOSS'):$t('BOSS FINALE · AUGURA','FINAL BOSS · AUGURA');ui('cinN').textContent=BOSS[4].name;ui('cinS').textContent=b.vt||BOSS[4].sub;ui('cinF').textContent=$t(f[0],f[1]);c.classList.add('card')}
+/* LA DISCESA — sceneggiatura dell'ingresso di Numen (tempi di fine di ogni scena; orologio proprio b.ct in tempo reale, il mondo intanto va al rallentatore).
+   0 SILENZIO: la musica e' gia' muta (arena di Augura), il mondo rallenta, le bande si chiudono, calo di pressione; camera bassa dietro il rover.
    1 LO SGUARDO: la camera alza lentamente gli occhi dalla strada al cielo, fino alla stella. Prima frase.
    2 IL RICHIAMO: zoom lento sulla stella; batte come un cuore, sempre piu' in fretta, e i filamenti del cielo si accendono a ogni battito. Seconda frase. Coro che si gonfia.
    3 IL CIELO TACE: stacco netto su un campo lungo, rover minuscolo sotto il cielo spento. Silenzio totale: si sentono solo le lettere della terza frase.
@@ -179,7 +179,7 @@ function vsIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),Z0=-72,
  return 0}
 function vsIntroEnd(e){const b=e.bs;b.st='idle';e.inv=false;b.cd=1.2;b.iy=0;b.isc=1;b.ilift=0;b.ceO=0;b.istar=0;CIN.k=0;CIN.lk=0;AR.dk=null;if(!dying)timeScale=1;window.removeEventListener('pointerdown',vsTap);cinOn(false);bhArm(.3);b.cd=Math.max(b.cd,bhDur(b.imp)+.3);SV.vsN=(SV.vsN||0)+1;save();
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>bsModName(m)+': '+bsModText(m)).join(' · '),'warn')},600)}
-/* IL RISVEGLIO — ingresso del Divoraferro (Ferrox), senza testo. Orologio proprio b.ct in tempo reale; il mondo non rallenta, ma il rover non spara (AR.cin) ed e' invulnerabile.
+/* IL RISVEGLIO — ingresso del Divoraferro (Robigo), senza testo. Orologio proprio b.ct in tempo reale; il mondo non rallenta, ma il rover non spara (AR.cin) ed e' invulnerabile.
    0 TREMORE: bande che si chiudono, musica che si spegne; camera bassa dietro il rover. Tre colpi sotto la sabbia, sempre piu' vicini: il suolo sobbalza, i sassi saltano.
    1 LA SCIA: stacco su una gru alta. Una gobba di sabbia con le pinne di lamiera arriva da lontano, gira attorno al rover come uno squalo (passa a un soffio, sabbia addosso) e va al centro dell'arena.
    2 SILENZIO: stacco a filo di sabbia. La gobba si ferma e si gonfia in una duna; silenzio totale, solo sabbia che scivola e due rintocchi di metallo con un bagliore rosso sotto la sabbia.
@@ -193,7 +193,7 @@ const wfCR=(p0,p1,p2,p3,s)=>.5*(2*p1+(-p0+p2)*s+(2*p0-5*p1+4*p2-p3)*s*s+(-p0+3*p
 function wfPath(q,u,o){const P=q.P,Tm=q.Tm,n=P.length;let i=0;while(i<n-2&&u>Tm[i+1])i++;const s=clamp((u-Tm[i])/(Tm[i+1]-Tm[i]),0,1),a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(n-1,i+2)];
  return o.set(wfCR(a[0],b[0],c[0],d[0],s),0,wfCR(a[1],b[1],c[1],d[1],s))}
 /* richiesta utente: l'ingresso del primo boss della corsa e del boss asceso non si salta */
-const bsNoSkip=()=>!(run&&run.boss>0)||impCyc();
+const bsNoSkip=()=>!SV.planet||impCyc();
 function wfTap(){const e=AR.boss;if(!e||!e.bs||e.bs.st!=='enter'||!e.bs.iq||e.bs.iq.full||bsNoSkip())return;const b=e.bs;if(b.ct<b.iq.SI-.05){b.ct=b.iq.SI-.03;b.skip=1}}
 function wfIntroStart(e){const b=e.bs,full=!SV.wfN||!!b.imp,q=Object.assign({full,s:{}},full?WFQ.full:WFQ.short),sx=R.x>.3?-1:R.x<-.3?1:(Math.random()<.5?-1:1),rx=clamp(R.x,-3.2,3.2),cx=x=>clamp(x,-4.2,4.2);
  q.P=(full?[[sx*3.6,-66],[sx*3.1,-26],[rx+sx*2.5,-3.2],[rx+sx*1.2,2.3],[rx-sx*1.9,-1.1],[-sx*2.2,-9],[0,-16]]:[[sx*2.8,-64],[sx*2,-36],[-sx*.7,-22],[0,-16]]).map(p=>[cx(p[0]),p[1]]);
@@ -260,7 +260,7 @@ function wfIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u
 function wfIntroEnd(e){const b=e.bs;b.st='idle';e.inv=false;b.idv=0;b.irear=0;b.ilg=0;b.ivis=1;b.isw=1;b.eyN=4;b.icore=1;if(b.mo){put('wmnd',b.mo);b.mo=null}e.m.visible=true;
  CIN.k=0;CIN.lk=0;AR.cin=0;AR.mk=null;window.removeEventListener('pointerdown',wfTap);cinOn(false);bhArm(.1);b.cd=bhDur(b.imp)+.3;SV.wfN=(SV.wfN||0)+1;save();b.iq=null;
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>bsModName(m)+': '+bsModText(m)).join(' · '),'warn')},900)}
-/* IL CANTO DEL GHIACCIO — ingresso del Serafino di Cristallo (Nivalis), senza testo. Tono sacro e solenne; orologio proprio b.ct in tempo reale.
+/* IL CANTO DEL GHIACCIO — ingresso del Serafino di Cristallo (Manes), senza testo. Tono sacro e solenne; orologio proprio b.ct in tempo reale.
    0 QUIETE: bande, la musica si spegne, il vento cade; la neve rallenta e resta sospesa nell'aria (il freddo ferma tutto). Camera bassa dietro il rover.
    1 IL RICHIAMO: la neve si avvita in un vortice che converge sopra il centro dell'arena, campanelle che salgono e un coro che si gonfia; gru lenta che sale e scopre l'arena.
    2 CRISTALLIZZAZIONE: stacco su un'orbita di tre quarti. Le schegge della base salgono dal ghiaccio, i 12 petali arrivano in volo uno alla volta (prima la corona di sotto, poi quella di sopra) e si incastrano, ognuno con la sua nota; per ultima scende l'aureola come una corona.
@@ -316,7 +316,7 @@ function niIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u
 function niIntroEnd(e){const b=e.bs,r=e.r;b.st='idle';e.inv=false;b.ivis=1;e.m.visible=true;for(const q of r.pet)q.p.scale.setScalar(1);r.orb.scale.setScalar(1);r.base.scale.setScalar(1);r.op=0;b.pa=null;
  CIN.k=0;CIN.lk=0;AR.cin=0;AR.mk=null;window.removeEventListener('pointerdown',niTap);cinOn(false);bhArm(.1);b.cd=bhDur(b.imp)+.3;SV.niN=(SV.niN||0)+1;save();b.iq=null;
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>bsModName(m)+': '+bsModText(m)).join(' · '),'warn')},900)}
-/* IL RITO DELLA PALUDE — ingresso della Strangoliana (Viridia), senza testo. Tono rituale, tribale; orologio proprio b.ct in tempo reale.
+/* IL RITO DELLA PALUDE — ingresso della Strangoliana (Persona), senza testo. Tono rituale, tribale; orologio proprio b.ct in tempo reale.
    0 LA GIUNGLA TACE: bande, la musica si spegne; dagli alberi si alzano in volo gli uccelli, gridano e spariscono, poi silenzio. Camera bassa dietro il rover.
    1 I TAMBURI: stacco su un campo alto. Tamburi rituali sempre piu' in fretta: a ogni colpo una frusta di liana sfonda la palude e si drizza verso il cielo.
    2 LA DANZA: stacco basso tra le liane, che ondeggiano tutte insieme come in una danza; la palude ribolle, un sonaglio di semi.
@@ -375,7 +375,7 @@ function vrIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u
 function vrIntroEnd(e){const b=e.bs,r=e.r;b.st='idle';e.inv=false;b.ivis=1;e.m.visible=true;r.mant.position.y=1.15;r.mant.scale.setScalar(1);for(const tn of r.ten)tn.segs[0].parent.position.y=.3;b.ta=null;
  CIN.k=0;CIN.lk=0;AR.cin=0;AR.mk=null;window.removeEventListener('pointerdown',vrTap);cinOn(false);bhArm(.1);b.cd=bhDur(b.imp)+.3;SV.vrN=(SV.vrN||0)+1;save();b.iq=null;
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>bsModName(m)+': '+bsModText(m)).join(' · '),'warn')},900)}
-/* IL RISVEGLIO DI CALDERA — ingresso del drago di Pyros, senza testo. Horror: attese lunghe, scatti improvvisi, movimenti a strappi; niente voci ne' cori.
+/* IL RISVEGLIO DI CALDERA — ingresso del drago di Favilla, senza testo. Horror: attese lunghe, scatti improvvisi, movimenti a strappi; niente voci ne' cori.
    0 IL POZZO: bande, la musica si spegne; davanti al rover si apre il pozzo di lava che ribolle. Camera bassa dietro il rover.
    1 IL BATTITO: stacco a filo della lava. Un cuore batte sotto la superficie (lub-dub), ogni battito accende il pozzo e fa sobbalzare il suolo.
    2 GLI ARTIGLI: dopo il terzo battito, una pausa... e una mano sfonda la lava; poco dopo la seconda; si abbattono sul bordo e gli artigli tamburellano.
@@ -454,7 +454,7 @@ function vsCons(W){const pli=LANES.reduce((bi,v,i)=>Math.abs(v-R.x)<Math.abs(LAN
  const chain=(x0,x1)=>{if(x1-x0<.3)return;const n=Math.max(2,Math.ceil((x1-x0)/.7)+1);let pv=null;for(let i=0;i<n;i++){const x=lerp(x0,x1,i/(n-1)),z=i%2?rnd(1.1,1.7):-rnd(2.6,4.4);pts.push([x,z]);
    if(pv){segs.push([pv[0],pv[1],x,z]);xc.push(pv[0]+(x-pv[0])*(-pv[1])/(z-pv[1]))}pv=[x,z]}};
  chain(-XMAX-.6,sx-1.15);chain(sx+1.15,XMAX+.6);return{pts,segs,xc,t:0,W,f:0,et:0}}
-/* anelli rossi dei preavvisi di Vespera (chiamata da arRings) */
+/* anelli rossi dei preavvisi di Numen (chiamata da arRings) */
 function vsRings(){for(const f of VF)if(!f.hit&&f.t>-.35){const u=clamp(f.t/f.W,0,1);ring(f.x,f.z,.85*(1.15-.15*u)*(1+.08*Math.sin(T*(10+12*u))),0xff2a2a);if(u>.55)ring(f.x,f.z,Math.max(.08,.6*u),0xff2a2a)}
  const e=AR.boss;if(!e||e.bs.pl!==4)return;const b=e.bs;
  if(b.atk==='hug'&&b.hw&&!b.hc&&b.hgX!=null){ring(b.hgX,0,.95*(1+.06*Math.sin(T*12)),0xff2a2a);ring(b.hgX,0,.55,0xff2a2a)}
@@ -531,7 +531,7 @@ function bsBuild(t,g0,b,dk,mid,r,d){const pl=+t.slice(4),acc=GL(d.acc).clone(),g
   for(const sd of[-1,1])for(let f=0;f<4;f++){const L=.75+(f%2)*.3,cx=sd*1.25+(f-1.5)*.25,cz=1.98+L/2;P('box',blk,.09,.03,L,cx,.035,cz,g);P('box',lav,.03,.035,L*.8,cx,.04,cz,g)}
   cdBuild(g,g0,r,d)}
  else{
-  /* Vespera, la stella che ricade (boss finale di Umbra), dal concept dell'utente: tre anelli a mandorla di pietra pallida che salgono da un punto comune
+  /* Numen, la stella che ricade (boss finale di Augura), dal concept dell'utente: tre anelli a mandorla di pietra pallida che salgono da un punto comune
      (r.pet, petali con tagli a sfaccettature) e un grande anello orizzontale (r.ring) che gira piano, tutti pieni di occhi (r.weyes {lid,ph,sp}: si chiudono
      schiacciandosi); grande occhio a rombo sul davanti dell'anello (r.ceF/r.ce, pupilla r.pup, stella interna r.inner in furia); in alto la stella del cielo
      (r.star + alone r.starH) da cui si aprono a ventaglio sedici lame di fuoco con venature gialle (r.fil {root,sd,a0,ph}); due lunghe zampe a lancia
@@ -675,8 +675,8 @@ function bsExtras(pl,g,r){const a=BSAN[pl],ac=r.accM,mt=MS(0x8b93a1),dk=MS(0x2b2
  for(const k of['xSpk','xOrb','xHorn','xImp'])r[k].visible=false}
 function bsVariant(e){const b=e.bs,r=e.r,d=e.d,pl=b.pl;b.mods=[];b.vs=1;b.imp=0;
  for(const k of['xSpk','xPl','xOrb','xHorn','xImp'])r[k].visible=false;r.bM.color.setHex(d.col);r.accM.color.setHex(d.acc).multiplyScalar(HG);
- if(!(run&&run.boss>0))return'';/* il primo boss della corsa e' sempre nella forma base */
- const n=impCyc()?3:cycle>=2?2:1,keys=Object.keys(BSMOD).sort(()=>Math.random()-.5);b.mods=keys.slice(0,n);
+ if(!run||!SV.planet&&!(run.boss>0)&&(!(SV.imp&&SV.imp[0])||Math.random()<.5))return'';/* il boss del primo pianeta e' nella forma base finche' non lo si batte una volta, poi meta' delle volte; sugli altri sempre varianti */
+ const n=impCyc()?3:SV.planet>2?2:1,keys=Object.keys(BSMOD).sort(()=>Math.random()-.5);b.mods=keys.slice(0,n);
  r.bM.color.setHex(pick(BSCOL[pl]));const ac=pick(BSACC[pl]);r.accM.color.setHex(ac).multiplyScalar(HG);b.ac=ac;
  b.vs=rnd(.94,1.08);for(const m of b.mods){const M2=BSMOD[m];if(M2.look)r[M2.look].visible=true;if(M2.sc)b.vs*=M2.sc}
  if(Math.random()<.5){const ex=pick(['xSpk','xOrb','xHorn']);r[ex].visible=true}
@@ -692,7 +692,7 @@ function nuAnim(e,dt,yy){const r=e.r,B=e.boss;r.ring.rotation.z+=dt*4;e.m.rotati
  if(B&&!B.dead){const dx=B.x-e.x,dz=B.z-e.z,dy=(B.y+2.5)-yy,l=Math.hypot(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2);r.beam.scale.set(.08,.08,l);r.beam.lookAt(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2)}return yy}
 function bsSpawn(e){const pl=+e.type.slice(4);if(SND.bossPl)SND.bossPl(pl);/* voce del boss: timbro del suo mondo (audio.js bossVoice) */e.bs={pl,st:'enter',t:0,cd:1.4,ph:1,seq:0,q:[],lanes:[],tt:0,t0:1};e.inv=true;e.z=-46;e.x=e.bx=0;AR.boss=e;const vt0=bsVariant(e);if(e.r.cdm)cdLook(e.r,e.bs);{/* bestiario: varianti viste di questo boss (SV.bxv) */const o=(SV.bxv||(SV.bxv={}))['boss'+pl]||(SV.bxv['boss'+pl]={});for(const m of e.bs.mods)o[m]=1;if(e.bs.imp)o.imp=1}const vt=e.bs.imp?$t('Asceso','Ascended')+(vt0?' · '+vt0:''):vt0;e.bs.vt=vt;{const k=Math.min(2,run.boss||0);e.hp*=[1.85,1.75,1.6][k]*(e.bs.imp?1.45:1);e.hp0=e.hp;e.bs.Tn=[40,46,52][k]}bsArmorInit(e);
  ui('bossN').textContent=BOSS[pl].name;ui('bossS').textContent=vt||BOSS[pl].sub;ui('bossH').classList.toggle('var',!!vt);ui('bossH').classList.toggle('imp',!!e.bs.imp);ui('bossH').classList.remove('p2');AR.bhp=1;AR.btr=1;bhArm(-1);
- shake(.2);if(pl===4){/* Vespera: cinematica d'ingresso (vsIntro) */const r=e.r;r.skyK=1;r.skyL=-1;r.eo=0;r.eoL=0;r.part=0;r.lift=0;r.hwC=0;r.hcC=0;e.bs.cs=null;e.bs.hgX=null;vsIntroStart(e)}else if(pl===0)wfIntroStart(e);else if(pl===1)niIntroStart(e);else if(pl===2)vrIntroStart(e);else if(pl===3)dsIntroStart(e);/* Caldera: cinematica d'ingresso (dsIntro) *//* Strangoliana: cinematica d'ingresso (vrIntro) *//* Serafino: cinematica d'ingresso (niIntro) *//* Divoraferro: cinematica d'ingresso (wfIntro) */else{SND.ar('bossRise',0);fx.portal(0,2,-40,ARACC[pl],1.2)}}
+ shake(.2);if(pl===4){/* Numen: cinematica d'ingresso (vsIntro) */const r=e.r;r.skyK=1;r.skyL=-1;r.eo=0;r.eoL=0;r.part=0;r.lift=0;r.hwC=0;r.hcC=0;e.bs.cs=null;e.bs.hgX=null;vsIntroStart(e)}else if(pl===0)wfIntroStart(e);else if(pl===1)niIntroStart(e);else if(pl===2)vrIntroStart(e);else if(pl===3)dsIntroStart(e);/* Caldera: cinematica d'ingresso (dsIntro) *//* Strangoliana: cinematica d'ingresso (vrIntro) *//* Serafino: cinematica d'ingresso (niIntro) *//* Divoraferro: cinematica d'ingresso (wfIntro) */else{SND.ar('bossRise',0);fx.portal(0,2,-40,ARACC[pl],1.2)}}
 function bsBeh(e,dt,vz){const b=e.bs,d=e.d,B=BOSS[b.pl];b.t+=dt;
  for(let i=b.q.length-1;i>=0;i--){b.q[i].t-=dt;if(b.q[i].t<=0){const f=b.q[i].f;b.q.splice(i,1);f()}}
  sgCapTick(b,dt);if(b.st==='firma')return sgTick(e,dt);
@@ -787,19 +787,19 @@ function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],mx=e.x,my=e.y+(d.my||2),mz=e.
    if(!dying&&!hit&&Math.abs(R.x-x)<.85){hit=true;b.q.push({t:.2,f:()=>hurt(d.dmg,true)})}}
   shake(.3);fovKick=2.5;lightX(0,1,-6,B.lane[0],4);PP.ca=Math.max(PP.ca,.6);SND.ar('bossSlam'+b.pl,e.x);e.pu=1.6;b.tt=.9}
  else if(b.atk==='rain'){const pl=LANES.reduce((v,l)=>Math.abs(l-R.x)<Math.abs(v-R.x)?l:v),xs=[R.x,...LANES.filter(l=>l!==pl).sort(()=>Math.random()-.5).slice(0,(b.ph>1?3:2)+(bsHas(b,'tempestoso')?2:0))];if(bsHas(b,'tempestoso'))xs.push(R.x+rnd(-.4,.4));xs.forEach((x,k)=>arHazard(x,k*(bsHas(b,'tempestoso')?.16:.25),e.type));SND.ar('bossCall',e.x);b.tt=1.4}
- else if(b.atk==='fall'){/* Vespera: i filamenti ricadono dal cielo uno dopo l'altro, il primo sul rover e poi a ventaglio sulle corsie; all'impatto una croce di luce */
+ else if(b.atk==='fall'){/* Numen: i filamenti ricadono dal cielo uno dopo l'altro, il primo sul rover e poi a ventaglio sulle corsie; all'impatto una croce di luce */
   const n=(b.ph>1?7:5)+(bsHas(b,'tempestoso')?2:0),W=b.ph>1?.62:.75,gp=b.ph>1?.2:.26,sd0=Math.random()<.5?1:-1,xs=[R.x],ls=LANES.slice().sort((p,q)=>sd0*(p-q));
   for(const x of ls)if(xs.length<n&&Math.abs(x-R.x)>.5)xs.push(x+rnd(-.3,.3));while(xs.length<n)xs.push(rnd(-XMAX,XMAX));
   xs.forEach((x,k)=>{x=clamp(x,-XMAX,XMAX);VF.push({x,z:rnd(-.4,.3),t:-k*gp,W,dmg:d.dmg*.7,sd:x<e.x?-1:1,si:0,hit:0,e})});SND.ar('bossCall',e.x);b.tt=n*gp+W}
- else if(b.atk==='lull'){/* Vespera canta: archi di note che ondeggiano tutti insieme, il varco (una corsia) si sposta con l'arco */const A=b.ph>1?4:3,hy=e.r.ce.matrixWorld.elements[13]-.5;let last=-1;
+ else if(b.atk==='lull'){/* Numen canta: archi di note che ondeggiano tutti insieme, il varco (una corsia) si sposta con l'arco */const A=b.ph>1?4:3,hy=e.r.ce.matrixWorld.elements[13]-.5;let last=-1;
   for(let k=0;k<A;k++)b.q.push({t:k*.85,f:()=>{if(e.dead)return;let gi;do gi=rint(0,4);while(gi===last);last=gi;const gx=LANES[gi],ph=rnd(0,6.28),sw=b.ph>1?1:.75,n=15;
    for(let i=0;i<n;i++){const x=lerp(-XMAX-.6,XMAX+.6,i/(n-1));if(Math.abs(x-gx)<1.05)continue;const s2=esFire(b.imp?'abisso':'nota',x,hy,e.z+1.6,{vx:0,vz:5.4,dmg:d.dmg*.4});s2.bx=x;s2.ph=ph;s2.sw=sw}
    SND.ar('vsLull',e.x);fx.ring(e.x,hy,e.z+1,0xd8fff0,3.5,.6)}});b.tt=A*.85+.6}
- else if(b.atk==='hug'){/* Vespera: le braccia di sotto si allungano sul mare, le mani si aprono ai lati del rover e applaudono sul punto fissato (VISCO); in furia due volte */
+ else if(b.atk==='hug'){/* Numen: le braccia di sotto si allungano sul mare, le mani si aprono ai lati del rover e applaudono sul punto fissato (VISCO); in furia due volte */
   const clap=t=>{b.q.push({t,f:()=>{if(!e.dead)b.hc=1}});b.q.push({t:t+.1,f:()=>{if(e.dead)return;const X=b.hgX;SG.flash(X,1.1,-.9,0xfff4e0,3.2,.3);SG.cross(X,1.2,-.9,0xfff4e0,3.4,.16,.5,1.1);fx.ring(X,.06,-.5,0xffd2b0,3.2,.45);
     shake(.35);fovKick=2.2;SND.ar('vsClap',X);HAPT.play([30,30,15]);if(!dying&&Math.abs(R.x-X)<.95){if(hurt(d.dmg*1.05,false)>0)stApply('visco',1.8)}}})};
   clap(0);if(b.ph>1){b.q.push({t:.5,f:()=>{if(!e.dead){b.hc=0;b.hgTr=.5}}});clap(1.15);b.q.push({t:1.65,f:()=>{b.hw=0;b.hc=0}});b.tt=2.05}else{b.q.push({t:.5,f:()=>{b.hw=0;b.hc=0}});b.tt=1.1}}
- else if(b.atk==='stars'){/* Vespera apre gli occhi: una costellazione si disegna a terra attorno al rover e si accende (EMP); il varco tra le due catene e' l'unico punto sicuro */
+ else if(b.atk==='stars'){/* Numen apre gli occhi: una costellazione si disegna a terra attorno al rover e si accende (EMP); il varco tra le due catene e' l'unico punto sicuro */
   b.cs=vsCons(b.ph>1?.75:.85);if(b.ph>1)b.q.push({t:1.3,f:()=>{if(!e.dead)b.cs=vsCons(.75)}});SND.ar('bossCharge',e.x,.8);b.tt=b.ph>1?2.4:1.15}
  else if(b.atk==='gaze'){/* Caldera: le due orbite bruciano il punto fissato alla fine della mira, a lampi alternati */const tx=b.gzX;let hit=false;
   e.r.neyes.forEach((o,k)=>b.q.push({t:k*.07,f:()=>{if(e.dead)return;const w=o.ey.matrixWorld.elements;SG.beam(w[12],w[13],w[14],tx,.4,.4,0xff9a2f,.36,.34,.9);SG.beam(w[12],w[13],w[14],tx,.4,.4,0xffffff,.12,.26,1);eFlash(tx,.4,.4,0xff9a2f,1.6,.15);fx.smoke(tx+rnd(-.3,.3),.2,rnd(-.4,.8),0x2a1a1a,1,.6,{vy:1,life:.7,scroll:0});
@@ -876,7 +876,7 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(b&&b.sdy)yy
   r.ten.forEach((t,k)=>{const fr=t.front;t.segs.forEach((sg,j)=>{let x=sg.userData.b0+Math.sin(e.t*2.2-j*.8+k)*.12*(j?1:.3);if(gb&&tl)x+=j?.18:.25;if(fr&&j>0)x+=-rise*.32;if(fr&&j===0)x-=rise*.9;sg.rotation.x=x;sg.rotation.y=Math.sin(e.t*1.6-j*.6+k*1.7)*.16})});
   if(tl&&gb&&Math.random()<dt*20)fx.smoke(R.x+rnd(-.6,.6),.15,rnd(-1.2,0),0x2a3a20,1,.4,{vy:rnd(.6,1.4),life:.5,scroll:0})}
  else if(b.pl===3){/* Caldera: tutto in src_caldera.js */if(b.st==='enter'&&b.iq)e.m.scale.multiplyScalar(b.ipit);cdAnim(e,dt)}
- else{/* Vespera: fluttua sopra il mare; l'anello gira piano, i petali respirano, gli occhi sbattono fuori tempo, il grande occhio segue il rover,
+ else{/* Numen: fluttua sopra il mare; l'anello gira piano, i petali respirano, gli occhi sbattono fuori tempo, il grande occhio segue il rover,
      le lame si alzano prima che i filamenti ricadano, le zampe restano piantate nel mare e si chiudono a tenaglia sull'artiglio */
   const tl=b.st==='tele',rc=b.st==='rec',at=b.atk,d=e.d,p2=b.ph>1;
   const ent=b.st==='enter';if(ent){yy+=b.iy||0;r.skyK=b.isk==null?1:b.isk;const sc=b.isc||1,sq=Math.sqrt(sc);r.vg.scale.set(.86/sq,.86*sc,.86/sq)}else{r.skyK=damp(r.skyK==null?1:r.skyK,0,1.5,dt);if(r.vg.scale.y!==.86)r.vg.scale.setScalar(.86)}
@@ -920,7 +920,7 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(b&&b.sdy)yy
  if(ph2&&Math.random()<dt*12)FXG.add({x:e.x+rnd(-1.6,1.6),y:rnd(.5,3.5),z:e.z+rnd(-1,1),vx:0,vy:rnd(1,2),vz:0,life:.5,s0:.12,s1:0,c:CC(ARACC[b.pl]),scroll:0});
  return yy}
 function bsDie(e){const b=e.bs,B=BOSS[b.pl];AR.boss=null;sgClear();PT.dimT=1;b.sdy=0;if(b.pl===3)cdDie(e);baHUD(null);arWarnHide();wormClear();vineClear();vfClear();b.cs=null;b.hw=b.hc=0;
- if(b.pl===4){/* Vespera: la porcellana va in pezzi, la stella sale e si spegne */const w=e.r.star.matrixWorld.elements;SG.cross(w[12],w[13],w[14],0x37e0ff,16,.7,2.4,2);SG.cross(w[12],w[13],w[14],0xffffff,8,.3,1.8,1.8);SND.ar('vsDie',e.x);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(e.x,.3+k*.8,e.z,0xd8fff0,7+k*3,1),k*180)}b.grind=0;ui('bossH').hidden=true;b.q.length=0;
+ if(b.pl===4){/* Numen: la porcellana va in pezzi, la stella sale e si spegne */const w=e.r.star.matrixWorld.elements;SG.cross(w[12],w[13],w[14],0x37e0ff,16,.7,2.4,2);SG.cross(w[12],w[13],w[14],0xffffff,8,.3,1.8,1.8);SND.ar('vsDie',e.x);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(e.x,.3+k*.8,e.z,0xd8fff0,7+k*3,1),k*180)}b.grind=0;ui('bossH').hidden=true;b.q.length=0;
  AR.chain={x:e.x,z:e.z,n:12,t:0,pl:b.pl,imp:b.imp};AR.slowT=performance.now()+1100;timeScale=.3;SND.ar('bossDie',e.x);flashScreen('#ffffff',.8,.6);shake(.5);hitstop=.12;HAPT.bossBlow();
  for(const o of enemies)if(!o.dead&&!o.d.boss&&!o.d.crate)killE(o,null);for(const q of eshots)put(q.k,q.m);eshots.length=0;
  SV.bossK=(SV.bossK||0)+1;run.boss=(run.boss||0)+1}
@@ -959,7 +959,7 @@ function arTick(dt){
  arHzUpd(dt);if(CD.fall)cdFall(dt);wormTick(dt);vineTick(dt);vfTick(dt);arBossUI(dt);
  const c=AR.chain;if(c){c.t+=dt;if(c.t>=.11){c.t=0;c.n--;const x=c.x+rnd(-2,2),y=rnd(.5,3.5),z=c.z+rnd(-1.2,1.2),k=rnd(.6,1.2);explode(x,y,z,pick(BOSS[c.pl].lane),k,{debris:BOSS[c.pl].deb});SND.boom(x,z,1,true);shake(.12);if(c.n>0)HAPT.bossPop((k-.6)/.6);
    if(c.n<=0){AR.chain=null;explode(c.x,1.5,c.z,ARACC[c.pl],2,{debris:BOSS[c.pl].deb});fx.ring(c.x,.06,c.z,0xffffff,9,.7);fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
-    banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.pl===4){/* la stella sconfitta (3.17.0, richiesta utente): enorme stella ciano a quattro punte sopra l'oceano, il colore del rover */const L=c.imp?30:22;SG.cross(c.x,6,c.z,0x00b8ff,L,1.8,3.6,1.5);SG.cross(c.x,6,c.z,0x37e0ff,L*.7,1.1,3.4,1.8);SG.cross(c.x,6,c.z,0xffffff,L*.45,.6,3,2);SG.flash(c.x,6,c.z+.2,0xc8f6ff,5,.8);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,.1,c.z,k%2?0xb8a0ff:0x37e0ff,9+k*5,1.4),k*220)}if(c.imp){impUnlock();/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */{const V=c.pl===4;if(!V){SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4)}flashScreen(V?'#c8f6ff':'#3a0004',.55,1)}for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
+    banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.pl===4){/* la stella sconfitta (3.17.0, richiesta utente): enorme stella ciano a quattro punte sopra l'oceano, il colore del rover */const L=c.imp?30:22;SG.cross(c.x,6,c.z,0x00b8ff,L,1.8,3.6,1.5);SG.cross(c.x,6,c.z,0x37e0ff,L*.7,1.1,3.4,1.8);SG.cross(c.x,6,c.z,0xffffff,L*.45,.6,3,2);SG.flash(c.x,6,c.z+.2,0xc8f6ff,5,.8);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,.1,c.z,k%2?0xb8a0ff:0x37e0ff,9+k*5,1.4),k*220)}if(ptFinal())impUnlock();if(c.imp){/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */{const V=c.pl===4;if(!V){SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4)}flashScreen(V?'#c8f6ff':'#3a0004',.55,1)}for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
 }
 function arClear(){sgClear();cdFallEnd();wormClear();vineClear();vfClear();vsSky(1);if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
 function arRings(){vsRings();for(const h of AR.hz){if(h.t<0)continue;const u=h.u||0,bl=Math.abs(Math.sin(u*u*Math.PI*7))>.35;ring(h.x,h.z,1.1*(1.25-.25*u),0xff2a2a);if(bl||u>.8)ring(h.x,h.z,1.32*(1.25-.25*u),0xff2a2a);ring(h.x,h.z,Math.max(.08,1.05*u),0xff2a2a);warnAt(h.x,1.35+Math.sin(T*9)*.1,h.z)}}

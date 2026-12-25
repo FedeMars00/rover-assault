@@ -11,7 +11,7 @@ FON.mini=[['Magnete','The Magnet','Ti tira verso il cerchio rosso, chiude i rott
  ['Trino','Trine','Solo uno dei tre è vero: ha il cuore bianco che pulsa. Rompi le copie e avrà meno sguardi.','Only one of the three is real: its white heart pulses. Break the copies and it has fewer eyes on you.']];
 //@@CODE
 /* ================= GUARDIANI DELLA STRADA =================
- Ogni parte mobile e' una geometria a colori per vertice (fePart, come gli insetti di Ferrox): pochi disegni anche con tre Trini in scena.
+ Ogni parte mobile e' una geometria a colori per vertice (fePart, come gli insetti di Robigo): pochi disegni anche con tre Trini in scena.
  GUB[pl] = costruzione, GUM[pl] = le tre mosse (stesso schema di FOM: e.mp fase, e.mt tempo, ritorna vero alla fine), GUA[pl] = animazione.
  Collisione esatta: solo cio' che fz* disegna in rosso colpisce. Arti a due ossa con guLeg, tentacoli e collo con guRope. */
 const GU={th:[],cr:null},guU=new THREE.Vector3(0,1,0),guD=new THREE.Vector3(),HPI=Math.PI/2;

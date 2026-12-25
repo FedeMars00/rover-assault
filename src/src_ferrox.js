@@ -1,6 +1,6 @@
 //@@DATA
 //@@CODE
-/* ---------- FERROX: insetti di rottami (3.2.0, richiesta utente: meta' animali e meta' macchine, minacciosi) ----------
+/* ---------- ROBIGO: insetti di rottami (3.2.0, richiesta utente: meta' animali e meta' macchine, minacciosi) ----------
  Ogni parte mobile e' UNA geometria a colori per vertice (fhGeometry), uguale per tutti i nemici della stessa specie: il batcher le disegna
  in poche chiamate anche con lo sciame pieno. fePart(id, padre, materiale del nemico, costruzione, x, y, z); le parti add.G=1 sono luminose.
  Gli id delle specie restano quelli vecchi (bestiario). mv(e,dt,vz) = piccoli tocchi alla velocita', media invariata. */

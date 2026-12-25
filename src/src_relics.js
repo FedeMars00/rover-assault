@@ -3,7 +3,7 @@
    oggetti non avevano: ruggine che si accumula, insetti alleati, danno ripetuto o in eccesso, nemici legati o innamorati, piante, distanza, debiti... Stesso formato di RGI.
    Due relitti di pianeti diversi non stanno mai nella stessa corsa: le combinazioni nuove sono con gli oggetti comuni o tra relitti dello stesso pianeta. */
 const RLI={
- /* FERROX: miniera, rottami, insetti di latta */
+ /* ROBIGO: miniera, rottami, insetti di latta */
  ruggine:{pl:0,g:'tempesta',f:'r',col:0xc45a1a,p:180,n:['Spora di ruggine','Rust Spore'],d:['Ogni colpo a segno arrugginisce: più ruggine ha un nemico, più male gli fa tutto.','Every hit adds rust: the rustier an enemy, the more everything hurts it.'],q:['Mangia il ferro. E chi lo indossa.','It eats iron. And whoever wears it.'],
   ic:'<path d="M12 3l7 4v9l-7 5-7-5V7z"/><path d="M9 8.500l1.500 2-1 2.500M14.500 9l-1 3 2 2.500M11 16.500l2-1"/>'},
  rottami:{pl:0,g:'macchine',f:'r',col:0x9aa6b2,p:200,n:['Cintura di rottami','Scrap Belt'],d:['Ogni 9 nemici distrutti un rottame ti gira attorno e para un colpo. Fino a 3.','Every 9 kills a piece of scrap orbits you and blocks one hit. Up to 3.'],q:['Portiera sinistra compresa.','Left door included.'],
@@ -14,7 +14,7 @@ const RLI={
   ic:'<path d="M3 4h4v16H3zM17 4h4v16h-4zM7 12h3M14 12h3"/><rect x="10" y="10" width="4" height="4"/>'},
  alveare:{pl:0,g:'natura',f:'r',col:0xff9a2f,p:200,n:['Alveare di latta','Tin Hive'],d:['Da ogni nemico grosso distrutto escono tre insetti di latta che combattono per te.','Every big enemy destroyed hatches three tin bugs that fight for you.'],q:['Ronza in codice Morse.','It buzzes in Morse code.'],
   ic:'<path d="M12 3l4.500 2.500v5L12 13l-4.500-2.500v-5zM7.500 11.500L12 14v5l-4.500 2.500L3 19v-5zM16.500 11.500L21 14v5l-4.500 2.500L12 19"/>'},
- /* NIVALIS: ghiaccio, memoria, silenzio */
+ /* MANES: ghiaccio, memoria, silenzio */
  ecogelo:{pl:1,g:'tempesta',f:'c',col:0x9ff3ff,p:200,n:['Eco dei ghiacci','Glacial Echo'],d:['Ciò che colpisci viene colpito di nuovo dopo 2 secondi, tutto in una volta.','Whatever you hit gets hit again 2 seconds later, all at once.'],q:['Il lago ripete tutto. Con calma.','The lake repeats everything. In its own time.'],
   ic:'<path d="M12 3v18M12 8l-3-3M12 8l3-3M12 16l-3 3M12 16l3 3"/><path d="M6.500 7a7 7 0 0 0 0 10M17.500 7a7 7 0 0 1 0 10M3.500 5a11 11 0 0 0 0 14M20.500 5a11 11 0 0 1 0 14"/>'},
  pattini:{pl:1,g:'giochi',f:'b',col:0x7dffe0,p:180,n:['Pattini d’aurora','Aurora Skates'],d:['Cambiando corsia lasci lastre di ghiaccio: chi ci passa scivola fuori strada.','Changing lanes leaves ice sheets: whoever crosses them slides off the road.'],q:['Taglia 42. Su un cingolato.','Size nine. On a tank.'],
@@ -25,7 +25,7 @@ const RLI={
   ic:'<path d="M4 11h16v9H4zM4 11l2-4h12l2 4M20 14h2v3h-2"/><path d="M9 17.500V14l4-1v3.500"/><circle cx="8" cy="17.500" r="1"/><circle cx="12" cy="16.500" r="1"/>'},
  bufera:{pl:1,g:'giochi',f:'b',col:0xffffff,p:180,n:['Globo di neve','Snow Globe'],d:['Se ti colpiscono sotto metà vita, una bufera ti nasconde 5 secondi: i colpi deviano.','Get hit below half health and a blizzard hides you for 5 seconds: shots veer away.'],q:['Dentro c’è una casetta. Con la luce accesa.','There’s a little house inside. The light is on.'],
   ic:'<circle cx="12" cy="10" r="7.500"/><path d="M6 17l-1.500 4h15L18 17M9 13v-3l3-2.500L15 10v3zM8 6.500h.1M15.500 6h.1M12 4.800h.1"/>'},
- /* VIRIDIA: contagio, piante, legami */
+ /* PERSONA: contagio, piante, legami */
  contagio:{pl:2,g:'natura',f:'r',col:0x9ad62a,p:190,n:['Spora contagiosa','Contagious Spore'],d:['I tuoi colpi avvelenano. Il veleno passa a chi è vicino e a chi assiste alla fine.','Your hits poison. The poison spreads to neighbors and to anyone watching the end.'],q:['Coprirsi il muso non serve.','Covering your snout won’t help.'],
   ic:'<circle cx="12" cy="12" r="4"/><path d="M12 8V4M12 20v-4M8 12H4M20 12h-4M9 9L6.500 6.500M15 15l2.500 2.500M15 9l2.500-2.500M9 15l-2.500 2.500"/><circle cx="12" cy="3" r="1"/><circle cx="21" cy="12" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="12" cy="21" r="1"/>'},
  semina:{pl:2,g:'natura',f:'b',col:0x7dd85a,p:200,n:['Sacchetto di semi','Seed Pouch'],d:['Ogni cambio di corsia pianta dov’eri un germoglio che spara spine per 8 secondi.','Every lane change plants a sprout where you were. It shoots thorns for 8 seconds.'],q:['«Annaffiare con prudenza.»','“Water with caution.”'],
@@ -36,7 +36,7 @@ const RLI={
   ic:'<circle cx="5" cy="6" r="2.500"/><circle cx="19" cy="18" r="2.500"/><path d="M7 7.500c6 1 1 9 10 9M10 9c1.500-1.500 3-1.500 4-1M12 13.500c-1.500 1-2.500 1-4 .5"/>'},
  muta:{pl:2,g:'ombra',f:'b',col:0xd8ff3c,p:180,n:['Pelle di muta','Shed Skin'],d:['Cambiando corsia lasci una muta: attira i colpi, poi esplode in spine.','Changing lanes leaves a shed skin behind: it draws fire, then bursts into thorns.'],q:['Ti somiglia. Soprattutto di profilo.','It looks like you. Especially in profile.'],
   ic:'<path d="M8 20c-3-3-3-7 0-9s3-5 0-7M8 20h9M8 11h4M7 15.500h6M14 20c3-3 3-7 0-9s-2-5 1-7" stroke-dasharray="3 1.500"/>'},
- /* PYROS: calore, magma, cenere */
+ /* FAVILLA: calore, magma, cenere */
  caldaia:{pl:3,g:'macchine',f:'r',col:0xff8a3d,p:200,n:['Caldaia a pressione','Pressure Boiler'],d:['Sparando accumuli calore. Al massimo scoppia in una vampata che investe la strada.','Firing builds heat. At the limit it bursts into a blast that sweeps the road.'],q:['La valvola è decorativa.','The valve is decorative.'],
   ic:'<path d="M6 8a6 4 0 0 1 12 0v10a6 3 0 0 1-12 0zM12 4V2M9.500 2h5M6 13h12"/><circle cx="12" cy="10" r="1.500"/><path d="M3 11v4M21 11v4"/>'},
  magma:{pl:3,g:'tempesta',f:'r',col:0xff6a00,p:190,n:['Cingoli di magma','Magma Treads'],d:['Mentre spari, pozze di lava scorrono in avanti lungo la tua corsia.','While you fire, pools of lava flow forward along your lane.'],q:['Garanzia: dodici metri.','Warranty: forty feet.'],
@@ -47,7 +47,7 @@ const RLI={
   ic:'<path d="M12 3c4 0 7 6 7 10.500a7 7 0 0 1-14 0C5 9 8 3 12 3z"/><path d="M12 18c-2.500-1.500-2.500-4 0-7 2.500 3 2.500 5.500 0 7zM5.500 11l3 1M18.500 11l-3 1"/>'},
  zanna:{pl:3,g:'ombra',f:'r',col:0xe8c8a0,p:190,n:['Zanna di Caldera','Caldera’s Fang'],d:['Più un nemico ti è vicino, più i tuoi colpi gli fanno male: fino al triplo.','The closer an enemy gets, the harder your hits land: up to triple.'],q:['Caduta mentre rideva. Così pare.','It fell out mid-laugh. Or so they say.'],
   ic:'<path d="M5 4h14c0 7-3 14-7 17C8 18 5 11 5 4z"/><path d="M9 4c0 5 1 9 3 12M5 8h3M16.500 8H19"/>'},
- /* UMBRA: maree, debiti, buio, costellazioni */
+ /* AUGURA: maree, debiti, buio, costellazioni */
  marea:{pl:4,g:'astri',f:'c',col:0x6ae0c0,p:190,n:['Marea nera','Black Tide'],d:['Spostati di due corsie in un colpo: un’onda trascina i nemici dalla stessa parte.','Sweep across two lanes at once: a wave drags enemies the same way.'],q:['L’oceano torna sempre a prendere le sue cose.','The ocean always comes back for its things.'],
   ic:'<path d="M2 9c3-4 6-4 9 0s6 4 11 0M2 15c3-4 6-4 9 0s6 4 11 0M17 3.500a3 3 0 1 0 3 4 3.500 3.500 0 0 1-3-4z"/>'},
  debito:{pl:4,g:'ombra',f:'c',col:0xd8b0ff,p:210,n:['Cambiale stellare','Stellar IOU'],d:['I danni arrivano 4 secondi dopo. Se intanto distruggi 4 nemici, non arrivano più.','Damage arrives 4 seconds late. Destroy 4 enemies first and it never arrives.'],q:['Firmata. Da te, a quanto pare.','Signed. By you, apparently.'],
@@ -56,7 +56,7 @@ const RLI={
   ic:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 8h4v8h-4zM10 12h4M3 6l-1-1M21 6l1-1"/>'},
  rosario:{pl:4,g:'astri',f:'c',col:0xd8fff0,p:200,n:['Rosario di stelle','Star Rosary'],d:['Dove cade un nemico resta una stella. Le linee tra le stelle tagliano chi le attraversa.','A star stays where an enemy falls. The lines between stars cut whoever crosses them.'],q:['Dieci grani. E un posto libero.','Ten beads. And one empty place.'],
   ic:'<path d="M5 6l6 3 7-4M11 9l-2 7 8 3M18 5l-1 14"/><circle cx="5" cy="6" r="1.800"/><circle cx="11" cy="9" r="1.800"/><circle cx="18" cy="5" r="1.800"/><circle cx="9" cy="16" r="1.800"/><circle cx="17" cy="19" r="1.800"/>'},
- travaso:{pl:4,g:'astri',f:'c',col:0xffb08a,p:200,n:['Lacrima di Vespera','Vespera’s Tear'],d:['Il danno che avanza quando distruggi un nemico passa a quello più vicino.','Damage left over when you destroy an enemy passes on to the nearest one.'],q:['Finora ne ha versate dieci.','So far she has shed ten.'],
+ travaso:{pl:4,g:'astri',f:'c',col:0xffb08a,p:200,n:['Lacrima di Numen','Numen’s Tear'],d:['Il danno che avanza quando distruggi un nemico passa a quello più vicino.','Damage left over when you destroy an enemy passes on to the nearest one.'],q:['Finora ne ha versate dieci.','So far it has shed ten.'],
   ic:'<path d="M8 3c3 4.500 4.500 6.500 4.500 9a4.500 4.500 0 0 1-9 0C3.500 9.500 5 7.500 8 3z"/><path d="M13 16c1.500 2.500 3 3 5 2.500M18 14c1.600 2.400 2.500 3.500 2.500 4.800a2.500 2.500 0 0 1-5 0C15.500 17.500 16.400 16.400 18 14z"/>'},
 };
 for(const k in RLI)RLI[k].w=3.6;

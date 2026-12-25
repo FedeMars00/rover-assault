@@ -58,7 +58,7 @@ function fzRect(x,z,hw,hz,u,ry,op){ry=ry||0;if(FZ.nf>=28)return;fzBox(FZ.m[0],FZ
 function fzBand(ax,az,bx,bz,hw,u,op){const dx=bx-ax,dz=bz-az;fzRect((ax+bx)/2,(az+bz)/2,hw,Math.hypot(dx,dz)/2,u,Math.atan2(dx,dz),op)}
 function fzDisc(x,z,r,u){if(FZ.nd>=8)return;const n=FZ.nd++;dummy.rotation.set(0,0,0);dummy.position.set(x,.055,z);dummy.scale.set(r,1,r);dummy.updateMatrix();FZ.m[2].setMatrixAt(n,dummy.matrix);FZ.m[3].setMatrixAt(n,dummy.matrix);FZ.u=Math.max(FZ.u,u);for(let i=0;i<5;i++)if(fzOverD(LANES[i],x,z,r))FZ.ln|=1<<i}
 function fzEnd(){const m=FZ.m,u=FZ.u;m[0].count=FZ.nf;m[1].count=FZ.ne;m[2].count=m[3].count=FZ.nd;FZ.vis=0;for(const q of m){const v=q.count>0;q.visible=v;if(v){FZ.vis=1;q.instanceMatrix.needsUpdate=true}}
- FZ.fm.opacity=.5+.12*u+.26*Math.abs(Math.sin(u*u*Math.PI*6));/* piu' coprente degli altri avvisi: su Nivalis e Viridia un rosso tenue diventava rosa o marrone */PT.lanes.length=0;for(let i=0;i<5;i++)if(FZ.ln&(1<<i))PT.lanes.push(LANES[i])}
+ FZ.fm.opacity=.5+.12*u+.26*Math.abs(Math.sin(u*u*Math.PI*6));/* piu' coprente degli altri avvisi: su Manes e Persona un rosso tenue diventava rosa o marrone */PT.lanes.length=0;for(let i=0;i<5;i++)if(FZ.ln&(1<<i))PT.lanes.push(LANES[i])}
 function fzHide(){if(!FZ.m)return;for(const q of FZ.m){q.count=0;q.visible=false}FZ.vis=0;for(const h of FSH)put(h.k,h.m);FSH.length=0}
 /* rettangolo ruotato contro lo scafo con centro in px (assi separatori) */
 function fzOver(px,x,z,hw,hz,ry){const c=Math.cos(ry),s=Math.sin(ry),C=Math.abs(c),Q=Math.abs(s),dx=x-px;return Math.abs(dx)<=RVX+hw*C+hz*Q&&Math.abs(z)<=RVZ+hw*Q+hz*C&&Math.abs(dx*c-z*s)<=hw+RVX*C+RVZ*Q&&Math.abs(dx*s+z*c)<=hz+RVX*Q+RVZ*C}

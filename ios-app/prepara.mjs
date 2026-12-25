@@ -11,7 +11,7 @@ fs.rmSync(W,{recursive:true,force:true});fs.mkdirSync(W);
 for(const f of['game.js','audio.js','fonts.css','fonts-OFL.txt','three.min.js','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png'])fs.copyFileSync(path.join(R,f),path.join(W,f));
 /* le meta per le anteprime dei link servono solo al sito */
 let h=fs.readFileSync(path.join(R,'index.html'),'utf8').replace(/^<meta (?:property="og:|name="(?:twitter:|claude:)).*\n/gm,'');
-const ext=h.match(/(?:src|href)="https?:[^"]*"/g);if(ext){console.error('Risorse esterne in index.html: '+ext.join(' '));process.exit(1)}
+const ext=(h.match(/(?:src|href)="https?:[^"]*"/g)||[]).filter(x=>x!=='href="https://portfoliofedericomarsili.com"');/* unico link ammesso: il portfolio, si apre nel browser */if(ext.length){console.error('Risorse esterne in index.html: '+ext.join(' '));process.exit(1)}
 fs.writeFileSync(path.join(W,'index.html'),h);
 const P=path.join(D,'ios/App/App.xcodeproj/project.pbxproj');
 if(fs.existsSync(P))fs.writeFileSync(P,fs.readFileSync(P,'utf8').replace(/MARKETING_VERSION = [^;]+;/g,`MARKETING_VERSION = ${ver};`));

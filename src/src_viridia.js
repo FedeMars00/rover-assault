@@ -1,6 +1,6 @@
 //@@DATA
 //@@CODE
-/* ---------- VIRIDIA: la tribu' delle maschere di legno (3.9.0, richiesta utente: spiriti della foresta, minacciosi e buffi) ----------
+/* ---------- PERSONA: la tribu' delle maschere di legno (3.9.0, richiesta utente: spiriti della foresta, minacciosi e buffi) ----------
  Tutti portano una maschera intagliata e dipinta (vrMask): e' il loro volto e il loro carattere. Il corpo sotto e' scuro e magrissimo.
  Legno e colori forti (bianco, magenta, arancio, lime) staccano dalla strada verde; occhi gialli in buchi neri.
  Comprende anche le creature speciali (SPB): mantide, sporangio, sporina, carnivora; il loro comportamento resta in src_bestiary.js. */
@@ -101,7 +101,7 @@ spDef(2,'bombarda','vescicola','Mongolfiera di zucca',{sk:'bolla',col:0xff8800,a
  {role:'Bombardiere',k:12,short:'Zucca gonfia di gas con un cesto sotto e un lanciatore entusiasta.',lore:'La zucca si gonfia da sola con i gas della palude. Il lanciatore invece si gonfia d’orgoglio: è l’unico della tribù con un mezzo di trasporto. Non sa come si scende, ma da lassù la mira è ottima.',tip:'Quando alza la zucchetta sopra la testa sta per tirarla: esci dal cerchio, la pozza corrode.'});
 SPEC.vescicola.mv=(e,dt,vz)=>vz*(1+.22*Math.sin(e.t*2.4));
 
-/* ---- creature speciali di Viridia ---- */
+/* ---- creature speciali di Persona ---- */
 SPB.mantide={/* Danzalama: salta da una corsia all'altra con due machete */
  build(g,r){const b=feMat(g),C=VRC,{B,CY,S}=fhTools(3),H=Math.PI/2;r.body=guG(g);r.tr=guG(r.body,0,.62,0);
   fePart(r,'v6_bod',r.tr,b,a=>{a('sp6',C.nk,0,.16,-.04,.4,.62,.34);CY(a,C.bn,0,.36,0,.36,.06,0,0,0,'cyl6');CY(a,C.mg,0,.29,0,.38,.05,0,0,0,'cyl6');vrSkirt(a,.17,.36,8,[C.li,C.gr,C.mg],-.02,.45);for(const s of[-1,1])a('cn4',C.or,s*.22,.42,-.04,.16,.3,.1,0,0,-s*1.1)});

@@ -2,6 +2,19 @@
 
 Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dicembre 2026): questo file prevale sugli altri di `docs/` quando si contraddicono.
 
+## TRAVERSATA, 4.0.0 (25 dicembre 2026, richiesta utente: una corsa sola, come The Binding of Isaac; prevale su TUTTO cio' che segue)
+- Si parte SEMPRE dal primo pianeta (Robigo) e si attraversano tutti e cinque; in fondo c'e' Numen. Non si puo' scegliere il pianeta: la mappa si guarda, `#goB` e' attivo solo su `trPl()` (corsa sospesa, poi `SV.tr.pl`, poi 0). Copia dev: `trFree()` lascia partire ovunque, `window.__tr=1` rimette la regola.
+- `SV.tr`={pl,k,t,co,nu}: nasce quando si batte il boss di un pianeta (`gameOver('win')` = schermata "ROBIGO SUPERATO", PROSEGUI o hangar), dura anche chiudendo il gioco, si cancella morendo, abbandonando o vincendo. Ogni pianeta resta una `run` a se': la nube fra i pianeti toglie oggetti ed essenze e riporta l'arma al Lv.1, come dalla 3.12.
+- Pianeti corti (`ptNew`): 3-4 tappe piu' il boss, circa 2,5-3 minuti l'uno, corsa intera 13-15. Prima tappa sempre `strada` con l'armeria, almeno una tappa con oggetto, una sosta da Zarko, un bivio (a volte due). `PTC` = difficolta' raggiunta davanti al boss.
+- Un solo boss a pianeta. Asceso solo Numen (`impCyc`); gli altri hanno 1-2 varianti da Manes in poi, Robigo dopo la prima vittoria meta' delle volte. `impUnlock` parte per ogni boss di fine pianeta (`ptFinal`).
+- `RGXP` 14 -> 9: l'arma arriva davanti al boss a circa Lv.6-8.
+- STIVA DI ZARKO (`rkStiva`, tappa `stiva`): UNICO posto dove si spendono i nuclei. Due proposte alla volta, comprata una ne arriva un'altra. Sicura dopo il boss di Robigo (`rgWin`), poi solo come lato di un bivio (25%, +20% per ogni pianeta senza vederla, `SV.skN`, solo se si puo' comprare qualcosa). Un oggetto sbloccato si monta subito, tranne dopo il boss di Robigo. Nella base la Raccolta e' solo da guardare. I nuclei passano in `SV.nu` entrando nella stiva o a fine corsa (`rkBank`).
+- Bivi col mistero: un lato puo' essere una zona segreta scritta "? ? ?" (`q:1`).
+- ROVER CADUTO: morendo `rkFell` salva in `SV.cad` il pianeta e due oggetti; alla prima strada di quel pianeta, in una corsa dopo, compare l'arco `mio` (`rkMine`): se ne riprende uno. Se non c'erano oggetti: 2 nuclei ed essenze. Vale una volta.
+- Impresa di Veglia: "Supera un pianeta". `SV.wins` conta solo le corse intere.
+- Nomi nuovi (scelti dall'utente): Ferrox=Robigo, Nivalis=Manes, Viridia=Persona, Pyros=Favilla, Umbra=Augura, Vespera=Numen (maschile), sistema Cardo. I nomi dei file e le sezioni vecchie dei docs usano ancora quelli di prima.
+- Prove: `tools/rev/trav.py N SK [PL]` (bot, corse intere o un pianeta; `UL=0`, `NU=60`). `__cg.tr`, `__cg.win()`, `__cg.stiva()`, `__cg.arcq`.
+
 ## Stili di gioco, patto oscuro e santuario, 3.15.0 (25 dicembre 2026, richieste utente; prevale su cio' che segue)
 - Richiesta: oggetti che cambiano il modo di giocare, su movimento e sparo, anche con comandi diversi, alcuni con un prezzo vero. `src/src_style.js` (marcatori `SY`, dati `RSI`, stato `RS`, `RG.st`=1 se la corsa ne ha uno). `h` = istruzione mostrata quando si prende.
 - Movimento: `scatto` (doppio tocco a sinistra o a destra: due corsie, taglia e cancella i colpi; `rsTap` nel pointerdown, ricarica 1 s, invulnerabile .4 s), `scia` (muovendosi parte in avanti una scia che brucia; fermi da 1,2 s arma x.65), `sfioro` (patto, -25%: ogni colpo o nemico evitato di poco carica, al 5o vampata).

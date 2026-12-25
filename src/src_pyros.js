@@ -1,6 +1,6 @@
 //@@DATA
 //@@CODE
-/* ---------- PYROS: demoni di cenere (3.10.0, richiesta utente: diavoli e maschere di brace con corna e catene) ----------
+/* ---------- FAVILLA: demoni di cenere (3.10.0, richiesta utente: diavoli e maschere di brace con corna e catene) ----------
  Corpi di cenere CHIARA (la strada e' quasi nera: i toni scuri sparirebbero) con carbone, ferro e corna d'osso; dentro sono ancora accesi:
  crepe, bocche e occhi luminosi. Comprende le creature speciali (SPB): magmite, golem, fenice. */
 const PYC={as:0x9a8c86,al:0xc8bcb4,ad:0x6a5c58,ck:0x2c1e1e,br:0x8a3014,bo:0xf6ead2,ir:0x57494a,hot:0xff6a00,am:0xffb000,ye:0xfff07a,wh:0xffffff,bk:0x120808,pk:0xff3c8a};
@@ -97,7 +97,7 @@ spDef(3,'bombarda','cenerario','Sacrestano di cenere',{sk:'cenere',col:0x9a8c86,
  {role:'Bombardiere',k:12,short:'Demone incappucciato che fa dondolare un turibolo.',lore:'Benedice le strade al contrario. L’incenso è fatto con quello che resta di chi non si è spostato, perciò le funzioni sono sempre molto partecipate.',tip:'Più il turibolo dondola largo, più il lancio è vicino: la nube acceca, resta fuori dal cerchio.'});
 SPEC.cenerario.mv=(e,dt,vz)=>vz*(1+.25*Math.cos(e.t*4.4));
 
-/* ---- creature speciali di Pyros ---- */
+/* ---- creature speciali di Favilla ---- */
 SPB.magmite={/* Scavafosse: nuota sotto la strada, si vede solo la lama sulla schiena */
  build(g,r){const b=feMat(g),C=PYC,{B,CY,S}=fhTools(3),H=Math.PI/2;r.body=guG(g);
   fePart(r,'p6_bd',r.body,b,a=>{a('dode',C.as,0,.42,-.18,.86,.66,1.05);a('dode',C.ad,0,.36,-.72,.56,.42,.6);for(let i=0;i<4;i++)B(a,C.al,0,.7-i*.07,-.2-i*.2,.5-i*.09,.1,.12,-.3);a(new THREE.ExtrudeGeometry(new THREE.Shape([[-.3,0],[.34,0],[.02,.4],[-.34,.86],[-.44,.4]].map(q=>new THREE.Vector2(q[0],q[1]))),{depth:.09,bevelEnabled:false}).rotateY(-H).translate(.045,0,0),C.ir,0,.62,-.2,1,1,1);a('cn4',C.al,0,1,-.3,.52,.95,.12,-.22);a('cn4',C.ir,0,.95,-.24,.3,.7,.12,-.22);a.G=1;S(a,C.hot,[-.36,.5,.1],[-.3,.36,-.36],.05);S(a,C.hot,[.36,.5,.1],[.3,.36,-.36],.05);S(a,C.hot,[0,.72,-.42],[0,.98,-.5],.115);a.G=0});
