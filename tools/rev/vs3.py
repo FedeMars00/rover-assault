@@ -35,7 +35,7 @@ async def main():
     if os.environ.get('MET'):
       await ev("()=>SND.setPrefs(1,0)");await pg.wait_for_timeout(800);ms=[]
       for i in range(10):
-        ms.append(await ev("()=>SND._lab().meter()[0].toFixed(4)"));await pg.wait_for_timeout(600)
+        ms.append(await ev("()=>SND._meter()[0].toFixed(4)"));await pg.wait_for_timeout(600)
       print('meter',ms, await ev("()=>JSON.stringify(SND._g())"))
     print('errs',errs[:3])
     await b.close()

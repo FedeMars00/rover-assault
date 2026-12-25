@@ -9,7 +9,7 @@ async def main():
     for pl in range(5):
       for sec in ['menu','run','arena']:
         await ev("(a)=>{SND.music(a[1],{planet:a[0]})}",[pl,sec]);await pg.wait_for_timeout(2600 if sec!='menu' else 1500)
-    await ev("()=>SND.music('shop')");await pg.wait_for_timeout(2500);await ev("()=>SND.music('menu',{planet:2})");await pg.wait_for_timeout(1200);print('menu song',await ev("()=>SND._lab().M.song.name"));await ev("()=>SND.overTheme()");await pg.wait_for_timeout(1500)
+    await ev("()=>SND.music('shop')");await pg.wait_for_timeout(2500);await ev("()=>SND.music('menu',{planet:2})");await pg.wait_for_timeout(1200);print('menu song',await ev("()=>SND._song()"));await ev("()=>SND.overTheme()");await pg.wait_for_timeout(1500)
     print('errs',[e for e in errs if 'GPU' not in e][:5])
     await b.close()
 asyncio.run(main())

@@ -6,6 +6,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Aggiornato il 25 dicembre
 - `anal.sh N pianeti` = corse complete col bot: vittorie, danno medio per tappa, morti, durata dei boss. `ptsim.py` e' la singola serie.
 - `ptflow.py` = flusso vero col dito (conto alla rovescia, evoluzione, bottino, Zarko, ripresa, morte, salvataggio vecchio): atteso `errs []`.
 - Immagini: `ptshot.py` (tappe), `fkshot.py` (bivio), `enshot.py` (nemici standard), `chshot.py` (mosse delle creature), `zui.py` (Zarko); `grid.py` = collage.
+- 3.5.0/3.6.0: `cd.py` (Caldera, fotogramma per fotogramma), `relv.py` (relitti in azione), `misura.py`/`combos.py` (forza degli oggetti, combinazioni), `nolead.py` (nessuna melodia, obbligatorio prima del rilascio).
 - Misure: `ptperf.py` (draw call e picchi), `chsim.py` (danno negli inseguimenti), `chhit.py` (bordo della collisione), `bosst.py` (un boss).
 - `tools/ed.py` = modifiche sicure: il testo da cambiare deve comparire una volta sola.
 

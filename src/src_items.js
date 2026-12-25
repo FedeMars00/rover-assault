@@ -138,8 +138,8 @@ Object.assign(RGP,{
 const RX={hk:0,mg:{a:null,b:null,t:0},ar:0,arN:0,rec:0,grow:0,bite:0,sling:0,cl:[],hz:0,sf:null,ac:null,box:null,ghost:null,yo:0,rev:0,still:0,slowT:0,rateT:0,beamT:0,beamK:0,drum:0,kills:0,souls:0,bh:0,wave:'',feather:1,acV:-1,acId:''};
 for(let i=0;i<8;i++)RX.cl.push({t:0,x:0,z:0,k:0});
 const rxAct=()=>run&&run.ac&&RGI[run.ac.id]?run.ac:null;
-function rxReset(){RX.rev=0;RX.still=0;RX.drum=0;RX.kills=0;RX.grow=0;RX.rec=0;RX.bite=0;RX.wave='';RX.yo=0;rxClear()}
-function rxClear(){for(const c of RX.cl)c.t=0;RX.mg.t=0;RX.mg.a=RX.mg.b=null;RX.ar=0;RX.sling=0;RX.hk=0;if(RX.sw)RX.sw.visible=false;RX.sf=null;RX.slowT=0;RX.rateT=0;RX.beamT=0;if(RX.box)RX.box.visible=false;if(RX.ghost)RX.ghost.visible=false}
+function rxReset(){plReset();RX.rev=0;RX.still=0;RX.drum=0;RX.kills=0;RX.grow=0;RX.rec=0;RX.bite=0;RX.wave='';RX.yo=0;rxClear()}
+function rxClear(){plClear();for(const c of RX.cl)c.t=0;RX.mg.t=0;RX.mg.a=RX.mg.b=null;RX.ar=0;RX.sling=0;RX.hk=0;if(RX.sw)RX.sw.visible=false;RX.sf=null;RX.slowT=0;RX.rateT=0;RX.beamT=0;if(RX.box)RX.box.visible=false;if(RX.ghost)RX.ghost.visible=false}
 /* cadenza dell'arma */
 function rxRate(){let k=SV.worn==='rottame'?.92:1;if(RG.n){if(rgHas('ingranaggio'))k*=1+.6*Math.min(1,RX.rev/4);if(rgHas('corona'))k*=1.8}if(RX.rateT>0)k*=2;return k}
 /* giardino pensile: la cura che non serve diventa scudo (al massimo 30) */
@@ -154,7 +154,7 @@ function rxHoming(o,x,z,vx,vz,dmg,col,wid){return addShot('cs',col,x,.9,z,vx,vz,
 function rxStars(n){for(let i=0;i<n;i++){let e=null,b=-1;for(const o of enemies)if(rxOk(o)&&o.z<-3&&o.z>-32){const v=Math.random();if(v>b){b=v;e=o}}const tx=e?e.x:rnd(-3,3),tz=e?e.z:rnd(-20,-8);
  addShot('cs',0xfff07a,tx+rnd(-1,1),9+i,tz-4,0,0,34*rgU(),'@stella',{fn:rxStar,tx,tz,o:e,dl:i*.13,life:4})}SND.rg('show')}
 function rxStar(s,dt){if(s.o){if(s.o.dead)s.o=null;else{s.tx=s.o.x;s.tz=s.o.z}}if(s.dl>0){s.dl-=dt;s.y=12;return false}s.y-=dt*17;s.z+=(s.tz-s.z)*Math.min(1,dt*7);s.x+=(s.tx-s.x)*Math.min(1,dt*7);if(SV.fx)SG.add({x:s.x,y:s.y,z:s.z,vx:0,vy:1,vz:0,life:.3,s0:.16,s1:0,c:CC(0xfff07a),k:.9,scroll:0});
- if(s.y>.4)return false;fx.flash(s.x,.5,s.z,0xfff07a,2.6,.22);fx.ring(s.x,.06,s.z,0xffffff,1.9,.3);fx.spark(s.x,.5,s.z,0xfff07a,8,7);SND.boom(s.x,s.z,.4);for(const e of enemies)if(rxOk(e)&&Math.hypot(e.x-s.x,e.z-s.z)<1.8+e.d.r)hitE(e,s.dmg,s.wid);return true}
+ if(s.y>.4)return false;fx.flash(s.x,.5,s.z,0xfff07a,2.6,.22);fx.ring(s.x,.06,s.z,0xffffff,1.9,.3);fx.spark(s.x,.5,s.z,0xfff07a,8,7);SND.boom(s.x,s.z,.4);if(rgHas('rosario'))plNode(s.x,s.z);for(const e of enemies)if(rxOk(e)&&Math.hypot(e.x-s.x,e.z-s.z)<1.8+e.d.r)hitE(e,s.dmg,s.wid);return true}
 function rxYo(s,dt){s.kt+=dt;const u=s.kt/1.5;s.z=-1-15*Math.sin(Math.min(1,u)*Math.PI);s.x+=((R.x+s.off)-s.x)*Math.min(1,dt*3);s.m.rotation.y+=dt*16;s.hc-=dt;if(s.hc<=0){s.hc=.13;for(const e of enemies)if(rxOk(e)&&Math.hypot(e.x-s.x,e.z-s.z)<.75+e.d.r){hitE(e,s.dmg,s.wid);if(rgHas('lacrima'))e.slow=Math.max(e.slow||0,1.1);fx.spark(e.x,e.y+.4,e.z,0xff3cac,4,5)}}return u>=1}
 function rxStrike(e){const x=e.x,z=e.z+S*.12;fx.marker(x,z,0x9ff3ff,1.7,.2);for(let i=0;i<2;i++)ZAP.bolt(x+rnd(-.4,.4),14,z,x,.2,z,0xbfeaff,{w:.24,life:.3,jag:.06,n:6});fx.flash(x,.8,z,0xffffff,3,.18);fx.ring(x,.06,z,0x9ff3ff,2.2,.35);SND.rg('lance');shake(.1);if(rgHas('occhio')&&!e.d.boss)hitE(e,e.hp*.5,'@satellite');for(const o of enemies)if(rxOk(o)&&Math.hypot(o.x-x,o.z-z)<1.7+o.d.r)hitE(o,48*rgU(),'@satellite')}
 function rxTough(){let b=null,v=0;for(const e of enemies)if(rxOk(e)&&e.z<-3&&e.z>-34&&e.hp>v){v=e.hp;b=e}return b}
@@ -205,6 +205,7 @@ function rxPlay(dt,firing,live,u){if(run.tf&&run.tf.length)rfPlay(dt,firing,live
  /* nubi del fungo */
  if(rgHas('fungo'))for(const c of RX.cl){if(c.t<=0)continue;c.t-=dt;c.z+=S*dt*.35;c.k-=dt;if(SV.fx&&Math.random()<dt*16)SG.add({x:c.x+rnd(-1,1),y:rnd(.1,.9),z:c.z+rnd(-1,1),vx:rnd(-.2,.2),vy:.35,vz:0,life:.8,s0:.2,s1:.03,c:CC(rgHas('brace')?0xff8a3d:0xb08aff),k:.65,scroll:0});
   if(c.k<=0){c.k=.3;for(const e of enemies)if(rxOk(e)&&Math.hypot(e.x-c.x,e.z-c.z)<1.5+e.d.r){e.slow=Math.max(e.slow||0,.5);if(rgHas('brace'))axDot(e,7*u,1.6,0xff6a00,'@fuoco');hitE(e,4.5*u,'@spore')}}}
+ if(RG.pl)plPlay(dt,firing,live,u);
 }
 /* anello che si allarga attorno al rover (anello di Saturno, fioritura): una sola mesh, costruita la prima volta */
 function rxSweep(col,v){let m=RX.sw;if(!m){const g=new THREE.RingGeometry(.9,1,56).rotateX(-Math.PI/2);m=RX.sw=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=3;m.visible=false;scene.add(m)}
@@ -228,18 +229,18 @@ function rxHit(e,wp){if(!wp)return;const u=rgU();
  if(rgHas('tamburo')&&++RX.drum>=(RX.rateT>0&&RG.ac==='jukebox'?8:24)){RX.drum=0;fx.ring(R.x,.06,0,0xff9a2f,7,.5);fx.ring(R.x,.5,-1,0xffe0a0,4.5,.35);shake(.12);SND.rg('drum');for(const o of enemies)if(rxOk(o)&&o.z>-13){if(rgHas('trombetta')&&!o.d.boss)o.st=Math.max(o.st,0)+1.5;if(o!==e)hitE(o,16*u,'@tamburo')}rxPush(3.2,13);
   if(rgHas('cactus'))for(let i=0;i<12;i++){const a=i/12*Math.PI*2;addShot('b',0x9ad86a,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,14*u,'@spine')}}
  if(rgHas('falce')&&!e.dead&&e.hp>0&&!e.inv&&e.hp<e.hp0*(e.d.boss?.1:.4)){if(rgHas('seme'))RX.grow+=.5;fx.flash(e.x,e.y+.5,e.z,0xe0d0ff,1.8,.16);hitE(e,e.hp+1,'@falce')}}
-function rxKill(e,wid){const u=rgU();rfKill();
+function rxKill(e,wid){const u=rgU();rfKill();if(RG.pl)plKill(e,wid);
  if(rgHas('stella')&&++RX.kills>=18){RX.kills=0;rxStars(5)}
  if(rgHas('cuorenero')&&(RX.kn+=rgHas('brace')&&e.dot?2:1)>=6){RX.kn=0;rxHeal(.04,0)}
  if(rgHas('fungo')&&e.z<-1&&e.z>-30&&!(RG.cd.fun>0)){RG.cd.fun=.35;rxCloud(e.x,e.z)}
  if(rgHas('trombetta')&&e.d.xp>=3&&!e.d.boss){for(const o of enemies)if(rxOk(o)&&!o.d.boss)o.st=Math.max(o.st,0)+3;fx.ring(R.x,.06,-3,0xffee55,8,.5);SND.rg('horn')}
  if(rgHas('catena')&&wid!=='@spettro'&&shots.length<120){const o=rgNear(e.x,e.z,e,24);if(o)rxHoming(o,e.x,e.z,rnd(-6,6),4,20*u,0x9a8cff,'@spettro')}}
 function rxCrate(e){if(!rgHas('doppiofondo'))return;rgQueue(e.x,.6,e.z,0,1);const u=rgU();for(let i=0;i<4;i++){const o=rgNear(e.x,e.z,null,16);if(o)rxHoming(o,e.x,e.z,rnd(-9,9),rnd(-9,2),12*u,0xd9a441,'@cassa')}rxHeal(.02,0);if(rgHas('dado'))rxDice(u)}
-function rxHurt(d){RX.grow=0;if(rgHas('scatola')&&(RX.rec+=d)>=20){RX.rec=0;const u=rgU();for(let i=0;i<12;i++)rxHoming(rgNear(R.x+(i-5.5)*.6,-8,null,36),R.x+(i-5.5)*.18,-.3,(i-5.5)*2.4,-9,30*u,0xff7a2a,'@scatola');SND.rg('sign');dmgNum(R.x,2,0,$t('REGISTRATO','RECORDED'),0xff7a2a,'st')}}
+function rxHurt(d){RX.grow=0;if(RG.pl)plHurt();if(rgHas('scatola')&&(RX.rec+=d)>=20){RX.rec=0;const u=rgU();for(let i=0;i<12;i++)rxHoming(rgNear(R.x+(i-5.5)*.6,-8,null,36),R.x+(i-5.5)*.18,-.3,(i-5.5)*2.4,-9,30*u,0xff7a2a,'@scatola');SND.rg('sign');dmgNum(R.x,2,0,$t('REGISTRATO','RECORDED'),0xff7a2a,'st')}}
 /* prima del danno: vero = il colpo non fa niente */
 /* k = da dove arriva: 1 proiettile, 2 urto, 0 attacco ad area (quelli segnati in rosso a terra) */
 function rxShield(k){if(run&&!k&&rgHas('ombrello')&&!(RG.cd.omb>0)){RG.cd.omb=12;R.inv=.4;const x=R.x;fx.ring(x,1.7,0,0xff7ac0,2.2,.4);fx.ring(x,1.2,0,0xffffff,1.6,.3);fx.spark(x,1.8,0,0xff7ac0,14,6);dmgNum(x,2,0,$t('OMBRELLO','UMBRELLA'),0xff7ac0,'st');SND.rg('ward',x);if(rgHas('paperella'))for(let i=0;i<4;i++)rgDuckAt(-2.7+i*1.8);return true}
- if(run&&rgHas('piuma')&&RX.feather){RX.feather=0;R.inv=1;fx.ring(R.x,.06,0,0xffffff,3,.5);SG.flash(R.x,1,0,0xf4f0ff,2.4,.3);for(let i=0;i<10;i++)SG.add({x:R.x+rnd(-.8,.8),y:rnd(.8,2),z:rnd(-.6,.6),vx:rnd(-.6,.6),vy:-.5,vz:0,life:1.1,s0:.12,s1:0,c:CC(0xf4f0ff),k:.9,scroll:0});dmgNum(R.x,2,0,$t('PIUMA','FEATHER'),0xf4f0ff,'st');SND.rg('ward',R.x);return true}return false}
+ if(run&&rgHas('piuma')&&RX.feather){RX.feather=0;R.inv=1;fx.ring(R.x,.06,0,0xffffff,3,.5);SG.flash(R.x,1,0,0xf4f0ff,2.4,.3);for(let i=0;i<10;i++)SG.add({x:R.x+rnd(-.8,.8),y:rnd(.8,2),z:rnd(-.6,.6),vx:rnd(-.6,.6),vy:-.5,vz:0,life:1.1,s0:.12,s1:0,c:CC(0xf4f0ff),k:.9,scroll:0});dmgNum(R.x,2,0,$t('PIUMA','FEATHER'),0xf4f0ff,'st');SND.rg('ward',R.x);return true}return run&&RG.pl?plShield():false}
 /* inizio di ondata o boss (controllato da rxActTick: niente aggancio in piu' nell'arena) */
 function rxToll(){const u=rgU();RX.toll=1.1;SND.rg('bell');fx.ring(R.x,.06,-6,0xe8c060,12,.9)}
 

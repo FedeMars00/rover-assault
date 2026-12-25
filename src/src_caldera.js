@@ -40,7 +40,7 @@ function cdMat(){const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexCo
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aG;varying vec4 vG;uniform float uT,uFl;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvG=aG;{float f=aG.z*uFl;transformed.z+=f*(sin(uT*3.1+position.x*1.3+position.y*1.7)+.5*sin(uT*7.3+position.x*3.1));transformed.x+=f*.45*sin(uT*2.3+position.y*2.1);}');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vG;uniform float uB,uG,uEye,uTh,uWg,uTk,uDk;uniform vec3 uBody,uAcc,uHot;')
+  sh.fragmentShader=sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance=emissive*(.07+.3*dot(vColor,vec3(.36,.4,.24)));/* colpito: un lampo, non una sagoma bianca */').replace('#include <common>','#include <common>\nvarying vec4 vG;uniform float uB,uG,uEye,uTh,uWg,uTk,uDk;uniform vec3 uBody,uAcc,uHot;')
    .replace('#include <color_fragment>','#include <color_fragment>\nfloat kd=floor(vG.w*8.5+.5);float lm=dot(vColor,vec3(.36,.4,.24));if(kd>.5&&kd<1.5)diffuseColor.rgb=mix(diffuseColor.rgb,uBody*(lm*4.6+.12),uTk);else diffuseColor.rgb*=uDk;')
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float ph=fract(uB-vG.y*1.15),pw=pow(1.-ph,4.)+.6*pow(max(0.,1.-abs(ph-.22)*7.),2.);vec3 q;'+
     'if(kd<3.5){if(kd>2.5)q=vColor*uAcc*uWg*vG.x*3.2+vColor*.18;else q=vColor*uDk*vec3(.17,.1,.08)+uAcc*vG.x*(.3+.75*pw*uG)*(.35+lm);}'+

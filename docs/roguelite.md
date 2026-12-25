@@ -19,6 +19,19 @@ File nuovi: `src/src_path.js` (marcatori `PT`: tappe, zone, passaggi, bivi, segr
 - 3.1.0: l'arma venduta da Zarko a chi ha solo il blaster alzava le vittorie del bot di circa 15 punti; `RGBK` e `RGDM` alzati su tutti i pianeti per compensare. Per misurare differenze di pochi punti servono almeno 150 corse. `NON FINITA` con `BLOCCO` puo' essere solo un boss finale affrontato col solo blaster (oltre 200 s): guardare la vita del boss.
 - Prove in `tools/rev`: `ptsim.py` (corse complete: PL, RV, UL, SK, GOD), `bosst.py` (durata e danni di un boss), `ptflow.py` (flusso col dito), `ptshot.py` (immagini di tappe e firme), `ptperf.py` (draw call e picchi). Debug: `__cg.pt`, `__cg.ptSet(lista,i)`.
 
+## Relitti dei pianeti, 3.6.0 (25 dicembre 2026, richiesta utente: 5 oggetti unici per pianeta con sinergie nuove)
+`src/src_relics.js` (marcatori `PI`). 25 oggetti `RLI` nello stesso formato di `RGI` piu' `pl` (pianeta): escono solo li' (`plHere` filtra scelte, voci di Zarko e casse), peso 3,6 (circa una scelta su due ne mostra uno), etichetta "SOLO SU ..." nella carta. 37 combinazioni nuove, sempre con oggetti comuni o tra relitti dello stesso pianeta (due pianeti non si mescolano mai).
+| Pianeta | Oggetti (id) | Meccanica che prima non c'era |
+|---|---|---|
+| Ferrox | ruggine, rottami, trivella, pressa, alveare | debolezza che si accumula, scudi di rottami, colpo dal sottosuolo, ammucchiare i nemici, insetti alleati |
+| Nivalis | ecogelo, pattini, sottile, carillon, bufera | danno ripetuto dopo 2 s, lastre che fanno scivolare, meta' della vita, 6 bersagli diversi di fila, i colpi deviano |
+| Viridia | contagio, semina, nettare, liana, muta | veleno che passa, torrette, nemici innamorati, due nemici legati, esca |
+| Pyros | caldaia, magma, ossidiana, fenice, zanna | calore da sparo, pozze in corsia, gelo e fuoco insieme, fenice ogni 24 nemici, danno da vicino |
+| Umbra | marea, debito, buio, rosario, travaso | spinta di lato, danni in ritardo, invisibile e danno doppio, linee tra le stelle, danno in eccesso |
+- Stato in `RP`; agganci `plDmg` (in `hitE`), `plHit plKill plShield plHurt plDebt plPlay plClear plReset`. Un bersaglio gia' a 0 di vita non va ricolpito da `plHit` (danno negativo).
+- Misura (danno al secondo in unita' `it`; satellite 4-6): pressa 4, trivella 3, pattini 1,5 (+ schivata), contagio 7, muta 4, caldaia 3, ossidiana 3, rosario 2, marea 4. Corse del bot con i relitti: Ferrox 19/24, Nivalis 8/24, Viridia 12/24, Pyros 9/24, Umbra 8/24.
+- Prove: `DA=44 combos.py` (solo le combinazioni dei relitti), `relv.py out.png pianeta "a+b:secondi,?condizione"` (immagini).
+
 ## Rilascio 2.0.0 (24 dicembre 2026, approvato dall'utente)
 - Unito a `main` e messo nell'artifact ufficiale. Copia NORMALE: i file del repo senza flag `DEV_*` (si parte da Ferrox, gli altri pianeti si aprono vincendo).
 - Copia di prova con pianeti e bestiario aperti, solo per i test: `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html audio.js three.min.js manifest.json sw.js *.png /home/claude/dev/`.
