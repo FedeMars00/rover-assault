@@ -45,7 +45,7 @@ function sgVetro(e,b,d,t,dt){const N=sgN(b,3,2),TT=1.75,g=SGS.sky,u=g.userData,o
  if(b.rays){const v=t-b.rt0,W=cycle<2?1.1:.95,fire=v>=W;b.rays.forEach((r,j)=>{/* boss -> prisma -> prisma -> strada: l'ultimo tratto taglia la fila del rover in x */const ps=r.ps;ps[0][0]=e.x;
    if(fire&&!b.rh)for(let k=0;k<3;k++){SG.beam(...ps[k],...ps[k+1],r.c,.75,.4,1.2);SG.beam(...ps[k],...ps[k+1],0xffffff,.24,.32,1);SG.flash(...ps[k+1],r.c,3,.3)}
    else if(!fire&&(b.fn=(b.fn||0)+dt)>0){for(let k=0;k<3;k++)if(Math.random()<dt*22)SG.beam(...ps[k],...ps[k+1],0xff2a2a,.07+.06*v,.1,.6+.5*v)}
-   if(!fire)foWarn(j,r.x,-1.8,1.8,v/W)});
+   if(!fire)foWarn(j,r.x,-1.8,1.8,v/W,BHW*2)});
   if(fire&&!b.rh){b.rh=1;arWarnHide();PT.lanes=[];shake(.35);fovKick=2.5;SND.ar('bossSlam1',e.x);SND.bx('crystalBreak',R.x,0);HAPT.play([30,20,20]);if(!dying&&b.rays.some(r=>Math.abs(R.x-r.x)<.8))hurt(d.dmg*.9,true);for(const r of b.rays)fx.debris(r.x,.3,0,[0xdff6ff,r.c,0xffffff],6,5,.14,{scroll:0})}
   if(v>W+.35)b.rays=null}
  if(t>1.2+N*TT+1){for(const q of u.pr)q.visible=false;sgEnd(e)}}

@@ -82,3 +82,4 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Furia del boss (`b.ph>1` → `AR.rage`): le luci dei pilastri pulsano rosse, l'emblema gira piu' veloce e si accende.
 - Test: `tools/arshot.py 0,1,2,3,4 out.png` (arena con boss per pianeta).
 - Regola dell'utente per TUTTI i boss: ingresso unico e cinematografico, mosse curate, il boss si anima mentre le fa, il danno coincide con quello che si vede.
+- 4.6.1: `BHW` (.8 = mezza corsia) e' l'unico numero per striscia rossa e danno nei colpi di corsia dei boss (`lanes`, `beam`, `burrow`, `whip`, raggi di Candore, `gaze`): non scrivere soglie a mano. In `lanes` il danno si decide quando il colpo arriva al rover. Prova: `tools/rev/impatti.py` (a .72 dal centro deve colpire, a .88 no). Non coperti dalla prova: colpi di Numen, raffiche, attacchi unici.

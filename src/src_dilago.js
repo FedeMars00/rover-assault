@@ -59,7 +59,7 @@ function dlTick(dt){
   const u=sat(o.t/.46),fr=lerp(o.z0,1.6,u*u*(1.6-.6*u)),L=1.6-o.z0,out=sat((o.t-1.5)/.5),h=o.m.userData.h;h.visible=u<1||o.t<.62;h.position.set(o.x+Math.sin(o.t*22)*.08,0,fr);h.scale.set(1+.12*Math.sin(o.t*30),(u<1?1:1-(o.t-.46)/.16)*(1+.2*Math.sin(o.t*26)),1.1);
   o.m.userData.s.forEach((q,j)=>{const z=o.z0+(j+.5)/DLN*L,k=sat((fr-z)/1.4)*(1-out);q.visible=k>.01;q.position.set(o.x,.05+j*.004,z);q.rotation.y=j*1.7;q.scale.set(1.62*k,1,L/DLN*2.1*k);q.userData.m.scale.y=.34*(1+.4*Math.sin(o.t*7+j*1.9))*k});
   if(u<1&&SV.fx&&Math.random()<dt*50)SG.add({x:o.x+rnd(-.7,.7),y:.5,z:fr,vx:rnd(-2,2),vy:rnd(2,5),vz:rnd(0,3),g:13,life:.5,s0:.1,s1:.02,c:CC(Math.random()<.6?0xff3cac:0xd8ff3c),k:.9,scroll:0});
-  if(!o.hit&&fr>-.9){o.hit=1;shake(.26);fovKick=2;SND.boom(o.x,-1,.6,false);HAPT.play([18,30,12]);if(!dying&&Math.abs(R.x-o.x)<.85&&hurt(o.d.dmg*.9,false)>0)stApply('visco',1.8)}
+  if(!o.hit&&fr>-.9){o.hit=1;shake(.26);fovKick=2;SND.boom(o.x,-1,.6,false);HAPT.play([18,30,12]);if(!dying&&Math.abs(R.x-o.x)<BHW&&hurt(o.d.dmg*.9,false)>0)stApply('visco',1.8)}
   else if(o.hit&&!o.st&&o.t<1.5&&!dying&&Math.abs(R.x-o.x)<.7){o.st=1;stApply('visco',.9)}
   if(out>=1){put('dlflow',o.m);DLF.splice(i,1)}}
  for(let i=DLS.length-1;i>=0;i--){const o=DLS[i];o.t+=dt;if(!o.m){o.m=get('dlspot',dlsMk);o.m.position.set(o.x,.015,o.z);o.w=get('vgring',()=>{const r=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false}));r.rotation.x=Math.PI/2;return r});o.w.position.set(o.x,.06,o.z);o.w.scale.set(2.2,2.2,.5);SND.es('lock',o.x,o.z)}
