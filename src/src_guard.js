@@ -218,7 +218,7 @@ function guIntro(e,dt,pl){const u=sat(e.ft/2.6);if(pl===0){e.z=lerp(-60,-15,E.ou
 /* Rovo: a meta' vita si apre in due figlie che attaccano a turno */
 function guSplit(e){fx.flash(e.x,1.6,e.z,0xff3cac,5,.3);fx.debris(e.x,1.6,e.z,BOSS[2].deb,24,7,.24);shake(.35);SND.ar('bossPhase',e.x);for(const s of[-1,1]){const c=spawnE('mini2b',e.x+s*.8,e.z,{});c.hp=c.hp0=Math.max(1,e.hp*.62);c.Tn=8;c.fs='idle';c.cd=.7+(s>0?1.2:0);c.ph=s*1.6;c.bx0=s*2.2;c.ft=0;c.n=0;c.gro=1;c.rage=0}guEnd(e);e.dead=true;return 0}
 /* tutto cio' che una mossa lascia in giro */
-function guEnd(e){guFree(e);if(e.sp2){for(const m of e.sp2)guPut('spk',m);e.sp2=null}e.nd=e.hs=null;for(let i=GU.th.length-1;i>=0;i--)if(GU.th[i].e===e){guPut(GU.th[i].k,GU.th[i].m);GU.th.splice(i,1)}}
+function guEnd(e){guFree(e);if(e.fs==='mv'){e.fs='idle';e.cd=.6;e.mt=e.mp=e.q0=0;e.tchg=0}/* pezzi tolti a meta' mossa (pulizia della pista): la mossa si interrompe */if(e.sp2){for(const m of e.sp2)guPut('spk',m);e.sp2=null}e.nd=e.hs=null;for(let i=GU.th.length-1;i>=0;i--)if(GU.th[i].e===e){guPut(GU.th[i].k,GU.th[i].m);GU.th.splice(i,1)}}
 const GUH={hpS:0,fnm:''};
 function foMini(e,dt){if(e.type==='mini2b'){const L=GUTR;L.length=0;for(const o of enemies)if(!o.dead&&o.type==='mini2b')L.push(o);if(L[0]!==e)return 0;let q=0;for(const o of L)q+=o.hp;GUH.hpS=q/(e.hp0*2);GUH.fnm=foName(e).n;foHud(GUH);fzBegin();const act=L.find(o=>o.fs==='mv');for(const o of L){o.dly=act&&act!==o?1:0;if(guTick(o,dt)===2)for(const q of L)if(q!==o)q.cd=Math.min(q.cd,.45)}}
  else{foHud(e);fzBegin();guTick(e,dt)}
