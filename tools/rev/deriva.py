@@ -9,7 +9,7 @@ async def main():
       f=f'/tmp/v{len(S)}.png';await pg.screenshot(path=f);S.append(f)
     await ev("()=>{const b=document.querySelector('[data-lang=it]');b&&b.click();window.__noev=1;window.__god=1;__cg.setPl(3);__cg.rgStart();__cg.rgPlayNow()}");await W(700);await ev("()=>__cg.jump('arena')");await W(2500);await ev("()=>__cg.bossNow()");await W(600)
     cur=.3
-    for t in(1.2,4.6,6.6,8.2,9.0):
+    for t in(1.2,4.6,5.9,6.8,7.9,8.4,8.9):
       while cur<t:
         cur=min(t,cur+.12);await ev("t=>{window.__dsT=t}",cur);await W(40)
       await W(300);await shot()

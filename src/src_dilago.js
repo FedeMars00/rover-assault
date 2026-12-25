@@ -4,7 +4,7 @@
  Un rover evoluto fino a perdere la forma: una massa viva tra un frutto troppo maturo e un'infezione. Niente occhi, niente zampe, niente tentacoli: non e' un animale.
  Il corpo e' UNA mesh (sfera a 1280 triangoli, colori per vertice) deformata nello shader (DLU): ribolle, si gonfia (uInf), si scioglie (uMelt), si spacca davanti come un frutto (uOpen)
  e mostra polpa, semi e nocciolo luminoso. r.mant gruppo della massa, r.eye e r.siph punti vuoti (spaccatura e cima), r.ten 8 colonie [{a,g,b}] che gli girano attorno,
- r.bub bolle che crescono e scoppiano, r.core nocciolo. Del rover non resta NIENTE (richiesta utente): e' l'unico boss che non deve ricordarlo.
+ r.bub bolle che crescono e scoppiano, r.core nocciolo. Del rover restano solo sagome (r.wr) che si travedono nella melma: mai evidenti (richiesta utente).
  Mosse (chiavi interne di prima): whip = si scioglie e allaga le corsie segnate; grab = contagio, macchie che ti inseguono una dopo l'altra e scoppiano; ink = si divide e lancia pezzi di se'. */
 const DLU={uT:{value:0},uInf:{value:0},uMelt:{value:0},uOpen:{value:0}};
 function dlBody(){if(!GEO.dlB){const g=new THREE.IcosahedronGeometry(1,7),p=g.attributes.position,n=p.count,c=new Float32Array(n*3),A=[0xff3cac,0xd8ff3c,0x8ad62a,0x4a1236,0xff8ad0].map(h=>new THREE.Color(h));
@@ -30,23 +30,25 @@ function dlBuild(r,g,b){const pink=MS(0xff3cac),lime=MS(0xd8ff3c),dk=MS(0x2a3a20
  r.eye=new THREE.Object3D();r.eye.position.set(0,.3,1);r.siph=new THREE.Object3D();r.siph.position.set(0,1.7,.2);r.mant.add(r.eye);r.mant.add(r.siph);
  r.core=P('sph',GL(0xd8ff3c),.5,.6,.4,0,.28,.32,r.mant);r.seed=new THREE.Group();r.seed.position.set(0,.28,.45);r.mant.add(r.seed);for(let k=0;k<7;k++){const a=k*.9;P('oct',dk,.13,.26,.1,Math.cos(a)*.42,Math.sin(a)*.5,0,r.seed).rotation.z=a-1.57}
  r.bub=[];for(let k=0;k<9;k++){const a=k*2.4,y=-.3+(k*.37%1.5),q=P('sph',k%3===0?lime:k%3===1?pink:gr,.4,.4,.4,Math.cos(a)*(1.35-.25*Math.abs(y)),y,Math.sin(a)*(1.25-.25*Math.abs(y)),r.mant);r.bub.push({q,p:k*.73,s:.26+.09*(k%4)})}
+ /* resti del rover, appena intravisti (richiesta utente): sagome scure e sporche a filo della superficie, affiorano solo quando la massa si assottiglia */
+ r.wr=new THREE.Group();r.mant.add(r.wr);{const w1=MS(0x3a1030),w2=MS(0x2a3a20),c=new THREE.Group();c.position.set(.98,.12,.42);c.rotation.set(.3,.6,1);r.wr.add(c);for(let k=0;k<4;k++)P('box',k&1?w1:w2,.3,.13,.3,0,-.36+k*.24,0,c);const p=P('box',w1,.6,.42,.1,-.78,.55,.62,r.wr);p.rotation.set(-.3,-.8,.4);P('cyl6',w2,.4,.14,.4,-.3,.95,-.95,r.wr).rotation.set(1.2,0,.4)}
  r.ten=[];for(let k=0;k<8;k++){const a=k*.785+.39,q=new THREE.Group();q.position.set(Math.sin(a)*2,0,Math.cos(a)*1.9);g.add(q);P('sph',k%2?pink:gr,1,.62,.9,0,.1,0,q);const t=P('sph',lime,.34,.34,.34,.1,.42,.12,q);P('sph',b,.6,.4,.6,.42,.05,-.2,q);r.ten.push({a,g:q,b:t})}}
 /* movimento comune (gioco, ingresso, bestiario): inf gonfio, melt sciolto, op spaccatura */
 function dlPose(e,dt,inf,melt,op){const r=e.r;DLU.uT.value+=dt*(1+inf);DLU.uInf.value=inf;DLU.uMelt.value=melt;DLU.uOpen.value=op;MC.dlM.emissive.copy(r.bM.emissive);MC.dlM.emissiveIntensity=r.bM.emissiveIntensity;
  const h=e.bs&&e.bs.imp?.55:1;MC.dlM.color.setRGB(h,h*(h<1?.7:1),h);r.core.visible=r.seed.visible=op>.12;if(op>.12){const k=Math.min(1,op*1.2);r.core.scale.set(.5*k*(1+.12*Math.sin(e.t*6)),.6*k,.4*k);r.seed.scale.setScalar(k)}
  const s1=1-melt;for(const o of r.bub){const u=(e.t*.45+o.p)%1,k=u<.86?Math.sin(u/.86*1.57):(1-u)/.14*1.5;o.q.scale.setScalar(Math.max(.01,o.s*k*(1+inf*.6)*Math.max(.05,s1)))}
- r.pud.scale.set((6+melt*3+.25*Math.sin(e.t*1.7)),1,(5.6+melt*2.6+.25*Math.cos(e.t*1.4)));r.pud.rotation.y+=dt*.05}
+ r.wr.rotation.y+=dt*.16;r.wr.position.y=Math.sin(e.t*.7)*.1-melt*.6;r.wr.scale.setScalar(.93+.09*Math.sin(e.t*.8)-.1*inf);r.pud.scale.set((6+melt*3+.25*Math.sin(e.t*1.7)),1,(5.6+melt*2.6+.25*Math.cos(e.t*1.4)));r.pud.rotation.y+=dt*.05}
 function dlTen(e,k,rad,s){const q=e.r.ten[k],a=q.a+e.t*.12;q.g.position.set(Math.sin(a)*rad,0,Math.cos(a)*rad*.95);const w=1+.14*Math.sin(e.t*2.6+k*1.3);q.g.scale.set(Math.max(.001,s*w),Math.max(.001,s*(2-w)),Math.max(.001,s*w));q.b.scale.setScalar(.34*(1+.35*Math.sin(e.t*4+k*2)))}
 function dlAnim(e,dt){const b=e.bs,r=e.r,c=e.chg;
  if(b.st==='enter'&&b.iq){/* ingresso (vrIntro): a ogni tamburo spunta una colonia, poi confluiscono e la massa sale; b.idep profondita', b.ilid spaccatura, b.iinf gonfiore */e.m.visible=!!b.ivis;const t=b.ct,up=1-b.idep/4.6;
   r.mant.position.y=1.15;r.mant.visible=up>.01;dlPose(e,dt,b.iinf,Math.max(0,1-up),b.ilid);const cv=sat((t-b.iq.TA+.2)/(b.iq.EM-b.iq.TA));r.pud.scale.multiplyScalar(Math.max(.05,Math.min(1,.12*b.beatN)));r.pud.scale.y=1;
   r.ten.forEach((q,k)=>{const a=b.ta&&b.ta[k];let s=0,rad=lerp(4.4,1.9,E.ioC(cv));if(a){const u=(t-a.t0)/a.d;s=u<=0?0:u<1?E.outB(u)*1.15:1.15;const v=(t-a.sl)/.25;if(v>0)rad+=Math.sin(Math.min(1,v)*3.14)*1.5}dlTen(e,k,rad,s*lerp(1,.72,cv))});return}
- const tl=b.st==='tele',rc=b.st==='rec',fl=b.atk==='whip'||b.atk==='file',ct=b.atk==='grab',sp=b.atk==='ink';
+ const tl=b.st==='tele',rc=b.st==='rec',fl=b.atk==='whip'||b.atk==='file',ct=b.atk==='grab',sp=b.atk==='ink'||b.atk==='nova'||b.atk==='summon'||b.atk==='rain'||b.atk==='lanes';/* ogni mossa ha la sua posa: si gonfia prima di lanciare */
  b.dM=damp(b.dM||0,fl?(tl?.25+.45*c:rc&&b.tt>.3?.85:0):0,rc?9:5,dt);b.dI=damp(b.dI||0,sp&&tl?c:ct&&tl?.4*c:0,7,dt);b.dO=damp(b.dO||0,ct&&(tl||rc&&b.tt>.4)||b.atk==='volley'&&tl||b.st==='sgn'?1:sp&&rc?.5:.0,5,dt);
  dlPose(e,dt,b.dI,b.dM,b.dO);r.mant.position.y=1.15;r.mant.rotation.y=damp(r.mant.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z),-.5,.5),3,dt);r.mant.rotation.z=Math.sin(e.t*.8)*.05;for(let k=0;k<8;k++)dlTen(e,k,1.9+b.dM*1.7+.12*Math.sin(e.t+k),.72+b.dM*.5)}
 /* --- allagamento: la massa corre lungo la corsia, travolge e lascia uno strato appiccicoso --- */
 const DLF=[],DLN=10;
-function dlfMk(){const g=new THREE.Group(),s=[];for(let i=0;i<DLN;i++){const q=dlPud(),m=P('sph',i%2?MS(0xff3cac):MS(0x8ad62a),.8,.34,.9,(i%3-1)*.35,.1,0,q);q.userData.m=m;g.add(q);s.push(q)}const h=new THREE.Group();g.add(h);P('sph',MS(0xff3cac),1.7,1.25,1.5,0,.25,0,h);P('sph',MS(0x8ad62a),1.1,.8,1,.45,.2,.45,h);P('sph',MS(0xd8ff3c),.5,.5,.5,-.4,.65,.4,h);g.userData.s=s;g.userData.h=h;return g}
+function dlfMk(){const g=new THREE.Group(),s=[];for(let i=0;i<DLN;i++){const q=dlPud(),m=P('sph',i%2?MS(0xff3cac):MS(0x8ad62a),.8,.34,.9,(i%3-1)*.35,.1,0,q);q.userData.m=m;g.add(q);s.push(q)}const h=new THREE.Group();g.add(h);P('sph',MS(0xff3cac),1.55,1.25,1.5,0,.25,0,h);P('sph',MS(0x8ad62a),1.1,.8,1,.45,.2,.45,h);P('sph',MS(0xd8ff3c),.5,.5,.5,-.4,.65,.4,h);g.userData.s=s;g.userData.h=h;return g}
 function dlFlow(x,e,d,delay){DLF.push({x,z0:e.z+1.4,t:-delay,d,m:null,hit:0,st:0})}
 /* --- contagio: una macchia sotto il rover si gonfia e scoppia, poi ne nasce un'altra dove sei andato --- */
 const DLS=[];
@@ -55,13 +57,13 @@ function dlSpot(x,n,d,pre){DLS.push({x,z:-.4,n,d,pre,t:0,m:null,w:null,hit:0})}
 function dlTick(dt){
  for(let i=DLF.length-1;i>=0;i--){const o=DLF[i];o.t+=dt;if(o.t<0)continue;if(!o.m){o.m=get('dlflow',dlfMk);SND.es('h_goo',o.x,-6)}
   const u=sat(o.t/.46),fr=lerp(o.z0,1.6,u*u*(1.6-.6*u)),L=1.6-o.z0,out=sat((o.t-1.5)/.5),h=o.m.userData.h;h.visible=u<1||o.t<.62;h.position.set(o.x+Math.sin(o.t*22)*.08,0,fr);h.scale.set(1+.12*Math.sin(o.t*30),(u<1?1:1-(o.t-.46)/.16)*(1+.2*Math.sin(o.t*26)),1.1);
-  o.m.userData.s.forEach((q,j)=>{const z=o.z0+(j+.5)/DLN*L,k=sat((fr-z)/1.4)*(1-out);q.visible=k>.01;q.position.set(o.x,.05+j*.004,z);q.rotation.y=j*1.7;q.scale.set(1.95*k,1,L/DLN*2.1*k);q.userData.m.scale.y=.34*(1+.4*Math.sin(o.t*7+j*1.9))*k});
+  o.m.userData.s.forEach((q,j)=>{const z=o.z0+(j+.5)/DLN*L,k=sat((fr-z)/1.4)*(1-out);q.visible=k>.01;q.position.set(o.x,.05+j*.004,z);q.rotation.y=j*1.7;q.scale.set(1.62*k,1,L/DLN*2.1*k);q.userData.m.scale.y=.34*(1+.4*Math.sin(o.t*7+j*1.9))*k});
   if(u<1&&SV.fx&&Math.random()<dt*50)SG.add({x:o.x+rnd(-.7,.7),y:.5,z:fr,vx:rnd(-2,2),vy:rnd(2,5),vz:rnd(0,3),g:13,life:.5,s0:.1,s1:.02,c:CC(Math.random()<.6?0xff3cac:0xd8ff3c),k:.9,scroll:0});
-  if(!o.hit&&fr>-.9){o.hit=1;shake(.26);fovKick=2;SND.boom(o.x,-1,.6,false);HAPT.play([18,30,12]);if(!dying&&Math.abs(R.x-o.x)<.95&&hurt(o.d.dmg*.9,false)>0)stApply('visco',1.8)}
+  if(!o.hit&&fr>-.9){o.hit=1;shake(.26);fovKick=2;SND.boom(o.x,-1,.6,false);HAPT.play([18,30,12]);if(!dying&&Math.abs(R.x-o.x)<.85&&hurt(o.d.dmg*.9,false)>0)stApply('visco',1.8)}
   else if(o.hit&&!o.st&&o.t<1.5&&!dying&&Math.abs(R.x-o.x)<.7){o.st=1;stApply('visco',.9)}
   if(out>=1){put('dlflow',o.m);DLF.splice(i,1)}}
  for(let i=DLS.length-1;i>=0;i--){const o=DLS[i];o.t+=dt;if(!o.m){o.m=get('dlspot',dlsMk);o.m.position.set(o.x,.015,o.z);o.w=get('vgring',()=>{const r=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false}));r.rotation.x=Math.PI/2;return r});o.w.position.set(o.x,.06,o.z);o.w.scale.set(2.2,2.2,.5);SND.es('lock',o.x,o.z)}
-  const u=sat(o.t/o.pre),q=o.m.userData.q,out=sat((o.t-o.pre-.25)/.5),k=(.35+.65*u)*(1-out);o.m.scale.set(2.5*k,1,2.5*k);const sw=o.hit?Math.max(.01,1-(o.t-o.pre)/.1):u*u*(1+.16*Math.sin(o.t*(18+22*u)));q.scale.set(.42*sw,1.25*sw,.42*sw);q.visible=sw>.02;
+  const u=sat(o.t/o.pre),q=o.m.userData.q,out=sat((o.t-o.pre-.25)/.5),k=(.35+.65*u)*(1-out);o.m.scale.set(2.2*k,1,2.2*k);const sw=o.hit?Math.max(.01,1-(o.t-o.pre)/.1):u*u*(1+.16*Math.sin(o.t*(18+22*u)));q.scale.set(.42*sw,1.25*sw,.42*sw);q.visible=sw>.02;
   o.w.visible=!o.hit;o.w.material.opacity=.35+.4*Math.abs(Math.sin(o.t*14));
   if(!o.hit&&o.t>=o.pre){o.hit=1;shake(.2);SND.es('h_goo',o.x,o.z);eFlash(o.x,.5,o.z,0xff3cac,2.2,.16);for(let j=0;j<(SV.fx?16:8);j++)SG.add({x:o.x,y:.5,z:o.z,vx:rnd(-4,4),vy:rnd(2,6),vz:rnd(-3,3),g:13,life:rnd(.4,.7),s0:.12,s1:.03,c:CC(Math.random()<.6?0xff3cac:0xd8ff3c),k:1,scroll:0});
    if(!dying&&Math.abs(R.x-o.x)<1.05&&hurt(o.d.dmg*.55,false)>0)stApply('veleno',2.2,{dps:o.d.dmg*.05});

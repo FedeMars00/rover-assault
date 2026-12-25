@@ -48,15 +48,16 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Attacchi (chiavi interne di prima): `whip` = si scioglie e allaga le corsie segnate (`dlFlow`, danno + INVISCHIATO, strato appiccicoso per circa 1 s); `grab` = contagio (`dlSpot`: 3 macchie in sequenza, 5 in furia, la successiva nasce verso il rover, al massimo 1,9 di distanza; veleno); `ink` = si divide (`ES.inchiostro` "Brandello vivo", pozze acide); `volley` `ES.baccello`; colpo unico `sgFiore`: allaga tutto tranne la corsia segnata dal polline. Sistemi in `dlTick`, `dlClear()` in `bsDie`/`arClear`, morte `dlDie`.
 - Ingresso: stessi tempi di prima (`VRQ`, `vrIntro`, 8 tamburi): a ogni tamburo spunta una colonia, poi confluiscono, la massa sale e si spacca. Completo la prima volta (`SV.vrN`) e nelle Ascese; breve altrimenti, un tocco salta. Test: `window.__vrT`, `__cg.bossAtk('whip'|'grab'|'ink')`.
 
-## Boss di Favilla: Deriva (4.4.0, 25 dicembre 2026, richiesta utente; sostituisce il drago Caldera)
-- Richiesta: un rover relitto, corrotto, oscuro, alla deriva; le ali erano pannelli solari, ormai sfilacciate e un po' fantasma. Niente magma o fuoco nel boss (la lava resta del pianeta).
-- Tutto in `src/src_caldera.js` (funzioni `cd*`): lo scheletro e lo stato `A` sono quelli del drago, la geometria e' costruita a codice (`cdGeo`, un solo SkinnedMesh, pezzi rigidi). Il modello del drago resta in `tools/caldera/`. `A.fl` quanto galleggia, `A.df` quanto la corrente lo gira (scende quando attacca); ossa `z0..z5` rottami che vanno via; `uGo` lo fa svanire a retino.
+## Boss di Favilla: Deriva (4.6.0, 25 dicembre 2026, richiesta utente; sostituisce il drago Caldera e il relitto della 4.4.0)
+- Richiesta: un essere oscuro alla deriva, nato da una specie di sonda; le celle solari sono diventate velature spettrali, sfilacciate, cupe. NON deve ricordare un drago, un demone, un diavolo, un toro (niente corna, nemmeno per le varianti), e nemmeno un rover: si deve appena indovinare che lo era. Niente magma o fuoco nel boss.
+- Aspetto: manto di lamiere strappate attorno al vuoto che in basso svanisce, parabola rotta con una luce sola al posto del volto, due velature diverse tra loro, due lembi al posto delle braccia. Indizi del rover: mozzo di ruota nel petto (si vede quando il manto si apre), tre maglie di cingolo nel fianco.
+- Tutto in `src/src_caldera.js` (funzioni `cd*`): geometria a codice (`cdGeo`, un solo SkinnedMesh, pezzi rigidi), stato `A` in testa al file. Attenzione in `cdGeo`: ogni valore dell'attributo `aG` deve essere un numero (un `undefined` diventa NaN e il bagliore lo allarga in riquadri neri).
 - Colori: opacita' 0.25 = marcatore alfa, su Favilla lo shader finale aggiunge `GHOSTPAL` (`buildBorder`); nel bestiario la tavolozza si cambia dove si imposta `BXV.pal`. Pozzo in `r.pit`.
-- Attacchi (stesse chiavi e tempi di prima): `gaze` i due fari (ACCECATO), `scream` `ES.grido` (LENTO: comandi in ritardo), `heart` la corazza davanti si apre, pozze di buio `ZN.ombra`, `volley` `ES.fuocodrago` "Lampada spenta" (LENTO), `lanes`, `nova`, colpo unico `sgDrago`. Morte `cdFall`: la corrente lo porta via e svanisce.
-- Ingresso `dsIntro*` in src_arena, pose in `cdIntroPose`, parametri `b.idep/ihy/ihang/iwf/isp/isc/irib/iey`, orologio di prova `window.__dsT`.
+- Attacchi (stesse chiavi e tempi di prima): `gaze` la parabola (ACCECATO), `scream` `ES.grido` (LENTO), `heart` il manto si apre, pozze di buio `ZN.ombra`, `volley` `ES.fuocodrago` "Lampada spenta" (LENTO), `lanes` sferza coi lembi, `nova`, colpo unico `sgDrago`. Morte `cdFall`: la corrente lo porta via e svanisce.
+- Ingresso `dsIntro` in src_arena (10 s): il pozzo, il battito, i rottami che salgono senza peso, esce di schiena e inclinato girando su se' stesso, la luce prova ad accendersi, la parabola si volta, il grido. Pose in `cdIntroPose`, parametri `b.idep/iyw/irl/izi/ihang/iwf/isp/isc/irib/iey`, orologio di prova `window.__dsT`, script `tools/rev/deriva.py`.
 
-## Quanto resta del rover in ogni boss (4.4.0, richiesta utente)
-- Fameterna: si vede in fondo alla bocca quando si apre (`wfMaw`, `r.wrk`, `r.mo`). Candore: dentro il vetro, col faro acceso. Dilago: NIENTE, ha perso la forma. Deriva: il relitto intero. Numen non e' un rover: c'era gia'.
+## Quanto resta del rover in ogni boss (4.6.0, richiesta utente)
+- Fameterna: si vede in fondo alla bocca quando si apre (`wfMaw`, `r.wrk`, `r.mo`). Candore: dentro il vetro, col faro acceso. Dilago: sagome scure che si travedono appena nella melma (`r.wr`), mai evidenti. Deriva: si deve appena indovinare. Numen non e' un rover: c'era gia'.
 
 ## Vespera, 3.17.0 (25 dicembre 2026; prevale sulla sezione sotto)
 - Testi d'ingresso `VSI` riscritti (narrazione, vedi `docs/storia.md`), sottotitolo "La stella che osserva", niente menta negli effetti. Sconfitta: enorme stella ciano a quattro punte alla fine della catena di esplosioni (`c.pl===4` in aggiornamento dell’arena).
@@ -80,3 +81,4 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - `arEmblem(pl,mt)`: emblema additivo a terra (z -9) per pianeta (ingranaggio, fiocco esagonale, spirale di foglie, sole, stella a quattro punte), gira piano.
 - Furia del boss (`b.ph>1` → `AR.rage`): le luci dei pilastri pulsano rosse, l'emblema gira piu' veloce e si accende.
 - Test: `tools/arshot.py 0,1,2,3,4 out.png` (arena con boss per pianeta).
+- Regola dell'utente per TUTTI i boss: ingresso unico e cinematografico, mosse curate, il boss si anima mentre le fa, il danno coincide con quello che si vede.

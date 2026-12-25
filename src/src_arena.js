@@ -388,7 +388,7 @@ const DSV=new THREE.Vector3(),DSD=5.4;let DSL=null;/* lava del pozzo durante l'i
 function dsLava(v,k){if(!DSL){DSL=new THREE.Mesh(GEO.cyl6,new THREE.MeshBasicMaterial({color:0x5a4ccc,fog:false,opacity:.25}));DSL.scale.set(5.8,.02,5.8);DSL.position.set(0,.2,-16);scene.add(DSL)}DSL.visible=v;if(v){DSL.material.color.setHex(AR.boss&&AR.boss.bs&&AR.boss.bs.imp?0x8a0010:0x3a2f9a).multiplyScalar(k*.8);}}
 function dsTap(){const e=AR.boss;if(!e||!e.bs||e.bs.st!=='enter'||!e.bs.iq||e.bs.iq.full||bsNoSkip()||e.bs.pl!==3)return;const b=e.bs;if(b.ct<b.iq.RS-.05){b.ct=b.iq.RS+.01;b.skip=1}}
 function dsIntroStart(e){const b=e.bs,full=!SV.dsN||!!b.imp,q=Object.assign({full,s:{}},full?DSQ.full:DSQ.short);
- b.iq=q;b.ct=0;b.ipit=.001;b.idep=DSD;b.ihy=[-4,-4];b.ihang=1;b.ihx=0;b.itz=0;b.isc=0;b.irib=0;b.iwf=1;b.isp=0;b.ihb=0;b.iey=[0,0];b.ijt=0;b.itp=0;b.icl=0;b.eyN=0;b.skip=0;b.pullN=0;cdFallEnd();Object.assign(e.r.A,cdA0());
+ b.iq=q;b.ct=0;b.ipit=.001;b.idep=DSD;b.iyw=2.6;b.irl=.35;b.izi=-1;b.igo=0;b.ihy=[-4,-4];b.ihang=1;b.ihx=0;b.itz=0;b.isc=0;b.irib=0;b.iwf=1;b.isp=0;b.ihb=0;b.iey=[0,0];b.ijt=0;b.itp=0;b.icl=0;b.eyN=0;b.skip=0;b.pullN=0;cdFallEnd();Object.assign(e.r.A,cdA0());
  b.bt=q.full?[q.PO+.45,q.PO+1.25,q.PO+1.85]:[q.PO+.25];b.btN=0;
  e.z=-16;e.x=e.bx=0;ui('bossH').hidden=true;CIN.k=0;CIN.lk=0;cinOn(true);AR.cin=1;AR.mk=1;esClear();R.inv=Math.max(R.inv||0,1);
  if(!full)window.addEventListener('pointerdown',dsTap)}
@@ -404,31 +404,27 @@ function dsIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u
  else if(t<q.BT){/* 1 IL BATTITO: a filo della lava */const u=(t-q.PO)/(q.BT-q.PO);
   if(once('bt')){CIN.cut=1;AR.mk=0;b.ipit=1}
   CIN.k=1;CIN.lk=1;CIN.p.set(lerp(-.8,-.5,u),lerp(5,4.5,u),lerp(-10.6,-11.3,u));CIN.l.set(0,0,-16.1);CIN.f=50}
- else if(t<q.MA){/* 2 LA MANO: pausa, poi i bracci sfondano la lava e si abbattono sul bordo */const u=t-q.BT,f=q.full,A0=f?.38:.05,A1=f?.78:.05,SL=f?1.15:.4;
-  b.ipit=1;for(const[i,ta]of[[0,A0],[1,A1]]){if(u>=ta&&once('ar'+i)){SND.ar('dsBurst',0);flashScreen(imp?'#5a0008':'#4a3fb0',.18,.15);trauma=Math.max(trauma,.55);HAPT.play([60,20,30]);
-    const x=(i?1:-1)*1.9;fx.smoke(x,.3,-15.2,0x100c22,6,1,{vy:rnd(1.5,3),life:.8,scroll:0});for(let j=0;j<(SV.fx?24:12);j++)SG.add({x:x+rnd(-.4,.4),y:.3,z:-15.2+rnd(-.4,.4),vx:rnd(-2,2),vy:rnd(5,10),vz:rnd(-1,2),g:-16,life:rnd(.6,1),s0:rnd(.06,.12),s1:0,c:CC(Math.random()<.6?lava:emb),k:1,scroll:0})}
-   const v=(u-ta)/.16;b.ihy[i]=u<ta?-4:v<1?-4+7.3*E.outB(v):3.3+Math.sin(t*30+i)*.08}
-  if(u>=SL){const v=Math.min(1,(u-SL)/.12);for(let i=0;i<2;i++)b.ihy[i]=lerp(3.3,0,v*v);b.icl=.25*v;b.itp=v>=1?.4:0;if(once('slam')){SND.ar('dsSlam',0);trauma=Math.max(trauma,.45);shake(.4);HAPT.play([50,30,40]);for(const x of[-1,1])fx.debris(x*2,.3,-13.6,[0x8a8a8a,0x100c22,0x4a3a3a],8,3,.1,{scroll:0})}}
-  /* inquadratura: il primo braccio esce davanti alla camera, il secondo arriva alle spalle (panoramica a schiaffo), poi campo largo frontale sull'abbattuta */
-  const wp=ss(Math.min(1,Math.max(0,(u-A1)/.16))),bk=ss(Math.min(1,Math.max(0,(u-SL+.05)/.3)));CIN.k=1;CIN.lk=1;
-  CIN.p.set(lerp(lerp(-.6,.6,wp),0,bk),lerp(.9,1.9,bk),lerp(-9.6,-5.6,bk));CIN.l.set(lerp(lerp(-2.3,2.3,wp),0,bk),lerp(1.7,1,bk),lerp(-14.8,-15.6,bk));CIN.f=lerp(52,60,bk)}
- else if(t<q.RS){/* 3 LA RISALITA: a strappi, inquadratura larga e ferma */const u=t-q.MA,f=q.full,N=f?4:2,step=f?.42:.5;
-  if(once('rs')){CIN.cut=1;b.pullN=0}
-  const k=Math.min(N,Math.floor(u/step)),fr=Math.min(1,(u-k*step)/.16),done=(k+(k<N?E.outB(fr):0))/N;
-  if(k>b.pullN-1&&k<N&&once('pl'+k)){SND.ar('dsPull',0,k);trauma=Math.max(trauma,.22);b.pullN=k+1}
-  b.idep=DSD*(1-Math.min(1,done));b.ihang=1;b.itp=0;b.icl=.25*(1-done);b.isw=(k%2?-.12:.12)*(fr<1?fr:1-Math.min(1,(u-k*step-.16)/.2));b.ijt=fr<1?.5:0;for(let i=0;i<2;i++)b.ihy[i]=0;
-  if(Math.random()<rd*30){r.tor.getWorldPosition(DSV);SG.add({x:rnd(-1.6,1.6),y:Math.max(.3,DSV.y+rnd(1,4)),z:-16+rnd(-.8,1.2),vy:-rnd(.5,2),g:-9,life:.7,s0:.08,s1:0,c:CC(lava),k:1,scroll:0})}
-  CIN.k=1;CIN.lk=1;CIN.p.set(2.6,1.5,-4.4);CIN.l.set(0,3,-16);CIN.f=60}
- else if(t<q.VO){/* 4 GLI OCCHI: immobile, gli occhi si aprono fuori tempo, poi la testa scatta */const u=t-q.RS,f=q.full,E5=f?[.2,.36,.43,.74,.83]:[.05,.1,.15,.2,.25],SN=f?1.08:.38;
-  if(once('vo')){b.idep=0;b.ihy[0]=b.ihy[1]=0;b.isw=0;b.ijt=0;b.icl=0;b.cp=CIN.p.clone();b.cl=CIN.l.clone();AR.mk=0}
-  let n=0;for(const x of E5)if(u>=x)n++;if(n>b.eyN){b.eyN=n;SND.ar('dsEye',0,n)}/* prima un'orbita (sfarfalla due volte), poi l'altra */{const fl=.55+.45*(Math.sin(t*70)>0?1:-1);b.iey[1]=n>=3?1:n===2?0.05:n===1?fl:0;b.iey[0]=n>=5?1:n===4?fl:0}
-  if(u>=SN){if(once('snap')){SND.ar('dsSnap',0);trauma=Math.max(trauma,.3);HAPT.play([25])}b.ihang=0;b.ihx=.1;b.itz=.42}else b.ihang=1;
+ else if(t<q.MA){/* 2 SENZA PESO: dal pozzo salgono i rottami, lenti, uno passa davanti alla camera; dietro spuntano le velature */const u=(t-q.BT)/(q.MA-q.BT);
+  if(once('up')){CIN.cut=1;SND.ar('dsPull',0,0);trauma=Math.max(trauma,.2);HAPT.play([20,60,20]);fx.ring(0,.08,-16,emb,5,.9)}
+  b.ipit=1;b.izi=u*.62;b.idep=lerp(DSD,DSD-1.7,ss(u));b.iwf=1;b.isp=0;
+  if(Math.random()<rd*26)SG.add({x:rnd(-2,2),y:.1,z:-16+rnd(-1.6,1.6),vx:rnd(-.2,.2),vy:rnd(1.2,2.8),vz:0,g:-.3,life:rnd(1,1.7),s0:.07,s1:0,c:CC(emb),k:1,scroll:0});if(Math.random()<rd*16)fx.smoke(rnd(-2,2),.2,-16+rnd(-1.4,1.4),0x0a0814,1,.9,{vy:rnd(1,2.4),life:1,scroll:0});
+  CIN.k=1;CIN.lk=1;CIN.p.set(lerp(1.5,.9,u),lerp(.55,.8,u),lerp(-10.2,-9.6,u));CIN.l.set(0,lerp(1,3.3,ss(u)),-16);CIN.f=lerp(48,56,u)}
+ else if(t<q.RS){/* 3 VA: esce di schiena, inclinato, girando piano su se' stesso. Nessuno strappo, nessun rumore di fatica */const u=(t-q.MA)/(q.RS-q.MA),w=ss(u);
+  if(once('rs')){CIN.cut=1;SND.ar('cdFlap',0,1);SND.ar('dsPull',0,2)}
+  b.izi=.62+.38*u;b.idep=lerp(DSD-1.7,-.9,w);b.iyw=lerp(2.6,1.45,u);b.irl=lerp(.35,-.22,w);b.iwf=lerp(1,.55,w);b.isp=0;b.ihang=1;
+  if(Math.random()<rd*22){const sd=Math.random()<.5?-1:1;fx.smoke(sd*5,rnd(1,6),-16+rnd(-2,1),0x0a0814,1,rnd(.6,1.1),{vx:-sd*rnd(5,8),vy:rnd(-.1,.4),life:1,scroll:0})}
+  CIN.k=1;CIN.lk=1;CIN.p.set(lerp(3.4,2.6,u),lerp(.7,1.1,u),lerp(-5.6,-5,u));CIN.l.set(lerp(-.3,0,u),lerp(1.6,4.6,w),-16);CIN.f=58}
+ else if(t<q.VO){/* 4 SI ACCORGE: di lato, spento; la luce prova ad accendersi due volte, poi la parabola si volta verso il rover, prima lei e dopo il corpo */const u=t-q.RS,f=q.full,SN=f?.95:.32,E2=f?[.25,.38,.62]:[.05,.12,.2];
+  if(once('vo')){b.idep=-.9;b.isw=0;b.ijt=0;b.cp=CIN.p.clone();b.cl=CIN.l.clone();AR.mk=0}
+  let n=0;for(const x of E2)if(u>=x)n++;if(n>b.eyN){b.eyN=n;SND.ar('dsEye',0,n)}b.iey[0]=n>=3?1:n===2?.06:n===1?(Math.sin(t*70)>0?.8:.1):0;b.iey[1]=n>=3?.7:0;
+  const v=E.ioC(sat((u-SN)/(q.VO-q.RS-SN)));if(u>=SN&&once('snap')){SND.ar('dsSnap',0);trauma=Math.max(trauma,.2);HAPT.play([25])}
+  b.iyw=lerp(1.45,0,v);b.irl=lerp(-.22,.06,v);b.ihang=1-v;b.itz=.18*v;b.iwf=lerp(.55,.35,v);
   r.head.getWorldPosition(DSV);const g=ss(Math.min(1,u/(q.VO-q.RS)));
-  CIN.k=1;CIN.lk=1;CIN.p.set(lerp(b.cp.x,DSV.x+1.6,g),lerp(b.cp.y,DSV.y-.7,g),lerp(b.cp.z,DSV.z+8.2,g));CIN.l.set(lerp(b.cl.x,DSV.x,g),lerp(b.cl.y,DSV.y+.1,g),lerp(b.cl.z,DSV.z+1,g));CIN.f=lerp(54,42,g)}
+  CIN.k=1;CIN.lk=1;CIN.p.set(lerp(b.cp.x,DSV.x+.7,g),lerp(b.cp.y,DSV.y-.5,g),lerp(b.cp.z,DSV.z+7.4,g));CIN.l.set(lerp(b.cl.x,DSV.x,g),lerp(b.cl.y,DSV.y-.1,g),lerp(b.cl.z,DSV.z+1,g));CIN.f=lerp(58,42,g)}
  else{/* 5 L'URLO */const u=(t-q.VO)/(q.UR-q.VO);
-  if(once('ur')){SND.ar('dsScream',0);SND.ar('cdFlap',0,1);b.iey[0]=b.iey[1]=1;cdDust(0,-14,SV.fx?14:7,2);SND.ar('bossRoar',0);shake(.6);fovKick=6;HAPT.play([50,20,80]);flashScreen(imp?'#5a0008':'#4a3fb0',.3,.3);fx.ring(0,.08,-15,lava,12,.9);fx.ring(0,.08,-15,emb,16,1.2);
+  if(once('ur')){SND.ar('dsScream',0);SND.ar('cdFlap',0,1);b.iey[0]=b.iey[1]=1;b.iyw=0;b.irl=0;b.izi=-1;b.idep=-.9;b.ihang=0;cdDust(0,-14,SV.fx?14:7,2);SND.ar('bossRoar',0);shake(.6);fovKick=6;HAPT.play([50,20,80]);flashScreen(imp?'#5a0008':'#4a3fb0',.3,.3);fx.ring(0,.08,-15,lava,12,.9);fx.ring(0,.08,-15,emb,16,1.2);
    for(let i=0;i<(SV.fx?60:30);i++){const a=rnd(-.4,3.54),v=rnd(5,12);SG.add({x:0,y:2.5,z:-15,vx:Math.cos(a)*v,vy:rnd(1,6),vz:Math.abs(Math.sin(a))*v*.8+2,g:-8,drag:.8,life:rnd(.8,1.4),s0:rnd(.06,.13),s1:0,c:CC(Math.random()<.6?emb:lava),k:1,scroll:0})}}
-  b.isc=Math.min(1,u/.15)*(u<.7?1:1-(u-.7)/.3*.85);b.irib=Math.min(1,u/.2)*(u<.6?1:Math.max(0,1-(u-.6)/.4));{const w=E.outB(sat(u/.16));b.iwf=1-w;b.isp=w*(u<.7?1:1-(u-.7)/.3*.8)}b.ihb=Math.max(b.ihb,(Math.sin(t*22)>.4?1:0)*(1-u));b.itz=.42*(1-ss(u));
+  b.isc=Math.min(1,u/.15)*(u<.7?1:1-(u-.7)/.3*.85);b.irib=Math.min(1,u/.2)*(u<.6?1:Math.max(0,1-(u-.6)/.4));{const w=E.outB(sat(u/.16));b.iwf=1-w;b.isp=w*(u<.7?1:1-(u-.7)/.3*.8)}b.ihb=Math.max(b.ihb,(Math.sin(t*22)>.4?1:0)*(1-u));b.itz=.18*(1-ss(u));b.idep=-.9*(1-ss(u));
   AR.mk=Math.min(1,Math.max(0,u-.15)*1.8);CIN.p.z+=rd*(u<.3?5:0);
   CIN.k=1-ss(Math.min(1,Math.max(0,u-.25)/.75));CIN.lk=CIN.k*.55;
   if(u>.55&&once('band'))cinOn(false);
