@@ -65,11 +65,12 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_ferrox.js` | 3.2.0: i cinque nemici standard di Ferrox (insetti di rottami) |
 | `src/src_nivalis.js` | 3.8.0: i cinque nemici standard di Nivalis (statue risvegliate) |
 | `src/src_viridia.js` | 3.9.0: i nove nemici di Viridia (tribu' delle maschere di legno), comprese le creature speciali |
+| `src/src_pyros.js` | 3.10.0: gli otto nemici di Pyros (demoni di cenere), comprese le creature speciali |
 | `src/src_caldera.js` | 3.5.0: Caldera, boss di Pyros (modello con ossa, generato da `tools/caldera/`, e tutte le sue animazioni) |
 | `src/src_relics.js` | 3.6.0: relitti, 5 oggetti che si trovano solo sul loro pianeta, con le loro combinazioni |
 | `src/src_lang.js` | Versione inglese di tutti i dati e delle battute di Zarko (`LGEN`), `applyLang`, `setLang` |
 
-`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `PT` (percorso), `FO` (creature) `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` e `VR` (nemici di Nivalis e Viridia) e `CD` (Caldera). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
+`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `PT` (percorso), `FO` (creature) `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` (nemici di Nivalis, Viridia e Pyros) e `CD` (Caldera). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
 
 **Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
 

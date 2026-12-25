@@ -5,7 +5,7 @@ Object.assign(ENEMY,{
  sporina:{hp:9,spd:8.5,r:.36,y:.75,xp:1,coin:[0,1],dmg:8,col:0xff3cac,acc:0xffe23a,zig:1,cus:1,boom:0xd8ff3c},
  carnivora:{sk:'linfa',hp:78,spd:0,ground:1,r:.72,y:0,xp:3,coin:[3,5],dmg:12,col:0xff3cac,acc:0xffe23a,shoot:2.3,aim:1,spit:1,my:1.2,cus:1,boom:0x8ad62a,drop:1,wy:2.4},
  magmite:{hp:48,spd:3.4,ground:1,r:.62,y:0,xp:2,coin:[2,4],dmg:18,col:0x2a1a17,acc:0xff6a00,cus:1,boom:0xff6a00},
- golem:{sk:'meteora',hp:290,spd:1.4,ground:1,r:.95,y:0,xp:6,coin:[6,10],dmg:34,col:0x4a3530,acc:0xff6a00,shoot:3.3,shell:1,ek:'el',my:2.2,armor:1,cus:1,boom:0xff6a00,holdA:[-15,-10]},
+ golem:{sk:'meteora',hp:290,spd:1.4,ground:1,r:.95,y:0,xp:6,coin:[6,10],dmg:34,col:0x4a3530,acc:0xff6a00,shoot:3.3,shell:1,ek:'el',my:2.2,armor:1,cus:1,boom:0xff6a00,holdA:[-15,-10],wy:3.7},
  fenice:{hp:42,spd:4.5,r:.6,y:1.7,xp:3,coin:[3,5],dmg:26,col:0xff6a00,acc:0xfff07a,aim:1,cus:1,boom:0xffb000},
  spettro:{sk:'lamento',hp:40,spd:4,r:.55,y:1.15,xp:3,coin:[3,4],dmg:20,col:0x5a10b0,acc:0xff00d8,shoot:2.9,ek:'ev',my:.1,cus:1,boom:0xff00d8},
  obelisco:{hp:125,spd:0,ground:1,r:.7,y:0,xp:4,coin:[4,7],dmg:20,col:0x2a0a5a,acc:0xa020ff,cus:1,boom:0xa020ff,drop:1},
@@ -39,24 +39,7 @@ function bxPat(p,z){const L=()=>LANES[rint(0,4)],c=cycle;
 const bxT=(c,o)=>M(c,Object.assign({transparent:true},o||{}));
 function bxBuild(t,g,b,dk,mid,r,d){
  if(d.fo)return foBuild(t,g,b,dk,r,d);if(d.boss)return bsBuild(t,g,b,dk,mid,r,d);if(d.nuc)return nuBuild(g,r,d);if(SPB[t]){SPB[t].build(g,r);return}const acc=GL(d.acc);
- if(t==='magmite'){
-  r.body=new THREE.Group();g.add(r.body);P('dode',b,1.05,.82,1.05,0,.42,0,r.body);P('dode',MS(0x4a3a3a),.5,.4,.5,.22,.82,-.12,r.body);P('dode',MS(0x4a3a3a),.36,.3,.36,-.25,.78,.05,r.body);
-  r.crk=[];for(let i=0;i<6;i++){const a=i*1.047+.3,c=P('box',ADDM(0xff6a00),.05,.36,.05,Math.cos(a)*.5,.42,Math.sin(a)*.5,r.body);c.rotation.z=rnd(-.6,.6);r.crk.push(c)}
-  for(const s of[-1,1])P('box',GL(0xffb000),.16,.07,.05,s*.18,.55,.5,r.body);P('box',ADDM(0xff6a00),.3,.05,.05,0,.35,.52,r.body);
- }else if(t==='golem'){
-  r.legs=[-1,1].map(s=>{const l=new THREE.Group();l.position.set(s*.38,.95,0);g.add(l);P('box',b,.4,.95,.46,0,-.45,0,l);P('box',MS(0x2a1a17),.52,.18,.66,0,-.86,.08,l);return l});
-  r.tor=new THREE.Group();r.tor.position.y=1.5;g.add(r.tor);P('box',b,1.35,1,.9,0,0,0,r.tor);P('box',b,1.05,.4,.7,0,-.6,0,r.tor);r.core=P('oct',GL(0xffb000),.24,.3,.16,0,.05,.47,r.tor);P('box',M(0xff6a00,{emissive:0x5a1a00}),.5,.5,.06,0,.05,.45,r.tor);
-  P('box',b,.52,.4,.46,0,.68,.12,r.tor);for(const s of[-1,1])P('box',GL(0xffb000),.12,.06,.04,s*.12,.7,.36,r.tor);
-  r.plates=[];for(const p of[[0,.25,.47,1.1,.34,.08],[0,-.22,.47,.9,.26,.08],[-.82,.42,0,.5,.32,.7],[.82,.42,0,.5,.32,.7]]){r.plates.push(P('box',MS(0x7a7a7a),p[3],p[4],p[5],p[0],p[1],p[2],r.tor))}
-  r.cracks=[];for(let i=0;i<5;i++){const c=P('box',ADDM(0xff6a00),.04,rnd(.3,.6),.04,rnd(-.5,.5),rnd(-.3,.3),.46,r.tor);c.rotation.z=rnd(-.8,.8);c.visible=false;r.cracks.push(c)}
-  r.arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.86,.32,0);r.tor.add(a);P('box',b,.36,.9,.42,0,-.45,0,a);P('dode',MS(0x2a1a17),.6,.6,.6,0,-1,0,a);P('box',ADDM(0xff6a00),.05,.3,.05,s*.1,-.5,.22,a);return a});
-  r.bar=new THREE.Group();r.bar.position.set(0,.8,.2);r.tor.add(r.bar);r.ch=charge(r.bar,.3);r.ch.material=ADDM(0xff6a00);r.mz=.3;
- }else if(t==='fenice'){
-  r.body=new THREE.Group();g.add(r.body);const bd=P('cone',b,.42,1,.42,0,0,0,r.body);bd.rotation.x=Math.PI/2;P('sph',b,.36,.36,.42,0,.08,.5,r.body);P('cone',GL(d.acc),.12,.26,.12,0,.04,.78,r.body).rotation.x=Math.PI/2;
-  for(const s of[-1,1])P('box',GL(0xffffff),.06,.05,.05,s*.12,.14,.66,r.body);P('box',GL(0xff2a2a),.04,.22,.3,0,.32,.4,r.body);
-  r.wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(s*.16,.08,.05);r.body.add(w);for(let i=0;i<4;i++){P('box',i%2?ADDM(0xffb000):GL(0xff6a00),.42,.04,.36-i*.06,s*(.24+i*.36),-i*.02,-i*.08,w)}return w});
-  r.fl=flame(r.body,0,0,-.5,.22,.8,0xffb000);r.fl.rotation.x=Math.PI/2;
- }else if(t==='spettro'){
+ if(t==='spettro'){
   b.transparent=true;r.mats=[b];const dkm=bxT(0x100620),hm=bxT(0x2a0a5a);r.mats.push(dkm,hm);
   P('cone',b,.95,1.35,.95,0,-.2,0,g);P('sph',hm,.62,.6,.62,0,.5,-.02,g);P('sph',dkm,.42,.42,.3,0,.46,.14,g);
   r.eyes=[-1,1].map(s=>P('box',GL(d.acc),.11,.06,.04,s*.1,.5,.3,g));
@@ -138,11 +121,7 @@ function bxBeh(e,dt,vz,ar){const t=e.type,d=e.d;if(d.fo)return foBeh(e,dt);if(d.
   return e.os==='idle'?vz:0}
  return vz}
 function bxAnim(e,dt,yy,vz){const t=e.type,r=e.r,m=e.m;e.chg=e.tchg||0;if(e.d.fo)return foAnim(e,dt,yy);if(e.d.boss)return bsAnim(e,dt,yy);if(e.d.nuc)return nuAnim(e,dt,yy);if(SPB[t])return SPB[t].an(e,dt,yy,vz);
- if(t==='magmite'){e.sink=damp(e.sink,e.bur?1:0,9,dt);yy-=e.sink*1.25;r.body.rotation.y+=dt*(e.bur?6:1.5);r.body.scale.y=1+.08*Math.sin(e.t*8);r.crk.forEach((c,j)=>c.scale.y=1+.4*Math.sin(e.t*7+j));yy+=Math.abs(Math.sin(e.t*6))*.08*(1-e.sink)}
- else if(t==='golem'){const w=e.t*5.2,mv=e.hold!=null&&e.z>=e.hold?.3:1;r.legs.forEach((l,j)=>l.rotation.x=Math.sin(w+j*Math.PI)*.4*mv);r.arms.forEach((a,j)=>a.rotation.x=-Math.sin(w+j*Math.PI)*.35*mv-e.chg*1.6*(j?0:1));r.tor.rotation.z=Math.sin(w)*.05;yy+=Math.abs(Math.cos(w))*.08*mv;r.core.scale.setScalar(1+.25*Math.sin(e.t*6)+e.chg*.5);spr(e.rc,0,200,12,dt);r.tor.rotation.x=-Math.max(0,e.rc.x)*.06}
- else if(t==='fenice'){const fl=e.fs==='dive'?40:e.fs==='tele'?24:14;r.wings.forEach((w,j)=>w.rotation.z=(j?-1:1)*(Math.sin(e.t*fl)*.55+(e.fs==='dive'?.9:0)));r.body.rotation.x=e.fs==='dive'?.35:e.fs==='tele'?-.3:Math.sin(e.t*3)*.08;r.fl.scale.y=.7+Math.random()*.4+(e.fs==='dive'?.8:0);
-  yy+=e.fs==='dive'?0:Math.sin(e.t*3.2)*.18;m.rotation.z=damp(m.rotation.z,clamp(-e.vx*.12,-.7,.7),8,dt);if(Math.random()<dt*14)FXG.add({x:e.x+rnd(-.3,.3),y:yy,z:e.z-.6,vx:0,vy:rnd(.4,1.2),vz:-.5,life:.4,s0:.12,s1:0,c:CC(Math.random()<.5?0xff6a00:0xffb000),scroll:1})}
- else if(t==='spettro'){const tgt=e.ph==='vis'?1:e.ph==='gone'?0:e.ph==='out'?e.pt/.28:1-e.pt/.28;e.op=tgt;r.mats.forEach(mm=>mm.opacity=.15+.85*e.op);r.eyes.forEach(x=>x.visible=e.op>.4);r.hands.forEach((h,j)=>{h.position.y=Math.sin(e.t*3+j*2)*.12;h.rotation.y+=dt*3});
+ if(t==='spettro'){const tgt=e.ph==='vis'?1:e.ph==='gone'?0:e.ph==='out'?e.pt/.28:1-e.pt/.28;e.op=tgt;r.mats.forEach(mm=>mm.opacity=.15+.85*e.op);r.eyes.forEach(x=>x.visible=e.op>.4);r.hands.forEach((h,j)=>{h.position.y=Math.sin(e.t*3+j*2)*.12;h.rotation.y+=dt*3});
   r.tat.forEach((p,j)=>p.rotation.x=Math.sin(e.t*5+j)*.3);yy+=Math.sin(e.t*2.2)*.16;m.scale.x*=.6+.4*e.op;m.scale.z*=.6+.4*e.op;m.scale.y*=1+(1-e.op)*.5;m.rotation.z=damp(m.rotation.z,clamp(-e.vx*.1,-.5,.5),6,dt);
   if(e.op<.9&&Math.random()<dt*24)FXG.add({x:e.x+rnd(-.4,.4),y:yy+rnd(-.6,.6),z:e.z,vx:0,vy:rnd(.5,1.5),vz:0,life:.4,s0:.1,s1:0,c:CC(0xff00d8),scroll:0})}
  else if(t==='obelisco'){r.top.position.y=3.05+Math.sin(e.t*2)*.12;r.top.rotation.y+=dt*1.6;r.ring.scale.setScalar(1.3*(1+.08*Math.sin(e.t*5)));r.ring.rotation.z+=dt}
