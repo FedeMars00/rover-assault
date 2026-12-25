@@ -9,6 +9,7 @@ async def main():
     b,pg=await page_ctx(p,560,996);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]));ev=lambda s,a=None:pg.evaluate(s,a);await pg.wait_for_timeout(900)
     await ev("(p)=>{__cg.lang('it');__cg.setPl(p);window.__god=1;__cg.rgStart();window.__still=1;window.__nosp=1;__cg.rgPlayNow();document.getElementById('hud').style.display='none'}",PL)
     T=['scarabeo','sciame','corazzato','torretta','bombarda'];R=[3.1,2.7,4.3,4.1,4.2];Y=[-.05,0,.5,.75,.05]
+    if PL==1:R=[3.3,2.2,4.3,5.4,4.9];Y=[0,0,.75,1.25,.1]
     out=Image.new('RGB',(S*5,S*4))
     for i,t in enumerate(T):
       await ev("t=>{__cg.killAll();__cg.spawn(t,0,-12)}",t);await pg.wait_for_timeout(700);await ev("()=>__cg.freeze(0)")

@@ -12,7 +12,7 @@ function feGeo(){if(FE.g)return;FE.g=1;GEO.sp6=new THREE.SphereGeometry(.5,7,5);
 function fePlate(pts,th){const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1]))),{depth:th,bevelEnabled:false});g.rotateX(Math.PI/2);return g}
 /* pezzi piccoli: la loro ombra non si distingue da quella del corpo, quindi non la proiettano (un disegno in meno per specie) */
 const FENS={w_jaw:1,w_leg:1,w_ab2:1,b_rol:1,m_bar:1,'m_a-1':1,m_a1:1,h_pod:1,h_head:1,w_head:1};
-function fePart(r,id,par,b,build,x,y,z){const geo=fhGeometry('fe_'+id,build),m=new THREE.Mesh(geo,b);m.position.set(x||0,y||0,z||0);m.userData.ns=FENS[id];par.add(m);(r.pt||(r.pt=[])).push(m);if(geo.userData.glow){const l=new THREE.Mesh(geo.userData.glow,FE.gm);m.add(l);r.pt.push(l)}return m}
+function fePart(r,id,par,b,build,x,y,z){let geo=fhGeometry('fe_'+id,build);const sg=!geo.attributes.position.count&&geo.userData.glow;/* solo luce: un disegno, non due */const m=new THREE.Mesh(sg||geo,sg?FE.gm:b);if(sg)geo=sg;m.position.set(x||0,y||0,z||0);m.userData.ns=FENS[id];par.add(m);(r.pt||(r.pt=[])).push(m);if(geo.userData.glow){const l=new THREE.Mesh(geo.userData.glow,FE.gm);m.add(l);r.pt.push(l)}return m}
 /* materiale unico del nemico: colpito, lampeggia tutto il corpo */
 function feMat(g){feGeo();const b=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.96,metalness:0});b.userData.vcb=1;g.userData.b=b;return b}
 /* sussulto quando viene colpito: 0..1 smorzato */

@@ -63,11 +63,12 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_guard.js` | 3.7.0: guardiani della strada (mini boss): modelli, 3 mosse uniche ciascuno, entrate, crolli |
 | `src/src_sign.js` | 3.0.0: attacchi unici dei boss, tetto morbido al danno |
 | `src/src_ferrox.js` | 3.2.0: i cinque nemici standard di Ferrox (insetti di rottami) |
+| `src/src_nivalis.js` | 3.8.0: i cinque nemici standard di Nivalis (statue risvegliate) |
 | `src/src_caldera.js` | 3.5.0: Caldera, boss di Pyros (modello con ossa, generato da `tools/caldera/`, e tutte le sue animazioni) |
 | `src/src_relics.js` | 3.6.0: relitti, 5 oggetti che si trovano solo sul loro pianeta, con le loro combinazioni |
 | `src/src_lang.js` | Versione inglese di tutti i dati e delle battute di Zarko (`LGEN`), `applyLang`, `setLang` |
 
-`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `PT` (percorso), `FO` (creature) `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox) e `CD` (Caldera). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
+`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `PT` (percorso), `FO` (creature) `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` (nemici di Nivalis) e `CD` (Caldera). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
 
 **Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
 

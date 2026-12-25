@@ -146,7 +146,7 @@ const ZK={
  tip:[
   ['La Mantide prima ti punta col laser rosso: quando lo vedi sulla tua corsia, cambiala.','I colpi dello Scarabeo Frantoio ti spingono di lato: occhio a dove finisci.',
    'Dove cade la brace della Falena resta una pozza di lava. Spostati prima che ti arrivi addosso.','Le Mosche Limaglia arrivano a sciami: un’arma che copre più corsie fa miracoli.'],
-  ['La Zanna di ghiaccio ti gela i cingoli: sterzi tardi, quindi anticipa le curve.','Il fiocco della Guglia si spezza a metà strada in tre schegge. Non restare nel mezzo.',
+  ['La lancia del Leone ti gela i cingoli: sterzi tardi, quindi anticipa le curve.','Il sigillo della Regina si spezza a metà strada in tre schegge. Non restare nel mezzo.',
    'La tenda d’aurora copre due corsie: la terza è sempre libera. Trovala in fretta.','L’arma gelata spara più lenta per un po’. Se puoi, schiva invece di sparare.'],
   ['Il seme della Testuggine arriva a balzi. Guarda il cerchio rosso, non il seme.','Gli aculei della Spinarola restano piantati e pungono per un po’. Meglio schivarli tutti.',
    'La pozza della Vescicola corrode la corazza: i colpi fanno più male. Non passarci sopra.','La linfa della Carnivora ti incolla i cingoli: muoviti presto e di poco.'],
