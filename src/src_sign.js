@@ -27,12 +27,12 @@ function sgCap(e,dmg){const b=e.bs||(e.d.mid?e:null);if(!b)return dmg;const n=e.
 function sgCapTick(b,dt){b.rt=b.raw=(b.raw||0)*Math.exp(-dt/2.5);b.rt/=2.5}
 function sgTick(e,dt){const b=e.bs,pl=b.pl,d=e.d;b.ft+=dt;const t=b.ft;SGF[pl](e,b,d,t,dt);return 0}
 const SGF=[sgFerro,sgVetro,sgFiore,sgDrago,sgBuio],sgN=(b,a,c)=>b.short?a:a+c;
-/* ---------- Divoraferro: marea di ferro. Muri di rottami alti tre metri da un lato all'altro del mondo, un solo varco che si sposta ---------- */
+/* ---------- Fameterna: marea di ferro. Muri di rottami alti tre metri da un lato all'altro del mondo, un solo varco che si sposta ---------- */
 function sgFerro(e,b,d,t,dt){const N=sgN(b,3,2),gap=cycle<2?1.75:1.5;
  if(t>1.1&&b.fk<N&&t>1.1+b.fk*gap){b.fk++;const s=ptSafe(b.sf,1,0,4),x0=LANES[s[0]];b.gx=x0;for(let i=0;i<5;i++)if(i!==s[0])ptOb('onda',LANES[i],-44,{v:12.5,d:d.dmg*.85,bob:i});for(const q of[4.9,6.5,8.1])for(const sd of[-1,1])ptOb('onda',sd*q,-44-Math.abs(q-4)*.6,{v:12.5,w:0,bob:q,s:1.15});SND.ar('wfSurge',0);shake(.3)}
  for(const o of PTO)if(o.k==='onda'&&Math.random()<dt*7){FXG.add({x:o.x+rnd(-.8,.8),y:rnd(1.6,3),z:o.z+.4,vx:rnd(-1,1),vy:rnd(1,4),vz:rnd(2,6),g:12,life:.6,s0:.08,s1:0,str:2,c:CC(Math.random()<.5?0xffb000:0xff6a00),scroll:0});if(Math.random()<.35)fx.smoke(o.x,.3,o.z-1,PL.dust,1,1.2,{scroll:0})}
  if(Math.random()<dt*8)shake(.07);if(b.fk>=N&&t>1.1+N*gap+2.8)sgEnd(e)}
-/* ---------- Serafino: il cielo diventa una vetrata, i raggi rimbalzano tra i prismi ai lati della strada ---------- */
+/* ---------- Candore: il cielo diventa una vetrata, i raggi rimbalzano tra i prismi ai lati della strada ---------- */
 const SGC=[0xff6ec7,0x7a5cff,0x37e0ff,0xffc23d,0x9ff3ff,0xff8a3d];
 function sgSky(){if(!SGS.sky){const g=new THREE.Group(),p=[],c=[],C=new THREE.Color(),R1=[4,11,19,28,38],n=16,V=(r,a)=>[Math.cos(a)*r*1.05,Math.sin(a)*r,0],T3=(A,B,D,h,k)=>{for(const q of[A,B,D])p.push(...q);C.setHex(h).multiplyScalar(k);for(let i=0;i<3;i++)c.push(C.r,C.g,C.b)};
   for(let j=0;j<R1.length-1;j++)for(let i=0;i<n;i++){const o=(j%2)*.5,g1=.018,a0=(i+o)/n*6.283+g1,a1=(i+1+o)/n*6.283-g1,r0=R1[j]+.25,r1=R1[j+1]-.25,h=SGC[(i*(j+2)+j)%6],k=.6+.5*((i*7+j*5)%5)/5,m=(a0+a1)/2,M1=V((r0+r1)/2,m);T3(V(r0,a0),V(r1,a0),M1,h,k);T3(V(r1,a0),V(r1,a1),M1,h,k*.8);T3(V(r1,a1),V(r0,a1),M1,h,k*1.15);T3(V(r0,a1),V(r0,a0),M1,h,k*.65)}

@@ -257,7 +257,7 @@ const SONGS=[
    (doum = conga grave, tek = conga acuta), oud pizzicato nella ripresa, taiko enormi che crescono fino al ponte (atmosfera da grande
    film del deserto, nessuna citazione). Ai giri alti entrano tamburello e
    taiko nel tema A.
-   Boss "Il Divoraferro": minaccia dal sottosuolo, 96 BPM a mezzo tempo: basso reese che trema, cassa pesante come un cuore,
+   Boss "Fameterna": minaccia dal sottosuolo, 96 BPM a mezzo tempo: basso reese che trema, cassa pesante come un cuore,
    taiko sul terzo tempo, darbuka che accelera nella seconda meta', onda di rumore prima del ritorno.
    REGOLA (3.14.2): sopra al basso nessuno strumento cambia nota dentro un accordo. Solo accordi interi o una nota ferma ripetuta. Controllo: tools/rev/nolead.py. */
  { g:1.1,name:'Sabbie di Halvar',tempo:92,arena:96,swing:0,div:4,spb:16,bars:32,
@@ -288,7 +288,7 @@ const SONGS=[
    Mi minore, 84 BPM, 4/4 (piu' avventuroso e misterioso che triste, richiesta utente). Accordi d'arpa come un pianoforte lontano, pad freddi, sub morbido, campane di vetro rade; archi nel tema B e nella ripresa,
    un coro sottile nel ponte. Percussioni d'esplorazione: tom e taiko al galoppo, shaker, rim.
    Ai giri alti: ride leggero dal 3, taiko nel tema A dal 5.
-   Boss "Il Serafino di Cristallo": sacro e solenne, 80 BPM: organo, coro a piene voci, campana che rintocca a ogni battuta,
+   Boss "Candore": sacro e solenne, 80 BPM: organo, coro a piene voci, campana che rintocca a ogni battuta,
    campane di vetro ferme, archi in tremolo e timpani (taiko) nella seconda meta'. */
  { g:1.15,name:'Il silenzio dei ghiacci',tempo:84,arena:80,swing:0,div:4,spb:16,bars:32,
   ch:CH(`Em/16 Em/16 Cmaj7/16 D/16
@@ -592,8 +592,8 @@ const ESX={
  lacrima(p,v){if(!ok('ela',80))return;/* Numen: goccia di luce */T({type:'sine',f:1500,f2:620,d:.09,v:.035*v,pan:p,rev:.4});T({t:.05,type:'sine',f:2300,f2:1800,d:.12,v:.012*v,pan:p,rev:.5})},
  baccello(p,v){if(!ok('eba',80))return;/* Strangoliana: baccello che scoppia, semi che sferragliano */T({type:'sine',f:420,f2:160,d:.08,v:.07*v,pan:p});N({d:.04,v:.06*v,q:['bandpass',1400,0,4],pan:p});grains(4,.12,{t:.03,v:.015*v,pan:p,q:['bandpass',2600,0,5]})},
  inchiostro(p,v){if(!ok('ein',90))return;/* Strangoliana: grumo d'inchiostro sputato dal sifone, gorgoglio */T({type:'sine',f:150,f2:80,d:.2,v:.1*v,pan:p});N({d:.25,v:.06*v,q:['bandpass',500,1400,4],pan:p});T({t:.06,type:'sine',f:300,f2:700,d:.08,v:.025*v,pan:p})},
- ferraglia(p,v){if(!ok('efe',70))return;/* Divoraferro: ferraglia sputata dalla trivella */MT({f:rnd(380,520),d:.22,v:.03*v,pan:p,rat:[1,2.31,3.87]});grains(5,.12,{v:.02*v,pan:p,q:['bandpass',2800,0,4]});T({type:'sine',f:130,f2:60,d:.12,v:.08*v,pan:p})},
- gemma(p,v){if(!ok('egm',60))return;/* Serafino: gemme a spirale, campanella di cristallo */MT({f:rnd(2100,2700),d:.35,v:.014*v,pan:p,rat:[1,2.76,5.4],rev:.4})},
+ ferraglia(p,v){if(!ok('efe',70))return;/* Fameterna: ferraglia sputata dalla trivella */MT({f:rnd(380,520),d:.22,v:.03*v,pan:p,rat:[1,2.31,3.87]});grains(5,.12,{v:.02*v,pan:p,q:['bandpass',2800,0,4]});T({type:'sine',f:130,f2:60,d:.12,v:.08*v,pan:p})},
+ gemma(p,v){if(!ok('egm',60))return;/* Candore: gemme a spirale, campanella di cristallo */MT({f:rnd(2100,2700),d:.35,v:.014*v,pan:p,rat:[1,2.76,5.4],rev:.4})},
  knock(p,v){T({type:'sine',f:110,f2:55,d:.18,v:.14});N({d:.18,v:.06,q:['bandpass',600,0,1.5],pan:p})},
  zone(p,v){if(!ok('ezn',500))return;N({d:.25,v:.06,q:['bandpass',1500,500,2],pan:p});T({type:'sine',f:240,f2:120,d:.15,v:.04,pan:p})},
  h_metal(p,v){MT({f:520,d:.4,v:.04*v,pan:p,rat:[1,2.76,5.4]});N({d:.08,v:.1*v,q:['highpass',2500],pan:p})},
@@ -662,13 +662,13 @@ const IDLEX={
 let BP=0;
 /* strato timbrico per ogni boss: k = evento (shot, call, charge, roar, rise, phase, die), p = pan, t = durata */
 function bossVoice(k,p,t){t=t||1;
- if(BP===0){/* Divoraferro: macchina, lamiera, idraulica, trivella */
+ if(BP===0){/* Fameterna: macchina, lamiera, idraulica, trivella */
   if(k==='shot'){MT({f:rnd(330,420),d:.3,v:.03,pan:p,rat:[1,2.31,3.87,5.12]});N({t:.04,d:.12,v:.05,q:['highpass',5000],pan:p})}
   else if(k==='call'){T({type:'sawtooth',f:mf(50),f2:mf(57),d:.5,v:.03,q:['lowpass',1500],dst:true});T({t:.45,type:'sawtooth',f:mf(57),f2:mf(50),d:.5,v:.03,q:['lowpass',1500],dst:true})}
   else if(k==='charge'){T({type:'sawtooth',f:60,f2:420,d:t,v:.03,a:t*.6,q:['bandpass',600,2400,4],pan:p});grains(Math.round(12*t),t,{v:.012,pan:p,q:['bandpass',3000,0,4]})}
   else if(k==='roar'||k==='rise'){N({d:1.4,v:.12,a:.1,q:['bandpass',260,700,3],pan:p,dst:true});[0,.25,.5].forEach(o=>MT({t:o,f:rnd(200,320),d:.6,v:.03,pan:p,rat:[1,2.31,3.87]}))}
   else if(k==='die'){[0,.3,.7,1.1].forEach(o=>MT({t:o,f:rnd(180,420),d:.9,v:.04,rat:[1,2.31,3.87,5.12],rev:.4}))}}
- else if(BP===1){/* Serafino: cristallo, campane, coro freddo */
+ else if(BP===1){/* Candore: cristallo, campane, coro freddo */
   if(k==='shot'){MT({f:rnd(1700,2300),d:.5,v:.02,pan:p,rat:[1,2.76,5.4],rev:.5})}
   else if(k==='call'){[0,7,12,16].forEach((s,i)=>T({t:i*.06,type:'sine',f:mf(72+s),d:1.2,v:.018,a:.1,rev:.7}))}
   else if(k==='charge'){[0,5,12].forEach((s,i)=>T({type:'sine',f:mf(60+s),f2:mf(72+s),d:t,v:.016,a:t*.7,vib:[6,4],rev:.6}));tinkle(Math.round(10*t),t,p,.01)}
@@ -740,7 +740,7 @@ const ARS={
  vsSnap(p){/* il cielo tace: vetro che si spezza, poi un vuoto */T({type:'sine',f:3400,f2:900,d:.12,v:.04,pan:p});N({d:.08,v:.25,q:['highpass',4000],pan:p});T({type:'sine',f:48,f2:30,d:.6,v:.3});MT({t:.02,f:mf(91),d:1.6,v:.02,rev:.9})},
  vsPlunge(p,d){d=d||1.1;/* caduta: fischio che precipita, vento, coro che scivola giu' */T({type:'sine',f:2600,f2:140,d:d+.1,v:.045,pan:p,rev:.4});N({d,v:.1,a:d*.8,q:['bandpass',3000,300,1.2],pan:p});[0,3,7].forEach(s=>T({type:'sawtooth',f:mf(62+s),f2:mf(38+s),d:d+.05,v:.018,q:['lowpass',1800],rev:.5}));T({t:d*.6,type:'sine',f:90,f2:40,d:d*.45,v:.25})},
  vsImpact(p){/* impatto: il mare cremisi esplode */N({d:2.6,v:.55,a:.004,q:['lowpass',2200,60],dst:true,rev:.8});T({type:'sine',f:64,f2:18,d:1.8,v:.6});T({type:'sawtooth',f:110,f2:28,d:1.2,v:.12,dst:true,q:['lowpass',900]});N({t:.02,d:.9,v:.18,q:['highpass',5000],rev:.7});tinkle(28,2.2,p,.02);[0,1,6,7].forEach(s=>T({t:.05,type:'triangle',f:mf(43+s),d:2.4,v:.035,a:.02,rev:.9}))},
- /* IL RISVEGLIO (ingresso del Divoraferro, src_arena wfIntro): rombo, colpi sotto la sabbia, scavo che passa, silenzio con rintocchi, eruzione, trivella, ruggito di metallo */
+ /* IL RISVEGLIO (ingresso di Fameterna, src_arena wfIntro): rombo, colpi sotto la sabbia, scavo che passa, silenzio con rintocchi, eruzione, trivella, ruggito di metallo */
  wfRumble(p,d){d=d||2;T({type:'sine',f:31,f2:40,d,v:.26,a:d*.55});N({d,v:.12,a:d*.45,q:['lowpass',110,180],dst:true});T({type:'triangle',f:46,f2:52,d,v:.05,a:d*.6,vib:[7,2]})},
  wfThud(p,k){k=k||.5;T({type:'sine',f:74,f2:26,d:.55,v:.26+.26*k});N({d:.4,v:.1+.14*k,q:['lowpass',300,70],dst:true,rev:.25});T({type:'sawtooth',f:44,f2:30,d:.3,v:.04*k,q:['lowpass',200]});if(k>.6)MT({t:.06,f:rnd(120,160),d:.7,v:.008*k,rev:.6,rat:[1,2.32,4.25]});grains(Math.round(4+k*10),.3,{v:.012+.012*k,q:['highpass',4200]})},
  wfSurge(p){/* la gobba parte: sabbia che si apre */N({d:1.1,v:.12,a:.25,q:['bandpass',260,900,1.2],dst:true});T({type:'sine',f:40,f2:64,d:1,v:.16,a:.3})},
