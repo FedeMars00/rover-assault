@@ -191,7 +191,7 @@ function CH(str){const out=[];let t=0;for(const tk of str.trim().split(/\s+/)){i
 /* "A4/2 D5/3 r/2 C5+E5/4 ~/2": durata in step (r = pausa, ~ = prolunga la nota precedente, + = bicordo) */
 const cn=(c,i,o)=>{const n=c.iv.length,k=Math.floor(i/n),j=((i%n)+n)%n;return 12*(o+1)+c.r+c.iv[j]+12*k};
 const chT=(c,o)=>c.iv.slice(0,4).map((x,j)=>cn(c,j,o));
-/* accordo a voci ferme: le stesse note raccolte sempre nella stessa ottava, cosi' cori, archi e vibrafono cambiano armonia senza che la voce alta disegni una melodia */
+/* accordo a voci ferme: le stesse note raccolte sempre nella stessa ottava, cosi' cori e archi cambiano armonia senza che la voce alta disegni una melodia */
 const chH=(c,o)=>c.iv.slice(0,4).map(x=>12*(o+1)+4+((c.r+x-4)%12+12)%12).sort((a,b)=>a-b);
 /* forma di ogni brano (32 battute): intro 4, tema A 8, tema B 8, ripresa A' 8, ponte 4 */
 const SECB=b=>b<4?'I':b<12?'A':b<20?'B':b<28?'C':'R';
@@ -453,7 +453,7 @@ const SONGS=[
 
 
 /* HOME — "Profondità": tema proprio della home (riferimento d'atmosfera: musica sommersa e sospesa alla Uematsu, nessuna citazione).
-   Re minore, 76 BPM, 4/4. Pad scuri filtrati e sub profondo, una nota ripetuta come un sonar, ping di vetro ogni 4 battute,
+   Re minore, 76 BPM, 4/4. Pad scuri filtrati e sub profondo, arpeggio ipnotico come un sonar, ping di vetro ogni 4 battute,
    battito morbido senza batteria piena. Nella mappa stellare (HM.v==='pl') il ritmo sparisce e tutto si apre. */
 const HOME={g:.92,name:'Profondità',tempo:76,arena:76,swing:0,div:4,spb:16,bars:32,
  ch:CH(`Dm9/16 Dm9/16 Bbmaj7/16 Bbmaj7/16
@@ -465,9 +465,9 @@ const HOME={g:.92,name:'Profondità',tempo:76,arena:76,swing:0,div:4,spb:16,bars
   if(c.first)MI.pad(at,chT(c,3),sp*c.d*1.5,map?1.15:.85,map?1100:650);
   if(s===0)MI.sub(at,cn(c,0,2),sp*(map?16:11),map?.7:.85);
   if(!map&&s===8&&sec!=='I'&&sec!=='R')MI.sub(at,cn(c,0,2),sp*5,.45);
-  /* sonar: un solo la ripetuto, nota comune a tutti gli accordi (l'arpeggio si sentiva come una melodia) */
-  if(b>0&&s%(map?8:4)===0)MI.arp(at,69,(sec==='I'||map?.38:.5)*(s%8?.7:1));
-  if(s===0&&b%4===0)MI.glass(at,81,map?.5:.32,b%8?.5:-.5);
+  /* sonar: arpeggio sulle note dell'accordo, piu' rado nella mappa */
+  if(b>0&&(map?s%4===0:s%2===0)){const k=[0,2,1,3,2,4,1,3][(s/2)%8];MI.arp(at,cn(c,k,4),(sec==='I'||map?.38:.5)*(s%4?.75:1))}
+  if(s===0&&b%4===0)MI.glass(at,cn(c,0,6),map?.5:.32,b%8?.5:-.5);
   /* battito morbido, mai batteria piena */
   if(!map&&sec!=='I'&&sec!=='R'){DR(at,s,{k:'x.......x.......',z:sec==='B'?'..o...o...o...o.':''},.5);if(sec==='B'&&s===12)MI.rim(at,.35)}}};
 /* fine partita: quattro accordi gravi in re minore che si posano, nessuna frase solista, suonati una volta */
@@ -487,7 +487,7 @@ const SHOP={tempo:104,swing:.22,
   if(hit('x.....x.x.....x.',s))MI.walk(at,cn(c,s===6||s===14?2:0,2),sp*2.2,.85);
   /* chitarra bossa: accordo pizzicato a strappo */
   if(hit('x..x..x...x..x..',s))chT(c,3).slice(1,4).forEach((m,i)=>MI.pluck(at+i*.012,m,.42,i%2?.3:-.3));
-  if(s===2||s===10)MI.vibe(at,chH(c,4).slice(0,3),B?.45:.6);
+  if(s===2||s===10)MI.vibe(at,chT(c,4).slice(0,3),B?.45:.6);
   if(B&&c.first)MI.pad(at,chT(c,4),sp*c.d*1.2,.5,1400);
   if(s===15&&b%4===3)MI.bird(at,.7);else if(Math.random()<.012)MI.bird(at,.45)}};
 

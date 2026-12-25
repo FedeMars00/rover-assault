@@ -25,8 +25,9 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 
 ## Nessuna linea che si muove (3.14.2, 25 dicembre 2026; l'utente sentiva ancora una melodia su piu' pianeti)
 - Le partiture soliste erano gia' via, ma arpeggi, campanelle e cori che cambiavano nota si sentivano come una melodia. REGOLA: sopra al basso ogni strumento suona o l'accordo intero (tenuto o in un colpo solo) o UNA nota ferma ripetuta per tutto il brano, scelta tra quelle comuni agli accordi. Vale piu' delle descrizioni sopra.
-- Note ferme: Ferrox oud mi (64); Nivalis campanelle si (83, 95) e campana del boss mi (64), arpa ad accordi interi; Viridia coro sol+re (67, 74); Pyros violoncelli al galoppo sulla fondamentale, colpi in cluster su do (48); Umbra campane di vetro re (86, boss 74); base sonar la (69).
-- `chH(c,o)`: accordo a voci ferme (note raccolte sempre nella stessa ottava) per cori, archi, arpa e vibrafono di Zarko; `chT` resta per i pad.
+- Note ferme: Ferrox oud mi (64); Nivalis campanelle si (83, 95) e campana del boss mi (64), arpa ad accordi interi; Viridia coro sol+re (67, 74); Pyros violoncelli al galoppo sulla fondamentale, colpi in cluster su do (48); Umbra campane di vetro re (86, boss 74).
+- ECCEZIONI (richiesta utente): la base (`HOME`, arpeggio sonar) e Zarko (`SHOP`) restano com'erano: la regola vale solo per i 5 pianeti e i loro boss.
+- `chH(c,o)`: accordo a voci ferme (note raccolte sempre nella stessa ottava) per cori, archi e arpa; `chT` resta per i pad.
 - `tools/rev/nolead.js` (chiamato da `nolead.py`) suona a secco ogni brano e fallisce se uno strumento sopra al basso cambia nota.
 
 ## Sound design della home
