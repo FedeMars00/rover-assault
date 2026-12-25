@@ -5,7 +5,8 @@ const STL=[
   [3.7,'Allora ha mandato undici rover nel buio. Ognuno per la sua strada.','So it sent eleven rovers into the dark. Each one its own way.'],
   [7.3,'L’ultimo ha visto una luce, lontano.','The last one saw a light, far away.'],
   [10.3,'E l’ha seguita.','And followed it.']],
- ['L’equilibrio della galassia è stato ripristinato.','The balance of the galaxy has been restored.']];
+ [[10,'L’equilibrio della galassia è stato ripristinato.','The balance of the galaxy has been restored.'],
+  [15.2,'Il segnale è partito. L’Undici deve restare.','The signal is on its way. Eleven must stay.']]];
 //@@CODE
 /* ================= STORIA =================
  INIZIO (k=0): si svolge nell'hangar vero. La camera parte a tutto schermo su un monitor verticale del muro dove scorrono quattro diapositive (STD, canvas 2D 180x320 a 20 fotogrammi al secondo:
@@ -92,7 +93,7 @@ function finBuild(){const sc=FIN.sc=new THREE.Scene();sc.background=new THREE.Co
  FIN.ey=[-1,1].map(()=>{const m=new THREE.Mesh(GEO.box,new THREE.MeshBasicMaterial({color:0x00e5ff,fog:false}));sc.add(m);return m});/* i due occhi: si accendono sulla visiera quando la camera arriva */
  FIN.fl=[];for(let i=0;i<8;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dt,color:i<4?0x00e5ff:0xf0e8ff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sc.add(s);FIN.fl.push(s)}}
 function finFrame(rdt){STO.t=window.__stT!=null?window.__stT:STO.t+rdt;const t=STO.t;if(t>8.5){if(!STO.zo){STO.zo=1;ui('sto').classList.add('blk');SND.musFilter(160,.0001);SND.ar('stRadar')}
-  if(t>10&&STO.i<0){STO.i=0;STO.ty=t+stLine($t(...STL[1]),.05)}const r=STO.i>=0&&t>STO.ty+.6;if(r!==STO.rd){STO.rd=r;ui('sto').classList.toggle('rd',r)}if(t>18)stoEnd();return}
+  const L=STL[1],n=t>=L[1][0]?1:t>=L[0][0]?0:-1;if(n>STO.i){STO.i=n;STO.ty=t+stLine($t(L[n][1],L[n][2]),.05)}const r=STO.i>0&&t>STO.ty+.6;if(r!==STO.rd){STO.rd=r;ui('sto').classList.toggle('rd',r)}if(t>24)stoEnd();return}
  const c=FIN.cam,g=R.g,up=t*t*1.1+t*3;/* il rover sta fermo al centro, e' il mondo a scendere */
  g.position.set(0,0,0);g.rotation.set(.34-.3*sat((t-4)/2.4),Math.sin(t*.7)*.06,Math.sin(t*.9)*.05);FIN.pl.position.set(0,-33-up*1.9,-6);FIN.pl.rotation.y=t*.03;
  {const a=FIN.d.geometry.attributes.position,b=FIN.db;for(let i=0;i<b.length;i+=3){a.array[i]=b[i];a.array[i+1]=((b[i+1]-up*2)%30+30)%30-15;a.array[i+2]=b[i+2]}a.needsUpdate=true}
@@ -111,7 +112,7 @@ function stoPlay(k,end){if(STO.on)return;const el=ui('sto');STO.t=0;STO.i=-1;STO
 function stoEnd(){if(!STO.on)return;const k=STO.on-1;STO.on=0;SV.sto=(SV.sto|0)|(k?8:4);save();ui('sto').hidden=true;const a=ui('app');a.classList.remove('stoh');a.classList.add('stoi');setTimeout(()=>a.classList.remove('stoi'),700);
  if(k){SND.musFilter(20000);R.g.position.copy(STO.gp);R.g.rotation.copy(STO.gr);(HNG.on?HNG.sc:scene).add(R.g);PP.fade=1}else{const m=HNG.r.scr.material;m.map=HNG.r.scrT;m.color.setHex(0xa0ffff);STO.bg={}}
  const f=STO.end;STO.end=null;f&&f()}
-function stTap(){if(!STO.on||window.__stT!=null)return;if(STO.on===1){if(STO.t<STZ){const L=STL[0];STO.t=STO.i<3?L[STO.i+1][0]:STZ;SND.ui()}}else if(STO.i>=0&&STO.t>STO.ty)stoEnd()}
+function stTap(){if(!STO.on||window.__stT!=null)return;if(STO.on===1){if(STO.t<STZ){const L=STL[0];STO.t=STO.i<3?L[STO.i+1][0]:STZ;SND.ui()}}else if(STO.i>0&&STO.t>STO.ty)stoEnd();else if(STO.i===0&&STO.t>STO.ty)STO.t=Math.max(STO.t,STL[1][1][0])}
 ui('sto').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();if(e.target.closest('#stoS')){SND.ui();if(STO.on===1&&STO.t<STEND-1.6&&window.__stT==null)STO.t=STEND-1.6;else stoEnd()}else stTap()});
 addEventListener('keydown',e=>{if(STO.on&&(e.key===' '||e.key==='Enter'||e.key==='Escape')){e.stopImmediatePropagation();e.preventDefault();e.key==='Escape'?stoEnd():stTap()}},true);
 for(const b of document.querySelectorAll('[data-sto]'))b.addEventListener('click',()=>{audio();SND.ui();stoPlay(+b.dataset.sto)});
