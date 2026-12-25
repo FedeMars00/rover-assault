@@ -15,6 +15,12 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Animazioni `GUA[pl]`: arti a due ossa `guLeg`, collo e fruste `guRope`, `e.tchg` = carica, `e.dth` = crollo (1,25 s, `GU.cr`). Entrate in `guIntro`. `guWarm` crea i modelli prima della corsa: nessuno scatto.
 - Misure: 103-130 draw call durante il guardiano (prima 90-106), aggiornamento .04-.07 ms. Bot: danno medio 13-27 alla tappa 2, 25-57 alla tappa 4; durata 21-25 s e 25-40 s (prima 17-22 e 21-40). Corse complete: Ferrox 15/24, Nivalis 10/24, Viridia 8/24, Pyros 8/24, Umbra 6/24.
 
+## Viridia: la tribu' delle maschere di legno (3.9.0, 25 dicembre 2026)
+- `src/src_viridia.js` (marcatori `VR`). Id invariati: `smeraldina`=Samaro (appeso a un seme che gira), `moscerini`=Mascherina urlante, `testuggine`=Mascherone, `spinarola`=Totem litigioso, `vescicola`=Mongolfiera di zucca; speciali `mantide`=Danzalama, `sporangio`=Balia delle spore, `sporina`=Piccino, `carnivora`=Maschera carnivora.
+- `vrMask(a,{k,w,h,c,c2,c3,br,e,m,cr...})` disegna qualunque maschera: sagoma, sopracciglia, bocca, foglie in testa. Il carattere sta li': cambiare quei parametri, non aggiungere pezzi.
+- CREATURE SPECIALI: `SPB[tipo]={build(g,r),an(e,dt,yy,vz),spawn(e)}` (dichiarato in `src_ferrox.js`) sostituisce modello e animazione; il comportamento resta in `src_bestiary.js` (`bxBeh`). Il bestiario usa lo stesso `an`: niente particelle se `e.pv`, e i campi del comportamento possono mancare.
+- Dalla 3.9.0 `buildEnemy` toglie l'ombra alle parti luminose e a quelle in `FENS` per tutti i nemici.
+
 ## Nivalis: mostri non boss = statue risvegliate (3.8.0, 25 dicembre 2026)
 - Scelte dell'utente (valgono per i quattro pianeti rifatti dopo Ferrox): tono minaccioso, inquietante, maestoso, ma anche buffo e strano; solo piccoli tocchi al movimento; rifare anche le creature speciali.
 - `src/src_nivalis.js` (marcatori `NV`), stessa tecnica di Ferrox. Id invariati: `brinalide`=Strige di pietra, `nevischio`=Sole spento, `zannagelo`=Leone della soglia, `guglia`=Regina assisa, `aurelia`=Vittoria senza volto.

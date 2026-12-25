@@ -1,9 +1,9 @@
 //@@DATA
 Object.assign(ENEMY,{
- mantide:{hp:34,spd:3,ground:1,r:.55,y:0,xp:2,coin:[2,3],dmg:16,col:0x7a4a1a,acc:0xd8ff3c,cus:1,boom:0xd8ff3c},
- sporangio:{hp:62,spd:2.2,r:.72,y:1.35,xp:3,coin:[3,5],dmg:20,col:0xff3cac,acc:0xd8ff3c,cus:1,boom:0xff3cac},
+ mantide:{hp:34,spd:3,ground:1,r:.55,y:0,xp:2,coin:[2,3],dmg:16,col:0x7a4a1a,acc:0xd8ff3c,cus:1,boom:0xff8800,wy:2.3},
+ sporangio:{hp:62,spd:2.2,r:.72,y:1.35,xp:3,coin:[3,5],dmg:20,col:0xff3cac,acc:0xd8ff3c,cus:1,boom:0xff3cac,wy:1.75},
  sporina:{hp:9,spd:8.5,r:.36,y:.75,xp:1,coin:[0,1],dmg:8,col:0xff3cac,acc:0xffe23a,zig:1,cus:1,boom:0xd8ff3c},
- carnivora:{sk:'linfa',hp:78,spd:0,ground:1,r:.72,y:0,xp:3,coin:[3,5],dmg:12,col:0xff3cac,acc:0xffe23a,shoot:2.3,aim:1,spit:1,my:1.2,cus:1,boom:0x8ad62a,drop:1},
+ carnivora:{sk:'linfa',hp:78,spd:0,ground:1,r:.72,y:0,xp:3,coin:[3,5],dmg:12,col:0xff3cac,acc:0xffe23a,shoot:2.3,aim:1,spit:1,my:1.2,cus:1,boom:0x8ad62a,drop:1,wy:2.4},
  magmite:{hp:48,spd:3.4,ground:1,r:.62,y:0,xp:2,coin:[2,4],dmg:18,col:0x2a1a17,acc:0xff6a00,cus:1,boom:0xff6a00},
  golem:{sk:'meteora',hp:290,spd:1.4,ground:1,r:.95,y:0,xp:6,coin:[6,10],dmg:34,col:0x4a3530,acc:0xff6a00,shoot:3.3,shell:1,ek:'el',my:2.2,armor:1,cus:1,boom:0xff6a00,holdA:[-15,-10]},
  fenice:{hp:42,spd:4.5,r:.6,y:1.7,xp:3,coin:[3,5],dmg:26,col:0xff6a00,acc:0xfff07a,aim:1,cus:1,boom:0xffb000},
@@ -38,27 +38,8 @@ function bxPat(p,z){const L=()=>LANES[rint(0,4)],c=cycle;
 /* materiali per istanza (dissolvenza dello spettro) */
 const bxT=(c,o)=>M(c,Object.assign({transparent:true},o||{}));
 function bxBuild(t,g,b,dk,mid,r,d){
- if(d.fo)return foBuild(t,g,b,dk,r,d);if(d.boss)return bsBuild(t,g,b,dk,mid,r,d);if(d.nuc)return nuBuild(g,r,d);const acc=GL(d.acc);
- if(t==='mantide'){
-  P('box',b,.34,.3,.7,0,.78,-.05,g);const ab=P('sph',b,.48,.4,.95,0,.72,-.68,g);ab.rotation.x=-.25;for(let i=0;i<3;i++)P('box',MS(0x2a3a20),.5-i*.08,.05,.08,0,.86-i*.04,-.45-i*.22,g);
-  r.head=new THREE.Group();r.head.position.set(0,1.12,.36);g.add(r.head);P('oct',b,.46,.3,.36,0,0,0,r.head);for(const s of[-1,1]){P('sph',acc,.15,.17,.15,s*.19,.05,.06,r.head);P('box',dk,.02,.02,.4,s*.08,.18,.12,r.head).rotation.x=-.9}
-  r.arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.2,.95,.28);g.add(a);P('box',b,.08,.08,.46,0,0,.2,a);const f=new THREE.Group();f.position.set(0,0,.42);a.add(f);P('box',GL(0xff3cac),.06,.12,.56,0,-.16,-.12,f).rotation.x=.6;a.userData.f=f;return a});
-  r.legs=[];for(const s of[-1,1])for(const z of[-.25,.15]){const l=new THREE.Group();l.position.set(s*.16,.72,z);g.add(l);P('box',dk,.05,.05,.5,s*.2,-.1,0,l).rotation.z=s*.9;P('box',dk,.04,.5,.04,s*.42,-.42,0,l);r.legs.push(l)}
-  r.wings=[-1,1].map(s=>{const w=P('box',M(0xff8800,{transparent:true,opacity:.8}),.24,.03,.9,s*.14,.95,-.55,g);w.rotation.y=s*.12;return w});
- }else if(t==='sporangio'){
-  r.sac=new THREE.Group();g.add(r.sac);P('sph',b,1.1,1.2,1.1,0,0,0,r.sac);for(let i=0;i<7;i++){const a=i*.9,y=rnd(-.3,.35),rr=Math.sqrt(.3-y*y*.8)*1.02;P('sph',acc,.16,.16,.16,Math.cos(a)*rr,y,Math.sin(a)*rr,r.sac)}
-  P('cone',MS(0x2a3a20),1.25,.36,1.25,0,.66,0,g);for(let i=0;i<5;i++){const a=i*1.257,l=P('box',MS(0x7a4a1a),.3,.04,.62,Math.cos(a)*.62,.6,Math.sin(a)*.62,g);l.rotation.y=-a+Math.PI/2;l.rotation.x=.4}
-  r.ten=[];for(let i=0;i<5;i++){const a=i*1.257+.6,tg=new THREE.Group();tg.position.set(Math.cos(a)*.32,-.5,Math.sin(a)*.32);g.add(tg);P('box',MS(0x2a3a20),.05,.55,.05,0,-.27,0,tg);P('sph',acc,.1,.1,.1,0,-.56,0,tg);r.ten.push(tg)}
- }else if(t==='sporina'){
-  r.core=P('sph',b,.5,.5,.5,0,0,0,g);for(let i=0;i<6;i++){const v=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]][i],c=P('cone',MS(0x2a3a20),.1,.22,.1,v[0]*.3,v[1]*.3,v[2]*.3,g);c.lookAt(v[0],v[1],v[2]);c.rotateX(Math.PI/2)}P('sph',acc,.16,.16,.16,0,.05,.22,g);
- }else if(t==='carnivora'){
-  for(let i=0;i<6;i++){const a=i*1.047,l=P('box',MS(0x2a3a20),.36,.05,.8,Math.cos(a)*.5,.08,Math.sin(a)*.5,g);l.rotation.y=-a+Math.PI/2;l.rotation.x=-.2}
-  r.stem=new THREE.Group();g.add(r.stem);P('cyl',MS(0x7a4a1a),.18,1.1,.18,0,.55,0,r.stem);for(const y of[.4,.8])P('box',MS(0x2a3a20),.4,.04,.16,.18,y,0,r.stem).rotation.z=-.5;
-  r.tur=new THREE.Group();r.tur.position.set(0,1.18,0);r.stem.add(r.tur);P('sph',b,.78,.36,.78,0,-.1,.04,r.tur);P('sph',acc,.6,.16,.6,0,0,.08,r.tur);
-  r.jaw=new THREE.Group();r.jaw.position.set(0,.02,-.28);r.tur.add(r.jaw);P('sph',b,.8,.4,.8,0,.12,.3,r.jaw);P('sph',GL(0xffe23a),.6,.2,.6,0,.06,.3,r.jaw);
-  for(let i=0;i<7;i++){const a=(i/6-.5)*2.4;P('cone',MS(0xffffff),.06,.14,.06,Math.sin(a)*.3,-.02,.3+Math.cos(a)*.3,r.jaw).rotation.x=Math.PI;P('cone',MS(0xffffff),.06,.12,.06,Math.sin(a)*.3,.02,.32+Math.cos(a)*.3,r.tur)}
-  r.bar=new THREE.Group();r.bar.position.set(0,0,.4);r.tur.add(r.bar);r.ch=charge(r.bar,.05);r.ch.material=ADDM(0xd8ff3c);r.mz=.45;
- }else if(t==='magmite'){
+ if(d.fo)return foBuild(t,g,b,dk,r,d);if(d.boss)return bsBuild(t,g,b,dk,mid,r,d);if(d.nuc)return nuBuild(g,r,d);if(SPB[t]){SPB[t].build(g,r);return}const acc=GL(d.acc);
+ if(t==='magmite'){
   r.body=new THREE.Group();g.add(r.body);P('dode',b,1.05,.82,1.05,0,.42,0,r.body);P('dode',MS(0x4a3a3a),.5,.4,.5,.22,.82,-.12,r.body);P('dode',MS(0x4a3a3a),.36,.3,.36,-.25,.78,.05,r.body);
   r.crk=[];for(let i=0;i<6;i++){const a=i*1.047+.3,c=P('box',ADDM(0xff6a00),.05,.36,.05,Math.cos(a)*.5,.42,Math.sin(a)*.5,r.body);c.rotation.z=rnd(-.6,.6);r.crk.push(c)}
   for(const s of[-1,1])P('box',GL(0xffb000),.16,.07,.05,s*.18,.55,.5,r.body);P('box',ADDM(0xff6a00),.3,.05,.05,0,.35,.52,r.body);
@@ -156,14 +137,8 @@ function bxBeh(e,dt,vz,ar){const t=e.type,d=e.d;if(d.fo)return foBeh(e,dt);if(d.
   else if(e.os==='fire'){if(!e.bh&&!dying&&Math.abs(R.x-e.lx)<.8){e.bh=true;hurt(d.dmg);fx.flash(R.x,.8,0,0x00ff9a,2,.2)}if(Math.random()<.6)fx.spark(e.lx+rnd(-.4,.4),.1,rnd(e.z,3),0x00ff9a,1,4);if(e.ot<=0){e.os='idle';e.ot=rnd(1.6,2.4)}}
   return e.os==='idle'?vz:0}
  return vz}
-function bxAnim(e,dt,yy,vz){const t=e.type,r=e.r,m=e.m;e.chg=e.tchg||0;if(e.d.fo)return foAnim(e,dt,yy);if(e.d.boss)return bsAnim(e,dt,yy);if(e.d.nuc)return nuAnim(e,dt,yy);
- if(t==='mantide'){yy+=e.jy||0;const air=e.hopU!=null,crouch=e.tele?.12:0;yy-=crouch;r.legs.forEach((l,j)=>l.rotation.x=air?-.6:Math.sin(e.t*12+j*1.6)*.35);r.arms.forEach((a,j)=>{a.rotation.x=e.tele?-.9:-.2+Math.sin(e.t*3+j)*.15;a.userData.f.rotation.x=e.tele?-1.2:-.2});
-  r.head.rotation.y=Math.sin(e.t*2.2)*.4;r.wings.forEach((w,j)=>w.rotation.z=air?(j?-1:1)*Math.sin(e.t*60)*.5:0);m.rotation.x=air?-.25:0;m.rotation.z=damp(m.rotation.z,clamp(-e.vx*.08,-.4,.4),8,dt)}
- else if(t==='sporangio'){const p=1+.07*Math.sin(e.t*4);r.sac.scale.set(p,2-p,p);r.ten.forEach((g,j)=>{g.rotation.x=Math.sin(e.t*2+j)*.3;g.rotation.z=Math.cos(e.t*1.7+j)*.3});yy+=Math.sin(e.t*1.5)*.15;m.rotation.y+=dt*.4;
-  if(Math.random()<dt*5)FXG.add({x:e.x+rnd(-.5,.5),y:yy-.2,z:e.z+rnd(-.5,.5),vx:rnd(-.3,.3),vy:rnd(-.6,-.2),vz:0,life:1,s0:.1,s1:0,c:CC(Math.random()<.5?0xff3cac:0xd8ff3c),scroll:0});if(e.z>-22&&e.z<-3&&Math.random()<dt*.5)SND.bx('sporePuff',e.x,e.z)}
- else if(t==='sporina'){r.core.scale.setScalar(.5*(1+.2*Math.sin(e.t*16)));m.rotation.y+=dt*8;m.rotation.x+=dt*5;yy+=Math.sin(e.t*7)*.08}
- else if(t==='carnivora'){const tg=Math.atan2(R.x-e.x,-e.z);e.yaw=damp(e.yaw,clamp(tg,-.8,.8),5,dt);r.tur.rotation.y=e.yaw;r.stem.rotation.z=Math.sin(e.t*1.6)*.08;r.stem.rotation.x=Math.sin(e.t*1.2)*.05-e.chg*.15;spr(e.rc,0,260,14,dt);r.jaw.rotation.x=-(.12+e.chg*.7+Math.max(0,e.rc.x)*.5);r.tur.position.z=-Math.max(0,e.rc.x)*.15}
- else if(t==='magmite'){e.sink=damp(e.sink,e.bur?1:0,9,dt);yy-=e.sink*1.25;r.body.rotation.y+=dt*(e.bur?6:1.5);r.body.scale.y=1+.08*Math.sin(e.t*8);r.crk.forEach((c,j)=>c.scale.y=1+.4*Math.sin(e.t*7+j));yy+=Math.abs(Math.sin(e.t*6))*.08*(1-e.sink)}
+function bxAnim(e,dt,yy,vz){const t=e.type,r=e.r,m=e.m;e.chg=e.tchg||0;if(e.d.fo)return foAnim(e,dt,yy);if(e.d.boss)return bsAnim(e,dt,yy);if(e.d.nuc)return nuAnim(e,dt,yy);if(SPB[t])return SPB[t].an(e,dt,yy,vz);
+ if(t==='magmite'){e.sink=damp(e.sink,e.bur?1:0,9,dt);yy-=e.sink*1.25;r.body.rotation.y+=dt*(e.bur?6:1.5);r.body.scale.y=1+.08*Math.sin(e.t*8);r.crk.forEach((c,j)=>c.scale.y=1+.4*Math.sin(e.t*7+j));yy+=Math.abs(Math.sin(e.t*6))*.08*(1-e.sink)}
  else if(t==='golem'){const w=e.t*5.2,mv=e.hold!=null&&e.z>=e.hold?.3:1;r.legs.forEach((l,j)=>l.rotation.x=Math.sin(w+j*Math.PI)*.4*mv);r.arms.forEach((a,j)=>a.rotation.x=-Math.sin(w+j*Math.PI)*.35*mv-e.chg*1.6*(j?0:1));r.tor.rotation.z=Math.sin(w)*.05;yy+=Math.abs(Math.cos(w))*.08*mv;r.core.scale.setScalar(1+.25*Math.sin(e.t*6)+e.chg*.5);spr(e.rc,0,200,12,dt);r.tor.rotation.x=-Math.max(0,e.rc.x)*.06}
  else if(t==='fenice'){const fl=e.fs==='dive'?40:e.fs==='tele'?24:14;r.wings.forEach((w,j)=>w.rotation.z=(j?-1:1)*(Math.sin(e.t*fl)*.55+(e.fs==='dive'?.9:0)));r.body.rotation.x=e.fs==='dive'?.35:e.fs==='tele'?-.3:Math.sin(e.t*3)*.08;r.fl.scale.y=.7+Math.random()*.4+(e.fs==='dive'?.8:0);
   yy+=e.fs==='dive'?0:Math.sin(e.t*3.2)*.18;m.rotation.z=damp(m.rotation.z,clamp(-e.vx*.12,-.7,.7),8,dt);if(Math.random()<dt*14)FXG.add({x:e.x+rnd(-.3,.3),y:yy,z:e.z-.6,vx:0,vy:rnd(.4,1.2),vz:-.5,life:.4,s0:.12,s1:0,c:CC(Math.random()<.5?0xff6a00:0xffb000),scroll:1})}

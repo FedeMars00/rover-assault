@@ -6,6 +6,8 @@
  Gli id delle specie restano quelli vecchi (bestiario). mv(e,dt,vz) = piccoli tocchi alla velocita', media invariata. */
 const FEC={dk:0x2a2522,bk:0x17100e,ru:0x5a3420,rl:0x8a5230,am:0xffb000,ye:0xffe23a,wh:0xf4f0ea,gy:0x524c48,ox:0x3a1a10,red:0xff2a2a,hot:0xff6a00};
 const FE={gm:null,g:0};
+/* creature speciali rifatte: tipo -> {build(g,r), an(e,dt,yy,vz), spawn(e)}; il comportamento resta in src_bestiary.js */
+const SPB={};
 function feGeo(){if(FE.g)return;FE.g=1;GEO.sp6=new THREE.SphereGeometry(.5,7,5);GEO.cn4=new THREE.ConeGeometry(.5,1,4);GEO.tb5=new THREE.CylinderGeometry(.5,.5,1,5);GEO.tp6=new THREE.CylinderGeometry(.36,.5,1,6);
  FE.gm=new THREE.MeshBasicMaterial({vertexColors:true});FE.gm.color.setScalar(1.25);FE.gm.userData.vcb=1}
 /* lamiera piatta ritagliata: punti [x, z], spessore verso il basso */
