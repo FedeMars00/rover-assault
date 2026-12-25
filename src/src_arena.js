@@ -484,24 +484,32 @@ function bsBuild(t,g0,b,dk,mid,r,d){const pl=+t.slice(4),acc=GL(d.acc).clone(),g
   for(let k=0;k<12;k++){const a=k*Math.PI/6,t=P('cone',k%2?steel:MS(0x5a5f68),.2,.42,.2,Math.cos(a)*1.0,.14,Math.sin(a)*1.0,r.cut);t.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);P('cone',GL(0xffb000),.08,.12,.08,Math.cos(a)*1.08,.36,Math.sin(a)*1.08,r.cut).rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}
   for(let k=0;k<6;k++){const a=k*Math.PI/3+.5;P('cone',steel,.14,.3,.14,Math.cos(a)*.5,.1,Math.sin(a)*.5,r.cut).rotation.set(Math.sin(a)*.8,0,-Math.cos(a)*.8)}}
  else if(pl===1){
-  /* Candore: bipiramide esagonale di ghiaccio sospesa, fatta di 12 petali (6 sopra, 6 sotto) che si aprono come un loto
-     scoprendo le facce interne luminose e il nucleo. r.pet = [{p,s}] petali, r.op apertura 0..1, r.body corpo (gira), r.orb aureola di schegge,
-     r.base schegge che girano a terra, r.coreH luce SG del nucleo (in SG.ext) */
-  const H=1.6,R=1.25,c=Math.cos(Math.PI/6)*R,sn=Math.sin(Math.PI/6)*R;
-  if(!GEO.serO){const T=[0,H,0],C=[0,0,0],P0=[c,0,-sn],P1=[c,0,sn],mk=(tris,low)=>{const a=[];for(const t of tris){const q=low?[t[0],t[2],t[1]]:t;for(const v of q)a.push(v[0],low&&v===T?-H:v[1],v[2])}
-    const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g2.computeVertexNormals();return g2};
-   GEO.serO=mk([[T,P1,P0]],0);GEO.serOl=mk([[T,P1,P0]],1);GEO.serI=mk([[T,P0,C],[T,C,P1],[C,P0,P1]],0);GEO.serIl=mk([[T,P0,C],[T,C,P1],[C,P0,P1]],1)}
+  /* Candore (rifatto nella 4.2.0, richiesta utente: niente bipiramide, troppo simile a un angelo di Evangelion): dodici lastre di vetro spesse, storte e scheggiate,
+     strette attorno a cio' che resta di un rover col faro ancora acceso; la luce esce dalle fessure. r.pet = [{p,s}] lastre (p si allontana verso +x locale quando
+     si apre, s=1 le sei alte vicine al rover, s=-1 le sei basse fuori), r.op apertura 0..1, r.body corpo (gira), r.orb corona spezzata di schegge,
+     r.base schegge che girano a terra, r.core faro, r.coreH luce SG del faro (in SG.ext). Tre forme di lastra condivise: restano istanziate */
+  const H=1.6;
+  if(!GEO.cndO){GEO.cndO=[];GEO.cndI=[];
+   for(const q of[[[-.5,-.5],[.38,-.5],[.5,-.3],[.44,.28],[.12,.5],[-.36,.4]],[[-.42,-.5],[.5,-.42],[.4,.12],[.5,.36],[-.06,.5],[-.5,.2]],[[-.5,-.34],[-.2,-.5],[.5,-.5],[.46,.44],[.2,.34],[-.3,.5]]]){
+    const O=[],I=[],n=q.length,v=(A,x,p)=>A.push(x,p[1],-p[0]);/* faccia fuori +x, appena sfaccettata; dentro e bordi nello stesso pezzo luminoso */
+    for(let k=0;k<n;k++){const a=q[k],b2=q[(k+1)%n],c0=[.08,-.05],m=.68;v(O,m,c0);v(O,.5,a);v(O,.5,b2);v(I,-.5,c0);v(I,-.5,b2);v(I,-.5,a);v(I,.5,a);v(I,-.5,a);v(I,-.5,b2);v(I,.5,a);v(I,-.5,b2);v(I,.5,b2)}
+    for(const[A,L] of[[O,GEO.cndO],[I,GEO.cndI]]){const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(A,3));g2.computeVertexNormals();L.push(g2)}}}
   r.body=new THREE.Group();r.body.position.y=2.6;g.add(r.body);r.op=0;r.spin=0;
-  const pale=MS(0xe6f6ff),deep=MS(0x2f62c0),inn=GL(0x7a5cff);
-  r.pet=[];for(let i=0;i<6;i++)for(const sd of[1,-1]){const pv=new THREE.Group();pv.rotation.y=i*Math.PI/3;r.body.add(pv);const p=new THREE.Group();pv.add(p);
-   const om=sd>0?(i%2?pale:b):(i%2?b:deep),o=new THREE.Mesh(sd>0?GEO.serO:GEO.serOl,om),n2=new THREE.Mesh(sd>0?GEO.serI:GEO.serIl,inn);o.castShadow=true;p.add(o);p.add(n2);r.pet.push({p,s:sd})}
-  r.core=P('ico',acc,.62,.62,.62,0,0,0,r.body);P('ico',GL(0xffffff),.3,.3,.3,0,0,0,r.body);
-  for(const sd of[1,-1])P('oct',GL(0xdff6ff),.12,.5,.12,0,sd*(H+.35),0,r.body);
-  r.orb=new THREE.Group();r.orb.position.y=H+.95;r.body.add(r.orb);P('tor',MS(0xdff6ff),2.1,2.1,1.2,0,0,0,r.orb).rotation.x=Math.PI/2;
-  for(let k=0;k<8;k++){const a=k*Math.PI/4;P('oct',k%2?GL(0x9ff3ff):MS(0xe6f6ff),.16,.42,.16,Math.cos(a)*1.05,0,Math.sin(a)*1.05,r.orb)}
+  const pale=MS(0xcfe2f0),mid=MS(0x2a5cb8),deep=MS(0x14305e),inn=MC.cndE||(MC.cndE=new THREE.MeshBasicMaterial({color:0x9ff3ff}));/* vetro blu scuro con dentro e bordi azzurri, senza bagliore: si legge sul suolo bianco */
+  /* lastre: [larghezza, altezza, spessore, raggio, y, inclinazione, giro] */
+  const UP=[[.9,.95,.24,.86,1.2,.12,.1],[1.1,1.9,.3,.8,.02,-.13,-.2],[.9,2.9,.22,.7,.42,.07,.1],[1.14,2.1,.32,.82,.1,.17,-.12],[.96,2.65,.26,.76,.36,-.08,.22],[.9,1.75,.28,.78,-.06,.14,-.16]],
+   LO=[[.95,.8,.3,1.1,-1,-.2,.2],[.92,1.7,.26,1.08,-.5,.12,-.14],[1.2,1.1,.34,1.2,-.84,-.1,.1],[1,1.5,.28,1.12,-.62,.22,.24],[1.18,1.25,.32,1.18,-.78,-.16,-.22],[.8,.95,.26,1.06,-.92,.08,.12]];
+  r.pet=[];for(let i=0;i<6;i++)for(const sd of[1,-1]){const L=(sd>0?UP:LO)[i],pv=new THREE.Group();pv.rotation.y=i*Math.PI/3+(sd<0?Math.PI/6:0);r.body.add(pv);const p=new THREE.Group();pv.add(p);
+   const q=new THREE.Group();q.position.set(L[3],L[4],0);q.rotation.set(L[5],L[6],-L[5]*.7);q.scale.set(L[2],L[1],L[0]);p.add(q);const k=(i+(sd<0?1:0))%3;
+   const o=new THREE.Mesh(GEO.cndO[k],sd>0?[b,mid,deep,mid,deep,b][i]:[deep,mid,deep,b,mid,deep][i]),n2=new THREE.Mesh(GEO.cndI[k],inn);o.castShadow=true;q.add(o);q.add(n2);r.pet.push({p,s:sd})}
+  /* il rover dentro: scafo, cingoli, torretta mozza e il faro (r.core) */
+  {const dk=MS(0x1a2436),gr=MS(0x6a8ab0),rv=new THREE.Group();rv.position.set(-.08,-.5,0);rv.rotation.y=Math.PI/2;rv.scale.setScalar(1.3);r.body.add(rv);/* guarda verso la fessura piu' larga (lastra 0) */P('box',gr,.62,.3,.86,0,0,0,rv);for(const sd of[-1,1])P('box',dk,.17,.3,.98,sd*.38,-.12,0,rv);P('box',gr,.42,.24,.42,0,.27,-.06,rv).rotation.z=.12;P('box',dk,.09,.09,.42,.05,.3,.3,rv).rotation.x=.5}
+  r.core=P('ico',acc,.5,.5,.5,.42,-.12,0,r.body);P('ico',GL(0xffffff),.3,.3,.3,.48,-.12,0,r.body);
+  r.orb=new THREE.Group();r.orb.position.y=H+.75;r.orb.rotation.z=.14;r.body.add(r.orb);
+  for(let k=0;k<7;k++){const a=k*.72,q=P('box',k%2?GL(0x9ff3ff):pale,.3+.1*(k%3),.1,.16,Math.cos(a)*1.02,.06*Math.sin(k*2.3),Math.sin(a)*1.02,r.orb);q.rotation.set(.3*Math.sin(k),-a+Math.PI/2,.25*Math.cos(k*1.7))}
   r.base=new THREE.Group();r.base.position.y=.35;g.add(r.base);P('cyl6',ADDM(0x2a5a8a),3.2,.03,3.2,0,-.3,0,r.base);
   for(let k=0;k<6;k++){const a=k*Math.PI/3;P('oct',k%2?MS(0x9fd0f0):MS(0xe6f6ff),.3,.8,.3,Math.cos(a)*1.7,0,Math.sin(a)*1.7,r.base).rotation.z=.25}
-  r.coreH=esHalo(r.body,0x9ff3ff,.6,1.9,1.9,1.9,0,0,0,0);r.coreH.userData.i=.05;delete r.body.userData.sgl;SG.ext.push(r.coreH)}
+  r.coreH=esHalo(r.body,0x9ff3ff,.6,2.1,2.1,2.1,.7,-.05,0,0);r.coreH.userData.i=.05;delete r.body.userData.sgl;SG.ext.push(r.coreH)}
  else if(pl===2){
   /* Strangoliana: polpo vegetale nella palude. r.mant mantello a bulbo di foglie (respira, si gonfia), r.eye occhio a fessura con palpebre di foglia
      (r.lids), r.siph sifone, r.ten 8 fruste di liana (catene di 7 segmenti con foglie e ventose rosa), r.core occhio luminoso */
@@ -847,15 +855,15 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(b&&b.sdy)yy
   if(gr){const w=r.cut.matrixWorld.elements;if(Math.random()<dt*45){const a=rnd(0,6.28),rd=rnd(2.6,3.8),dx=Math.cos(a)*rd,dy=Math.sin(a)*rd*.7;SG.add({x:w[12]+dx,y:Math.max(.3,w[13]+dy),z:w[14]+2,vx:-dx/.3,vy:-dy/.3,vz:-6.6,life:.3,s0:.05,s1:.02,c:CC(Math.random()<.5?0xffb000:0xc47a40),k:1,scroll:0})}
    if(Math.random()<dt*14)fx.smoke(R.x+rnd(-1.5,1.5),.2,rnd(-3,-8),PL.dust,1,.5,{vx:(e.x-R.x)*.8,vz:-7,vy:.4,life:.6,scroll:0})}
   else if(Math.random()<dt*3)fx.smoke(e.x+rnd(-1.4,1.4),rnd(1.5,3.5),e.z+rnd(-.5,.5),PL.dust,1,.4,{vy:-1.2,life:.8,scroll:0})}
- else if(b.pl===1){/* Candore: si apre a loto per i raggi (petali in fuori e inclinati), ruota per il bullet hell, resta chiuso per evocare */
+ else if(b.pl===1){/* Candore: le lastre si scostano per i raggi e scoprono il rover, ruota per il bullet hell, resta chiuso per evocare */
   if(b.st==='enter'&&b.iq){/* ingresso cinematico (niIntro): petali in volo b.pa, apertura b.iop, nucleo b.icore/b.ich, base b.ibase, aureola b.iorb */e.m.visible=!!b.ivis;const o=b.iop,t=b.ct;
-   for(let k=0;k<12;k++){const q=r.pet[k],a=b.pa&&b.pa[k];let x=o*1.4,y=q.s*o*.3,z=0,rx=q.s*o*.25,ry=0,rz=-q.s*o*1.15,sc=1;
+   for(let k=0;k<12;k++){const q=r.pet[k],a=b.pa&&b.pa[k];let x=o*1.15,y=q.s*o*.35,z=0,rx=q.s*o*.12,ry=0,rz=-q.s*o*.3,sc=1;
     if(a){const u=(t-a.t0)/a.d;if(u<=0)sc=.001;else if(u<1){const f=1-E.outC(u);x+=a.x*f;y+=a.y*f;z+=a.z*f;rx+=a.rx*f;ry+=a.ry*f;rz+=a.rz*f;sc=Math.min(1,u*2.5)}}
     q.p.position.set(x,y,z);q.p.rotation.set(rx,ry,rz);q.p.scale.setScalar(Math.max(.001,sc))}
    r.op=o;r.core.scale.setScalar(Math.max(.001,(.2+b.icore)*(1+.15*Math.sin(e.t*8))));r.coreH.userData.i=b.ich;r.body.rotation.y+=dt*b.ispin;r.body.position.y=2.6+Math.sin(e.t*1.3)*.12*b.ibob;r.body.rotation.z=Math.sin(e.t*.7)*.05;
    r.orb.scale.setScalar(Math.max(.001,b.iorb));r.orb.rotation.y-=dt*(.6+b.ispin*.5);r.base.scale.setScalar(Math.max(.001,b.ibase));r.base.rotation.y+=dt*(.2+b.ispin*.1);return yy}
   const tele=b.st==='tele',bm=b.atk==='beam',tgt=bm&&(tele||(b.st==='rec'&&b.tt>.35))?1:b.spin>0?.22:b.atk==='summon'&&tele?.1:0;
-  r.op=damp(r.op,tgt,tgt>r.op?(tele?3:6):4.5,dt);const o=r.op;for(const q of r.pet){q.p.position.set(o*1.4,q.s*o*.3,0);q.p.rotation.set(q.s*o*.25,0,-q.s*o*1.15)}r.core.scale.setScalar((.45+o*.75)*(1+.15*Math.sin(e.t*8)));
+  r.op=damp(r.op,tgt,tgt>r.op?(tele?3:6):4.5,dt);const o=r.op;for(const q of r.pet){q.p.position.set(o*1.15,q.s*o*.35,0);q.p.rotation.set(q.s*o*.12,0,-q.s*o*.3)}r.core.scale.setScalar((.45+o*.75)*(1+.15*Math.sin(e.t*8)));
   if(b.spin>0){b.spin-=dt;r.spin=damp(r.spin,ph2?9:6.5,4,dt)}else r.spin=damp(r.spin,.45,2,dt);r.body.rotation.y+=dt*r.spin;
   r.body.position.y=2.6+Math.sin(e.t*1.3)*.12;r.body.rotation.z=Math.sin(e.t*.7)*.05;r.orb.rotation.y-=dt*(1.1+r.spin*.35);r.base.rotation.y+=dt*(.35+r.spin*.08);
   r.coreH.userData.i=.04+o*.8+(tele&&bm?c*.5:0)+(b.spin>0?.25:0);

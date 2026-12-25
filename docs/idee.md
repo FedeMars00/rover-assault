@@ -10,6 +10,3 @@ Ispirazione: The Binding of Isaac. Tutti partono sempre dal primo pianeta e attr
 
 ## Corsa del giorno
 Una corsa uguale per tutti, che cambia ogni giorno, con classifica Game Center. Proposta di Claude, l'utente non ha ancora deciso.
-
-## Aspetto di Candore (proposta di Claude, in attesa di risposta)
-Da chiuso e' una doppia piramide di cristallo che spara raggi: somiglia troppo a Ramiel di Evangelion. Proposta: lastre di vetro spesse e storte impilate attorno a quello che resta del rover, col faro acceso dentro, raggi dalle fessure, attacchi invariati.
