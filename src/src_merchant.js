@@ -17,7 +17,7 @@ Object.assign(ICON,{
 /* Battute di Zarko. Segnaposto: {boss} {zona} {pianeta} {arma} {armatura} {giro} {essenze} {manca} {nemici} {oggetto}.
    Ogni elenco e' una scelta casuale che evita le ultime frasi dette (zPick). */
 const ZK={
- first:['Benvenuto a bordo del Ciringhito! Sono Zarko. Vengo da lontano: un altro universo, per capirci. Tocca un oggetto e te lo metto sul bancone.',
+ first:['Benvenuto a bordo dell’Astringuito! Sono Zarko. Vengo da lontano: un altro universo, per capirci. Tocca un oggetto e te lo metto sul bancone.',
   'Le scorte, come lo scudo, valgono fino alla prossima sosta. Gli oggetti ti restano fino alla fine della corsa.',
   'Più spendi, più sconto ti faccio. Lo so: sono troppo buono per questo mestiere.'],
  /* prima sosta su ogni pianeta: cosa aspettarsi dai nemici del posto */
@@ -79,7 +79,7 @@ const ZK={
  maxW:['La tua {arma} è al massimo. Più di così serve solo una buona mira.','{arma} al Lv.10: un’opera d’arte. Peccato non avertela venduta io.'],
  onlyBlaster:['Ancora col blaster? Ti voglio bene, ma passa dall’armeria.','Il blaster è un classico. Anche le fionde lo erano.'],
  imp:['Senti quel ronzio? In fondo alla strada {boss} si mette l’aureola. Rossa. Non è mai un buon segno.','Il finale è vicino: il boss torna più cattivo, più grosso e con un anello che pulsa sulla testa. Preparati bene.'],
- impRoute:['C’è {boss} in fondo alla strada. Battilo e si va al prossimo pianeta. Io arrivo prima di te, come sempre.','Dopo {boss} c’è la nube. Ti porterà via quasi tutto. Spendi adesso, da retta a me.'],
+ impRoute:['Batti il boss asceso e ti si apre la rotta per il prossimo pianeta. Ma prima riparati: i rottami non comprano niente.'],
  impWin:['L’hai fatto. L’aureola si è spenta e il cielo è tornato del suo colore. Quasi.','Boss asceso a terra! Ho sentito l’onda d’urto fin qui: mi sono caduti tre bicchieri.'],
  fin:['L’hai spento. O acceso: dipende da che parte guardi. I pianeti hanno già ricominciato a brillare. Piano.','Potevi andartene, sai? Avevo anche un passaggio da venderti. Buono. Non l’hai nemmeno guardato.'],
  impNew:['Nuova rotta aperta! Ti seguo col chiosco, come sempre: dove vai tu, si vende.'],
@@ -166,7 +166,7 @@ const ZK={
   'Ho un concorrente su Augura. Vende le stesse cose al doppio. Lui però è un’ombra: non lo vede nessuno.','Lucido questo bicchiere da tre anni. Un giorno ci verserò qualcosa.',
   'Il mio motto: chi spende sorride, chi risparmia… risparmia. Anche quello va bene.','Lo sai che le mie scaglie cambiano colore quando faccio un affare? Guarda bene. Visto? No? Compra qualcosa.',
   'Questa nave ha quattro motori, un alambicco e un mercante. In ordine di importanza: l’alambicco.','Non dormo mai. Dormire costa ore, e le ore costano essenze.','Non sono di queste parti. E per ‘parti’ intendo universo.',
-  'La mia nave, il Ciringhito, sente dove qualcuno ha bisogno di comprare. Poi ci va. Io mi limito a salire.',
+  'La mia nave, l’Astringuito, sente dove qualcuno ha bisogno di comprare. Poi ci va. Io mi limito a salire.',
   'Stelle che guardano, rover che si spengono... Brutta storia. Non è la mia: io vendo.',
   'Paperelle, ombrellini, cactus: se ti chiedi cosa c’entrano con questa galassia, niente. Li porto io.',
   'Prima di te ne ho serviti dieci. Bravi clienti. Compravano sempre troppo, o sempre la stessa cosa.',
@@ -196,7 +196,7 @@ function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>
  if(!SV.zpl[P]){SV.zpl[P]=1;return[ZK.plFirst[P],'wave',[zPick(ZK.tip[P])]]}
  if(arena&&arena.bd===2&&impCyc())return[zPick(ZS.fin?ZK.fin:ZS.newP===P?ZK.impNew:ZK.impWin),'laugh']
  if(arena&&arena.bd===2&&Math.random()<.85)return[zPick(ZK.boss[P]),'laugh']
- if(ptLeft()===1&&Math.random()<.6)return[zPick(P<PLANETS.length-1?ZK.impRoute:ZK.imp),'think']
+ if(ptLeft()===1&&Math.random()<.8)return[zPick(P===SV.planets-1&&SV.planets<PLANETS.length&&Math.random()<.5?ZK.impRoute:ZK.imp),'think']
  if(own.length&&own.every(k=>broken(k)))return[zPick(ZK.dry),'sad']
  if(hp<maxHP()*.18)return[zPick(ZK.crit),'sad']
  if(cur&&SV.sel!=='drone'&&broken(SV.sel))return[zPick(ZK.dryCur),'think']

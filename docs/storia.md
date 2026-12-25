@@ -2,17 +2,21 @@
 Vale su ogni testo del gioco. Si racconta a pezzi: inizio e finale (`src/src_story.js`), pianeti (`PLORE`), boss e nemici (`BXI`, `SPEC`), scocche dei rover (`ARMORS.lore`), frasi degli oggetti (`q`), Zarko (`ZK`), ingresso di Numen (`VSI`). Tono: poche parole, malinconico, mai spiegare tutto. Ispirazioni solo come atmosfera.
 
 - **Il mondo lontano**: una civilta' di un altro sistema della stessa galassia si spegne perche' ha consumato troppa essenza (non per inquinamento). Ha costruito rover con dentro un pezzo del proprio istinto e li ha mandati a cercarne altra.
-- **I dieci prima**: il 2 (scocca Rottamaia), 3 (Simbionte), 5 (Boreale), 6 (Fucina, evoluto troppo), 10 (Veglia, l'unico arrivato a Augura) si sono fermati: le loro scocche sono i rover dell'hangar. 4 = Divoraferro (troppa essenza), 7 = Serafino di Cristallo (solo luce). 8 = solo buio (si trova nel Cuore nero; la luce ciano nel petto del Carceriere). 9 = Scatola nera. 1 = lo cercava il Drone orfano.
-- **Undici** (sigla RA-11): il protagonista. Non e' il prescelto, e' il prossimo. Agisce per istinto, non per missione. Trova l'equilibrio per fortuna, progetto migliore e merito del giocatore.
-- **Boss nati dal posto**: Strangoliana (pianta che ha bevuto essenza), Caldera (ultimo drago di un popolo sparito, tenuto in vita dal pianeta). I boss tornano perche' l'essenza rigenera echi, ogni volta un po' diversi.
+- **I rover prima**: dieci, arrivati e caduti. NIENTE numeri per loro (richiesta utente): cadendo hanno perso il numero e hanno preso un nome nuovo.
+- **OGNI boss di pianeta e' un rover caduto** (richiesta utente), con la sua causa: Robigo = fame di essenza (mangia, si allunga, ricomincia: perso in un ciclo); Manes = troppa luce; Persona = troppe evoluzioni, fino a diventare organico; Favilla = il buio, i patti. I nomi saranno soprannomi parlanti, scelti dall'utente uno alla volta (in corso; nel gioco ci sono ancora Divoraferro, Serafino di Cristallo, Strangoliana, Caldera).
+- **Armature** (richiesta utente): vengono dai pianeti, cioe' dai rover caduti: sono quello che il boss di quel pianeta era prima. Veglia (Augura) non puo' venire da un rover caduto: frammenti di Numen (idea di Claude, da confermare).
+- **RA-11**: il protagonista. Non e' il prescelto, e' il prossimo. Agisce per istinto. Trova l'equilibrio per fortuna, progetto migliore e merito del giocatore.
+- I boss tornano perche' l'essenza rigenera echi, ogni volta un po' diversi.
+- Le corse perse sono rover caduti: la corsa dopo si ritrova il proprio per strada (`rkMine`).
 - **Essenza**: energia neutra. Luce (santuario), buio (patto) e neutro sono modi di usarla.
 - **Numen**: una stella, non governa l'essenza: la tiene in equilibrio per istinto. Ha attirato i rover senza volerlo. Si vede in cielo su ogni pianeta, ogni volta piu' vicina (`SKYE`); da Persona si vede l'occhio. Le creature di Augura sono i suoi sguardi. Non parla mai: quello che si legge e' narrazione. Scende per curiosita', non per odio; non decide, il conflitto parte.
 - **Augura**: l'oceano dove scende tutta l'essenza della galassia. Lilla, MAI rosso; le fontane di luce (`umJet`) sono sfoghi animati che finiscono in una stella a quattro punte, MAI verdi, mai croci. Numen sconfitta = enorme stella ciano a quattro punte.
-- **Finale**: Undici non prende il posto di Numen, rompe il ciclo. L'essenza scorre verso casa, i pianeti si riaccendono, lui potrebbe tornare e invece resta: le corse ripetute sono il suo sacrificio. A casa non sapranno mai chi ringraziare.
-- **Zarko**: viene da un altro universo e non c'entra nulla con questa storia. La sua nave, il Ciringhito, sente dove c'e' un affare. Porta lui gli oggetti buffi (paperelle, ombrellini, cactus). Neutrale, caotico, istinto = vendere. Non si sa da dove venga ne' cosa faccia con le essenze.
+- **Finale**: il ciclo si rompe, l'essenza scorre verso casa, i pianeti si riaccendono. Che il rover resta NON si dice (richiesta utente): si vede e basta, nell'ultima scena col motore acceso. Mai scrivere che potrebbe tornare.
+- **Zarko**: viene da un altro universo e non c'entra nulla con questa storia. La sua nave, il Astringuito, sente dove c'e' un affare. Porta lui gli oggetti buffi (paperelle, ombrellini, cactus). Neutrale, caotico, istinto = vendere. Non si sa da dove venga ne' cosa faccia con le essenze.
 
-- **Nomi** (scelti dall'utente, latino e mito romano): sistema **Cardo** (il cardine attorno a cui gira tutto), **Robigo** (dio della ruggine), **Manes** (spiriti degli antenati), **Persona** (la maschera), **Favilla**, **Augura** (dagli auguri, che leggevano il cielo: qui e' il cielo che guarda te), **Numen** (la presenza divina, maschile, in inglese "it"). I nomi degli altri boss sono ancora da scegliere.
-- **Corsa persa** = un rover caduto: la corsa dopo lo si ritrova per strada.
+- **Nomi** (scelti dall'utente, latino e mito romano): sistema **Cardo** (il cardine attorno a cui gira tutto), **Robigo** (dio della ruggine), **Manes** (spiriti degli antenati), **Persona** (la maschera), **Favilla**, **Augura** (dagli auguri, che leggevano il cielo: qui e' il cielo che guarda te), **Numen** (la presenza divina, maschile, in inglese "it"). 
+
+- **Idee di Claude**: vanno sempre segnalate come tali e approvate dall'utente prima di entrare nella storia.
 
 ## Scene di inizio e finale
 `STL` (testi IT/EN), `STD` (disegni su canvas 180x320, 20 fps, 3D fermo con `STO.on`), un tocco avanza, SALTA chiude. Una volta sola: `SV.sto` bit 1 (dopo il tocco sul titolo) e bit 2 (sopra il resoconto della corsa vinta su Augura). Si riaprono da Opzioni (STORIA: INIZIO; STORIA: FINALE solo se gia' visto o in copia dev). Con `navigator.webdriver` non partono da sole, salvo `window.__sto=1`. Prove: `__cg.sto(k)`, `__cg.stoI(i)`, `window.__stT`.

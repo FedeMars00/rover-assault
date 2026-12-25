@@ -8,7 +8,6 @@ const PTK={
  mini:{n:['Guardiano','Guardian'],h:['fumo all’orizzonte','smoke on the horizon']},
  arena:{n:['Arena','Arena'],h:['mura in lontananza','walls in the distance']},
  boss:{n:['Boss','Boss'],h:['','']},zarko:{n:['Zarko','Zarko'],h:['','']},
- stiva:{n:['Stiva di Zarko','Zarko’s Hold'],h:['un profumo di olio e cocktail','a whiff of oil and cocktails']},
  segreta:{n:['Zona segreta','Secret zone'],h:['','']}};
 /* passaggi: due tipi adatti a ogni pianeta */
 const PTPS={tunnel:['Galleria buia','Dark Tunnel'],ponte:['Ponte che crolla','Crumbling Bridge'],canyon:['Gola stretta','Narrow Gorge']};
@@ -22,27 +21,25 @@ const ptSt=()=>run&&run.sg?run.sg[run.si]:null,ptNx=()=>run&&run.sg?run.sg[run.s
 /* percentuale di strada fatta: 100 solo a corsa vinta */
 function ptPct(r,win){if(!r||!r.sg)return 0;if(win)return 100;const s=r.sg[Math.min(r.si||0,r.sg.length-1)];let f=0;if(r===run&&s)f=phase==='run'?clamp(phaseT/Math.max(8,PT.k==='passo'?18:runLen),0,1):phase==='arena'?(arena&&arena.bd?.3+.7*(1-AR.bhp):.15):1;return Math.min(99,Math.round(100*(s.n+f*(s.k==='zarko'?0:1))/r.sN))}
 const ptBest=i=>Math.max(SV.bp&&SV.bp[i]||0,SV.imp&&SV.imp[i]?100:Math.min(95,(SV.best[i]||0)*20));
-/* 4.0.0 (richiesta utente): una corsa attraversa i cinque pianeti, quindi ogni pianeta e' corto: 3-4 tappe piu' il boss in fondo. La prima e' sempre una strada (armeria),
-   almeno una da' un oggetto, mai due uguali di fila. Una sosta da Zarko, un bivio (a volte due) */
-const PTC=[1.6,1.8,1.8,2,2];/* livello di difficolta' raggiunto davanti al boss, per pianeta */
-function ptNew(){const pl=SV.planet,nov=!SV.tut||SV.tut<2&&!(SV.runs>2),N=nov?4:rint(4,5),b1=N-1,W={strada:1.1,mini:1,passo:1,caccia:.7,arena:1.1,agguato:.9};
- const dr=no=>{const ks=Object.keys(W).filter(k=>!no.includes(k));let s=0;for(const k of ks)s+=W[k];let r=Math.random()*s;for(const k of ks)if((r-=W[k])<0)return k;return ks[0]};
- let best=null;for(let t=0;t<40&&!best;t++){const A=['strada'];while(A.length<N-1)A.push(dr([A[A.length-1]].concat(A.filter(k=>k!=='strada'))));if(A.some(k=>k==='mini'||k==='caccia'||k==='arena')&&A[N-2]!=='arena')best=A}
- best=best||['strada','mini','passo'];best.length=N-1;best.push('boss');
+/* estrazione: 9-11 tappe con 3 boss, piu' 2-3 soste da Zarko. Mai due tappe uguali di fila; il primo boss e' tra la 2a e la 4a */
+function ptNew(){const N=rint(9,11),pl=SV.planet,L=new Array(N).fill(null),nov=!SV.tut||SV.tut<2&&!(SV.runs>2);
+ const b1=nov?1:rint(1,3),b2=rint(b1+3,N-3);L[b1]='boss';L[b2]='boss';L[N-1]='boss';
+ const free=[];for(let i=0;i<N;i++)if(!L[i])free.push(i);const bag=['mini','caccia','passo','strada'];const extra={strada:1.5,mini:.8,passo:1,caccia:.55,arena:1.1,agguato:.9};
+ if(Math.random()<.7)bag.push('arena');while(bag.length<free.length){const ks=Object.keys(extra);let s=0;const w=k=>extra[k]/(1+2*bag.filter(q=>q===k).length);for(const k of ks)s+=w(k);let r=Math.random()*s;for(const k of ks)if((r-=w(k))<0){bag.push(k);break}}
+ /* la prima strada (con l'armeria) sempre prima del primo boss; le tappe forti mai prima di lei */
+ let best=null,bs=1e9;for(let t=0;t<60;t++){const b=bag.slice().sort(()=>Math.random()-.5),A=L.slice();free.forEach((i,j)=>A[i]=b[j]);let bad=0;for(let i=1;i<N;i++)if(A[i]===A[i-1])bad+=4;
+  const fs=A.indexOf('strada');if(fs>b1)bad+=20;for(let i=0;i<b1;i++)if(i<fs&&(A[i]==='mini'||A[i]==='caccia'))bad+=6;if(A[0]==='arena')bad+=6;if(nov&&A[0]!=='strada')bad+=30;for(let i=1;i<N;i++)if(A[i]==='arena'&&A[i-1]==='boss')bad+=1;if(bad<bs){bs=bad;best=A;if(!bad)break}}
  const nz=WVAR[pl].length;let z=rint(0,nz-1),pz=null;const sg=best.map((k,n)=>{if(n>0&&k!=='boss'&&Math.random()<.72||n===0){let q;do q=rint(0,nz-1);while(q===z&&n>0);z=q}const s={k,n,z};if(k==='passo'){const o=PTPL[pl].filter(q=>q!==pz);s.u=pick(o);pz=s.u}return s});
- if(Math.random()<.5&&!sg.some(s=>s.z>=4)){const s=pick(sg.slice(1));s.z=rint(4,nz-1)}
- /* bivi: sempre uno, a volte due, mai davanti al boss. A volte un lato e' la stiva di Zarko (si spendono i nuclei): piu' probabile se non si vede da un po'; a volte e' una zona segreta coi punti interrogativi */
- const fk=[];for(let i=1;i<N-1;i++)if(i>1||!nov)fk.push(i);rgMix(fk);const mk=(i,not)=>{const s=sg[i],pr=sg[i-1].k,nx=(sg[i+1]||{}).k,o=['strada','mini','caccia','passo','arena','agguato'].filter(k=>k!==s.k&&k!==pr&&k!==nx&&!not.includes(k));let q;do q=rint(0,nz-1);while(q===s.z);const k=pick(o),a={k,z:q};if(k==='passo')a.u=pick(PTPL[pl]);return a};
- for(const i of fk.slice(0,Math.random()<.25?2:1))sg[i].alt=mk(i,[]);
- {const f=sg.find(s=>s.alt);if(f){const L=rkLocked(),can=L.length&&(SV.nu||0)>=Math.min(...L.map(k=>RKU[k])),p=.25+.2*(SV.skN||0);if(can&&Math.random()<p){f.alt={k:'stiva',z:f.z};SV.skN=0}else{if(can)SV.skN=(SV.skN||0)+1;if(Math.random()<.3)f.alt={k:'segreta',z:f.alt.z,q:1}}
-  /* contro la stiva o i punti interrogativi, l'altro lato puo' essere a sua volta misterioso */if(f.alt.k==='stiva'&&Math.random()<.35){f.k='segreta';f.q=1}}}
- /* Zarko: una sosta, dopo almeno una tappa e mai davanti a un bivio */
- {const can=[];for(let i=1;i<N;i++)if(!sg[i].alt)can.push(i);const i=can.length?pick(can.length>1?can.filter(q=>q>1):can):N-1;sg.splice(i,0,{k:'zarko',n:i,z:sg[i-1].z})}
- run.sg=sg;run.sN=N;run.si=0;run.sx=Math.random()<.3?1:0;/* sx: in questa corsa c'e' un ingresso nascosto */
+ if(!sg.some(s=>s.z>=4)){const s=pick(sg.slice(1));s.z=rint(4,nz-1)}
+ /* bivi: 1-2, mai davanti a un boss */
+ const fk=[];for(let i=1;i<N;i++)if(sg[i].k!=='boss'&&i>0&&(i>1||!nov))fk.push(i);fk.sort(()=>Math.random()-.5);for(const i of fk.slice(0,rint(1,2))){const s=sg[i],pr=sg[i-1].k,nx=(sg[i+1]||{}).k,o=['strada','mini','caccia','passo','arena','agguato'].filter(k=>k!==s.k&&k!==pr&&k!==nx);let q;do q=rint(0,nz-1);while(q===s.z);const k=pick(o);s.alt={k,z:q};if(k==='passo')s.alt.u=pick(PTPL[pl])}
+ /* Zarko: 2-3 soste lontane tra loro, mai subito dopo la partenza ne' dopo il finale; la prima dopo che si e' raccolto qualcosa */
+ const nZ=rint(2,3),at=[],can=[];for(let i=2;i<N;i++)can.push(i);can.sort(()=>Math.random()-.5);for(const i of can){if(at.length>=nZ)break;if(sg[i].alt||at.some(q=>Math.abs(q-i)<(nZ>2?2:3)))continue;at.push(i)}at.sort((a,b)=>b-a);for(const i of at)sg.splice(i,0,{k:'zarko',n:i,z:sg[i-1].z});
+ run.sg=sg;run.sN=N;run.si=0;run.sx=Math.random()<.45?1:0;/* sx: in questa corsa c'e' un ingresso nascosto */
  if(run.sx){const st=[];sg.forEach((s,i)=>{if(s.k==='strada'&&i>0)st.push(s)});if(st.length)pick(st).sec=Math.random()<.5?-1:1}}
 const PTPL=[['ponte','canyon'],['tunnel','ponte'],['tunnel','canyon'],['canyon','ponte'],['ponte','tunnel']];
 /* ---------- entrata in una tappa ---------- */
-function ptEnter(i,mode){const s=run.sg[i],first=mode==='first',pk=PT.k;if(first)RS.kl=RS.ps=0;else rsStage(pk);if(first){rgStageOff();ptWarm()}if(!first&&TUT.on){TUT.on=false;SV.tut=1;tutHint(-1)}dCyc=0;dAutoT=1.2;PT.om=null;PT.pz=0;PT.spT=.6;run.si=i;cycle=Math.min(4,Math.round(s.n/(run.sN-1)*PTC[SV.planet]));PT.k=s.k;PT.step=0;PT.t=0;PT.foe=0;PT.fork=null;PT.foeOut=0;PT.done=0;PT.lanes.length=0;
+function ptEnter(i,mode){const s=run.sg[i],first=mode==='first',pk=PT.k;if(first)RS.kl=RS.ps=0;else rsStage(pk);if(first){rgStageOff();ptWarm()}if(!first&&TUT.on){TUT.on=false;SV.tut=1;tutHint(-1)}dCyc=0;dAutoT=1.2;PT.om=null;PT.pz=0;PT.spT=.6;run.si=i;cycle=Math.min(4,Math.round(s.n/(run.sN-1)*4));PT.k=s.k;PT.step=0;PT.t=0;PT.foe=0;PT.fork=null;PT.foeOut=0;PT.done=0;PT.lanes.length=0;
  if(i%2===0)R.nyet=1;if(pk==='boss'&&!first){run.clean=!RX.bh;RX.bh=0}if(SV.weapons.drone)SV.weapons.drone.lvl=Math.min(9,3+cycle);if(first||s.k!=='zarko')rgPlan();calcDiff();rgSync();
  phaseT=0;spawnT=first?.25:.8;earlyN=first?3:0;peakDone=true;gateDone=true;gateOn=false;gateWarn=false;branchT=0;arena=null;phase='run';groundTintGoal.setHex(0xffffff);if(first)walls.visible=false;
  const zn=WVAR[SV.planet][s.z];if(first||mode==='cut'){if(first||WV.src!==zn){ptWorld(s.z);worldApply(SV.planet);ptEnv(1)}}else if(WV.src!==zn)ptShift(s.z);
@@ -53,10 +50,10 @@ function ptEnter(i,mode){const s=run.sg[i],first=mode==='first',pk=PT.k;if(first
  else if(s.k==='mini'){runLen=75;PT.foeOut=1.4}
  else if(s.k==='segreta'){runLen=15;spawnT=.6;ptSay($t('Zona segreta','Secret zone'),$t('Raccogli le luci prima che scappino','Catch the lights before they flee'));SND.unlock()}
  else if(s.k==='arena'||s.k==='boss')phase='toArena';
- else if(s.k==='zarko'||s.k==='stiva'){runLen=0;phase='exit'}
+ else if(s.k==='zarko'){runLen=0;phase='exit'}
  if(s.k==='strada'&&(first||mode==='cut'))ptSay(PL.name,wvName());
  if(run.md!=='normale'&&RGM[run.md]&&!TUT.on)setTimeout(()=>toast(run&&run.md==='duro'?$t('Tratto duro: nemici più forti, essenze +50%','Hard stretch: tougher enemies, essence +50%'):$t('Tratto calmo: nemici più deboli, essenze −15%','Calm stretch: weaker enemies, essence −15%'),run&&run.md==='duro'?'warn':'good'),1500);
- if(s.k==='boss'&&ptFinal()&&impCyc())setTimeout(()=>toast($t('È la fine del viaggio: batti Numen e la corsa è vinta','This is the end of the road: beat Numen to win the run'),'warn'),700);
+ if(s.k==='boss'&&ptFinal())setTimeout(()=>toast($t('È il finale: batti il boss asceso e la corsa è vinta','This is the finale: beat the ascended boss to win the run'),'warn'),700);
  hud.sg=null;runCk()}
 function ptSay(a,b){if(state==='play')banner(a,b,1);else run.bnT=[a,b]}
 const ptGo=()=>ptEnter(run.si+1);
@@ -74,14 +71,14 @@ function ptTick(dt){const s=ptSt(),nx=ptNx();if(!s)return;PT.t+=dt;
  if(PT.step===0&&!ptBusy()&&runLen-phaseT<(nx.alt?10:7.5)&&!(nx.alt&&gate.visible)){if(nx.alt){PT.step=1;ptForkOn(nx)}else{PT.step=2;runLen=Math.max(runLen,phaseT+7);ptPre(nx)}}
  if(PT.fork)ptForkTick(dt,nx);else if(PT.step===1){PT.step=2;runLen=phaseT+7;ptPre(nx)}
  if(PT.step===2&&phaseT>=runLen&&!ptBusy()){if(nx.k==='arena'||nx.k==='boss'){ptGo();return}
-  if(nx.k==='zarko'||nx.k==='stiva'){tS=5;if(!enemies.some(e=>!e.dead&&!e.d.crate&&e.z<3)&&!eshots.length){ptGo()}return}ptGo()}}
+  if(nx.k==='zarko'){tS=5;if(!enemies.some(e=>!e.dead&&!e.d.crate&&e.z<3)&&!eshots.length){ptGo()}return}ptGo()}}
 /* accompagna lo sterzo senza perdere il dito */
 function ptHold(x){if(x===R.tx)return;if(dragId!=null)srx+=x-R.tx;R.tx=x}
 /* spazio alla tappa dopo: niente nemici nuovi negli ultimi secondi */
-const ptCalm=()=>PB.on&&PB.z<BNW1-24||PT.step===2&&runLen-phaseT<(ptNx()&&(ptNx().k==='zarko'||ptNx().k==='stiva'||ptNx().k==='boss'||ptNx().k==='arena')?6:2.2)||PT.step===1;
+const ptCalm=()=>PB.on&&PB.z<BNW1-24||PT.step===2&&runLen-phaseT<(ptNx()&&(ptNx().k==='zarko'||ptNx().k==='boss'||ptNx().k==='arena')?6:2.2)||PT.step===1;
 /* la prossima tappa si annuncia: zona nuova che entra dalla nebbia, piu' un indizio */
-function ptPre(nx){PT.om={k:nx.k,t:0,n:0};if(nx.k!=='zarko'&&nx.k!=='stiva'&&WVAR[SV.planet][nx.z]!==WV.src)ptShift(nx.z);
- if(nx.k==='zarko'||nx.k==='stiva')ptLamps(0xff7ac0);else if(nx.k==='arena'||nx.k==='boss')ptLamps(0xff2a2a,nx.k==='boss');
+function ptPre(nx){PT.om={k:nx.k,t:0,n:0};if(nx.k!=='zarko'&&WVAR[SV.planet][nx.z]!==WV.src)ptShift(nx.z);
+ if(nx.k==='zarko')ptLamps(0xff7ac0);else if(nx.k==='arena'||nx.k==='boss')ptLamps(0xff2a2a,nx.k==='boss');
  if(nx.k==='boss'){PT.dimT=.72;SND.ar('bossCall',0)}else if(nx.k==='mini')SND.wave()}
 function ptOmen(dt){const o=PT.om;if(!o)return;o.t+=dt;if(o.t>7.5){PT.om=null;return}o.n-=dt;if(o.n>0)return;
  if(o.k==='caccia'){o.n=.34;o.sd=-(o.sd||1);const z=-34;for(const k of[0,1])fx.decal(o.sd*1.1+rnd(-.2,.2)+(k-.5)*.5,z-k*.5,.62,6);if(o.t>3){shake(.05);SND.bx('step',o.sd*3,-8)}fx.smoke(o.sd*7,.3,-14,PL.dust,1,.9)}
@@ -190,12 +187,10 @@ function ptPassTick(dt,s){const p=PT.pass;if(!p){runLen=phaseT;return}p.z+=S*dt;
  if(tail>-3){PT.lim=null;if(!PT.done){PT.done=1;PT.dimT=1;runLen=phaseT+7.4}}else runLen=phaseT+20}
 /* ---------- bivio: si sceglie guidando ---------- */
 const PTIC={};/* cartelli: icona su tela, una volta sola */
-function ptIcon(k){if(PTIC[k])return PTIC[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,64);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(3,3,58,58);g.fillStyle=k==='strada'||k==='segreta'?'#ffffff':k==='passo'?'#00e5ff':k==='stiva'?'#ff6ec7':'#ff2a2a';const P=(...p)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill()};
+function ptIcon(k){if(PTIC[k])return PTIC[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,64);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(3,3,58,58);g.fillStyle=k==='strada'?'#ffffff':k==='passo'?'#00e5ff':'#ff2a2a';const P=(...p)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill()};
  if(k==='caccia'){for(const [x,y] of[[22,40],[42,28]]){g.beginPath();g.ellipse(x,y+4,7,9,0,0,7);g.fill();for(const d of[-7,0,7])P([x+d-3,y-6],[x+d,y-17],[x+d+3,y-6])}}
  else if(k==='mini'){P([14,50],[14,30],[22,14],[26,28],[38,28],[42,14],[50,30],[50,50]);g.fillStyle='#000';g.fillRect(22,34,7,7);g.fillRect(35,34,7,7)}
  else if(k==='passo'){P([10,54],[10,26],[20,14],[44,14],[54,26],[54,54]);g.fillStyle='#000';P([20,54],[20,32],[27,24],[37,24],[44,32],[44,54])}
- else if(k==='stiva'){P([32,10],[50,21],[50,43],[32,54],[14,43],[14,21]);g.fillStyle='#000';P([32,22],[40,27],[40,37],[32,42],[24,37],[24,27])}
- else if(k==='segreta'){g.fillRect(20,12,24,8);g.fillRect(38,12,8,20);g.fillRect(28,28,16,8);g.fillRect(28,28,8,14);g.fillRect(28,46,8,8)}
  else if(k==='arena'){for(const x of[10,22,34,46])g.fillRect(x,18,8,36);g.fillRect(8,40,48,14)}
  else if(k==='agguato'){for(const [x,y] of[[14,24],[36,18],[24,40],[42,42]]){P([x,y],[x+14,y+5],[x,y+10],[x+4,y+5])}}
  else{P([26,54],[30,12],[34,12],[38,54]);g.fillStyle='#000';for(const y of[20,32,44])g.fillRect(31,y,2,6)}
@@ -203,7 +198,7 @@ function ptIcon(k){if(PTIC[k])return PTIC[k];const c=document.createElement('can
 let PTF=null;
 const PT_MT=[[0x7a4a2a,0x4a2c1c,0xa8703c],[0x6a8ab0,0x3a5a8a,0xdff0ff],[0x3a5a2a,0x24361c,0x5a7a34],[0x4a3a3a,0x261a1a,0x6a5450],[0x5a4860,0x2e2038,0x8e889c]];
 /* cosa si legge sulle schede in alto: effetto reale della tappa */
-const PTW={strada:['Nemici e incontri','Enemies and encounters'],agguato:['Tanti nemici, tante essenze','Many enemies, lots of essence'],passo:['Ostacoli da schivare','Obstacles to dodge'],caccia:['Abbatti la creatura: dà un oggetto','Slay the creature: it drops an item'],mini:['Nemico forte: dà un oggetto','Tough enemy: it drops an item'],arena:['Ondate di nemici: dà un oggetto','Waves of enemies: gives an item'],stiva:['Spendi i nuclei: quello che sblocchi resta per sempre','Spend your cores: what you unlock is yours for good'],segreta:['Nessuno è tornato a raccontarlo','No one came back to tell'],zarko:['','']};
+const PTW={strada:['Nemici e incontri','Enemies and encounters'],agguato:['Tanti nemici, tante essenze','Many enemies, lots of essence'],passo:['Ostacoli da schivare','Obstacles to dodge'],caccia:['Abbatti la creatura: dà un oggetto','Slay the creature: it drops an item'],mini:['Nemico forte: dà un oggetto','Tough enemy: it drops an item'],arena:['Ondate di nemici: dà un oggetto','Waves of enemies: gives an item']};
 /* PB = strada che si apre (uniform BND, vedi inizio di game.js). z = bivio, k = forza, u = oltre la curva il mondo si accosta al ramo scelto,
    s = lato scelto, h = quota dei rami (0 curva, + sale, - scende), v = vista allargata, sl = rallentamento attivo, rl = rollio della camera.
    3.12.0 (richiesta utente): niente ritorno di colpo alla strada intera. Si prosegue sul ramo stretto (due corsie), la curva finisce, e la strada
@@ -242,11 +237,11 @@ function pbTick(dt){if(!PB.on)return;const z=PB.z+=S*dt;
 function pbHud(op){const el=ui('forkH');clearTimeout(PB.to);if(!op){PB.hi=0;el.hidden=true;return}
  PB.hi=1;PB.sel=0;PB.sT=0;el.className='';el.innerHTML='';op.forEach((o,i)=>{const h=PB.h[i],c=document.createElement('div');c.className='px fk '+(i?'r':'l');
   const up=h>0?-45:h<0?45:0,ar=`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" style="transform:${i?'':'scaleX(-1) '}rotate(${up}deg)"><path fill="currentColor" d="M1 6h7V2h2v2h2v2h2v4h-2v2h-2v2H8v-4H1z"/></svg>`;
-  c.innerHTML=`<div class="fd">${i?'':ar}<span>${i?$t('Destra','Right'):$t('Sinistra','Left')}${h?' · '+(h>0?$t('sale','climbs'):$t('scende','descends')):''}</span>${i?ar:''}</div><div class="fb"><canvas width="64" height="64"></canvas><b>${o.q||o.k==='segreta'?'? ? ?':o.k==='passo'?rgT(PTPS[o.u]):rgT(PTK[o.k].n)}</b></div><p>${rgT(PTW[o.k])}</p>`;
+  c.innerHTML=`<div class="fd">${i?'':ar}<span>${i?$t('Destra','Right'):$t('Sinistra','Left')}${h?' · '+(h>0?$t('sale','climbs'):$t('scende','descends')):''}</span>${i?ar:''}</div><div class="fb"><canvas width="64" height="64"></canvas><b>${o.k==='passo'?rgT(PTPS[o.u]):rgT(PTK[o.k].n)}</b></div><p>${rgT(PTW[o.k])}</p>`;
   c.querySelector('canvas').getContext('2d').drawImage(ptIcon(o.k).map.image,0,0);el.appendChild(c)});el.hidden=false;retrig(el,'in')}
 function pbPick(s){if(PB.sel===s)return;PB.sel=s;PB.sT=0;const c=ui('forkH').children;for(let i=0;i<2;i++)c[i].classList.toggle('on',i===(s<0?0:1))}
 function ptForkOn(nx){if(!PTF){PTF={g:new THREE.Group(),s:[]};for(const q of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.1),ptIcon('strada'));m.position.set(q*1.6,3.6,.32);m.rotation.y=q*.12;PTF.g.add(m);PTF.s.push(m)}scene.add(PTF.g)}
- PB.pt=null;peakDone=true;const z=-80,sw=Math.random()<.5,A={k:nx.k,z:nx.z,u:nx.u,q:nx.q},B=nx.alt,op=sw?[B,A]:[A,B];pbOn(z);PT.fork={op,z,on:1};PTF.s.forEach((m,i)=>{m.material=ptIcon(op[i].k);m.scale.setScalar(1)});PTF.g.visible=true;PTF.g.position.set(0,0,z);
+ PB.pt=null;peakDone=true;const z=-80,sw=Math.random()<.5,A={k:nx.k,z:nx.z,u:nx.u},B=nx.alt,op=sw?[B,A]:[A,B];pbOn(z);PT.fork={op,z,on:1};PTF.s.forEach((m,i)=>{m.material=ptIcon(op[i].k);m.scale.setScalar(1)});PTF.g.visible=true;PTF.g.position.set(0,0,z);
  const pl=SV.planet,rk=PT_RK[pl];PB.pt=ptStrip('fork'+pl,a=>{const {B,S}=fhTools(23);S(a,0x3b302b,[0,1.4,0],[0,5,0],.24,'cyl6');B(a,0x3b302b,0,4.75,.1,5.4,.18,.18);a.G=1;B(a,rk[2],0,5.15,0,.36,.36,.36);a.G=0},[{x:0,z,end:24}]);
  SND.rg('show')}
 function ptForkTick(dt,nx){const f=PT.fork;if(!f)return;const pz=f.z;f.z+=S*dt;PTF.g.position.z=f.z;if(PT.step===1)runLen=Math.max(runLen,phaseT+5);
@@ -255,7 +250,7 @@ function ptForkTick(dt,nx){const f=PT.fork;if(!f)return;const pz=f.z;f.z+=S*dt;P
   if(PB.hi){const sd=Math.abs(R.tx)<.25&&!PB.sel?0:R.tx<0?-1:1;if(sd)pbPick(sd);PTF.s.forEach((m,i)=>m.scale.setScalar(damp(m.scale.x,PB.sel===(i?1:-1)?1.22:1,10,dt)));const y=6*pbSm(-10,-3.5,f.z);PTF.g.position.y=-y;if(PB.pt.it[0])PB.pt.it[0].y=-y;if(y>5.9)PTF.g.visible=false}}
  /* isola centrale: chi resta in mezzo viene accompagnato dal lato piu' vicino */
  if(f.z>-9&&f.z<16){const sd=f.sd||(f.sd=R.tx<0||R.tx===0&&R.x<=0?-1:1);PB.s=sd;pbPick(sd);if(sd<0?R.tx>-1.9:R.tx<1.9)ptHold(sd*1.9)}
- if(pz<0&&f.z>=0){const o=f.op[(f.sd||-1)<0?0:1];run.sg[run.si+1]={k:o.k,z:o.z,u:o.u,q:o.q,n:nx.n};SND.rg('go');SND.whoosh(R.x,'sciame');HAPT.play([10,24,10],1);fovKick=3;PB.sl=0;PT.step=2;runLen=phaseT+6;ptPre(run.sg[run.si+1]);
+ if(pz<0&&f.z>=0){const o=f.op[(f.sd||-1)<0?0:1];run.sg[run.si+1]={k:o.k,z:o.z,u:o.u,n:nx.n};SND.rg('go');SND.whoosh(R.x,'sciame');HAPT.play([10,24,10],1);fovKick=3;PB.sl=0;PT.step=2;runLen=phaseT+6;ptPre(run.sg[run.si+1]);
   ui('forkH').classList.add('ok');PB.to=setTimeout(()=>pbHud(0),1100)}
  if(f.z>20){PTF.g.visible=false;PT.fork=null}}
 /* ---------- zona segreta: due pietre chiare e un filo di luce sul bordo di una strada ---------- */
@@ -313,7 +308,6 @@ function ptSpawn(){spawnT=.5;const k=PT.k;if(ptCalm()||PT.done||window.__nosp||k
  if(PT.foe){if(enemies.filter(e=>!e.dead&&!e.d.mid&&!e.d.crate).length<3)spawnE('sciame',LANES[rint(0,4)],-46);spawnT=rnd(2.6,3.6)}}
 /* fine di un'arena o di un boss: premio, poi si riparte o atterra Zarko */
 function ptExit(){tS=0;const s=ptSt(),nx=ptNx();
- if(s.k==='stiva'){if(!PT.done&&phaseT>.5&&!evoQ.length&&(!SOUL.n||phaseT>4)){PT.done=1;rkStiva(()=>{rgStageOff();state='play';show(null);ui('hud').hidden=false;R.g.visible=true;PP.fade=1;camMode='game';camK=5;ptGo();S=1;SND.rev()})}return}
  if(s.k==='zarko'){if(phaseT>.6&&ship.st==='off'&&S<.5){ship.st='land';ship.t=0;shopM.visible=true;shopM.position.set(0,14,-20);shopM.rotation.set(0,0,0);camMode='shop';camK=2.2}
   if(ship.st==='idle'&&ship.t>1.1&&state==='play')openShop();return}
  if(!nx){if(phaseT>5&&state==='play'&&!evoQ.length&&(!SOUL.n||phaseT>9))rgWin();return}

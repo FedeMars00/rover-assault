@@ -8,7 +8,7 @@ const STL=[
  [['mare','La stella è caduta nel suo oceano, e il ciclo si è spezzato.','The star fell into its ocean, and the cycle broke.'],
   ['pianeti','Per un po’ non è successo niente. Poi, uno alla volta, i pianeti si sono riaccesi.','For a while, nothing happened. Then, one by one, the planets lit up again.'],
   ['ritorno','Laggiù, lontano, qualcuno ha visto tornare le luci. Non saprà mai chi ringraziare.','Far away, someone saw the lights come back. They will never know who to thank.'],
-  ['resta','Undici poteva seguire la luce fino a casa. È rimasto. Domani i pianeti avranno di nuovo bisogno di lui.','Eleven could have followed the light home. It stayed. Tomorrow the planets will need it again.']]];
+  ['resta','Qui, vicino all’acqua, un motore è ancora acceso.','Here, by the water, an engine is still running.']]];
 //@@CODE
 /* ================= STORIA: scene in pixel su un canvas 2D piccolo (180x320), 20 fotogrammi al secondo, solo mentre sono aperte; il motore 3D intanto e' fermo (STO.on nel ciclo).
    Si vedono una volta (SV.sto: bit 1 inizio, bit 2 finale) e si riaprono dalle opzioni. Nei test automatici non partono da sole (navigator.webdriver) */
