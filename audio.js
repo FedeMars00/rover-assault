@@ -420,7 +420,7 @@ const SONGS=[
    Il motivo comune 1-5-4-2 diventa do-sol-fa-re bemolle. Tema A: corni gravi; tema B: violoncelli col tema e colpi di ottoni in
    cluster (fondamentale + seconda minore); ripresa: corni e violoncelli insieme; ponte: solo tamburi, gong e catene.
    Ai giri alti: doppia cassa nella ripresa dal 3, taiko nel tema A dal 5, violoncelli sul tema dal 7.
-   Boss "Il Drago Scuoiato": 126 BPM: battito lub-dub, archi gravi in ostinato al galoppo, organo, gong a ogni battuta, archi
+   Boss "Il Caldera": 126 BPM: battito lub-dub, archi gravi in ostinato al galoppo, organo, gong a ogni battuta, archi
    tenuti, colpi di ottoni e violoncelli in cluster stretto, catene trascinate, corni col tema raddoppiati dai violoncelli. */
  { g:.97,name:'Cenere e zolfo',tempo:80,arena:126,swing:0,div:4,spb:16,bars:32,
   ch:CH(`Cm/16 Cm/16 Db/16 Cm/16
@@ -668,7 +668,7 @@ const ESX={
  fuocodrago(p,v){if(!ok('efd',90))return;N({d:.4,v:.15*v,a:.01,q:['lowpass',3200,500],pan:p,dst:true});T({type:'sawtooth',f:170,f2:70,d:.32,v:.045*v,pan:p,q:['lowpass',1100],dst:true});T({type:'sine',f:80,f2:40,d:.3,v:.14*v})},
  frammento(p,v){if(!ok('efr',90))return;T({type:'sine',f:300,f2:1200,d:.25,v:.025*v,a:.18,pan:p,rev:.4});MT({t:.2,f:1900,d:.3,v:.014*v,pan:p,rat:[1,1.41,2.83]})},
  abisso(p,v){if(!ok('eab',110))return;/* Ascesa: battito scuro dal fondo, anello che vibra */T({type:'sine',f:70,f2:34,d:.45,v:.2*v});FM({f:110,f2:55,d:.5,v:.04*v,ratio:1.505,idx:7,pan:p,rev:.4});N({d:.3,v:.05*v,q:['lowpass',500],pan:p})},
- grido(p,v){if(!ok('egd',140))return;/* Drago Scuoiato: fiammelle che urlano, voce senza bocca */T({type:'sawtooth',f:880,f2:470,d:.5,v:.02*v,vib:[7,22],pan:p,q:['bandpass',1300,800,5],rev:.5});T({type:'sawtooth',f:1320,f2:700,d:.45,v:.012*v,vib:[6,30],pan:p,q:['bandpass',2400,1500,6],rev:.5});N({d:.4,v:.035*v,a:.05,q:['bandpass',1800,900,2],pan:p})},
+ grido(p,v){if(!ok('egd',140))return;/* Caldera: fiammelle che urlano, voce senza bocca */T({type:'sawtooth',f:880,f2:470,d:.5,v:.02*v,vib:[7,22],pan:p,q:['bandpass',1300,800,5],rev:.5});T({type:'sawtooth',f:1320,f2:700,d:.45,v:.012*v,vib:[6,30],pan:p,q:['bandpass',2400,1500,6],rev:.5});N({d:.4,v:.035*v,a:.05,q:['bandpass',1800,900,2],pan:p})},
  nota(p,v){if(!ok('ent',260))return;MT({f:rnd(1500,2100),d:.6,v:.016*v,pan:p,rat:[1,3.01,5.2],rev:.6})},
  lacrima(p,v){if(!ok('ela',80))return;/* Vespera: goccia di luce */T({type:'sine',f:1500,f2:620,d:.09,v:.035*v,pan:p,rev:.4});T({t:.05,type:'sine',f:2300,f2:1800,d:.12,v:.012*v,pan:p,rev:.5})},
  baccello(p,v){if(!ok('eba',80))return;/* Strangoliana: baccello che scoppia, semi che sferragliano */T({type:'sine',f:420,f2:160,d:.08,v:.07*v,pan:p});N({d:.04,v:.06*v,q:['bandpass',1400,0,4],pan:p});grains(4,.12,{t:.03,v:.015*v,pan:p,q:['bandpass',2600,0,5]})},
@@ -761,7 +761,7 @@ function bossVoice(k,p,t){t=t||1;
   else if(k==='charge'){N({d:t,v:.07,a:t*.5,q:['bandpass',300,900,8],pan:p});for(let i=0;i<Math.round(5*t);i++)T({t:i*.19,type:'square',f:rnd(70,110),d:.04,v:.02,pan:p,q:['lowpass',700]})}
   else if(k==='roar'||k==='rise'){N({d:1.5,v:.14,a:.2,q:['bandpass',380,180,3],pan:p,rev:.4});FM({f:55,f2:40,d:1.4,v:.06,ratio:.5,idx:8,vib:[5,8],pan:p})}
   else if(k==='die'){N({d:2,v:.15,a:.1,q:['lowpass',900,120],rev:.5});[0,.4,.9].forEach(o=>T({t:o,type:'sine',f:rnd(120,180),f2:60,d:.4,v:.08}))}}
- else if(BP===3){/* Drago Scuoiato: ossa che sbattono, fiato di fuoco, ringhio */
+ else if(BP===3){/* Caldera: ossa che sbattono, fiato di fuoco, ringhio */
   if(k==='shot'){N({d:.3,v:.09,q:['lowpass',2600,400],pan:p,dst:true});MT({f:rnd(700,900),d:.12,v:.02,pan:p,rat:[1,1.8,2.7]})}
   else if(k==='call'){for(let i=0;i<7;i++)MT({t:i*.07,f:rnd(600,1000),d:.12,v:.018,pan:p,rat:[1,1.8,2.7]});T({type:'sawtooth',f:90,f2:60,d:.8,v:.04,vib:[11,9],q:['lowpass',700],dst:true})}
   else if(k==='charge'){N({d:t,v:.09,a:t*.8,q:['bandpass',300,1800,2],pan:p});T({type:'sawtooth',f:55,f2:90,d:t,v:.035,a:t*.6,vib:[13,8],q:['lowpass',600],dst:true})}
@@ -847,7 +847,10 @@ const ARS={
   MT({f:mf(52),d:3.8,v:.05,rev:.95,rat:[1,2,2.76,3.5,5.4]});MT({t:.03,f:mf(64),d:3,v:.03,rev:.95});tinkle(30,2.2,p,.015);N({d:1.3,v:.08,a:.05,q:['highpass',3500],rev:.6});T({type:'sine',f:52,f2:30,d:1.3,v:.34})},
  niHymn(p){[47,55,59,62,67].forEach((m,i)=>T({type:'triangle',f:mf(m),d:1.8,a:.08,v:.02,q:['lowpass',2200],vib:[5,2.5],rev:.8,pan:(i-2)*.2}));N({d:1.1,v:.13,a:.05,q:['bandpass',2200,500,1],rev:.4});tinkle(18,1.3,p,.012)},
  /* IL RITO DELLA PALUDE (ingresso della Strangoliana, src_arena vrIntro): uccelli in fuga, tamburi rituali, bolle, sonaglio, conchiglia, occhio, grido */
- /* LA CARCASSA (ingresso del Drago Scuoiato, src_arena dsIntro): lava che ribolle, cuore sotto la lava, bracci che sfondano, strappi d'ossa, occhi, scatto, urlo (niente voci) */
+ /* LA CARCASSA (ingresso del Caldera, src_arena dsIntro): lava che ribolle, cuore sotto la lava, bracci che sfondano, strappi d'ossa, occhi, scatto, urlo (niente voci) */
+ /* Caldera: colpo d'ala (k=1: ali che esplodono aperte), artiglio che graffia la roccia */
+ cdFlap(p,k){k=k?1.7:1;N({d:.42*k,v:.13*k,a:.09,q:['bandpass',340,110,1.1],pan:p,rev:.25});T({type:'sine',f:74,f2:36,d:.3*k,v:.12*k,a:.03,pan:p})},
+ cdClaw(p){N({d:.05,v:.08,q:['bandpass',2300,900,3],pan:p});N({t:.04,d:.16,v:.035,q:['highpass',2600],pan:p})},
  dsBoil(p,d){d=d||8;T({type:'sine',f:36,f2:42,d,v:.16,a:.6});N({d,v:.06,a:.5,q:['lowpass',180]});for(let i=0;i<Math.round(d*5);i++){const f=rnd(90,240);N({t:rnd(0,d-.2),d:.09,v:.06,q:['bandpass',f,f*.6,3],pan:rnd(-.6,.6)})}},
  dsBeat(p,i){i=i|0;const v=.4+i*.08;T({type:'sine',f:58,f2:33,d:.28,v});N({d:.2,v:.12,q:['lowpass',160]});T({t:.22,type:'sine',f:50,f2:30,d:.3,v:v*.7});N({t:.22,d:.2,v:.09,q:['lowpass',140]});N({d:.6,v:.05,q:['bandpass',300,120,2],rev:.4})},
  dsBurst(p){N({d:.7,v:.32,q:['lowpass',2600,200],dst:true,rev:.3});for(let i=0;i<3;i++)N({t:i*.025,d:.025,v:.22,q:['bandpass',rnd(2500,3500),0,4]});T({type:'sine',f:130,f2:42,d:.25,v:.24})},
