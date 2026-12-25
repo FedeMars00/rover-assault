@@ -31,8 +31,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="three.min.js" as="script">
-<link rel="preload" href="game.js?v=86aa0c46b2e2" as="script">
-<link rel="preload" href="audio.js?v=0afb34a729bb" as="script">
+<link rel="preload" href="game.js?v=0e1daa675b1f" as="script">
+<link rel="preload" href="audio.js?v=9584ef430632" as="script">
 <!-- font inclusi nel gioco (fonts.css, generato da tools/fonts/mkfonts.py), non bloccanti: la pagina compare subito -->
 <link href="fonts.css?v=2c0c632936a9" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="fonts.css?v=2c0c632936a9" rel="stylesheet"></noscript>
@@ -1014,9 +1014,10 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 #folioB{display:block;text-decoration:none;text-align:center;margin-bottom:8px}
 /* ===== storia: inizio e finale (src_story.js) ===== */
-#sto{position:fixed;inset:0;z-index:60;background:#05040e;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
-#stoC{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-#stoB{position:absolute;left:0;right:0;bottom:0;padding:26px 7% calc(18px + env(safe-area-inset-bottom));min-height:calc(var(--vh) * 29);background:linear-gradient(#05040e00,#05040e 22px)}
+#sto{position:fixed;inset:0;z-index:60;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+#stoB{position:absolute;left:0;right:0;bottom:0;padding:34px 7% calc(30px + env(safe-area-inset-bottom));min-height:calc(var(--vh) * 22);background:linear-gradient(#05060a00,#05060aee 34px);transition:opacity .5s}
+#sto.zo #stoB{opacity:0}#sto.fin #stoB{background:none}#sto.blk{background:#000}#sto.blk #stoB{bottom:auto;top:50%;transform:translateY(-50%);min-height:0;text-align:center;padding:0 12%}
+#app.stoh .scr,#app.stoh #toasts,#app.stoh #hud,#app.stoh #banner{opacity:0!important;pointer-events:none}#app.stoi .scr{animation:stoIn .6s ease-out}@keyframes stoIn{from{opacity:0}}
 #stoL{margin:0;font-size:clamp(15px,calc(var(--aw) * .044),20px);font-weight:700;line-height:1.5;color:#f0e8ff;text-wrap:pretty}
 #stoL .w{display:inline-block;white-space:nowrap}#stoL i{font-style:normal;opacity:0;animation:stoCh .18s steps(2) forwards}@keyframes stoCh{to{opacity:1}}#stoL.all i{animation:none;opacity:1}
 #stoT{position:absolute;left:7%;right:7%;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:.2em;color:#8a7cc0}#stoT span{opacity:0}#sto.rd #stoT span{opacity:1;animation:skB 1.1s steps(2) infinite}
@@ -1322,7 +1323,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 </div>
 <div id="vig"></div><div id="lowV"></div><div id="fly"></div>
 <div id="banner"></div>
-<div id="sto" hidden role="dialog" aria-label="Storia" data-en-aria="Story"><canvas id="stoC" aria-hidden="true"></canvas><button type="button" id="stoS">SALTA</button><div id="stoB"><p id="stoL" aria-live="polite"></p><small id="stoT"><b id="stoN">1/4</b><span data-en="TAP TO CONTINUE">TOCCA PER CONTINUARE</span></small></div></div>
+<div id="sto" hidden role="dialog" aria-label="Storia" data-en-aria="Story"><button type="button" id="stoS">SALTA</button><div id="stoB"><p id="stoL" aria-live="polite"></p><small id="stoT"><b></b><span data-en="TAP TO CONTINUE">TOCCA PER CONTINUARE</span></small></div></div>
 <div id="cin" hidden aria-live="polite"><i class="lb t"></i><i class="lb b"></i><small id="cinSk" data-en="TAP TO CONTINUE">TOCCA PER CONTINUARE</small><p id="cinL"></p><div id="gxCard"></div><div id="cinC"><svg class="ce" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="#e8fff6"><rect x="4" y="3" width="4" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="2"/><rect x="2" y="7" width="8" height="1"/><rect x="4" y="8" width="4" height="1"/></g><rect x="5" y="4" width="2" height="4" fill="#8a1420"/></svg><small id="cinK"></small><b id="cinN"></b><em id="cinS"></em><span id="cinF"></span></div></div>
 <div id="toasts"></div>
 <div id="glO" hidden role="alert"><b data-en="Graphics paused">Grafica interrotta</b><span data-en="The phone stopped the graphics. Your run resumes from the start of the current stage.">Il telefono ha fermato la grafica. La corsa riprende dall’inizio della tappa.</span><button class="btn" id="glB" data-en="RELOAD">RICARICA</button></div>
@@ -1491,7 +1492,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
-<script src="audio.js?v=0afb34a729bb"></script>
-<script src="game.js?v=86aa0c46b2e2"></script>
+<script src="audio.js?v=9584ef430632"></script>
+<script src="game.js?v=0e1daa675b1f"></script>
 </body>
 </html>
