@@ -62,7 +62,7 @@ const ptBusy=()=>RX.sf||RG.arc.length||branchT>0||TUT.on||PT.sec&&PT.sec.on||!PT
 /* tappe che mancano alla fine, Zarko escluso */
 const ptLeft=()=>run&&run.sg?run.sg.slice(run.si+1).filter(s=>s.k!=='zarko').length:0;
 function ptTick(dt){const s=ptSt(),nx=ptNx();if(!s)return;PT.t+=dt;
- ptObUpd(dt);if(PT.lim)ptHold(clamp(R.tx,PT.lim[0],PT.lim[1]))
+ ptObUpd(dt);if(PB.on&&PB.z>0&&phase==='run')tS=Math.max(tS,11+3*pbSm(4,16,PB.z)*(1-pbSm(BNW1-26,BNW1,PB.z)));if(PT.lim)ptHold(clamp(R.tx,PT.lim[0],PT.lim[1]))
  if(phase!=='run')return;
  if(s.k==='caccia'||s.k==='mini')ptFoeTick(dt,s);else if(s.k==='passo')ptPassTick(dt,s);else if(s.k==='segreta')ptSecTick(dt);
  if(state!=='play'||phase!=='run'||run.sg[run.si]!==s)return;
@@ -75,7 +75,7 @@ function ptTick(dt){const s=ptSt(),nx=ptNx();if(!s)return;PT.t+=dt;
 /* accompagna lo sterzo senza perdere il dito */
 function ptHold(x){if(x===R.tx)return;if(dragId!=null)srx+=x-R.tx;R.tx=x}
 /* spazio alla tappa dopo: niente nemici nuovi negli ultimi secondi */
-const ptCalm=()=>PB.on||PT.step===2&&runLen-phaseT<(ptNx()&&(ptNx().k==='zarko'||ptNx().k==='boss'||ptNx().k==='arena')?6:2.2)||PT.step===1;
+const ptCalm=()=>PB.on&&PB.z<BNW1-24||PT.step===2&&runLen-phaseT<(ptNx()&&(ptNx().k==='zarko'||ptNx().k==='boss'||ptNx().k==='arena')?6:2.2)||PT.step===1;
 /* la prossima tappa si annuncia: zona nuova che entra dalla nebbia, piu' un indizio */
 function ptPre(nx){PT.om={k:nx.k,t:0,n:0};if(nx.k!=='zarko'&&WVAR[SV.planet][nx.z]!==WV.src)ptShift(nx.z);
  if(nx.k==='zarko')ptLamps(0xff7ac0);else if(nx.k==='arena'||nx.k==='boss')ptLamps(0xff2a2a,nx.k==='boss');
@@ -199,34 +199,40 @@ let PTF=null;
 const PT_MT=[[0x7a4a2a,0x4a2c1c,0xa8703c],[0x6a8ab0,0x3a5a8a,0xdff0ff],[0x3a5a2a,0x24361c,0x5a7a34],[0x4a3a3a,0x261a1a,0x6a5450],[0x5a4860,0x2e2038,0x8e889c]];
 /* cosa si legge sulle schede in alto: effetto reale della tappa */
 const PTW={strada:['Nemici e incontri','Enemies and encounters'],agguato:['Tanti nemici, tante essenze','Many enemies, lots of essence'],passo:['Ostacoli da schivare','Obstacles to dodge'],caccia:['Abbatti la creatura: dà un oggetto','Slay the creature: it drops an item'],mini:['Nemico forte: dà un oggetto','Tough enemy: it drops an item'],arena:['Ondate di nemici: dà un oggetto','Waves of enemies: gives an item']};
-/* PB = strada che si apre (uniform BND, vedi inizio di game.js). z = bivio, k = forza, u = la strada scelta torna intera, s = lato scelto,
-   h = quota dei rami (0 curva, + sale, - scende), v = vista allargata, sl = rallentamento attivo, rl = rollio della camera */
+/* PB = strada che si apre (uniform BND, vedi inizio di game.js). z = bivio, k = forza, u = oltre la curva il mondo si accosta al ramo scelto,
+   s = lato scelto, h = quota dei rami (0 curva, + sale, - scende), v = vista allargata, sl = rallentamento attivo, rl = rollio della camera.
+   3.12.0 (richiesta utente): niente ritorno di colpo alla strada intera. Si prosegue sul ramo stretto (due corsie), la curva finisce, e la strada
+   si riallarga una corsia alla volta mentre la si percorre: tutto dipende dalla distanza dal bivio (BNC, BNM, BNW0, BNW1), non dal tempo. */
 const PB={on:0,z:0,k:0,u:0,s:0,t:0,h:[0,0],v:0,sl:0,rl:0,lx:0,ly:0,ge:null,rk:null,ar:null,hi:0};
 const pbSm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-function pbSet(){BND[0]=PB.k;BND[1]=PB.z;BND[2]=BND[3]=lerp(.005,BNK,pbSm(0,20,PB.z));BND[4]=PB.h[0];BND[5]=PB.h[1];BND[6]=PB.u;BND[7]=PB.s}
+function pbSet(){BND[0]=PB.k;BND[1]=PB.z;BND[2]=BND[3]=BNK;BND[4]=PB.h[0];BND[5]=PB.h[1];BND[6]=PB.u;BND[7]=PB.s}
 function pbCam(){gP.y+=1.5*PB.v;gP.z+=2.6*PB.v;gL.z-=3.4*PB.v;gL.y+=3.1*PB.v;gL.x+=PB.lx;gL.y+=PB.ly}
+/* PBL = lunghezza della sponda interna e del rilievo: finiscono dove il bordo del pianeta si accosta al ramo */
+const PBL=BNM+BNT*.6;
 /* griglie fitte solo durante il bivio: fuori dal bivio il suolo torna a 2 triangoli */
 function pbGrid(w,l,xs,n){const g=new THREE.PlaneGeometry(w,l,xs.length-1,n),p=g.attributes.position,u=g.attributes.uv,m=xs.length;for(let i=0;i<p.count;i++){const x=xs[i%m];p.setX(i,x);u.setX(i,x/w+.5)}return g}
 function pbGeo(){if(PB.ge)return;const X=BNX,G=PB.ge={tr:pbGrid(8.4,LEN,[-4.2,-3,-1.9,-X,0,X,1.9,3,4.2],70),ou:pbGrid(260,260,[-130,-60,-28,-12,-X,0,X,12,28,60,130],86),ra:new THREE.BoxGeometry(1,1,1,1,1,70),tr0:track.geometry,ou0:outer.geometry,ra0:RAILS[0].geometry};
- const g=PB.g=new THREE.Group(),sp=PB.sp=new THREE.Mesh(pbGrid(X*2,90,[-X,-X/2,0,X/2,X],45),edgeMat);sp.rotation.x=-Math.PI/2;sp.position.set(0,.05,-45);sp.receiveShadow=true;g.add(sp);
- PB.ir=[-1,1].map(s=>{const m=new THREE.Mesh(G.ra,railMat);m.scale.set(.08,.1,90);m.position.set(s*X,.07,-45);g.add(m);return m});g.traverse(o=>o.frustumCulled=false);scene.add(g)}
+ const g=PB.g=new THREE.Group(),sp=PB.sp=new THREE.Mesh(pbGrid(X*2,PBL,[-X,-X/2,0,X/2,X],22),edgeMat);sp.rotation.x=-Math.PI/2;sp.position.set(0,.05,-PBL/2);sp.receiveShadow=true;g.add(sp);
+ PB.ir=[-1,1].map(s=>{const m=new THREE.Mesh(G.ra,railMat);m.scale.set(.08,.1,PBL+6);m.position.set(s*X,.07,-PBL/2-3);g.add(m);return m});g.traverse(o=>o.frustumCulled=false);scene.add(g)}
 function pbOn(z){pbGeo();const G=PB.ge;track.geometry=G.tr;outer.geometry=G.ou;for(const r of RAILS)r.geometry=G.ra;const q=window.__fkq!=null?window.__fkq:Math.random();
  PB.on=1;PB.z=z;PB.k=PB.u=PB.t=PB.v=PB.sl=PB.rl=PB.lx=PB.ly=0;PB.s=0;PB.h[0]=q<.4?0:q<.7?6.5:-5.5;PB.h[1]=q<.4?0:q<.7?-5.5:6.5;PB.g.visible=true;
  const pl=SV.planet,rk=PT_RK[pl];
  /* rilievo tra i due rami: stretto (1,9 m) nel modello, lo shader lo allarga insieme allo spazio che si apre. Tinte per pianeta che la tavolozza non porta al rosso */
- const mc=PT_MT[pl];PB.rk=ptStrip('cuneo'+pl,a=>{const {rr}=fhTools(23),R=Array.from({length:14*27},()=>rr());a(fhField(BNX*2,70,12,26,(u,v)=>{const d=1-v,x=Math.abs(u*2-1),i=Math.round(v*26),j=Math.round(u*12),n=R[i*13+j],h=(1-x*x)*(.8+d*6.4)*(.4+n*.9);return[h-.12,n<.3?mc[1]:h>1.6+d*2?mc[2]:mc[0]]}),0xffffff,-BNX,0,-35,1,1,1)},[{x:0,y:-9,z,end:92}]);
+ const mc=PT_MT[pl];PB.rk=ptStrip('cuneo'+pl,a=>{const {rr}=fhTools(23),R=Array.from({length:14*27},()=>rr());a(fhField(BNX*2,PBL,12,26,(u,v)=>{const d=1-v,tp=1-pbSm(.62,1,d),x=Math.abs(u*2-1),i=Math.round(v*26),j=Math.round(u*12),n=R[i*13+j],h=(1-x*x)*(.8+d*6.4)*(.4+n*.9)*tp;return[h-.12,n<.3?mc[1]:h>1.6+d*2?mc[2]:mc[0]]}),0xffffff,-BNX,0,-PBL/2,1,1,1)},[{x:0,y:-9,z,end:PBL+22}]);
  /* frecce a terra: piegano verso i lati prima del bivio, poi corrono lungo ogni ramo */
  PB.ar=ptStrip('frecce'+pl,a=>{const {B}=fhTools(3),fc=pl===0?0xfff0c0:pl===1?0x1f4a8a:rk[2];a.G=1;const f=(x,z,r,s)=>{const c=Math.cos(r),n=Math.sin(r);for(const q of[-1,1]){const px=q*.3*s;B(a,fc,x+px*c,.07,z-px*n,.2*s,.03,1*s,0,r+q*.72,0)}};for(const s of[-1,1]){f(s*1.7,13,-s*.7,1);f(s*2.1,8,-s*.6,1);f(s*2.45,3,-s*.4,1);for(const z of[-4,-11,-18,-26,-35,-45])f(s*2.55,z,0,1.15)}a.G=0},[{x:0,z,end:66}])}
-function pbOff(){if(PB.sl||PB.hi)pbHud(0);if(!PB.on)return;PB.on=0;PB.sl=0;PB.rl=0;PB.v=0;BND[0]=0;const G=PB.ge;track.geometry=G.tr0;outer.geometry=G.ou0;for(const r of RAILS)r.geometry=G.ra0;PB.g.visible=false;
+function pbOff(){if(PB.sl||PB.hi)pbHud(0);if(!PB.on)return;PB.on=0;if(PB.lm){if(PT.lim===PB.lm)PT.lim=null;PB.lm=null}PB.sl=0;PB.rl=0;PB.v=0;BND[0]=0;const G=PB.ge;track.geometry=G.tr0;outer.geometry=G.ou0;for(const r of RAILS)r.geometry=G.ra0;PB.g.visible=false;
  for(const e of[PB.rk,PB.ar])if(e&&e.on){e.on=0;e.it.length=0;for(const m of e.m)m.visible=false}}
 function pbTick(dt){if(!PB.on)return;const z=PB.z+=S*dt;
- PB.k=PB.s&&PB.t>2?Math.max(0,1-pbSm(2,4.6,PB.t)):Math.min(1,PB.k+dt/1.3);if(z>0){PB.t+=dt;if(!PB.s)PB.s=R.x<0?-1:1}
- PB.u=PB.s?pbSm(1,13,z):0;PB.v=pbSm(-62,-34,z)*(1-pbSm(-3,9,z));
- const s=PB.s,e=pbSm(-9,3,z)*PB.k,h=s?PB.h[s<0?0:1]:0;PB.lx=s*3.2*e;PB.ly=h*.3*e*(1-pbSm(14,34,z));PB.rl=-s*.05*e;
- PB.g.position.z=z;const w=-s*PB.u;PB.sp.position.x=w*5.4;PB.ir[0].position.x=s<0?-BNX+PB.u*5.2:lerp(-BNX,-4.25,PB.u);PB.ir[1].position.x=s>0?BNX-PB.u*5.2:lerp(BNX,4.25,PB.u);
- const o=PB.rk&&PB.rk.it[0];if(o){o.x=w*8.5;o.y=PB.s?-12*(1-PB.k):-9*(1-PB.k)}
- if(z>0&&s){const q=S*dt*.0052*PB.k*(s<0?1:-1)*200;skyOrb.position.x=clamp(skyOrb.position.x+q,-88,88);skyRing.position.x=skyOrb.position.x;stars.rotation.y-=q*.005}
- if(PB.t>4.7)pbOff()}
+ PB.k=Math.min(1,PB.k+dt/1.3);if(z>0){PB.t+=dt;if(!PB.s)PB.s=R.x<0?-1:1}
+ PB.u=PB.s?pbSm(-9,7,z):0;PB.v=pbSm(-62,-34,z)*(1-pbSm(-3,9,z));
+ const s=PB.s,cv=1-pbSm(BNC-14,BNC+8,z),e=pbSm(-9,3,z)*cv,h=s?PB.h[s<0?0:1]:0;PB.lx=s*3.2*e;PB.ly=h*.3*e*(1-pbSm(14,34,z));PB.rl=-s*.05*e;
+ PB.g.position.z=z;const o=PB.rk&&PB.rk.it[0];if(o)o.y=-9*(1-PB.k);
+ if(z>0&&s){const q=S*dt*.0052*cv*(s<0?1:-1)*200;skyOrb.position.x=clamp(skyOrb.position.x+q,-88,88);skyRing.position.x=skyOrb.position.x;stars.rotation.y-=q*.005;
+  /* corsie disponibili: due sul ramo, poi quelle che riaffiorano dal bordo interno; la tappa dopo aspetta la strada intera */
+  const w=PB.w=pbSm(BNW0,BNW1,z),c=Math.max(-3.5,1.75-5.25*w);if(!PT.lim)PT.lim=PB.lm=[0,0];PT.lim[0]=s>0?c:-3.5;PT.lim[1]=s>0?3.5:-c;
+  runLen=Math.max(runLen,phaseT+(BNW1-z)/Math.max(6,S)+.9)}
+ if(z>BNW1+5)pbOff()}
 /* schede in alto: icona, verso, nome ed effetto dei due rami; quella del lato in cui si trova il rover e' accesa */
 function pbHud(op){const el=ui('forkH');clearTimeout(PB.to);if(!op){PB.hi=0;el.hidden=true;return}
  PB.hi=1;PB.sel=0;PB.sT=0;el.className='';el.innerHTML='';op.forEach((o,i)=>{const h=PB.h[i],c=document.createElement('div');c.className='px fk '+(i?'r':'l');
@@ -244,7 +250,7 @@ function ptForkTick(dt,nx){const f=PT.fork;if(!f)return;const pz=f.z;f.z+=S*dt;P
   if(PB.hi){const sd=Math.abs(R.tx)<.25&&!PB.sel?0:R.tx<0?-1:1;if(sd)pbPick(sd);PTF.s.forEach((m,i)=>m.scale.setScalar(damp(m.scale.x,PB.sel===(i?1:-1)?1.22:1,10,dt)));const y=6*pbSm(-10,-3.5,f.z);PTF.g.position.y=-y;if(PB.pt.it[0])PB.pt.it[0].y=-y;if(y>5.9)PTF.g.visible=false}}
  /* isola centrale: chi resta in mezzo viene accompagnato dal lato piu' vicino */
  if(f.z>-9&&f.z<16){const sd=f.sd||(f.sd=R.tx<0||R.tx===0&&R.x<=0?-1:1);PB.s=sd;pbPick(sd);if(sd<0?R.tx>-1.9:R.tx<1.9)ptHold(sd*1.9)}
- if(pz<0&&f.z>=0){const o=f.op[(f.sd||-1)<0?0:1];run.sg[run.si+1]={k:o.k,z:o.z,u:o.u,n:nx.n};SND.rg('go');SND.whoosh(R.x,'sciame');HAPT.play([10,24,10],1);fovKick=3;PB.sl=0;PT.step=2;runLen=phaseT+6.6;ptPre(run.sg[run.si+1]);
+ if(pz<0&&f.z>=0){const o=f.op[(f.sd||-1)<0?0:1];run.sg[run.si+1]={k:o.k,z:o.z,u:o.u,n:nx.n};SND.rg('go');SND.whoosh(R.x,'sciame');HAPT.play([10,24,10],1);fovKick=3;PB.sl=0;PT.step=2;runLen=phaseT+6;ptPre(run.sg[run.si+1]);
   ui('forkH').classList.add('ok');PB.to=setTimeout(()=>pbHud(0),1100)}
  if(f.z>20){PTF.g.visible=false;PT.fork=null}}
 /* ---------- zona segreta: due pietre chiare e un filo di luce sul bordo di una strada ---------- */
@@ -258,7 +264,7 @@ function ptSecTick(dt){tS=7;PT.dimT=.55;if(SV.fx&&Math.random()<dt*16)SG.add({x:
  runLen=Math.max(runLen,PT.done?0:phaseT+1.3)}
 /* premio dopo mini-boss e zona segreta: nuclei e 1 oggetto su 3 */
 function ptNu(n){run.nu=(run.nu||0)+n;dmgNum(R.x,2.4,0,$t(`+${n} NUCLEI`,`+${n} CORES`),0xff8ac8,'st');if(SND.ready)SND.unlock()}
-function ptPrize(kind,nu){ptNu(nu);const ids=rgDraw(3);if(!ids.length)return;clearWorld();PT.dimT=1;rgPick({kind:'premio',k:kind==='segreta'?$t('TESORO DELLA ZONA SEGRETA','SECRET ZONE TREASURE'):kind==='caccia'?$t('TROFEO DI CACCIA','HUNTING TROPHY'):$t('BOTTINO DEL GUARDIANO','GUARDIAN LOOT'),t:$t('Scegli un oggetto','Choose an item'),list:rgItems(ids),ok:o=>{rgGive(o.id);rgBack();runLen=phaseT+7}})}
+function ptPrize(kind,nu){ptNu(nu);const ids=rgDraw(rgFreeN());if(!ids.length)return;clearWorld();PT.dimT=1;rgGift({kind:'premio',k:kind==='segreta'?$t('TESORO DELLA ZONA SEGRETA','SECRET ZONE TREASURE'):kind==='caccia'?$t('TROFEO DI CACCIA','HUNTING TROPHY'):$t('BOTTINO DEL GUARDIANO','GUARDIAN LOOT'),ids,end:()=>{rgBack();runLen=phaseT+7}})}
 /* ---------- inseguimento e mini-boss: vita, durata, premio ---------- */
 function ptFoeTick(dt,s){if(GU.cr)guCorpseTick(dt);if(PT.foeOut>0){PT.foeOut-=dt;if(PT.foeOut<=0){if(s.k==='caccia')foChaseOn();else foMiniOn()}}
  if(s.k==='caccia'){tS=PT.step>1?9:12.5+.3*cycle;if(PT.foe&&!foAlive()&&!PT.done){PT.done=1;PT.pz=1.4}

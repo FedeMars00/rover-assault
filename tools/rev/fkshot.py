@@ -1,5 +1,5 @@
 # bivio fotogramma per fotogramma: python3 fkshot.py out.jpg pianeta tipo(.1 curva, .5 sinistra sale, .9 destra sale) lato(-1/1) [zona] [larghezza altezza]
-import asyncio,sys
+import asyncio,sys,os
 sys.path.insert(0,'/home/claude/tools')
 from h import *
 from PIL import Image
@@ -10,7 +10,7 @@ async def main():
     b,pg=await page_ctx(p,W,H);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]));pg.on('console',lambda m:errs.append(m.text[:400]) if 'THREE' in m.text or 'shader' in m.text.lower() else None)
     ev=lambda s,a=None:pg.evaluate(s,a);await pg.wait_for_timeout(900)
     await ev("([pl,z,q])=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0;__cg.lang('it');__cg.setPl(pl);window.__god=1;window.__fkq=q;__cg.rgStart();window.__nosp=1;__cg.rgPlayNow();__cg.ptSet([{k:'strada',z,n:0},{k:'mini',z:4,n:1,alt:{k:'caccia',z:5}},{k:'strada',z:0,n:2},{k:'boss',z:0,n:3}],0);__cg.rgPlayNow();__cg.freeze(0)}",[pl,zn,q])
-    await ev("()=>{document.getElementById('hud').hidden=false}");n=0;secs=0;Z=[-70,-46,-30,-16,-4,4,10,17,26,40];ims=[];tslow=0
+    await ev("()=>{document.getElementById('hud').hidden=false}");n=0;secs=0;Z=[float(x) for x in os.environ.get('ZS','-30,-4,8,18,28,38,48,60,72,92').split(',')];ims=[];tslow=0
     sz=await ev("()=>{for(let i=0;i<4000&&!__cg.pb.on;i++){__cg.sim(1/60)}return __cg.pb.z}")
     for z in Z:
       r=await ev("([z,sd])=>{let n=0,sl=0;while(__cg.pb.on&&__cg.pb.z<z&&n<1500){if(__cg.pb.z>-20)__cg.rx.tx=sd*2.4;__cg.sim(1/60);__cg.cam&&__cg.cam(1/60);n++;if(__cg.pb.sl)sl++}return[n/60,sl/60,__cg.pb.z,__cg.pb.on,__cg.pb.k]}",[z,sd])

@@ -33,7 +33,7 @@
 <link rel="preload" href="three.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="game.js?v=c7a8ce1d4dc1" as="script">
+<link rel="preload" href="game.js?v=b7eeac18d27f" as="script">
 <link rel="preload" href="audio.js?v=6a1e545453d9" as="script">
 <!-- font non bloccanti: la pagina compare subito, i caratteri arrivano appena pronti (display=swap) -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -419,12 +419,12 @@ svg{display:block}
 @keyframes hkS{0%,100%{transform:translateX(-3.5px)}50%{transform:translateX(3.5px)}}
 @keyframes hkA{0%,100%{opacity:1}25%,75%{opacity:.55}}
 @media(max-width:360px){.hints .hn{gap:8px;padding:7px 10px 7px 8px}.hints .ht b{font-size:14px}}
-.big{font-family:var(--disp);font-size:min(calc(var(--vw) * 42),180px);font-weight:700;line-height:1;color:#fff;text-shadow:0 6px 0 var(--ext),0 12px 0 #000}
-.big.pop{animation:cd .4s steps(5)}
+.big{font-family:var(--disp);font-size:min(calc(var(--vw) * 20),88px);font-weight:700;line-height:1;color:#fff;text-shadow:0 3px 0 var(--ext),0 6px 0 #000}
+.big.pop{animation:cd .24s steps(4)}
 /* VIA!: entra come i numeri, resta un attimo, poi sfuma salendo */
 .big.via{animation:cd .4s steps(5),viaOut .32s .48s ease-in forwards}
 @keyframes viaOut{to{opacity:0;transform:translateY(-14px) scale(1.08)}}
-@keyframes cd{0%{transform:scale(2.2);opacity:0}40%{opacity:1}100%{transform:scale(1)}}
+@keyframes cd{0%{transform:scale(1.5);opacity:0}40%{opacity:1}100%{transform:scale(1)}}
 #wait .prompt{animation:pin .3s steps(4),pfl 2.4s .3s ease-in-out infinite}
 @keyframes pin{from{opacity:0;transform:translateY(14px)}}
 
@@ -815,21 +815,21 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 #shop .zcl b{font-size:12px;line-height:1.1;font-weight:800;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #shop .zcl em{font-style:normal;font-size:14px;font-weight:800;display:flex;gap:4px;align-items:center;color:#fff;margin-bottom:3px}#shop .zcl em .cn{width:12px;height:12px}
 #shop .zcl.poor .ic,#shop .zcl.poor b{opacity:.5}#shop .zcl.poor em{color:var(--dim);opacity:.75}
-#shop .zcl.done{opacity:.55}#shop .zcl.done em{color:#9ad86a}
+#shop .zcl.done{border-color:#5a8a3a;background:#1d2412}#shop .zcl.done .ic,#shop .zcl.done b{opacity:.6}#shop .zcl.done em{color:#9ad86a;letter-spacing:.04em}#shop .zcl.ok{animation:zok .45s steps(5)}@keyframes zok{0%{transform:scale(1);background:#9ad86a}40%{transform:scale(1.1)}100%{transform:scale(1);background:#1d2412}}
 #shop .zcl.sel{border-color:var(--gld);background:var(--wd3);opacity:1}
 #shop .zcl:active{transform:translate(2px,2px);box-shadow:inset 0 -3px 0 0 var(--ic)}#shop .zcl:focus-visible,#shop .zloy:focus-visible{outline:2px solid var(--gld);outline-offset:2px}
 #shop .zcl .zk,#shop .zcl .zm{position:absolute;top:-6px;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;line-height:1;padding:3px 4px 2px;border:1px solid #2a170e;z-index:1}
 #shop .zcl .zk{left:-4px;background:var(--cor);color:#2a170e}#shop .zcl .zm{right:-4px;background:var(--gld);color:#2a170e}#shop .zcl .zm.f{background:#9ad86a}#shop .zcl .zm.s{background:var(--pink)}
 #shop .zgr.row{flex:none;height:54px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
 #shop .zgr.row .zcl{padding:4px 1px 3px}#shop .zgr.row .zcl b,#shop .zgr.row .zk,#shop .zgr.row .zm{display:none}#shop .zgr.row .ic,#shop .zgr.row .ic svg{width:22px;height:22px}#shop .zgr.row em{font-size:12px;gap:2px}#shop .zgr.row em .cn{width:9px;height:9px}
-#shop .zdt{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;padding:8px 8px 8px 10px;background:var(--wd2);border:2px solid var(--gld);box-shadow:inset 4px 0 0 0 var(--ic);animation:iup .2s steps(4) backwards}
+#shop .zdt{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);padding:8px 8px 8px 10px;background:var(--wd2);border:2px solid var(--gld);box-shadow:inset 4px 0 0 0 var(--ic);animation:iup .2s steps(4) backwards}
 #shop .zdt .zx{touch-action:pan-y;overscroll-behavior:contain;overflow-y:auto;min-height:0;scrollbar-width:none;padding-left:4px}#shop .zdt .zx>b{display:block;font-size:15px;line-height:1.1}
 #shop .zdt p{margin:3px 0 0;font-size:12.5px;line-height:1.25;color:var(--crm)}#shop .zdt p em{font-style:normal;font-weight:800;font-size:10px;letter-spacing:.06em;background:var(--crd);color:#2a170e;padding:1px 4px 0;margin-right:5px}
 #shop .zdt p em.cb{background:var(--gld)}#shop .zdt .zy{font-weight:800;color:#ffb39a}#shop .zdt .zy em{background:var(--cor)}#shop .zdt .zfam em{background:none;color:var(--f);padding:0;font-size:11px}#shop .zdt .zfam em.full{background:var(--f);color:#000;padding:1px 5px 0}
-#shop .zbuy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;min-width:0;white-space:nowrap}#shop .zbuy b{font-size:15px;letter-spacing:.06em}#shop .zbuy span{display:flex;gap:5px;align-items:center;font-size:18px}#shop .zbuy small{font-size:11px;opacity:.8}
-#shop .zbuy.poor{--bg:var(--wd3);--bg2:var(--wd);--fg:var(--crd);--bd:var(--wd3)}#shop .zbuy.poor b{font-size:12px}#shop .zbuy:disabled{opacity:.6}
+#shop .zgo #zBuy{flex:1;margin:0;gap:10px;padding:calc(var(--vh) * 1.3) 6px calc(var(--vh) * 1.1);min-width:0;white-space:nowrap}#zBuy b{font-size:clamp(15px,calc(var(--vh) * 2.9),20px);letter-spacing:.1em}#zBuy span{display:flex;gap:5px;align-items:center;font-size:clamp(15px,calc(var(--vh) * 2.9),20px)}#zBuy small{font-size:11px;opacity:.8}#shop .zgo #zBk{flex:0 0 74px;margin:0;padding:4px 2px;flex-direction:column;gap:3px;--bg:var(--wd3);--bg2:var(--wd2);--fg:var(--crm);--bd:var(--brs)}#zBk svg{width:18px;height:18px}#zBk span{font-size:10.5px;letter-spacing:.02em}
+#shop .zbuy.poor{--bg:var(--wd3);--bg2:var(--wd);--fg:var(--crd);--bd:var(--wd3)}#shop .zbuy.poor b{font-size:15px}#shop .zbuy:disabled{opacity:.6}
 #shop .zgo #rrB{flex:0 0 62px;margin:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;--bg:var(--wd3);--bg2:var(--wd2);--fg:var(--crm);--bd:var(--brs)}#rrB svg{width:20px;height:20px}#rrB span{display:flex;gap:4px;align-items:center;font-size:13px}#rrB .cn{width:10px;height:10px}#shop #rrB.poor{opacity:.55}
-@media(max-height:670px){#shop .zcl{padding:3px 3px 2px;gap:1px}#shop .zcl .ic,#shop .zcl .ic svg{width:22px;height:22px}#shop .zcl b{font-size:11px}#shop .zcl em{font-size:13px;margin-bottom:2px}#shop .zgr.row{height:46px}#shop .zdt{padding:5px 6px 5px 8px;grid-template-columns:minmax(0,1fr) 92px}#shop .zdt .zx>b{font-size:14px}#shop .zdt p{font-size:12px;line-height:1.2;margin-top:2px}#shop .zbar{height:26px}}
+@media(max-height:670px){#shop .zcl{padding:3px 3px 2px;gap:1px}#shop .zcl .ic,#shop .zcl .ic svg{width:22px;height:22px}#shop .zcl b{font-size:11px}#shop .zcl em{font-size:13px;margin-bottom:2px}#shop .zgr.row{height:46px}#shop .zdt{padding:5px 6px 5px 8px}#shop .zdt .zx>b{font-size:14px}#shop .zdt p{font-size:12px;line-height:1.2;margin-top:2px}#shop .zbar{height:26px}}
 #shop .zess{display:flex;gap:8px;align-items:center}
 #shop .zloy::after{content:"";position:absolute;inset:-7px}#shop .zloy{position:relative;display:flex;align-items:center;gap:3px;height:30px;min-width:32px;padding:0 6px;justify-content:center;font:inherit;font-size:12px;font-weight:800;background:var(--wd);border:2px solid var(--brs);box-shadow:3px 3px 0 0 var(--shd);color:#8a6a4a;cursor:pointer}#shop .zloy svg{width:17px;height:17px}#shop .zloy.t1{color:#c9d6f2}#shop .zloy.t2{color:var(--gld)}#shop .zloy.t3{color:#fff}
 #shop .st3 span{background:#140b06;color:var(--dim)}#shop .st3 b{color:var(--crm)}
@@ -1450,7 +1450,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
   <div class="merch"><div class="bub" role="button" tabindex="0" aria-label="Parla con Zarko" data-en-aria="Talk to Zarko"><b>ZARKO</b><p id="say" aria-live="polite"></p></div></div>
   <section class="sheet px zsh">
     <div class="tp" data-p="me"><div class="zbar" id="zbar"></div><div class="items" id="items"></div></div>
-    <div class="zgo"><button class="btn" id="rrB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.6M4 13a8 8 0 0 0 14.5 3.6"/><path d="M5 3v5h5M19 21v-5h-5"/></svg><span><i class="cn"></i><b id="rrC">40</b></span></button><button class="btn go" id="leaveB" data-en="HIT THE ROAD ▶">RIPARTI ▶</button></div>
+    <div class="zgo"><button class="btn" id="rrB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.6M4 13a8 8 0 0 0 14.5 3.6"/><path d="M5 3v5h5M19 21v-5h-5"/></svg><span><i class="cn"></i><b id="rrC">40</b></span></button><button class="btn go" id="leaveB" data-en="HIT THE ROAD ▶">RIPARTI ▶</button><button class="btn" id="zBk" hidden><svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M15 6H8V2H6v2H4v2H2v4h2v2h2v2h2v-4h7z"/></svg><span data-en="BACK">INDIETRO</span></button><button class="btn gold zbuy" id="zBuy" hidden></button></div>
   </section>
 </div>
 
@@ -1495,6 +1495,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
 <script src="audio.js?v=6a1e545453d9"></script>
-<script src="game.js?v=c7a8ce1d4dc1"></script>
+<script src="game.js?v=b7eeac18d27f"></script>
 </body>
 </html>

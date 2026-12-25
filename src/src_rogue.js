@@ -227,25 +227,30 @@ function rgTick(dt){if(state!=='pick'||!RGS.ped.length)return;RGS.t+=dt;const t=
  if(RGS.kind==='santuario'&&SV.fx&&Math.random()<dt*9)SG.add({x:rnd(-5,5),y:rnd(3,6),z:rnd(-12,-5),vx:rnd(-.2,.2),vy:-.5,vz:0,life:2.6,s0:.09,s1:.02,c:CC(Math.random()<.5?0xffe0a0:0xfff6e6),k:.7,scroll:0})}
 
 /* o: {kind, k (riga piccola), t (titolo), list:[{k:'item'|'weapon'|'route',id,col,...}], ok(i), skip:{t,f}} */
-function rgPick(o){RG.kind=o.kind;RG.list=o.list;RG.sel=-1;RG.ok=o.ok;RG.skip=o.skip||null;RG.busy=0;RG.o=o;state='pick';touching=false;dragId=null;clearTimeout(bannerTO);ui('banner').className='';
+function rgPick(o){RG.kind=o.kind;RG.list=o.list;RG.sel=o.one?0:-1;RG.ok=o.ok;RG.skip=o.skip||null;RG.busy=0;RG.o=o;state='pick';touching=false;dragId=null;clearTimeout(bannerTO);ui('banner').className='';
  rgStageOn(o.kind,o.list);R.g.visible=o.kind==='premio';camMode='pick';camK=o.kind==='premio'?4:30;show('pick');ui('hud').hidden=true;ui('pick').dataset.k=o.kind;rgPickDraw(true);SND.rg(o.kind==='santuario'?'bless':o.kind==='armeria'?'door':o.kind==='patto'?'pact':'show')}
+/* oggetti gratuiti (3.12.0, richiesta utente): o uno solo, prendere o lasciare, oppure al massimo due tra cui scegliere. I boss ne danno sempre due.
+   Con uno solo la scheda e' gia' aperta e scelta: in basso PRENDI e, sotto, il modo di lasciarlo */
+const rgFreeN=()=>Math.random()<.4?1:2;
+function rgGift(o){const one=o.ids.length<2,f=x=>{if(x)rgGive(x.id);o.end()};
+ rgPick({kind:o.kind,k:o.k,t:one?$t('Prendi o lascia','Take it or leave it'):o.t||$t('Scegli un oggetto','Choose an item'),list:rgItems(o.ids),one,skip:one?{t:$t('LASCIA E RIPARTI','LEAVE IT'),f:()=>f(null)}:null,ok:f})}
 function rgCard(o,i){const on=RG.sel===i;let ic,nm,ds,ex='',rt='';
  if(o.k==='item'){const I=RGI[o.id];ic=I.ic;nm=rgT(I.n);ds=rgT(I.d);ex+=rfCard(o.id);for(const x of rgWith(o.id))ex+=`<em class="cmb">${$t('COMBO CON','COMBO WITH')} ${rgT(RGI[x.a===o.id?x.b:x.a].n).toUpperCase()}: ${rgT(x.d)}</em>`;if(I.a)ex+=`<em class="act">${$t('ATTIVO','ACTIVE')} · ${$t(`si ricarica con ${I.a} nemici`,`recharges with ${I.a} kills`)}</em>`+(run&&run.ac&&run.ac.id!==o.id?`<em class="rep">${$t('Sostituisce','Replaces')} ${rgT(RGI[run.ac.id].n)}</em>`:'');if(I.mh)ex+=`<em class="mh">${$t('PREZZO','PRICE')}: −${Math.round(I.mh*100)}% ${$t('vita massima','max health')}</em>`;if(on)ex+=`<i class="qt">${rgT(I.q)}</i>`}
- else if(o.k==='weapon'){const W=WEAPONS[o.id];nm=`${W.name}<u>Lv.${o.lvl}</u>`;ds=W.desc;const poor=SV.coins<o.pr;rt=`<span class="pr${poor?' no':''}"><i class="cn"></i>${NF(o.pr)}</span>`;const cw=rgWeapon();if(on&&cw)ex=`<em class="rep">${$t(`Sostituisce ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`,`Replaces your ${WEAPONS[cw].name} Lv.${SV.weapons[cw].lvl}`)}</em>`}
+ else if(o.k==='weapon'){const W=WEAPONS[o.id];nm=`${W.name}<u>Lv.${o.lvl}</u>`;ds=W.desc;const poor=SV.coins<o.pr;rt=`<span class="pr${poor?' no':''}"><i class="cn"></i>${NF(o.pr)}</span>`;const cw=wCur(),cl=(SV.weapons[cw]||{lvl:1}).lvl;if(on)ex=`<em class="rep">${$t(`${WEAPONS[cw].name} Lv.${cl} diventa ${W.name} Lv.${o.lvl}`,`${WEAPONS[cw].name} Lv.${cl} becomes ${W.name} Lv.${o.lvl}`)}</em>`}
  else{const Q=RGP[o.id];ic=Q.ic;nm=rgT(Q.n);ds=rgT(Q.d)}
  return `<button type="button" class="pkr${on?' on':''}" data-i="${i}" aria-pressed="${on}" style="--c:${rgHex(o.col)};--i:${i}"><span class="pic">${o.k==='weapon'?ICON[o.id]:rgIcon(ic)}</span><span class="ptx"><b>${nm}</b><span>${ds}</span>${ex}</span>${rt}</button>`}
 function rgPickDraw(go){const o=RG.o,L=RG.list,s=RG.sel;ui('pkK').textContent=o.k;ui('pkT').textContent=o.t;ui('pkC').hidden=o.kind!=='armeria';ui('pkCn').textContent=NF(SV.coins);
  ui('pkL').innerHTML=L.map(rgCard).join('');ui('pkL').classList.toggle('go',!!go);const b=ui('pkB'),x=L[s];b.disabled=s<0;b.classList.toggle('off',s<0||x.k==='weapon'&&SV.coins<x.pr);
  b.innerHTML=s<0?$t('TOCCA PER SCEGLIERE','TAP TO CHOOSE'):x.k==='weapon'?(SV.coins<x.pr?$t(`MANCANO ${NF(x.pr-SV.coins)} ESSENZE`,`${NF(x.pr-SV.coins)} ESSENCE SHORT`):$t('COMPRA','BUY')+' ▶'):x.k==='item'?(o.kind==='patto'?$t('FIRMA','SIGN'):$t('PRENDI','TAKE IT'))+' ▶':$t('VAI','GO')+' ▶';
  const k=ui('pkX');k.hidden=!RG.skip;if(RG.skip)k.textContent=RG.skip.t}
-ui('pkL').addEventListener('click',e=>{const b=e.target.closest('.pkr');if(!b||state!=='pick'||RG.busy)return;audio();const i=+b.dataset.i;if(RG.sel===i){rgTake();return}RG.sel=i;SND.rg('sel');HAPT.play([6],1);const p=RGS.ped[i];if(p)fx.flash(p.g.position.x,1.8,p.g.position.z,p.col,1.4,.2);rgPickDraw()});
+ui('pkL').addEventListener('click',e=>{const b=e.target.closest('.pkr');if(!b||state!=='pick'||RG.busy)return;audio();const i=+b.dataset.i;if(RG.sel===i){if(!RG.o.one)rgTake();return}RG.sel=i;SND.rg('sel');HAPT.play([6],1);const p=RGS.ped[i];if(p)fx.flash(p.g.position.x,1.8,p.g.position.z,p.col,1.4,.2);rgPickDraw()});
 ui('pkB').addEventListener('click',()=>{audio();rgTake()});
 ui('pkX').addEventListener('click',()=>{if(state!=='pick'||RG.busy||!RG.skip)return;audio();RG.busy=1;SND.tab();RG.skip.f()});
 function rgTake(){if(state!=='pick'||RG.busy||RG.sel<0)return;const o=RG.list[RG.sel],p=RGS.ped[RG.sel];if(o.k==='weapon'&&SV.coins<o.pr){retrig(ui('pkB'),'no');SND.deny();return}
  RG.busy=1;if(p){p.gone=.01;const x=p.g.position.x,z=p.g.position.z;fx.spark(x,1.8,z,p.col,18,6,{scroll:0});fx.ring(x,1,z,p.col,1.6,.4);fx.flash(x,1.8,z,0xffffff,2,.2)}flashScreen(rgHex(o.col),.3,.35);SND.rg(o.k==='route'?'go':'take');HAPT.play([10,30,14],1);const f=RG.ok;setTimeout(()=>{if(state==='pick')f(o)},o.k==='route'?260:420)}
 
 /* ---------- estrazioni ---------- */
-const rgWeapon=()=>WORDER.find(k=>k!=='blaster'&&k!=='drone'&&SV.weapons[k])||null;
+const rgWeapon=()=>{const c=wCur();return c==='blaster'?null:c};
 /* peso di chi completa una combinazione: con 1.35 la meta' delle corse non ne vedeva nessuna */
 const RGCW=2.2,rgAff=(k,h)=>RGC.some(c=>c.a===k&&h.includes(c.b)||c.b===k&&h.includes(c.a))?RGCW:1;
 /* bussola e lente servono solo con armi che sparano proiettili dritti: con le altre non si propongono */
@@ -254,8 +259,8 @@ function rgDraw(n,not){const have=(run.it||[]).concat(run.ac?run.ac.id:[]),pool=
 const rgItems=ids=>ids.map(id=>({k:'item',id,col:RGI[id].col}));
 /* prezzo di un'arma in armeria: cresce col valore dell'arma, col livello offerto e col giro */
 function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
-function rgWeapons(ids){const cur=rgWeapon(),l=Math.min(9,2+cycle),pool=(ids||[]).filter(k=>k!==cur&&WEAPONS[k]).slice(0,3);
- const L=pool.map((id,i)=>({k:'weapon',id,lvl:clamp(l+(i===2?1:i===1?0:-1),1,9),col:WEAPONS[id].col}));for(const o of L)o.pr=rgPrice(o.id,o.lvl);
+function rgWeapons(ids){const cur=rgWeapon(),pool=(ids||[]).filter(k=>k!==cur&&WEAPONS[k]).slice(0,3);
+ const L=pool.map(id=>({k:'weapon',id,lvl:wLv(id),col:WEAPONS[id].col}));for(const o of L)o.pr=rgPrice(o.id,o.lvl);
  /* la prima arma della corsa e' sempre alla portata: la meno cara scende fino a quello che hai */
  if(!cur){const c=L.slice().sort((a,b)=>a.pr-b.pr)[0];c.pr=Math.min(c.pr,Math.max(10,Math.floor(SV.coins*.9/5)*5))}return L}
 const rgArms=()=>WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k)).sort(()=>Math.random()-.5).slice(0,4);
@@ -300,14 +305,14 @@ function rgRumor(){const have=(run&&run.it||[]).concat(run&&run.ac?run.ac.id:[])
  return pick([$t(`${a} e ${b} insieme... ho sentito dire che sono forti. Io non ho detto niente.`,`${a} and ${b} together... I’ve heard they’re strong. You didn’t hear it from me.`),$t(`Un cliente aveva ${a} e ${b}. Non è più tornato a comprare: non gli serviva altro.`,`A customer had ${a} and ${b}. Never came back to shop: he needed nothing else.`)])}
 /* ---------- flusso ---------- */
 /* dopo il boss (fase exit): 1 oggetto su 3 */
-function rgReward(){RG.got=run.si;const ids=rgDraw(3);if(!ids.length)return;
- rgPick({kind:'premio',k:PT.k==='arena'?$t('BOTTINO DELL’ARENA','ARENA LOOT'):$t('BOTTINO DEL BOSS','BOSS LOOT'),t:$t('Scegli un oggetto','Choose an item'),list:rgItems(ids),ok:o=>{rgStageOff();rgGive(o.id);state='play';show(null);ui('hud').hidden=false;const z=ptNx()&&ptNx().k==='zarko';camMode=z?'shop':'game';camK=z?2.2:5;phaseT=Math.max(phaseT,1.2)}})}
+function rgReward(){RG.got=run.si;const ids=rgDraw(PT.k==='boss'?2:rgFreeN());if(!ids.length)return;
+ rgGift({kind:'premio',k:PT.k==='arena'?$t('BOTTINO DELL’ARENA','ARENA LOOT'):$t('BOTTINO DEL BOSS','BOSS LOOT'),ids,end:()=>{rgStageOff();state='play';show(null);ui('hud').hidden=false;const z=ptNx()&&ptNx().k==='zarko';camMode=z?'shop':'game';camK=z?2.2:5;phaseT=Math.max(phaseT,1.2)}})}
 /* luogo a meta' giro: d = incontro estratto da rgPlan (L = armi o oggetti gia' scelti) */
 function rgPlace(id,d){clearWorld();PP.fade=1;const L0=d&&d.L;
  if(id==='armeria'){const L=rgWeapons(L0||rgArms());
-  rgPick({kind:'armeria',k:$t('ARMERIA ABBANDONATA','ABANDONED ARMORY'),t:$t('Scegli un’arma','Choose a weapon'),list:L,skip:{t:$t('ESCI SENZA COMPRARE','LEAVE WITHOUT BUYING'),f:rgBack},ok:o=>{spendC(o.pr);shownCoins=SV.coins;for(const k of WORDER)if(k!=='blaster'&&k!=='drone')delete SV.weapons[k];SV.weapons[o.id]={lvl:o.lvl,xp:0,cond:100};SV.sel=o.id;SV.fd=SV.fd||{};SV.fd['w_'+o.id]=1;mountWeapon();SND.buy();rgSync();rgBack()}})}
- else{const m=maxHP(),g=Math.round(Math.min(m-hp,m*.4));hp=Math.min(m,hp+g);let ids=(L0||rgDraw(3)).filter(k=>RGI[k]&&!rgHas(k)).slice(0,3);if(ids.length<3)ids=ids.concat(rgDraw(3-ids.length,ids));if(!ids.length){rgBack();return}
-  rgPick({kind:'santuario',k:g>0?$t(`SANTUARIO CELESTE · +${g} PV`,`CELESTIAL SHRINE · +${g} HP`):$t('SANTUARIO CELESTE · VITA PIENA','CELESTIAL SHRINE · FULL HEALTH'),t:$t('Accetta una benedizione','Accept a blessing'),list:rgItems(ids),ok:o=>{rgGive(o.id);rgBack()}})}}
+  rgPick({kind:'armeria',k:$t('ARMERIA ABBANDONATA','ABANDONED ARMORY'),t:$t('Scegli un’arma','Choose a weapon'),list:L,skip:{t:$t('ESCI SENZA COMPRARE','LEAVE WITHOUT BUYING'),f:rgBack},ok:o=>{spendC(o.pr);shownCoins=SV.coins;SND.buy();rgStageOff();wTake(o.id,()=>{rgBack();beginCount()})}})}
+ else{const m=maxHP(),g=Math.round(Math.min(m-hp,m*.4));hp=Math.min(m,hp+g);const N=rgFreeN();let ids=(L0||rgDraw(N)).filter(k=>RGI[k]&&!rgHas(k)).slice(0,N);if(ids.length<N)ids=ids.concat(rgDraw(N-ids.length,ids));if(!ids.length){rgBack();return}
+  rgGift({kind:'santuario',k:g>0?$t(`SANTUARIO CELESTE · +${g} PV`,`CELESTIAL SHRINE · +${g} HP`):$t('SANTUARIO CELESTE · VITA PIENA','CELESTIAL SHRINE · FULL HEALTH'),t:$t('Accetta una benedizione','Accept a blessing'),ids,end:rgBack})}}
 /* giro successivo */
 function rgNext(){rgStageOff();clearWorld();R.g.visible=true;tS=0;ptEnter(run.si+1,'cut');S=0;PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}
 /* fine: vittoria dopo il boss dell'Ascesa */

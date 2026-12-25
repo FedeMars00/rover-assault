@@ -8,6 +8,12 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Gli archi sopra la strada stanno a y 11-13 con i pilastri oltre |x| 6,4: piu' in basso coprono la strada.
 - Una zona nuova vuole nome in `LGEN.WVAR` e battuta in `ZK.zone` (italiano e inglese).
 
+## Dopo il bivio si resta sul ramo, 3.12.0 (25 dicembre 2026, richiesta utente: niente ritorno di colpo alla strada intera; prevale sulla sezione sotto)
+- Tutto dipende dalla distanza dal bivio `d` (non dal tempo), nello shader `bendW`: curva fino a `BNC` 38 m, poi dritto (`bdF`); fino a `BNM` 34 i due rami sono separati dal rilievo; tra 34 e 46 il bordo del pianeta si accosta al ramo, che resta largo due corsie; da `BNW0` 48 a `BNW1` 84 le altre corsie riaffiorano dal bordo interno e la strada si riallarga. `pbOff` a 89 m: davanti e' gia' tutto dritto, nessuno scatto.
+- `u` (`PB.u`) vale solo da interruttore del lato scelto (0->1 tra -9 e 7 m). Tra 31 e 47 m cio' che sta dall'altra parte scende sotto il terreno (l'altro ramo non si vede tornare indietro).
+- Il rover e' tenuto nelle corsie esistenti (`PT.lim`=`PB.lm`, si allarga con la strada); la tappa dopo aspetta la strada intera (`runLen`), i nemici nuovi `BNW1-24`. Velocita' sul ramo 11-14: circa 7 s dal bivio alla strada intera.
+- Prova: `ZS=-10,6,16,... python3 fkshot.py out.jpg pianeta .1|.5|.9 -1|1`.
+
 ## Strada che curva o cambia quota, 3.3.0 (25 dicembre 2026)
 - La logica resta su una strada dritta: lo shader sposta i vertici. `THREE.ShaderChunk.project_vertex` modificato all'inizio di game.js (`bendW`), uniform condiviso `BND` (Float32Array) in tutti i materiali di serie; ombre escluse (mondo dritto). Vale solo durante `draw(scene,camera)` con `PB.on`; spento, il costo e' un confronto per vertice.
 - Oltre il punto z del bivio la meta' sinistra del mondo segue il ramo sinistro e la destra il destro (transizione in |x|<.95 = `BNX`, dove sta il rilievo `cuneo`: modello stretto che lo shader allarga). Superato il bivio la vista e' presa dal rover (tangente alla curva) e `u` 0->1 riporta tutta la strada sul ramo scelto.

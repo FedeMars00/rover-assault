@@ -90,6 +90,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Musica SENZA melodia principale in tutto il gioco: partiture soliste e strumenti cancellati il 25 dicembre 2026, non riscriverli in nessuna forma (controllo: `python3 tools/rev/nolead.py`, prima di ogni rilascio); arena di Umbra senza musica (`VS_MUSIC=false`).
 - Riferimenti (Evangelion, Dune, ecc.) solo come atmosfera, mai elementi riconoscibili.
 - La X non e' mai obbligatoria per uscire; l'ingresso del primo boss della corsa e dell'asceso non si salta; col boss battuto il rover non spara.
+- Mai due armi insieme, mai tre oggetti gratuiti tra cui scegliere, nessun ritorno di colpo alla strada intera dopo il bivio, nube tra i pianeti senza scritte e non saltabile (3.12.0).
 - Livelli scritti sempre `Lv.X`; pubblico casual, un solo pollice, sessioni da 3-5 minuti.
 
 ## Trappole tecniche comuni
@@ -119,6 +120,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `index.html`, `game.js`, `audio.js` DAL REPO, senza flag `DEV_*` (dalla 2.0.0). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 25 DICEMBRE 2026: versione 3.11.0 (nemici standard e creature speciali di tutti e 5 i pianeti rifatti, uno stile per pianeta: `docs/nemici.md`; 3.7.0 guardiani della strada; 3.6.0 relitti e melodie cancellate; 3.5.0 Caldera) su `main` e nell'artifact. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
+- STATO AL 25 DICEMBRE 2026: versione 3.12.0 (una sola arma che si trasforma, nube tra i pianeti, premi da uno o due oggetti, COMPRA al posto di RIPARTI da Zarko, ramo del bivio che si riallarga; 3.11.0 nemici rifatti su tutti i pianeti; 3.7.0 guardiani; 3.6.0 relitti e melodie cancellate; 3.5.0 Caldera) su `main` e nell'artifact. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).

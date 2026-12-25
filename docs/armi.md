@@ -2,6 +2,8 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+> Dalla 3.12.0 si ha una sola arma per volta: vedi `docs/roguelite.md`. La rastrelliera `#bar` della tendina e' nascosta.
+
 ## Progressione armi
 - XP per livello: `need(L)=16*L^1.7` (prima 10*L^1.55).
 - Lo scanner luminoso davanti al rover (R.scan) è sempre nascosto.

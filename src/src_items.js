@@ -277,8 +277,8 @@ function rxActTick(dt){rkTick(dt);if(RX.sw&&RX.sw.visible)rxSweepTick(dt);
 
 /* ---------- sfida a tempo e patto oscuro ---------- */
 function rxChallenge(){const g=Math.round(16+3*cycle);RX.sf={t:12,g,k:0,done:0};spawnT=0;earlyN=2;SND.wave();toast($t(`Sfida: distruggi ${g} nemici in 12 secondi`,`Challenge: destroy ${g} enemies in 12 seconds`),'warn')}
-function rxPrize(){RX.sf=null;rkFeat('sf',1);const ids=rgDraw(3);if(!ids.length)return;clearWorld();
- rgPick({kind:'premio',k:$t('SFIDA VINTA','CHALLENGE WON'),t:$t('Scegli un oggetto','Choose an item'),list:rgItems(ids),ok:o=>{rgGive(o.id);rgBack()}})}
+function rxPrize(){RX.sf=null;rkFeat('sf',1);const ids=rgDraw(rgFreeN());if(!ids.length)return;clearWorld();
+ rgGift({kind:'premio',k:$t('SFIDA VINTA','CHALLENGE WON'),ids,end:rgBack})}
 function rxPactIds(n){return Object.keys(RGI).filter(k=>RGI[k].f==='p'&&rkOpen(k)&&!(run.it||[]).includes(k)).sort(()=>Math.random()-.5).slice(0,n)}
 function rxPact(d){const ids=(d&&d.L||rxPactIds(2)).filter(k=>RGI[k]&&!rgHas(k));clearWorld();if(!ids.length){rgBack();return}
  rgPick({kind:'patto',k:$t(`PATTO OSCURO · VITA MASSIMA ${maxHP()}`,`DARK PACT · MAX HEALTH ${maxHP()}`),t:$t('Firmi?','Will you sign?'),list:ids.map(id=>({k:'item',id,col:RGI[id].col})),skip:{t:$t('RIFIUTA E RIPARTI','REFUSE AND LEAVE'),f:rgBack},ok:o=>{const r=hp/maxHP();run.mh=Math.min(.6,(run.mh||0)+RGI[o.id].mh);hp=Math.max(1,maxHP()*r);SND.rg('pact');flashScreen('#7a3ac8',.6,.8);rgGive(o.id);rgBack()}})}

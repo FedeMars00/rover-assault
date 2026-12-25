@@ -2,6 +2,11 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## COMPRA al posto di RIPARTI, 3.12.0 (25 dicembre 2026, richiesta utente: molti toccavano un pezzo e poi RIPARTI credendo di averlo comprato)
+- RIPARTI e RIFORNISCI si vedono SOLO al bancone (nessun pezzo scelto). Con un pezzo scelto (`ZS.sel>=0`) `zFoot` mostra al loro posto INDIETRO (`#zBk`) e il tasto grande `#zBuy`: COMPRA col prezzo, MANCANO N oppure PRESO. La scheda `.zdt` non ha piu' un tasto proprio.
+- Dopo l'acquisto (`zBuyIt`) si torna da soli al bancone, col pezzo segnato "PRESO" in verde. Non rimettere RIPARTI accanto a un pezzo scelto.
+- L'arma comprata qui passa da `wTake`: trasformazione, poi si torna al bancone.
+
 ## Bancone 3x2 e scheda unica, 3.1.0 (24 dicembre 2026, approvato dall'utente; prevale su tutto cio' che segue sull'interfaccia)
 - `zItems`: al massimo 6 pezzi, tutti visibili in `.zgr` (3x2) senza scorrere. Primo tocco (`zClick` su `.zcl`): l'oggetto va sul vassoio, le caselle diventano una fila (`.zgr.row`) e sotto si apre `.zdt` (`zCard`). Si compra SOLO da `.zbuy`; ritoccare la casella torna alla griglia.
 - `#zbar` = stato (`zBarHTML`): vita con anteprima della riparazione, arma, oggetti (massimo 6, poi +N); quelli in combo col pezzo scelto si accendono (`.hl`) e vengono per primi.

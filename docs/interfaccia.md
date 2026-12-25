@@ -37,6 +37,9 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 ## Navigazione al primo avvio
 - La schermata titolo porta sempre alla base (`mNav('hub')`), anche con salvataggio nuovo. Nessuna partenza automatica. Il tutorial di Ferrox resta attivo quando si avvia volontariamente la prima corsa dalla schermata Pianeti.
 
+## Nube tra i pianeti, 3.12.0
+- Dettagli in `docs/roguelite.md` ("Oggetti, arma unica e viaggio"). Il volo con la nube dura 10 s circa, non mostra `#gxCard` e ignora i tocchi; quello normale e' invariato. Tavolozza `GXPN` dentro la nube.
+
 ## Mappa stellare (scelta del pianeta) e volo del rover
 - La vista `pl` della home e' una mappa 3D del sistema di Halvar (game.js, blocco `GX`): stella al centro con aloni, tre nebulose additive (texture 64x64 fatte una volta, `gxTex`), stelle su piu' strati, i 5 pianeti con i modelli delle vecchie anteprime (`pvBuild(i,true)`: senza stelle e luci proprie, pezzi statici fusi con `mergeLeaves(...,vc)`, parti animate marcate in `userData.a`) su orbite a puntini (`GX.orb`, quella del pianeta inquadrato ciano e piu' grossa). Posizioni `GXR` raggi, `GXA` angoli, `GXS` scale; `gxPos`.
 - Disegno: nel loop, se `GX.on` (vista pl) o `state==='warp'`, `gxFrame` disegna SOLO la scena della mappa con `draw(GX.sc,GX.cam)` e la tavolozza `GALPAL` (16 colori che coprono tutti i pianeti, ciano del giocatore, ambra); la scena della home non si disegna. Costruita alla prima apertura (`gxBuild`), pianeti rifatti solo se cambia `SV.planets` (`gxPlanets`); bloccati = sagoma grigio-blu (`gxLock`).

@@ -2,6 +2,14 @@
 
 Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dicembre 2026): questo file prevale sugli altri di `docs/` quando si contraddicono.
 
+## Oggetti, arma unica e viaggio tra i pianeti, 3.12.0 (25 dicembre 2026, richieste utente; prevale su tutto il resto)
+- OGGETTI GRATUITI: `rgGift` con `rgFreeN()` = uno solo (40%, "Prendi o lascia", scheda gia' aperta, PRENDI o LASCIA E RIPARTI) oppure due tra cui scegliere; mai tre. I boss ne danno sempre due. Vale per arena, guardiano, creatura, zona segreta, sfida e santuario. Armeria (si paga) e patto invariati.
+- UNA SOLA ARMA: mai blaster piu' un'altra. `wTake(id,end)` toglie l'arma attuale e avvia l'evoluzione con `fid` (arma di partenza): il blaster si smonta e diventa la nuova, si vede sempre. Livelli in `wLv`: dal blaster se ne perdono `WLS`=[1,2,2,3,3] secondo il pianeta dell'arma (minimo Lv.1); tra due armi non base livello ed esperienza restano uguali. Armeria e Zarko mostrano gia' il livello che si avra'. `wCur()` = arma attuale; `rgWeapon()` = la stessa, null se blaster.
+- VIAGGIO: vinta una corsa, `SV.kw`={id,l,it,co,pl}. Volando su un ALTRO pianeta (`gxLaunch`) il volo passa nella nube (`gxNube`, `gxNubeTick`, tempi `GXN`): gli oggetti si staccano uno alla volta, le essenze scivolano via, l'arma si smonta fino al Lv.1. Nessuna scritta e non si salta. `startRun` parte con quell'arma al Lv.1 (`kw.to`). Se si rigioca lo stesso pianeta o si perde, si riparte dal blaster.
+- Conto alla rovescia: `CDN` .32 s a numero (prima .25), numero circa meta' di prima.
+- Bot (60 corse, tutto sbloccato): Ferrox 43, Nivalis 19, Viridia 29, Pyros 12, Umbra 14: in linea con la 3.11.
+- Prove: `nube.py`, `newui.py`, `ldpl.py` (apre il gioco da zero su ogni pianeta: su Nivalis dava errore di caricamento, corretto).
+
 ## Percorso a tappe, 3.0.0 (24 dicembre 2026, richiesta utente; vale piu' di tutto il resto del file)
 File nuovi: `src/src_path.js` (marcatori `PT`: tappe, zone, passaggi, bivi, segrete, ostacoli), `src/src_foes.js` (`FO`: inseguimenti e guardiani), `src/src_sign.js` (`SB`: attacchi unici dei boss).
 - I 5 giri non esistono piu'. `ptNew` estrae 9-11 tappe in `run.sg` = `[{k,z,n,u?,alt?,sec?}]` (k tipo, z zona di `WVAR`, n avanzamento, u tipo di passaggio, alt = altra via del bivio, sec = ingresso segreto) piu' 2-3 `zarko`; `run.si` = tappa attuale, `run.sN` = tappe senza Zarko. Regole: mai due uguali di fila; primo boss tra 2a e 4a; terzo boss in fondo; una `strada` (con l'armeria) sempre prima del primo boss; Zarko mai vicino a un altro Zarko; 1-2 bivi mai davanti a un boss.
