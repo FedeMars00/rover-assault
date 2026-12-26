@@ -2,6 +2,15 @@
 
 Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dicembre 2026): questo file prevale sugli altri di `docs/` quando si contraddicono.
 
+## Corsa in tre atti, 5.0.0 (26 dicembre 2026, richieste utente; prevale su tutto cio' che segue)
+- Tre scontri grossi per pianeta, sempre in quest'ordine: MINI BOSS (guardiano), INSEGUIMENTO (creatura, va abbattuta per forza), BOSS del pianeta in fondo. `ptBig(k)`. Guardiano e inseguimento non escono piu' come tappe comuni ne' nei bivi. Nove o dieci tappe: `q` = tappe per atto ([2,2,2], [3,2,2], [2,3,2], [2,2,3]); corsa vinta 5-7 minuti.
+- Tappa nuova TEMPESTA (`src/src_storm.js`, marcatore `TM`, scelta dall'utente al posto di convoglio, scorta e nidi): 21 s di vento e poco cielo, file di ostacoli, raffiche annunciate che spostano il rover (`ptHold`), un oggetto in premio. `TMP[pianeta]` = nome, colori, forza `w`, ostacolo `ob`, distanza di vista `far`. Manes sterzo lento (`PT.slk`), Favilla pioggia di fuoco (`arHazard`), Augura fulmini. `PP.olD` accorcia i contorni nella foschia.
+- ASCESA: niente piu' boss asceso in fondo a ogni corsa. Il pianeta si completa battendo il suo boss (`SV.imp`, sblocca il successivo); tornandoci tutta la corsa e' ascesa (`run.asc`, `impCyc()`): nemici x1,2, tre scontri piu' forti e veloci, aura rossa, nuclei x1,5. Vinta cosi': `SV.ascW`.
+- Scontri: `foCin` (entrata cinematografica, `FOT` 2,7 s), poi la barra dei boss (`foBar`, `AR.mid`), senza banner: il nome lo da' la barra. `foBoost(e,k)` = vita per scontro. Premi: 8-11 nuclei e una scelta tra due oggetti, poi patto o santuario se spettano (`rsPlace`); boss finale 13-17 nuclei.
+- Barra del percorso: due rombi (`ptMarks`) segnano mini boss e inseguimento, pieni quando sono battuti; il terzo e' il boss.
+- Equilibrio (bot `ptsim.py`, UL=1 SK=.8, 16-24 corse): 14/20, 6/20, 8/20, 4/16, 4/20 vinte sui cinque pianeti (4.13.0: 17/24, 4/24, 6/24, 2/24, 4/24). Il Vetraio di Manes era un muro: vita da x1,6 a x1,3 dopo questa misura.
+- Prove: `tools/rev/tappa.py` (una tappa fotogramma per fotogramma), `bivio2.py`, `__cg.ptSet(lista,i,asc)`.
+
 ## Rover caduto, 4.1.0 (25 dicembre 2026, richiesta utente: la corsa persa diventa un rover caduto)
 - Morendo `rkFell` salva in `SV.cad` il pianeta e due oggetti a caso di quelli che si avevano; alla prima strada della corsa dopo su quel pianeta compare l'arco `mio` (`rkMine`): se ne riprende uno. Senza oggetti: 2 nuclei e qualche essenza. Vale una volta sola. Prova: `__cg.cad`, `__cg.arcq`.
 

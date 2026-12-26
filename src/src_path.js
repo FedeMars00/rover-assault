@@ -321,7 +321,11 @@ const PTAR={
   ptFam('stalle',a=>{const {rr}=fhTools(3);for(let k=0;k<4;k++){const q=k%2?1:-1,x=q*(5.5+rr()*4),h=4+rr()*4;a('cone',k%2?0x8e889c:0x4e4860,x,11.8-h/2,-3+k*2,1.8,h,1.8,Math.PI,rr(),0);a.G=1;a('oct',0x39ff6a,x,11.6-h,-3+k*2,.4,1,.4);a.G=0}},ptOver(9))},
  stelle(){ptFam('cadute',a=>{const {S}=fhTools(3);a('dode',0x4e4860,.4,0,0,2.6,.8,2.4);a('dode',0x8e889c,-.8,0,.8,1.2,.7,1.2);a.G=1;const c=[.4,1.9,0];for(const [x,y] of[[0,4.4],[0,-2],[2.2,0],[-2.2,0]]){S(a,0x39ff6a,c,[c[0]+x*.96+y*.18,c[1]+y*.98-x*.18,0],.2,'oct');}a('oct',0xd6ffe0,c[0],c[1],0,.9,1.3,.9);a.G=0},ptSide(22,5.6,11,.8,1.4,.4))}};
 /* ---------- barra della corsa ---------- */
-function ptHud(){const p=ptPct(run),el=ui('progI');hs(el,'transform',`scaleX(${(p/100).toFixed(2)})`);hs(ui('rGiro'),'t',p+'%')}
+/* tacche dei tre scontri sulla barra del percorso: mini boss, inseguimento (piene quando sono battuti) e boss del pianeta in fondo */
+let ptMk=null,ptMg=null;
+function ptMarks(){if(!ptMk)ptMk=[...document.querySelectorAll('#route .m')];if(ptMg!==run.sg){ptMg=run.sg;const L=run.sg.filter(s=>s.k==='mini'||s.k==='caccia');ptMk.forEach((m,i)=>{const s=L[i];m.hidden=!s;if(s)m.style.left=100*s.n/run.sN+'%'})}
+ let i=0;for(let j=0;j<run.sg.length;j++){const k=run.sg[j].k;if((k==='mini'||k==='caccia')&&i<2){const m=ptMk[i++],v=!!(j<run.si||j===run.si&&PT.done);if(m.on!==v)m.classList.toggle('on',m.on=v)}}}
+function ptHud(){if(run&&run.sg)ptMarks();const p=ptPct(run),el=ui('progI');hs(el,'transform',`scaleX(${(p/100).toFixed(2)})`);hs(ui('rGiro'),'t',p+'%')}
 /* aggiornamento comune, chiamato a ogni passo di gioco */
 function ptWorldTick(dt){if(PT.pass||PT.prH){const p=PT.pass,on=p&&p.z-p.len<18;PT.prH=on?1:0;for(const o of props)o.visible=!(on&&o.position.z<p.z+6&&o.position.z>p.z-p.len-6)}tmFx(dt);pbTick(dt);ptOldUpd(S*dt);ptStripUpd(S*dt);ptEnvTick(dt);ptOmen(dt)}
 function ptReset(){pbOff();PT.om=null;if(PT.sec&&PT.sec.on)PT.sec=null;PT.pass=null;PT.gap=null;PT.lim=null;PT.fork=null;PT.lanes.length=0;PT.dimT=1;tmOff();if(PT.prH){PT.prH=0;for(const o of props)o.visible=true}if(PTF)PTF.g.visible=false;ptStripClear();foClear();sgClear()}

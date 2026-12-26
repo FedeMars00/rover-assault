@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="three.min.js" as="script">
-<link rel="preload" href="game.js?v=0dd40133758d" as="script">
+<link rel="preload" href="game.js?v=4043b3d5bd9c" as="script">
 <link rel="preload" href="audio.js?v=098be4bb0eb6" as="script">
 <!-- font inclusi nel gioco (fonts.css, generato da tools/fonts/mkfonts.py), non bloccanti: la pagina compare subito -->
 <link href="fonts.css?v=2c0c632936a9" rel="stylesheet" media="print" onload="this.media='all'">
@@ -170,6 +170,7 @@ svg{display:block}
 #bossH .half{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;opacity:.85}
 /* entrata della barra del boss (bhStep): cornice che si apre dal centro, nome che si scrive, carica, aggancio. --bs = 1,3 nell'Ascesa */
 #route .rt .fin{position:absolute;right:-6px;top:4px;width:11px;height:11px;transform:rotate(45deg);background:#000;border:2px solid var(--red)}
+#route .rt .m{right:auto;margin-left:-4px;width:8px;height:8px;top:5px}#route .rt .m.on{background:var(--red)}
 #midH{position:absolute;left:50%;top:calc(var(--pt) + 82px);transform:translateX(-50%);width:min(calc(var(--vw) * 62),300px);pointer-events:none;text-align:center;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000}
 #midH b{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#fff}
 #midH .mb{position:relative;height:9px;--b:var(--red);background:#000;margin-top:2px}
@@ -206,8 +207,8 @@ svg{display:block}
 #bossH.imp.lk .bn b{animation-name:bhNmI}
 @keyframes bhNmI{0%{color:#ff3048}100%{color:#fff}}
 /* con la barra del boss in vista gli avvisi scendono sotto la barra (prima la coprivano) */
-#app:not(.armO):has(#bossH:not([hidden])) #toasts{transform:translate(-50%,-24px)}
-#app:not(.armO):has(#bossH.var:not([hidden])) #toasts{transform:translate(-50%,-24px)}
+#app:not(.armO):has(#bossH:not([hidden])) #toasts{transform:translate(-50%,60px)}
+#app:not(.armO):has(#bossH.var:not([hidden])) #toasts{transform:translate(-50%,74px)}
 @media (prefers-reduced-motion:reduce){#bossH.go .bb,#bossH.go #bossN,#bossH.go #bossS,#bossH.lk .sh,#bossH.lk .bb,#bossH.lk .bn b,#bossH .qm,#bossH .half{animation:none!important}}
 
 #sub .pip{display:inline-flex;gap:2px}
@@ -1291,7 +1292,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <div id="app">
 <canvas id="c"></canvas>
 <div id="load">ROVER ASSAULT · LOADING…</div>
-<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=9583bf7e9c67";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
+<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=e50d446489ba";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
 
 <div id="stV" aria-hidden="true"></div>
 <div id="hud" hidden>
@@ -1308,7 +1309,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
   </div>
   <div id="route" class="px">
     <div class="rmeta"><span class="rg" id="rGiro">0%</span></div>
-    <div class="rt" role="img" aria-label="Distanza dal finale" data-en-aria="Distance to the finale"><i class="rf" id="progI"></i><b class="fin"></b>
+    <div class="rt" role="img" aria-label="Distanza dal finale" data-en-aria="Distance to the finale"><i class="rf" id="progI"></i><b class="fin m"></b><b class="fin m"></b><b class="fin"></b>
     </div>
   </div>
   <div id="sub" class="px" hidden></div>
@@ -1494,6 +1495,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js"></script>
 <script src="audio.js?v=098be4bb0eb6"></script>
-<script src="game.js?v=0dd40133758d"></script>
+<script src="game.js?v=4043b3d5bd9c"></script>
 </body>
 </html>

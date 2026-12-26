@@ -12,7 +12,7 @@ async def main():
     await ev("()=>{__cg.lang('it');__cg.setPl(0);window.__god=1;__cg.rgStart()}");await until("()=>__cg.s==='wait'")
     await pg.mouse.move(195,560);await pg.mouse.down();t=await ev("()=>performance.now()");await until("()=>__cg.s==='play'");print('conto ms',round(await ev("()=>performance.now()")-t),await st());await pg.wait_for_timeout(700);print('via nascosto',await ev("()=>document.getElementById('count').hidden"))
     await ev("()=>__cg.ptSet([{k:'strada',z:0,n:0},{k:'mini',z:4,n:1},{k:'zarko',z:4,n:2},{k:'strada',z:5,n:2},{k:'boss',z:1,n:3}],1)");await until("()=>__cg.pt.foe||__cg.s==='evo'",30000);await pg.wait_for_timeout(2500);await pg.screenshot(path='/tmp/fl_mini.png')
-    for _ in range(40):
+    for _ in range(140):
       s=await ev("()=>__cg.s")
       if s=='pick':break
       if s=='evo':
@@ -20,7 +20,7 @@ async def main():
         for _ in range(2):await pg.mouse.down();await pg.wait_for_timeout(40);await pg.mouse.up();await pg.wait_for_timeout(60)
         await until("()=>!document.getElementById('evoGo').hidden||__cg.s!=='evo'",20000);print('evoluzione: salto in ms',round(await ev("()=>performance.now()")-a));await pg.screenshot(path='/tmp/fl_evo.png');await pg.wait_for_timeout(500);await pg.mouse.down();await pg.wait_for_timeout(900)
       else:await ev("()=>__cg.hitAll(900)");await pg.wait_for_timeout(500)
-    print('bottino',await st());await pg.mouse.up();await pg.wait_for_timeout(700);await pg.screenshot(path='/tmp/fl_bott.png');await pg.click('.pkr[data-i="0"]');await pg.click('#pkB');await until("()=>__cg.s==='wait'");await pg.mouse.move(195,560);await pg.mouse.down()
+    print('bottino',await st());await pg.mouse.up();await pg.wait_for_timeout(700);await pg.screenshot(path='/tmp/fl_bott.png');await pg.click('.pkr[data-i="0"]');await pg.click('#pkB');await pg.wait_for_timeout(2500);await ev("()=>{if(__cg.s==='pick')__cg.rgLeave()}");await until("()=>__cg.s==='wait'");await pg.mouse.move(195,560);await pg.mouse.down()
     await until("()=>__cg.s==='shop'",90000);await pg.wait_for_timeout(900);await pg.screenshot(path='/tmp/fl_shop.png');print('zarko',await st());await pg.mouse.up()
     # chiusura durante la sosta e ripresa
     await pg.reload();await pg.wait_for_timeout(2500);print('sospesa',await ev("()=>JSON.stringify([JSON.parse(localStorage.cingolo_save_v1).rs.pc,JSON.parse(localStorage.cingolo_save_v1).rs.nx,JSON.parse(localStorage.cingolo_save_v1).rs.run.si])"));await ev("()=>{window.__god=1;__cg.lang('it');document.querySelector('[data-go=pl]').click()}");await pg.wait_for_timeout(900);print('tasto',await ev("()=>document.getElementById('goB').textContent"));await pg.screenshot(path='/tmp/fl_map.png');await ev("()=>document.getElementById('goB').click()");await until("()=>__cg.s==='wait'||__cg.s==='play'");print('ripresa',await st())

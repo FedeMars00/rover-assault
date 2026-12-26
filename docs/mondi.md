@@ -8,6 +8,14 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Gli archi sopra la strada stanno a y 11-13 con i pilastri oltre |x| 6,4: piu' in basso coprono la strada.
 - Una zona nuova vuole nome in `LGEN.WVAR` e battuta in `ZK.zone` (italiano e inglese).
 
+## Bivio senza specchio e senza ricongiungimento, 5.0.0 (26 dicembre 2026, richiesta utente; prevale sulle due sezioni sotto)
+- Richiesta: l'altra strada non deve sparire "a caleidoscopio" ne' ricongiungersi; curva piu' fluida; leggero.
+- `bendW`: prima della scelta meta' sinistra e meta' destra del mondo seguono ognuna il proprio ramo. Alla scelta (`pbTag`) tutto cio' che sta alle coordinate normali segue, intero, il ramo scelto. Cio' che resta sull'altra strada o in mezzo e' spostato di `BNO` 800 m in x: lo shader lo riconosce, toglie lo spostamento e lo piega con la regola di prima. Niente si ripiega e niente si richiude.
+- Altra strada: `PB.al` (suolo, terreno, bordo esterno: 3 mesh con le stesse griglie, accese solo dopo la scelta, un filo piu' basse), sponda e rilievo fino a `BNL` 88 m, bordi con `o.ob`. I bordi dell'altro lato oltre 88 m (fuori vista) diventano il lato interno della propria strada (`o.gw`: affiorano dal terreno).
+- Strada propria: bordo interno `e` da .95 a -4.25 tra `BNW0` e `BNW1`. Lo spostano solo strada e guide (riconosciute dalla quota: suolo 0, terreno -.08, guide .04): un oggetto NUOVO largo quanto la strada a quelle quote verrebbe stirato.
+- Curva `bdF`/`bdG`: pendenza che cresce a S fino a `BNK` .47 in `BNC` 42 m (attacco e uscita morbidi). Rollio proporzionale alla curvatura, sguardo in anticipo da `PBZ`, sterzo automatico graduale. `pbOff` a `BNE` 108 m.
+- Costo: 82 draw call a meta' curva contro 81 prima del bivio (picco 100 subito dopo la scelta). Prova: `python3 bivio2.py out.jpg pianeta .1|.5|.9 -1|1 z1,z2,...`.
+
 ## Dopo il bivio si resta sul ramo, 3.12.0 (25 dicembre 2026, richiesta utente: niente ritorno di colpo alla strada intera; prevale sulla sezione sotto)
 - Tutto dipende dalla distanza dal bivio `d` (non dal tempo), nello shader `bendW`: curva fino a `BNC` 38 m, poi dritto (`bdF`); fino a `BNM` 34 i due rami sono separati dal rilievo; tra 34 e 46 il bordo del pianeta si accosta al ramo, che resta largo due corsie; da `BNW0` 48 a `BNW1` 84 le altre corsie riaffiorano dal bordo interno e la strada si riallarga. `pbOff` a 89 m: davanti e' gia' tutto dritto, nessuno scatto.
 - `u` (`PB.u`) vale solo da interruttore del lato scelto (0->1 tra -9 e 7 m). Tra 31 e 47 m cio' che sta dall'altra parte scende sotto il terreno (l'altro ramo non si vede tornare indietro).

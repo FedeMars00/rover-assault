@@ -1,9 +1,14 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 4.13.0)
+# Lavoro in sospeso (26 dicembre 2026, versione 5.0.0)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Boss rifatti (26 dicembre 2026)
 - Animazioni e attacchi: Fameterna (4.9.0 e 4.13.0, restano `volley` e `rain`), Candore (4.10.0), Dilago (4.11.0), Deriva (4.12.0). Da chiedere: se il fiore nel cielo di Dilago manca all'utente; se rifare anche Numen.
 - Artifact: dal 26 dicembre 2026 ha tutti e 5 i pianeti sbloccati (`tools/artifact.sh`), su richiesta dell'utente; GitHub Pages no.
+
+## Documento di design (26 dicembre 2026): LEGGERE PRIMA DI PROPORRE MODIFICHE
+- Documento vivo di Claude Docs: https://claude.ai/artifact/EMTnM1J1fPsrNh4FeAAkJC (id 6c222ecf-a6b0-477e-bb1a-323c9208ef09). Voci segnate Deciso / Proposta / Aperto: solo le prime sono approvate. Aggiornarlo a ogni decisione nuova.
+- Ordine proposto dopo la 5.0.0: leggibilita', vertical slice (Blaster su Robigo), armi a ondate con bivi a Lv.5 e Lv.10, effetti di stato, Zarko, mondo e grafica.
+- L'utente vuole critiche oggettive e domande da studio spiegate in parole semplici.
 
 ## Domande aperte all'utente
 - **Corsa del giorno** (`docs/idee.md`) e **App Store** (bundle id, contatto): "ci pensiamo poi".

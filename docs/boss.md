@@ -2,6 +2,10 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Un solo boss per corsa, 5.0.0 (26 dicembre 2026, richiesta utente; prevale sulle sezioni sotto)
+- Il boss del pianeta sta solo in fondo. Vita x1,6 (x1,45 asceso, che ha gia' il suo moltiplicatore), `Tn` 52, seconda firma sempre al 22%; dopo 45 s il tetto al danno si allenta (`sgCap`). Varianti e forma ascesa solo nelle corse ascese (`docs/roguelite.md`, Corsa in tre atti).
+- Le lastre di Candore (`cndGeo`) servono anche a pericoli e ostacoli di Manes: si costruiscono alla prima richiesta (prima il gioco si bloccava se uscivano prima del boss).
+
 ## Boss piu' lunghi e attacchi unici, 3.0.0 (24 dicembre 2026, richiesta utente; prevale sulle sezioni sotto)
 - Tre boss per corsa (`run.boss` = quanti battuti). Il primo e' sempre in forma base; varianti dal secondo; l'ultimo e' l'asceso.
 - Durata voluta `b.Tn` 40/46/52 s: `sgCap` (in `hitE`) e' il tetto morbido al danno al secondo; oltre la soglia l'eccesso conta poco; sotto non c'e' nessun aiuto (tolto nella 3.0.1 su richiesta dell'utente). Misurati: circa 46 s il primo con Ventaglio Lv.3, circa 95 s col solo blaster Lv.1; medie nelle corse del bot 50-75 s.

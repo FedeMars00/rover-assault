@@ -37,7 +37,7 @@ Questo file contiene solo regole, flusso di lavoro e indice. Il dettaglio sta in
 | Tutorial, scelte per il pubblico casual (codici A1..L6), storico | `docs/revisione-giudici.md` |
 
 ## Roguelite (dalla 2.0.0, leggere prima `docs/roguelite.md`)
-Il gioco e' un roguelite: corse di 9-11 tappe mescolate (dalla 3.0.0; i giri non esistono piu'), 3 boss, oggetti, nuclei e sblocchi. `docs/roguelite.md` prevale su TUTTI gli altri file dove si contraddicono (munizioni, armi comprate da Zarko, armature, partenza avanzata, incasso delle monete, seconda possibilita', giri infiniti).
+Il gioco e' un roguelite: corse in tre atti (5.0.0: mini boss, inseguimento, boss del pianeta), 9-10 tappe, oggetti, nuclei e sblocchi. `docs/roguelite.md` prevale su TUTTI gli altri file dove si contraddicono (munizioni, armi comprate da Zarko, armature, partenza avanzata, incasso delle monete, seconda possibilita', giri infiniti).
 
 Nomi (25 dicembre 2026): Ferrox=Robigo, Nivalis=Manes, Viridia=Persona, Pyros=Favilla, Umbra=Augura, Vespera=Numen (maschile), sistema Cardo, nave di Zarko Astringuito, boss Divoraferro=Fameterna, Serafino di Cristallo=Candore, Strangoliana=Dilago, Caldera=Deriva. File e docs vecchi usano ancora i nomi di prima.
 
@@ -69,6 +69,7 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_forms.js` | Roguelite, tappa 4: famiglie di oggetti e trasformazioni |
 | `src/src_path.js` | 3.0.0: percorso a tappe, cambio di zona, passaggi, bivi, zone segrete, 10 zone nuove |
 | `src/src_foes.js` | Creature degli inseguimenti (3 mosse uniche ciascuna, 3.4.0), collisione esatta `fz*` |
+| `src/src_storm.js` | 5.0.0: tappa Tempesta, una per pianeta |
 | `src/src_guard.js` | 3.7.0: guardiani della strada (mini boss): modelli, 3 mosse uniche ciascuno, entrate, crolli |
 | `src/src_sign.js` | 3.0.0: attacchi unici dei boss, tetto morbido al danno |
 | `src/src_ferrox.js` | 3.2.0: i cinque nemici standard di Ferrox (insetti di rottami) |
@@ -84,7 +85,7 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_story.js` | 4.5.0: animazione d'inizio nell'hangar, finale, chi passa fuori dall'oblo' |
 | `src/src_lang.js` | Versione inglese di tutti i dati e delle battute di Zarko (`LGEN`), `applyLang`, `setLang` |
 
-`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `CD` (Deriva), `DL` (Dilago) e `CN` (Candore). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
+`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `CD` (Deriva), `DL` (Dilago) e `CN` (Candore). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
 
 **Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
 
@@ -103,10 +104,10 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Musica SENZA melodia principale in tutto il gioco: partiture soliste e strumenti cancellati il 25 dicembre 2026, non riscriverli in nessuna forma (controllo: `python3 tools/rev/nolead.py`, prima di ogni rilascio); dalla 3.14.2, sui pianeti e nei boss (non base e Zarko), niente arpeggi o campanelle che cambiano nota: sopra al basso solo accordi interi o una nota ferma (`docs/audio.md`); arena di Umbra senza musica (`VS_MUSIC=false`).
 - Boss: ingresso unico e cinematografico, mosse animate e danno uguale a cio' che si vede; Deriva mai drago, demone o corna, Dilago mai animale.
 - Riferimenti (Evangelion, Dune, ecc.) solo come atmosfera, mai elementi riconoscibili.
-- Battuto il boss asceso la corsa finisce: solo pianeta successivo o hangar, mai continuare o rigiocare da li' (3.14.1).
+- Boss del pianeta solo in fondo; ascesa solo tornando su un pianeta completato (5.0.0). Battuto il boss la corsa finisce: solo pianeta successivo o hangar, mai continuare o rigiocare da li' (3.14.1).
 - Patto oscuro piu' probabile quanto meno ci si fa colpire, santuario celeste quante piu' tappe si ripuliscono senza far passare nemici (3.15.0). Oggetti nuovi: devono cambiare il modo di giocare, non i numeri, e partire da un gesto del giocatore invece che da un timer; possono cambiare i comandi; il prezzo si deve sentire (circa un quarto della vita massima).
 - La X non e' mai obbligatoria per uscire; l'ingresso del primo boss della corsa e dell'asceso non si salta; col boss battuto il rover non spara.
-- Mai due armi insieme, mai tre oggetti gratuiti o tre armi in armeria tra cui scegliere (massimo due), nessun ritorno di colpo alla strada intera dopo il bivio, nube tra i pianeti senza scritte e non saltabile (3.12.0).
+- Mai due armi insieme, mai tre oggetti gratuiti o tre armi in armeria tra cui scegliere (massimo due), dopo il bivio l'altra strada non si specchia e non si ricongiunge, nube tra i pianeti senza scritte e non saltabile (3.12.0).
 - Livelli scritti sempre `Lv.X`; pubblico casual, un solo pollice, sessioni da 3-5 minuti.
 
 ## Trappole tecniche comuni
@@ -136,6 +137,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `bash tools/artifact.sh`, poi `index.html`, `game.js`, `es.js`, `audio.js` da `/home/claude/art` (5 pianeti aperti SOLO li', scelta utente; repo senza `DEV_*`). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 26 DICEMBRE 2026: versione 4.13.0 (boss rifatti: 4.9.0 e 4.13.0 Fameterna, 4.10.0 Candore, 4.11.0 Dilago, 4.12.0 Deriva; 4.8.0 inizio in 3D, bivio a due caselle, scelta prima del primo boss; 4.7.0 spagnolo; 4.5.0 finale; nomi nuovi, boss = rover caduti, rover caduto delle corse perse; la 4.0.0 con la corsa unica e' stata tolta e sta nel ramo `corsa-unica`) su `main` e nell'artifact. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco su Persona; il Fulmine si vede meno su Manes.
+- STATO AL 26 DICEMBRE 2026: versione 5.0.0 (tre atti, tempesta, ascesa, bivio rifatto) su `main` e nell'artifact; la corsa unica 4.0.0 sta nel ramo `corsa-unica`. Prossimi lavori e documento di design: `docs/in-sospeso.md`. Limite noto: l'Acido (lime) si legge poco su Persona; il Fulmine si vede meno su Manes.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).

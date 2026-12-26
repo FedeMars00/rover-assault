@@ -57,9 +57,16 @@ function arWallsAnim(dt){const rage=AR.boss&&AR.boss.bs.ph>1?1:0;AR.rage=damp(AR
   /* furia del boss: le luci dei pilastri pulsano rosse, veloci */if(AR.rage>.02&&w.lm)w.lm.color.lerp(ARRAGE,AR.rage*(.45+.45*Math.sin(T*11-w.i*.7)))}
  if(walls.userData.emm){walls.userData.emm.opacity=walls.userData.fm.opacity*(.55+.35*AR.rage);const em=walls.userData.em;if(em)em.rotation.y+=dt*(.12+AR.rage*.9)}}
 /* --- pericoli d'arena: cerchio rosso, poi colpo --- */
+/* lastre di vetro di Candore: servono anche ai pericoli e agli ostacoli di Manes, che possono comparire prima del boss */
+function cndGeo(){if(!MC.cndE)MC.cndE=new THREE.MeshBasicMaterial({color:0x9ff3ff});
+  if(!GEO.cndO){GEO.cndO=[];GEO.cndI=[];
+   for(const q of[[[-.5,-.5],[.38,-.5],[.5,-.3],[.44,.28],[.12,.5],[-.36,.4]],[[-.42,-.5],[.5,-.42],[.4,.12],[.5,.36],[-.06,.5],[-.5,.2]],[[-.5,-.34],[-.2,-.5],[.5,-.5],[.46,.44],[.2,.34],[-.3,.5]]]){
+    const O=[],I=[],n=q.length,v=(A,x,p)=>A.push(x,p[1],-p[0]);/* faccia fuori +x, appena sfaccettata; dentro e bordi nello stesso pezzo luminoso */
+    for(let k=0;k<n;k++){const a=q[k],b2=q[(k+1)%n],c0=[.08,-.05],m=.68;v(O,m,c0);v(O,.5,a);v(O,.5,b2);v(I,-.5,c0);v(I,-.5,b2);v(I,-.5,a);v(I,.5,a);v(I,-.5,a);v(I,-.5,b2);v(I,.5,a);v(I,-.5,b2);v(I,.5,b2)}
+    for(const[A,L] of[[O,GEO.cndO],[I,GEO.cndI]]){const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(A,3));g2.computeVertexNormals();L.push(g2)}}}}
 function arObj(k){const p=AR.objPool[k]||(AR.objPool[k]=[]);let g=p.pop();if(!g){g=new THREE.Group();
   if(k===0){P('box',MS(0x5a2a12),.7,.5,.9,0,0,0,g).rotation.set(.3,.5,.2);P('box',MS(0x8a3a1a),.5,.4,.5,.2,.3,.1,g).rotation.set(-.2,.3,.6);P('box',MS(0x2b2f36),.12,.7,.12,-.2,.1,.2,g).rotation.z=.8}
-  else if(k===1){/* una delle lastre di Candore, di punta */const q=new THREE.Group();q.rotation.z=.5;q.scale.set(.3,2.5,1.15);q.position.y=.4;g.add(q);q.add(new THREE.Mesh(GEO.cndO[1],MS(0x2a5cb8)));q.add(new THREE.Mesh(GEO.cndI[1],MC.cndE));q.rotation.x=.5}
+  else if(k===1){/* una delle lastre di Candore, di punta */cndGeo();const q=new THREE.Group();q.rotation.z=.5;q.scale.set(.3,2.5,1.15);q.position.y=.4;g.add(q);q.add(new THREE.Mesh(GEO.cndO[1],MS(0x2a5cb8)));q.add(new THREE.Mesh(GEO.cndI[1],MC.cndE));q.rotation.x=.5}
   else if(k===2){P('cyl',ADDM(0xd8ff3c),.9,1,.9,0,0,0,g);P('cyl',ADDM(0xff3cac),.5,1,.5,0,0,0,g)}
   else if(k===3){P('cyl',cdGl(0x8f86e0),.62,1,.62,0,0,0,g);P('cyl',cdGl(0x37316e),.3,1.04,.3,.42,0,.1,g);P('cyl',cdGl(0x6a5fc0),.26,.9,.26,-.4,0,-.15,g)}
   else{P('box',ADDM(0xa020ff),.7,1,.7,0,0,0,g);P('box',ADDM(0xffffff),.18,1,.18,0,0,0,g)}
@@ -490,13 +497,9 @@ function bsBuild(t,g0,b,dk,mid,r,d){const pl=+t.slice(4),acc=GL(d.acc).clone(),g
      si apre, s=1 le sei alte vicine al rover, s=-1 le sei basse fuori), r.op apertura 0..1, r.body corpo (gira), r.orb corona spezzata di schegge,
      r.base schegge che girano a terra, r.core faro, r.coreH luce SG del faro (in SG.ext). Tre forme di lastra condivise: restano istanziate */
   const H=1.6;
-  if(!GEO.cndO){GEO.cndO=[];GEO.cndI=[];
-   for(const q of[[[-.5,-.5],[.38,-.5],[.5,-.3],[.44,.28],[.12,.5],[-.36,.4]],[[-.42,-.5],[.5,-.42],[.4,.12],[.5,.36],[-.06,.5],[-.5,.2]],[[-.5,-.34],[-.2,-.5],[.5,-.5],[.46,.44],[.2,.34],[-.3,.5]]]){
-    const O=[],I=[],n=q.length,v=(A,x,p)=>A.push(x,p[1],-p[0]);/* faccia fuori +x, appena sfaccettata; dentro e bordi nello stesso pezzo luminoso */
-    for(let k=0;k<n;k++){const a=q[k],b2=q[(k+1)%n],c0=[.08,-.05],m=.68;v(O,m,c0);v(O,.5,a);v(O,.5,b2);v(I,-.5,c0);v(I,-.5,b2);v(I,-.5,a);v(I,.5,a);v(I,-.5,a);v(I,-.5,b2);v(I,.5,a);v(I,-.5,b2);v(I,.5,b2)}
-    for(const[A,L] of[[O,GEO.cndO],[I,GEO.cndI]]){const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(A,3));g2.computeVertexNormals();L.push(g2)}}}
+  cndGeo();
   r.body=new THREE.Group();r.body.position.y=2.6;g.add(r.body);r.op=0;r.spin=0;
-  const pale=MS(0xcfe2f0),mid=MS(0x2a5cb8),deep=MS(0x14305e),inn=MC.cndE||(MC.cndE=new THREE.MeshBasicMaterial({color:0x9ff3ff}));/* vetro blu scuro con dentro e bordi azzurri, senza bagliore: si legge sul suolo bianco */
+  const pale=MS(0xcfe2f0),mid=MS(0x2a5cb8),deep=MS(0x14305e),inn=MC.cndE;/* vetro blu scuro con dentro e bordi azzurri, senza bagliore: si legge sul suolo bianco */
   /* lastre: [larghezza, altezza, spessore, raggio, y, inclinazione, giro] */
   const UP=[[.9,.95,.24,.86,1.2,.12,.1],[1.1,1.9,.3,.8,.02,-.13,-.2],[.9,2.9,.22,.7,.42,.07,.1],[1.14,2.1,.32,.82,.1,.17,-.12],[.96,2.65,.26,.76,.36,-.08,.22],[.9,1.75,.28,.78,-.06,.14,-.16]],
    LO=[[.95,.8,.3,1.1,-1,-.2,.2],[.92,1.7,.26,1.08,-.5,.12,-.14],[1.2,1.1,.34,1.2,-.84,-.1,.1],[1,1.5,.28,1.12,-.62,.22,.24],[1.18,1.25,.32,1.18,-.78,-.16,-.22],[.8,.95,.26,1.06,-.92,.08,.12]];
