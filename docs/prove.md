@@ -5,6 +5,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Aggiornato il 25 dicembre
 ## Script piu' usati (dopo `bash tools/dev.sh`, da `/home/claude/rev` con `REPO=/home/claude/dev`)
 - `anal.sh N pianeti` = corse complete col bot: vittorie, danno medio per tappa, morti, durata dei boss. `ptsim.py` e' la singola serie.
 - `ptflow.py` = flusso vero col dito (conto alla rovescia, evoluzione, bottino, Zarko, ripresa, morte, salvataggio vecchio): atteso `errs []`.
+- 4.8.0: `bivio.py out.jpg pianeta forma lato` (bivio col dito, pausa, tempi), `offerta.py N pianeti` (scelte prima del primo boss), `inizio.py` (inquadrature dell'inizio), `storia_flusso.py` (inizio e finale col dito).
 - Immagini: `ptshot.py` (tappe), `fkshot.py` (bivio), `enshot.py` (nemici standard), `chshot.py` (mosse delle creature), `zui.py` (Zarko); `grid.py` = collage.
 - 3.5.0/3.6.0: `cd.py` (Caldera, fotogramma per fotogramma), `relv.py` (relitti in azione), `misura.py`/`combos.py` (forza degli oggetti, combinazioni), `nolead.py` (nessuna melodia, obbligatorio prima del rilascio).
 - 3.7.0, guardiani: `gushot.py out.jpg pianeta mossa` (0-2 mosse, -1 entrata, 9 attesa, 8 crollo; `Z=2` da vicino), `gusim.py N pianeti` (danno e durata col bot, `FOM=k` una sola mossa), `guperf.py` (draw call).
@@ -31,7 +32,6 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Aggiornato il 25 dicembre
 
 ## Idee rimaste aperte (da fare solo se richieste)
 - Nemici standard di Nivalis, Viridia, Pyros e Umbra da rifare come quelli di Ferrox (`src/src_ferrox.js` e' il modello).
-- Bivio: la fase lenta dura circa 7 s; l'utente deve ancora dire se va bene.
 
 ## Prove dei nemici (3.8.0 - 3.11.0)
 - `tools/rev/ense.py out.jpg pianeta tipo1,tipo2 raggi alzate`: ritratti in 4 pose (la terza e' la carica; ENV `POSA='{"os":"lock","lx":0,"ot":1.1}'` aggiunge campi per le creature speciali).

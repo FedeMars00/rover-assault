@@ -13,7 +13,7 @@ async def main():
     await ev("()=>{document.getElementById('hud').hidden=false}");n=0;secs=0;Z=[float(x) for x in os.environ.get('ZS','-30,-4,8,18,28,38,48,60,72,92').split(',')];ims=[];tslow=0
     sz=await ev("()=>{for(let i=0;i<4000&&!__cg.pb.on;i++){__cg.sim(1/60)}return __cg.pb.z}")
     for z in Z:
-      r=await ev("([z,sd])=>{let n=0,sl=0;while(__cg.pb.on&&__cg.pb.z<z&&n<1500){if(__cg.pb.z>-20)__cg.rx.tx=sd*2.4;__cg.sim(1/60);__cg.cam&&__cg.cam(1/60);n++;if(__cg.pb.sl)sl++}return[n/60,sl/60,__cg.pb.z,__cg.pb.on,__cg.pb.k]}",[z,sd])
+      r=await ev("([z,sd])=>{let n=0,sl=0;while(__cg.pb.on&&__cg.pb.z<z&&n<1500){window.__fkA=__cg.pb.z>-30?sd:0;__cg.sim(1/60);__cg.cam&&__cg.cam(1/60);n++;if(__cg.pb.sl)sl++}return[n/60,sl/60,__cg.pb.z,__cg.pb.on,__cg.pb.k]}",[z,sd])
       secs+=r[0];tslow+=r[1];await pg.wait_for_timeout(350);await pg.screenshot(path='/tmp/_f.png');ims.append(Image.open('/tmp/_f.png').convert('RGB'));print([round(float(x),2) for x in r])
     k=280/W;w,h=280,int(H*k);o=Image.new('RGB',(w*5,h*2))
     for i,m in enumerate(ims):o.paste(m.resize((w,h),Image.LANCZOS),((i%5)*w,(i//5)*h))

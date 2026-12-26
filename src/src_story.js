@@ -1,51 +1,136 @@
 //@@DATA
-/* STORIA (4.5.0, richieste utente): animazione d'inizio (diapositive su uno schermo dell'hangar) e animazione finale. Testi: [secondo, IT, EN] */
+/* STORIA (4.5.0, richieste utente): animazione d'inizio (quattro inquadrature, avanti solo al tocco) e animazione finale. Testi: [secondo (solo finale), IT, EN] */
 const STL=[
- [[0,'C’era un mondo. Ha bruciato tutta la sua essenza, e si è ammalato.','There was a world. It burned all its essence, and fell sick.'],
-  [3.7,'Allora ha mandato undici rover nel buio. Ognuno per la sua strada.','So it sent eleven rovers into the dark. Each one its own way.'],
-  [7.3,'L’ultimo ha visto una luce, lontano.','The last one saw a light, far away.'],
-  [10.3,'E l’ha seguita.','And followed it.']],
+ [['','C’era un mondo. Ha bruciato tutta la sua essenza, e si è ammalato.','There was a world. It burned all its essence, and fell sick.'],
+  ['','Allora ha mandato undici rover nel buio. Ognuno per la sua strada.','So it sent eleven rovers into the dark. Each one its own way.'],
+  ['','L’ultimo ha visto una luce, lontano.','The last one saw a light, far away.'],
+  ['','E l’ha seguita.','And followed it.']],
  [[10,'L’equilibrio della galassia è stato ripristinato.','The balance of the galaxy has been restored.'],
   [15.2,'Il segnale è partito. L’Undici deve restare.','The signal is on its way. Eleven must stay.']]];
 //@@CODE
 /* ================= STORIA =================
- INIZIO (k=0): si svolge nell'hangar vero. La camera parte a tutto schermo su un monitor verticale del muro dove scorrono quattro diapositive (STD, canvas 2D 180x320 a 20 fotogrammi al secondo:
- il mondo malato, gli undici rover, la luce, l'arrivo con la navicella, che e' l'hangar stesso), poi indietreggia (STZ) finche' si vedono il rover e l'oblo'. 17 secondi, tocco = diapositiva dopo.
+ INIZIO (k=0): quattro inquadrature 3D a tutto schermo (INB, piu' sotto), si va avanti solo al tocco. Dopo l'ultima si scopre che erano su un monitor verticale del muro dell'hangar:
+ la camera indietreggia (stoBack/stCamIn, STB secondi) finche' si vedono il rover e l'oblo'.
  Fuori dall'oblo' (stHangar/stOut) c'e' Numen piccolo tra le altre luci, mai spiegato (richiesta utente), e ogni tanto passa qualcosa: asteroidi, un cargo, una cometa, Zarko col chiosco.
  FINALE (k=1): battuto Numen asceso, premendo HANGAR il rover vola nello spazio (scena FIN), la camera gli gira attorno, entra nei suoi occhi, nero, segnale radio e una frase.
  STO.on: 0 chiusa, 1 inizio, 2 finale. L'inizio si vede una volta (SV.sto bit 4; 1 e 2 erano delle scene vecchie); entrambe si riaprono dalle opzioni. Nei test non partono da sole (navigator.webdriver, salvo window.__sto). Orologio di prova window.__stT */
-const STO={on:0,t:0,i:-1,ct:0,bg:{},end:null,W:180,H:320,cv:null,x:null,p:new THREE.Vector3(),q:new THREE.Quaternion(),q1:new THREE.Quaternion(),v:new THREE.Vector3(),fin:0,ty:0};
-const STZ=13,STEND=17;
+const STO={on:0,t:0,i:-1,ct:0,nx:null,mt:0,end:null,p:new THREE.Vector3(),q:new THREE.Quaternion(),q1:new THREE.Quaternion(),v:new THREE.Vector3(),fin:0,ty:0};
+const STB=4.2;/* durata dell'indietreggiamento dal monitor */
 const STP=[0xd9773a,0x8fc7ef,0x7ccf4a,0xff6a2a,0x8a68ec];
 function stRng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
-/* fondale: cielo sfumato a retino e stelle fisse, disegnato una volta per scena */
-function stBack(id,a,b,n,y0){if(STO.bg[id])return STO.bg[id];const c=document.createElement('canvas');c.width=STO.W;c.height=STO.H;const x=c.getContext('2d'),B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],r=stRng(id.length*991+7);
- x.fillStyle=a;x.fillRect(0,0,STO.W,STO.H);x.fillStyle=b;for(let y=y0;y<STO.H;y++){const v=(y-y0)/190*16;for(let i=0;i<STO.W;i++)if(B[(y&3)*4+(i&3)]<v-1)x.fillRect(i,y,1,1)}
- for(let i=0;i<n;i++){x.fillStyle=r()<.25?'#d8dde3':'#4c5563';x.fillRect(r()*STO.W|0,r()*STO.H|0,1,1)}return STO.bg[id]=c}
-const stQ=(c,x,y,w,h)=>{STO.x.fillStyle=c;STO.x.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
-function stDisc(cx,cy,r,c,d,lx){const x=STO.x;for(let y=-r;y<=r;y++){const w=Math.sqrt(r*r-y*y)|0;x.fillStyle=d;x.fillRect(cx-w|0,cy+y|0,w*2,1);const s=w*lx;x.fillStyle=c;x.fillRect(cx-w|0,cy+y|0,Math.max(0,w+s),1);const n=Math.min(6,r/6|0);x.fillStyle=d;for(let k=0;k<n;k++)if((y+k)&1&&w>r*.3)x.fillRect((cx+s|0)-1-k,cy+y|0,1,1)}}
-function stStar(cx,cy,r,c,w){if(r<1){stQ(c,cx,cy,1,1);return}for(let i=0;i<=r;i++){const k=Math.max(1,Math.round(w*Math.pow(1-i/r,2.2)));stQ(c,cx-(k>>1),cy-i,k,1);stQ(c,cx-(k>>1),cy+i,k,1);stQ(c,cx-i*.8,cy-(k>>1),1,k);stQ(c,cx+i*.8,cy-(k>>1),1,k)}}
-/* navicella-hangar vista da dietro e di lato: scafo tozzo, oblo' tondo acceso, due motori */
-function stShip(x,y,s,t){const q=(c,a,b,w,h)=>stQ(c,x+a*s,y+b*s,Math.max(1,w*s),Math.max(1,h*s));const f=3+2*Math.sin(t*31);q('#ff6a00',-15,15,7,f+4);q('#ff6a00',8,15,7,f+4);q('#ffb000',-13.500,15,4,f);q('#ffb000',9.5,15,4,f);
- q('#0d1016',-22,-9,44,20);q('#4c5563',-20,-8,40,17);q('#7d8794',-20,-8,40,2);q('#2f3642',-20,4,40,5);q('#4c5563',-13,-15,26,8);q('#7d8794',-13,-15,26,2);q('#2f3642',-17,9,11,6);q('#2f3642',6,9,11,6);q('#ffb000',-20,1,40,1);
- if(s>.35){for(let i=-6;i<=6;i++){const w=Math.sqrt(37-i*i);q('#0d1016',-w,-1+i*.9,w*2,1.2)}for(let i=-4;i<=4;i++){const w=Math.sqrt(18-i*i);q('#00e5ff',-w,-1+i*.9,w*2,1.2)}q('#1f6f8a',-1,-1,3,4)}else q('#00e5ff',-3,-3,6,6)}
-const STD=[
- /* il mondo malato: ciminiere, smog che scorre, finestre che si spengono */
- t=>{const x=STO.x;x.drawImage(stBack('male','#1b2029','#6a3a1e',0,20),0,0);stDisc(126,74,19,'#ff6a00','#6a3a1e',.9);for(let k=0;k<4;k++)stQ('#6a3a1e',104,66+k*7,46,2);
-  const r=stRng(23);for(let L=0;L<3;L++){const c=['#3a2a20','#1b2029','#0d1016'][L],y0=196+L*26;for(let i=0,px=-6;px<186;i++){const w=10+r()*16,h=34+r()*(78-L*14),st=r()<.4;stQ(c,px,y0-h,w,200);if(st){stQ(c,px+w*.3,y0-h-22,4,24);for(let k=0;k<6;k++){const v=(t*.22+k/6+i*.13)%1,s=3+v*13;stQ(k&1?'#3a2a20':'#4c5563',px+w*.3+v*30-s/2,y0-h-22-v*46,s,s*.62)}}
-    for(let a=3;a<w-3;a+=4)for(let b=5;b<h-4;b+=7){const T0=.5+r()*5;if(r()<.55&&(t<T0||t<T0+.3&&(t*20&1)))stQ(L?'#ffb000':'#ff6a00',px+a,y0-h+b,2,3)}px+=w+2+r()*3}}
-  for(let k=0;k<5;k++){const y=120+k*21,o=((t*(6+k*2)+k*61)%260)-60;for(let i=0;i<60;i++)if((i+k)&1)stQ('#6a3a1e',o+i*2,y+Math.sin(i*.3+k)*3,2,2)}stQ('#0d1016',0,262,180,60)},
- /* undici rover, undici direzioni */
- t=>{STO.x.drawImage(stBack('undici','#000000','#1b2029',90,90),0,0);const X=90,Y=356;stDisc(X,Y,150,'#6a3a1e','#1b2029',.35);for(let k=0;k<7;k++){const a=-.55+k*.18;for(let i=0;i<22;i++)if(i&1)stQ(k&1?'#3a2a20':'#4c5563',X+Math.sin(a)*148+((t*3+i*2+k*7)%44)-22,Y-Math.cos(a)*(140-k%3*9),2,2)}
-  [[14,196],[30,96],[12,24],[58,150],[62,38],[92,92],[104,14],[126,136],[134,52],[166,104],[170,206]].forEach((q,i)=>{const a=t-.1-((i*7)%11)*.09;if(a<=0)return;const bx=90+(q[0]-90)*.62,by=Y-Math.sqrt(Math.max(0,22500-(bx-X)*(bx-X)))+4,at=v=>{const e=1-Math.pow(1-v,1.7);return[lerp(bx,q[0],e*e*.35+e*.65),lerp(by,q[1],e)]},u=Math.min(1,a/3.7);for(let k=18;k>=0;k--){const v=u-k*.017;if(v<0)continue;const p=at(v);if(k)stQ(k<6?'#00e5ff':'#1f6f8a',p[0],p[1],k<6?2:1,2);else{stQ('#d8dde3',p[0]-2,p[1]-2,5,4);stQ('#00e5ff',p[0]-1,p[1]-3,2,1)}}})},
- /* una luce lontana: la navicella piccola nel vuoto, la stella cresce */
- t=>{STO.x.drawImage(stBack('luce','#000000','#0d1016',46,150),0,0);const r=stRng(77);for(let i=0;i<34;i++){const v=20+r()*60,x=r()*180,y=(r()*320+t*v)%320;stQ(i%5?'#4c5563':'#d8dde3',x,y,1,i%3?2:4)}
-  const u=sat((t-.5)/2.3);if(t>.5){stStar(118,66,2+u*u*15+Math.sin(t*5),'#ffb000',1+u*4);stStar(118,66,1+u*7,'#ffffff',1+u*3)}stShip(66+u*16+Math.sin(t*1.7)*2,206-u*24+Math.sin(t*2.3)*2,1.05-.3*u,t)},
- /* l'arrivo: cinque mondi e la luce in mezzo */
- t=>{STO.x.drawImage(stBack('arriva','#000000','#1b2029',110,120),0,0);const u=E.outC(sat(t/2.6));stStar(118,72,24+Math.sin(t*2)*2,'#ffb000',6);stStar(118,72,10,'#ffffff',4);
-  [[28,150,10],[62,112,8],[40,58,6],[156,132,9],[150,34,7]].forEach((p,i)=>stDisc(p[0],p[1]-3*u,p[2],hex(STP[i]),'#0d1016',.15));stShip(lerp(60,96,u),lerp(250,176,u)+Math.sin(t*2)*1.5,lerp(.95,.42,u),t)}];
-/* disegna la diapositiva i al tempo t della diapositiva; cambio con uno scatto verso l'alto, righe del monitor */
-function stSlide(i,t){const x=STO.x;x.save();x.setTransform(1,0,0,1,0,0);const k=i&&t<.2?t/.2:1;if(k<1){x.drawImage(STO.cv,0,-Math.round(k*60));x.fillStyle='#000';x.fillRect(0,320-Math.round(k*320)-8,180,8);x.translate(0,Math.round((1-k)*320));x.beginPath();x.rect(0,0,180,320);x.clip()}STD[i](t);x.restore();x.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<320;y+=3)x.fillRect(0,y,180,1)}
+/* ---------- INIZIO: quattro inquadrature 3D (4.8.0, richiesta utente: molto piu' cinematografiche, stesso stile low-poly con retinatura) ----------
+ Scene vere disegnate a tutto schermo dalla pipeline del gioco (tavolozza a 16 colori per inquadratura), costruite solo quando servono (inBuild) e buttate alla fine (inFree).
+ Ogni inquadratura e' {sc,pal,up(t,c,dt)}: up muove la camera c e le cose; gli eventi durano 4-6 s, poi la scena resta viva all'infinito perche'
+ si va avanti SOLO al tocco (richiesta utente). Tutte le scene hanno le stesse luci (1 emisfero + 1 direzionale): un solo programma da compilare.
+ 0 la citta' che spegne la sua essenza; 1 undici lanci dal pianeta; 2 la luce scoperta dietro un asteroide; 3 la navicella che la segue tra i cinque mondi. */
+const INS={sh:null,cam:null,rt:null,m:{},g:[]};
+const IV=new THREE.Vector3(),IV2=new THREE.Vector3(),IO=new THREE.Object3D(),IC=new THREE.Color(),IUP=new THREE.Vector3(0,0,1);
+const inM=c=>INS.m['s'+c]||(INS.m['s'+c]=new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.92,metalness:0}));
+const inG=(c,k)=>INS.m['g'+c+'|'+(k||1)]||(INS.m['g'+c+'|'+(k||1)]=new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k||1),fog:false}));
+const inKeep=g=>(INS.g.push(g),g);
+function inScene(bg,fog,n,f,sky,gnd,hk,sun,sk,sx,sy,sz){const sc=new THREE.Scene();sc.background=new THREE.Color(bg);sc.fog=new THREE.Fog(fog,n,f);sc.hm=new THREE.HemisphereLight(sky,gnd,hk);sc.dl=new THREE.DirectionalLight(sun,sk);sc.dl.position.set(sx,sy,sz);sc.add(sc.hm);sc.add(sc.dl);return sc}
+/* istanze: f(i,o) prepara l'oggetto o e puo' restituire un colore */
+function inI(sc,g,m,n,f){const im=new THREE.InstancedMesh(typeof g==='string'?GEO[g]:g,m,n);im.frustumCulled=false;for(let i=0;i<n;i++){IO.position.set(0,0,0);IO.rotation.set(0,0,0);IO.scale.setScalar(1);const c=f(i,IO);IO.updateMatrix();im.setMatrixAt(i,IO.matrix);if(c!=null)im.setColorAt(i,IC.setHex(c))}sc.add(im);return im}
+const inSet=(im,i)=>{IO.updateMatrix();im.setMatrixAt(i,IO.matrix)};
+function inStars(sc,n,seed,R0,cs){const r=stRng(seed);cs.forEach(([c,s,k])=>{const N=Math.round(n*k),a=new Float32Array(N*3);for(let i=0;i<N;i++){const u=r()*2-1,f=r()*6.283,q=Math.sqrt(1-u*u);a[i*3]=q*Math.cos(f)*R0;a[i*3+1]=u*R0;a[i*3+2]=q*Math.sin(f)*R0}const g=inKeep(new THREE.BufferGeometry());g.setAttribute('position',new THREE.BufferAttribute(a,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:c,size:s,sizeAttenuation:false,fog:false}));p.frustumCulled=false;sc.add(p)})}
+/* stella a quattro punte: bracci sottili e concavi, piatta, sempre rivolta alla camera */
+function inStar(sc,c,k){if(!INS.sg){const s=new THREE.Shape(),n=4;for(let i=0;i<n*2;i++){const a=i*Math.PI/n,q=i&1?.085:1;s[i?'lineTo':'moveTo'](Math.sin(a)*q,Math.cos(a)*q)}INS.sg=inKeep(new THREE.ShapeGeometry(s))}
+ const g=new THREE.Group();g.add(new THREE.Mesh(INS.sg,inG(c,k)));const b=new THREE.Mesh(INS.sg,inG(0xffffff,k*1.2));b.scale.setScalar(.55);b.position.z=.06;g.add(b);sc.add(g);return g}
+/* pianeta a fasce: colori per faccia */
+function inBall(sc,c0,c1,s,det){const g=inKeep(new THREE.IcosahedronGeometry(1,det)),p=g.attributes.position,C=new Float32Array(p.count*3),a=new THREE.Color(c0),b=new THREE.Color(c1);for(let i=0;i<p.count;i+=3){const y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3,x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3,z=(p.getZ(i)+p.getZ(i+1)+p.getZ(i+2))/3;IC.copy(a).lerp(b,sat(.5+.6*Math.sin(y*8+Math.sin(x*4+z*3)*1.5)));for(let k=0;k<3;k++){C[(i+k)*3]=IC.r;C[(i+k)*3+1]=IC.g;C[(i+k)*3+2]=IC.b}}
+ g.setAttribute('color',new THREE.BufferAttribute(C,3));const m=new THREE.Mesh(g,INS.m.vc||(INS.m.vc=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,metalness:0})));m.scale.setScalar(s);sc.add(m);return m}
+/* la navicella che e' anche l'hangar: scafo tozzo, oblo' tondo acceso dietro, due motori. Il muso guarda -z */
+function inShip(){const g=new THREE.Group(),A=0x7d8794,B=0x4c5563,D=0x2f3642,K=0x14181f,Y=0xd99a1a,p=(k,c,...a)=>P(k,inM(c),...a,g),l=(k,c,q,...a)=>P(k,inG(c,q),...a,g);
+ p('box',B,4.6,1.7,6,0,0,0);p('box',A,4.7,.18,6.1,0,.86,0);p('box',D,4.8,.5,5.6,0,-.72,0);p('box',B,3.3,1.3,3.6,0,1.35,.5);p('box',A,3.4,.16,3.7,0,2.04,.5);p('box',D,2.4,.5,2.2,0,2.3,.7);p('cone',B,3.6,2.6,1.7,0,-.05,-4.1).rotation.x=-Math.PI/2;p('box',D,2.5,.9,1,0,-.1,-3.4);
+ for(const s of[-1,1]){const n=p('cyl',D,1.7,5,1.7,s*2.7,-.35,.9);n.rotation.x=Math.PI/2;const r=p('cyl',A,1.95,.5,1.95,s*2.7,-.35,3);r.rotation.x=Math.PI/2;p('box',Y,.5,.12,4.4,s*2.7,.52,.8);p('box',B,.9,.5,2.4,s*2.1,.7,-1);l('box',0x00e5ff,1.2,.06,.22,.5,s*2.34,.25,-1.6);l('box',0x00e5ff,1.2,.06,.22,.5,s*2.34,.25,-.7);l('box',0xff6a00,1.4,.12,.12,.12,s*3.5,-.35,-1.4)}
+ /* oblo': corona, vetro acceso, montanti */const T=p('tor',A,2.5,2.5,3.4,0,.95,3.05);const v=l('cyl',0x00e5ff,.9,2.05,.05,2.05,0,.95,3.04);v.rotation.x=Math.PI/2;for(const a of[.5,1.57,2.64]){const b=p('box',K,.1,2.1,.08,0,.95,3.1);b.rotation.z=a}p('box',K,2.2,.5,.3,0,-.5,3);p('box',Y,2.2,.1,.32,0,-.2,3);
+ for(const [x,y,z,h] of[[.8,2.5,1.2,1.5],[-.9,2.5,.2,1]]){p('box',A,.06,h,.06,x,y+h/2,z);l('box',0xff6a00,1.4,.14,.14,.14,x,y+h,z)}const d=p('cone',A,1.1,.4,1.1,-.5,2.8,1.4);d.rotation.x=2.4;
+ mergeLeaves(g);g.fl=[-1,1].map(s=>{const q=new THREE.Group();q.position.set(s*2.7,-.35,3.2);const a=P('cone',inG(0xff6a00,1.1),1.15,3,1.15,0,0,1.5,q),b=P('cone',inG(0xffb000,1.4),.72,1.9,.72,0,0,.97,q),w=P('cone',inG(0xffffff,1.6),.36,1.1,.36,0,0,.58,q);w.rotation.x=Math.PI/2;a.rotation.x=b.rotation.x=Math.PI/2;g.add(q);return q});return g}
+/* fondale a sfumatura: la retinatura la rende a grana. L = [[quota 0..1, colore],...] dal basso */
+function inSky(sc,x,y,z,w,h,L){const n=24,g=inKeep(new THREE.PlaneGeometry(w,h,1,n)),p=g.attributes.position,C=new Float32Array(p.count*3),a=new THREE.Color();for(let i=0;i<p.count;i++){const v=p.getY(i)/h+.5;let k=0;while(k<L.length-2&&v>L[k+1][0])k++;a.setHex(L[k][1]).lerp(IC.setHex(L[k+1][1]),sat((v-L[k][0])/(L[k+1][0]-L[k][0])));C[i*3]=a.r;C[i*3+1]=a.g;C[i*3+2]=a.b}g.setAttribute('color',new THREE.BufferAttribute(C,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,depthWrite:false}));INS.m['k'+Object.keys(INS.m).length]=m.material;m.renderOrder=-5;m.position.set(x,y,z);sc.add(m);return m}
+const inFire=(s,t,k)=>s.fl.forEach((q,i)=>q.scale.set(.85+.15*k,.85+.15*k,k*(.85+.2*Math.sin(t*37+i*2)+.1*Math.sin(t*61+i))));
+const inCam=(c,px,py,pz,lx,ly,lz,f,rl)=>{c.position.set(px,py,pz);c.up.set(Math.sin(rl||0),Math.cos(rl||0),0);c.lookAt(lx,ly,lz);if(c.fov!==f||c.aspect!==APP.w/APP.h){c.fov=f;c.aspect=APP.w/APP.h;c.updateProjectionMatrix()}};
+const inK=(a,b,t)=>E.ioC(sat((t-a)/(b-a)));
+const INB=[
+/* 0. IL MONDO: canyon di torri con un sole malato in fondo; al centro l'essenza che brucia. Un ultimo guizzo, si spegne, e il buio corre di finestra in finestra verso di noi */
+()=>{const sc=inScene(0x7a3a18,0x8a4420,10,175,0xe0a070,0x4a2a1c,.78,0xffa040,1.5,.35,.6,-1),r=stRng(41),T=[],tw=[];
+ for(const s of[-1,1])for(let z=8,k=0;z>-120;k++){const w=6+r()*6,d=6+r()*8,h=(14+r()*26)*(1+(-z)*.006),x=s*(9.5+w/2+r()*3);tw.push([x,h,z-d/2,w,d,s]);if(r()<.75)tw.push([x+s*(w*.8+3),h*(1.2+r()*.6),z-d/2-2,w*1.1,d,s]);z-=d+1+r()*2}
+ inI(sc,'box',inM(0xffffff),tw.length,(i,o)=>{const q=tw[i];o.position.set(q[0],q[1]/2-3,q[2]);o.scale.set(q[3],q[1],q[4]);return[0x4a2a1c,0x5c3622,0x3a2018,0x6a4028][i%4]});
+ const cap=[];for(const q of tw)for(let k=0;k<3;k++){const u=r();cap.push([q[0]+(r()-.5)*q[3]*.6,q[1]-3+(u<.5?.6:1.6),q[2]+(r()-.5)*q[4]*.6,u<.5?1+r()*2:.5,u<.5?1.4:3.6,u<.5?1+r()*2:.5])}inI(sc,'box',inM(0x3a2018),cap.length,(i,o)=>{const q=cap[i];o.position.set(q[0],q[1],q[2]);o.scale.set(q[3],q[4],q[5])});
+ /* passerelle e cavi tra le torri: danno la profondita' */inI(sc,'box',inM(0x3a2018),5,(i,o)=>{o.position.set(0,5+((i*3)%5)*4.2,-46-i*15);o.scale.set(26,.6+(i%3)*.3,1.6);o.rotation.z=(i%2?1:-1)*.03*(i%4)});
+ /* finestre: sul fronte e sul lato che guarda la strada; ognuna sa quando si spegne */const W=[];for(const q of tw)for(let y=1;y<q[1]-6&&W.length<1500;y+=2.1)for(let j=0;j<4;j++){if(r()<.5)continue;const f=j<2,z=f?q[2]+(j?.22:-.22)*q[4]:q[2]+q[4]/2+.05,x=f?q[0]-q[5]*(q[3]/2+.05):q[0]+(j===2?-.22:.22)*q[3];W.push([x,y,z,f,3.3+(z+110)/110*1.5+r()*.5,r()])}
+ const wm=new THREE.MeshBasicMaterial({color:0xffffff});INS.m.win=wm;const wi=inI(sc,'box',wm,W.length,(i,o)=>{const q=W[i];o.position.set(q[0],q[1],q[2]);q[3]?o.scale.set(.08,.75,1.1):o.scale.set(1.1,.75,.08);return q[5]<.15?0xffe0a0:q[5]<.6?0xffb000:0xff6a00});const ws=new Uint8Array(W.length);
+ /* sole malato, tagliato da strisce di smog */const sky=inSky(sc,0,50,-250,420,260,[[0,0x5a2c14],[.36,0xc9702a],[.52,0x8a4420],[.8,0x3a2018],[1,0x24130f]]);const sun=new THREE.Mesh(inKeep(new THREE.CircleGeometry(44,44)),inG(0xff6a00,1));sun.position.set(9,58,-240);sc.add(sun);inI(sc,'box',inG(0x8a4420),6,(i,o)=>{o.position.set(9,24+i*9,-238);o.scale.set(110,4-i*.6,.5)});
+ /* il pozzo dell'essenza e la colonna di luce */const hub=new THREE.Group();hub.position.set(0,0,-62);sc.add(hub);P('cyl6',inM(0x3a2018),20,3,20,0,-2,0,hub);P('cyl6',inM(0x553222),13,3,13,0,0,0,hub);for(let k=0;k<6;k++){const a=k*1.047,b=P('box',inM(0x24130f),1.6,13,1.6,Math.cos(a)*6,5,Math.sin(a)*6,hub);b.rotation.set(-Math.sin(a)*.22,0,Math.cos(a)*.22)}mergeLeaves(hub);
+ const ring=P('tor',inG(0xb8a0ff,1),13,13,14,0,9,0,hub);ring.rotation.x=Math.PI/2;const col=P('cyl',inG(0x9a80ff,1),4.4,170,4.4,0,82,0,hub),cor=P('cyl',inG(0xf0e8ff,1.15),1.3,170,1.3,0,82,2.4,hub),bl=P('ico',inG(0xf0e8ff,1.3),6,6,6,0,5,0,hub);
+ const sp=inI(sc,'oct',inG(0xf0e8ff,1.6),46,()=>{}),sd=[...Array(46)].map(()=>[r()*6.28,2+r()*7,r(),.5+r()]);
+ /* fumo delle ciminiere */const ch=[[-14,20,-20],[13,24,-30],[-12,28,-50],[15,20,-8],[-16,33,-74],[13,33,-80]],sm=inI(sc,'dode',inM(0x7a4a30),78,()=>{});inI(sc,'cyl6',inM(0x24130f),6,(i,o)=>{o.position.set(ch[i][0],ch[i][1]-9,ch[i][2]);o.scale.set(3,18,3)});
+ /* mezzi in volo: quando manca l'essenza cadono */const ca=[...Array(6)].map((_,i)=>{const g=new THREE.Group();P('box',inM(0x4a2a1c),1.5,.55,3,0,0,0,g);P('box',inM(0x24130f),1.1,.5,1.3,0,.45,.2,g);const a=P('box',inG(0xffb000,1.6),1.2,.16,.1,0,0,1.55,g);sc.add(g);return{g,a,x:(i%2?1:-1)*(2.2+(i%3)*1.5),y:9+((i*5)%7)*2.2,z:-10-i*13,v:i%2?7:-7,f:3.6+i*.16,r:r()-.5}});
+ /* cenere */const an=170,ab=new Float32Array(an*3),ap=new Float32Array(an*3);for(let i=0;i<an;i++){ab[i*3]=(r()-.5)*26;ab[i*3+1]=r()*26;ab[i*3+2]=14-r()*50}const ag=inKeep(new THREE.BufferGeometry());ag.setAttribute('position',new THREE.BufferAttribute(ap,3));const ash=new THREE.Points(ag,new THREE.PointsMaterial({color:0xc9a080,size:2,sizeAttenuation:false,fog:false}));ash.frustumCulled=false;sc.add(ash);
+ /* primo piano in ombra: ringhiera e tubo spezzato */const fg=new THREE.Group();sc.add(fg);for(let k=0;k<6;k++)P('box',inM(0x120907),.16,2.4,.16,-5+k*2,-.4,0,fg);P('box',inM(0x120907),13,.18,.3,0,.8,0,fg).rotation.z=.04;P('box',inM(0x120907),13,.14,.2,0,.1,0,fg).rotation.z=.04;const pi=P('cyl6',inM(0x120907),1.1,9,1.1,4.6,.3,.6,fg);pi.rotation.z=.5;mergeLeaves(fg);
+ const c0=new THREE.Color(0x8a4420),c1=new THREE.Color(0x4a4a34),s0=new THREE.Color(0xffffff),s1=new THREE.Color(.42,.6,.5);
+ return{sc,pal:[0x000000,0xffffff,0xb8a0ff,0xf0e8ff,0xffb000,0xff6a00,0x120907,0x24130f,0x3a2018,0x5a2c14,0x8a4420,0xc9702a,0x2a2a20,0x7a60e0,0x5c5c40,0x8a8a5a],up(t,c,dt){
+  const dead=sat((t-3.05)/.5),k=t<2.3?1+.08*Math.sin(t*9):t<3.05?(1+1.5*Math.sin((t-2.3)/.75*1.57))*(.75+.25*Math.sin(t*70)):Math.max(0,1-dead);
+  col.scale.x=col.scale.z=4.4*k;cor.scale.x=cor.scale.z=1.3*k;col.visible=cor.visible=bl.visible=k>.01;bl.scale.setScalar(6*k*(1+.06*Math.sin(t*14)));ring.rotation.z=t*.6;ring.position.y=9-7*sat((t-3.5)/.6)**2;ring.material=k>.05?inG(0xb8a0ff,1):inM(0x3a2018);bl.rotation.set(t*2,t*3,0);
+  sd.forEach((q,i)=>{const u=(q[2]+t*.22*q[3])%1,a=q[0]+u*5;IO.rotation.set(t*2+i,t+i,0);IO.position.set(Math.cos(a)*q[1]*(1-u*.6),2+u*34,-62+Math.sin(a)*q[1]*(1-u*.6));IO.scale.setScalar(k>.05?.75*Math.sin(u*3.14):.001);inSet(sp,i)});sp.instanceMatrix.needsUpdate=true;
+  let ch2=0;for(let i=0;i<W.length;i++){const q=W[i],fl=t>q[4]-.25&&t<q[4]&&(t*24+i&1),on=t<q[4]&&!fl?1:0;if(ws[i]!==on+1){ws[i]=on+1;ch2=1;wi.setColorAt(i,IC.setHex(on?(q[5]<.15?0xffe0a0:q[5]<.6?0xffb000:0xff6a00):0x160c09))}}if(ch2)wi.instanceColor.needsUpdate=true;
+  const g=sat((t-3.2)/2.2);sc.fog.color.copy(c0).lerp(c1,g);sky.material.color.copy(s0).lerp(s1,g);sc.dl.intensity=1.5-.8*g;sc.dl.color.setHex(0xffa040).lerp(IC.setHex(0xa8b070),g);sc.hm.intensity=.78+.14*Math.min(1.8,k)-.22*g;sc.hm.color.setHex(0xe0a070).lerp(IC.setHex(0x8a9068),g);sun.material.color.setHex(0xff6a00).lerp(IC.setHex(0x8a8a5a),g);
+  for(let i=0;i<78;i++){const q=ch[i%6],u=((i/6|0)/13+(i%6)*.031+t*.06)%1,s=1.3+u*5.5;IO.position.set(q[0]+u*u*11+Math.sin(i*3+t*.3)*(.3+u*1.6),q[1]+u*20,q[2]+Math.cos(i*2)*(.3+u*1.4));IO.rotation.set(i,i*2+t*.2,0);IO.scale.setScalar(s*(1-.5*u*u));inSet(sm,i)}sm.instanceMatrix.needsUpdate=true;
+  for(const q of ca){const d=Math.max(0,t-q.f);q.a.visible=d<=0;let z=q.z+Math.min(t,q.f)*q.v+(d>0?q.v*(1-Math.exp(-d)):0);z=((z+100)%88+88)%88-100;q.g.position.set(q.x+d*q.r,Math.max(-2.7,q.y+(d>0?0:Math.sin(t*2+q.z)*.2)-d*d*4.5),z);const gr=q.y-d*d*4.5<-2.7;q.g.rotation.set(d>0?(gr?.12:Math.min(.9,d*.7)):0,q.v>0?0:Math.PI,gr?.35*q.r*2:d*q.r*1.4)}
+  for(let i=0;i<an;i++){ap[i*3]=ab[i*3]+Math.sin(t*.7+i)*.8;ap[i*3+1]=((ab[i*3+1]-t*(.8+(i%5)*.2))%26+26)%26-2;ap[i*3+2]=ab[i*3+2]}ag.attributes.position.needsUpdate=true;ash.material.size=g>.3?2:1;
+  const a=inK(0,6.2,t),w=t*.35;fg.position.set(lerp(1.4,0,a),lerp(-3,9.6,a),lerp(5,14.5,a));inCam(c,lerp(1.8,Math.sin(w)*.6,a),lerp(1.4,15,a)+Math.sin(w*1.3)*.15,lerp(4,22,a),0,lerp(26,15.5,a),-62,lerp(68,58,a),lerp(.06,0,a)+(t>2.3&&t<3.1?Math.sin(t*60)*.004:0))}}},
+/* 1. GLI UNDICI: si parte vicino alla rampa, i motori si accendono uno per uno; la camera si stacca e l'orizzonte del pianeta si apre sotto undici scie, ognuna per la sua strada. L'ultimo ci passa accanto */
+()=>{const sc=inScene(0x000000,0x140c10,60,260,0x8a80c0,0x5a3424,.6,0xffc890,1.3,-.8,.6,.55),r=stRng(9);inStars(sc,520,31,240,[[0x4a3a6a,1,1],[0xd8c8ff,2,.35]]);
+ const pl=inBall(sc,0x8a4a28,0x3a2018,70,18);pl.position.set(0,-72.5,-6);const shell=(R0,c,k)=>{const g=inKeep(new THREE.IcosahedronGeometry(1,12)),m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,side:THREE.BackSide,fog:false,transparent:true,opacity:k,depthWrite:false}));INS.m['sh'+c]=m.material;m.scale.setScalar(R0);m.position.copy(pl.position);sc.add(m)};shell(73,0x6a3018,.5);shell(71.9,0xc9702a,.85);shell(70.8,0xffb060,.9);
+ /* luci delle citta' che si spengono */const L=[...Array(240)].map(()=>{const a=r()*6.283,u=r()*.62;return[Math.sin(u)*Math.cos(a),Math.cos(u),Math.sin(u)*Math.sin(a),r()*9]});const li=inI(sc,'box',inG(0xffb000,1.3),240,()=>{});
+ /* rampa */const pad=new THREE.Group();pad.position.y=-2.6;sc.add(pad);P('cyl6',inM(0x4c5563),9,.5,9,0,0,0,pad);P('cyl6',inM(0x2f3642),10.5,.4,10.5,0,-.4,0,pad);P('cyl6',inM(0x14181f),5,1.4,5,0,-1.2,0,pad);for(let k=0;k<6;k++){const a=k*1.047+.52,b=P('box',inM(0x7d8794),.24,3,.24,Math.cos(a)*5,1.2,Math.sin(a)*5,pad);b.rotation.z=-Math.cos(a)*.2;b.rotation.x=Math.sin(a)*.2;P('box',inG(0xff6a00,1.4),.3,.3,.3,Math.cos(a)*5.3,2.8,Math.sin(a)*5.3,pad)}mergeLeaves(pad);
+ /* direzioni: ventaglio pieno, l'undicesimo verso di noi */const D=[[-.62,.5,-.5],[.4,1.05,-.4],[-.2,1.25,-.5],[.66,.42,-.3],[-.46,.86,-.2],[.1,1.3,-.2],[-.7,.2,.1],[.58,.78,.1],[-.04,.95,-1.1],[.72,.12,-.6],[.24,.74,1.05]],N=11;
+ const S=D.map((d,i)=>{const g=inShip();g.scale.setScalar(.2);sc.add(g);const a=i/10*6.283;return{g,x:i<10?Math.cos(a)*3:0,z:i<10?Math.sin(a)*3:0,t0:1.1+((i*4)%11)*.17+(i===10?1.1:0),d:new THREE.Vector3(...d).normalize()}}),TN=26,tr=inI(sc,'box',inG(0x00e5ff,1.5),N*TN,()=>{});
+ /* rotta: prima dritti in alto, poi ognuno piega dalla sua parte; veloci all'inizio, poi sempre piu' lontani e lenti */
+ const len=v=>v<=0?0:38*(1-Math.exp(-v*.62))+v*.35,crv=(s,u,o)=>{const b=u/(u+9);return o.set(s.x*(1-b*.4)+s.d.x*u*b,-1.6+u*(1-b)*.9+s.d.y*u*b,s.z*(1-b*.4)+s.d.z*u*b)},jet=inI(sc,'dode',inM(0x9a7a68),66,()=>{});
+ return{sc,pal:[0x000000,0xffffff,0x00e5ff,0x1f6f8a,0xffb000,0xff6a00,0x140c10,0x3a2018,0x6a3018,0x8a4a28,0xc9702a,0x2f3642,0x4c5563,0x7d8794,0x4a3a6a,0xffb060],up(t,c,dt){
+  pl.rotation.y=t*.012;pl.updateMatrix();L.forEach((q,i)=>{const on=t<q[3]||(i%6===0&&t<q[3]+20);IV.set(q[0],q[1],q[2]).applyAxisAngle(IV2.set(0,1,0),t*.012);IO.position.copy(IV).multiplyScalar(70.1).add(pl.position);IO.rotation.set(0,i,0);IO.scale.set(on?.5:.001,on?.12:.001,on?.5:.001);inSet(li,i)});li.instanceMatrix.needsUpdate=true;
+  S.forEach((s,i)=>{const v=t-s.t0,ig=sat((v+.7)/.5),u=len(v);if(v<=0){s.g.position.set(s.x+(ig?Math.sin(t*50+i)*.025:0),-1.6,s.z);s.g.rotation.set(Math.PI/2,0,0)}else{crv(s,u,s.g.position);crv(s,u+.3,IV);s.g.quaternion.setFromUnitVectors(IV2.set(0,0,-1),IV.sub(s.g.position).normalize())}inFire(s.g,t+i,v>0?1.9:ig*1.1+.001);
+   const lo=Math.max(0,u*sat((v-7)/26)*.8);for(let k=0;k<TN;k++){const j=i*TN+k;if(u<.4){IO.scale.setScalar(.0001);IO.position.set(0,-50,0);inSet(tr,j);continue}const a0=lerp(lo,u-.75,k/TN),a1=lerp(lo,u-.75,(k+1)/TN);crv(s,Math.max(0,a0),IV);crv(s,Math.max(0,a1),IV2);const l=IV.distanceTo(IV2);IO.position.copy(IV).add(IV2).multiplyScalar(.5);IO.up.set(0,1,0);IO.lookAt(IV2);const q=Math.max(.05,IO.position.distanceTo(c.position)*.0046)*(.6+.5*k/TN);IO.scale.set(q,q,Math.max(.001,l*1.04));inSet(tr,j)}});tr.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<66;i++){const u=t-.8-(i%11)*.17,a=i*2.4;if(u<=0||u>4){IO.scale.setScalar(.0001)}else{const e=1-Math.exp(-u*1.6);IO.position.set(Math.cos(a)*(2.4+e*(1.5+i%3)),-2.6+e*.4+(i%3)*.15,Math.sin(a)*(2.4+e*(1.5+i%3)));IO.rotation.set(i,t*.4+i,0);IO.scale.setScalar(.3+e*.8*(1-u/4))}inSet(jet,i)}jet.instanceMatrix.needsUpdate=true;
+  const a=inK(1.5,5,t),b=Math.min(1,t/1.6),w=t*.25;inCam(c,lerp(lerp(8,5.5,b),Math.sin(w)*1.2,a),lerp(lerp(-1.2,-.4,b),13,a),lerp(lerp(12.5,11.5,b),50,a),0,lerp(lerp(-.9,-.3,b),13.5,a),0,lerp(44,57,a),lerp(-.09,.0,a)+(t>.6&&t<3.4?Math.sin(t*57)*.003:0))}}},
+/* 2. LA LUCE: alle spalle della navicella, nel buio. Un asteroide enorme scivola via e dietro c'e' una stella a quattro punte: la luce corre sulle rocce e sullo scafo */
+()=>{const sc=inScene(0x000000,0x0a0e18,40,230,0x7a90c8,0x1c2438,.62,0xffd9a0,.05,.05,.1,-1),r=stRng(77);inStars(sc,460,5,235,[[0x2c3550,1,1],[0xc8d4ff,2,.25]]);
+ const sh=inShip();sc.add(sh);const st=inStar(sc,0xffb000,1.15);st.position.set(9,34,-190);
+ const rk=[];for(let i=0;i<46;i++){const s=i<30?.4+r()*1.4:2+r()*4;let x=(r()-.5)*70,y=(r()-.5)*60;const z=8-r()*130;if(Math.abs(x)<8&&Math.abs(y)<7)x+=x<0?-10:10;if(x>-1&&x<18&&y>2)x+=20;/* mai davanti alla stella */rk.push([x,y,z,s,r()*6,r()*6,.4+r()*.6])}const gr=inKeep(new THREE.IcosahedronGeometry(.5,1));{const p=gr.attributes.position;for(let i=0;i<p.count;i++){IV.fromBufferAttribute(p,i);const n=1+.28*Math.sin(IV.x*9+IV.y*7)*Math.cos(IV.z*8+IV.x*5);p.setXYZ(i,IV.x*n,IV.y*n*.85,IV.z*n)}gr.computeVertexNormals()}
+ const ro=inI(sc,gr,inM(0x6a7690),46,()=>{}),big=new THREE.Mesh(gr,inM(0x55607a));big.scale.set(70,64,50);sc.add(big);const b2=new THREE.Mesh(gr,inM(0x3a4358));b2.scale.set(11,9,10);sc.add(b2);
+ const n=120,db=new Float32Array(n*3),dp=new Float32Array(n*3);for(let i=0;i<n;i++){db[i*3]=(r()-.5)*30;db[i*3+1]=(r()-.5)*24;db[i*3+2]=r()*60}const dg=inKeep(new THREE.BufferGeometry());dg.setAttribute('position',new THREE.BufferAttribute(dp,3));const du=new THREE.Points(dg,new THREE.PointsMaterial({color:0x8a98b8,size:2,sizeAttenuation:false,fog:false}));du.frustumCulled=false;sc.add(du);
+ return{sc,pal:[0x000000,0xffffff,0x00e5ff,0x1f6f8a,0xffb000,0xff6a00,0x06070c,0x121826,0x1f2940,0x33405e,0x4c5a7c,0x7d8794,0xc9a878,0xffe0a0,0x8a6038,0x2c3550],up(t,c,dt){
+  const o=inK(.9,4,t),k=sat((t-2.1)/1.7),kk=k*(1+.04*Math.sin(t*3)+.03*Math.sin(t*7.3));big.position.set(lerp(9,-62,o)-t*.1,lerp(24,46,o),-120);big.rotation.set(t*.05,.4+t*.06,o*.7);
+  st.scale.setScalar(Math.max(.001,(6+20*k)*(1+.05*Math.sin(t*2.6))));st.quaternion.copy(c.quaternion);st.rotateZ(Math.sin(t*.4)*.04);sc.dl.position.set(.12,.2,-1).multiplyScalar(10);sc.dl.position.y+=3*k;sc.dl.intensity=.05+2.6*kk;sc.hm.intensity=.8-.1*kk;sc.fog.color.setHex(0x0a0e18).lerp(IC.setHex(0x33405e),k*.4);
+  rk.forEach((q,i)=>{const z=((q[2]+t*2.2+130)%140+140)%140-130;IO.position.set(q[0],q[1],z);IO.rotation.set(q[4]+t*q[6]*.4,q[5]+t*q[6]*.3,0);IO.scale.setScalar(q[3]);inSet(ro,i)});ro.instanceMatrix.needsUpdate=true;b2.position.set(12+t*.15,-9+t*.05,-14+t*.4);b2.rotation.set(t*.15,t*.1,.4);
+  for(let i=0;i<n;i++){dp[i*3]=db[i*3];dp[i*3+1]=db[i*3+1];dp[i*3+2]=((db[i*3+2]+t*5)%60)-46}dg.attributes.position.needsUpdate=true;
+  sh.position.set(Math.sin(t*.6)*.25-.6,Math.sin(t*.9)*.3-1.1,0);sh.rotation.set(.05*Math.sin(t*.8)-.05*k,lerp(.2,-.12,o),.06*Math.sin(t*.5)+lerp(.14,-.03,o));inFire(sh,t,.5+.2*k);
+  const a=inK(0,4.4,t),l=inK(1.3,4.8,t),w=t*.25;inCam(c,lerp(16,5+Math.sin(w)*.7,a),lerp(.6,5.4,a)+Math.sin(w*1.4)*.3,lerp(13,23,a),lerp(-.6,-3,l),lerp(-.6,3.6,l),lerp(0,-34,l),lerp(46,55,a),lerp(-.12,.02,a))}}},
+/* 3. LA SEGUE: i motori spingono, la navicella si tuffa verso la luce tra cinque mondi in orbita */
+()=>{const sc=inScene(0x000000,0x0a0816,120,420,0x8a78c8,0x2a1a50,.62,0xffe8c8,1.45,.55,.75,.35),r=stRng(63);inStars(sc,560,17,280,[[0x3a2a6a,1,1],[0xe4d8ff,2,.3]]);
+ const Q=new THREE.Vector3(6,27,-210),st=inStar(sc,0xffb000,1.15);st.position.copy(Q);const sys=new THREE.Group();sys.position.copy(Q);sys.rotation.set(.34,0,-.16);sc.add(sys);
+ const O=[[0x9a5226,0x5a2c18,-30,-3,-86,15,0],[STP[1],0x3a6ea8,33,52,-165,11,0],[STP[2],0x1f5a2a,38,2,-120,10,1],[STP[3],0x5a1a10,-46,56,-200,14,0],[STP[4],0x3a2a7a,-13,42,-235,8,1]].map((q,i)=>{const m=inBall(sc,q[0],q[1],q[5],i?4:7);m.position.set(q[2],q[3],q[4]);m.rotation.z=.3-i*.2;if(q[6]){const g=new THREE.Mesh(inKeep(new THREE.RingGeometry(1.45,2.05,28)),INS.m['r'+q[0]]||(INS.m['r'+q[0]]=new THREE.MeshBasicMaterial({color:i===2?0x5aa040:0xb8a0ff,side:THREE.DoubleSide,fog:false})));g.rotation.set(1.25,.35,0);m.add(g)}return{m,x:q[2],z:q[4]}});
+ for(const R0 of[34,58,86,120]){const o=new THREE.Mesh(inKeep(new THREE.RingGeometry(R0-.3,R0+.3,90)),INS.m.orb||(INS.m.orb=new THREE.MeshBasicMaterial({color:0x4a3a8a,side:THREE.DoubleSide,fog:false})));o.rotation.x=Math.PI/2;sys.add(o)}
+ const sh=inShip();sc.add(sh);const sk=[...Array(90)].map(()=>{const a=r()*6.283,q=5+r()*26;return[Math.cos(a)*q,Math.sin(a)*q,r(),.6+r()]}),si=inI(sc,'box',inG(0xb8a0ff,1.1),90,()=>{});
+ const tn=30,ti=inI(sc,'box',inG(0x00e5ff,1.3),tn*2,()=>{}),pt=(t,o)=>{const u=inK(.5,5.5,t);return o.set(lerp(-1.6,.4,u)+Math.sin(t*.8)*.4*(1-u*.4),lerp(-2.4,-.6,u)+Math.sin(t*1.1)*.3,lerp(-4,-26,u))};
+ return{sc,pal:[0x000000,0xffffff,0x00e5ff,0x1f6f8a,0xffb000,0xff6a00,0x0a0816,0x251650,0x4a3a8a,0x8a68ec,0xd9773a,0x8fc7ef,0x5aa040,0x4c5563,0x7d8794,0xb8a0ff],up(t,c,dt){
+  const g=sat((t-.5)/1.1),b=g*(1-.65*sat((t-4)/3));st.scale.setScalar(26*(1+.05*Math.sin(t*2.4))+8*inK(0,6,t));st.quaternion.copy(c.quaternion);st.rotateZ(Math.sin(t*.35)*.05);
+  O.forEach((o,i)=>{o.m.rotation.y=t*(.1+.02*i);o.m.position.x=o.x+(i?0:-4*inK(.5,6,t)-t*.05);o.m.position.z=o.z+(i?0:14*inK(.5,6,t))});
+  pt(t,sh.position);pt(t+.1,IV);sh.rotation.set(sat((t-.5)/.6)*.2*(1-inK(3,5.5,t))+.03*Math.sin(t*1.3),-.06,.24*Math.sin(sat((t-.4)/3)*3.14)+.03*Math.sin(t*.9));inFire(sh,t,.6+2.1*b);
+  sk.forEach((q,i)=>{const z=(q[2]*150+t*(8+95*b)*q[3]+0)%150;IO.position.set(q[0],q[1],z-130);IO.rotation.set(0,0,0);IO.scale.set(.05,.05,.3+9*b);inSet(si,i)});si.instanceMatrix.needsUpdate=true;
+  for(let k=0;k<tn;k++)for(const s of[0,1]){const w=t-.12-k*.07;if(w<.5){IO.scale.setScalar(.0001);IO.position.set(0,-60,0)}else{pt(w,IO.position);IO.position.x+=(s?1:-1)*2.4;IO.position.y-=.4;IO.position.z+=5+k*.9;const q=.24*(1-k/tn);IO.rotation.set(0,0,0);IO.scale.set(q,q,1.1)}inSet(ti,k*2+s)}ti.instanceMatrix.needsUpdate=true;
+  const a=inK(.3,5.5,t),l=inK(.9,4.6,t),w=t*.28,sk2=b*.05*(t<4?1:0);inCam(c,lerp(8.5,-1.5+Math.sin(w)*.8,a)+Math.sin(t*47)*sk2,lerp(.4,3.6,a)+Math.sin(t*53)*sk2,lerp(12,15,a),lerp(-1.4,1,l),lerp(-1,14.5,l),lerp(-5,-90,l),lerp(50,58,a)+7*b,lerp(-.14,.02,a))}}}];
+const inGet=i=>INS.sh[i]||(INS.sh[i]=INB[i]());
+function inFree(){if(!INS.sh)return;for(const s of INS.sh)if(s)s.sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh&&o.userData.merged)o.geometry.dispose()});for(const g of INS.g)g.dispose();for(const k in INS.m)INS.m[k].dispose();if(INS.rt)INS.rt.dispose();INS.sh=INS.rt=INS.sg=null;INS.m={};INS.g=[]}
+/* un'inquadratura a tutto schermo; cambio: scatto a nero breve */
+function inFrame(rdt){if(PP.fade>0&&STO.nx!=null){PP.fade=Math.min(1,PP.fade+rdt*7);if(PP.fade>=1){const n=STO.nx;STO.nx=null;inGo(n)}}
+ STO.t=window.__stT!=null?window.__stT:STO.t+rdt;const s=inGet(STO.i),t=STO.t;s.up(t,INS.cam,rdt);if(STO.nx==null)PP.fade=Math.max(0,1-t/.45);
+ const rd=t>STO.ty;if(rd!==STO.rd){STO.rd=rd;ui('sto').classList.toggle('rd',rd)}
+ if(curPal!==s.pal){setPal(s.pal);curPal=s.pal}HGT.copy(PP.tint);const s0=PP.sat,l0=PP.low,b0=PP.bs,h0=PP.th;PP.tint.setRGB(1,1,1);PP.sat=1.1;PP.low=0;PP.fl=0;PP.ca=.25;PP.bs=1.1;PP.th=PP.ldr?.9:1.35;
+ s.sc.updateMatrixWorld();draw(s.sc,INS.cam);PP.tint.copy(HGT);PP.sat=s0;PP.low=l0;PP.bs=b0;PP.th=h0;PP.ca=0;
+ if(t>.6&&STO.i<3&&!INS.sh[STO.i+1]&&STO.rd){inGet(STO.i+1)}/* la prossima si costruisce mentre si legge */}
+function inGo(i){STO.i=i;STO.t=0;STO.rd=null;ui('sto').classList.remove('rd');if(i)SND.ar('stSlide');SND.ar(['stBurn','stLift','stGlow','stPush'][i]);const L=STL[0][i];STO.ty=.35+stLine($t(L[1],L[2]),.022);PP.fade=1}
 function stLine(tx,sp){const el=ui('stoL');let h='',d=.12;for(const w of tx.split(' ')){h+='<span class="w">';for(const ch of w){d+=sp;h+=`<i style="animation-delay:${d.toFixed(2)}s">${ch}</i>`}h+='</span> ';d+=/[.,]$/.test(w)?sp*6:sp}el.className='';el.innerHTML=h;return d+.2}
 /* ---------- hangar: monitor delle diapositive, Numen nell'oblo', chi passa fuori ---------- */
 const SMN={x:3.5,y:2.75,w:.78,h:1.3867};
@@ -72,17 +157,15 @@ function stHangar(r,sp,st,WZ){const B=(w,h,d,x,y,z,c,p)=>P('box',MS(c),w,h,d,x,y
 function stOut(rdt,t){const r=HNG.r;r.num.material.rotation=Math.sin(t*.23)*.05;r.num.scale.setScalar(HNG.ar*130*(.19+.012*Math.sin(t*1.3)));
  if(!r.pn){r.pT-=rdt;if(r.pT>0)return;const o=r.pI%3===0?r.pass[0]:r.pass[1+rint(0,2)];r.pI++;r.pn=o;o.d=Math.random()<.5?1:-1;if(o.dv)o.d=1;o.u=-1.35;o.m.visible=true;o.m.rotation.set(.12,o.z?(o.d>0?.45:-.45):0,0)}
  const o=r.pn;o.u+=rdt*o.v;const x=o.u*o.d,y=o.y+o.bob*Math.sin(t*2.1)+(o.dv||0)*o.u;o.m.position.copy(HNG.at(x,y,o.D));if(o.sp){o.m.rotation.x+=rdt*o.sp*.4;o.m.rotation.z+=rdt*o.sp*.3}else o.m.rotation.z=o.bob?Math.sin(t*1.7)*.06:o.dv;if(!o.sp&&!o.z&&!o.dv)o.m.scale.x=Math.abs(o.m.scale.x)*o.d;if(o.u>1.35){o.m.visible=false;r.pn=null;r.pT=rnd(6,13)}}
-/* ---------- inizio: camera sul monitor, poi indietro ---------- */
-function stoTick(rdt){STO.t=window.__stT!=null?window.__stT:STO.t+rdt;const t=STO.t,L=STL[0];let i=0;while(i<3&&t>=L[i+1][0])i++;
- if(t<STZ&&i!==STO.i){STO.i=i;i&&SND.ar('stSlide');stLine($t(L[i][1],L[i][2]),.014)}
- STO.ct-=rdt;if(STO.ct<=0){STO.ct=.05;stSlide(i,t-L[i][0]);STO.tx.needsUpdate=true}
- if(t>=STZ&&!STO.zo){STO.zo=1;ui('sto').classList.add('zo');SND.home('whoosh')}if(t>=STEND)stoEnd()}
+/* ---------- inizio: dopo l'ultima inquadratura, camera sul monitor e poi indietro ---------- */
+function stoBack(){STO.zo=1;STO.t=0;STO.ct=0;ui('sto').classList.remove('rd');ui('sto').classList.add('zo');SND.home('whoosh');PP.fade=0;INS.rt=new THREE.WebGLRenderTarget(180,320,{magFilter:THREE.NearestFilter,minFilter:THREE.LinearFilter});const m=HNG.r.scr.material;m.map=INS.rt.texture;m.color.setHex(0xffffff);m.needsUpdate=true}
+function stoTick(rdt){STO.t=window.__stT!=null?window.__stT:STO.t+rdt;STO.ct-=rdt;if(STO.ct<=0){STO.ct=.05;const s=inGet(3);STO.mt+=.05;s.up(STO.mt,INS.cam,.05);s.sc.updateMatrixWorld();renderer.setRenderTarget(INS.rt);renderer.render(s.sc,INS.cam);renderer.setRenderTarget(null)}if(STO.t>=STB)stoEnd()}
 /* chiamate da hgFrame subito prima e subito dopo il disegno: la camera vera non viene toccata */
-function stCamIn(){const c=camera,k=E.ioC(sat((STO.t-STZ)/(STEND-STZ-.2)));STO.p.copy(c.position);STO.q.copy(c.quaternion);const d=SMN.h/2/Math.tan(c.fov*Math.PI/360)*.985;STO.v.set(SMN.x,SMN.y,HGW.z+.168+d);
+function stCamIn(){const c=camera,k=E.ioC(sat((STO.t-.15)/(STB-.35)));STO.p.copy(c.position);STO.q.copy(c.quaternion);const d=SMN.h/2/Math.tan(c.fov*Math.PI/360)*.985;STO.v.set(SMN.x,SMN.y,HGW.z+.168+d);
  const e=sat(k*1.25);c.position.set(lerp(STO.v.x,STO.p.x,E.ioC(sat((k-.12)/.88))),lerp(STO.v.y,STO.p.y,k),lerp(STO.v.z,STO.p.z,e));STO.q1.set(0,0,0,1).slerp(STO.q,E.ioC(k));c.quaternion.copy(STO.q1);c.updateMatrixWorld()}
 function stCamOut(){camera.position.copy(STO.p);camera.quaternion.copy(STO.q);camera.updateMatrixWorld()}
 /* ---------- finale ---------- */
-const FIN={sc:null,cam:null,q:new THREE.Quaternion(),pal:[0x000000,0xffffff,0x00e5ff,0x2f3642,0xffb000,0x7d8794,0x05040e,0x1b2029,0x251650,0x4a2f96,0xff7a2a,0xf0e8ff,0x4c5563,0x8a68ec,0xd8dde3,0xb8a0ff]};
+const FIN={sc:null,cam:null,pal:[0x000000,0xffffff,0x00e5ff,0x2f3642,0xffb000,0x7d8794,0x05040e,0x1b2029,0x251650,0x4a2f96,0xff7a2a,0xf0e8ff,0x4c5563,0x8a68ec,0xd8dde3,0xb8a0ff]};
 function finBuild(){const sc=FIN.sc=new THREE.Scene();sc.background=new THREE.Color(0x000000);FIN.cam=new THREE.PerspectiveCamera(46,9/16,.05,900);const r=stRng(31);
  for(const [n,c,s,k] of[[420,0x4a2f96,1,0],[200,0xb8a0ff,2,1],[70,0xf0e8ff,2,1]]){const a=new Float32Array(n*3);for(let i=0;i<n;i++){const u=r()*2-1,f=r()*6.283,q=Math.sqrt(1-u*u),R1=260+r()*200;a[i*3]=q*Math.cos(f)*R1;a[i*3+1]=u*R1;a[i*3+2]=q*Math.sin(f)*R1}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));sc.add(new THREE.Points(g,new THREE.PointsMaterial({color:c,size:s,sizeAttenuation:false,fog:false})))}
  {const n=90,a=new Float32Array(n*3);FIN.db=new Float32Array(n*3);for(let i=0;i<n;i++){FIN.db[i*3]=(r()-.5)*26;FIN.db[i*3+1]=r()*30;FIN.db[i*3+2]=(r()-.5)*26}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));FIN.d=new THREE.Points(g,new THREE.PointsMaterial({color:0xb8a0ff,size:2,sizeAttenuation:false,fog:false}));FIN.d.frustumCulled=false;sc.add(FIN.d)}
@@ -90,7 +173,6 @@ function finBuild(){const sc=FIN.sc=new THREE.Scene();sc.background=new THREE.Co
  FIN.pl=ball(0x8a68ec,0x251650,30);FIN.o=[[0xff7a2a,0x4a2f96,4,-60,46,-150],[0xf0e8ff,0x6ae0c0,3,70,70,-120],[0xff7ae0,0x7a3ac8,3.4,-90,30,90],[0xffe23a,0xff7a2a,2.6,84,24,110]].map(q=>{const m=ball(q[0],q[1],q[2]);m.position.set(q[3],q[4],q[5]);return m});
  sc.add(new THREE.HemisphereLight(0xcfc4ff,0x3a2a70,1));const k=new THREE.DirectionalLight(0xffffff,.9);k.position.set(-4,5,-3);sc.add(k);
  const dt=HNG.dot||hgTex(32,32,x=>{const g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32)});
- FIN.ey=[-1,1].map(()=>{const m=new THREE.Mesh(GEO.box,new THREE.MeshBasicMaterial({color:0x00e5ff,fog:false}));sc.add(m);return m});/* i due occhi: si accendono sulla visiera quando la camera arriva */
  FIN.fl=[];for(let i=0;i<8;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dt,color:i<4?0x00e5ff:0xf0e8ff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sc.add(s);FIN.fl.push(s)}}
 function finFrame(rdt){STO.t=window.__stT!=null?window.__stT:STO.t+rdt;const t=STO.t;if(t>8.5){if(!STO.zo){STO.zo=1;ui('sto').classList.add('blk');SND.musFilter(160,.0001);SND.ar('stRadar')}
   const L=STL[1],n=t>=L[1][0]?1:t>=L[0][0]?0:-1;if(n>STO.i){STO.i=n;STO.ty=t+stLine($t(L[n][1],L[n][2]),.05)}const r=STO.i>0&&t>STO.ty+.6;if(r!==STO.rd){STO.rd=r;ui('sto').classList.toggle('rd',r)}if(t>24)stoEnd();return}
@@ -98,8 +180,7 @@ function finFrame(rdt){STO.t=window.__stT!=null?window.__stT:STO.t+rdt;const t=S
  g.position.set(0,0,0);g.rotation.set(.34-.3*sat((t-4)/2.4),Math.sin(t*.7)*.06,Math.sin(t*.9)*.05);FIN.pl.position.set(0,-33-up*1.9,-6);FIN.pl.rotation.y=t*.03;
  {const a=FIN.d.geometry.attributes.position,b=FIN.db;for(let i=0;i<b.length;i+=3){a.array[i]=b[i];a.array[i+1]=((b[i+1]-up*2)%30+30)%30-15;a.array[i+2]=b[i+2]}a.needsUpdate=true}
  for(let i=0;i<8;i++){const s=FIN.fl[i],sd=i&1?1:-1,k=(i>>1)&1,f=.8+.2*Math.sin(t*40+i*2);STO.v.set(sd*.52,-.05-.3*k,.15+.42*k).applyQuaternion(g.quaternion);s.position.copy(STO.v);s.scale.setScalar((i<4?1:.45)*(k?.7:1)*f)}
- const o=E.ioC(sat((t-2.2)/4)),z=E.inC(sat((t-6.1)/2.2)),az=.35+o*(Math.PI-.35),el=lerp(.62,.06,o),d=lerp(lerp(7.6,4.4,o),.42,z);R.visor.getWorldPosition(STO.v);R.head.getWorldQuaternion(FIN.q);
- {const on=sat((t-5.2)/.5),bl=t>6.9&&t<7.05||t>7.2&&t<7.3?.1:1,cl=1-sat((t-8.15)/.12);FIN.ey.forEach((m,i)=>{m.visible=on>0;m.quaternion.copy(FIN.q);HGV.set((i?1:-1)*.12,0,-.035).applyQuaternion(FIN.q);m.position.copy(STO.v).add(HGV);m.scale.set(.1,Math.max(.003,.075*on*bl*cl),.02)})}
+ const o=E.ioC(sat((t-2.2)/4)),z=E.inC(sat((t-6.1)/2.2)),az=.35+o*(Math.PI-.35),el=lerp(.62,.06,o),d=lerp(lerp(7.6,4.4,o),.42,z);R.visor.getWorldPosition(STO.v);/* la camera entra nel visore com'e' in gioco: niente occhi aggiunti (tolti nella 4.8.0, richiesta utente) */
  STO.p.set(0,.6,0).lerp(STO.v,Math.max(z,o*.6));
  c.position.set(STO.p.x+Math.sin(az)*Math.cos(el)*d,STO.p.y+Math.sin(el)*d,STO.p.z+Math.cos(az)*Math.cos(el)*d);c.lookAt(STO.p);c.aspect=APP.w/APP.h;c.updateProjectionMatrix();c.updateMatrixWorld();
  if(curPal!==FIN.pal){setPal(FIN.pal);curPal=FIN.pal}HGT.copy(PP.tint);const s0=PP.sat,l0=PP.low;PP.tint.setRGB(1,1,1);PP.sat=1.12;PP.low=0;PP.ca=0;PP.fl=0;PP.fade=Math.max(t<.8?1-t/.8:0,sat((t-8.25)/.2));
@@ -107,13 +188,12 @@ function finFrame(rdt){STO.t=window.__stT!=null?window.__stT:STO.t+rdt;const t=S
 /* ---------- comandi ---------- */
 function stoPlay(k,end){if(STO.on)return;const el=ui('sto');STO.t=0;STO.i=-1;STO.zo=0;STO.rd=null;STO.ct=0;STO.end=end||null;ui('stoS').textContent=$t('SALTA','SKIP');ui('stoL').innerHTML='';el.className=k?'fin':'';el.hidden=false;ui('app').classList.add('stoh');
  if(k){if(!FIN.sc)finBuild();STO.gp=R.g.position.clone();STO.gr=R.g.rotation.clone();R.g.visible=true;FIN.sc.add(R.g);STO.on=2;SND.home('whoosh')}
- else{hgSync();if(!HNG.on){el.hidden=true;ui('app').classList.remove('stoh');STO.end=null;end&&end();return}if(!STO.cv){STO.cv=document.createElement('canvas');STO.cv.width=STO.W;STO.cv.height=STO.H;STO.x=STO.cv.getContext('2d');STO.tx=new THREE.CanvasTexture(STO.cv);STO.tx.magFilter=THREE.NearestFilter;STO.tx.minFilter=THREE.LinearFilter;STO.tx.generateMipmaps=false}
-  const m=HNG.r.scr.material;m.map=STO.tx;m.color.setHex(0xffffff);PP.fade=0;HNG.r.pn&&(HNG.r.pn.m.visible=false);HNG.r.pn=null;HNG.r.pT=STZ+1.2;HNG.r.pI=0;STO.on=1}}
+ else{hgSync();if(!HNG.on){el.hidden=true;ui('app').classList.remove('stoh');STO.end=null;end&&end();return}HNG.r.pn&&(HNG.r.pn.m.visible=false);HNG.r.pn=null;HNG.r.pT=1.5;HNG.r.pI=0;STO.nx=null;STO.on=1;inFree();INS.sh=[];INS.cam=INS.cam||new THREE.PerspectiveCamera(58,9/16,.3,320);inGo(0)}}
 function stoEnd(){if(!STO.on)return;const k=STO.on-1;STO.on=0;SV.sto=(SV.sto|0)|(k?8:4);save();ui('sto').hidden=true;const a=ui('app');a.classList.remove('stoh');a.classList.add('stoi');setTimeout(()=>a.classList.remove('stoi'),700);
- if(k){SND.musFilter(20000);R.g.position.copy(STO.gp);R.g.rotation.copy(STO.gr);(HNG.on?HNG.sc:scene).add(R.g);PP.fade=1}else{const m=HNG.r.scr.material;m.map=HNG.r.scrT;m.color.setHex(0xa0ffff);STO.bg={}}
+ if(k){SND.musFilter(20000);R.g.position.copy(STO.gp);R.g.rotation.copy(STO.gr);(HNG.on?HNG.sc:scene).add(R.g);PP.fade=1}else{const m=HNG.r.scr.material;m.map=HNG.r.scrT;m.color.setHex(0xa0ffff);m.needsUpdate=true;inFree();if(!STO.zo)PP.fade=1}
  const f=STO.end;STO.end=null;f&&f()}
-function stTap(){if(!STO.on||window.__stT!=null)return;if(STO.on===1){if(STO.t<STZ){const L=STL[0];STO.t=STO.i<3?L[STO.i+1][0]:STZ;SND.ui()}}else if(STO.i>0&&STO.t>STO.ty)stoEnd();else if(STO.i===0&&STO.t>STO.ty)STO.t=Math.max(STO.t,STL[1][1][0])}
-ui('sto').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();if(e.target.closest('#stoS')){SND.ui();if(STO.on===1&&STO.t<STEND-1.6&&window.__stT==null)STO.t=STEND-1.6;else stoEnd()}else stTap()});
+function stTap(){if(!STO.on||window.__stT!=null)return;if(STO.on===1){if(STO.zo){if(STO.t>.6)stoEnd()}else if(STO.nx!=null)return;else if(STO.t<STO.ty){ui('stoL').className='all';STO.ty=STO.t}else{SND.ui();if(STO.i<3){STO.nx=STO.i+1;PP.fade=.01}else{STO.mt=STO.t;stoBack()}}}else if(STO.i>0&&STO.t>STO.ty)stoEnd();else if(STO.i===0&&STO.t>STO.ty)STO.t=Math.max(STO.t,STL[1][1][0])}
+ui('sto').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();if(e.target.closest('#stoS')){SND.ui();stoEnd()}else stTap()});
 addEventListener('keydown',e=>{if(STO.on&&(e.key===' '||e.key==='Enter'||e.key==='Escape')){e.stopImmediatePropagation();e.preventDefault();e.key==='Escape'?stoEnd():stTap()}},true);
 for(const b of document.querySelectorAll('[data-sto]'))b.addEventListener('click',()=>{audio();SND.ui();stoPlay(+b.dataset.sto)});
 /* inizio: la prima volta che si entra nella base */
