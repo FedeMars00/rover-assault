@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="three.min.js?v=f488a0a7bd3f" as="script">
-<link rel="preload" href="game.js?v=49898d50dbdd" as="script">
+<link rel="preload" href="game.js?v=e919234ca975" as="script">
 <link rel="preload" href="audio.js?v=f8567fe14d88" as="script">
 <!-- font inclusi nel gioco (fonts.css, generato da tools/fonts/mkfonts.py), non bloccanti: la pagina compare subito -->
 <link href="fonts.css?v=2c0c632936a9" rel="stylesheet" media="print" onload="this.media='all'">
@@ -331,8 +331,8 @@ svg{display:block}
 .lsel .btn{font-size:13px;padding:11px 4px 9px}
 .lsel .btn[aria-checked=false]{--fg:#9a9a9a;--bd:#4a4a4a}
 .lsel .btn[aria-checked=true]{--bg:var(--cyan);--bg2:var(--teal);--fg:#000;--bd:#fff}.opts [data-o=vib]{grid-column:span 2}.mopts [data-o=vib]{grid-column:1/-1}
-#vig{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(var(--red) 0 25%,transparent 0 100%) 0 0/4px 4px;-webkit-mask:radial-gradient(ellipse at center,transparent 55%,#000 100%);mask:radial-gradient(ellipse at center,transparent 55%,#000 100%)}
-#vig.hit{animation:vh .4s steps(4)}@keyframes vh{0%{opacity:1}100%{opacity:0}}
+#vig{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(var(--red) 0 25%,transparent 0 100%) 0 0/4px 4px;-webkit-mask:radial-gradient(ellipse 72% 66% at center,transparent 62%,#000 100%);mask:radial-gradient(ellipse 72% 66% at center,transparent 62%,#000 100%)}
+#vig.hit{animation:vh .5s steps(5)}@keyframes vh{0%{opacity:var(--h,1)}100%{opacity:0}}
 #lowV{display:none}
 #fly{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .dn{position:absolute;left:0;top:0;font-weight:800;font-size:16px;line-height:1;color:#fff;text-shadow:2px 0 0 var(--red),-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000;white-space:nowrap;will-change:transform,opacity}
@@ -1498,6 +1498,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js?v=f488a0a7bd3f"></script>
 <script src="audio.js?v=f8567fe14d88"></script>
-<script src="game.js?v=49898d50dbdd"></script>
+<script src="game.js?v=e919234ca975"></script>
 </body>
 </html>

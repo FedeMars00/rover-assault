@@ -2,6 +2,11 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Rover colpito, 5.3.1 (26 dicembre 2026, richiesta utente)
+- Dopo ogni colpo subito (anche parato dallo scudo) `R.hi=.5`: per mezzo secondo `hurt` restituisce 0. I danni nel tempo degli stati (`hurtDot`) continuano. `R.inv` resta l'invulnerabilita' lunga, con le sue scintille.
+- `hitLook`: in quel mezzo secondo il rover lampeggia di bianco due volte (emissivo su `HERO.mats` e sui lotti del batcher, scritto solo quando cambia); con RIDUCI LAMPI un solo schiarimento tenue. Bordi rossi `#vig` piu' visibili sui lati, forza secondo il danno (`--h`).
+- Prova: `tools/rev/colpito.py out.jpg [pianeta] [danno]`, `__cg.hitT(d)`, `window.__hiF` blocca il lampeggio.
+
 ## Decollo dalla strada verso il pianeta dopo, 5.3.0 (26 dicembre 2026, richiesta utente: passaggio senza stacchi; prevale su "Chiudere la corsa e rotta")
 - `src/src_depart.js` (marcatore `DP`), `state='dep'`. VAI SU <pianeta> (`nxGo` -> `depGo`): via il menu, bande nere, il rover avanza da dov'e' (S fino a 15), escono gli ugelli, i razzi si accendono (`DPT.G` 1,75 s), spinta con onda di polvere (`DPT.B` 2,75), sale fra sbuffi e scie, a `DPT.E` (5 s) `depEnd` fa tutto cio' che faceva `nxGo` e chiama `gxLaunch(1)`: il volo parte gia' in spinta con la stessa inquadratura (camera 1,05 dietro nella mappa = 7,2 m sulla strada). Hangar e mappa non si vedono piu' in mezzo.
 - Il ciclo tratta `dep` come corsa per scorrimento, polvere e impronte (`mov`, `Sm`), non per nemici e spari. Un tocco dopo 1 s salta alla salita. Il controluce del pianeta (`rim`) si spegne, da dietro dava un riflesso rosa.

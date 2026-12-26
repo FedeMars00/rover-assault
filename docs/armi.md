@@ -4,6 +4,12 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 
 > Dalla 3.12.0 si ha una sola arma per volta: vedi `docs/roguelite.md`. La rastrelliera `#bar` della tendina e' nascosta.
 
+## Scelta delle armi, in corso (26 dicembre 2026, a voce con l'utente): NON togliere nulla prima del suo si' sulla lista finale
+- Metodo: ogni arma ha un verbo, un gesto suo. Chi non ce l'ha diventa ramo di un'altra o esce. Quelle che restano vanno rifatte tutte come Blaster e Fulmine: modello in Blender, suoni nuovi, colpi e bivi su misura.
+- DECISE, restano: Blaster (tranquilla), Fulmine (salta fra i nemici ammassati), Gatling (si scalda restando nella stessa corsia, rallenta se ci si sposta), Perforante (allineare: piu' danno a ogni nemico attraversato), Ventaglio (da vicino devastante, lontano quasi niente), Aculei (contagiare: restano piantati e alla morte schizzano sui vicini).
+- DECISE, escono: Mortaio, Lanciatestate (bomba nucleare), Acido.
+- DA DECIDERE (proposte di Claude): Drone oggetto; restano Ricerca, Criogeno, Lanciafiamme, Buco nero, Onda sonica; Doppietta ramo del Ventaglio, Prisma ramo del Perforante, Cristallo ramo degli Aculei; escono Mine e Meteora. Fuoco, ghiaccio e ruggine devono avere un posto (armi o rami).
+
 ## Colpi che pesano, bivi e modelli in Blender, 5.2.0 (26 dicembre 2026, richieste utente; prevale sulle sezioni sotto per Blaster e Fulmine)
 - Codice in `src/src_feel.js` (marcatore `FL`). `flHit` (spinta `e.kb`, fermo `e.stn`, schegge, stella), `flMuz` (contraccolpo), `flMove` (chiamata nel ciclo dei nemici), `flTick`, `flClear` (da `clearWorld`). Valori per arma in `WHT`: un'arma nuova entra nel sistema aggiungendo la sua riga.
 - **Blaster**: un colpo ogni 0,22 s da 15,4 danni (prima 0,16 e 10), portata 35 m (prima 61), dardo con guscio pieno ciano e punta bianca. Critico (Lv.10) dorato e senza scritta.
