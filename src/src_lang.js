@@ -34,7 +34,7 @@ const LGEN={
    lore:'It doesn’t come from a fallen rover: no one ever made it to Augura. These are splinters of Numen that sank into the ocean and rose again: warm stone, eyes that never close, a small star on its back. When the hit that should finish you arrives, the star decides it isn’t time yet. Out of mercy or curiosity, nobody knows.',
    pas:'Not Yet: once every two stages, a hit that would kill you leaves you at 1 HP; for 2.5 s nothing can touch you, and a cross of light bursts around you, striking nearby enemies'}
  },
- GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the detours'},scanner:{name:'Tactical Scanner',desc:'Shows a health bar above enemies'}},
+ GADGETS:{chiave:{name:'Pulse Key',desc:'Opens the gates to the detours'}},
  EVOTXT:{blaster:{5:'Twin barrel: shots alternate left and right',10:'Critical hits: 15% chance of double damage'},fulmine:{5:'The bolt jumps between five enemies',10:'Seven jumps, and enemies get stunned'},ventaglio:{5:'Seven barrels: nine pellets per shot'},aculei:{5:'Two spines at a time'},ricerca:{5:'Four locks at a time',10:'Six locks at a time'},
   fiamma:{5:'Longer jet',10:'Even longer jet'},sonico:{5:'Wider wave',10:'Even wider wave'}},
  WVAR:[[{n:'Rust Dunes'},{n:'Red Canyon'},{n:'Scrap Graveyard'},{n:'Sandstorm'},{n:'Buried Foundry'},{n:'Wreck Bridge'}],[{n:'Frost Plains'},{n:'Blizzard'},{n:'Glacier'},{n:'Icicle Forest'},{n:'Thin Lake'},{n:'Aurora Cave'}],[{n:'Undergrowth'},{n:'Deep Jungle'},{n:'Acid Swamp'},{n:'Deep Forest'},{n:'Giant Roots'},{n:'Glowing Marsh'}],[{n:'Basalt Fields'},{n:'Lava Rivers'},{n:'Volcanic Vents'},{n:'Black Colonnade'},{n:'Crater’s Edge'},{n:'Ash Forest'}],[{n:'Lilac Shore'},{n:'Field of Fountains'},{n:'Shattered Sky'},{n:'Floating Archipelago'},{n:'Upturned Sea'},{n:'Star Rain'}]],
@@ -125,14 +125,24 @@ const LGEN={
  },
  BOSS:[{name:'Fameterna',sub:'Fallen to hunger'},{name:'Candore',sub:'Fallen to light'},{name:'Dilago',sub:'Fallen to change'},{name:'Deriva',sub:'Gone adrift'},{name:'Numen',sub:'The Watching Star'}],
  BSMOD:{blindato:{adj:'Armored',txt:'core shields'},vorticoso:{adj:'Whirling',txt:'spiral volleys'},evocatore:{adj:'Summoner',txt:'elite reinforcements'},tempestoso:{adj:'Stormy',txt:'double rain'},martellante:{adj:'Hammering',txt:'wave shots'},impetuoso:{adj:'Reckless',txt:'side charges'},rabbioso:{adj:'Rabid',txt:'early rage'}},
- ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'},oro:{name:'Essence Pact',desc:'Destroyed enemies are worth ×1.5 essence until the next pit stop'},kit:{name:'Rescue Kit',desc:'Below 20% health it repairs you by 40%, once'},over:{name:'Overclock',desc:'Fire rate +25% until the next pit stop'}},
- ZTIER:['New customer','Regular','Trusted','Family'],
+ ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'}},
 };
 /* Battute di Zarko in inglese: stessa forma di ZK (stessi elenchi, stesse posizioni, stessi segnaposto). */
 LGEN.ZK={
- first:['Welcome aboard the Astringuito! I’m Zarko. I come from far away: another universe, roughly. Tap an item and I’ll put it on the counter for you.',
-  'Supplies, like the shield, last until the next pit stop. Items stay with you until the run ends.',
-  'The more you spend, the bigger the discount. I know: I’m too nice for this business.'],
+ first:['Welcome aboard the Astringuito! I’m Zarko, I come from another universe. Tap whatever makes you curious.','A tip: prices are up for haggling here. Just watch my face while you do it.'],
+ hgHint:['Too pricey? Tap me, not the tag: we haggle.'],
+ hgOk:['Fine, fine. A little less.','I’ll come down. Only because I like you.','So be it. Don’t spread it around.','You’re robbing me politely. I accept.','Another little trim? All right.'],
+ hgWarn:['Hm. My crest is starting to itch.','Careful. My scales have a long memory.','A bit more and I’m paying you in bottles.'],
+ hgLast:['See this smoke? It’s not the cocktail.','Last warning, tread-head. The very last.','I’m counting to three. I’m at two and a half.'],
+ hgBust:['ENOUGH! Everything at full price! Even the air!','No more discounts! None! NOW!'],
+ hgLuck:['Just take it! Double discount, as long as you stop!','You win. Don’t tell my grandma. Now hush.'],
+ hgNo:['I’m done haggling with you. Until the next stop.','No. And my tail says no too.'],
+ hgMax:['Any lower and it’s a gift. I don’t do gifts.','That’s rock bottom. Below it there’s only the counter.'],
+ boxIt:['Ah, so that’s where it went!','Well, well. I didn’t even know I had it.'],
+ boxEs:['Those... were mine. Oh well. A deal’s a deal.','Essence? Who wraps essence? Ah. Me.'],
+ boxNo:['Empty! Lovely box, though.','Air from another universe. Very rare.'],
+
+ 
  plFirst:['Robigo, the old Halvar mine. The machines are still working: they just work against you now.',
   'Manes! Everything that hits you here freezes something: your treads, your gun, your mood.',
   'Persona: every plant wants to bite you or melt you. Watch the acid: it burns, and keeps burning.',
@@ -169,9 +179,9 @@ LGEN.ZK={
   ['Dilago has dried up. You haven’t: there’s something pink on your treads.','You beat Dilago? Just tell me you didn’t bring a piece of it aboard. Look carefully.','Persona can breathe again. I disinfected the counter anyway. Twice.'],
   ['Deriva has finally come to a stop. I’d say ‘rest in peace’, but it already tried that once.','You beat Deriva? Those wings... they used to be solar panels, you know. Want a drink? I need one.','The black wind has died down. Favilla sounds almost quiet now. Almost: I still hear a heartbeat. Must be mine.'],
   ['Numen has fallen. Again. This time I think it stays down. I think.','That lullaby... my grandma sang it exactly the same way. And my grandma was from another universe. How does it know it?','You made a star stop singing. Not sure whether to buy you a drink or apologize on behalf of the universe.']],
- dry:['Every weapon bone-dry! You won’t get anywhere like this: AMMO tab, right now.','Click, click, click. The saddest sound in the universe. Reload, tread-head!'],
- dryCur:['Your {arma} is empty. Reload it or swap it, but like that it won’t fire.','Your {arma} is out. Lovely hardware to look at, not much use otherwise.'],
- lowAmmo:['Your {arma} is nearly dry. A refill now costs less than a funeral later.','{arma} ammo is on reserve. I’m telling you as a friend. A friend who sells ammo.'],
+ 
+ 
+ 
  lowhp:['You’re full of holes. A hull repair would save your hide.','Sparks and smoke... Patch yourself up before you go, tread-head.',
   'I can see your wiring. One repair and you’ll be presentable again.','With that much health, even a gnat scares you. Go on, repair.'],
  crit:['You’re about to fall apart! Repairs first, shopping later. Trust me.','That red light is blinking for you. Hull repair, now.'],
@@ -194,7 +204,8 @@ LGEN.ZK={
  fin:['You put it out. Or lit it up: depends where you’re standing. The planets are already glowing again. Slowly.','You could have left, you know? I even had a ride to sell you. A good one. You didn’t so much as look at it.'],
  impNew:['New route open! I’ll follow you with the kiosk, as always: wherever you go, business follows.'],
  noKey:['Seen the green gates? With the {pianeta} key you open them and find detours full of precious enemies.'],
- pitch:{ventaglio:['The Spread covers every lane. Perfect against swarms.','Five shots in a fan: no swarm gets away.'],
+ pitch:{box:['Even I don’t know what’s inside. That’s the fun.','Shake it and it rattles. Almost always.'],
+  ventaglio:['The Spread covers every lane. Perfect against swarms.','Five shots in a fan: no swarm gets away.'],
   perforante:['The Piercer punches through entire columns of enemies.','Line them up and the Piercer does the rest. It’s its hobby.'],
   ricerca:['Just drive past them: the Seeker takes notes and sends the bill to everyone.','The Seeker locks whoever crosses your lane. You drive, it holds the grudge.'],
   fulmine:['One bolt, many targets. Lightning doesn’t play favorites.','Lightning jumps from one enemy to the next. Swarms don’t stand a chance.'],
@@ -202,30 +213,30 @@ LGEN.ZK={
   fiamma:['Light one, the others catch on by themselves. The Flamethrower loves a crowd.','Burns guaranteed. On Manes it doubles as central heating.'],
   gatling:['Hold it down: the Gatling heats up and won’t stop.','The Gatling starts slow and ends in a storm. Mind your ammo.'],
   sonico:['The Sonic Wave sweeps away enemies and projectiles. Loud, huh?','The more they shoot at you, the louder it gets. Bad manners, repaid.'],
-  armor:['This armor has seen three supernovas. Good as new.','New armor: more defense, more health, and at Lv.3 a power all its own.'],
-  evo:['One more tune-up and your armor becomes a legend.','Each level adds defense and health. At the third, the power wakes up.'],
+  
+  
   heal:['New bolts and smooth plating: I’ll put you back together.','Half your health in one go. Faster than a pit stop.'],
   item:['Found this in a wreck. It works. I think.','One of a kind. They say it gets along with other oddities.','Don’t ask me how it works. Ask me how much it costs.'],
-  scanner:['Tactical scanner: see how much life every beast has left. No surprises, no waste.','With the Scanner you know who’s almost dead. Stop wasting shots.'],
-  info:['I know what’s ahead. And I know what knowing it is worth.','I’ve got a cousin who patrols that road. He talks a lot.'],
+  
+  
   gadget:['The key opens the gates to the detours, where enemies are worth triple.','More essence and more danger beyond the gate. One key, one planet.'],
   scudo:['A spare shield. For when things go south.','Start out already protected. The first hits bounce off, you smile.'],
-  oro:['Sign here and all essence is worth more. Trust a reptile.','Essence pact: ×1.5 until the next pit stop. The most honest pact you’ll sign today.'],
-  kit:['The Kit saves you once. Just once, don’t push it.','Below 20% health it gets you back on your feet. Like a friend, but automatic.'],
-  over:['Overclock: the circuits sizzle, but what a fire rate!','Fire rate +25% until the next pit stop. Your triggers will thank me.']},
- pitchSale:['And today it’s on sale, just for you. More or less.','This one is 30% off. My mother would cry.','On sale! Grab it before I change my mind.'],
- pitchHome:['It comes straight from {pianeta}: it works wonders here.','Local goods: on {pianeta} it plays at home.'],
+  
+  
+  },
+ 
+ 
  buy:{weapon:['Great choice! Treat it well and it’ll grow with you.','Mounted and ready to fire. No refunds!','Looks good on you. Use it a lot: the more it fires, the more it grows.','New gun, new enemies to surprise.'],
-  armor:['Fits you like a glove! Almost as well as me.','Armor on. Now you’re stylish, too.','Look at you: you look like a different tin can. A better one, I mean.'],
-  evo:['Upgrade complete. Smell that new-metal smell?','One more level. Your armor grows faster than my nephews.'],
-  evo3:['The power has woken up! Read the armor card to find out what it does.','Level 3: now your armor has character. And what character.'],
-  scanner:['Now you can read them like an open book. A book that bites.'],
+  
+  
+  
+  
   item:['Not quite sure what it is. But it suits you.','Yours until the run ends. After that, we’ll see.','Great nose. I found it in a wreck that was whistling.'],
   heal:['There you go: fresh off the assembly line.','Back on your feet. On your treads, to be precise.','Smooth plating and tight bolts. Try not to ruin them right away.'],
-  info:['You didn’t hear it from me.','Eyes open: two encounters, four arches. Choose well.'],
+  
   gadget:['With that key, no gate will stop you.','Key in your pocket: when you see the green gate, drive in.'],
   boost:['Supply loaded. It kicks in as soon as you head out.','Ready for the road. You’ll notice.']},
- big:['What a purchase! Tonight my cocktail gets the little umbrella.','Thanks! That covers the ship’s maintenance. And a new lens for my goggles.'],
+ 
  lastCoins:['You’ve got {essenze} essence left. Brave. Or reckless.','You spent almost everything. I like you, tread-head.'],
  poor:['No essence, no goods. Rules are rules.','You’re running dry on essence, tread-head.','You’re {manca} essence short. The enemies out there are full of it.',
   'You’re {manca} essence short. I don’t do credit: my last customer on credit is in the scrap graveyard.','I’m a merchant, not a charity. You’re {manca} essence short.'],
@@ -234,11 +245,10 @@ LGEN.ZK={
   combo:['One piece here gets along with what you already have. Look closely.','See the one marked combo? With your gear it’ll throw sparks.'],
   fam:['You’re one piece away from transforming. And guess who has it.','One more from that family and your rover changes its face. Literally.'],
   shield:['There’s a boss before the next stop. I’d take a supply.','Something big up ahead. Leave prepared.']},
- reroll:['Let’s see what’s at the bottom of the hold...','Fresh goods, just unloaded!','Found more stuff under the counter.','I’ll shuffle everything. The deals too.'],
+ reroll:['Let’s see what’s at the bottom of the hold...','Fresh goods, just unloaded!','Found more stuff under the counter.','Off with this, on with that. It’s my counter.'],
  rerollMany:['Again? The hold isn’t bottomless. Neither is your essence.','Looking for something specific, huh? I can see it in your eyes. Your headlights.','At this rate you’ll empty my ship. Keep going.'],
- rep:['Bigger magazine! More shots, fewer worries.','I welded on an extra drum. Don’t ask where.','More capacity, same grit. The first enemy you meet will thank you. Figuratively.'],
- tab:{of:['Refills are on the house at every pit stop. Here I can enlarge your magazine.','More capacity, fewer pauses: +25% shots per level. On the house. Almost.'],
-  am:['Your armor. Tap the i to read each one’s power.','Swap armor whenever you like: at Lv.3 each one has a different power.']},
+ 
+ 
  tip:[
   ['The Mantis marks you with a red laser first: when you see it on your lane, change lanes.','The Crusher Beetle’s shots shove you sideways: watch where you end up.',
    'Where the Furnace Moth’s embers land, a lava pool stays behind. Move before it reaches you.','Filings Flies come in swarms: a weapon that covers several lanes works miracles.'],
@@ -255,7 +265,7 @@ LGEN.ZK={
   'At Lv.5 and Lv.10 every weapon evolves. It’s worth sticking with it.','Some items throw sparks together. When you read COMBO, think it over.',
   'Enemies destroyed by your items still level up your weapon.','The emergency shield can only be restocked here. Think about it before the boss.',
   'Every enemy you destroy leaves you its essence. If it crashes into you, it doesn’t.','Hard stretches yield more: +50% essence. Worth it if you’re in good shape.',
-  'The more you spend with me, the bigger your discount. It’s my only weakness.','If something weird hits you, look bottom left: it says what it did to you.'],
+  'Don’t like a price? Tap me and haggle. If I’m smoking, stop. Maybe.','If something weird hits you, look bottom left: it says what it did to you.'],
  chat:['My nephew wanted to be a merchant. Now he’s a pilot. I sold him the ship, of course.','The goggles? I’ve worn them ever since I parked in an asteroid belt. It was harder than me.',
   'Know why I wear a floral shirt? Oil stains don’t show.','Once I sold a black hole to a black hole. Never got paid.',
   'The secret of my success? Smile, nod, and never give credit.','This palm comes from a planet that no longer exists. Plants survive everything. Even customers.',
@@ -271,15 +281,15 @@ LGEN.ZK={
   'Everyone has their instinct. You keep going, it keeps watching, I write the receipt.'],
  bye:['Happy hunting, tread-head!','Come back alive: dead customers don’t pay.','See you at the next pit stop!','Go make some noise. I’ll count the essence.','Fire up the engines. And think of me whenever an enemy falls.'],
  byeLow:['Heading out that banged up? Brave. I’d have bought the repair.','Off you go, but your health is low. Don’t say I didn’t warn you.'],
- byeDry:['Heading out with an empty gun? Trust me: come back and reload.'],
+ 
  byeBoost:['Supplies loaded: you head out with an edge.','With what you bought, the next stretch will be a walk in the park. Almost.'],
  poke:['Hey, don’t touch the merchandise! Oh, it’s you.','A discount? No. But thanks for asking.','The tail? It grows back, thanks.','You’re tickling my scales!',
   'Yes? Need something? The counter is that way.','I’m polishing a glass. The customer can wait. Kidding: the customer is always right. Almost.'],
  pokeMore:['Touch me again and I’ll charge for contact.','Okay, I get it: I’m charming. Now buy something.','Done yet? These goggles are worth more than your whole hull.'],
  pokeMax:['Enough! You knocked my goggles crooked. Your next repair costs the same. But I’m offended.'],
  pokeSulk:['I’m not talking to you. Shop in silence.','Hmph. My goggles are still crooked, you know.','The gecko is closed due to offense. Reopens when you buy something.','Again? I bite. Commercially speaking.'],
- loyal:['','Regular customer! From today you get 5% off.','Trusted customer! 10% off, just for you.','You’re family now! 15%... don’t tell the other customers.'],
- tierHi:['','My regular customer! I saved the best goods for you. The second best.','My trusted customer, what a pleasure. I polished the counter for you.','Here comes family! Rolling out the red carpet. Free, this time.'],
+ 
+ 
 };
 //@@CODE
 /* ================= LINGUA: applicazione =================
@@ -296,7 +306,6 @@ function applyLang(){ESD=SV.lang==='es'&&window.RA_ES||null;const on=EN,G=lgSrc(
  lsw(PLANETS,G.PLANETS,on);lsw(WEAPONS,G.WEAPONS,on);lsw(ARMORS,G.ARMORS,on);lsw(GADGETS,G.GADGETS,on);lsw(EVOTXT,G.EVOTXT,on);
  G.WVAR.forEach((z,i)=>lsw(WVAR[i],z,on));lsw(SPEC,G.SPEC,on);lsw(BXI,G.BXI,on);lsw(PLORE,G.PLORE,on);
  lsw(STX,G.STX,on);lsw(ES,G.ES,on);lsw(BOSS,G.BOSS,on);lsw(BSMOD,G.BSMOD,on);lsw(ZBD,G.ZBD,on);lsw(ZK,G.ZK,on);
- ZTIER.forEach((t,i)=>{if(t.it==null)t.it=t[1];t[1]=on?G.ZTIER[i]:t.it});
  /* HTML statico: data-en (testo), data-enh (con markup), data-en-aria (etichetta accessibile) */
  for(const el of document.querySelectorAll('[data-en]')){if(el.dataset.it==null)el.dataset.it=el.textContent;el.textContent=on?tr(el.dataset.en):el.dataset.it}
  for(const el of document.querySelectorAll('[data-enh]')){if(el.dataset.ith==null)el.dataset.ith=el.innerHTML;el.innerHTML=on?tr(el.dataset.enh):el.dataset.ith}

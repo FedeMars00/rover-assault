@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="three.min.js?v=f488a0a7bd3f" as="script">
-<link rel="preload" href="game.js?v=e4f8a6bddf4a" as="script">
+<link rel="preload" href="game.js?v=0a92f278d367" as="script">
 <link rel="preload" href="audio.js?v=fc0cd86b64fb" as="script">
 <!-- font inclusi nel gioco (fonts.css, generato da tools/fonts/mkfonts.py), non bloccanti: la pagina compare subito -->
 <link href="fonts.css?v=2c0c632936a9" rel="stylesheet" media="print" onload="this.media='all'">
@@ -777,7 +777,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 #shop .bub p.l2{font-size:13.2px}#shop .bub p.l3{font-size:12.4px;line-height:1.36}
 #shop .bub:active{transform:translate(1px,1px)}#shop .bub:focus-visible{outline:2px solid var(--gld);outline-offset:3px}
 @keyframes bubIn{from{opacity:0;transform:translateY(-8px) scale(.96)}}
-#shop .sheet{--b:var(--brs);height:calc(var(--vh) * 47);max-height:calc(var(--vh) * 47);padding:14px 14px 14px;background:repeating-linear-gradient(180deg,var(--wd) 0 9px,#211309 9px 10px);box-shadow:0 0 0 2px var(--shd),6px 6px 0 2px var(--shd)}
+#shop .sheet{--b:var(--brs);height:calc(var(--vh) * 36);max-height:calc(var(--vh) * 36);padding:14px 14px 14px;background:repeating-linear-gradient(180deg,var(--wd) 0 9px,#211309 9px 10px);box-shadow:0 0 0 2px var(--shd),6px 6px 0 2px var(--shd)}
 #shop .sheet::before{left:-2px;right:-2px;top:-14px;height:12px;background:linear-gradient(#ffd27a,var(--brs) 55%,#6a3a18);-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
 #shop .sheet::after{content:"";position:absolute;left:10px;right:10px;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--gld) 0 4px,transparent 4px 8px);opacity:.55}
 #shop .tabs button{background:var(--wd2);color:var(--crd);border-color:var(--wd3)}
@@ -795,34 +795,33 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 #shop .zow{display:flex;gap:3px;flex:none}#shop .zow>span{position:relative;width:26px;height:26px;display:grid;place-items:center;color:var(--c,#fff0d6);background:#140b06;border:1px solid var(--wd3)}
 #shop .zow svg{width:18px;height:18px}#shop .zow .w{width:auto;padding:0 5px 0 3px;display:flex;gap:3px;align-items:center;border-color:var(--brs)}#shop .zow small{font-size:11px;font-weight:800;color:var(--crm)}#shop .zow .n{font-size:11px;font-weight:800}
 #shop .zow .hl{border:2px solid var(--c);background:#4a2f18;animation:sgl .7s steps(2) infinite}
-#shop .items{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-#shop .zgr{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px}
-#shop .zcl{position:relative;min-width:0;min-height:0;padding:5px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;font:inherit;color:var(--crm);background:var(--wd2);border:2px solid var(--wd3);box-shadow:3px 3px 0 0 var(--shd),inset 0 -3px 0 0 var(--ic);cursor:pointer;animation:iup .25s steps(4) backwards}
-#shop .zcl .ic{color:var(--ic);height:28px;display:grid;place-items:center}#shop .zcl .ic svg{width:28px;height:28px}
-#shop .zcl b{font-size:12px;line-height:1.1;font-weight:800;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#shop .zcl em{font-style:normal;font-size:14px;font-weight:800;display:flex;gap:4px;align-items:center;color:#fff;margin-bottom:3px}#shop .zcl em .cn{width:12px;height:12px}
-#shop .zcl.poor .ic,#shop .zcl.poor b{opacity:.5}#shop .zcl.poor em{color:var(--dim);opacity:.75}
-#shop .zcl.done{border-color:#5a8a3a;background:#1d2412}#shop .zcl.done .ic,#shop .zcl.done b{opacity:.6}#shop .zcl.done em{color:#9ad86a;letter-spacing:.04em}#shop .zcl.ok{animation:zok .45s steps(5)}@keyframes zok{0%{transform:scale(1);background:#9ad86a}40%{transform:scale(1.1)}100%{transform:scale(1);background:#1d2412}}
-#shop .zcl.sel{border-color:var(--gld);background:var(--wd3);opacity:1}
-#shop .zcl:active{transform:translate(2px,2px);box-shadow:inset 0 -3px 0 0 var(--ic)}#shop .zcl:focus-visible,#shop .zloy:focus-visible{outline:2px solid var(--gld);outline-offset:2px}
-#shop .zcl .zk,#shop .zcl .zm{position:absolute;top:-6px;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;line-height:1;padding:3px 4px 2px;border:1px solid #2a170e;z-index:1}
-#shop .zcl .zk{left:-4px;background:var(--cor);color:#2a170e}#shop .zcl .zm{right:-4px;background:var(--gld);color:#2a170e}#shop .zcl .zm.f{background:#9ad86a}#shop .zcl .zm.s{background:var(--pink)}
-#shop .zgr.row{flex:none;height:54px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
-#shop .zgr.row .zcl{padding:4px 1px 3px}#shop .zgr.row .zcl b,#shop .zgr.row .zk,#shop .zgr.row .zm{display:none}#shop .zgr.row .ic,#shop .zgr.row .ic svg{width:22px;height:22px}#shop .zgr.row em{font-size:12px;gap:2px}#shop .zgr.row em .cn{width:9px;height:9px}
-#shop .zdt{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);padding:8px 8px 8px 10px;background:var(--wd2);border:2px solid var(--gld);box-shadow:inset 4px 0 0 0 var(--ic);animation:iup .2s steps(4) backwards}
+/* 5.7.0: niente griglia, cartellini appesi ai pezzi veri sul bancone (posizione scritta da zPos) */
+#shop .items{position:absolute;inset:0;pointer-events:none;z-index:1}
+#shop .zcl{position:absolute;left:0;top:0;width:22vw;max-width:96px;margin:-86px 0 0 max(-11vw,-48px);padding:86px 0 0;background:none;border:0;font:inherit;color:#2a170e;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#shop .zcl .tg{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;margin:0 2px;padding:5px 3px 3px;background:var(--crm);border:2px solid #2a170e;box-shadow:3px 3px 0 0 rgba(12,6,4,.8),inset 0 3px 0 0 var(--ic);transition:transform .12s steps(3),opacity .12s steps(3);animation:iup .25s steps(4) backwards;animation-delay:inherit}
+#shop .zcl b{font-size:11px;line-height:1.08;font-weight:800;text-align:center;min-height:2.16em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
+#shop .zcl em{font-style:normal;font-size:14px;line-height:1.1;font-weight:800;display:flex;gap:3px;align-items:center;white-space:nowrap}#shop .zcl em .cn{width:11px;height:11px}#shop .zcl em s{font-size:10px;opacity:.55}
+#shop .zcl b.lg{font-size:9.5px;min-height:2.5em;-webkit-line-clamp:3}#shop .zcl.poor em{opacity:.45}#shop .zcl.done .tg{background:#cfe0a8}#shop .zcl.done em{font-size:12px;color:#2f7a32}#shop .zcl.done{pointer-events:none}
+#shop .zcl.sel .tg{transform:translateY(3px) scale(1.06);background:#fff;border-color:var(--cor)}#shop .zcl.off .tg{background:#c9b48f;transform:translateY(3px) scale(.94)}
+#shop .zcl:active .tg{transform:translateY(5px)}#shop .zcl:focus-visible{outline:none}#shop .zcl:focus-visible .tg{outline:2px solid var(--gld);outline-offset:2px}
+#shop .zcl.ok .tg{animation:zok .45s steps(5)}@keyframes zok{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+#shop .zcl .zk,#shop .zcl .zm{position:absolute;top:-14px;left:50%;translate:-50% 0;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;line-height:1;padding:3px 4px 2px;border:1px solid #2a170e;white-space:nowrap}
+#shop .zcl .zk{background:var(--cor);color:#2a170e}#shop .zcl .zm{background:var(--gld);color:#2a170e}#shop .zcl .zm.f{background:#9ad86a}
+#shop #zCard{flex:1;min-height:0;display:flex;flex-direction:column}#shop .zhint{flex:1;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;color:var(--crd);text-align:center}#shop .zhint svg{width:26px;height:26px;color:var(--gld);animation:zhb 1.1s steps(4) infinite;flex:none}@keyframes zhb{50%{transform:translateY(-5px)}}#shop .zrec{margin:0 0 4px;display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--wd2);border:2px solid var(--wd3);font-size:12.5px;line-height:1.2;color:var(--crm)}#shop .zrec em{font-style:normal;font-weight:800;font-size:10px;letter-spacing:.06em;background:var(--cor);color:#2a170e;padding:2px 5px 1px}
+#shop .zgo #zHg{flex:0 0 88px;margin:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;--bg:#9ad86a;--bg2:#6fb04a;--fg:#14240c;--bd:#2f6a2a}#zHg b{font-size:14px;line-height:1.05;letter-spacing:.06em;white-space:normal}#zHg span{font-size:12px;font-weight:800}#shop #zHg.n1{--bg:#ffc83d;--bg2:#e8a020;--fg:#2a170e;--bd:#8a4f28}#shop #zHg.n2{--bg:#ff6a3d;--bg2:#d8481e;--fg:#1a0a04;--bd:#6a1e0c;animation:zsh .22s steps(2) infinite}#shop #zHg:disabled{--bg:var(--wd3);--bg2:var(--wd2);--fg:var(--dim);--bd:var(--wd3)}#zHg:disabled b{font-size:11px}@keyframes zsh{50%{transform:translateX(1px)}}
+@media(max-height:670px){#shop .zdt{padding:5px 6px 5px 8px}#shop .zdt .zx>b{font-size:14px}#shop .zdt p{font-size:12px;line-height:1.2;margin-top:2px}#shop .zbar{height:26px}}
+#shop .zdt{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);padding:6px 8px 5px 10px;background:var(--wd2);border:2px solid var(--gld);box-shadow:inset 4px 0 0 0 var(--ic);animation:iup .2s steps(4) backwards}
 #shop .zdt .zx{touch-action:pan-y;overscroll-behavior:contain;overflow-y:auto;min-height:0;scrollbar-width:none;padding-left:4px}#shop .zdt .zx>b{display:block;font-size:15px;line-height:1.1}
-#shop .zdt p{margin:3px 0 0;font-size:12.5px;line-height:1.25;color:var(--crm)}#shop .zdt p em{font-style:normal;font-weight:800;font-size:10px;letter-spacing:.06em;background:var(--crd);color:#2a170e;padding:1px 4px 0;margin-right:5px}
+#shop .zdt p{margin:2px 0 0;font-size:12.5px;line-height:1.2;color:var(--crm)}#shop .zdt p em{font-style:normal;font-weight:800;font-size:10px;letter-spacing:.06em;background:var(--crd);color:#2a170e;padding:1px 4px 0;margin-right:5px}
 #shop .zdt p em.cb{background:var(--gld)}#shop .zdt .zy{font-weight:800;color:#ffb39a}#shop .zdt .zy em{background:var(--cor)}#shop .zdt .zfam em{background:none;color:var(--f);padding:0;font-size:11px}#shop .zdt .zfam em.full{background:var(--f);color:#000!important;padding:1px 5px 0}
-#shop .zgo #zBuy{flex:1;margin:0;gap:10px;padding:calc(var(--vh) * 1.3) 6px calc(var(--vh) * 1.1);min-width:0;white-space:nowrap}#zBuy b{font-size:clamp(15px,calc(var(--vh) * 2.9),20px);letter-spacing:.1em}#zBuy span{display:flex;gap:5px;align-items:center;font-size:clamp(15px,calc(var(--vh) * 2.9),20px)}#zBuy small{font-size:11px;opacity:.8}#shop .zgo #zBk{flex:0 0 74px;margin:0;padding:4px 2px;flex-direction:column;gap:3px;--bg:var(--wd3);--bg2:var(--wd2);--fg:var(--crm);--bd:var(--brs)}#zBk svg{width:18px;height:18px}#zBk span{font-size:10.5px;letter-spacing:.02em}
+#shop .zgo #zBuy{flex:1;margin:0;gap:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 6px 3px;min-width:0;min-height:52px;white-space:nowrap}#shop #zBuy[hidden],#shop #zHg[hidden],#shop #zBk[hidden],#shop #rrB[hidden]{display:none}#zBuy b{font-size:clamp(15px,calc(var(--vh) * 2.9),20px);letter-spacing:.1em}#zBuy span{display:flex;gap:5px;align-items:center;font-size:clamp(15px,calc(var(--vh) * 2.9),20px)}#zBuy small{font-size:11px;opacity:.8}#shop .zgo #zBk{flex:0 0 74px;margin:0;padding:4px 2px;flex-direction:column;gap:3px;--bg:var(--wd3);--bg2:var(--wd2);--fg:var(--crm);--bd:var(--brs)}#zBk svg{width:18px;height:18px}#zBk span{font-size:10.5px;letter-spacing:.02em}
 #shop .zbuy.poor{--bg:var(--wd3);--bg2:var(--wd);--fg:var(--crd);--bd:var(--wd3)}#shop .zbuy.poor b{font-size:15px}#shop .zbuy:disabled{opacity:.6}
 #shop .zgo #rrB{flex:0 0 62px;margin:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;--bg:var(--wd3);--bg2:var(--wd2);--fg:var(--crm);--bd:var(--brs)}#rrB svg{width:20px;height:20px}#rrB span{display:flex;gap:4px;align-items:center;font-size:13px}#rrB .cn{width:10px;height:10px}#shop #rrB.poor{opacity:.55}
-@media(max-height:670px){#shop .zcl{padding:3px 3px 2px;gap:1px}#shop .zcl .ic,#shop .zcl .ic svg{width:22px;height:22px}#shop .zcl b{font-size:11px}#shop .zcl em{font-size:13px;margin-bottom:2px}#shop .zgr.row{height:46px}#shop .zdt{padding:5px 6px 5px 8px}#shop .zdt .zx>b{font-size:14px}#shop .zdt p{font-size:12px;line-height:1.2;margin-top:2px}#shop .zbar{height:26px}}
 #shop .zess{display:flex;gap:8px;align-items:center}
-#shop .zloy::after{content:"";position:absolute;inset:-7px}#shop .zloy{position:relative;display:flex;align-items:center;gap:3px;height:30px;min-width:32px;padding:0 6px;justify-content:center;font:inherit;font-size:12px;font-weight:800;background:var(--wd);border:2px solid var(--brs);box-shadow:3px 3px 0 0 var(--shd);color:#8a6a4a;cursor:pointer}#shop .zloy svg{width:17px;height:17px}#shop .zloy.t1{color:#c9d6f2}#shop .zloy.t2{color:var(--gld)}#shop .zloy.t3{color:#fff}
 #shop .st3 span{background:#140b06;color:var(--dim)}#shop .st3 b{color:var(--crm)}
 #shop .ar,#shop .wr,#shop .repall{--b:var(--wd3)}
 #shop .empty{color:var(--dim)}
-@media(max-height:700px){#shop .sheet{height:calc(var(--vh) * 48);max-height:calc(var(--vh) * 48)}#shop .bub p{font-size:13.5px}}
+@media(max-height:700px){#shop .sheet{height:calc(var(--vh) * 38);max-height:calc(var(--vh) * 38)}#shop .bub p{font-size:13.5px}}
 /* ================= SISTEMA UI "RA-07" =================
    Lo stesso linguaggio del logotipo: lastre nere con angoli smussati a 45 gradi (in alto a sinistra e in basso a destra),
    bordo luminoso che segue lo smusso, spessore retinato sul fondo, micro-codici tecnici. Solo CSS statico: niente filtri,
@@ -1227,14 +1226,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 #shop .zgo{display:flex;gap:8px;align-items:stretch}#shop .zgo #leaveB{flex:1;margin:0}#shop .zgo #endB{flex:0 0 auto;margin:0;font-size:12px;padding-left:10px;padding-right:10px;white-space:nowrap}
 
 /* cartellina del prezzo sull'oggetto del vassoio (zTagUpd): carta crema appesa a un filo, bordo del colore dell'oggetto */
-#shop .ztag{position:absolute;left:0;top:0;z-index:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:74px;max-width:150px;padding:9px 9px 5px;margin:0;background:var(--crm);color:#2a170e;border:2px solid #2a170e;box-shadow:3px 3px 0 0 rgba(12,6,4,.8),inset 0 -3px 0 0 var(--ic,#ff9a2a);translate:-50% -100%;font:700 11px/1.1 "Chakra Petch",sans-serif;text-align:center;animation:ztagIn .32s steps(4) both}
-#shop .ztag::before{content:"";position:absolute;left:50%;top:-16px;width:2px;height:16px;background:#2a170e;translate:-1px 0}
-#shop .ztag .hole{position:absolute;left:50%;top:3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#2a170e}
-#shop .ztag b{display:block;font-size:11px;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:132px}
-#shop .ztag span{display:flex;align-items:center;gap:4px;font-size:14px;color:#2a170e}#shop .ztag span s{font-size:10px;opacity:.55}
-#shop .ztag .cn{width:11px;height:11px}#shop .ztag.zd span{color:#2f7a32}#shop .ztag.pr span{color:#8a6a50}
-@keyframes ztagIn{from{opacity:0;margin-top:-8px}to{opacity:1;margin-top:0}}
-@media (prefers-reduced-motion:reduce){#shop .ztag{animation:none}}
 #shop .zgo #leaveB{font-size:clamp(15px,calc(var(--vh) * 2.9),20px);padding:calc(var(--vh) * 1.3) 8px calc(var(--vh) * 1.1);letter-spacing:.1em;white-space:nowrap}
 /* ===== ROGUELITE: scelte (bottino, bivio, armeria, santuario), tendina della corsa, fine corsa, collezione ===== */
 #pick{background:linear-gradient(180deg,rgba(0,0,0,.5) 0,transparent 16%)}
@@ -1295,7 +1286,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <div id="app">
 <canvas id="c"></canvas>
 <div id="load">ROVER ASSAULT · LOADING…</div>
-<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=b4093eedf3d8";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
+<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=74ca29d9c98a";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
 
 <div id="stV" aria-hidden="true"></div>
 <div id="hud" hidden>
@@ -1448,12 +1439,12 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <div id="bxD" hidden><div class="bk"></div><div class="pn px"><i class="grab" aria-hidden="true"></i><button class="ib px" id="bxX" aria-label="Chiudi" data-en-aria="Close">✕</button><div id="bxStage"><canvas id="bxC" width="200" height="150" tabindex="0" role="img"></canvas><div id="bxSz" aria-hidden="false"><span data-en="SIZE">TAGLIA</span><span class="br"><i></i><i></i><i></i><i></i><i></i></span><b>M</b></div><button type="button" class="bxN p" id="bxPrev" aria-label="Creatura precedente" data-en-aria="Previous creature"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg></button><button type="button" class="bxN n" id="bxNext" aria-label="Creatura successiva" data-en-aria="Next creature"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M3.5 1.5 7 5 3.5 8.5"/></svg></button><div id="bxVt" aria-hidden="true"></div><div id="bxHint" aria-hidden="true"><svg viewBox="0 0 16 8" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/><rect x="12" y="1" width="1" height="6"/><rect x="13" y="2" width="1" height="4"/><rect x="14" y="3" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/></svg><span data-en="DRAG TO ROTATE">TRASCINA PER RUOTARE</span></div></div><div id="bxT"></div></div></div>
 
 <div id="shop" class="scr" hidden>
-  <div class="ztop"><span class="zsg"><i></i><span data-en="PIT STOP ·">SOSTA ·</span>&nbsp;<span id="sCyc">0%</span></span><span class="zess"><button type="button" class="zloy" id="sLoy" aria-label="Sconto cliente" data-en-aria="Customer discount"></button><span class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></span></span></div>
-  <div id="zTag" class="ztag" hidden aria-hidden="true"></div>
+  <div class="ztop"><span class="zsg"><i></i><span data-en="PIT STOP ·">SOSTA ·</span>&nbsp;<span id="sCyc">0%</span></span><span class="zess"><span class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></span></span></div>
+  <div class="items" id="items"></div>
   <div class="merch"><div class="bub" role="button" tabindex="0" aria-label="Parla con Zarko" data-en-aria="Talk to Zarko"><b>ZARKO</b><p id="say" aria-live="polite"></p></div></div>
   <section class="sheet px zsh">
-    <div class="tp" data-p="me"><div class="zbar" id="zbar"></div><div class="items" id="items"></div></div>
-    <div class="zgo"><button class="btn" id="rrB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.6M4 13a8 8 0 0 0 14.5 3.6"/><path d="M5 3v5h5M19 21v-5h-5"/></svg><span><i class="cn"></i><b id="rrC">40</b></span></button><button class="btn go" id="leaveB" data-en="HIT THE ROAD ▶">RIPARTI ▶</button><button class="btn" id="zBk" hidden><svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M15 6H8V2H6v2H4v2H2v4h2v2h2v2h2v-4h7z"/></svg><span data-en="BACK">INDIETRO</span></button><button class="btn gold zbuy" id="zBuy" hidden></button></div>
+    <div class="tp" data-p="me"><div class="zbar" id="zbar"></div><div id="zCard"></div></div>
+    <div class="zgo"><button class="btn" id="rrB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.6M4 13a8 8 0 0 0 14.5 3.6"/><path d="M5 3v5h5M19 21v-5h-5"/></svg><span><i class="cn"></i><b id="rrC">40</b></span></button><button class="btn go" id="leaveB" data-en="HIT THE ROAD ▶">RIPARTI ▶</button><button class="btn" id="zBk" hidden><svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M15 6H8V2H6v2H4v2H2v4h2v2h2v2h2v-4h7z"/></svg><span data-en="BACK">INDIETRO</span></button><button class="btn" id="zHg" hidden></button><button class="btn gold zbuy" id="zBuy" hidden></button></div>
   </section>
 </div>
 
@@ -1498,6 +1489,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js?v=f488a0a7bd3f"></script>
 <script src="audio.js?v=fc0cd86b64fb"></script>
-<script src="game.js?v=e4f8a6bddf4a"></script>
+<script src="game.js?v=0a92f278d367"></script>
 </body>
 </html>

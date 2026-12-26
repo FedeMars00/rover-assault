@@ -1,8 +1,19 @@
 /* battute di Zarko in spagnolo: stessa struttura di LGEN.ZK in src_lang.js. build.py le unisce a es.json dentro es.js */
 {
- first:['¡Bienvenido a bordo del Astringuito! Soy Zarko. Vengo de lejos: de otro universo, más o menos. Toca un objeto y te lo pongo en el mostrador.',
-  'Los suministros, como el escudo, duran hasta la próxima parada. Los objetos se quedan contigo hasta que acabe la partida.',
-  'Cuanto más gastas, mayor es el descuento. Lo sé: soy demasiado bueno para este negocio.'],
+ first:['¡Bienvenido a bordo del Astringuito! Soy Zarko, vengo de otro universo. Toca lo que te llame la atención.','Un consejo: aquí los precios se regatean. Pero mírame bien la cara mientras lo haces.'],
+ hgHint:['¿Te parece caro? Tócame a mí, no la etiqueta: se regatea.'],
+ hgOk:['Vale, vale. Un poquito menos.','Bajo. Pero solo porque me caes bien.','Sea. No lo cuentes por ahí.','Me robas con educación. Acepto.','¿Otro recorte? De acuerdo.'],
+ hgWarn:['Mh. Empieza a picarme la cresta.','Cuidado. Mis escamas tienen mucha memoria.','Un poco más y pierdo hasta las botellas.'],
+ hgLast:['¿Ves este humo? No es el cóctel.','Último aviso, orugas. Ultimísimo.','Cuento hasta tres. Voy por dos y medio.'],
+ hgBust:['¡BASTA! ¡Todo a precio completo! ¡Hasta el aire!','¡Se acabaron los descuentos! ¡Todos! ¡YA!'],
+ hgLuck:['¡Llévatelo! ¡El doble de descuento, pero cállate ya!','Tú ganas. No se lo digas a mi abuela. Y ahora, silencio.'],
+ hgNo:['Contigo ya no regateo. Hasta la próxima parada.','No. Y mi cola también dice que no.'],
+ hgMax:['Más bajo sería un regalo. Y yo no regalo.','Esto es el fondo. Debajo solo está el mostrador.'],
+ boxIt:['¡Ah, ahí estaba!','Vaya, vaya. Ni sabía que lo tenía.'],
+ boxEs:['Esas... eran mías. Paciencia. Un trato es un trato.','¿Esencia? ¿Quién empaqueta esencia? Ah. Yo.'],
+ boxNo:['¡Vacío! Pero qué caja tan bonita.','Aire de otro universo. Rarísimo.'],
+
+ 
  plFirst:['Robigo, la vieja mina Halvar. Las máquinas siguen trabajando: solo que ahora trabajan contra ti.',
   '¡Manes! Aquí todo lo que te golpea te congela algo: las orugas, el arma, el humor.',
   'Persona: cada planta quiere morderte o derretirte. Ojo con el ácido: se come tu coraza.',
@@ -39,9 +50,9 @@
   ['Dilago se ha secado. Tú no: llevas algo rosa en las orugas.','¿Has vencido a Dilago? Dime solo que no te has traído un pedazo a bordo. Míralo bien.','Persona vuelve a respirar. Yo he desinfectado el mostrador de todos modos. Dos veces.'],
   ['Deriva por fin se ha detenido. Diría «descanse en paz», pero ya lo intentó una vez.','¿Has vencido a Deriva? Esas alas... antes eran paneles solares, ¿sabes? ¿Una copa? Yo la necesito.','El viento negro se ha calmado. Favilla parece casi silenciosa. Casi: aún oigo un latido. Será el mío.'],
   ['Numen ha caído. Otra vez. Esta creo que se queda abajo. Creo.','Esa nana... mi abuela la cantaba igual. Y mi abuela era de otro universo. ¿Cómo se la sabe?','Has hecho callar a una estrella. No sé si invitarte a una copa o disculparme en nombre del universo.']],
- dry:['¡Todas las armas secas! Así no llegas a ninguna parte: pestaña MUNICIÓN, ya.','Clic, clic, clic. El sonido más triste del universo. ¡Recarga, orugas!'],
- dryCur:['Tu {arma} está vacía. Recárgala o cámbiala, pero así no dispara.','Tienes vacía tu {arma}. Bonita para mirar, poco útil para usar.'],
- lowAmmo:['Tu {arma} está casi seca. Llenarla ahora cuesta menos que un funeral después.','Munición en reserva para tu {arma}. Te lo digo como amigo. Como amigo que vende munición.'],
+ 
+ 
+ 
  lowhp:['Estás lleno de agujeros. Una reparación del casco te salvaría el pellejo.','Chispas y humo... Arréglate antes de salir, orugas.',
   'Se te ven los cables. Una reparación y vuelves a estar presentable.','Con esa vida te asusta hasta un mosquito. Anda, repárate.'],
  crit:['¡Estás a punto de caerte a pedazos! Primero la reparación, luego las compras. Hazme caso.','Esa luz roja parpadea por ti. Repara el casco, ahora.'],
@@ -64,7 +75,8 @@
  fin:['Lo has apagado. O encendido: depende de desde dónde mires. Los planetas ya vuelven a brillar. Despacio.','Podías haberte ido, ¿sabes? Hasta tenía un pasaje que venderte. Bueno. Ni lo miraste.'],
  impNew:['¡Nueva ruta abierta! Te sigo con el quiosco, como siempre: adonde vas tú, van los negocios.'],
  noKey:['¿Has visto los pasos verdes? Con la llave de {pianeta} los abres y encuentras desvíos llenos de enemigos valiosos.'],
- pitch:{ventaglio:['El Abanico cubre todos los carriles. Ideal contra los enjambres.','Cinco disparos en abanico: no se escapa ningún enjambre.'],
+ pitch:{box:['Ni yo sé qué hay dentro. Ahí está la gracia.','Si lo agitas, suena. Casi siempre.'],
+  ventaglio:['El Abanico cubre todos los carriles. Ideal contra los enjambres.','Cinco disparos en abanico: no se escapa ningún enjambre.'],
   perforante:['El Perforador atraviesa columnas enteras de enemigos.','Ponlos en fila y el Perforador hace el resto. Es su afición.'],
   ricerca:['Pasa por delante y ya está: el Rastreador toma nota y les manda la cuenta a todos.','El Rastreador fija a quien se te cruza. Tú conduces, él guarda rencor.'],
   fulmine:['Una descarga, muchos blancos. El Relámpago no tiene favoritos.','El Relámpago salta de un enemigo a otro. Los enjambres no tienen escapatoria.'],
@@ -72,30 +84,30 @@
   fiamma:['Enciende uno y los demás prenden solos. Al Lanzallamas le encantan las multitudes.','Quemaduras garantizadas. En Manes, además, sirve de calefacción.'],
   gatling:['Mantén pulsado: la Gatling se calienta y ya no para.','La Gatling empieza despacio y acaba en tormenta. Ojo con la munición.'],
   sonico:['La Onda sónica barre enemigos y proyectiles. Ruidosa, ¿eh?','Cuanto más te disparan, más fuerte suena. Mala educación, devuelta.'],
-  armor:['Esta coraza ha visto tres supernovas. Como nueva.','Coraza nueva: más defensa, más vida, y al Lv.3 un poder todo suyo.'],
-  evo:['Un retoque más y tu coraza será leyenda.','Cada nivel suma defensa y vida. Al tercero despierta el poder.'],
+  
+  
   heal:['Tornillos nuevos y chapa lisa: te dejo como nuevo.','Media vida de una vez. Más rápido que una parada en boxes.'],
   item:['Lo encontré en un pecio. Funciona. Creo.','Pieza única. Dicen que se lleva bien con otras rarezas.','No me preguntes cómo funciona. Pregúntame cuánto cuesta.'],
-  scanner:['Escáner táctico: ves cuánta vida le queda a cada bestia. Sin sorpresas ni desperdicios.','Con el Escáner sabes quién está casi muerto. Deja de malgastar disparos.'],
-  info:['Sé lo que hay más adelante. Y sé cuánto vale saberlo.','Tengo un primo que patrulla ese camino. Habla mucho.'],
+  
+  
   gadget:['La llave abre los pasos hacia los desvíos, donde los enemigos valen el triple.','Más esencia y más riesgo al otro lado del paso. Una llave, un planeta.'],
   scudo:['Un escudo de repuesto. Para cuando las cosas se pongan feas.','Sales ya protegido. Los primeros golpes rebotan, tú sonríes.'],
-  oro:['Firma aquí y toda la esencia valdrá más. Confía en un reptil.','Pacto de esencia: ×1,5 hasta la próxima parada. El pacto más honesto que firmarás hoy.'],
-  kit:['El Kit te salva una vez. Una sola, no abuses.','Por debajo del 20% de vida te vuelve a poner en pie. Como un amigo, pero automático.'],
-  over:['Overclock: los circuitos queman, ¡pero qué cadencia!','Cadencia +25% hasta la próxima parada. Tus gatillos me lo agradecerán.']},
- pitchSale:['Y hoy está de oferta, solo para ti. Más o menos.','Este va con un 30% menos. Mi madre lloraría.','¡En oferta! Cógelo antes de que cambie de idea.'],
- pitchHome:['Viene justo de {pianeta}: aquí funciona de maravilla.','Producto local: en {pianeta} juega en casa.'],
+  
+  
+  },
+ 
+ 
  buy:{weapon:['¡Gran elección! Trátala bien y crecerá contigo.','Montada y lista para disparar. ¡No se admiten devoluciones!','Te queda bien. Úsala mucho: cuanto más dispara, más crece.','Arma nueva, enemigos nuevos a los que sorprender.'],
-  armor:['¡Te queda como un guante! Casi tan bien como a mí.','Coraza puesta. Ahora también tienes estilo.','Mírate: pareces otra lata. Una mejor, quiero decir.'],
-  evo:['Mejora completa. ¿Hueles el metal nuevo?','Un nivel más. Tu coraza crece más rápido que mis sobrinos.'],
-  evo3:['¡El poder ha despertado! Lee la ficha de la armadura para saber qué hace.','Nivel 3: ahora tu coraza tiene carácter. Y qué carácter.'],
-  scanner:['Ahora los lees como un libro abierto. Un libro que muerde.'],
+  
+  
+  
+  
   item:['No tengo claro qué es. Pero te queda bien.','Tuyo hasta que acabe la partida. Después, ya veremos.','Buen olfato. Lo encontré en un pecio que silbaba.'],
   heal:['Ahí lo tienes: recién salido de fábrica.','Otra vez en pie. En orugas, para ser exactos.','Chapa lisa y tornillos apretados. Intenta no estropearlos enseguida.'],
-  info:['Yo no te he dicho nada.','Ojos abiertos: dos encuentros, cuatro arcos. Elige bien.'],
+  
   gadget:['Con esa llave no te detiene ningún paso.','Llave en el bolsillo: cuando veas el paso verde, entra.'],
   boost:['Suministro cargado. Se activa en cuanto salgas.','Listo para el camino. Ya lo notarás.']},
- big:['¡Menuda compra! Esta noche mi cóctel llevará sombrillita.','¡Gracias! Con esto pago el mantenimiento de la nave. Y una lente nueva para las gafas.'],
+ 
  lastCoins:['Te quedan {essenze} de esencia. Valiente. O inconsciente.','Te lo has gastado casi todo. Me caes bien, orugas.'],
  poor:['Sin esencia no hay mercancía. Las reglas son las reglas.','Andas seco de esencia, orugas.','Te faltan {manca} de esencia. Los enemigos de ahí fuera están llenos.',
   'Te faltan {manca} de esencia. No fío: mi último cliente a crédito está en el cementerio de chatarra.','Soy mercader, no una ONG. Te faltan {manca} de esencia.'],
@@ -104,11 +116,10 @@
   combo:['Aquí hay una pieza que se lleva bien con lo que ya tienes. Mira bien.','¿Ves la que pone combo? Con tus cosas echará chispas.'],
   fam:['Te falta una sola pieza para transformarte. Y mira quién la tiene.','Una más de esa familia y el rover cambia de cara. Literalmente.'],
   shield:['Hay un jefe antes de la próxima parada. Yo me llevaría un suministro.','Más adelante hay un bicho enorme. Sal preparado.']},
- reroll:['A ver qué hay en el fondo de la bodega...','¡Mercancía fresca, recién descargada!','He encontrado más cosas bajo el mostrador.','Lo barajo todo. Las ofertas también.'],
+ reroll:['A ver qué hay en el fondo de la bodega...','¡Mercancía fresca, recién descargada!','He encontrado más cosas bajo el mostrador.','Fuera todo, venga lo siguiente. El mostrador es mío.'],
  rerollMany:['¿Otra vez? La bodega no es infinita. Tu esencia tampoco.','Buscas algo concreto, ¿eh? Te lo veo en los ojos. En los faros.','A este paso me vacías la nave. Sigue, sigue.'],
- rep:['¡Cargador más grande! Más disparos, menos preocupaciones.','He soldado un tambor extra. No preguntes dónde.','Más capacidad, el mismo coraje. El primer enemigo te lo agradecerá. Es un decir.'],
- tab:{of:['En cada parada te lleno el cargador gratis. Aquí, si quieres, lo amplío.','Más capacidad, menos pausas: +25% de disparos por nivel. Invita la casa. Casi.'],
-  am:['Tus armaduras. Toca la i para leer el poder de cada una.','Cambia de armadura cuando quieras: al Lv.3 cada una tiene un poder distinto.']},
+ 
+ 
  tip:[
   ['La Mantis primero te marca con un láser rojo: cuando lo veas en tu carril, cambia.','Los disparos del Escarabajo triturador te empujan de lado: fíjate dónde acabas.',
    'Donde caen las brasas de la Polilla de horno queda un charco de lava. Muévete antes de que te alcance.','Las Moscas de limaduras llegan en enjambre: un arma que cubra varios carriles hace milagros.'],
@@ -125,7 +136,7 @@
   'Al Lv.5 y al Lv.10 cada arma evoluciona. Vale la pena insistir.','Algunos objetos juntos echan chispas. Cuando leas COMBO, piénsatelo.',
   'Los enemigos que destruyen tus objetos también suben de nivel el arma.','El escudo de emergencia solo se repone aquí. Piénsalo antes del jefe.',
   'Cada enemigo que destruyes te deja su esencia. Si se estrella contra ti, no.','Los tramos duros rinden más: +50% de esencia. Si estás en forma, compensan.',
-  'Cuanto más gastas conmigo, mayor es tu descuento. Es mi única debilidad.','Si te alcanza algo raro, mira abajo a la izquierda: ahí pone qué te ha hecho.'],
+  '¿No te gusta un precio? Tócame y regatea. Si echo humo, para. Quizá.','Si te alcanza algo raro, mira abajo a la izquierda: ahí pone qué te ha hecho.'],
  chat:['Mi sobrino quería ser mercader. Ahora es piloto. La nave se la vendí yo, claro.','¿Las gafas? Las llevo desde que aparqué en un cinturón de asteroides. Era más duro que yo.',
   '¿Sabes por qué llevo camisa de flores? No se notan las manchas de aceite.','Una vez le vendí un agujero negro a un agujero negro. Nunca me pagó.',
   '¿El secreto de mi éxito? Sonreír, asentir y no fiar nunca.','Esta palmera viene de un planeta que ya no existe. Las plantas sobreviven a todo. Hasta a los clientes.',
@@ -141,13 +152,13 @@
   'Cada uno tiene su instinto. Tú avanzas, ella mira, yo hago la factura.'],
  bye:['¡Buena caza, orugas!','Vuelve vivo: los clientes muertos no pagan.','¡Nos vemos en la próxima parada!','Ve a hacer ruido. Yo cuento la esencia.','Enciende los motores. Y piensa en mí cada vez que caiga un enemigo.'],
  byeLow:['¿Te vas así de maltrecho? Valiente. Yo habría comprado la reparación.','Vete si quieres, pero te queda poca vida. No digas que no te avisé.'],
- byeDry:['¿Te vas con el arma vacía? Hazme caso: vuelve y recarga.'],
+ 
  byeBoost:['Suministros cargados: sales con ventaja.','Con lo que has comprado, el próximo tramo será un paseo. Casi.'],
  poke:['¡Eh, no toques la mercancía! Ah, eres tú.','¿Un descuento? No. Pero gracias por preguntar.','¿La cola? Vuelve a crecer, gracias.','¡Me haces cosquillas en las escamas!',
   '¿Sí? ¿Necesitas algo? El mostrador está por ahí.','Estoy sacando brillo a un vaso. El cliente puede esperar. Es broma: el cliente siempre tiene razón. Casi.'],
  pokeMore:['Tócame otra vez y te cobro el contacto.','Vale, lo pillo: soy irresistible. Ahora compra algo.','¿Has terminado? Estas gafas valen más que todo tu casco.'],
  pokeMax:['¡Basta! Me has torcido las gafas. La próxima reparación cuesta lo mismo. Pero estoy ofendido.'],
  pokeSulk:['No te hablo. Compra en silencio.','Hum. Sigo con las gafas torcidas, que lo sepas.','El gecko está cerrado por ofensa. Reabre cuando compres algo.','¿Otra vez? Mira que muerdo. Comercialmente hablando.'],
- loyal:['','¡Cliente habitual! Desde hoy tienes un 5% de descuento.','¡Cliente de confianza! 10% de descuento, solo para ti.','¡Ya eres de la familia! 15%... no se lo digas a los demás clientes.'],
- tierHi:['','¡Mi cliente habitual! Te he guardado lo mejor. Lo segundo mejor.','Mi cliente de confianza, qué alegría. He sacado brillo al mostrador para ti.','¡Llega la familia! Extiendo la alfombra roja. Gratis, esta vez.']
+ 
+ 
 }

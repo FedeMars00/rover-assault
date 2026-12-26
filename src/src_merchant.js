@@ -3,23 +3,28 @@
 /* ================= MERCANTE ZARKO: dialoghi, anteprima, fedeltà, scorte ================= */
 const ZBD={
  scudo:{name:'Scudo d’emergenza',desc:'Riparti con uno scudo che assorbe i colpi',price:110,col:0xffd76a},
- oro:{name:'Patto d’essenza',desc:'I nemici distrutti valgono ×1,5 essenze fino alla prossima sosta',price:150,col:0xcbb8ff},
- kit:{name:'Kit di salvataggio',desc:'Sotto il 20% di salute ti ripara del 40%, una volta',price:130,col:0x7dffb0},
- over:{name:'Overclock',desc:'Cadenza di fuoco +25% fino alla prossima sosta',price:170,col:0xff6ec7},
 };
 Object.assign(ICON,{
  scudo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v8M8 12h8"/></svg>',
- oro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M12.500 9c2 2.700 3 4.200 3 5.700a3 3 0 0 1-6 0c0-1.500 1-3 3-5.700z"/></svg>',
- kit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="1"/><path d="M9 7V4h6v3M12 10v7M8.5 13.5h7"/></svg>',
- over:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 13 4-5"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/></svg>',
- star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h16v12H4zM12 8v12M4 13h16M12 8c-5 0-5-5-2-5 2 0 2 3 2 5zm0 0c5 0 5-5 2-5-2 0-2 3-2 5z"/></svg>',
 });
 /* Battute di Zarko. Segnaposto: {boss} {zona} {pianeta} {arma} {armatura} {giro} {essenze} {manca} {nemici} {oggetto}.
    Ogni elenco e' una scelta casuale che evita le ultime frasi dette (zPick). */
 const ZK={
- first:['Benvenuto a bordo dell’Astringuito! Sono Zarko. Vengo da lontano: un altro universo, per capirci. Tocca un oggetto e te lo metto sul bancone.',
-  'Le scorte, come lo scudo, valgono fino alla prossima sosta. Gli oggetti ti restano fino alla fine della corsa.',
-  'Più spendi, più sconto ti faccio. Lo so: sono troppo buono per questo mestiere.'],
+ first:['Benvenuto a bordo dell’Astringuito! Sono Zarko, vengo da un altro universo. Tocca quello che ti incuriosisce.','Un consiglio: qui i prezzi si trattano. Ma guardami bene in faccia mentre lo fai.'],
+ hgHint:['Ti sembra caro? Tocca me, non il cartellino: si tratta.'],
+ hgOk:['Va bene, va bene. Un pochino meno.','Scendo. Ma solo perché mi stai simpatico.','E sia. Non raccontarlo in giro.','Mi stai derubando con garbo. Accetto.','Un’altra limatina? D’accordo.'],
+ hgWarn:['Mh. Comincia a prudermi la cresta.','Attento. Le mie squame hanno una memoria lunga.','Ancora un po’ e ci rimetto le bottiglie.'],
+ hgLast:['Lo vedi questo fumo? Non è il cocktail.','Ultimo avviso, cingolato. Ultimissimo.','Sto contando fino a tre. Sono a due e mezzo.'],
+ hgBust:['BASTA! Tutto a prezzo pieno! Anche l’aria!','Fuori gli sconti! Tutti! ADESSO!'],
+ hgLuck:['E prendilo! Il doppio dello sconto, purché tu la smetta!','Hai vinto. Non dirlo a mia nonna. Ora silenzio.'],
+ hgNo:['Con te non tratto più. Fino alla prossima sosta.','No. E la coda fa no anche lei.'],
+ hgMax:['Meno di così te lo dovrei regalare. E io non regalo.','Questo è il fondo. Sotto c’è solo il bancone.'],
+ boxIt:['Ah, ecco dov’era finito!','Guarda guarda. Non sapevo nemmeno di averlo.'],
+ boxEs:['Quelle... erano le mie. Pazienza. Un affare è un affare.','Essenze? Chi impacca le essenze? Ah. Io.'],
+ boxNo:['Vuoto! Però che bella scatola.','Aria di un altro universo. Rarissima.'],
+
+ 
  /* prima sosta su ogni pianeta: cosa aspettarsi dai nemici del posto */
  plFirst:['Robigo, la vecchia miniera Halvar. Le macchine lavorano ancora: solo che adesso lavorano contro di te.',
   'Manes! Qui tutto quello che ti colpisce ti gela qualcosa: i cingoli, l’arma, l’umore.',
@@ -60,9 +65,9 @@ const ZK={
   ['Deriva si è fermato. Direi ‘riposa in pace’, ma ci ha già provato una volta.','Hai battuto Deriva? Quelle ali... una volta erano pannelli solari, sai? Un drink? A me serve.','Il vento nero si è calmato. Favilla sembra quasi silenziosa. Quasi: sento ancora un battito. Sarà il mio.'],
   ['Numen è caduto. Di nuovo. Stavolta però credo che resti giù. Credo.','Quella ninna nanna... mia nonna la cantava uguale. E mia nonna era di un altro universo. Come fa a saperla?','Hai fatto smettere di cantare una stella. Non so se offrirti da bere o chiedere scusa a nome dell’universo.']],
  /* situazioni */
- dry:['Tutte le armi a secco! Così non vai da nessuna parte: scheda MUNIZIONI, subito.','Clic, clic, clic. Il suono più triste dell’universo. Ricarica, cingolato!'],
- dryCur:['La tua {arma} è scarica. O la ricarichi o la cambi, ma così non spara.','Hai la {arma} vuota. Bel ferro da guardare, poco utile da usare.'],
- lowAmmo:['La {arma} è quasi a secco. Un pieno adesso costa meno di un funerale dopo.','Munizioni della {arma} in riserva. Te lo dico da amico. Da amico che vende munizioni.'],
+ 
+ 
+ 
  lowhp:['Sei ridotto a un colabrodo. La riparazione della scocca ti salverebbe la pelle.','Scintille e fumo... Curati prima di ripartire, cingolato.',
   'Ti si vedono i cavi. Una riparazione e torni presentabile.','Con quella salute anche un moscerino ti spaventa. Ripara, dai.'],
  crit:['Sei quasi a pezzi! Prima la riparazione, poi gli acquisti. Fidati.','Quella spia rossa lampeggia per te. Riparazione della scocca, adesso.'],
@@ -86,7 +91,8 @@ const ZK={
  impNew:['Nuova rotta aperta! Ti seguo col chiosco, come sempre: dove vai tu, si vende.'],
  noKey:['Hai visto i varchi verdi? Con la chiave di {pianeta} li apri e trovi le diramazioni piene di nemici preziosi.'],
  /* oggetti: piu' frasi per oggetto */
- pitch:{ventaglio:['Il Ventaglio copre tutte le corsie. Ideale contro gli sciami.','Cinque colpi a ventaglio: nessuno sciame scappa.'],
+ pitch:{box:['Non lo so nemmeno io cosa c’è dentro. È questo il bello.','Se lo scuoti fa rumore. Quasi sempre.'],
+  ventaglio:['Il Ventaglio copre tutte le corsie. Ideale contro gli sciami.','Cinque colpi a ventaglio: nessuno sciame scappa.'],
   perforante:['Il Perforante trapassa intere colonne di nemici.','Mettili in fila e il Perforante fa il resto. È il suo hobby.'],
   ricerca:['Passagli davanti e basta: la Ricerca prende nota e manda il conto a tutti.','La Ricerca aggancia chi incroci. Tu guidi, lei porta rancore.'],
   fulmine:['Una scarica, tanti bersagli. Il Fulmine non fa preferenze.','Il Fulmine salta da un nemico all’altro. Gli sciami non hanno scampo.'],
@@ -94,31 +100,31 @@ const ZK={
   fiamma:['Accendine uno, gli altri si accendono da soli. Il Lanciafiamme adora la folla.','Bruciature garantite. Su Manes poi è anche riscaldamento.'],
   gatling:['Tieni premuto: la Gatling si scalda e non si ferma più.','La Gatling parte piano e finisce in tempesta. Occhio alle munizioni.'],
   sonico:['L’Onda sonica spazza via nemici e proiettili. Rumorosa, eh?','Più ti sparano addosso, più suona forte. Maleducazione restituita.'],
-  armor:['Questa corazza ha visto tre supernove. Come nuova.','Corazza nuova: più difesa, più salute, e al Lv.3 un potere tutto suo.'],
-  evo:['Ancora un ritocco e la tua corazza diventerà leggenda.','Ogni livello aggiunge difesa e salute. Al terzo si sveglia il potere.'],
+  
+  
   heal:['Bulloni nuovi e lamiere lisce: ti rimetto in sesto.','Metà della salute in un colpo solo. Più veloce di un pit stop.'],
   item:['Questo l’ho trovato in un relitto. Funziona. Credo.','Pezzo unico. Dicono che stia bene con altre stranezze.','Non chiedermi come funziona. Chiedimi quanto costa.'],
-  scanner:['Scanner tattico: vedi quanta vita resta a ogni bestia. Niente sorprese, niente sprechi.','Con lo Scanner sai chi è quasi morto. Smetti di sprecare colpi.'],
-  info:['So cosa c’è più avanti. E so quanto vale saperlo.','Ho un cugino che pattuglia quella strada. Parla molto.'],
+  
+  
   gadget:['La chiave apre i varchi verso le diramazioni, dove i nemici valgono il triplo.','Più essenze e più rischi oltre il varco. Una chiave, un pianeta.'],
   scudo:['Uno scudo di riserva. Per quando le cose si mettono male.','Riparti già protetto. I primi colpi rimbalzano, tu sorridi.'],
-  oro:['Firma qui e ogni essenza varrà di più. Fidati di un rettile.','Patto d’essenza: ×1,5 fino alla prossima sosta. Il patto più onesto che firmerai oggi.'],
-  kit:['Il Kit ti salva una volta. Una sola, non abusarne.','Sotto il 20% di salute ti rimette in piedi. Come un amico, ma automatico.'],
-  over:['Overclock: i circuiti scottano, ma che cadenza!','Cadenza +25% fino alla prossima sosta. I tuoi grilletti mi ringrazieranno.']},
- pitchSale:['E oggi è in offerta, solo per te. Più o meno.','Questo è scontato del 30%. Mia madre piangerebbe.','In offerta! Prendilo prima che cambi idea.'],
- pitchHome:['Viene proprio da {pianeta}: qui funziona alla grande.','Merce del posto: su {pianeta} gioca in casa.'],
+  
+  
+  },
+ 
+ 
  /* acquisti */
  buy:{weapon:['Ottima scelta! Trattala bene e crescerà con te.','Montata e pronta a sparare. Niente rimborsi!','Ti sta bene. Usala tanto: più spara, più cresce.','Arma nuova, nemici nuovi da sorprendere.'],
-  armor:['Ti sta a pennello! Quasi quanto a me.','Corazza indossata. Ora sei anche elegante.','Guardati: sembri un’altra lattina. Meglio, intendo.'],
-  evo:['Evoluzione completata. Senti che profumo di metallo nuovo?','Un livello in più. La tua corazza cresce più in fretta dei miei nipoti.'],
-  evo3:['Il potere si è svegliato! Leggi la scheda dell’armatura per sapere cosa fa.','Livello 3: adesso la tua corazza ha un carattere. E che carattere.'],
-  scanner:['Ora li leggi come un libro aperto. Un libro che morde.'],
+  
+  
+  
+  
   item:['Non so bene cosa sia. Ma ti dona.','Tuo fino alla fine della corsa. Poi si vedrà.','Ottimo fiuto. L’ho trovato in un relitto che fischiettava.'],
   heal:['Ecco fatto: come appena uscito di fabbrica.','Ti ho rimesso in piedi. Sui cingoli, per essere precisi.','Lamiere lisce e bulloni stretti. Non rovinarle subito.'],
-  info:['Non l’hai saputo da me.','Occhi aperti: due incontri, quattro archi. Scegli bene.'],
+  
   gadget:['Con quella chiave nessun varco ti fermerà.','Chiave in tasca: quando vedi il varco verde, entraci.'],
   boost:['Scorta caricata. Si attiva appena riparti.','Pronta per la strada. Te ne accorgerai.']},
- big:['Che acquisto! Stasera il mio cocktail avrà l’ombrellino.','Grazie! Con questo ci pago la manutenzione dell’astronave. E una lente nuova per gli occhialoni.'],
+ 
  lastCoins:['Ti restano {essenze} essenze. Coraggioso. O incosciente.','Hai speso quasi tutto. Mi piaci, cingolato.'],
  poor:['Niente essenze, niente merce. Le regole sono regole.','Il tuo serbatoio è a secco di essenze, cingolato.','Ti mancano {manca} essenze. I nemici là fuori ne sono pieni.',
   'Mancano {manca} essenze. Non faccio credito: l’ultimo cliente a credito è nel cimitero di rottami.','Sono un mercante, non un ente benefico. Mancano {manca} essenze.'],
@@ -127,11 +133,10 @@ const ZK={
   combo:['C’è un pezzo che va d’accordo con quello che hai già. Guarda bene.','Vedi quello segnato combo? Con la tua roba fa faville.'],
   fam:['Ti manca un solo pezzo per trasformarti. E guarda caso ce l’ho.','Ancora uno di quella famiglia e il rover cambia faccia. Letteralmente.'],
   shield:['C’è un boss prima della prossima sosta. Io una scorta la prenderei.','Più avanti c’è un bestione. Parti preparato.']},
- reroll:['Vediamo cosa c’è in fondo alla stiva...','Merce nuova, appena scaricata!','Ho trovato altra roba sotto il bancone.','Rimescolo tutto. Anche le offerte.'],
+ reroll:['Vediamo cosa c’è in fondo alla stiva...','Merce nuova, appena scaricata!','Ho trovato altra roba sotto il bancone.','Via tutto, sotto con altro. Il bancone è mio.'],
  rerollMany:['Ancora? La stiva non è infinita. Le tue essenze nemmeno.','Stai cercando qualcosa di preciso, eh? Lo vedo dagli occhi. Dai fari.','A questo ritmo mi svuoti la nave. Continua pure.'],
- rep:['Caricatore allargato! Più colpi, meno pensieri.','Ci ho saldato un serbatoio in più. Non chiedermi dove.','Più capienza, stessa grinta. Il primo nemico che vedi lo ringrazierà. Si fa per dire.'],
- tab:{of:['Il pieno te lo faccio gratis a ogni sosta. Qui, se vuoi, allargo il caricatore.','Più capienza, meno pause: +25% di colpi a livello. Offerta della casa. Quasi.'],
-  am:['Le tue armature. Tocca la i per leggere il potere di ognuna.','Cambia corazza quando vuoi: al Lv.3 ognuna ha un potere diverso.']},
+ 
+ 
  /* consigli quando il cliente non tocca niente per un po': prima quelli del pianeta, poi quelli generali */
  tip:[
   ['La Mantide prima ti punta col laser rosso: quando lo vedi sulla tua corsia, cambiala.','I colpi dello Scarabeo Frantoio ti spingono di lato: occhio a dove finisci.',
@@ -149,7 +154,7 @@ const ZK={
   'Al Lv.5 e al Lv.10 ogni arma si evolve. Vale la pena insistere.','Certi oggetti insieme fanno scintille. Se vedi scritto COMBO, pensaci.',
   'I nemici distrutti dagli oggetti fanno crescere la tua arma lo stesso.','Lo scudo d’emergenza si ricarica solo qui. Pensaci prima del boss.',
   'Ogni nemico che distruggi ti lascia la sua essenza. Se ti sbatte addosso, no.','I tratti duri rendono di più: +50% essenze. Se sei messo bene, conviene.',
-  'Più spendi da me, più sconto ottieni. È la mia unica debolezza.','Se ti colpisce qualcosa di strano, guarda in basso a sinistra: c’è scritto cosa ti ha fatto.'],
+  'Se un prezzo non ti va giù, tocca me e tratta. Se fumo, fermati. Forse.','Se ti colpisce qualcosa di strano, guarda in basso a sinistra: c’è scritto cosa ti ha fatto.'],
  chat:['Mio nipote voleva fare il mercante. Ora fa il pilota. Gli ho venduto io la nave, ovviamente.','Gli occhialoni? Li porto da quando ho parcheggiato in un anello di asteroidi. Lui era più duro.',
   'Sai perché ho la camicia a fiori? Perché le macchie di olio non si vedono.','Una volta ho venduto un buco nero a un buco nero. Non ha più pagato.',
   'Il segreto del mio successo? Sorridere, annuire e mai fare credito.','Questa palma viene da un pianeta che non esiste più. Le piante sopravvivono a tutto. Anche ai clienti.',
@@ -165,15 +170,15 @@ const ZK={
   'Ognuno ha il suo istinto. Tu vai avanti, lui guarda, io faccio lo scontrino.'],
  bye:['Buona caccia, cingolato!','Torna vivo: i clienti morti non pagano.','Ci vediamo alla prossima sosta!','Vai e fai rumore. Io conto le essenze.','Accendi i motori. E ricordati di me a ogni nemico che cade.'],
  byeLow:['Riparti così malconcio? Coraggioso. Io avrei comprato la riparazione.','Vai pure, ma la salute è bassa. Non dire che non te l’avevo detto.'],
- byeDry:['Riparti con un’arma scarica? Fidati: torna indietro e ricarica.'],
+ 
  byeBoost:['Scorte caricate: riparti avvantaggiato.','Con quello che hai preso, il prossimo tratto sarà una passeggiata. Quasi.'],
  poke:['Ehi, non toccare la merce! Ah, sei tu.','Uno sconto? No. Ma grazie per aver chiesto.','La coda? Ricresce, grazie.','Mi fai il solletico alle scaglie!',
   'Sì? Hai bisogno? Il bancone è da quella parte.','Sto lucidando il bicchiere. Il cliente può aspettare. Scherzo: il cliente ha sempre ragione. Quasi.'],
  pokeMore:['Tocca ancora e ti faccio pagare il contatto.','Ok, ho capito: sono affascinante. Adesso compra qualcosa.','Hai finito? Questi occhialoni valgono più di tutta la tua scocca.'],
  pokeMax:['Basta! Mi hai storto gli occhialoni. La prossima riparazione costa uguale. Ma sono offeso.'],
  pokeSulk:['Non ti parlo. Compra in silenzio.','Hmpf. Gli occhialoni sono ancora storti, sai?','Il geco è chiuso per offesa. Riapre quando compri qualcosa.','Ancora? Guarda che mordo. In senso commerciale.'],
- loyal:['','Cliente abituale! Da oggi ti faccio il 5% di sconto.','Cliente fidato! Il 10% di sconto, solo per te.','Cliente di famiglia! Il 15%... non dirlo agli altri clienti.'],
- tierHi:['','Il mio cliente abituale! Ti tengo da parte la merce migliore. La seconda migliore.','Il mio cliente fidato, che piacere. Ti ho lucidato il bancone.','Il mio cliente di famiglia! Ti stendo il tappeto rosso. Questa volta gratis.'],
+ 
+ 
 };
 /* scelta senza ripetere le ultime 40 frasi, segnaposti e coda di battute */
 const ZH=[];
@@ -187,12 +192,9 @@ function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>
  if(arena&&arena.bd===2&&impCyc())return[zPick(ZS.fin?ZK.fin:ZS.newP===P?ZK.impNew:ZK.impWin),'laugh']
  if(arena&&arena.bd===2&&Math.random()<.85)return[zPick(ZK.boss[P]),'laugh']
  if(ptLeft()===1&&Math.random()<.8)return[zPick(run.asc?ZK.imp:P===SV.planets-1&&SV.planets<PLANETS.length&&Math.random()<.5?ZK.impRoute:ZK.last),'think']
- if(own.length&&own.every(k=>broken(k)))return[zPick(ZK.dry),'sad']
  if(hp<maxHP()*.18)return[zPick(ZK.crit),'sad']
- if(cur&&SV.sel!=='drone'&&broken(SV.sel))return[zPick(ZK.dryCur),'think']
  if(hp<maxHP()*.35)return[zPick(ZK.lowhp),'sad']
  const sk=Object.keys(ST).filter(k=>ZK.status[k]);if(sk.length&&Math.random()<.7)return[ZK.status[pick(sk)],'laugh']
- if(cur&&SV.sel!=='drone'&&cur.cond<25)return[zPick(ZK.lowAmmo),'think']
  const o=[[zPick(ZK.hello[P]),'wave',3]];
  {const zl=ZK.zone[wvKey()];if(zl&&!ZH.includes(zl))o.push([zl,'wave',2.2])}
  if(cycle>=2)o.push([zPick(ZK.vet),'happy',1.4]);
@@ -203,7 +205,6 @@ function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>
  if(cur&&cur.lvl>=10&&SV.sel!=='drone')o.push([zPick(ZK.maxW),'happy',.8]);
  if(SV.sel==='blaster'&&own.length<=1&&cycle>=1)o.push([zPick(ZK.onlyBlaster),'laugh',1.2]);
  if(!hasKey()&&shopItems.some(x=>x.k==='gadget'))o.push([ZK.noKey[0],'show',.7]);
- const t=zTier();if(t>0)o.push([ZK.tierHi[t],'happy',.5]);
  let w=Math.random()*o.reduce((a,b)=>a+b[2],0);for(const x of o){w-=x[2];if(w<=0)return x}return o[0]}
 /* battute quando il cliente non tocca niente: prima la coda (presentazioni), poi consigli del pianeta, consigli generali e chiacchiere; al massimo 3 per sosta */
 function zIdle(dt){if(state!=='shop'||ZS.talk>0)return;ZS.idle+=dt;
@@ -212,118 +213,125 @@ function zIdle(dt){if(state!=='shop'||ZS.talk>0)return;ZS.idle+=dt;
  if(Math.random()<.22){const t=rgRumor();if(t){zSay(t,'think');return}}
  const r=Math.random(),P=SV.planet;zSay(r<.45?zPick(ZK.tip[P]):r<.75?zPick(ZK.tipGen):zPick(ZK.chat),r<.75?'think':'laugh')}
 function zAct(){ZS.idle=0}
-/* presentazione di un oggetto: frase dell'oggetto, piu' una coda se e' in offerta o viene da questo pianeta */
-function zPitch(it){const key=it.k==='weapon'||it.k==='boost'?it.id:it.k,a=ZK.pitch[key];let t=a?zPick(a):it.desc;
- if(it.sale&&Math.random()<.6)t+=' '+zPick(ZK.pitchSale);
- return t}
-const ZTIER=[[0,'Nuovo cliente',0],[300,'Abituale',.05],[900,'Fidato',.1],[2000,'Di famiglia',.15]];
-const ZS={sel:-1,rr:0,mood:'',mt:0,talk:0,ped:null,pv:null,pvT:0,sold:0,idle:0,nIdle:0,q:[],poke:0,tabs:{},rg:0,rgT:0,rgN:0,sulk:0,crook:0,huf:0};
-const ZB={pend:{},active:{}};
-function zTier(){const s=SV.spent||0;let t=0;for(let i=0;i<ZTIER.length;i++)if(s>=ZTIER[i][0])t=i;return t}
-function zDisc(){return ZTIER[zTier()][2]}
-function zPrice(it){return Math.max(1,Math.ceil(it.base*(1-zDisc())))}
-function zSpend(n){const t0=zTier();SV.spent=(SV.spent||0)+n;const t1=zTier();if(t1>t0){setTimeout(()=>{toast($t(`Fedeltà: cliente ${ZTIER[t1][1]}, sconto ${Math.round(ZTIER[t1][2]*100)}%`,`Loyalty: ${ZTIER[t1][1]} customer, ${Math.round(ZTIER[t1][2]*100)}% off`,`Fidelidad: cliente ${ZTIER[t1][1].toLowerCase()}, ${Math.round(ZTIER[t1][2]*100)}% de descuento`),'good');zSay(ZK.loyal[t1],'laugh');ZS.idle=0;SND.mk('tier');zConfetti()},500)}}
+/* ================= IL BANCONE E' IL NEGOZIO (5.7.0, richiesta utente: "ripensa a Zarko per bene"; le soluzioni sono idee di Claude) =================
+   Al massimo quattro pezzi VERI sul piano, niente elenco: si tocca l'oggetto, si legge una frase, si compra. Prezzo caro? Si tratta con Zarko:
+   ogni tentativo toglie il 10%, la sua faccia dice quanta pazienza gli resta (calmo, seccato, fuma). Quando fuma e' un azzardo: un terzo
+   delle volte cede di botto, altrimenti si arrabbia e tutti gli sconti saltano. Tolti sconto cliente, offerte a caso, scanner, soffiata e tre scorte. */
+function zPitch(it){const a=ZK.pitch[it.k==='weapon'||it.k==='boost'?it.id:it.k];return a?zPick(a):it.desc}
+const ZS={sel:-1,rr:0,mood:'',mt:0,talk:0,idle:0,nIdle:0,q:[],poke:0,rg:0,rgT:0,rgN:0,sulk:0,crook:0,huf:0,hg:0,lim:3,off:0,nv:0,sl:null,fk:0,px:0,tg:0,st:0,best:null,why:'',heal:1};
+const ZB={pend:{},active:{}},ZHM=4;
+function zPrice(it){return Math.max(1,Math.ceil(it.base*(1-.1*(it.hg||0))))}
 function zSay(t,mood,o){if(!t)return;t=zFmt(t,o);sayText(t);ZS.talk=t.length*.024+.1;if(mood){ZS.mood=mood;ZS.mt=mood==='laugh'?1.3:mood==='sad'?1.8:2.2}const lz=shopM.userData.r.lz.userData.r.st;if(mood==='happy'||mood==='laugh')lz.happy=.7}
-function zItems(){/* merce della sosta: al massimo 6 pezzi, quanti ne entrano sul bancone (3x2). Le armi stanno nell'armeria; un'arma compare qui solo a chi ha
- ancora il solo blaster (approvato dall'utente il 24 dicembre 2026), a un prezzo quasi sempre alla portata e mai in offerta */
- const L=[],m=maxHP(),k=PL.coin*(1+.35*cycle);
- if(hp<m)L.push({k:'heal',name:$t('Riparazione scocca','Hull repair'),desc:$t('Ripristina metà della salute','Restores half your health'),base:Math.round(90*k),ic:'heal',col:0x7dffb0,tag:$t('Salute','Health'),tc:'t4'});
- if(!rgWeapon()){const id=rgArms()[0];if(id){const W=WEAPONS[id],l=wLv(id),p=rgPrice(id,l);L.push({k:'weapon',id,lvl:l,name:`${W.name} Lv.${l}`,desc:W.desc,base:Math.round(Math.min(p,Math.max(p*.4,SV.coins*.9))),ic:id,col:W.col,tag:$t('Arma','Weapon'),tc:''})}}
- for(const id of rgDraw(2)){const I=RGI[id];L.push({k:'item',id,name:rgT(I.n),desc:rgT(I.d),base:Math.round(I.p*1.25*k),ic:'rg_'+id,col:I.col,tag:$t('Oggetto','Item'),tc:''})}
- const bs=rgMix(Object.keys(ZBD).filter(id=>!ZB.pend[id])).slice(0,2).map(id=>({k:'boost',id,name:ZBD[id].name,desc:ZBD[id].desc,base:Math.round(ZBD[id].price*.7*k),ic:id,col:ZBD[id].col,tag:$t('Scorta','Supply'),tc:'t5'}));
- const ex=[];if(!hasKey())ex.push({k:'gadget',id:'chiave',name:keyName(),desc:$t('Apre i varchi sulla strada: oltre, i nemici valgono il triplo. Dura tutta la corsa.','Opens the gates on the road: beyond them, enemies are worth triple. Lasts the whole run.'),base:Math.round(110*PL.coin),ic:'key',col:0x37e0ff,tag:$t('Chiave','Key'),tc:'t2'});
- if(!SV.scan)ex.push({k:'scanner',id:'scanner',name:GADGETS.scanner.name,desc:$t('Mostra la vita sopra ogni nemico. Dura tutta la corsa.','Shows health above every enemy. Lasts the whole run.'),base:Math.round(80*PL.coin),ic:'scan',col:0x37e0ff,tag:$t('Accessorio','Gadget'),tc:'t2'});
- rgMix(ex);if(run.sg.slice(run.si+1).some(s=>s.k==='strada'))ex.splice(1,0,{k:'info',id:'info',name:$t('Soffiata di Zarko','Zarko’s Tip'),desc:$t('Nella prossima strada due incontri sicuri, ognuno con due archi a scelta.','On the next road: two sure encounters, each with a choice of two arches.'),base:Math.round(75*k),ic:'info',col:0xffe0a0,tag:$t('Informazione','Info'),tc:'t2'});
- const all=L.concat(bs.slice(0,1),ex,bs.slice(1)).slice(0,6),s=pick(all.filter(x=>x.k!=='weapon'));if(s){s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
- return all}
-function zDet(it){
- if(it.k==='item'){const I=RGI[it.id],at=I.a?`<p><em>${$t('ATTIVO','ACTIVE')}</em>${$t(`si ricarica con ${I.a} nemici`,`${I.a} kills recharge it`,`se recarga con ${I.a} enemigos`)}${run&&run.ac?'. '+$t('Sostituisce','Replaces')+' '+rgT(RGI[run.ac.id].n):''}</p>`:'',c=rgWith(it.id);return c.map(x=>`<p><em class="cb">COMBO</em>${$t('con','with')} ${rgT(RGI[x.a===it.id?x.b:x.a].n)}: ${rgT(x.d)}</p>`).join('')+`<p class="zfam">${rfCard(it.id)}</p>`+at}
+/* merce: riparazione se serve, arma solo a chi ha il blaster, uno o due oggetti (il primo sempre "buffo": li porta lui, docs/storia.md), e un pezzo che cambia
+   secondo la strada: chiave se ci sono ancora varchi, scudo se arriva un boss, altrimenti il pacco chiuso */
+function zItems(){const L=[],m=maxHP(),k=PL.coin*(1+.35*cycle),I=(id)=>{const q=RGI[id];return{k:'item',id,name:rgT(q.n),desc:rgT(q.d),base:Math.round(q.p*1.25*k),ic:'rg_'+id,col:q.col}};
+ if(hp<m&&ZS.heal)L.push({k:'heal',name:$t('Riparazione scocca','Hull repair'),desc:$t('Ripristina metà della salute','Restores half your health'),base:Math.round(90*k),ic:'heal',col:0x7dffb0});
+ const arm=!rgWeapon()&&rgArms()[0];if(arm){const W=WEAPONS[arm],l=wLv(arm),p=rgPrice(arm,l);L.push({k:'weapon',id:arm,lvl:l,name:`${W.name} Lv.${l}`,desc:W.desc,base:Math.round(Math.min(p,Math.max(p*.4,SV.coins*.9))),ic:arm,col:W.col})}
+ const f=rgDrawF(1,[],'b')[0]||rgDraw(1)[0];if(f)L.push(I(f));if(!arm){const g=rgDraw(1,[f])[0];if(g)L.push(I(g))}
+ const r=Math.random();if(!hasKey()&&r<.35&&run.sg.slice(run.si+1).some(s=>s.k==='strada'))L.push({k:'gadget',id:'chiave',name:keyName(),desc:$t('Apre i varchi sulla strada: oltre, i nemici valgono il triplo. Dura tutta la corsa.','Opens the gates on the road: beyond them, enemies are worth triple. Lasts the whole run.'),base:Math.round(110*PL.coin),ic:'key',col:0x37e0ff});
+ else if(r<.7&&zBossNext()&&!ZB.pend.scudo)L.push({k:'boost',id:'scudo',name:ZBD.scudo.name,desc:ZBD.scudo.desc,base:Math.round(ZBD.scudo.price*.7*k),ic:'scudo',col:ZBD.scudo.col});
+ else L.push({k:'box',id:'box',name:$t('Pacco chiuso','Sealed parcel','Paquete cerrado'),desc:$t('Quasi sempre c’è un oggetto. A volte essenze. A volte niente.','Almost always an item. Sometimes essence. Sometimes nothing.','Casi siempre hay un objeto. A veces esencia. A veces nada.'),base:Math.round(115*k),ic:'box',col:0xe8b060});
+ return L}
+function zDet(it){if(it.done)return '';
+ if(it.k==='item'){const I=RGI[it.id],at=I.a?`<p><em>${$t('ATTIVO','ACTIVE')}</em>${$t(`si ricarica con ${I.a} nemici`,`${I.a} kills recharge it`,`se recarga con ${I.a} enemigos`)}${run&&run.ac?'. '+$t('Sostituisce','Replaces')+' '+rgT(RGI[run.ac.id].n):''}</p>`:'',c=rgWith(it.id);return c.slice(0,1).map(x=>`<p><em class="cb">COMBO</em>${$t('con','with')} ${rgT(RGI[x.a===it.id?x.b:x.a].n)}: ${rgT(x.d)}</p>`).join('')+`<p class="zfam">${rfCard(it.id)}</p>`+at}
  if(it.k==='weapon'){const c=wCur(),l=(SV.weapons[c]||{lvl:1}).lvl;return `<p><em>${$t('TRASFORMA','TRANSFORMS')}</em>${WEAPONS[c].name} Lv.${l} → ${it.name}</p>`}
  if(it.k==='heal')return `<p><em>${$t('SALUTE','HEALTH')}</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} ${$t('su','of')} ${maxHP()}</p>`;
  return ''}
-function zItemsHTML(stagger){
- if(!shopItems.length)return `<p class="empty">${$t('Oggi il carico è vuoto.','The hold is empty today.')}</p>`;
- /* bancone 3x2; con un pezzo scelto le caselle si stringono in una fila e sotto si apre la sua scheda, l'unica da cui si compra */
- const on=ZS.sel>=0&&shopItems[ZS.sel];
- return `<div class="zgr${on?' row':''}">`+shopItems.map((it,i)=>{const pr=zPrice(it),mk=zMk(it);
-  return `<button type="button" class="zcl${it.done?' done':''}${ZS.sel===i?' sel':''}${!it.done&&SV.coins<pr?' poor':''}" data-i="${i}" aria-pressed="${ZS.sel===i}" aria-label="${it.name}, ${it.done?$t('preso','bought'):pr+' '+$t('essenze','essence')}" style="--ic:${hex(it.col)};${stagger?`animation-delay:${.05+i*.04}s`:'animation:none'}">${it===ZS.best&&!it.done?`<i class="zk">${$t('CONSIGLIO','MY PICK')}</i>`:''}${mk&&!it.done&&it!==ZS.best?`<i class="zm${mk==='fam'?' f':''}">${mk==='fam'?'3/3':'COMBO'}</i>`:it.sale&&!it.done?'<i class="zm s">−30%</i>':''}<span class="ic">${zIc(it)}</span><b>${it.name}</b><em>${it.done?on?'✓':$t('✓ PRESO','✓ BOUGHT'):`<i class="cn"></i>${pr}`}</em></button>`}).join('')+'</div>'+(on?zCard(on):'')}
-const zIc=it=>it.k==='item'?rgIcon(RGI[it.id].ic):ICON[it.ic];
-/* segno sulla casella: completa una famiglia (trasformazione) oppure fa combo con cio' che hai */
+/* un cartellino per pezzo, appeso sotto l'oggetto (posizione: zPos); il bottone copre anche l'oggetto sopra */
+function zItemsHTML(stagger){return shopItems.map((it,i)=>{const pr=zPrice(it),mk=zMk(it),tg=it.done?'':it===ZS.best?`<i class="zk">${$t('CONSIGLIO','MY PICK')}</i>`:mk?`<i class="zm${mk==='fam'?' f':''}">${mk==='fam'?'3/3':'COMBO'}</i>`:'';
+  return `<button type="button" class="zcl${it.done?' done':''}${ZS.sel===i?' sel':ZS.sel>=0?' off':''}${!it.done&&SV.coins<pr?' poor':''}" data-i="${i}" aria-pressed="${ZS.sel===i}" aria-label="${it.name}, ${it.done?$t('preso','bought'):pr+' '+$t('essenze','essence')}" style="--ic:${hex(it.col)};${stagger?`animation-delay:${.35+i*.12}s`:'animation:none'}"><span class="tg">${tg}<b${it.name.length>19?' class="lg"':''}>${it.name}</b><em>${it.done?$t('✓ PRESO','✓ BOUGHT'):`${it.hg?`<s>${NF(it.base)}</s>`:''}<i class="cn"></i>${NF(pr)}`}</em></span></button>`}).join('')}
+/* segno: completa una famiglia (trasformazione) oppure fa combo con cio' che hai */
 function zMk(it){if(it.k!=='item'||!run)return '';const g=RGI[it.id].g;if(RGF[g]&&!(run.tf||[]).includes(g)&&RF.n[g]===2&&!(RGI[it.id].a&&run.ac&&RGI[run.ac.id]&&RGI[run.ac.id].g===g))return 'fam';return rgWith(it.id).length?'combo':''}
 /* un solo consiglio per volta, tra le cose che puoi pagare; ZS.why = motivo (battuta ZK.best e riga nella scheda) */
-function zBest(){const f=hp/maxHP(),ok=shopItems.filter(it=>!it.done&&SV.coins>=zPrice(it)),F=t=>ok.find(t),L=[['heal',f<.45&&F(x=>x.k==='heal')],['weapon',F(x=>x.k==='weapon')],['fam',F(x=>zMk(x)==='fam')],['combo',F(x=>zMk(x)==='combo')],['heal',f<.75&&F(x=>x.k==='heal')],['shield',zBossNext()&&F(x=>x.k==='boost'&&x.id!=='oro')]],r=L.find(q=>q[1]);ZS.best=r?r[1]:null;ZS.why=r?r[0]:''}
+function zBest(){const f=hp/maxHP(),ok=shopItems.filter(it=>!it.done&&SV.coins>=zPrice(it)),F=t=>ok.find(t),L=[['heal',f<.45&&F(x=>x.k==='heal')],['weapon',F(x=>x.k==='weapon')],['fam',F(x=>zMk(x)==='fam')],['combo',F(x=>zMk(x)==='combo')],['heal',f<.75&&F(x=>x.k==='heal')],['shield',F(x=>x.k==='boost')]],r=L.find(q=>q[1]);ZS.best=r?r[1]:null;ZS.why=r?r[0]:''}
 function zBossNext(){for(let i=run.si+1;i<run.sg.length;i++){const k=run.sg[i].k;if(k==='zarko')return false;if(ptBig(k))return true}return false}
 const zWhy=()=>({heal:$t('Hai poca vita','Low on health'),weapon:$t('Hai solo il blaster','Blaster only'),fam:$t('Ti trasforma','Transforms you'),combo:$t('Fa combo','Makes a combo'),shield:$t('Boss in arrivo','Boss ahead')})[ZS.why]||'';
-function zCard(it){const bs=it===ZS.best&&!it.done&&ZS.why!=='combo'&&ZS.why!=='fam';/* combo e famiglia hanno gia' la loro riga */
- return `<div class="zdt" style="--ic:${hex(it.col)}"><div class="zx"><b>${it.name}</b>${bs?`<p class="zy"><em>ZARKO</em>${zWhy()}</p>`:''}<p>${it.desc}</p>${zDet(it)}</div></div>`}
-/* tasti in basso (3.12.0, richiesta utente: chi toccava un pezzo e poi RIPARTI credeva di averlo comprato). RIPARTI si vede solo al bancone: con un
-   pezzo scelto il suo posto lo prende COMPRA, e INDIETRO lascia il pezzo. Dopo l'acquisto si torna da soli al bancone, col pezzo segnato PRESO */
-function zFoot(){const it=ZS.sel>=0?shopItems[ZS.sel]:null,b=ui('zBuy');ui('rrB').hidden=ui('leaveB').hidden=!!it;ui('zBk').hidden=b.hidden=!it;if(!it)return;
- const pr=zPrice(it),full=it.sale?it.base0:it.base,miss=pr-SV.coins;b.disabled=!!it.done;b.classList.toggle('poor',!it.done&&miss>0);
- b.innerHTML=it.done?`<b>${$t('PRESO','BOUGHT')} ✓</b>`:miss>0?`<b>${$t('MANCANO','YOU NEED')}</b><span><i class="cn"></i>${NF(miss)}</span>`:`<b>${$t('COMPRA','BUY')}</b><span>${pr<full?`<small><s>${NF(full)}</s></small>`:''}<i class="cn"></i>${NF(pr)}</span>`}
-function zBack(){ZS.sel=-1;SND.tab();zAct();zPreview(null);renderShop(false)}
+const ZFNG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.700a1.6 1.6 0 0 1 3.2 0V10h.4V9.300a1.6 1.6 0 0 1 3.2 0v5.900c0 3.400-2.300 5.800-5.600 5.800h-1.400c-2 0-3.200-.8-4.300-2.300l-2.900-4a1.600 1.600 0 0 1 2.500-2z"/></svg>';
+function zCard(){const it=ZS.sel>=0?shopItems[ZS.sel]:null;if(!it){const left=shopItems.some(x=>!x.done);return `<p class="zhint">${left?ZFNG:''}<span>${left?$t('Tocca quello che vuoi guardare','Tap whatever you want to look at','Toca lo que quieras mirar'):$t('Hai preso tutto. Bancone pulito.','You took everything. Clean counter.','Te lo has llevado todo. Mostrador limpio.')}</span></p>${ZS.best?`<p class="zrec"><em>ZARKO</em><span><b>${ZS.best.name}</b> ${zWhy()}</span></p>`:''}`}
+ return `<div class="zdt" style="--ic:${hex(it.col)}"><div class="zx"><b>${it.name}</b><p>${it.desc}</p>${zDet(it)}</div></div>`}
+/* tasti in basso: al bancone RIPARTI (grande) e merce nuova (piccolo); con un pezzo scelto INDIETRO, TRATTA e COMPRA (grande). RIPARTI mai accanto a un pezzo scelto */
+function zFoot(){const it=ZS.sel>=0?shopItems[ZS.sel]:null,b=ui('zBuy'),h=ui('zHg');ui('rrB').hidden=ui('leaveB').hidden=!!it;ui('zBk').hidden=b.hidden=!it;h.hidden=!it||!!it.done;
+ const c=zRerollCost(),r=ui('rrB');r.classList.toggle('poor',SV.coins<c);ui('rrC').textContent=c;r.setAttribute('aria-label',$t(`Rifornisci: merce nuova per ${c} essenze`,`Restock: new goods for ${c} essence`,`Reponer: mercancía nueva por ${c} de esencia`));if(!it)return;
+ const pr=zPrice(it),miss=pr-SV.coins,mx=(it.hg||0)>=ZHM;h.disabled=!!ZS.off||mx;h.className='btn n'+(ZS.off||mx?0:ZS.nv);
+ h.innerHTML=ZS.off?`<b>${$t('OFFESO','OFFENDED','OFENDIDO')}</b>`:mx?`<b>${$t('PREZZO MINIMO','LOWEST PRICE','PRECIO MÍNIMO')}</b>`:`<b>${$t('TRATTA','HAGGLE','REGATEA')}</b><span>−10%</span>`;
+ b.disabled=!!it.done;b.classList.toggle('poor',!it.done&&miss>0);
+ b.innerHTML=it.done?`<b>${$t('PRESO','BOUGHT')} ✓</b>`:miss>0?`<b>${$t('MANCANO','YOU NEED')}</b><span><i class="cn"></i>${NF(miss)}</span>`:`<b>${$t('COMPRA','BUY')}</b><span><i class="cn"></i>${NF(pr)}</span>`}
+function zBack(){ZS.sel=-1;SND.tab();zAct();renderShop(false)}
 /* il tuo stato: vita (con anteprima della riparazione), arma e oggetti; quelli che fanno combo col pezzo scelto si accendono e vengono per primi */
 function zBarHTML(){const m=maxHP(),it=ZS.sel>=0?shopItems[ZS.sel]:null,up=it&&it.k==='heal'&&!it.done?Math.min(m,hp+m*.5):0,w=rgWeapon()||'blaster',W=WEAPONS[w],pt=it&&it.k==='item'&&!it.done?rgWith(it.id).map(c=>c.a===it.id?c.b:c.a):[];
  const ow=(run.ac&&RGI[run.ac.id]?[run.ac.id]:[]).concat(run.it||[]).filter(k=>RGI[k]).sort((a,b)=>pt.includes(b)-pt.includes(a)),MX=6,sh=ow.length>MX?ow.slice(0,MX-1):ow;
  return `<div class="zhp${hp<m*.45?' low':''}" role="img" aria-label="${$t('Salute','Health')} ${Math.round(hp)}/${m}"><i class="up" style="transform:scaleX(${(up/m).toFixed(3)})"></i><i style="transform:scaleX(${clamp(hp/m,0,1).toFixed(3)})"></i><b>${up?`${Math.round(hp)} → ${Math.round(up)}`:`${Math.round(hp)}/${m}`}</b></div><span class="zow">`+
  `<span class="w" style="--c:${hex(W.col)}" title="${W.name}">${ICON[w]}<small>Lv.${(SV.weapons[w]||{lvl:1}).lvl}</small></span>`+sh.map(k=>`<span class="${pt.includes(k)?'hl':''}" style="--c:${rgHex(RGI[k].col)}" title="${rgT(RGI[k].n)}">${rgIcon(RGI[k].ic)}</span>`).join('')+(ow.length>MX?`<span class="n">+${ow.length-MX+1}</span>`:'')+'</span>'}
-/* sconto cliente: una stellina accanto alle essenze, il tocco spiega quanto manca */
-function zStar(){const t=zTier(),el=ui('sLoy');el.className='zloy t'+t;el.innerHTML=ICON.star+(t?`<b>−${Math.round(ZTIER[t][2]*100)}%</b>`:'');const c=zRerollCost(),r=ui('rrB');r.classList.toggle('poor',SV.coins<c);ui('rrC').textContent=c;r.setAttribute('aria-label',$t(`Rifornisci: merce nuova per ${c} essenze`,`Restock: new goods for ${c} essence`,`Reponer: mercancía nueva por ${c} de esencia`))}
-function zLoy(){const t=zTier(),nx=ZTIER[t+1];audio();SND.tab();toast((t?$t(`Cliente ${ZTIER[t][1].toLowerCase()}: sconto del ${Math.round(ZTIER[t][2]*100)}% per questa corsa. `,`${ZTIER[t][1]} customer: ${Math.round(ZTIER[t][2]*100)}% off for this run. `,`Cliente ${ZTIER[t][1].toLowerCase()}: ${Math.round(ZTIER[t][2]*100)}% de descuento en esta partida. `):'')+(nx?$t(`Spendi ancora ${NF(nx[0]-(SV.spent||0))} essenze per avere il ${Math.round(nx[2]*100)}% di sconto`,`Spend ${NF(nx[0]-(SV.spent||0))} more essence to get ${Math.round(nx[2]*100)}% off`,`Gasta ${NF(nx[0]-(SV.spent||0))} de esencia más para tener un ${Math.round(nx[2]*100)}% de descuento`):$t('Sconto massimo raggiunto','Top discount reached')),'good')}
-function zRerollCost(){return Math.max(1,Math.ceil((40+35*ZS.rr)*PL.coin*(1-zDisc())))}
-function zClick(e){const card=e.target.closest('.zcl');if(!card)return;audio();const i=+card.dataset.i,it=shopItems[i];if(!it)return;
- /* il tocco sulla casella mostra soltanto; ritoccarla torna al bancone */
- if(ZS.sel===i){zBack();return}ZS.sel=i;SND.tab();zPreview(it);zAct();zSay(it===ZS.best&&!it.done?zPick(ZK.best[ZS.why]):zPitch(it),'show');renderShop(false)}
-function zBuyIt(){const i=ZS.sel,it=shopItems[i],b=ui('zBuy');if(state!=='shop'||!it||it.done)return;audio();const pr=zPrice(it);
- zAct();if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:pr-SV.coins});toast($t('Essenze insufficienti','Not enough essence'),'warn');return}
- spendC(pr);shownCoins=SV.coins;SND.buy();SND.mk('cash');
- if(it.k==='heal'){hp=Math.min(maxHP(),hp+maxHP()*.5);it.done=true}
- else if(it.k==='item'){rgGive(it.id);it.done=true}
- else if(it.k==='weapon')it.done=true
- else if(it.k==='gadget'){SV.keys[SV.planet]=1;it.done=true;toast($t(`${it.name}: ora puoi aprire i varchi di ${PL.name}`,`${it.name}: you can now open the gates on ${PL.name}`,`${it.name}: ahora puedes abrir los pasos de ${PL.name}`),'good')}
- else if(it.k==='scanner'){SV.scan=1;it.done=true;toast($t('Scanner tattico: ora vedi la vita dei nemici','Tactical scanner: you can now see enemy health'),'good')}
- else if(it.k==='info'){run.inf=1;it.done=true;toast($t('Soffiata: due incontri doppi nella prossima strada','Tip: two double encounters on the next road'),'good')}
- else if(it.k==='boost'){ZB.pend[it.id]=1;it.done=true;toast($t(`${it.name}: attiva appena riparti`,`${it.name}: active as soon as you leave`,`${it.name}: se activa en cuanto salgas`),'good')}
- zSpend(pr);zBest();ZS.sel=-1;zPreview(it,true);{/* reazione all'acquisto: potere sbloccato, colpo grosso, ultime essenze, altrimenti per tipo */
-  const t=it.k==='evo'&&SV.armors[it.id]===3?zPick(ZK.buy.evo3):pr>2000*PL.coin&&Math.random()<.5?zPick(ZK.big):SV.coins<pr*.15&&SV.coins<150*PL.coin&&Math.random()<.6?zPick(ZK.lastCoins):zPick(ZK.buy[it.k]||ZK.buy.weapon);
-  zSay(t,pr>2000?'laugh':'happy')}SND.mercHappy();
- save();barDirty=true;renderShop(false);const nb=ui('items').querySelector(`.zcl[data-i="${i}"]`);if(nb)retrig(nb,'ok');retrig(ui('sCw'),'pop');
+function zRerollCost(){return Math.max(1,Math.ceil((40+35*ZS.rr)*PL.coin))}
+function zClick(e){const card=e.target.closest('.zcl');if(!card||ZS.rg>0)return;audio();const i=+card.dataset.i,it=shopItems[i];if(!it)return;
+ /* il tocco mostra soltanto; ritoccare lo stesso pezzo lo rimette giu' */
+ if(ZS.sel===i){zBack();return}if(it.done&&it.k!=='box')return;ZS.sel=i;SND.tab();SND.mk('show');zAct();
+ if(!it.done)zSay(!SV.hgT&&!ZS.off?(SV.hgT=1,zPick(ZK.hgHint)):it===ZS.best?zPick(ZK.best[ZS.why]):zPitch(it),'show');renderShop(false)}
+/* TRATTATIVA. ZS.lim = quante volte cede in questa sosta (2-5, segreto), ZS.nv = quanto e' nervoso (0 calmo, 1 seccato, 2 fuma): si legge dal corpo e dal tasto */
+function zHaggle(){const it=ZS.sel>=0?shopItems[ZS.sel]:null;if(state!=='shop'||ZS.rg>0||!it||it.done)return;audio();zAct();const b=ui('zHg');
+ if(ZS.off){retrig(b,'no');SND.mk('huff');zSay(zPick(ZK.hgNo));return}if((it.hg||0)>=ZHM){retrig(b,'no');SND.deny();zSay(zPick(ZK.hgMax),'sad');return}
+ if(ZS.hg>=ZS.lim){ZS.off=1;ZS.nv=0;
+  if(Math.random()<.35){it.hg=Math.min(ZHM+1,(it.hg||0)+2);zSay(zPick(ZK.hgLuck),'sad');SND.mk('cash');retrig(ui('sCw'),'pop')}
+  else{for(const x of shopItems)x.hg=0;zRageGo();zSay(zPick(ZK.hgBust))}
+  zBest();renderShop(false);return}
+ ZS.hg++;it.hg=(it.hg||0)+1;const l=ZS.lim-ZS.hg;ZS.nv=l<=0?2:l===1?1:0;shopM.userData.r.lz.userData.r.st.poke=.45;
+ zSay(zPick(l<=0?ZK.hgLast:l===1?ZK.hgWarn:ZK.hgOk),l<=0?'':l===1?'think':'laugh');if(l<=0){ZS.mt=0;SND.mk('huff')}else SND.mk('tap');zBest();renderShop(false);retrig(ui('zBuy'),'pop')}
+function zBuyIt(){const i=ZS.sel,it=shopItems[i],b=ui('zBuy');if(state!=='shop'||!it||it.done||ZS.rg>0)return;audio();const pr=zPrice(it);
+ zAct();if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:pr-SV.coins});return}
+ spendC(pr);SND.buy();SND.mk('cash');it.done=true;let say=zPick(ZK.buy[it.k]||ZK.buy.item),keep=false;
+ if(it.k==='heal'){hp=Math.min(maxHP(),hp+maxHP()*.5);ZS.heal=0}
+ else if(it.k==='item')rgGive(it.id,1);
+ else if(it.k==='gadget')SV.keys[SV.planet]=1;
+ else if(it.k==='boost')ZB.pend[it.id]=1;
+ else if(it.k==='box'){keep=true;const r=Math.random(),id=r<.62&&rgDraw(1,shopItems.map(x=>x.id))[0];
+  if(id){const q=RGI[id];rgGive(id,1);it.name=rgT(q.n);it.desc=rgT(q.d);it.col=q.col;it.got={k:'item',id};say=zPick(ZK.boxIt)}
+  else if(r<.87){const n=Math.round(it.base*2);SV.coins+=n;it.name=$t(`${NF(n)} essenze`,`${NF(n)} essence`,`${NF(n)} de esencia`);it.desc=$t('Erano di qualcuno. Adesso sono tue.','They were someone’s. Now they’re yours.','Eran de alguien. Ahora son tuyas.');it.got={k:'ess'};say=zPick(ZK.boxEs)}
+  else{it.name=$t('Niente','Nothing','Nada');it.desc=$t('Solo carta da pacchi. Di ottima qualità.','Just wrapping paper. Top quality, though.','Solo papel de embalar. De gran calidad.');it.got={k:'no'};say=zPick(ZK.boxNo)}}
+ shownCoins=SV.coins;if(SV.coins<pr*.15&&Math.random()<.4&&!keep)say=zPick(ZK.lastCoins);zSay(say,it.got&&it.got.k==='no'?'laugh':'happy');SND.mercHappy();
+ zSold(i,it,keep);zBest();if(!keep)ZS.sel=-1;save();barDirty=true;renderShop(false);const nb=ui('items').querySelector(`.zcl[data-i="${i}"]`);if(nb)retrig(nb,'ok');retrig(ui('sCw'),'pop');
  /* arma: il blaster si trasforma davanti al giocatore, poi si torna al bancone */if(it.k==='weapon')wTake(it.id,()=>{state='shop';show('shop');renderShop(false)})}
-function zReroll(){audio();zAct();const c=zRerollCost(),btn=ui('rrB');if(SV.coins<c){retrig(btn,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:c-SV.coins});return}
- spendC(c);shownCoins=SV.coins;zSpend(c);ZS.rr++;const heal=shopItems.find(x=>x.k==='heal'&&!x.done);shopItems=zItems();if(!heal)shopItems=shopItems.filter(x=>x.k!=='heal');ZS.sel=-1;zBest();zPreview(null);
+function zReroll(){audio();zAct();if(ZS.rg>0)return;const c=zRerollCost(),btn=ui('rrB');if(SV.coins<c){retrig(btn,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:c-SV.coins});return}
+ spendC(c);shownCoins=SV.coins;ZS.rr++;shopItems=zItems();ZS.sel=-1;zBest();zFill(.25);
  zSay(zPick(ZS.rr>=3?ZK.rerollMany:ZK.reroll),ZS.rr>=3?'laugh':'think');SND.mk('reroll');renderShop(true);retrig(ui('sCw'),'pop')}
-function zOpen(){ZB.active={};ZS.fk=0;ZS.tk='';ZS.bubB=0;zBst();ZS.sel=-1;ZS.rr=0;ZS.idle=0;ZS.nIdle=0;ZS.poke=0;ZS.tabs={};ZS.rg=0;ZS.sulk=0;ZS.crook=0;zInit();zPreview(null);const g=zGreet();ZS.q=Array.isArray(g[2])?g[2].slice():[];zBest();if(ZS.why)ZS.q.unshift(zPick(ZK.best[ZS.why]));
+function zOpen(){ZB.active={};shopM.userData.r.sgn.visible=false;/* i cartellini stanno al posto dell'insegna */zBst();Object.assign(ZS,{fk:0,px:0,sel:-1,rr:0,idle:0,nIdle:0,poke:0,rg:0,sulk:0,crook:0,hg:0,off:0,nv:0,heal:1,lim:2+Math.floor(Math.random()*4),tg:0});zInit();shopItems=zItems();zFill(.5);const g=zGreet();ZS.q=Array.isArray(g[2])?g[2].slice():[];zBest();if(ZS.why)ZS.q.push(zPick(ZK.best[ZS.why]));
  setTimeout(()=>{if(state==='shop')zSay(g[0],g[1])},350)}
-function zLeave(){ZB.active=ZB.pend;ZB.pend={};if(ZB.active.scudo){shield=Math.max(shield,Math.round(maxHP()*.45));SND.shieldUp();fx.ring(R.x,.05,0,0xffd76a,2.5,.6)}zBst();zPreview(null);
- /* congedo: avvisa se riparti malconcio o con l'arma in uso scarica, altrimenti saluta (o commenta le scorte prese) */
- const bl=hp<maxHP()*.35&&shopItems.some(x=>x.k==='heal'&&!x.done)?ZK.byeLow:SV.sel!=='drone'&&broken(SV.sel)?ZK.byeDry:Object.keys(ZB.active).some(k=>ZB.active[k])&&Math.random()<.6?ZK.byeBoost:ZK.bye;
+function zLeave(){shopM.userData.r.sgn.visible=true;ZB.active=ZB.pend;ZB.pend={};if(ZB.active.scudo){shield=Math.max(shield,Math.round(maxHP()*.45));SND.shieldUp();fx.ring(R.x,.05,0,0xffd76a,2.5,.6)}zBst();
+ /* congedo: avvisa se riparti malconcio, altrimenti saluta (o commenta lo scudo preso) */
+ const bl=hp<maxHP()*.35&&shopItems.some(x=>x.k==='heal'&&!x.done)?ZK.byeLow:ZB.active.scudo&&Math.random()<.6?ZK.byeBoost:ZK.bye;
  toast('Zarko: '+$t('«','“')+zFmt(zPick(bl))+$t('»','”'))}
-function zBst(){const el=ui('bst');if(!el)return;const ks=Object.keys(ZB.active).filter(k=>ZB.active[k]);el.innerHTML=ks.map(k=>`<span class="bq" style="--bc:${hex(ZBD[k].col)}" title="${ZBD[k].name}">${ICON[k]}</span>`).join('');el.hidden=!ks.length}
-/* --- bancone: vassoio di velluto con l'oggetto scelto (richiesta utente: si deve vedere bene sul bancone) ---
-   Vassoio di noce con bordo d'ottone e velluto prugna sul piano del bancone, a destra di Zarko; l'oggetto ci cade sopra
-   con un rimbalzo, gira piano, ha una luce del suo colore sotto e una cartellina col prezzo (#zTag) che lo segue sullo schermo.
-   Con un oggetto scelto la camera si avvicina un poco al vassoio (ZS.fk, in camGoal). */
-const ZDISP={x:.92,y:1.73,z:1.1,s:1.22,h:.6};
-function zInit(){if(ZS.ped)return;const r=shopM.userData.r,p=new THREE.Group();p.position.set(ZDISP.x,ZDISP.y,ZDISP.z);r.body.add(p);
- const brass=ZM(0xffc83d,.32,.4);P('cyl',ZM(0x2e1810,.6),.8,.06,.8,0,.03,0,p);P('cyl',ZM(0x55301c,.45,.05),.74,.04,.74,0,.07,0,p);
- const ring=P('tor',brass,.78,.78,1.6,0,.09,0,p);ring.rotation.x=Math.PI/2;P('cyl',ZM(0x6a2238,.95),.66,.02,.66,0,.095,0,p);
- for(let i=0;i<8;i++){const a=i/8*Math.PI*2;P('sph',brass,.05,.04,.05,Math.cos(a)*.39,.09,Math.sin(a)*.39,p)}
- ZS.rim=P('tor',new THREE.MeshBasicMaterial({color:new THREE.Color(0xff9a2a).multiplyScalar(HG),opacity:ZMK}),.7,.7,1,0,.108,0,p);ZS.rim.rotation.x=Math.PI/2;
- ZS.glow=P('cyl',ADDM(0xff9a2a),.62,.004,.62,0,.112,0,p);ZS.glow.material.opacity=.3;ZS.glow.visible=false;
- ZS.turn=new THREE.Group();ZS.turn.position.y=.1;p.add(ZS.turn);P('cyl',brass,.3,.03,.3,0,.012,0,ZS.turn);for(let i=0;i<4;i++)P('box',ZM(0x2e1810,.6),.02,.032,.1,Math.cos(i*1.57)*.1,.014,Math.sin(i*1.57)*.1,ZS.turn).rotation.y=-i*1.57;
- ZS.beam={visible:false,material:{color:{setHex(){}}}};
- ZS.pv=new THREE.Group();ZS.pv.position.y=ZDISP.h;p.add(ZS.pv);ZS.ped=p;castAll(p)}
-function zModel(it){const g=new THREE.Group();if(it.k==='item'){RGD[it.id](g);g.scale.setScalar(.72);return g}
- if(it.k==='weapon'){const m=weaponModel(it.id,it.lvl),b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3()),c=b.getCenter(new V3());m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(.8/Math.max(s.x,s.y,s.z));g.add(w);return g}
- if(it.k==='heal'){P('box',MS(0x8b93a1),.1,.5,.1,0,0,0,g).rotation.z=.6;P('tor',MS(0x8b93a1),.26,.26,.6,.15,.2,0,g);P('box',GL(0x7dffb0),.3,.09,.09,-.1,-.05,.12,g);P('box',GL(0x7dffb0),.09,.3,.09,-.1,-.05,.12,g);return g}
- if(it.k==='scanner'){P('box',MS(0x2b2f36),.5,.3,.22,0,0,0,g);P('box',MS(0x8b93a1),.56,.06,.26,0,.17,0,g);P('cyl',MS(0x8b93a1),.2,.08,.2,0,0,.13,g).rotation.x=Math.PI/2;P('cyl',GL(0x37e0ff),.13,.1,.13,0,0,.15,g).rotation.x=Math.PI/2;P('box',GL(0xffd76a),.3,.04,.03,0,-.1,.12,g);P('box',MS(0x8b93a1),.04,.22,.04,.2,.28,0,g);return g}
- if(it.k==='info'){P('box',M(0xe8d8b0),.62,.04,.46,0,-.1,0,g).rotation.x=.5;P('box',GL(0xff6a3d),.3,.05,.04,.02,-.06,.02,g).rotation.set(.5,.6,0);for(const s of[-1,1])P('cyl',M(0xc07a3c),.09,.5,.09,s*.32,-.1,0,g).rotation.x=Math.PI/2+.5;return g}
- if(it.k==='gadget'){P('tor',GL(0x37e0ff),.36,.36,1.2,-.14,0,0,g).rotation.y=Math.PI/2;P('box',MS(0x8b93a1),.42,.07,.07,.1,0,0,g);P('box',MS(0x8b93a1),.07,.12,.07,.22,-.06,0,g);return g}
+function zBst(){const el=ui('bst');if(!el)return;const ks=Object.keys(ZB.active).filter(k=>ZB.active[k]&&ZBD[k]);el.innerHTML=ks.map(k=>`<span class="bq" style="--bc:${hex(ZBD[k].col)}" title="${ZBD[k].name}">${ICON[k]}</span>`).join('');el.hidden=!ks.length}
+/* --- i quattro vassoi sul bancone: noce, ottone, velluto e un anello di luce del colore del pezzo --- */
+const ZDISP={y:1.73,z:1.12,h:.34,s:.6};
+function zInit(){if(ZS.sl)return;const r=shopM.userData.r,brass=ZM(0xffc83d,.32,.4);ZS.sl=[];
+ for(let i=0;i<4;i++){const p=new THREE.Group();p.position.set(0,ZDISP.y,ZDISP.z);r.body.add(p);P('cyl',ZM(0x2e1810,.6),.6,.05,.6,0,.025,0,p);P('cyl',ZM(0x6a2238,.95),.5,.02,.5,0,.055,0,p);const ring=P('tor',brass,.58,.58,1.3,0,.055,0,p);ring.rotation.x=Math.PI/2;castAll(p);
+  const rim=P('tor',new THREE.MeshBasicMaterial({color:0xff9a2a,opacity:ZMK}),.5,.5,.8,0,.068,0,p);rim.rotation.x=Math.PI/2;const gl=P('cyl',ADDM(0xff9a2a),.46,.004,.46,0,.07,0,p);gl.material=gl.material.clone();gl.material.opacity=.25;
+  const pv=new THREE.Group();p.add(pv);ZS.sl.push({p,rim,gl,pv,t:-9,k:0,out:0,land:1,it:null,tx:-1,ty:-1})}}
+function zModel(it){const g=new THREE.Group();if(it.k==='item'){RGD[it.id](g);return g}
+ if(it.k==='weapon'){g.add(weaponModel(it.id,it.lvl));return g}
+ if(it.k==='box'){const c=ZM(0xc08a40,.9),d=ZM(0x8a4f28,.9),s=ZM(0xff6a3d,.7);P('box',c,.62,.46,.5,0,0,0,g);P('box',d,.64,.03,.52,0,.1,0,g);P('box',s,.09,.48,.52,0,0,0,g);P('box',s,.64,.48,.09,0,0,0,g);for(const q of[-1,1]){const b=P('tor',s,.2,.13,.5,q*.09,.28,0,g);b.rotation.z=q*.5}P('box',ZM(0xfff6e6,.8),.16,.14,.01,.18,-.06,.256,g).rotation.z=.12;P('box',ZM(0x140a07,.8),.03,.07,.012,.18,-.045,.258,g);P('box',ZM(0x140a07,.8),.03,.02,.012,.18,-.105,.258,g);return g}
+ if(it.k==='ess'){for(let i=0;i<7;i++)P('oct',ZG(i%2?0x6a7aff:0xfff6e6),.16,.26,.16,Math.cos(i*.9)*.2*(i>0),(i%3)*.1,Math.sin(i*.9)*.2*(i>0),g);return g}
+ if(it.k==='no'){for(let i=0;i<5;i++)P('dode',ZM(i%2?0xc08a40:0x8a4f28,.9),.22,.16,.2,Math.cos(i*1.26)*.2,0,Math.sin(i*1.26)*.16,g).rotation.set(i,i*2,0);return g}
+ if(it.k==='heal'){/* cassetta degli attrezzi: croce verde, maniglia, chiave inglese che spunta */const b=ZM(0xfff6e6,.7),d=ZM(0x2a8a9a,.6),m=ZM(0xe8b060,.35,.4),v=ZM(0x3aa05c,.6);P('box',b,.7,.34,.38,0,-.06,0,g);P('box',d,.74,.1,.42,0,.13,0,g);P('box',d,.74,.05,.42,0,-.23,0,g);P('box',v,.09,.24,.02,0,-.06,.2,g);P('box',v,.24,.09,.021,0,-.06,.2,g);for(const s of[-1,1]){P('box',m,.05,.14,.06,s*.15,.23,0,g);P('box',m,.06,.09,.02,s*.25,.12,.215,g)}P('box',m,.35,.05,.07,0,.31,0,g);const w=new THREE.Group();w.position.set(.27,.28,-.06);w.rotation.z=-.5;g.add(w);P('box',ZM(0x7fd0c8,.35,.4),.06,.3,.04,0,0,0,w);P('tor',ZM(0x7fd0c8,.35,.4),.15,.15,.6,0,.2,0,w);return g}
+ if(it.k==='gadget'){P('tor',GL(0x37e0ff),.36,.36,1.2,-.14,0,0,g);P('box',MS(0x8b93a1),.42,.07,.07,.1,0,0,g);P('box',MS(0x8b93a1),.07,.12,.07,.22,-.06,0,g);return g}
  const col=ZBD[it.id].col;P('cyl',MS(0xdfe6f2),.3,.46,.3,0,0,0,g);P('cyl',GL(col),.32,.12,.32,0,.02,0,g);P('cyl',MS(0x2b2f36),.2,.08,.2,0,.27,0,g);P('sph',GL(col),.12,.12,.12,0,.34,0,g);return g}
-function zPreview(it,sold){if(!ZS.pv)return;while(ZS.pv.children.length)ZS.pv.remove(ZS.pv.children[0]);ZS.cur=it;ZS.land=0;if(!it){ZS.glow.visible=false;ZS.rim.material.color.setHex(0xff9a2a).multiplyScalar(HG);return}
- const m=zMark(castAll(zModel(it)));ZS.pv.add(m);ZS.pvT=sold?.7:0;ZS.sold=sold?1:0;ZS.glow.visible=true;ZS.glow.material.color.setHex(it.col);ZS.rim.material.color.setHex(it.col).multiplyScalar(HG);
- const p=new V3();ZS.pv.getWorldPosition(p);fx.flash(p.x,p.y,p.z,sold?0xffffff:it.col,sold?2.2:1.2,.25);fx.spark(p.x,p.y,p.z,sold?0xffe23a:it.col,sold?16:8,sold?5:3,{scroll:0});if(sold){fx.ring(p.x,p.y-.55,p.z,0xffe23a,1.4,.4);shopM.userData.r.regT=1.1}SND.mk(sold?'sold':'show')}
-function zConfetti(){if(!ZS.ped)return;const p=new V3();ZS.ped.getWorldPosition(p);for(let i=0;i<40;i++)FXG.add({x:p.x-1+rnd(-1,1),y:p.y+1.5,z:p.z,vx:rnd(-3,3),vy:rnd(2,6),vz:rnd(-1,2),g:9,drag:1,life:rnd(.8,1.4),s0:.1,s1:.06,c:CC(pick([0xffe23a,0xff6ec7,0xff9a2a,0x9ad86a,0xfff0c8])),scroll:0})}
+const ZBX=new THREE.Box3(),ZBV=new THREE.Vector3(),ZBC=new THREE.Vector3();
+/* tutti i pezzi hanno lo stesso ingombro: quello che cambia e' la forma, non la grandezza */
+function zSet(s,it){while(s.pv.children.length)s.pv.remove(s.pv.children[0]);const m=zMark(castAll(zModel(it)));m.updateMatrixWorld(true);ZBX.setFromObject(m);ZBX.getSize(ZBV);ZBX.getCenter(ZBC);m.position.sub(ZBC);const w=new THREE.Group();w.add(m);w.scale.setScalar(ZDISP.s/Math.max(ZBV.x,ZBV.y*1.05,ZBV.z,.01));s.pv.add(w);s.pv.rotation.set(0,rnd(-.4,.4),0);
+ s.rim.material.color.setHex(it.col).multiplyScalar(HG);s.gl.material.color.setHex(it.col)}
+function zFill(d){const n=shopItems.length;ZS.sl.forEach((s,i)=>{const it=shopItems[i];s.p.visible=!!it;s.it=it;if(!it)return;s.p.position.x=(i-(n-1)/2)*(n>3?.83:.98);s.t=-d-i*.13;s.land=0;s.k=0;s.out=0;s.tx=-1;zSet(s,it)})}
+/* venduto: il pezzo salta verso il rover; le essenze vanno a Zarko, che le prende al volo con la lingua. Il pacco invece si apre sul posto */
+function zSold(i,it,keep){const s=ZS.sl[i];if(!s)return;const p=ZBV;s.pv.getWorldPosition(p);fx.flash(p.x,p.y,p.z,0xffffff,1.6,.2);fx.spark(p.x,p.y,p.z,0xffe23a,14,4,{scroll:0});ZS.tg=.55;ZS.tgx=s.p.position.x;
+ const q=ZBC;shopM.userData.r.lz.userData.r.head.getWorldPosition(q);q.y+=.05;q.z+=.55;for(let k=0;k<(SV.fx?14:7);k++){const L=.32+k*.018,x=p.x+rnd(-.2,.2),y=p.y+rnd(-.1,.3);FXG.add({x,y,z:p.z,vx:(q.x-x)/L,vy:(q.y-y)/L+2.2*L,vz:(q.z-p.z)/L,g:4.4,life:L,s0:.07,s1:.04,c:CC(k%2?0x8a7cff:0xe8dcff),scroll:0})}
+ if(keep){zSet(s,Object.assign({col:it.col},it.got));s.t=.3;s.land=1}else s.out=.001;shopM.userData.r.regT=1.1;SND.mk('sold')}
+const zTmp=new THREE.Vector3();
+/* cartellini: seguono i vassoi sullo schermo, si scrive nel DOM solo se cambia il pixel */
+function zPos(){const L=ui('items').children;for(let i=0;i<L.length;i++){const s=ZS.sl[i];if(!s||!s.it)continue;s.p.getWorldPosition(zTmp);zTmp.z+=.34;zTmp.y+=.0;zTmp.project(camera);const x=Math.round((zTmp.x+1)/2*APP.w),y=Math.round((1-zTmp.y)/2*APP.h);if(x!==s.tx||y!==s.ty||s.el!==L[i]){s.tx=x;s.ty=y;s.el=L[i];L[i].style.transform=`translate(${x}px,${y}px)`}}}
+function zSlots(dt){const u0=ZS.sel;let px=0;ZS.sl.forEach((s,i)=>{if(!s.it||!s.p.visible)return;s.t+=dt;const on=u0===i;if(on)px=s.p.position.x;s.k=damp(s.k,on?1:0,9,dt);const k=s.k,t=s.t;s.gl.material.opacity=(.16+.05*Math.sin(T*3+i))*(1+k*1.6);s.rim.scale.setScalar(.5);
+  if(s.out){s.out+=dt;const u=Math.min(1,s.out/.5);s.pv.visible=u<1;s.pv.position.set(0,ZDISP.h+Math.sin(u*Math.PI*.8)*.9-u*1.1,u*u*4.2);s.pv.rotation.y+=dt*9;s.pv.scale.setScalar(1.3-u*.5);s.rim.visible=s.gl.visible=u<.2;return}
+  s.rim.visible=s.gl.visible=true;s.pv.visible=t>0;if(t<=0)return;const u=Math.min(1,t/.5),ob=u<.36?7.56*u*u:u<.73?7.56*(u-.545)**2+.75:u<.91?7.56*(u-.82)**2+.94:7.56*(u-.955)**2+.985;
+  if(!s.land&&u>.34){s.land=1;s.p.getWorldPosition(zTmp);fx.spark(zTmp.x,zTmp.y+.1,zTmp.z,s.it.col,5,1.8,{scroll:0});SND.mk('tap')}
+  s.pv.position.set(0,ZDISP.h+1.7*(1-ob)+k*(.1+Math.sin(T*2.4)*.02),k*.1);s.pv.scale.setScalar((1+.16*k)*(1-.1*ZS.fk*(1-k)));if(k>.02)s.pv.rotation.y+=dt*1.5*k;else s.pv.rotation.y=damp(s.pv.rotation.y,Math.sin(T*.8+i*1.7)*.35,3,dt)});
+ ZS.fk=damp(ZS.fk||0,u0>=0&&!ZS.rg?1:0,5,dt);ZS.px=damp(ZS.px||0,px,6,dt)}
 /* SFURIATA (richiesta utente): al 7o colpetto Zarko si arrabbia. Carica (gonfia la gola, cresta e collare dritti), 4 pugni sul bancone
  (occhialoni che saltano e restano storti, sbuffi di vapore dalla testa), soffio da geco verso la camera, poi si gira dall'altra parte
  a braccia conserte e resta offeso (ZS.sulk). Scrive per ultimo sulle pose (dopo rigLizard e gli umori). */
@@ -331,8 +339,8 @@ const ZRV=new THREE.Vector3(),ZRT=3.6;
 function zRageGo(){ZS.rg=ZRT;ZS.rgT=0;ZS.rgN=0;ZS.crook=1;ZS.sulk=9;ZS.mt=0;ZS.mood='';SND.mk('rage');HAPT.play&&HAPT.play([12,40,12])}
 function zSteam(r,n,k){r.head.getWorldPosition(ZRV);for(let i=0;i<n;i++){const sd=i%2?1:-1;FXG.add({x:ZRV.x+sd*rnd(.22,.34),y:ZRV.y+rnd(.1,.25),z:ZRV.z+rnd(-.05,.1),vx:sd*rnd(.5,1.2)*k,vy:rnd(.8,1.5)*k,vz:rnd(0,.3),life:rnd(.4,.6),s0:.05*k,s1:.15*k,str:.2,c:CC(0xa8a29a)})}}
 function zAngry(r,dt,k){const D=(o,q,v,sp)=>o[q]=damp(o[q],v,sp||12,dt);
- r.brows.forEach((b,i)=>{const sd=i?1:-1;D(b.rotation,'z',-sd*.5*k);D(b.position,'y',.45-.035*k)});
- r.lids.forEach(l=>D(l.position,'y',.075-.04*k,14));r.eyes.forEach(e=>e.scale.y=1-.38*k);
+ r.brows.forEach((b,i)=>{const sd=i?1:-1;D(b.rotation,'z',-sd*.5*k);D(b.position,'y',.46-.05*k)});
+ r.lids.forEach(l=>D(l.rotation,'x',.25*k,14));r.eyes.forEach(e=>e.scale.y=1-.38*k);
  r.crest.forEach((c,i)=>c.rotation.x=-.5-.55*k+Math.sin(T*9-i)*.05*k)}
 function zRage(dt,lz,r){
  const D=(o,q,v,sp)=>o[q]=damp(o[q],v,sp||10,dt),A=r.arms,F=r.fore;
@@ -345,12 +353,12 @@ function zRage(dt,lz,r){
    if(n>ZS.rgN-1&&!up&&n<4&&ZS.rgN<=n){ZS.rgN=n+1;SND.mk('slam');shake(.18);zSteam(r,6,1);if(n===0)ZS.gp=.5;HAPT.play&&HAPT.play([18])}
    const s=up?0:Math.exp(-(ph-.45)*14);lz.position.y=1.75+(up?.06*Math.sin(ph/.45*Math.PI):-.07*s);
    A.forEach((a,i)=>{D(a.rotation,'x',up?-2.35:-.5,up?9:30);D(a.rotation,'z',(i?1:-1)*(up?.3:.18),14)});F.forEach(f=>D(f.rotation,'x',up?-.6:-.15,up?9:30));
-   r.head.rotation.x=up?-.25:.2*s;r.head.rotation.z=Math.sin(T*31)*.05;r.jaw.position.y=.03-.06*Math.abs(Math.sin(T*12));
+   r.head.rotation.x=up?-.25:.2*s;r.head.rotation.z=Math.sin(T*31)*.05;r.jaw.rotation.x=.3*Math.abs(Math.sin(T*12));
    r.torso.scale.set(1.07,1.05,1.09);r.frills.forEach((f,i)=>{f.scale.setScalar(1.9);f.rotation.y=(i?-1:1)*.55})}
   else if(t<2.6){const u=(t-1.85)/.75;if(ZS.rgN<5){ZS.rgN=5;SND.mk('hiss');zSteam(r,10,1.4)}
    D(lz.position,'z',.68,8);D(r.torso.rotation,'x',.32,8);D(r.head.rotation,'x',-.08,8);r.head.rotation.z=Math.sin(T*40)*.04;
    A.forEach((a,i)=>{D(a.rotation,'x',-1.15,10);D(a.rotation,'z',(i?1:-1)*1.05,10)});F.forEach(f=>D(f.rotation,'x',-.9,10));
-   r.jaw.position.y=.03-.1*Math.min(1,u*5);r.tongue.scale.z=Math.max(.001,Math.abs(Math.sin(T*26))*1.1);
+   r.jaw.rotation.x=.5*Math.min(1,u*5);r.tongue.scale.z=Math.max(.001,Math.abs(Math.sin(T*26))*1.1);
    r.torso.scale.set(1.07,1.05,1.09);r.frills.forEach((f,i)=>{f.scale.setScalar(2.1+.1*Math.sin(T*30));f.rotation.y=(i?-1:1)*.65})}
   else{if(ZS.rgN<6){ZS.rgN=6;SND.mk('huff')}D(r.torso.scale,'x',1);D(r.torso.scale,'y',1);D(r.torso.scale,'z',1);D(lz.position,'z',.45,6);D(r.torso.rotation,'x',0,6)}
   if(ZS.rg<=0){ZS.rg=0}}
@@ -364,28 +372,21 @@ function zRage(dt,lz,r){
  /* occhialoni: saltano al primo pugno e ricadono storti */
  if(ZS.crook){ZS.gp=Math.max(0,(ZS.gp||0)-dt);const j=ZS.gp>0?Math.sin((1-ZS.gp/.5)*Math.PI):0;r.gog.rotation.x+=-.35*j;r.gog.rotation.z=damp(r.gog.rotation.z,ZS.gp>0?.45*j:.17,10,dt)}
 }
-/* cartellina del prezzo che segue l'oggetto sul vassoio (scrive nel DOM solo se cambia) */
-function zTagUpd(){const el=ui('zTag');if(!el)return;const it=ZS.cur,on=!!it&&ZS.fk>.45&&state==='shop'&&ZS.pvT>.35;
- if(el.hidden===on)el.hidden=!on;if(!on)return;
- const key=it.name+'|'+(it.done?1:0)+'|'+zPrice(it)+'|'+SV.lang;if(ZS.tk!==key){ZS.tk=key;const pr=zPrice(it),full=it.sale?it.base0:it.base;
-  el.className='ztag'+(it.done?' zd':'')+(SV.coins<pr&&!it.done?' pr':'');el.style.setProperty('--ic',hex(it.col));
-  el.innerHTML=`<i class="hole"></i><b>${it.name}</b><span>${it.done?$t('PRESO ✓','BOUGHT ✓'):`${pr<full?`<s>${full}</s>`:''}<i class="cn"></i>${pr}`}</span>`}
- const p=ZS.tv||(ZS.tv=new V3());ZS.pv.getWorldPosition(p);p.y+=.5;p.project(camera);
- const bb=ZS.bubB||(ZS.bubB=document.querySelector('#shop .bub').getBoundingClientRect().bottom-APP.y),x=Math.round(clamp((p.x+1)/2*APP.w,78,APP.w-78)),y=Math.round(Math.max((1-p.y)/2*APP.h,bb+64));if(ZS.tx!==x||ZS.ty!==y){ZS.tx=x;ZS.ty=y;el.style.transform=`translate(${x}px,${y}px)`}}
 function zkRig(dt){const lz=shopM.userData.r.lz,r=lz.userData.r;zIdle(dt);
- if(ZS.pv&&ZS.pv.children[0]){ZS.pvT+=dt;const t=ZS.pvT,u=Math.min(1,t/.62),ob=u<.36?7.56*u*u:u<.73?7.56*(u-.545)**2+.75:u<.91?7.56*(u-.82)**2+.94:7.56*(u-.955)**2+.985;
-  ZS.pv.position.y=ZDISP.h+1.5*(1-ob)+(u>=1?Math.sin(T*2.2)*.035:0);ZS.pv.scale.setScalar(ZDISP.s*Math.max(.001,Math.min(1,.55+t*3)));ZS.pv.rotation.y+=dt*(ZS.sold&&t<1.2?6:.9);ZS.turn.rotation.y=ZS.pv.rotation.y;
-  if(!ZS.land&&t>.22){ZS.land=1;if(!ZS.sold){const p=ZS.tv||(ZS.tv=new V3());ZS.ped.getWorldPosition(p);fx.spark(p.x,p.y+.15,p.z,ZS.cur?ZS.cur.col:0xffc83d,7,2.2,{scroll:0});SND.mk('tap')}}
-  if(ZS.sold&&t<.6)ZS.pv.scale.multiplyScalar(1+.25*Math.sin(t*30)*(1-t/.6));ZS.glow.material.opacity=.22+.1*Math.sin(T*3)}
- ZS.fk=damp(ZS.fk||0,ZS.cur&&!ZS.rg?1:0,3.2,dt);zTagUpd();
- if(ZS.talk>0){ZS.talk-=dt;r.jaw.position.y=.03-.05*Math.abs(Math.sin(T*22));}else{}
+ zSlots(dt);zPos();
+ /* guarda il pezzo scelto (testa, pupille); quando tratti il corpo dice quanta pazienza resta */
+ {const st=r.st,on=ZS.sel>=0;st.lx=damp(st.lx||0,on?ZS.px*.035:0,8,dt);if(on&&!ZS.rg&&ZS.mt<=0)r.head.rotation.y=damp(r.head.rotation.y,ZS.px*.42,7,dt),r.head.rotation.x=damp(r.head.rotation.x,.2,7,dt)}
+ if(ZS.talk>0){ZS.talk-=dt;r.jaw.rotation.x=.24*Math.abs(Math.sin(T*22))*(.6+.4*Math.sin(T*7))}
  if(ZS.mt>0){ZS.mt-=dt;const k=1-Math.exp(-12*dt),m=ZS.mood;
   if(m==='sad'){r.head.rotation.x=lerp(r.head.rotation.x,.38,k);r.head.rotation.y=Math.sin(T*5)*.3;r.arms.forEach((a,i)=>{a.rotation.z=lerp(a.rotation.z,(i?.05:-.05),k);a.rotation.x=lerp(a.rotation.x,.2,k)});r.eyes.forEach(e=>e.scale.y=.45);r.tail.forEach(t=>t.rotation.x=-.25)}
   else if(m==='think'){r.arms[1].rotation.x=lerp(r.arms[1].rotation.x,-1.9,k);r.arms[1].rotation.z=lerp(r.arms[1].rotation.z,.7,k);r.head.rotation.z=lerp(r.head.rotation.z,.25,k);r.head.rotation.x=lerp(r.head.rotation.x,-.15,k)}
-  else if(m==='show'){r.arms[1].rotation.z=lerp(r.arms[1].rotation.z,1.2,k);r.arms[1].rotation.x=lerp(r.arms[1].rotation.x,-.55,k);r.head.rotation.y=lerp(r.head.rotation.y,.7,k);r.torso.rotation.y=lerp(r.torso.rotation.y,.25,k)}
-  else if(m==='laugh'){r.torso.rotation.z=Math.sin(T*28)*.06;r.head.rotation.x=lerp(r.head.rotation.x,-.35,k);r.jaw.position.y=.03-.07*Math.abs(Math.sin(T*16));r.arms.forEach((a,i)=>a.rotation.z=lerp(a.rotation.z,(i?1:-1)*1.2,k))}
+  else if(m==='show'){/* indica proprio quel pezzo, col braccio dalla sua parte */const q=ZS.px>=0?1:0,sd=q?1:-1,w=Math.min(1,Math.abs(ZS.px)/1.2);r.arms[q].rotation.z=lerp(r.arms[q].rotation.z,sd*(.15+.75*w),k);r.arms[q].rotation.x=lerp(r.arms[q].rotation.x,-.95+.25*w,k);r.fore[q].rotation.x=lerp(r.fore[q].rotation.x,-.45,k);r.head.rotation.y=lerp(r.head.rotation.y,ZS.px*.45,k);r.torso.rotation.y=lerp(r.torso.rotation.y,ZS.px*.16,k)}
+  else if(m==='laugh'){r.torso.rotation.z=Math.sin(T*28)*.06;r.head.rotation.x=lerp(r.head.rotation.x,-.35,k);r.jaw.rotation.x=.34*Math.abs(Math.sin(T*16));r.arms.forEach((a,i)=>a.rotation.z=lerp(a.rotation.z,(i?1:-1)*1.2,k))}
   else if(m==='wave'){r.arms[1].rotation.z=lerp(r.arms[1].rotation.z,2.3+Math.sin(T*13)*.35,k);r.arms[1].rotation.x=-.2}
   if(ZS.mt<=0)ZS.mood=''}
  else{r.torso.rotation.y=damp(r.torso.rotation.y,0,6,dt);r.torso.rotation.z=damp(r.torso.rotation.z,0,8,dt);r.eyes.forEach(e=>{if(e.scale.y<.5)e.scale.y=1})}
+ if(ZS.nv&&!ZS.rg&&!ZS.sulk&&!ZS.off){const n=ZS.nv;zAngry(r,dt,n>1?1:.45);r.frills.forEach((f,i)=>{f.scale.setScalar(damp(f.scale.x,n>1?1.6+.07*Math.sin(T*24):1.2,9,dt))});r.tail.forEach((q,i)=>q.rotation.y=Math.sin(T*(n>1?15:8)-i*.8)*(n>1?.7:.45));
+  if(n>1){r.torso.scale.x=1.05+.02*Math.sin(T*11);r.head.rotation.z=Math.sin(T*36)*.022;ZS.st-=dt;if(ZS.st<=0){ZS.st=.42;zSteam(r,4,1)}}}
+ if(ZS.tg>0){ZS.tg-=dt;const u=1-Math.max(0,ZS.tg)/.55,v=E.bell(Math.min(1,u));r.tongue.scale.set(1.5,1.5,.001+3.2*v);r.tongue.rotation.y=Math.sin(u*9)*.12*v;r.jaw.rotation.x=.42*v;if(ZS.tg<=0){r.tongue.scale.set(1,1,.001);r.tongue.rotation.y=0}}
  zRage(dt,lz,r);
 }

@@ -1,4 +1,4 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 5.6.0)
+# Lavoro in sospeso (26 dicembre 2026, versione 5.7.0)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Boss rifatti (26 dicembre 2026)
@@ -10,11 +10,13 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - Ordine proposto dopo la 5.0.0: leggibilita', vertical slice (Blaster su Robigo), armi a ondate con bivi a Lv.5 e Lv.10, effetti di stato, Zarko, mondo e grafica.
 - FATTA la vertical slice (5.2.0): Blaster e Fulmine con modelli in Blender, colpi che pesano, bivi a Lv.5 e Lv.10, suoni a strati, furia dei boss, strada aperta su Robigo. APPROVATI dall'utente dopo averci giocato: peso dei colpi, design del Blaster, qualita' generale, strada senza corsie. Suoni bocciati (metallici, campana) e rifatti nella 5.2.1: chiedere se ora vanno.
 - FATTI: armi e strada libera (5.5.0), leggibilita' ed effetti di stato visibili (5.6.0, `docs/nemici.md`).
-- POI, in quest'ordine: Zarko da ripensare, pianeti come civilta' cadute (Blender), un posto alla ruggine, Numen.
+- FATTO Zarko (5.7.0, `docs/mercante.md`).
+- POI, ordine dato dall'utente a voce il 26 dicembre 2026: modelli in Blender dei livelli dei pianeti, effetto ruggine, infine Numen rifatto "top del top" (anelli che ruotano, occhi animati).
 - Decisi il 26 dicembre 2026: il fiore di Dilago resta com'e'; Numen si rifa', ma piu' avanti; i due rombi sulla barra del percorso restano; preferite Blaster, Fulmine e Gatling; niente copie separate del gioco, si lavora su quello attuale.
 - L'utente vuole critiche oggettive e domande da studio spiegate in parole semplici.
 
 ## Domande aperte all'utente
+- Zarko 5.7.0: la trattativa diverte o e' un perditempo? Pacco chiuso, e tolti sconto cliente, scanner e scorte: vanno bene?
 - Leggibilita' 5.6.0: colpi nemici tutti rossi, CORROSO tolto ed emblemi delle arene tolti sono scelte di Claude: vanno bene?
 - Armi: lista chiusa e rifatta nella 5.5.0 (`docs/armi.md`, "Nove armi"). I rami delle armi e il funzionamento del Gelo sono idee di Claude: l'utente deve ancora provarli.
 - Con la protezione di mezzo secondo il bot vince un po' di piu' (6/7 su Robigo, 3/6 su Persona): troppo facile o va bene?
