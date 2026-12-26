@@ -1,8 +1,8 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 4.11.0)
+# Lavoro in sospeso (26 dicembre 2026, versione 4.12.0)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
-## In corso (26 dicembre 2026)
-- L'utente ha chiesto di rifare animazioni e attacchi dei boss in ordine: Fameterna fatto (4.9.0), Candore fatto (4.10.0), Dilago fatto (4.11.0), poi Deriva.
+## Boss rifatti (26 dicembre 2026)
+- Animazioni e attacchi: Fameterna (4.9.0, tre mosse), Candore (4.10.0), Dilago (4.11.0), Deriva (4.12.0). Da chiedere: se il fiore nel cielo di Dilago manca all'utente; se rifare anche Numen e le altre mosse di Fameterna.
 
 ## Domande aperte all'utente
 - **Corsa del giorno** (`docs/idee.md`) e **App Store** (bundle id, contatto): "ci pensiamo poi".
