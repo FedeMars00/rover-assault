@@ -321,8 +321,114 @@ def a_ribs(k):
     for a,b in zip(P,P[1:]):k.beam('m3',a,b,.42)
     for p in P:k.beam('m2',p,(p[0]+.1,p[1]+.75,p[2]),.2)
     return dict(dist=1.6)
+# ---------------------------------------------------------------- NUMEN: la stella che guarda (boss finale). Ogni gruppo e' un pezzo che si anima da solo
+def arco(k,g,R,w,th,eyes,sz,seg=7):
+    """un quarto d'anello nel piano XY: pietra a facce, bordi d'oro, solchi, orbite a mandorla su tutte e due le facce"""
+    k.on(g);a0,a1=.035,pi/2-.035
+    def sweep(m,prof,a0=a0,a1=a1,n=seg):
+        bm=bmesh.new();V=[]
+        for i in range(n+1):
+            a=a0+(a1-a0)*i/n;V.append([bm.verts.new((C(a)*(R+r),S(a)*(R+r),z)) for r,z in prof])
+        m2=len(prof)
+        for A,B in zip(V,V[1:]):
+            for j in range(m2):bm.faces.new((A[j],A[(j+1)%m2],B[(j+1)%m2],B[j]))
+        bm.faces.new(V[0][::-1]);bm.faces.new(V[-1]);k.add(bm,m,.9)
+    h=w/2;t=th/2
+    sweep('st',[(-h,-t*.4),(-h*.78,-t),(h*.78,-t),(h,-t*.4),(h,t*.4),(h*.78,t),(-h*.78,t),(-h,t*.4)])
+    for q in(-1,1):sweep('gold',[(q*h*1.0-.035,-t*.55),(q*h*1.0+.035,-t*.55),(q*h*1.0+.035,t*.55),(q*h*1.0-.035,t*.55)])
+    A=[(i+.5)/eyes*pi/2 for i in range(eyes)]
+    for a in A:
+        for f in(-1,1):
+            # orbita: anello a mandorla + sclera tonda che sporge
+            for m,s1,z,q in(('goldd',1.3,t*.9,.05),('gold',1.14,t*1.0+.02,.045)):
+                bm=bmesh.new();n=12;O=[];I=[]
+                for i in range(n):
+                    u=i*2*pi/n;x=C(u);y=S(u)*(1-.28*abs(C(u))**2);O.append((x*sz*.62*s1,y*sz*.36*s1));I.append((x*sz*.62*(s1-.2),y*sz*.36*(s1-.24)))
+                vo=[bm.verts.new((x,y,z)) for x,y in O];vi=[bm.verts.new((x,y,z+q)) for x,y in I];vb=[bm.verts.new((x*.96,y*.96,z-.05)) for x,y in I]
+                for i in range(n):j=(i+1)%n;bm.faces.new((vo[i],vo[j],vi[j],vi[i]));bm.faces.new((vi[i],vi[j],vb[j],vb[i]))
+                bm.transform(Matrix.Translation((C(a)*R,S(a)*R,0))@Matrix.Rotation(a+pi/2,4,'Z')@Matrix.Rotation(0 if f>0 else pi,4,'Y'));k.parts.append((g,1,m,bm));bmesh.ops.triangulate(bm,faces=bm.faces[:])
+            n0=len(k.parts);k.ball('glowS',sz*.5,sz*.26,sz*.26,0,0,0,10,6);k.parts[n0][3].transform(Matrix.Translation((C(a)*R,S(a)*R,f*t*.62))@Matrix.Rotation(a+pi/2,4,'Z'))
+    for i in range(eyes+1):# solchi e borchie fra un occhio e l'altro
+        a=max(a0+.05,min(a1-.05,i/eyes*pi/2))
+        for f in(-1,1):n0=len(k.parts);k.box('ink',w*.62,.03,.02,0,0,0,0);k.parts[n0][3].transform(Matrix.Translation((C(a)*R,S(a)*R,f*(t+.004)))@Matrix.Rotation(a,4,'Z'))
+    for a in(a0+.02,a1-.02):# fermagli
+        n0=len(k.parts);k.box('gold',w*1.16,.1,th*1.5,0,0,0,.02);k.box('st',.12,.13,th*1.15,h*1.25,0,0,.02);k.box('st',.12,.13,th*1.15,-h*1.25,0,0,.02)
+        for p in k.parts[n0:]:p[3].transform(Matrix.Translation((C(a)*R,S(a)*R,0))@Matrix.Rotation(a,4,'Z'))
+def n_numen(k):
+    k.ms=.05
+    G=['arcA','arcB','arcC','iris','lid','big','irisB','irisC','pup','lidU','lidD','sock','fea','armU','armF','claw','shd'];k.off={g:(0,20+i*20,0) for i,g in enumerate(G)}
+    arco(k,'arcA',2.62,.5,.2,3,.56,8);arco(k,'arcB',2.0,.4,.17,2,.46,7);arco(k,'arcC',1.45,.31,.14,2,.34,6)
+    k.on('arcA')# denti di pietra verso fuori
+    for a,l in((pi/4,.62),(pi/4-.3,.36),(pi/4+.3,.36)):
+        n0=len(k.parts);k.prism('st',[(-.05,0),(.05,0),(.03,l*.6),(0,l),(-.03,l*.6)],.2,0,b=0,sub=1);k.parts[n0][3].transform(Matrix.Translation((C(a)*2.86,S(a)*2.86,0))@Matrix.Rotation(a-pi/2,4,'Z')@Matrix.Rotation(pi/2,4,'Y'))
+    # iride piccola: raggio 1, a strati (guarda +z)
+    k.on('iris')
+    for m,z,rx,ry,q in(('glowD',0,1,1,10),('glowI',.05,.82,.82,10),('glowL',.1,.52,.52,8),('glowK',.14,.24,.78,8)):# solo la faccia davanti
+        bm=bmesh.new();bm.faces.new([bm.verts.new((C(i*2*pi/q)*rx,S(i*2*pi/q)*ry,z)) for i in range(q)]);k.parts.append(('iris',1,m,bm));bmesh.ops.triangulate(bm,faces=bm.faces[:])
+    # palpebra piccola: quarto di guscio (chiusa = copre dall'alto alla meta' davanti)
+    k.on('lid');bm=bmesh.new();n=8;V=[]
+    for i in range(4):
+        b=-.12+i/3*(pi/2+.25);V.append([bm.verts.new((math.cos(u)*1.0,math.sin(u)*S(b)*.545,math.sin(u)*C(b)*.545)) for u in [j*pi/n for j in range(n+1)]])
+    for A,B in zip(V,V[1:]):
+        for j in range(n):
+            f=[A[j],A[j+1],B[j+1],B[j]];bm.faces.new(f)
+    bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=1e-4);k.parts.append(('lid',1,'stm',bm));bmesh.ops.triangulate(bm,faces=bm.faces[:]);bm.normal_update()
+    if sum(f.normal.dot(f.calc_center_median()) for f in bm.faces)<0:bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
+    n0=len(k.parts);k.tube('gold',[(C(u)*1.02,-.075,S(u)*.56) for u in [j*pi/6 for j in range(7)]],.05,3)
+    # grande occhio: globo, iride a raggi, ingranaggio interno, pupilla
+    k.on('big');k.ball('glowS',.8,.8,.8,0,0,0,18,12)
+    for v in k.parts[-1][3].verts:# davanti piatto: li' sta l'iride
+        if v.co.z>.63:v.co.z=.63
+    for i in range(9):# vene lilla sul globo
+        a=i*2.4;P=[]
+        for j in range(4):t=.62+j*.2+.06*S(i*3+j*2);P.append((C(a+.12*S(j*2+i))*S(t)*.812,S(a+.12*S(j*2+i))*S(t)*.812,C(t)*.812))
+        k.tube('glowF3' if i%3 else 'glowI',P,.014,3)
+    k.on('irisB');k.ringd('ink',(0,0,.0),(0,0,1),.5,.05,18);k.disc('glowD',(0,0,-.02),(0,0,1),.5,.04,18)
+    for i in range(18):
+        a=i*2*pi/18;L=.47 if i%2 else .43;bm=bmesh.new();d=.075;v=[bm.verts.new(p) for p in((C(a-d*.6)*.24,S(a-d*.6)*.24,.0),(C(a+d*.6)*.24,S(a+d*.6)*.24,.0),(C(a+d)*L,S(a+d)*L,.055),(C(a-d)*L,S(a-d)*L,.055))];bm.faces.new(v[::-1]);k.parts.append(('irisB',1,'glowI' if i%2 else 'glowF3',bm))
+    k.on('irisC');k.ringd('glowL',(0,0,.05),(0,0,1),.235,.03,12)
+    for i in range(12):a=i*pi/6;n0=len(k.parts);k.box('glowL',.05,.07,.03,0,0,0,0);k.parts[n0][3].transform(Matrix.Translation((C(a)*.285,S(a)*.285,.05))@Matrix.Rotation(a-pi/2,4,'Z'))
+    k.on('pup');bm=bmesh.new();O=[(0,.27),(.07,.14),(.095,0),(.07,-.14),(0,-.27),(-.07,-.14),(-.095,0),(-.07,.14)];bm.faces.new([bm.verts.new((x,y,0)) for x,y in O][::-1]);k.parts.append(('pup',1,'glowK',bm));bmesh.ops.triangulate(bm,faces=bm.faces[:])
+    # palpebre grandi con ciglia d'oro: chiuse a rotazione 0
+    for g,q in(('lidU',1),('lidD',-1)):
+        k.on(g);R=.9;n=14;W=[]
+        for th,rev in((R,0),(R-.07,1)):
+            bm=bmesh.new();V=[]
+            for i in range(6):b=(-.03+i/5*(pi/2+.3));V.append([bm.verts.new((C(u)*th,q*S(u)*S(b)*th,S(u)*C(b)*th)) for u in [j*pi/n for j in range(n+1)]])
+            for A,B in zip(V,V[1:]):
+                for j in range(n):bm.faces.new((A[j],A[j+1],B[j+1],B[j]))
+            bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=1e-4);k.parts.append((g,1,'st' if not rev else 'std',bm));bmesh.ops.triangulate(bm,faces=bm.faces[:]);bm.normal_update()
+            sg=sum(f.normal.dot(f.calc_center_median()) for f in bm.faces)
+            if (sg<0)!=bool(rev):bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
+        k.tube('gold',[(C(u)*.9,-q*.02,S(u)*.9) for u in [j*pi/14 for j in range(15)]],.045,5)
+        for j in range(1,8):
+            u=j*pi/8;d=Vector((C(u)*.9,q*.3,S(u)*.9)).normalized();b=Vector((C(u)*.9,0,S(u)*.9));k.beam('gold',b,b+d*(.22+.08*S(u)),.05,.03)
+        for bb,ww in((.45,.62),(.85,.7),(1.2,.6)):k.tube('goldd',[(C(u)*.915,q*S(u)*S(bb)*.915,S(u)*C(bb)*.915) for u in [pi/2-ww+j*ww/4 for j in range(9)]],.016,3)
+    # castone dietro l'occhio: corona di lame di pietra e oro
+    k.on('sock');k.ringd('st',(0,0,-.12),(0,0,1),.98,.14,16);k.ringd('gold',(0,0,.0),(0,0,1),.94,.05,16)
+    for i in range(12):a=i*pi/6+.13;d=Vector((C(a),S(a),0));k.beam('gold' if i%3==0 else 'st',d*1.02+Vector((0,0,-.14)),d*(1.36 if i%3==0 else 1.2)+Vector((0,0,-.2)),.13,.06)
+    # penna di fuoco: lunga 1, piatta, costola chiara, bordi scuri, punta sottile. Si allarga con la scala
+    k.on('fea');n=7;L=[(.0,.012),(.1,.05),(.28,.105),(.5,.115),(.72,.085),(.88,.045),(1.0,.004)]
+    def strip(m,f,z,y0=0,y1=1):
+        bm=bmesh.new();V=[]
+        for y,w in L:
+            if y<y0 or y>y1:continue
+            V.append([bm.verts.new((sx*w*f,y,z+.1*y*y+(.012 if sx==0 else 0))) for sx in(-1,0,1)])
+        for A,B in zip(V,V[1:]):
+            for j in(0,1):
+                q=[A[j],A[j+1],B[j+1],B[j]];bm.faces.new(q);bm.faces.new([bm.verts.new(v.co-Vector((0,0,.004))) for v in q][::-1])
+        k.parts.append(('fea',1,m,bm));bmesh.ops.triangulate(bm,faces=bm.faces[:])
+    strip('glowF1',1.18,0);strip('glowF2',.92,.008);strip('glowF3',.52,.016,.0,.9);strip('glowF4',.18,.024,.0,.75)
+    # braccia a lancia (lunghe 1 lungo y, centrate) e artiglio
+    for g,w in(('armU',.16),('armF',.12)):
+        k.on(g);k.loft('st',[(-.5,0,0,w*.55,w*.4),(-.3,0,0,w,w*.62),(.2,0,0,w*.8,w*.5),(.5,0,0,w*.5,w*.36)],6,sub=1);k.loft('gold',[(-.34,0,0,w*1.1,w*.75),(-.29,0,0,w*1.1,w*.75)],6,sub=1);k.loft('gold',[(.3,0,0,w*.85,w*.6),(.34,0,0,w*.85,w*.6)],6,sub=1);k.box('glowF3',w*.3,.5,w*1.3,0,-.03,0,0)
+    k.on('claw');k.ball('st',.13,.13,.13,0,0,0,8,5,sub=1);k.torus_y('gold',.13,.03,0,.04,0,8)
+    for a in(0,2.1,4.2):d=Vector((S(a),0,C(a)));k.beam('st',d*.08,d*.2+Vector((0,-.2,0)),.08,.06);k.beam('glowF3',d*.2+Vector((0,-.2,0)),d*.07+Vector((0,-.52,0)),.055,.04)
+    k.on('shd');k.rock('st',.16,0,0,0,sy=1.5)
+    return dict(dist=.7,ground=False,rays=64)
 MODELS=dict(r_bagger=('R',r_bagger),r_pump=('R',r_pump),r_still=('R',r_still),r_homes=('R',r_homes),r_cart=('R',r_cart),
  m_folk=('M',m_folk),m_niche=('M',m_niche),m_city=('M',m_city),m_vault=('M',m_vault),
  p_house=('P',p_house),p_glass=('P',p_glass),p_masks=('P',p_masks),p_gourd=('P',p_gourd),
  f_cooler=('F',f_cooler),f_turbine=('F',f_turbine),f_ash=('F',f_ash),f_pylon=('F',f_pylon),
- a_shell=('A',a_shell),a_relics=('A',a_relics),a_ribs=('A',a_ribs))
+ a_shell=('A',a_shell),a_relics=('A',a_relics),a_ribs=('A',a_ribs),
+ n_numen=('N',n_numen))

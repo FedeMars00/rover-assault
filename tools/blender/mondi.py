@@ -10,11 +10,13 @@ PALS=dict(
  M=dict(sn=0xf2f8fc,snb=0xd2e4f0,sns=0xa9c4da,il=0xb6e2f6,ic=0x86bfe4,im=0x5a94c8,id=0x34679e,ik=0x1c3e6e,stl=0x7e7e86,st=0x66666e,stm=0x50505a,std=0x3a3a44,gr=0x1a1e2c,glow=0x9a86ff),
  P=dict(lfd=0x0e2a10,lf1=0x1f5a18,lf2=0x2f7a22,lf3=0x3c9a2a,mos=0x4a6a30,mosd=0x2a3a20,tr=0x5a3a1a,trd=0x3a2412,trl=0x7a5a3a,st=0x8a8a84,pk=0xff3cac,wh=0xe8dcb8,org=0xc8782a,orgd=0x8a4a1a,dark=0x140e08,glow=0xcfe6ff),
  F=dict(bs=0x2a1f1c,bsd=0x150d0b,bsl=0x4a3a3a,ash=0x5e4a44,cr=0x3a0c06,crl=0x7a2a10,bn=0x9a8a7a,bnd=0x5a4a40,glow=0xffb000,glow2=0xff6a00,glow3=0xfff07a),
+ N=dict(st=0xe6dce6,stm=0xb4a4ba,std=0x5a4a68,gold=0xe8a84a,goldd=0x8a4f28,ink=0x1a1020,glowS=0xfff0d8,glowI=0xff6a1a,glowD=0x7a2408,glowL=0xffc23a,glowK=0x0a0408,glowF1=0xc83a0a,glowF2=0xff6a14,glowF3=0xffb02a,glowF4=0xfff0c0),
  A=dict(m1=0xe4e0ea,m2=0xbab4c6,m3=0x8e889c,m4=0x4e4860,wet=0x110a28,shr=0x251650,glow=0x7a58e0,glow2=0xb494ff,glow3=0xffffff))
 class W(Org):
     def __init__(s,name,pal):
         super().__init__(name);s.P=pal;s.rnd=random.Random(sum(map(ord,name)));s.ls=2.4
-    def add(s,bm,mat,sub=3):return super().add(bm,mat,max(sub,3))
+    ms=3
+    def add(s,bm,mat,sub=3):return super().add(bm,mat,max(sub,s.ms))
     def r(s,a,b):return s.rnd.uniform(a,b)
     def bx(s,m,w,h,d,x,y,z,b=.05,rx=0,ry=0,rz=0,sub=2.6,taper=None):return s.box(m,w,h,d,x,y,z,b if min(w,h,d)>.55 else 0,rx,ry,rz,max(sub,2.6),taper)
     def cy(s,m,r,h,x,y,z,seg=10,r2=None,axis='y',b=.05,rot=0,sub=3):
@@ -126,7 +128,7 @@ class W(Org):
             vi(len(P));vi(len(I))
             for ax in range(3):
                 q=0
-                for c in P:v=int(round(c[ax]*100));vi(v-q);q=v
+                for c in P:v=int(round(c[ax]*(1000 if len(s.P)==15 else 100)));vi(v-q);q=v
             for a,m in zip(A,M):B.append(int(max(0,min(1,a))*15)*16+m)
             q=0
             for v in I:vi(v-q);q=v

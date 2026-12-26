@@ -1,4 +1,4 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 5.9.0)
+# Lavoro in sospeso (26 dicembre 2026, versione 5.10.0)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Boss rifatti (26 dicembre 2026)
@@ -11,7 +11,7 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - FATTA la vertical slice (5.2.0): Blaster e Fulmine con modelli in Blender, colpi che pesano, bivi a Lv.5 e Lv.10, suoni a strati, furia dei boss, strada aperta su Robigo. APPROVATI dall'utente dopo averci giocato: peso dei colpi, design del Blaster, qualita' generale, strada senza corsie. Suoni bocciati (metallici, campana) e rifatti nella 5.2.1: chiedere se ora vanno.
 - FATTI: armi e strada libera (5.5.0), leggibilita' ed effetti di stato visibili (5.6.0, `docs/nemici.md`).
 - FATTI Zarko (5.7.0, `docs/mercante.md`) e i pianeti in Blender (5.8.0, `docs/mondi.md`), la ruggine (5.9.0, `docs/armi.md`).
-- POI: Numen rifatto "top del top" (anelli che ruotano, occhi animati).
+- FATTO Numen (5.10.0, `docs/boss.md`, ultima sezione). Da provare sul telefono: scatti nell'arena finale, ingresso e morte nuovi.
 - Decisi il 26 dicembre 2026: il fiore di Dilago resta com'e'; Numen si rifa', ma piu' avanti; i due rombi sulla barra del percorso restano; preferite Blaster, Fulmine e Gatling; niente copie separate del gioco, si lavora su quello attuale.
 - L'utente vuole critiche oggettive e domande da studio spiegate in parole semplici.
 
@@ -34,7 +34,7 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 
 ## Da verificare
 - **Impatti dei boss**: misurati con `tools/rev/impatti.py` solo i colpi di corsia di Fameterna, Candore, Dilago e Deriva. Mancano Numen, raffiche e attacchi unici.
-- **Ingressi dei boss**: rifatto quello di Deriva, adattato quello di Dilago; Fameterna, Candore e Numen sono quelli di prima.
+- **Ingressi dei boss**: rifatto quello di Deriva, adattato quello di Dilago; Fameterna e Candore sono quelli di prima; Numen stessa regia, corpo nuovo (5.10.0).
 - **Spagnolo**: tradotto da Claude, da far leggere a un madrelingua prima dell'App Store.
 
 ## Verso l'App Store (`docs/ios.md`)
