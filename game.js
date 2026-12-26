@@ -612,7 +612,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='4.10.0 · 2026-12-26';
+const VERSION='4.11.0 · 2026-12-26';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2148,21 +2148,27 @@ function sSmoke(e,dt,rate,x,y,z,col){if(!e.pv&&Math.random()<dt*rate)FXS.add({x:
  Il corpo e' UNA mesh (sfera a 1280 triangoli, colori per vertice) deformata nello shader (DLU): ribolle, si gonfia (uInf), si scioglie (uMelt), si spacca davanti come un frutto (uOpen)
  e mostra polpa, semi e nocciolo luminoso. r.mant gruppo della massa, r.eye e r.siph punti vuoti (spaccatura e cima), r.ten 8 colonie [{a,g,b}] che gli girano attorno,
  r.bub bolle che crescono e scoppiano, r.core nocciolo. Del rover restano solo sagome (r.wr) che si travedono nella melma: mai evidenti (richiesta utente).
+ 4.11.0 (richiesta utente: animazioni del boss e degli attacchi molto migliori; idea di Claude): la massa recita. Molle (r.sq schiacciamento, r.tx/r.tz inclinazione, r.L quattro lobi che si gonfiano e si staccano, r.rp
+ increspatura quando viene colpita); tutto cio' che lancia o allaga parte dal corpo. Sistemi istanziati: DLG carne (schizzi, sacche, gobbe), DLO bolle fluo, DLF colate (una mesh sola deformata nello shader).
+ Tempi, danni e larghezze dei colpi non sono cambiati.
  Mosse (chiavi interne di prima): whip = si scioglie e allaga le corsie segnate; grab = contagio, macchie che ti inseguono una dopo l'altra e scoppiano; ink = si divide e lancia pezzi di se'. */
 /* 4.7.1 (scelta dell'utente): il corpo e' carne livida, il fluo sta SOLO nelle bolle e nel nocciolo. FLM(c) = materiale con opacita' 0.35 senza trasparenza: marcatore alfa, lo shader finale aggiunge FLESHPAL. */
 const FLK=.35,DLC={a:0x7a3444,b:0x864552,c:0x4a1a2c,d:0x260c1a};
 const FLM=c=>MC['fl'+c]||(MC['fl'+c]=new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.8,metalness:0,opacity:FLK}));
-const DLU={uT:{value:0},uInf:{value:0},uMelt:{value:0},uOpen:{value:0}};
+const DLU={uT:{value:0},uInf:{value:0},uMelt:{value:0},uOpen:{value:0},uRp:{value:0},uLw:{value:.5},uL:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,1,0,0))}};
+/* carne con colori per vertice (petali, colate, ostacoli): marcatore alfa come FLM */
+const dlVM=()=>MC.dlV||(MC.dlV=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.9,metalness:0,opacity:FLK,side:THREE.DoubleSide}));
 function dlBody(){if(!GEO.dlB){const g=new THREE.IcosahedronGeometry(1,7),p=g.attributes.position,n=p.count,c=new Float32Array(n*3),A=[DLC.a,DLC.b,DLC.c,DLC.d,0x86404a].map(h=>new THREE.Color(h));
   for(let i=0;i<n;i+=3){const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3,y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3,z=(p.getZ(i)+p.getZ(i+1)+p.getZ(i+2))/3;
    const v=Math.sin(x*5.1+z*3.3)+Math.sin(y*6.3-x*2.7)+Math.sin(z*5.7+y*4.1),m=Math.sin(x*11+y*7)*Math.sin(z*9-y*8);let q=A[0];if(y<-.45+.18*Math.sin(x*6+z*5))q=A[2];if(Math.abs(v)<.13)q=A[3];else if(v>1.5)q=A[1];else if(m>.72)q=A[4];
    for(let k=0;k<3;k++){c[(i+k)*3]=q.r;c[(i+k)*3+1]=q.g;c[(i+k)*3+2]=q.b}}
   g.setAttribute('color',new THREE.BufferAttribute(c,3));GEO.dlB=g}
  if(!MC.dlM){const m=MC.dlM=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.92,metalness:0,opacity:FLK});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,DLU);s.vertexShader='uniform float uT,uInf,uMelt,uOpen;varying float vK;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 n0=normalize(position);
-   float f=.15*sin(n0.x*3.1+uT*1.3)*sin(n0.y*2.7-uT*.9+1.)+.11*sin(n0.z*4.3+uT*1.7+n0.x*2.)+.07*sin(n0.y*7.+uT*2.6+n0.z*5.)+.05*sin(n0.x*9.-uT*2.1);
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,DLU);s.vertexShader='uniform float uT,uInf,uMelt,uOpen,uRp,uLw;uniform vec4 uL[4];varying float vK;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 n0=normalize(position);
+   float f=.15*sin(n0.x*3.1+uT*1.3)*sin(n0.y*2.7-uT*.9+1.)+.11*sin(n0.z*4.3+uT*1.7+n0.x*2.)+.07*sin(n0.y*7.+uT*2.6+n0.z*5.)+.05*sin(n0.x*9.-uT*2.1)+uRp*.13*sin(n0.y*11.+n0.x*4.-uT*19.);
    float dn=max(0.,-n0.y),dF=dot(n0,vec3(0.,.17,.985)),ca=uOpen*smoothstep(.74,.95,dF),li=uOpen*smoothstep(.5,.7,dF)*(1.-smoothstep(.7,.86,dF));vK=ca;
    vec3 transformed=n0*vec3(1.32,1.42,1.26)*(1.+f+.24*uInf+.2*li);transformed.xz*=1.+.62*pow(dn,1.4)+uMelt*(.75+.5*dn);transformed.y*=1.-.86*uMelt;
+   for(int i=0;i<4;i++){float a=clamp((1.-dot(n0,uL[i].xyz))/(1.-uLw),0.,1.),k=(1.-a)*(1.-.35*a);transformed+=uL[i].xyz*uL[i].w*k;}
    transformed.z-=ca*1.15;transformed.y+=.1+.12*sin(uT*1.9)*(1.-uMelt);transformed.y=max(transformed.y-uMelt*.7,-1.1);`);
    s.fragmentShader='varying float vK;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.42,.06),smoothstep(.12,.4,vK));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.7,.95,.08),smoothstep(.72,.95,vK));')}}
  return new THREE.Mesh(GEO.dlB,MC.dlM)}
@@ -2178,46 +2184,123 @@ function dlBuild(r,g,b){const pink=MS(0xff3cac),lime=MS(0xd8ff3c),dk=MS(0x2a3a20
  r.bub=[];for(let k=0;k<9;k++){const a=k*2.4,y=-.3+(k*.37%1.5),q=P('sph',k%3===0?lime:k%3===1?pink:gr,.4,.4,.4,Math.cos(a)*(1.35-.25*Math.abs(y)),y,Math.sin(a)*(1.25-.25*Math.abs(y)),r.mant);r.bub.push({q,p:k*.73,s:.26+.09*(k%4)})}
  /* resti del rover, appena intravisti (richiesta utente): sagome scure e sporche a filo della superficie, affiorano solo quando la massa si assottiglia */
  r.wr=new THREE.Group();r.mant.add(r.wr);{const w1=FLM(DLC.d),w2=MS(0x2a3a20),c=new THREE.Group();c.position.set(.98,.12,.42);c.rotation.set(.3,.6,1);r.wr.add(c);for(let k=0;k<4;k++)P('box',k&1?w1:w2,.3,.13,.3,0,-.36+k*.24,0,c);const p=P('box',w1,.6,.42,.1,-.78,.55,.62,r.wr);p.rotation.set(-.3,-.8,.4);P('cyl6',w2,.4,.14,.4,-.3,.95,-.95,r.wr).rotation.set(1.2,0,.4)}
- r.ten=[];for(let k=0;k<8;k++){const a=k*.785+.39,q=new THREE.Group();q.position.set(Math.sin(a)*2,0,Math.cos(a)*1.9);g.add(q);P('sph',FLM(k%2?DLC.a:DLC.c),1,.62,.9,0,.1,0,q);const t=P('sph',k%2?lime:pink,.34,.34,.34,.1,.42,.12,q);P('sph',FLM(DLC.b),.6,.4,.6,.42,.05,-.2,q);r.ten.push({a,g:q,b:t})}}
+ r.ten=[];for(let k=0;k<8;k++){const a=k*.785+.39,q=new THREE.Group();q.position.set(Math.sin(a)*2,0,Math.cos(a)*1.9);g.add(q);P('sph',FLM(k%2?DLC.a:DLC.c),1,.62,.9,0,.1,0,q);const t=P('sph',k%2?lime:pink,.34,.34,.34,.1,.42,.12,q);P('sph',FLM(DLC.b),.6,.4,.6,.42,.05,-.2,q);r.ten.push({a,g:q,b:t})}
+ r.sq={p:1,v:0,T:1};r.tx={p:0,v:0,T:0};r.tz={p:0,v:0,T:0};r.rp=0;r.ev=1;r.L=[];for(let i=0;i<4;i++)r.L.push({x:0,y:1,z:0,p:0,v:0,T:0,n:0,b:P('sph',i&1?pink:lime,.4,.4,.4,0,0,0,r.mant)});
+ /* corolla (Notte in fiore): dieci petali della sua stessa carne, chiusi attorno al corpo; r.pt.o angolo, r.pt.g crescita */
+ const im=new THREE.InstancedMesh(dlPetG(),MC.dlPt||(MC.dlPt=Object.assign(dlVM().clone(),{emissive:new THREE.Color(0x5a2434)})),10);im.frustumCulled=false;im.visible=false;im.castShadow=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);g.add(im);r.pt={im,o:1.35,v:0,T:1.35,g:0}}
+function dlPetG(){if(GEO.dlT)return GEO.dlT;const V=[],C=[],A=[DLC.a,DLC.b,DLC.c,DLC.d].map(h=>new THREE.Color(h)),NU=6,NS=9,pt=(i,j)=>{const u=i/NU*2-1,s=j/NS,w=.4*Math.pow(Math.sin(3.1416*(.13+.8*s)),.7)*(1+.09*Math.sin(j*2.3+i));return[u*w,-.05*Math.sin(3.1416*s)+.2*s*s*s+.2*u*u*(.4+s)+.03*Math.sin(i*2.1+j*1.7),s]};
+ for(let j=0;j<NS;j++)for(let i=0;i<NU;i++){const a=pt(i,j),b=pt(i+1,j),c=pt(i,j+1),d=pt(i+1,j+1);[[a,c,b],[b,c,d]].forEach((T,q)=>{const e=i===0||i===NU-1||j===NS-1,m=(i*7+j*5+q*3)%11,cl=e?A[2]:m<2?A[3]:m<5?A[0]:A[1];for(const p of T){V.push(...p);C.push(cl.r,cl.g,cl.b)}})}
+ const g=GEO.dlT=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();return g}
+function dlPet(r,dt,on){const p=r.pt;p.g=damp(p.g,on?1:0,on?3:6,dt);p.im.visible=p.g>.02;if(!p.im.visible){p.o=1.35;p.v=0;return}p.v+=(p.T-p.o)*70*dt;p.v*=Math.exp(-7*dt);p.o+=p.v*dt;
+ for(let i=0;i<10;i++){const I=i>4,k=i%5,L=(I?2.6:4.1)*p.g*(1+.03*Math.sin(DLU.uT.value*2+i));dummy.rotation.order='YXZ';dummy.position.set(Math.sin(k*1.2566+(I?.628:0))*(I?.8:1.1),I?.42:.16,Math.cos(k*1.2566+(I?.628:0))*(I?.8:1.1));dummy.rotation.set(-(p.o+(I?.32:0)+.05*Math.sin(DLU.uT.value*1.6+i*1.9)),k*1.2566+(I?.628:0),0);dummy.scale.set(L*1.05,L,L);dummy.updateMatrix();p.im.setMatrixAt(i,dummy.matrix)}dummy.rotation.order='XYZ';p.im.instanceMatrix.needsUpdate=true}
+/* molle: schiacciamento (volume costante), inclinazione, lobi */
+const dlSpr=(q,K,D,dt)=>{q.v+=(q.T-q.p)*K*dt;q.v*=Math.exp(-D*dt);q.p+=q.v*dt};
+function dlLb(r,i,x,y,z,T){const l=r.L[i],n=Math.hypot(x,y,z)||1,f=l.p<.12?1:.16;l.x+=(x/n-l.x)*f;l.y+=(y/n-l.y)*f;l.z+=(z/n-l.z)*f;const m=Math.hypot(l.x,l.y,l.z)||1;l.x/=m;l.y/=m;l.z/=m;l.T=T}
+function dlSp(e,dt){const r=e.r,h=dt>.02?2:1,d=dt/h;for(let j=0;j<h;j++){dlSpr(r.sq,150,6.5,d);dlSpr(r.tx,90,6,d);dlSpr(r.tz,90,5,d);for(const l of r.L)dlSpr(l,190,9,d)}
+ const s=clamp(r.sq.p,.3,1.9),w=1/Math.sqrt(s);r.wx=damp(r.wx||1,r.wT||1,9,dt);DLU.uLw.value=damp(DLU.uLw.value,r.lw||.5,10,dt);r.mant.scale.set(w*r.wx,s,w);r.mant.position.y=1.15*s;r.mant.rotation.x=clamp(r.tx.p,-.5,.5);r.mant.rotation.z=clamp(r.tz.p,-.5,.5)+Math.sin(e.t*.8)*.04;r.rp=Math.max(0,r.rp-dt*1.9);DLU.uRp.value=r.rp;
+ r.L.forEach((l,i)=>{const p=Math.max(0,l.p),m=1-.5*DLU.uMelt.value;DLU.uL.value[i].set(l.x,l.y,l.z,p);l.b.visible=p>.18;if(l.b.visible){const q=1.3+p*.93+.1*DLU.uInf.value;l.b.position.set(l.x*q*m,l.y*q*(1-.75*DLU.uMelt.value)+.1,l.z*q*m);l.b.scale.setScalar(.2+.34*Math.min(1,p)*(1+.12*Math.sin(e.t*11+i)))}})}
 /* movimento comune (gioco, ingresso, bestiario): inf gonfio, melt sciolto, op spaccatura */
 function dlPose(e,dt,inf,melt,op){const r=e.r;DLU.uT.value+=dt*(1+inf);DLU.uInf.value=inf;DLU.uMelt.value=melt;DLU.uOpen.value=op;MC.dlM.emissive.copy(r.bM.emissive);MC.dlM.emissiveIntensity=r.bM.emissiveIntensity;
  const h=e.bs&&e.bs.imp?.55:1;MC.dlM.color.setRGB(h,h*(h<1?.7:1),h);r.core.visible=r.seed.visible=op>.12;if(op>.12){const k=Math.min(1,op*1.2);r.core.scale.set(.5*k*(1+.12*Math.sin(e.t*6)),.6*k,.4*k);r.seed.scale.setScalar(k)}
  const s1=1-melt;for(const o of r.bub){const u=(e.t*.45+o.p)%1,k=u<.86?Math.sin(u/.86*1.57):(1-u)/.14*1.5;o.q.scale.setScalar(Math.max(.01,o.s*k*(1+inf*.6)*Math.max(.05,s1)))}
  r.wr.rotation.y+=dt*.16;r.wr.position.y=Math.sin(e.t*.7)*.1-melt*.6;r.wr.scale.setScalar(.93+.09*Math.sin(e.t*.8)-.1*inf);r.pud.scale.set((6+melt*3+.25*Math.sin(e.t*1.7)),1,(5.6+melt*2.6+.25*Math.cos(e.t*1.4)));r.pud.rotation.y+=dt*.05}
 function dlTen(e,k,rad,s){const q=e.r.ten[k],a=q.a+e.t*.12;q.g.position.set(Math.sin(a)*rad,0,Math.cos(a)*rad*.95);const w=1+.14*Math.sin(e.t*2.6+k*1.3);q.g.scale.set(Math.max(.001,s*w),Math.max(.001,s*(2-w)),Math.max(.001,s*w));q.b.scale.setScalar(.34*(1+.35*Math.sin(e.t*4+k*2)))}
-function dlAnim(e,dt){const b=e.bs,r=e.r,c=e.chg;
+function dlIdle(e,d){const r=e.r;dlPose(e,d,.12*Math.sin(e.t*.9),0,sat(Math.sin(e.t*.55)*2-.6));dlEv(r,d,.5);r.sq.T=1+.05*Math.sin(e.t*1.7);dlSp(e,d);r.ten.forEach((q,k)=>dlTen(e,k,1.9,.72))}
+/* attesa: ogni tanto un lobo si gonfia sotto la pelle, scoppia la sua bolla e rientra di colpo */
+function dlEv(r,dt,k){r.ev-=dt;const i=r.evI||0,l=r.L[i];if(r.ev<=0){if(l.T>0){l.T=0;l.v-=3;r.rp=Math.max(r.rp,.35);r.ev=rnd(.35,1.1)*k}else{r.evI=rint(0,3);const a=rnd(-1.5,1.5);dlLb(r,r.evI,Math.sin(a),rnd(.1,.9),Math.cos(a)*.9+.2,rnd(.35,.6));r.ev=rnd(.5,.9)}}}
+function dlAnim(e,dt){const b=e.bs,r=e.r,c=e.chg||0,t=e.t;dlIms();
  if(b.st==='enter'&&b.iq){/* ingresso (vrIntro): a ogni tamburo spunta una colonia, poi confluiscono e la massa sale; b.idep profondita', b.ilid spaccatura, b.iinf gonfiore */e.m.visible=!!b.ivis;const t=b.ct,up=1-b.idep/4.6;
-  r.mant.position.y=1.15;r.mant.visible=up>.01;dlPose(e,dt,b.iinf,Math.max(0,1-up),b.ilid);const cv=sat((t-b.iq.TA+.2)/(b.iq.EM-b.iq.TA));r.pud.scale.multiplyScalar(Math.max(.05,Math.min(1,.12*b.beatN)));r.pud.scale.y=1;
+  r.mant.position.y=1.15;r.mant.scale.setScalar(1);r.mant.visible=up>.01;DLU.uRp.value=0;for(const l of r.L){l.p=l.v=l.T=0;l.b.visible=false}DLU.uL.value.forEach(q=>q.w=0);dlPose(e,dt,b.iinf,Math.max(0,1-up),b.ilid);const cv=sat((t-b.iq.TA+.2)/(b.iq.EM-b.iq.TA));r.pud.scale.multiplyScalar(Math.max(.05,Math.min(1,.12*b.beatN)));r.pud.scale.y=1;
   r.ten.forEach((q,k)=>{const a=b.ta&&b.ta[k];let s=0,rad=lerp(4.4,1.9,E.ioC(cv));if(a){const u=(t-a.t0)/a.d;s=u<=0?0:u<1?E.outB(u)*1.15:1.15;const v=(t-a.sl)/.25;if(v>0)rad+=Math.sin(Math.min(1,v)*3.14)*1.5}dlTen(e,k,rad,s*lerp(1,.72,cv))});return}
- const tl=b.st==='tele',rc=b.st==='rec',fl=b.atk==='whip'||b.atk==='file',ct=b.atk==='grab',sp=b.atk==='ink'||b.atk==='nova'||b.atk==='summon'||b.atk==='rain'||b.atk==='lanes';/* ogni mossa ha la sua posa: si gonfia prima di lanciare */
- b.dM=damp(b.dM||0,fl?(tl?.25+.45*c:rc&&b.tt>.3?.85:0):0,rc?9:5,dt);b.dI=damp(b.dI||0,sp&&tl?c:ct&&tl?.4*c:0,7,dt);b.dO=damp(b.dO||0,ct&&(tl||rc&&b.tt>.4)||b.atk==='volley'&&tl||b.st==='sgn'?1:sp&&rc?.5:.0,5,dt);
- dlPose(e,dt,b.dI,b.dM,b.dO);r.mant.position.y=1.15;r.mant.rotation.y=damp(r.mant.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z),-.5,.5),3,dt);r.mant.rotation.z=Math.sin(e.t*.8)*.05;for(let k=0;k<8;k++)dlTen(e,k,1.9+b.dM*1.7+.12*Math.sin(e.t+k),.72+b.dM*.5)}
+ const tl=b.st==='tele',rc=b.st==='rec',a=b.atk,ph2=b.ph>1,fm=b.st==='firma',L=r.L;r.wT=1;r.lw=.5;let S=1+.045*Math.sin(t*2.1),inf=.04*Math.sin(t*1.3)+(ph2?.07+.05*Math.sin(t*8):0),melt=0,op=0,rad=1.9,cs=.72,km=5,tx=0,ev=0;
+ if(r.lx==null)r.lx=e.x;const vx=dt>0?(e.x-r.lx)/dt:0;r.lx=e.x;
+ /* furia: si gonfia di colpo, tutti i lobi scattano fuori, schizzi */
+ if(ph2&&!r.fu){r.fu=1;r.rp=1.4;r.sq.v+=9;L.forEach((l,i)=>{const n=i*1.57+.6;dlLb(r,i,Math.sin(n),.5,Math.cos(n),0);l.v+=11});dlGobs(e.x,2,e.z+.5,18,6,.34);for(let k=0;k<8;k++)dlBub(e.x+rnd(-3,3),.2,e.z+rnd(0,3),rnd(.5,.9),rnd(0,.4),rnd(.4,.8))}else if(!ph2)r.fu=0;
+ /* colpito: la carne ondeggia dal punto d'impatto */
+ if(r.hpL!=null&&r.hpL-e.hp>e.hp0*.01){r.hpL=e.hp;r.rp=Math.min(1.2,r.rp+.5);r.sq.v-=1.6;r.tx.v-=1.4;r.tz.v+=rnd(-1.6,1.6);if(Math.random()<.5)dlGobs(e.x+rnd(-1,1),rnd(1.5,3),e.z+1.4,2,3,.2)}else if(r.hpL==null||r.hpL<e.hp)r.hpL=e.hp;
+ const st=b.st+a;if(r.lst!==st){if(rc)r.sq.v-=a==='whip'?9:a==='grab'?4:3;if(tl&&a==='ink'){const n=ph2?6:4;L.forEach((l,i)=>l.n=n>i+4?2:1)}r.lst=st;r.tk=0}
+ if(!tl&&!rc||!(a==='volley'||a==='summon'||a==='file'))r.pk=0;
+ if(fm){/* sboccia: il corpo si abbassa e si apre, i petali si stendono; prima di ogni colata si richiudono, poi si abbattono a terra */melt=.3;op=1;rad=2.9;const v=b.sl!=null?b.ft-b.st0:-1,wv=cycle<2?.75:.6;r.pt.T=b.ft<1?lerp(1.3,.12,E.outC(b.ft)):v>=0&&v<wv?lerp(.12,.95,E.outC(v/wv)):v>=wv&&v<wv+.5?-.1:.12;S=v>=0&&v<wv?.8+.4*v/wv:v>=wv&&v<wv+.4?.55:.78}
+ else if(a==='whip'&&(tl||rc&&b.tt>.3)){/* si alza come un'onda con un lobo sopra ogni corsia segnata, poi si schianta e cola */const up=tl?E.outC(sat(c/.5)):0,dn=tl?E.inC(sat((c-.62)/.38)):1;r.wT=1+.55*up;r.lw=.6;S=lerp(1+.34*up,tl?.75:.9+.08*Math.sin(t*15),dn);melt=.86*dn;km=tl?14:9;tx=-.16*up*(1-dn)+.1*dn;rad=1.9+1.7*dn;cs=.72+.5*dn;
+  b.lanes.forEach((x,i)=>i<4&&dlLb(r,i,(x-e.x)*.5,lerp(.95,.02,dn),lerp(.7,1.1,dn),(tl?.3+.65*up:.9)*(rc?sat(b.tt-.3):1)))}
+ else if(a==='grab'&&(tl||rc&&b.tt>.35)){/* affonda un lobo nel terreno davanti a se' e ci pompa dentro l'infezione */op=tl?.35*c:.55;S=tl?1+.2*Math.sin(c*3.1):1.04+.1*Math.sin(t*9.5);tx=tl?.24*c:.2;inf+=.14*(rc?Math.max(0,Math.sin(t*9.5)):c);dlLb(r,0,clamp((R.x-e.x)*.12,-.3,.3),lerp(.5,-.42,tl?E.ioC(c):1),1,tl?1.25*E.outC(c):1.1+.3*Math.sin(t*9.5+1));dlLb(r,1,-.9,.2,.5,.25*c);dlLb(r,2,.9,.2,.5,.25*c)}
+ else if(a==='ink'&&(tl||rc)){/* gemma: quattro lobi crescono a ventaglio, ognuno si stacca e parte (dlBud) */inf+=tl?.3*c:.05;r.lw=.72;S=tl?.94+.05*Math.sin(t*26)*c:1.02;L.forEach((l,i)=>{if(l.n>0)dlLb(r,i,[-1,1,-.5,.5][i],[.42,.42,1,1][i],.35,tl?1.2*E.outC(sat((c-.08*i)/.7)):.95)})}
+ else if(a==='summon'&&(tl||rc&&b.tt>.2)){/* spinge: tre contrazioni, le sacche si gonfiano a terra davanti a lui */const w=Math.abs(Math.sin((tl?c*b.t0:b.t0+.3)*10.4));S=1.12-.36*w;melt=.22;rad=2.1+.7*w;cs=.8+.2*w;inf+=.1*w;km=12}
+ else if(a==='volley'&&(tl||rc&&b.tt>.15)){/* si spacca e sputa a colpi */op=tl?E.outC(c):.8;inf+=.22*c;tx=tl?-.18*c:.06;S=tl?1+.14*c:1+.15*Math.sin(t*17)}
+ else if(a==='file'&&(tl||rc&&b.tt>.2)){/* si schiaccia e a ogni contrazione spinge fuori una fila */const w=rc?Math.sin((b.t1||0)*7.39):0;melt=tl?.6*E.inC(c):.66;km=9;r.wT=1.35;S=tl?1+.18*Math.sin(c*3.1):1+.22*w;rad=1.9+1.2*melt;cs=1;for(let i=0;i<3;i++)dlLb(r,i,(i-1)*.8,-.05,1,rc?.45+.4*w:.4*c)}
+ else if(a==='nova'&&(tl||rc)){inf+=tl?.75*c:.3+.35*Math.sin(t*12.6);S=tl?1+.1*Math.sin(t*30)*c:1+.12*Math.sin(t*12.6);op=rc?.3:0}
+ else if(tl){inf+=.5*c;S=1+.15*c}
+ else ev=1;
+ if(a==='file'&&rc)b.t1=(b.t1||0)+dt;else b.t1=0;
+ if(ev){for(let i=0;i<4;i++)if(i!==(r.evI||0))L[i].T=0;dlEv(r,dt,ph2?.45:1)}else if(!(a==='whip'||a==='grab'||a==='ink'||a==='file')||fm)for(const l of L)l.T=0;
+ if(!ev&&a==='whip'&&b.lanes)for(let i=b.lanes.length;i<4;i++)L[i].T=0;if(!ev&&a==='grab')L[3].T=0;if(!ev&&a==='file')L[3].T=0;if(a==='ink'&&rc)for(const l of L)if(!(l.n>0))l.T=0;
+ r.sq.T=S;r.tx.T=tx;r.tz.T=clamp(vx*-.07,-.2,.2);
+ b.dM=damp(b.dM||0,melt,km,dt);b.dI=damp(b.dI||0,inf,9,dt);b.dO=damp(b.dO||0,op,6,dt);
+ dlPose(e,dt,b.dI,b.dM,b.dO);dlSp(e,dt);dlPet(r,dt,fm);r.mant.rotation.y=damp(r.mant.rotation.y,fm?0:clamp(Math.atan2(R.x-e.x,-e.z),-.5,.5),3,dt);
+ b.rd=damp(b.rd||1.9,rad,8,dt);b.rs=damp(b.rs||.72,cs,8,dt);for(let k=0;k<8;k++)dlTen(e,k,b.rd+.12*Math.sin(t+k),b.rs);
+ if(Math.random()<dt*(ph2?5:2.4)){const n=rnd(-1.9,1.9);dlBub(e.x+Math.sin(n)*rnd(2.6,3.6),.03,e.z+Math.cos(n)*rnd(2.2,3.2),rnd(.2,.42),0,rnd(.5,1))}}
+/* un lobo si stacca: punto di partenza del brandello (mondo) in WFV */
+function dlBud(e,k){const r=e.r,i=k%4,l=r.L[i];r.mant.updateWorldMatrix(true,false);const q=1.25+Math.max(.3,l.p);WFV.set(l.x*q,l.y*q+.1,l.z*q).applyMatrix4(r.mant.matrixWorld);l.n--;l.p*=.25;l.v=-7;r.sq.v-=1.5;r.tz.v+=l.x*3;r.rp=Math.max(r.rp,.6);dlGobs(WFV.x,WFV.y,WFV.z,4,3,.2);return WFV}
+/* ---------- carne e bolle istanziate ---------- */
+const DLG=[],DLO=[],DLGN=130,DLON=90,DL={fall:null,g:null,o:null,f:null},DLK=[DLC.a,DLC.b,DLC.c],DLB2=[0xd8ff3c,0xff3cac,0x8ad62a,0xd8ff3c];
+function dlIms(){if(DL.g)return;const mk=(m,n)=>{const im=new THREE.InstancedMesh(GEO.dlI||(GEO.dlI=new THREE.IcosahedronGeometry(.5,1)),m,n);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);im.frustumCulled=false;im.count=0;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.instanceColor.setUsage(THREE.DynamicDrawUsage);scene.add(im);return im};
+ DL.g=mk(new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.9,metalness:0,opacity:FLK}),DLGN);DL.o=mk(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0}),DLON);
+ /* colata: striscia di carne continua; aF = fronte, inizio, svanimento, seme; aH = altezza della testa */const V=[],C=[],A=[DLC.a,DLC.b,DLC.c,DLC.d].map(h=>new THREE.Color(h)),NU=8,NS=26;for(let j=0;j<NS;j++)for(let i=0;i<NU;i++){const f=s=>s<.35?s*.62:.217+(s-.35)*1.2046,p=(a,b)=>[a/NU*2-1,0,f(b/NS)],T=[p(i,j),p(i+1,j),p(i,j+1),p(i+1,j),p(i+1,j+1),p(i,j+1)];for(let q=0;q<2;q++){const e=i===0||i===NU-1,m=(i*5+j*7+q*4)%13,cl=e?A[2]:m<2?A[3]:m<6?A[0]:A[1];for(let k=0;k<3;k++){V.push(...T[q*3+k]);C.push(cl.r,cl.g,cl.b)}}}
+ const BHWV=BHW.toFixed(2),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();const aF=new THREE.InstancedBufferAttribute(new Float32Array(32),4),aH=new THREE.InstancedBufferAttribute(new Float32Array(8),1);aF.setUsage(THREE.DynamicDrawUsage);aH.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aF',aF);g.setAttribute('aH',aH);
+ const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.85,metalness:0,opacity:FLK,side:THREE.DoubleSide});m.onBeforeCompile=s=>{s.uniforms.uT=DLU.uT;s.vertexShader='uniform float uT;attribute vec4 aF;attribute float aH;\n'+s.vertexShader.replace('#include <begin_vertex>',`float dl=max(0.,aF.x+.5-aF.y),d=position.z*dl,z=aF.x+.5-d,px=position.x;
+   /* fronte frastagliato e largo quanto la corsia: un'onda bassa che si frange, mai una lingua a punta */
+   float of=.42+.26*sin(px*3.3+aF.w)+.2*sin(px*7.7-aF.w*2.+uT*3.)+.25*px*px,q=max(0.,d-of),lp=.5*sin(z*2.1+aF.w)+.4*sin(z*3.7-aF.w*2.+px*3.2)+.34*sin(z*1.3+px*4.1+uT*2.6),cr=aH*exp(-(q-.75)*(q-.75)*1.7)*(1.+.3*sin(px*4.+aF.w*3.+uT*4.)),ns=smoothstep(0.,.22,q);
+   float wd=${BHWV}*(1.02+.1*sin(z*2.7+aF.w*3.+sign(px))+.07*sin(z*6.1+uT*3.))*(1.+.45*smoothstep(-9.,-13.5,z))*(1.-.5*aF.z);
+   float pr=1.-px*px*px*px,h=(.17+.09*lp+1.05*cr)*pr*ns*(1.-aF.z);vec3 transformed=vec3(px*wd,h+.02-.12*aF.z,min(z,aF.x+.5-of)+cr*pr*.5*smoothstep(.35,1.,h));`)};
+ const f=DL.f=new THREE.InstancedMesh(g,m,8);f.frustumCulled=false;f.count=0;f.receiveShadow=true;f.instanceMatrix.setUsage(THREE.DynamicDrawUsage);f.userData={aF,aH};scene.add(f)}
+/* schizzi di carne: volano, si spiaccicano a terra e si asciugano */
+function dlGobs(x,y,z,n,v,s){if(!SV.fx)n=Math.ceil(n*.55);for(let i=0;i<n&&DLG.length<DLGN;i++){const a=rnd(0,6.28),w=rnd(.3,1)*v;DLG.push({m:0,x,y,z,vx:Math.cos(a)*w,vy:rnd(.5,1.25)*v,vz:Math.sin(a)*w,s:s*rnd(.6,1.3),t:0,l:rnd(.7,1.4),c:pick(DLK),f:0,r:a,b:0})}if(SV.fx)for(let i=0;i<n;i++)SG.add({x,y,z,vx:rnd(-v,v)*.8,vy:rnd(.4,1.2)*v,vz:rnd(-v,v)*.8,g:13,life:rnd(.35,.6),s0:.09,s1:.02,c:CC(Math.random()<.6?0xd8ff3c:0xff3cac),k:.9,scroll:0})}
+/* sacca: si gonfia da terra, pulsa e scoppia; h = quanto e' alta. Chi la crea puo' spostarla (o.x, o.z) */
+function dlSac(x,z,s,delay,life,h,q){const o={m:1,x,y:0,z,s,t:-(delay||0),l:life,h:h||1,c:pick(DLK),r:rnd(0,6.28),q:q||0,b:1};if(DLG.length<DLGN)DLG.push(o);return o}
+function dlBub(x,y,z,s,delay,life){if(DLO.length<DLON)DLO.push({x,y,z,s,t:-(delay||0),l:life||.7,c:pick(DLB2)})}
+function dlImTick(dt){if(!DL.g)return;let n=0;
+ for(let i=DLG.length-1;i>=0;i--){const o=DLG[i];o.t+=dt;if(o.t<0)continue;let sx,sy,y=o.y,ry=o.r;
+  if(o.m){const u=o.t/o.l;if(u>=1){DLG.splice(i,1);if(o.q)dlGobs(o.x,.4*o.s,o.z,o.q,3.6,o.s*.3);continue}const g=E.outB(Math.min(1,o.t/.28))*(.62+.38*u)*(1+.07*Math.sin(o.t*(14+22*u)));sx=o.s*g*(1-.1*u);sy=o.s*g*o.h;y=sy*.22}
+  else{if(!o.f){o.vy-=17*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;if(o.y<=.06&&o.vy<0){o.f=o.t;o.y=.05}const st=Math.min(.7,Math.hypot(o.vx,o.vy,o.vz)*.05);sx=o.s*(1-st*.4);sy=o.s*(1+st);y=o.y}else{const u=(o.t-o.f)/o.l;if(u>=1){DLG.splice(i,1);continue}const k=1-E.inC(u);sx=o.s*(1.2+.9*E.outC(Math.min(1,u*5)))*(.5+.5*k);sy=o.s*.22*k;y=.03}}
+  if(n<DLGN){dummy.position.set(o.x,y,o.z);dummy.rotation.set(0,ry,0);dummy.scale.set(Math.max(.001,sx),Math.max(.001,sy),Math.max(.001,sx));dummy.updateMatrix();DL.g.setMatrixAt(n,dummy.matrix);DL.g.setColorAt(n,CC(o.c));n++}}
+ if(n||DL.g.count){DL.g.count=n;DL.g.instanceMatrix.needsUpdate=DL.g.instanceColor.needsUpdate=true}n=0;
+ for(let i=DLO.length-1;i>=0;i--){const o=DLO[i];o.t+=dt;if(o.t<0)continue;const u=o.t/o.l;if(u>=1){DLO.splice(i,1);if(o.s>.3&&SV.fx)for(let j=0;j<3;j++)SG.add({x:o.x,y:o.y+o.s*.5,z:o.z,vx:rnd(-1.8,1.8),vy:rnd(1,3),vz:rnd(-1.8,1.8),g:11,life:.35,s0:.07,s1:0,c:CC(o.c),k:1,scroll:0});continue}
+  const k=o.s*(u<.85?Math.sin(u/.85*1.57):1+(u-.85)*2.6);dummy.position.set(o.x,o.y+k*.32,o.z);dummy.rotation.set(0,0,0);dummy.scale.set(k,k*(1+.12*Math.sin(o.t*18)),k);dummy.updateMatrix();DL.o.setMatrixAt(n,dummy.matrix);DL.o.setColorAt(n,CC(o.c));n++}
+ if(n||DL.o.count){DL.o.count=n;DL.o.instanceMatrix.needsUpdate=DL.o.instanceColor.needsUpdate=true}}
 /* --- allagamento: la massa corre lungo la corsia, travolge e lascia uno strato appiccicoso --- */
-const DLF=[],DLN=10;
-function dlfMk(){const g=new THREE.Group(),s=[];for(let i=0;i<DLN;i++){const q=dlPud(),m=P('sph',i%3===1?MS(i%2?0xff3cac:0xd8ff3c):FLM(i%2?DLC.a:DLC.b),i%3===1?.36:.8,.34,i%3===1?.36:.9,i%3===1?(i%2?.45:-.45):(i%3-1)*.35,.1,0,q);q.userData.m=m;g.add(q);s.push(q)}const h=new THREE.Group();g.add(h);P('sph',FLM(DLC.a),1.55,1.25,1.5,0,.25,0,h);P('sph',FLM(DLC.b),1.1,.8,1,.45,.2,.45,h);P('sph',MS(0xd8ff3c),.5,.5,.5,-.4,.65,.4,h);g.userData.s=s;g.userData.h=h;return g}
-function dlFlow(x,e,d,delay){DLF.push({x,z0:e.z+1.4,t:-delay,d,m:null,hit:0,st:0})}
-/* --- contagio: una macchia sotto il rover si gonfia e scoppia, poi ne nasce un'altra dove sei andato --- */
+const DLF=[];
+function dlFlow(x,e,d,delay){dlIms();DLF.push({x,z0:e.z+1.4,t:-delay,d,hit:0,st:0,s:rnd(0,6.28),on:0,bz:0})}
+/* --- contagio: una gobba corre sotto la strada dal corpo di Dilago fino al rover, attorno al punto segnato crescono pustole che si chiudono a corona e scoppiano; la gobba riparte verso dove sei andato --- */
 const DLS=[];
-function dlsMk(){const g=dlPud(),q=new THREE.Group();g.add(q);P('sph',MS(0xff3cac),1,.8,1,0,.1,0,q);P('sph',MS(0xd8ff3c),.5,.5,.5,.12,.42,.15,q);P('sph',MS(0x8ad62a),.6,.4,.5,-.38,.05,.2,q);g.userData.q=q;return g}
-function dlSpot(x,n,d,pre){DLS.push({x,z:-.4,n,d,pre,t:0,m:null,w:null,hit:0})}
-function dlTick(dt){
- for(let i=DLF.length-1;i>=0;i--){const o=DLF[i];o.t+=dt;if(o.t<0)continue;if(!o.m){o.m=get('dlflow',dlfMk);SND.es('h_goo',o.x,-6)}
-  const u=sat(o.t/.46),fr=lerp(o.z0,1.6,u*u*(1.6-.6*u)),L=1.6-o.z0,out=sat((o.t-1.5)/.5),h=o.m.userData.h;h.visible=u<1||o.t<.62;h.position.set(o.x+Math.sin(o.t*22)*.08,0,fr);h.scale.set(1+.12*Math.sin(o.t*30),(u<1?1:1-(o.t-.46)/.16)*(1+.2*Math.sin(o.t*26)),1.1);
-  o.m.userData.s.forEach((q,j)=>{const z=o.z0+(j+.5)/DLN*L,k=sat((fr-z)/1.4)*(1-out);q.visible=k>.01;q.position.set(o.x,.05+j*.004,z);q.rotation.y=j*1.7;q.scale.set(1.62*k,1,L/DLN*2.1*k);q.userData.m.scale.y=.34*(1+.4*Math.sin(o.t*7+j*1.9))*k});
-  if(u<1&&SV.fx&&Math.random()<dt*50)SG.add({x:o.x+rnd(-.7,.7),y:.5,z:fr,vx:rnd(-2,2),vy:rnd(2,5),vz:rnd(0,3),g:13,life:.5,s0:.1,s1:.02,c:CC(Math.random()<.6?0xff3cac:0xd8ff3c),k:.9,scroll:0});
-  if(!o.hit&&fr>-.9){o.hit=1;shake(.26);fovKick=2;SND.boom(o.x,-1,.6,false);HAPT.play([18,30,12]);if(!dying&&Math.abs(R.x-o.x)<BHW&&hurt(o.d.dmg*.9,false)>0)stApply('visco',1.8)}
+function dlSpot(x,n,d,pre,fr){dlIms();DLS.push({x,z:-.4,n,d,pre,t:0,m:null,w:null,hit:0,fx:fr?fr[0]:x,fz:fr?fr[1]:-.4,g:null,p:null})}
+function dlTick(dt){if(DL.fall)dlFall(dt);dlImTick(dt);let n=0;const FI=DL.f;
+ for(let i=DLF.length-1;i>=0;i--){const o=DLF[i];o.t+=dt;if(o.t<0)continue;if(!o.on){o.on=1;SND.es('h_goo',o.x,-6);o.bz=o.z0}
+  const u=sat(o.t/.46),fr=lerp(o.z0,1.6,u*u*(1.6-.6*u)),out=sat((o.t-1.5)/.5);
+  if(n<8){dummy.position.set(o.x,0,0);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();FI.setMatrixAt(n,dummy.matrix);FI.userData.aF.setXYZW(n,fr+(u<1?0:.9*E.outC(sat((o.t-.46)/.3))),o.z0-.9,E.ioC(out),o.s);FI.userData.aH.setX(n,u<1?Math.min(1,o.t/.12)*(1+.12*Math.sin(o.t*40)):Math.max(0,1-(o.t-.46)/.2));n++}
+  while(o.bz<fr-1.6){o.bz+=rnd(.45,.95);dlBub(o.x+rnd(-.55,.55),.28,o.bz,rnd(.24,.6),rnd(0,.4),rnd(.6,1.1))}
+  if(u<1&&Math.random()<dt*34)dlGobs(o.x+rnd(-.5,.5),1.2,fr,1,4,.2);
+  if(!o.hit&&fr>-.9){o.hit=1;shake(.26);fovKick=2;SND.boom(o.x,-1,.6,false);HAPT.play([18,30,12]);dlGobs(o.x,.8,.2,9,5,.26);if(!dying&&Math.abs(R.x-o.x)<BHW&&hurt(o.d.dmg*.9,false)>0)stApply('visco',1.8)}
   else if(o.hit&&!o.st&&o.t<1.5&&!dying&&Math.abs(R.x-o.x)<.7){o.st=1;stApply('visco',.9)}
-  if(out>=1){put('dlflow',o.m);DLF.splice(i,1)}}
- for(let i=DLS.length-1;i>=0;i--){const o=DLS[i];o.t+=dt;if(!o.m){o.m=get('dlspot',dlsMk);o.m.position.set(o.x,.015,o.z);o.w=get('vgring',()=>{const r=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false}));r.rotation.x=Math.PI/2;return r});o.w.position.set(o.x,.06,o.z);o.w.scale.set(2.2,2.2,.5);SND.es('lock',o.x,o.z)}
-  const u=sat(o.t/o.pre),q=o.m.userData.q,out=sat((o.t-o.pre-.25)/.5),k=(.35+.65*u)*(1-out);o.m.scale.set(2.2*k,1,2.2*k);const sw=o.hit?Math.max(.01,1-(o.t-o.pre)/.1):u*u*(1+.16*Math.sin(o.t*(18+22*u)));q.scale.set(.42*sw,1.25*sw,.42*sw);q.visible=sw>.02;
+  if(out>=1)DLF.splice(i,1)}
+ if(FI&&(n||FI.count)){FI.count=n;FI.instanceMatrix.needsUpdate=FI.userData.aF.needsUpdate=FI.userData.aH.needsUpdate=true}
+ for(let i=DLS.length-1;i>=0;i--){const o=DLS[i];o.t+=dt;if(!o.w){o.w=get('vgring',()=>{const r=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false}));r.rotation.x=Math.PI/2;return r});o.w.position.set(o.x,.06,o.z);o.w.scale.set(2.2,2.2,.5);SND.es('lock',o.x,o.z);o.g=dlSac(o.fx,o.fz,1.15,0,o.pre*.5+.05,.8);o.g.s=1.7;o.tr=0}
+  const u=sat(o.t/o.pre),mv=E.ioC(sat(o.t/(o.pre*.46)));if(o.g){o.g.x=lerp(o.fx,o.x,mv)+Math.sin(o.t*20)*.12;o.g.z=lerp(o.fz,o.z,mv);o.tr-=dt;if(mv<1&&o.tr<=0){o.tr=.035;dlSac(o.g.x+rnd(-.2,.2),o.g.z,rnd(.8,1.25),0,.42,.45);if(Math.random()<.6)dlBub(o.g.x+rnd(-.5,.5),.06,o.g.z,rnd(.15,.34),.05,.4)}}
+  if(!o.p&&o.t>o.pre*.34){o.p=1;const L=o.pre-o.t;for(let k=0;k<8;k++){const a=k*.785+.2,bk=Math.sin(a)<0;dlSac(o.x+Math.cos(a)*1.02,o.z+Math.sin(a)*.86,bk?.92:.72,k*.018,L-k*.018,bk?1.6:.85,2);dlBub(o.x+Math.cos(a)*.98,bk?.62:.28,o.z+Math.sin(a)*.82,bk?.46:.34,.05+k*.018,L-.05-k*.018)}}
   o.w.visible=!o.hit;o.w.material.opacity=.35+.4*Math.abs(Math.sin(o.t*14));
-  if(!o.hit&&o.t>=o.pre){o.hit=1;shake(.2);SND.es('h_goo',o.x,o.z);eFlash(o.x,.5,o.z,0xff3cac,2.2,.16);for(let j=0;j<(SV.fx?16:8);j++)SG.add({x:o.x,y:.5,z:o.z,vx:rnd(-4,4),vy:rnd(2,6),vz:rnd(-3,3),g:13,life:rnd(.4,.7),s0:.12,s1:.03,c:CC(Math.random()<.6?0xff3cac:0xd8ff3c),k:1,scroll:0});
+  if(!o.hit&&o.t>=o.pre){o.hit=1;shake(.2);SND.es('h_goo',o.x,o.z);eFlash(o.x,.5,o.z,0xff3cac,2.2,.16);fx.ring(o.x,.06,o.z,0xd8ff3c,2.4,.35);dlGobs(o.x,.6,o.z,11,5.4,.3);
    if(!dying&&Math.abs(R.x-o.x)<1.05&&hurt(o.d.dmg*.55,false)>0)stApply('veleno',2.2,{dps:o.d.dmg*.05});
-   if(o.n>1&&AR.boss){const dx=clamp(R.x-o.x,-1.9,1.9);dlSpot(clamp(Math.abs(dx)<.5?R.x:o.x+dx,-XMAX,XMAX),o.n-1,o.d,Math.max(.5,o.pre*.92))}}
-  if(out>=1){put('dlspot',o.m);put('vgring',o.w);DLS.splice(i,1)}}}
-function dlClear(){for(const o of DLF)if(o.m)put('dlflow',o.m);for(const o of DLS){if(o.m)put('dlspot',o.m);if(o.w)put('vgring',o.w)}DLF.length=DLS.length=0}
-/* morte: scoppia come un frutto marcio, schizzi ovunque e una macchia che resta */
-function dlDie(e){for(let i=0;i<(SV.fx?70:36);i++){const a=rnd(0,6.28),v=rnd(3,11);SG.add({x:e.x+Math.cos(a),y:rnd(.6,3.4),z:e.z+Math.sin(a),vx:Math.cos(a)*v,vy:rnd(3,9),vz:Math.sin(a)*v*.8,g:13,life:rnd(.8,1.5),s0:rnd(.12,.3),s1:.03,c:CC(pick([0xff3cac,0xff3cac,0xd8ff3c,0x8ad62a,0xff8ad0])),k:1,scroll:0})}fx.ring(e.x,.06,e.z,0xff3cac,9,.9);fx.ring(e.x,.06,e.z,0xd8ff3c,6,.7)}
+   if(o.n>1&&AR.boss){const dx=clamp(R.x-o.x,-1.9,1.9);dlSpot(clamp(Math.abs(dx)<.5?R.x:o.x+dx,-XMAX,XMAX),o.n-1,o.d,Math.max(.5,o.pre*.92),[o.x,o.z])}}
+  if(o.hit){put('vgring',o.w);DLS.splice(i,1)}}}
+function dlClear(){for(const o of DLS)if(o.w)put('vgring',o.w);DLF.length=DLS.length=DLG.length=DLO.length=0;if(DL.g){DL.g.count=DL.o.count=DL.f.count=0}}
+/* morte: si gonfia oltre misura, le bolle premono da tutte le parti, scoppia, le colonie saltano una alla volta e quel che resta si affloscia e si asciuga. Niente fuoco */
+function dlDie(e){DL.fall={e,t:0,s:0,x:e.x,z:e.z,k:0,bt:0}}
+function dlFall(dt){const F=DL.fall,e=F.e,r=e.r,m=e.m,T0=.42;F.t+=dt;e.t+=dt;const t=F.t;if(t>3.3){dlFallEnd();return}dlIms();if(m.parent!==scene)scene.add(m);m.visible=true;m.scale.setScalar(1);m.position.set(F.x,0,F.z);r.mant.visible=true;dlPet(r,dt,false);
+ if(t<T0){const k=t/T0;r.sq.T=1.1+.25*k;r.L.forEach((l,i)=>dlLb(r,i,Math.sin(i*1.7+t*9),.5+.4*Math.sin(i*2.6),Math.cos(i*1.7+t*9),.3+.9*k));r.rp=1.1;dlPose(e,dt,.15+.75*k,0,.9*k);dlSp(e,dt);r.ten.forEach((q,j)=>dlTen(e,j,1.9+.5*k,.72+.3*k))}
+ else{if(!F.s){F.s=1;dlGobs(F.x,1.8,F.z+.4,46,8.5,.5);for(let k=0;k<22;k++){const a=rnd(0,6.28),d=rnd(1,5);dlBub(F.x+Math.cos(a)*d,.05,F.z+Math.sin(a)*d*.8,rnd(.3,.9),rnd(.05,.9),rnd(.4,.9))}fx.ring(F.x,.06,F.z,0xd8ff3c,9,.8);fx.ring(F.x,1.6,F.z,0xff3cac,6,.5);SND.es('h_goo',F.x,F.z);shake(.5);fovKick=4;for(const l of r.L){l.T=0;l.p=0;l.v=0}r.sq.v=-8}
+  const v=t-T0,fl=E.outC(sat(v/.8)),dr=E.ioC(sat((v-1.4)/1.3));r.sq.T=lerp(1,.6,fl);dlPose(e,dt,-.28*fl,.8*fl,.9*(1-fl));dlSp(e,dt);r.mant.scale.x*=1-.75*dr;r.mant.scale.z*=1-.75*dr;r.mant.scale.y*=Math.max(.02,1-.95*dr);r.pud.scale.x*=1+.35*fl-.95*dr;r.pud.scale.z*=1+.35*fl-.95*dr;r.pud.scale.x=Math.max(.01,r.pud.scale.x);r.pud.scale.z=Math.max(.01,r.pud.scale.z);
+  while(F.k<8&&v>.25+F.k*.13){const q=r.ten[(F.k*3)%8].g;q.visible=false;dlGobs(F.x+q.position.x,.5,F.z+q.position.z,5,4.5,.26);SND.es('h_goo',F.x,F.z);F.k++}
+  r.ten.forEach((q,j)=>{if(q.g.visible)dlTen(e,j,2.2,.8+.35*Math.max(0,Math.sin(e.t*16+j)))});if(Math.random()<dt*9*(1-dr)){const a=rnd(0,6.28);dlBub(F.x+Math.cos(a)*rnd(0,3),.15,F.z+Math.sin(a)*rnd(0,2.4),rnd(.25,.6),0,rnd(.4,.8))}}}
+function dlFallEnd(){const F=DL.fall;if(!F)return;DL.fall=null;const r=F.e.r,m=F.e.m;if(m.parent===scene)scene.remove(m);m.visible=false;r.mant.scale.setScalar(1);r.mant.position.y=1.15;r.mant.rotation.set(0,0,0);r.sq.p=1;r.sq.v=0;r.tx.p=r.tx.v=r.tz.p=r.tz.v=r.rp=0;r.fu=0;r.hpL=r.lx=null;for(const q of r.ten)q.g.visible=true;for(const l of r.L){l.p=l.v=l.T=l.n=0;l.b.visible=false}r.pt.g=0;r.pt.im.visible=false}
 /*DL_CODE_END*/
 /*CN_DATA*/
 
@@ -4754,18 +4837,18 @@ const ES={
   hit(s,ok){eFlash(s.x,.8,0,0xbff8e8,1.4,.15);sgSpark(s.x,.8,0,0xd8fff0,7,4);fx.ring(s.x,.06,0,0xbff8e8,1.4,.35);SND.es('h_splash',s.x,0);if(ok)stApply('buio',1.1)}},
  /* Dilago: baccello spinoso sputato dalla massa, gira su se stesso; chi viene colpito si ritrova le spine nella scocca */
  baccello:{sc:1.05,n:'Baccello spinoso',d:'Baccelli irti di spine sputati dalla massa: si piantano nella scocca e continuano a far male.',c:0xff3cac,
-  mk(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);P('sph',GLE(0x8ad62a),.3,.42,.3,0,0,0,c);P('sph',MS(0x2a3a20),.34,.18,.34,0,-.06,0,c);for(let i=0;i<6;i++){const a=i*1.047;P('cone',GLE(0xff3cac),.07,.22,.07,Math.cos(a)*.17,.05,Math.sin(a)*.17,c).rotation.set(Math.sin(a)*1.3,0,-Math.cos(a)*1.3)}
-   esRim(g,.5);g.userData.c=c;g.userData.h=esHalo(g,0xff3cac,.3,.5,.5,.5,0,0,0,.8);return g},
+  mk(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);/* 4.11.0: grumo di carne irto di spine, una bolla in coda (prima, con la fascia scura, sembrava un occhio) */P('dode',FLM(DLC.a),.4,.4,.52,0,0,0,c);P('dode',FLM(DLC.b),.26,.26,.3,.08,.1,.14,c);for(let i=0;i<9;i++){const a=i*2.4,y=1-(i+.5)/4.5,q=Math.sqrt(1-y*y),h=new THREE.Group();h.rotation.set(Math.acos(y),0,0);h.rotation.order='YXZ';h.rotation.y=a;c.add(h);P('cone',GLE(0xff3cac),.09,.26,.09,0,.27,0,h)}P('sph',GLE(0xd8ff3c),.2,.2,.2,0,.04,-.28,c);
+   g.userData.c=c;g.userData.h=esHalo(g,0xff3cac,.3,.5,.5,.5,0,0,0,.8);return g},
   init(s){s.rs=rnd(6,10)},mv(s,dt){if(s.y>1)s.y=damp(s.y,.85,1.2,dt)},
-  an(s,dt){s.m.userData.c.rotation.y+=dt*s.rs;s.m.userData.c.rotation.x=Math.sin(s.t*9)*.4},
+  an(s,dt){s.m.userData.c.rotation.z+=dt*s.rs;s.m.userData.c.rotation.x=Math.sin(s.t*9)*.3},
   tr(s,dt){if(Math.random()<dt*esRate(8))SG.add({x:s.x,y:s.y,z:s.z-.2,vx:0,vy:-.3,vz:0,life:.35,s0:.05,s1:0,c:CC(Math.random()<.5?0xff3cac:0x8ad62a),k:.9,scroll:0})},
   hit(s,ok){eFlash(s.x,.8,0,0xff3cac,1.2,.12);sgSpark(s.x,.8,0,0x8ad62a,7,4);SND.es('h_prick',s.x,0);if(ok)stApply('spine',2.4,{dps:s.dmg*.05})}},
  /* Dilago: pezzo vivo che si stacca dalla massa; dove cade lascia una pozza corrosiva */
  inchiostro:{n:'Brandello vivo',d:'Dilago si divide e lancia pezzi di sé: dove cadono resta una pozza che corrode la corazza.',c:0x8ad62a,lobT:1,ex:1,
-  mk(){const g=new THREE.Group();P('sph',MS(0xff3cac),.46,.4,.46,0,0,0,g);P('sph',MS(0x4a1236),.24,.22,.24,-.16,.08,.08,g);P('sph',GLE(0xd8ff3c),.2,.2,.2,.1,.1,.14,g);esRim(g,.6);g.userData.h=esHalo(g,0x8ad62a,.35,.6,.6,.6,0,0,0);return g},
-  an(s,dt){const k=1+.15*Math.sin(s.t*16);s.m.scale.set(k,1/k,k)},
-  tr(s,dt){if(Math.random()<dt*esRate(12))fx.smoke(s.x,s.y,s.z,0x1a2a12,1,.35,{vy:-.2,life:.5,scroll:0})},
-  land(s,hit){eFlash(s.x,.3,s.z,0x8ad62a,2,.2);for(let i=0;i<10;i++)fx.smoke(s.x+rnd(-.6,.6),.25,s.z+rnd(-.6,.6),0x1a2a12,1,.7,{vy:rnd(.5,1.5),life:.8,scroll:1});SND.es('h_acid',s.x,s.z);if(hit)stApply('acido',1.6,{ammo:5});esZone('acido',s.x,s.z,1,3.4,s.dmg)}},
+  mk(){const g=new THREE.Group();P('sph',FLM(DLC.a),.62,.54,.62,0,0,0,g);P('sph',FLM(DLC.b),.38,.34,.4,.18,.12,.1,g);P('sph',FLM(DLC.c),.3,.28,.46,-.14,-.06,-.32,g);P('sph',FLM(DLC.c),.18,.18,.24,-.04,.02,-.6,g);P('sph',GLE(0xd8ff3c),.26,.26,.26,-.1,.2,.18,g);P('sph',GLE(0xff3cac),.16,.16,.16,.2,-.04,.3,g);g.userData.h=esHalo(g,0x8ad62a,.35,.6,.6,.6,0,0,0);return g},
+  an(s,dt){const k=1+.14*Math.sin(s.t*16),u=s.T?Math.min(1,s.t/s.T):.5;s.m.scale.set(1.15*k,1.15/k,1.25);s.m.rotation.set((u-.5)*1.5,0,s.t*3)},
+  tr(s,dt){if(DL.g&&Math.random()<dt*esRate(12))dlGobs(s.x,s.y,s.z,1,.8,.15)},
+  land(s,hit){eFlash(s.x,.3,s.z,0x8ad62a,2,.2);dlIms();dlGobs(s.x,.3,s.z,9,4.6,.3);for(let i=0;i<9;i++)dlBub(s.x+rnd(-.75,.75),.03,s.z+rnd(-.6,.6),rnd(.2,.48),rnd(0,2.4),rnd(.4,.8));SND.es('h_acid',s.x,s.z);if(hit)stApply('acido',1.6,{ammo:5});esZone('acido',s.x,s.z,1,3.4,s.dmg)}},
  /* Fameterna: rottami sputati dalla trivella, ruotano su se stessi con i bordi ancora roventi; spingono un po' il rover */
  ferraglia:{sc:1.1,n:'Ferraglia rovente',d:'Pezzi di lamiera e bulloni tritati dalla trivella e sputati ancora roventi: colpiscono duro e ti spostano di lato.',c:0xff6a00,
   mk(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);P('box',MS(0x5a2a12),.42,.07,.3,0,0,0,c).rotation.z=.3;P('box',MS(0x2b2f36),.16,.16,.16,.08,.05,.05,c);P('box',GLE(0xff6a00),.44,.04,.06,0,.02,.15,c);P('cyl6',MS(0x2b2f36),.07,.3,.07,-.1,.06,-.05,c).rotation.x=1.2;
@@ -6334,7 +6417,7 @@ function bxvStep(d){if(!BXV.ok||!BXV.m)return;BXV.t+=d;
    if(au>0)BXV.pitch=damp(BXV.pitch,BXV.P0,1.2,d)}}
  if(BXV.frz){BXV.yaw=BXV.frz.y;BXV.pitch=BXV.frz.p}
  const e=BXV.e,r=e.r;e.t+=d;e.chg=Math.pow(Math.max(0,Math.sin(BXV.t*1.3)),4);let yy=0;
- if(BXV.s)yy=BXV.s.an(e,d,0,2.5);else if(r.dlB)dlPose(e,d,.12*Math.sin(BXV.t*.9),0,sat(Math.sin(BXV.t*.55)*2-.6)),r.ten.forEach((q,k)=>dlTen(e,k,1.9,.72));else if(r.cdm)cdIdle(e,d);else if(r.rvG)cnIdle(e,d);/* Caldera: animato anche qui */else yy=Math.sin(BXV.t*2)*.08;
+ if(BXV.s)yy=BXV.s.an(e,d,0,2.5);else if(r.dlB)dlIdle(e,d);else if(r.cdm)cdIdle(e,d);else if(r.rvG)cnIdle(e,d);/* Caldera: animato anche qui */else yy=Math.sin(BXV.t*2)*.08;
  
  BXV.m.position.y=BXV.oy+yy;BXV.piv.rotation.y=BXV.yaw;BXV.turn.rotation.y=BXV.yaw;BXV.ring.scale.setScalar(1+.04*Math.sin(BXV.t*3));
  bxCamAt(BXV.cam,BXV.pitch,BXV.f.ty);
@@ -7625,8 +7708,8 @@ function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],mx=e.x,my=e.y+(d.my||2),mz=e.
  else if(b.atk==='heart'){/* il nucleo spento pulsa: a ogni colpo un'onda e pozze di buio davanti al rover */const N=b.ph>1?4:3;for(let k=0;k<N;k++)b.q.push({t:k*.55,f:()=>{if(e.dead)return;b.hbt=1;const w=e.r.core.matrixWorld.elements;fx.ring(w[12],.2,w[14],0xb8b0ff,6,.6);eFlash(w[12],w[13],w[14],0xb8b0ff,3,.2);shake(.18);SND.ar('bossSlam3',e.x);HAPT.play([20,40,12]);
    for(let j=0;j<2;j++){const x=j?R.x:LANES[rint(0,4)],z=rnd(-6,-2.5);esZone('ombra',x,z,.95,3.2,d.dmg*.4);for(let q=0;q<6;q++)SG.add({x,y:.3,z,vx:rnd(-2,2),vy:rnd(2,4),vz:rnd(-1,1),g:10,life:.6,s0:.08,s1:0,c:CC(0xd8d2ff),k:1.2,scroll:0})}}});b.tt=N*.55+.5}
  else if(b.atk==='whip'){/* Dilago: si scioglie e allaga le corsie segnate, fino al rover */arWarnHide();b.lanes.forEach((x,i)=>dlFlow(x,e,d,i*.14));e.pu=1.2;b.tt=1.25;SND.ar('bossSlam2',e.x)}
- else if(b.atk==='grab'){/* contagio: macchie che inseguono il rover una dopo l'altra */const n=b.ph>1?5:3,pre=b.ph>1?.66:.8;dlSpot(R.x,n,d,pre);b.tt=n*pre*.95+.3}
- else if(b.atk==='ink'){/* si divide: pezzi vivi lanciati ad arco sulle corsie, dove cadono resta una pozza */const n=b.ph>1?6:4,w=e.r.siph.matrixWorld.elements;for(let k=0;k<n;k++)b.q.push({t:k*.13,f:()=>{if(e.dead)return;const s2=esFire('inchiostro',w[12]+rnd(-.8,.8),w[13],w[14]+.3,{dmg:d.dmg*.55});esLob(s2,k===0?R.x:rnd(-XMAX,XMAX),rnd(-2.5,.5),1.05,3.6);eFlash(w[12],w[13],w[14],0xff3cac,1.2,.12);fx.smoke(w[12],w[13],w[14],0x4a1236,2,.5,{vy:1,life:.6,scroll:0})}});SND.ar('bossShot',e.x);b.tt=1.3}
+ else if(b.atk==='grab'){/* contagio: macchie che inseguono il rover una dopo l'altra */const n=b.ph>1?5:3,pre=b.ph>1?.66:.8;dlSpot(R.x,n,d,pre,[e.x,e.z+3]);b.tt=n*pre*.95+.3}
+ else if(b.atk==='ink'){/* si divide: pezzi vivi lanciati ad arco sulle corsie, dove cadono resta una pozza */const n=b.ph>1?6:4,o=[2,3,0,1,2,3];for(let k=0;k<n;k++)b.q.push({t:k*.13,f:()=>{if(e.dead)return;const w=dlBud(e,o[k]),wx=w.x,wy=w.y,wz=w.z,s2=esFire('inchiostro',wx,wy,wz,{dmg:d.dmg*.55});esLob(s2,k===0?R.x:rnd(-XMAX,XMAX),rnd(-2.5,.5),1.05,3.6);eFlash(wx,wy,wz,0xff3cac,1.2,.12)}});SND.ar('bossShot',e.x);b.tt=1.3}
  else if(b.atk==='grind'){/* Fameterna: aspira (il rover viene tirato verso la sua corsia) e sputa ferraglia tritata, vedi bsBeh */b.grind=b.ph>1?2.6:2.1;b.gT=.25;e.pu=1;SND.ar('bossCharge',e.x,b.grind);b.tt=b.grind+.4}
  else if(b.atk==='burrow'){/* Fameterna: si inabissa, una gobba di sabbia corre lungo la corsia e alla fine erutta la trivella (wormTick) */const T=b.ph>1?1.05:1.3,gap=.35;b.sub=1;e.inv=true;
   b.lanes.forEach((x,i)=>wormMound(x,e.z+2.5,T,i*gap,d));const end=T+(b.lanes.length-1)*gap+1;b.q.push({t:end,f:()=>{b.sub=0;e.inv=false;shake(.4);fovKick=2.5;SND.ar('bossRise',e.x);fx.ring(e.x,.06,e.z,0xffb000,5.5,.55);for(let k=0;k<12;k++){const a=k*.524;fx.smoke(e.x+Math.cos(a)*1.4,.3,e.z+Math.sin(a)*1.2,PL.dust,1,1.5,{vx:Math.cos(a)*2.4,vz:Math.sin(a)*2.4,vy:rnd(.8,2),scroll:0})}}});b.tt=end+.5;SND.ar('bossSlam0',e.x)}
@@ -7640,7 +7723,7 @@ function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],mx=e.x,my=e.y+(d.my||2),mz=e.
   for(let w=0;w<W;w++)b.q.push({t:w*.5,f:()=>{if(e.dead)return;const n=15,off=(w%2)*.5;for(let k=0;k<n;k++){const a=((k+off)/(n-.5)-.5)*2.5;bsShot(d,e.x+Math.sin(a)*1.4,my,mz+Math.cos(a)*.4,Math.sin(a)*8.5,Math.cos(a)*8.5,d.dmg*.5,0)}
    eFlash(e.x,my,mz,0xb0001a,3,.25);fx.ring(e.x,my,e.z,0x8a0010,6,.6);SND.ar('bossShot',e.x);shake(.15)}});e.pu=1.4;b.tt=W*.5+.6}
  else bsSummon(e,(b.ph>1?4:3)+(bsHas(b,'evocatore')?1:0))}
-function bsSummon(e,n){const B=BOSS[e.bs.pl];for(let k=0;k<n;k++){const x=clamp(e.x+(k-(n-1)/2)*1.8,-XMAX,XMAX),z=e.z+2.5,t=B.minion[k%2];if(e.bs.pl===1){/* escono da un blocco di ghiaccio che si spacca */cnSpike(x,z,1.5,0,.3+k*.12);cnSpike(x+.4,z+.2,.9,.05,.3+k*.12);cnSpike(x-.4,z+.1,1,.08,.3+k*.12)}else fx.portal(x,1.1,z,ARACC[e.bs.pl],.6);
+function bsSummon(e,n){const B=BOSS[e.bs.pl];for(let k=0;k<n;k++){const x=clamp(e.x+(k-(n-1)/2)*1.8,-XMAX,XMAX),z=e.z+2.5,t=B.minion[k%2];if(e.bs.pl===1){/* escono da un blocco di ghiaccio che si spacca */cnSpike(x,z,1.5,0,.3+k*.12);cnSpike(x+.4,z+.2,.9,.05,.3+k*.12);cnSpike(x-.4,z+.1,1,.08,.3+k*.12)}else if(e.bs.pl===2){/* nascono da sacche che scoppiano */const l=.35+k*.12;dlIms();dlSac(x,z,1.7,0,l,1.25,7);dlSac(x+.7,z+.25,.8,.04,l,1,2);dlSac(x-.65,z+.2,.9,.07,l,1,2);dlBub(x+.3,.9,z+.35,.6,.05,l-.05);dlBub(x-.4,.6,z+.45,.45,.08,l-.08)}else fx.portal(x,1.1,z,ARACC[e.bs.pl],.6);
   e.bs.q.push({t:.35+k*.12,f:()=>{if(state!=='play')return;const m=spawnE(t,x,z,{w:0});if(m&&bsHas(e.bs,'evocatore')){m.hp*=2.2;m.hp0=m.hp;m.elite=1}fx.flash(x,1,z,ARACC[e.bs.pl],2,.25)}})}SND.warp(e.x,e.z);e.pu=1.2}
 /* bocca di Fameterna: i bracci della trivella rientrano, i rulli si scostano e in fondo si vede il rover divorato, coi fari che sfarfallano */
 function wfMaw(e,r,o){r.mo=o;const k=1-o;for(const s of r.spk){s.scale.x=.95*Math.max(.12,k);s.position.x=.95-.475*Math.max(.12,k)}r.roll[0].position.x=-.28-.52*o;r.roll[1].position.x=.28+.52*o;r.cut.scale.set(1+.1*o,1,1+.1*o);r.wrk.visible=o>.04;if(o>.04){r.core.scale.y*=1-.8*o;r.wrk.position.y=.05+.95*o;r.wrk.rotation.set(Math.sin(e.t*9)*.05,Math.sin(e.t*2.3)*.12,Math.sin(e.t*7)*.06);const on=Math.sin(e.t*13)+Math.sin(e.t*31)>-.5;r.lmp[0].visible=on;r.lmp[1].visible=on&&Math.sin(e.t*5)>-.2}}
@@ -7764,11 +7847,11 @@ function arTick(dt){
  if(phase==='arena'&&arena&&!dying&&state==='play'){
   if(!AR.boss&&!arena.bd&&arena.pause<=0&&arena.wave>0){AR.hzT-=dt;if(AR.hzT<=0){AR.hzT=rnd(3.4,5.6)/(1+.1*cycle);arHazard(Math.random()<.6?R.x:LANES[rint(0,4)],0)}}}
  arHzUpd(dt);cnTick(dt);if(CD.fall)cdFall(dt);wormTick(dt);dlTick(dt);vfTick(dt);arBossUI(dt);
- const c=AR.chain;if(c){c.t+=dt;if(c.t>=.11){c.t=0;c.n--;const x=c.x+rnd(-2,2),y=rnd(.5,3.5),z=c.z+rnd(-1.2,1.2),k=rnd(.6,1.2);if(c.pl===1){/* vetro, non fuoco */fx.debris(x,y,z,BOSS[1].deb,7,6,.15,{scroll:0});fx.flash(x,y,z,0xdff6ff,1.2,.12);SND.ax('shatter',x,z)}else explode(x,y,z,pick(BOSS[c.pl].lane),k,{debris:BOSS[c.pl].deb});SND.boom(x,z,1,true);shake(.12);if(c.n>0)HAPT.bossPop((k-.6)/.6);
-   if(c.n<=0){AR.chain=null;if(c.pl!==1)explode(c.x,1.5,c.z,ARACC[c.pl],2,{debris:BOSS[c.pl].deb});fx.ring(c.x,.06,c.z,0xffffff,9,.7);fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
+ const c=AR.chain;if(c){c.t+=dt;if(c.t>=.11){c.t=0;c.n--;const x=c.x+rnd(-2,2),y=rnd(.5,3.5),z=c.z+rnd(-1.2,1.2),k=rnd(.6,1.2);if(c.pl===1){/* vetro, non fuoco */fx.debris(x,y,z,BOSS[1].deb,7,6,.15,{scroll:0});fx.flash(x,y,z,0xdff6ff,1.2,.12);SND.ax('shatter',x,z)}else if(c.pl===2){/* carne, non fuoco */dlGobs(x,y*.6,z,7,5,.34);fx.flash(x,y,z,0xd8ff3c,1.4,.12);SND.es('h_goo',x,z)}else explode(x,y,z,pick(BOSS[c.pl].lane),k,{debris:BOSS[c.pl].deb});SND.boom(x,z,1,true);shake(.12);if(c.n>0)HAPT.bossPop((k-.6)/.6);
+   if(c.n<=0){AR.chain=null;if(c.pl!==1&&c.pl!==2)explode(c.x,1.5,c.z,ARACC[c.pl],2,{debris:BOSS[c.pl].deb});fx.ring(c.x,.06,c.z,0xffffff,9,.7);fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
     banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.pl===4){/* la stella sconfitta (3.17.0, richiesta utente): enorme stella ciano a quattro punte sopra l'oceano, il colore del rover */const L=c.imp?30:22;SG.cross(c.x,6,c.z,0x00b8ff,L,1.8,3.6,1.5);SG.cross(c.x,6,c.z,0x37e0ff,L*.7,1.1,3.4,1.8);SG.cross(c.x,6,c.z,0xffffff,L*.45,.6,3,2);SG.flash(c.x,6,c.z+.2,0xc8f6ff,5,.8);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,.1,c.z,k%2?0xb8a0ff:0x37e0ff,9+k*5,1.4),k*220)}if(c.imp){impUnlock();/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */{const V=c.pl===4;if(!V){SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4)}flashScreen(V?'#c8f6ff':'#3a0004',.55,1)}for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
 }
-function arClear(){sgClear();cdFallEnd();cnClear();wormClear();dlClear();vfClear();vsSky(1);if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
+function arClear(){sgClear();cdFallEnd();cnClear();wormClear();dlFallEnd();dlClear();vfClear();vsSky(1);if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
 function arRings(){vsRings();{/* Deriva: il punto preso di mira, dello stesso raggio del danno */const e=AR.boss,b=e&&e.bs;if(b&&b.pl===3&&b.atk==='gaze'&&b.gzX!=null&&(b.st==='tele'||b.st==='rec'&&b.tt>.55)){const c=e.chg,lk=b.st==='rec'||c>.75;ring(b.gzX,.2,BHW*(lk?1:1.25-.25*c),0xff2a2a);if(lk)ring(b.gzX,.2,BHW*.5,0xff2a2a)}}for(const h of AR.hz){if(h.t<0)continue;const u=h.u||0,bl=Math.abs(Math.sin(u*u*Math.PI*7))>.35;ring(h.x,h.z,1.1*(1.25-.25*u),0xff2a2a);if(bl||u>.8)ring(h.x,h.z,1.32*(1.25-.25*u),0xff2a2a);ring(h.x,h.z,Math.max(.08,1.05*u),0xff2a2a);warnAt(h.x,1.35+Math.sin(T*9)*.1,h.z)}}
 /*AR_CODE_END*/
 /*MK_CODE*/
@@ -9280,8 +9363,9 @@ PTOB.lava=a=>{const {B,rr}=fhTools(8);B(a,0x2a1a1a,0,.03,0,1.2,.04,4);a.G=1;B(a,
 PTOB.marea=a=>{const {B}=fhTools(8),pf=(P,w)=>{const g=new THREE.ExtrudeGeometry(new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],p[1]))),{depth:w,bevelEnabled:false});g.translate(0,0,-w/2);g.rotateY(-Math.PI/2);return g};/* profilo di onda che si arriccia verso il rover (z, y) */
  a(pf([[-.9,0],[-.62,.75],[-.3,1.35],[.12,1.72],[.5,1.66],[.62,1.36],[.4,1.44],[.16,1.24],[.1,.8],[.34,0]],1.6),0x7a3ac8,0,0,0,1,1,1);a(pf([[.1,.8],[.34,0],[.44,0],[.2,.82]],1.6),0x2a1a3a,0,0,0,1,1,1);
  a.G=1;a(pf([[-.1,1.55],[.12,1.74],[.52,1.68],[.66,1.32],[.68,1.56],[.46,1.8],[.05,1.8]],1.6),0xd8fff0,0,0,0,1,1,1);for(let i=0;i<7;i++){const x=-.68+i*.227,h=.3+(i*5%7)*.09;a('cone',i%3?0xd8fff0:0x6ae0c0,x,1.78+h*.3,.3,.3,h,.34,.5,0,(i%2-.5)*.4);a('cone',i%2?0x6ae0c0:0xd8fff0,x+.08,1.24-(i*3%5)*.05,.62,.16,.34,.14,Math.PI-.2,0,0)}for(let i=0;i<3;i++)B(a,0xb07ae0,-.5+i*.5,.62+(i%2)*.3,.24,.34,.05,.06,0,0,.2);B(a,0x6ae0c0,0,.1,.46,1.6,.16,.16);for(const s of[-1,1])B(a,0xff2a2a,0,.04,s*.45+.2,1.4,.04,.07);a.G=0};
-PTOB.rovo=a=>{const {S}=fhTools(9);for(let i=0;i<4;i++){const y=.3+i*.42,s=i%2?1:-1;S(a,i%2?0x2a3a20:0x3c9a2a,[-.75,y,0],[.75,y+s*.25,s*.2],.24,'cyl6')}for(let i=0;i<9;i++)a('cone',0xff3cac,-.7+i*.175,.4+(i*7%5)*.32,.18,.12,.4,.12,1.2,0,(i%3-1)*.6);a.G=1;a('box',0xff2a2a,0,.05,.35,1.5,.05,.1);a.G=0};
-function ptObMesh(k){let e=PTOM[k];if(e)return e;if(!GEO.tri3)GEO.tri3=new THREE.ConeGeometry(.5,1,3);const geo=fhGeometry('po_'+k,PTOB[k]);if(!PT.gmO)PT.gmO=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,fog:false});e=PTOM[k]=[[geo,FHB.mat],[geo.userData.glow,PT.gmO]].filter(q=>q[0]).map(([g,m])=>{const im=new THREE.InstancedMesh(g,m,40);im.frustumCulled=false;im.count=0;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(im);return im});return e}
+PTOB.rovo=a=>{/* 4.11.0: un'onda della carne di Dilago, con le bolle in cima (prima era una staccionata di rovi) */const I=GEO.dlI||(GEO.dlI=new THREE.IcosahedronGeometry(.5,1)),{rr}=fhTools(9);for(const [x,y,z,w,h,d,c] of[[0,.55,0,1.5,1.5,1.05,DLC.a],[-.48,.42,.2,.85,1.15,.85,DLC.b],[.46,.4,.16,.9,1.05,.85,DLC.c],[.08,.98,.14,.8,.85,.75,DLC.b],[-.1,.22,.42,1.45,.55,.8,DLC.c],[.3,1.2,.02,.45,.5,.42,DLC.a]])a(I,c,x,y,z,w,h,d,rr(),rr()*3,rr());
+ a.G=1;for(const [x,y,z,s,c] of[[-.42,1.02,.32,.34,0xd8ff3c],[.02,1.42,.24,.42,0xd8ff3c],[.52,.94,.32,.3,0xff3cac],[-.12,.72,.62,.26,0xff3cac],[.34,.5,.68,.22,0x8ad62a],[-.56,.42,.6,.2,0x8ad62a]])a(I,c,x,y,z,s,s,s);a('box',0xff2a2a,0,.05,.78,1.5,.05,.1);a.G=0};
+function ptObMesh(k){let e=PTOM[k];if(e)return e;if(!GEO.tri3)GEO.tri3=new THREE.ConeGeometry(.5,1,3);const geo=fhGeometry('po_'+k,PTOB[k]);if(!PT.gmO)PT.gmO=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,fog:false});e=PTOM[k]=[[geo,k==='rovo'?dlVM():FHB.mat],[geo.userData.glow,PT.gmO]].filter(q=>q[0]).map(([g,m])=>{const im=new THREE.InstancedMesh(g,m,40);im.frustumCulled=false;im.count=0;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(im);return im});return e}
 /* v = velocita' propria (oltre al suolo), d = danno, hp>0 = ferma i colpi e si rompe */
 function ptOb(k,x,z,o){PTO.push(Object.assign({k,x,z,v:0,d:16,w:.78,hp:0,t:0,rot:0,up:1},o||{}));ptObMesh(k)}
 /* fila con corsie libere */
@@ -9289,12 +9373,12 @@ function ptRow(k,z,safe,o){for(let i=0;i<5;i++)if(!safe.includes(i)&&(!PT.lim||L
 function ptObUpd(dt){if(!PTO.length){if(PT.obN){PT.obN=0;for(const k in PTOM)for(const m of PTOM[k])m.count=0}return}PT.obN=1;for(const k in PTOM)PTOM[k].n=0;
  for(let i=PTO.length-1;i>=0;i--){const o=PTO[i],pz=o.z;o.t+=dt;o.z+=(S+o.v)*dt;
   if(o.hp>0)for(const s of shots){if(s.z<o.z+.6&&s.z>o.z-1.2&&Math.abs(s.x-o.x)<.85&&s.vz<0&&!s.fn){s.life=0;o.hp-=s.dmg||1;fx.spark(o.x+rnd(-.4,.4),rnd(.6,2),o.z+.5,0xdff6ff,2,4);if(o.hp<=0){fx.debris(o.x,1.2,o.z,o.k==='uovo'?[0xff3cac,0x5a1040,0xd8ff3c]:[0xdff6ff,0x9fd0f0,0x3f7ae0],10,4,.2);SND.bx('crystalBreak',o.x,o.z);o.z=99;break}}}
-  if(o.sp)o.rot+=dt*o.sp;if(o.k==='lama'||o.k==='vetro')obTick(o,dt);
+  if(o.sp)o.rot+=dt*o.sp;if(o.k==='lama'||o.k==='vetro'||o.k==='rovo')obTick(o,dt);
   if(o.px){/* scafo contro forma vera, per tutta la lunghezza */if(o.tk>0)o.tk-=dt;if(!dying&&!(o.tk>0)&&o.z<50&&o.z+o.hz>-RVZ&&pz-o.hz<RVZ&&Math.abs(R.x-o.x)<o.w+RVX){RX.hk=0;hurt(o.d,true);shake(.16);
     if(o.tick){for(const q of PTO)if(q.tick)q.tk=o.tick;fx.spark(R.x,.2,0,0xffb000,8,5)}else if(o.k==='marea'){o.tk=9;for(let k=0;k<3;k++)fx.spark(R.x,.6,0,0x6ae0c0,6,6)}else{fx.debris(o.x,.8,0,BOSS[SV.planet].deb,10,5,.18);o.z=99}}}
   else if(pz<-.0&&o.z>=0&&o.z<50&&!dying&&Math.abs(R.x-o.x)<o.w){RX.hk=0;hurt(o.d,true);if(o.k!=='pit'){fx.debris(o.x,.8,0,BOSS[SV.planet].deb,10,5,.18);o.z=99}else{R.hop=1;fx.smoke(R.x,.1,0,PL.dust,5,.6)}shake(.2)}
   if(o.z>9){PTO[i]=PTO[PTO.length-1];PTO.length--;continue}}
- for(const o of PTO){const M=PTOM[o.k],n=M.n;if(n>=40)continue;M.n=n+1;const g=Math.min(1,o.t*4);dummy.position.set(o.x,o.k==='pit'||o.k==='lava'?0:o.k==='lama'?.62-1.7*(1-E.outB(Math.min(1,o.t/.22))):o.k==='vetro'?-2.8*(1-E.outB(Math.min(1,o.t/.3))):o.k==='onda'?-3.6*(1-E.outC(Math.min(1,o.t/.75))):(g-1)*1.6+(o.hop?Math.abs(Math.sin(o.t*5))*.3:o.bob!=null?Math.sin(o.t*7+o.bob*1.7)*.3:0),o.z);o.k==='lama'?dummy.rotation.set(0,.24*Math.sin(o.t*4+o.x*2),-o.rot):o.k==='vetro'?dummy.rotation.set(-.1+.05*Math.sin(o.t*5+o.x),.14*Math.sin(o.t*2.6+o.x*2),.05*Math.sin(o.t*4+o.x*3)):dummy.rotation.set(o.rot,0,0);dummy.scale.setScalar(o.s||1);dummy.updateMatrix();for(const m of M)m.setMatrixAt(n,dummy.matrix);if(o.k==='onda'||o.k==='lama')obX(o)}
+ for(const o of PTO){const M=PTOM[o.k],n=M.n;if(n>=40)continue;M.n=n+1;const g=Math.min(1,o.t*4);dummy.position.set(o.x,o.k==='pit'||o.k==='lava'?0:o.k==='lama'?.62-1.7*(1-E.outB(Math.min(1,o.t/.22))):o.k==='vetro'?-2.8*(1-E.outB(Math.min(1,o.t/.3))):o.k==='rovo'?-1.9*(1-E.outB(Math.min(1,o.t/.32))):o.k==='onda'?-3.6*(1-E.outC(Math.min(1,o.t/.75))):(g-1)*1.6+(o.hop?Math.abs(Math.sin(o.t*5))*.3:o.bob!=null?Math.sin(o.t*7+o.bob*1.7)*.3:0),o.z);o.k==='lama'?dummy.rotation.set(0,.24*Math.sin(o.t*4+o.x*2),-o.rot):o.k==='vetro'?dummy.rotation.set(-.1+.05*Math.sin(o.t*5+o.x),.14*Math.sin(o.t*2.6+o.x*2),.05*Math.sin(o.t*4+o.x*3)):dummy.rotation.set(o.rot,0,0);if(o.k==='rovo'){const w=Math.sin(o.t*9+o.x*2);dummy.scale.set(1-.05*w,1+.13*w,1+.16*w);dummy.rotation.set(.14*w,0,.05*Math.sin(o.t*6+o.x))}else dummy.scale.setScalar(o.s||1);dummy.updateMatrix();for(const m of M)m.setMatrixAt(n,dummy.matrix);if(o.k==='onda'||o.k==='lama')obX(o)}
  for(const k in PTOM)for(const m of PTOM[k]){m.count=PTOM[k].n;m.instanceMatrix.needsUpdate=true}}
 function ptObClear(){PTO.length=0;for(const k in PTOM)for(const m of PTOM[k])m.count=0}
 /* corsie libere concatenate: la prossima e' sempre raggiungibile da quella di prima */
@@ -9914,7 +9998,7 @@ function guWarm(pl){const t=['mini'+pl];if(pl===2)t.push('mini2b');if(pl===4)t.p
 /* ================= ATTACCHI UNICI DEI BOSS E SECONDA META' DELLO SCONTRO =================
  b.st==='firma': il boss lascia i soliti attacchi e per 8-10 s mette in scena il suo (sgTick). Parte a meta' vita e, piu' avanti nella corsa, una seconda volta
  verso il 22%. Durante la firma il boss prende un terzo dei danni. Ogni passaggio lascia almeno una corsia libera, raggiungibile da quella di prima. */
-const SGS={sky:null,flw:null,crk:[],cur:-1};
+const SGS={sky:null,crk:[],cur:-1};
 /* marea di ferro (4.9.0, richiesta utente: era una fila di scatole): ogni corsia e' un pezzo di cavallone fatto di tre strati, disegnati insieme da obX.
    onda = piede (cumulo che spinge, con la riga rossa), ondaR = rullo di rottami che rotola in avanti, ondaC = cresta di lamiere che si piega sopra */
 PTOB.onda=a=>{const {B,S,rr}=fhTools(41),C=[0x5a3420,0x3a1f14,0x70402a,0x2b2f36];for(let k=0;k<7;k++)B(a,C[k%4],(rr()-.5)*.9,.25+rr()*1.1,-.2+rr()*.7,.6+rr()*.7,.35+rr()*.5,.5+rr()*.6,(rr()-.5)*1.4,(rr()-.5)*1.2,(rr()-.5)*1.1);B(a,0x3a1f14,0,.55,-.45,1.66,1.5,.7,-.25,0,0);S(a,0x4a4e58,[-.7,.2,.6],[.1,1.3,.75],.13);S(a,0x4a4e58,[.75,.1,.7],[.35,1.1,.8],.11);a('cyl',0x2b2f36,-.42,.32,.78,.6,.22,.6,1.3,0,.3);a.G=1;B(a,0xff2a2a,0,.05,1.05,1.64,.06,.14);B(a,0xff6a00,.3,.72,.62,.34,.05,.05,0,0,.4);a.G=0};
@@ -9936,19 +10020,20 @@ function obX(o){if(o.k==='onda'){const s=o.s||1,y=dummy.position.y,w=Math.sin(o.
  else if(o.k==='lama'){dummy.position.set(o.x,Math.min(0,dummy.position.y-.62),o.z);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,Math.min(1,.15+Math.max(0,o.t-.25)*2.2));obPut('lamaS')}}
 /* effetti e moto propri: la lama sbuca, gira sul posto un attimo e scatta (stesso tempo d'arrivo di prima, 1,4 s) */
 function obTick(o,dt){if(o.k==='vetro'){if(o.z<4&&Math.random()<dt*20){const s=Math.random()<.5?-1:1;FXD.add({x:o.x+s*.6,y:.12,z:o.z+.3,vx:s*rnd(1.5,4),vy:rnd(1.5,3.5),vz:rnd(1,5),g:15,life:rnd(.3,.6),s0:rnd(.06,.14),s1:0,ease:E.late,vr:9,c:CC(pick(BOSS[1].deb)),scroll:0,bounce:0,floor:.02})}o.tr=(o.tr||0)-dt;if(o.tr<=0&&o.t>.3&&o.z<1){o.tr=.13;cnSpike(o.x+rnd(-.5,.5),o.z-1.1,rnd(.25,.45),0,.35)}return}
+ if(o.k==='rovo'){if(o.z<4&&Math.random()<dt*14)dlGobs(o.x+rnd(-.6,.6),.3,o.z-.4,1,2.6,.22);if(o.z<2&&Math.random()<dt*9)dlBub(o.x+rnd(-.6,.6),.03,o.z-1,rnd(.18,.36),0,.5);return}
  if(o.k==='lama'){o.v=o.t<.3?1.2:Math.min(13.5,1.2+(o.t-.3)*42);if(o.z<3){if(Math.random()<dt*34){const s=Math.random()<.5?-1:1;FXG.add({x:o.x+rnd(-.1,.1),y:.1,z:o.z,vx:s*rnd(2,6),vy:rnd(1.5,5),vz:rnd(-7,-2),g:15,life:rnd(.2,.45),s0:.06,s1:0,str:2.4,c:CC(Math.random()<.5?0xffe23a:0xff6a00),scroll:0})}if(Math.random()<dt*9)fx.smoke(o.x,.1,o.z-.6,PL.dust,1,.5,{life:.5,scroll:0})}}}
 /* vetro (4.10.0): le lastre di Candore che scivolano in fila; prima erano parallelepipedi bianchi */
 PTOB.vetro=a=>{const Y=-Math.PI/2,O=GEO.cndO,I=GEO.cndI;a(O[0],0x2a5cb8,0,1.25,0,.3,2.6,1.5,0,Y,.05);a(O[1],0x14305e,-.2,.95,-.32,.26,1.9,1.35,0,Y+.12,-.12);a(O[2],0x3f7ae0,.42,.6,.24,.22,1.25,.75,0,Y-.2,.16);for(const [x,z,s] of[[-.62,.2,.5],[.55,.3,.56],[0,.42,.44],[-.3,-.4,.6]])a('dode',0xdff6ff,x,.1,z,s,.36,s,s,s*3,0);
  a.G=1;a(I[0],0x9ff3ff,0,1.25,0,.3,2.6,1.5,0,Y,.05);a(I[1],0x6ab8f0,-.2,.95,-.32,.26,1.9,1.35,0,Y+.12,-.12);a(I[2],0xdff6ff,.42,.6,.24,.22,1.25,.75,0,Y-.2,.16);a('box',0xff2a2a,0,.05,.66,1.5,.05,.1);a.G=0};
 PTOB.stella=a=>{a('oct',0x050308,0,.8,0,1,1.5,1);for(let i=0;i<4;i++){const n=i*1.571;a('cone',0x050308,Math.cos(n)*.55,.8+Math.sin(n)*.7,0,.3,.7,.3,0,0,n-1.571)}a.G=1;a('tor',0xff2a2a,0,.05,0,1.7,1.7,1,Math.PI/2);a('oct',0xffffff,0,.8,0,.24,.36,.24);a.G=0};
 const SGK=['lama','vetro','rovo','rock','stella'];/* ostacoli in fila del nuovo attacco della seconda meta' */
-function sgClear(){if(AR.boss)cnRays(AR.boss.bs);if(SGS.cur===4)vsSky(1);SGS.cur=-1;if(SGS.sky)for(const q of SGS.sky.userData.pr)q.visible=false;if(SGS.sky)SGS.sky.visible=false;if(SGS.flw)SGS.flw.visible=false;for(const m of SGS.crk)m.visible=false;PT.lanes.length=0;PT.dimT=PT.k==='passo'&&PT.lim?PT.dimT:1;ptObClear()}
+function sgClear(){if(AR.boss)cnRays(AR.boss.bs);if(SGS.cur===4)vsSky(1);SGS.cur=-1;if(SGS.sky)for(const q of SGS.sky.userData.pr)q.visible=false;if(SGS.sky)SGS.sky.visible=false;for(const m of SGS.crk)m.visible=false;PT.lanes.length=0;PT.dimT=PT.k==='passo'&&PT.lim?PT.dimT:1;ptObClear()}
 function sgEnd(e){const b=e.bs;sgClear();PT.dimT=1;b.st='rec';b.tt=1.1;b.cd=1.2;e.inv=false;b.sdy=0;arWarnHide()}
 /* va fatta adesso? prima a meta' vita, poi (dal secondo boss in avanti) verso il 22% */
 const sgWant=(e,b)=>b.ph>1&&!(b.sgN>0)||b.sgN===1&&(run.boss||0)>0&&e.hp<e.hp0*.22;
 function sgStart(e){const b=e.bs,s=SGN[b.pl];b.sgN=(b.sgN||0)+1;b.st='firma';b.ft=0;b.fk=0;b.fn=0;b.sf={l:foNear()};b.short=b.sgN>1;b.q.length=0;b.dash=0;b.grind=0;b.hw=b.hc=0;b.cs=null;arWarnHide();e.tchg=0;esClear();SGS.cur=b.pl;
  dmgNum(0,4.6,-9,rgT(s.n).toUpperCase(),0xffffff,'st');SND.ar('bossPhase',e.x);SND.ar('bossCharge',e.x,1.4);shake(.3);fovKick=3;HAPT.play([60,50,30],2);SV.sgT=SV.sgT||{};if(!SV.sgT[b.pl]){SV.sgT[b.pl]=1;toast(rgT(s.t),'warn')}
- if(b.pl===0)PT.dimT=.62;else if(b.pl===1){PT.dimT=.5;sgSky()}else if(b.pl===2){PT.dimT=.3;sgFlower()}else if(b.pl===3)PT.dimT=.5;else PT.dimT=.06}
+ if(b.pl===0)PT.dimT=.62;else if(b.pl===1){PT.dimT=.5;sgSky()}else if(b.pl===2){PT.dimT=.3}else if(b.pl===3)PT.dimT=.5;else PT.dimT=.06}
 /* danno ai boss: tetto morbido. n = danno al secondo che porterebbe alla durata voluta; oltre, l'eccesso conta sempre meno (un'arma 4 volte piu' forte
    finisce circa 1,4 volte prima). Il tetto guarda il danno tentato negli ultimi secondi, quindi vale per armi, oggetti ed effetti nel tempo */
 function sgCap(e,dmg){const b=e.bs||(e.d.mid?e:null);if(!b)return dmg;const n=e.hp0/(b.Tn||40);b.raw=(b.raw||0)+dmg;const r=Math.max(b.rt||0,b.raw/2.5);let k=r>n?Math.pow(n/r,.78):1;if(b.st==='firma')k*=.35;return dmg*k}
@@ -9982,15 +10067,12 @@ function sgVetro(e,b,d,t,dt){const N=sgN(b,3,2),TT=1.75,g=SGS.sky,u=g.userData,o
   if(fire&&!b.rh){b.rh=1;arWarnHide();PT.lanes=[];shake(.35);fovKick=2.5;SND.ar('bossSlam1',e.x);SND.bx('crystalBreak',R.x,0);HAPT.play([30,20,20]);if(!dying&&b.rays.some(r=>Math.abs(R.x-r.x)<.8))hurt(d.dmg*.9,true);for(const r of b.rays){fx.debris(r.x,.3,0,[0xdff6ff,r.c,0xffffff],8,5,.14,{scroll:0});eFlash(r.x,.3,0,r.c,1.6,.2);for(let k=0;k<7;k++)cnSpike(r.x+rnd(-.6,.6),-1.7+k*.55,rnd(.35,.7),k*.02,.5);for(const k of[1,2])SG.flash(...r.ps[k],r.c,1.5,.2)}}
   if(v>W+.35)cnRays(b)}
  if(t>1.2+N*TT+1){for(const q of u.pr)q.visible=false;sgEnd(e)}}
-/* ---------- Dilago: notte, un fiore malato immenso alle spalle, il polline segna l'unica corsia asciutta e la massa allaga tutte le altre ---------- */
-function sgFlower(){if(!SGS.flw){const g=new THREE.Group(),pk=new THREE.MeshBasicMaterial({color:0xff3cac,fog:false}),dk=new THREE.MeshBasicMaterial({color:0x8a1460,fog:false}),li=new THREE.MeshBasicMaterial({color:0xd8ff3c,fog:false});g.userData.p=[];
-  for(const [n,l,w,m,z] of[[9,17,6,dk,-1],[9,13,4.6,pk,0],[7,8,3,dk,1]]){const im=new THREE.InstancedMesh(GEO.oct,m,n);im.frustumCulled=false;g.add(im);g.userData.p.push({im,n,l,w,z})}
-  const c=new THREE.Mesh(GEO.sph,li);c.scale.set(4.4,4.4,2);c.position.z=2;g.add(c);g.position.set(0,9,-46);scene.add(g);SGS.flw=g}SGS.flw.visible=true;SGS.flw.userData.k=0;SGS.flw.scale.setScalar(.01)}
-function sgFiore(e,b,d,t,dt){const N=sgN(b,3,2),TT=1.95,g=SGS.flw,out=t>1.5+N*TT;g.userData.k=damp(g.userData.k,out?0:1,out?5:1.6,dt);const k=g.userData.k;g.scale.setScalar(Math.max(.01,.25+.75*k)*(out?Math.max(.01,k):1));g.rotation.z+=dt*.08;
- for(const q of g.userData.p){for(let i=0;i<q.n;i++){const a=i/q.n*6.283+q.z*.3,op=.35+.65*k,r=q.l*.5*op;dummy.position.set(Math.cos(a)*r,Math.sin(a)*r,q.z);dummy.rotation.set(0,0,a-Math.PI/2);dummy.scale.set(q.w*op*(1+.05*Math.sin(t*2+i)),q.l,.8);dummy.updateMatrix();q.im.setMatrixAt(i,dummy.matrix)}q.im.instanceMatrix.needsUpdate=true}
- if(t>1.5&&b.fk<N&&t>1.5+b.fk*TT){b.fk++;b.sl=ptSafe(b.sf,1,0,4)[0];b.st0=t;b.sw=0;PT.lanes=LANES.filter((x,i)=>i!==b.sl);SND.ar('bossCall',LANES[b.sl])}
- if(b.sl!=null){const v=t-b.st0,x=LANES[b.sl];if(v<1.5)for(let i=0;i<(SV.fx?3:2);i++)if(Math.random()<dt*42)SG.add({x:x+rnd(-.55,.55),y:rnd(.15,1.1),z:rnd(-26,1.5),vx:0,vy:rnd(.1,.5),vz:rnd(6,10),life:.9,s0:.08,s1:.24,ease:E.bell,c:CC(Math.random()<.7?0xd8ff3c:0xffffff),k:1.1,scroll:0});
-  if(!b.sw&&v>(cycle<2?.75:.6)){b.sw=1;let j=0;for(let i=0;i<5;i++)if(i!==b.sl)dlFlow(LANES[i],e,{dmg:d.dmg*.85},.08*j++);e.pu=1.2;SND.ar('bossSlam2',e.x)}if(v>1.75){b.sl=null;PT.lanes=[]}}
+/* ---------- Dilago (4.11.0): notte, e' lui che sboccia. Dieci petali della sua carne si stendono, il polline esce dal cuore e segna l'unica corsia asciutta, i petali si chiudono, si abbattono e la massa allaga tutte le altre ---------- */
+function sgFiore(e,b,d,t,dt){const N=sgN(b,3,2),TT=1.95,out=t>1.5+N*TT;
+ if(!out&&Math.random()<dt*26){const a=rnd(0,6.28);SG.add({x:e.x+Math.cos(a)*.6,y:rnd(1,1.8),z:e.z+1+Math.sin(a)*.4,vx:Math.cos(a)*rnd(.3,1.4),vy:rnd(1,2.6),vz:rnd(0,1.6),g:.6,life:rnd(1,1.8),s0:.07,s1:.2,ease:E.bell,c:CC(Math.random()<.7?0xd8ff3c:0xffffff),k:1,scroll:0})}
+ if(t>1.5&&b.fk<N&&t>1.5+b.fk*TT){b.fk++;b.sl=ptSafe(b.sf,1,0,4)[0];b.st0=t;b.sw=0;PT.lanes=LANES.filter((x,i)=>i!==b.sl);SND.ar('bossCall',LANES[b.sl]);const x=LANES[b.sl];for(let i=0;i<(SV.fx?26:14);i++){const l=rnd(.35,.7);SG.add({x:e.x+rnd(-.5,.5),y:rnd(1.2,2),z:e.z+1.4,vx:(x-e.x+rnd(-.5,.5))/l,vy:rnd(0,1.5),vz:rnd(8,15),g:3,life:l,s0:.16,s1:.08,c:CC(Math.random()<.7?0xd8ff3c:0xffffff),k:1.2,scroll:0})}}
+ if(b.sl!=null){const v=t-b.st0,x=LANES[b.sl];if(v<1.5)for(let i=0;i<(SV.fx?3:2);i++)if(Math.random()<dt*42)SG.add({x:x+rnd(-.55,.55),y:rnd(.15,1.1),z:rnd(-13,1.5),vx:0,vy:rnd(.1,.5),vz:rnd(6,10),life:.9,s0:.08,s1:.24,ease:E.bell,c:CC(Math.random()<.7?0xd8ff3c:0xffffff),k:1.1,scroll:0});
+  if(!b.sw&&v>(cycle<2?.75:.6)){b.sw=1;let j=0;for(let i=0;i<5;i++)if(i!==b.sl)dlFlow(LANES[i],e,{dmg:d.dmg*.85},.08*j++);e.pu=1.2;dlGobs(e.x,1,e.z+1.5,12,6,.34);shake(.2);SND.ar('bossSlam2',e.x)}if(v>1.75){b.sl=null;PT.lanes=[]}}
  if(out&&t>1.5+N*TT+.9)sgEnd(e)}
 /* ---------- Deriva: chiude le ali e affonda nel pozzo, le crepe del pianeta si accendono ed eruttano, poi il vento nero lo porta da un lato all'altro sopra la pista ---------- */
 function sgCrack(i){let m=SGS.crk[i];if(!m){const g=fhGeometry('sg_crk',a=>{const {B,rr}=fhTools(77);a.G=1;let x=0;for(let k=0;k<20;k++){const nx=(rr()-.5)*.7,z=-k*1.75,L=Math.hypot(nx-x,1.75),r=Math.atan2(nx-x,-1.75);B(a,0xff6a00,(x+nx)/2,.05,z-.87,.3,.03,L+.1,0,-r+Math.PI,0);B(a,0xfff07a,(x+nx)/2,.07,z-.87,.1,.03,L,0,-r+Math.PI,0);if(k%3===0)B(a,0xff6a00,nx+(rr()-.5)*.5,.05,z,.12,.03,.9,0,rr()*3,0);x=nx}a.G=0;B(a,0x000000,0,-1,0,.01,.01,.01)});if(!PT.gmO)PT.gmO=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,fog:false});m=SGS.crk[i]=new THREE.Mesh(g.userData.glow,PT.gmO);m.frustumCulled=false;scene.add(m)}return m}
@@ -10013,7 +10095,7 @@ function sgBuio(e,b,d,t,dt){const N=sgN(b,5,3),gap=cycle<2?1.05:.92,out=t>1.4+N*
  for(const o of PTO)if(o.k==='stella'){SG.add({x:o.x+rnd(-.1,.1),y:.8,z:o.z-.3,vx:0,vy:.4,vz:-3,life:.5,s0:.42,s1:.04,c:CC(0xff7ae0),k:.8,scroll:0});if(Math.random()<.5)SG.add({x:o.x,y:.8,z:o.z,vx:0,vy:0,vz:0,life:.2,s0:.55,s1:.2,c:CC(0xffffff),k:.8,scroll:0})}
  if(out&&t>1.4+N*gap+2.2){if(SKYF.h)vsSky(1);e.r.skyL=-1;sgEnd(e)}}
 /* nuovo attacco della seconda meta' (atk 'file'): tre-quattro file di ostacoli propri del boss, che avanzano con corsie libere concatenate */
-function sgRows(e){const b=e.bs,k=SGK[b.pl],n=cycle<2?3:4,st={l:foNear()};for(let i=0;i<n;i++)b.q.push({t:i*.85,f:()=>{if(e.dead)return;ptRow(k,e.z+3,ptSafe(st,i===0||cycle<2?2:1,0,4),{v:9.5,d:e.d.dmg*.55,sp:k==='lama'?11:k==='rock'?6:0,hop:k==='rock',hp:k==='vetro'?4*rgU()*3:0});for(const x of LANES)fx.smoke(x,.3,e.z+3,PL.dust,1,.6,{scroll:0});SND.ar('bossSlam'+b.pl,e.x);if(b.pl===1)for(const o of PTO)if(o.k==='vetro'&&o.t===0){cnSpike(o.x-.5,o.z,.8,0,.4);cnSpike(o.x+.5,o.z+.1,.7,.04,.4);fx.debris(o.x,.3,o.z,BOSS[1].deb,5,4,.16,{scroll:0})}if(b.pl===0){SND.ar('wfSaw',0);for(const o of PTO)if(o.k==='lama'&&o.t===0){fx.flash(o.x,.4,o.z,0xffb000,1.6,.18);fx.debris(o.x,.2,o.z,WFS,4,4,.16,{scroll:0})}}shake(.12)}});e.pu=1.2;b.tt=n*.85+.4}
+function sgRows(e){const b=e.bs,k=SGK[b.pl],n=cycle<2?3:4,st={l:foNear()};for(let i=0;i<n;i++)b.q.push({t:i*.85,f:()=>{if(e.dead)return;ptRow(k,e.z+3,ptSafe(st,i===0||cycle<2?2:1,0,4),{v:9.5,d:e.d.dmg*.55,sp:k==='lama'?11:k==='rock'?6:0,hop:k==='rock',hp:k==='vetro'?4*rgU()*3:0});for(const x of LANES)fx.smoke(x,.3,e.z+3,PL.dust,1,.6,{scroll:0});SND.ar('bossSlam'+b.pl,e.x);if(b.pl===1)for(const o of PTO)if(o.k==='vetro'&&o.t===0){cnSpike(o.x-.5,o.z,.8,0,.4);cnSpike(o.x+.5,o.z+.1,.7,.04,.4);fx.debris(o.x,.3,o.z,BOSS[1].deb,5,4,.16,{scroll:0})}if(b.pl===2)for(const o of PTO)if(o.k==='rovo'&&o.t===0)dlGobs(o.x,.4,o.z,5,4,.28);if(b.pl===0){SND.ar('wfSaw',0);for(const o of PTO)if(o.k==='lama'&&o.t===0){fx.flash(o.x,.4,o.z,0xffb000,1.6,.18);fx.debris(o.x,.2,o.z,WFS,4,4,.16,{scroll:0})}}shake(.12)}});e.pu=1.2;b.tt=n*.85+.4}
 /*SB_CODE_END*/
 /* ================= INPUT ================= */
 /* B4: STERZO dolce/normale/rapido = tutte le corsie col 70/55/42% della larghezza */
