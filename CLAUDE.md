@@ -28,6 +28,7 @@ Questo file contiene solo regole, flusso di lavoro e indice. Il dettaglio sta in
 | Zone, cambio di zona, meteo, bordi dei 5 pianeti | `docs/mondi.md` |
 | Zarko: chiosco, vetrina, battute, sfuriata | `docs/mercante.md` |
 | Storia: ogni testo narrativo, inizio e finale, chi e' chi | `docs/storia.md` |
+| **Inizio di una chat nuova: domande aperte, cose da verificare** | `docs/in-sospeso.md` |
 | Idee approvate ma rimandate (corsa unica, corsa del giorno) | `docs/idee.md` |
 | Musica, volumi dei brani, suoni della home | `docs/audio.md` |
 | Anteprima dei link, cache su GitHub Pages | `docs/pubblicazione-web.md` |
@@ -126,7 +127,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Script di prova: tutti in `tools/` del repo. All'inizio di una sessione nuova copiarli dove li cercano (`/home/claude/tools`) e installare le dipendenze:
   `mkdir -p /home/claude/tools && cp -r tools/* /home/claude/tools/ && cd /home/claude/tools && npm i && pip install playwright --break-system-packages` (Chrome in `/usr/bin/google-chrome`; `h.py` legge three.js da `node_modules`). Le cartelle `/home/claude/dev` (copia dev) e `/home/claude/lab` (laboratorio) vanno ricreate con `mkdir -p`.
 - Flusso dopo ogni modifica:
-  1. `python3 build.py` (aggiorna anche gli hash in index.html), poi `node --check game.js && node --check audio.js`.
+  1. `python3 build.py` (aggiorna anche gli hash in index.html), poi `node --check game.js && node --check audio.js` e `bash tools/undef.sh $PWD/game.js`.
   2. Aggiornare la documentazione: il dettaglio nel file giusto di `docs/`; `CLAUDE.md` solo se cambiano regole, flusso, indice o stato attuale. `CLAUDE.md` deve restare breve (sotto i 15 KB).
   3. Commit e push su `main` e `roguelite` (stesso commit) con le righe finali `Co-Authored-By: Claude ... <noreply@anthropic.com>` e `Claude-Session: <link della sessione>`.
   4. Copia dev, solo per i test (pianeti e bestiario aperti): `bash tools/dev.sh` (fa anche il punto 1), cioe' `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html es.js audio.js fonts.css three.min.js manifest.json sw.js *.png /home/claude/dev/`
@@ -134,6 +135,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `index.html`, `game.js`, `es.js`, `audio.js` DAL REPO, senza flag `DEV_*` (dalla 2.0.0). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 26 DICEMBRE 2026: versione 4.7.0 (spagnolo, avvio sempre in inglese; 4.6.1 impatti dei boss allineati ai segnali; 4.6.0 Deriva rifatto; 4.5.0 inizio nell'hangar, finale nello spazio, oblo' vivo; 4.4.0 rover nella bocca di Fameterna; 4.3.0 Dilago rifatto; 4.2.0 Candore rifatto; nomi nuovi, boss = rover caduti, rover caduto delle corse perse, link al portfolio; la 4.0.0 con la corsa unica e' stata tolta e sta nel ramo `corsa-unica`; 3.17.0 storia nuova in tutti i testi, inizio e finale, Umbra lilla con fontane di luce al posto del mare rosso e delle croci verdi; 3.16.0 i 17 oggetti a tempo ora partono da un gesto, `GS` in `src_style.js`; 3.15.0 sei oggetti che cambiano il modo di giocare, patto oscuro a chi si fa colpire poco, santuario a chi ripulisce le tappe) su `main` e nell'artifact. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
+- STATO AL 26 DICEMBRE 2026: versione 4.7.0 (spagnolo, avvio sempre in inglese; 4.6.1 impatti dei boss allineati ai segnali; 4.6.0 Deriva rifatto; 4.5.0 inizio nell'hangar, finale nello spazio, oblo' vivo; 4.4.0 rover nella bocca di Fameterna; 4.3.0 Dilago rifatto; 4.2.0 Candore rifatto; nomi nuovi, boss = rover caduti, rover caduto delle corse perse, link al portfolio; la 4.0.0 con la corsa unica e' stata tolta e sta nel ramo `corsa-unica`) su `main` e nell'artifact. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).
