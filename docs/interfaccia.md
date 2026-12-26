@@ -6,6 +6,15 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - `appFit()` (inizio di game.js) calcola il riquadro 9:16 più grande che sta nello schermo: `APP.w/h/x/y` + variabili CSS `--aw --ah --vw --vh`. Tutto il DOM sta in `#app` (centrato, `transform` = containing block). Su desktop pillarbox, su telefoni lunghi letterbox.
 - Nel codice usare sempre `APP.w/APP.h` (mai `innerWidth/innerHeight`) e nel CSS `calc(var(--vh) * N)` al posto di `Nvh`.
 
+## Base riorganizzata, 6.1.0 (26 dicembre 2026, approvata dall'utente; prevale su cio' che segue)
+- Barra alta della base: logo, nuclei (`#mC`), polvere di stelle (`#mDw`, solo se si e' stati al Casino'), ingranaggio `#mOp` (Opzioni). Tolti telemetria `#mStat` e tasto muto. Il tasto indietro c'e' solo nelle altre schermate.
+- Sotto il rover: `#hPz` premio del Casino' da portare (tocco = passa al successivo, poi nessuno; `SV.pf`; nascosto senza premi), `#hCp` barra del completamento col traguardo piu' vicino, tre tasti Hangar / Raccolta / Bestiario, e in fondo `.hrow` con `#hPlB` (pianeta, apre la mappa) e `#hGo` (GIOCA o RIPRENDI).
+- `hubPlay` (`src/src_goal.js`): se `gxHere()===SV.planet` parte subito (`startRun`), altrimenti mappa e volo da soli (`gxLaunch`). Prima corsa in assoluto (`SV.here` nullo): si vede il volo.
+- Vista `cp` (completamento): obiettivi del momento (`#hObj`, danno nuclei) e lista di `CPW`; ogni riga porta alla schermata dove si fa quella cosa.
+- Trofei `hgTro` (modelli `h_trofei` di `mondi_modelli.py`): mensole appese nell'hangar, boss battuti a sinistra (`SV.imp`, base ambra se battuto anche asceso), premi del Casino' a destra. Si rifanno solo se cambia qualcosa, posizioni cotte nella geometria: con tutto sbloccato 23 mesh e 10.800 triangoli, senza ombre.
+- Bestiario: tre quadratini su ogni scheda (incontrato, ucciso, scheda completa); boss 5 uccisioni.
+- Giro della base: scheda 1 GIOCA + PIANETA, scheda 2 COMPLETAMENTO + RACCOLTA.
+
 ## Home a schermate
 - `#menu[data-v]` con viste `.mv`: `title` (logo + TOCCA PER INIZIARE, solo all'avvio), `hub` (base: logo piccolo, statistiche, rover girevole, GIOCA + 4 riquadri Hangar/Arsenale/Bestiario/Opzioni con stato in `renderHub`), `pl` (pianeti + PARTI), `ha`, `ar`, `bx`, `op` (opzioni). Barra `#mBar` con indietro (`#mBack` -> hub), titolo, monete; audio rapido solo sulla base.
 - `mNav(v,silent)` cambia vista (animazione `.mv.in`, suono tab), aggiorna barra e camera (`MVCAM[v]` = altezza del punto guardato e distanza; `MV.cy/MV.cd` smorzati). Dopo una corsa `toMenu` torna alla base.

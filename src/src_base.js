@@ -23,7 +23,7 @@ if(!SV.ul){SV.ul={};for(const k in SV.fd||{})if(RKU[k])SV.ul[k]=1}
 SV.nu=SV.nu||0;SV.ft=SV.ft||{};for(const id in SV.armors)if(id!=='telaio')SV.armors[id]=3;
 /* ---------- nuclei ---------- */
 function rkGain(n){if(!run||!n)return;run.nu=(run.nu||0)+n;SND.rg('ready')}
-function rkBoss(){if(!run||run.nk===run.si)return;run.nk=run.si;if(!RX.bh)rkFeat('nb',1);
+function rkBoss(){if(!run||run.nk===run.si)return;run.nk=run.si;if(!RX.bh)rkFeat('nb',1);cpBoss();
  const n=run.pl&&run.pl.nu||8;/* boss del pianeta: 13-17, corsa ascesa meta' in piu': estratti da rgPlan, chiudere e riaprire non li cambia */
  rkGain(n);setTimeout(()=>toast($t(`Nucleo del boss: +${n} nuclei per la base`,`Boss core: +${n} cores for the base`,`Núcleo del jefe: +${n} núcleos para la base`),'good'),900)}
 function rkBank(){const r=run||SV.rs&&SV.rs.run;if(!r||!r.nu)return;SV.nu=(SV.nu||0)+r.nu;r.nuT=r.nu;r.nu=0}
@@ -73,5 +73,5 @@ function rkOpenCard(id){const A=ARMORS[id],V=RV[id];if(!A||!V)return;arDid=id;co
 /* puntino di novita' sulle voci della base */
 function rkDot(sel,on){const b=document.querySelector(`#menu [data-go=${sel}]`);if(!b)return;const d=b.querySelector('.dot');if(on&&!d)b.insertAdjacentHTML('beforeend','<i class="dot"></i>');else if(!on&&d)d.remove()}
 /* fine corsa: rover nuovi e nuclei */
-function rkOver(r){const el=ui('oNext'),nr=(r.nr||[]).map(id=>ARMORS[id].name),c=rkCan();el.hidden=!nr.length&&!c;if(el.hidden)return;
- el.innerHTML=(nr.length?`<b>${$t(nr.length>1?'NUOVI ROVER':'NUOVO ROVER',nr.length>1?'NEW ROVERS':'NEW ROVER')}: ${nr.join(', ')}</b> ${$t('ti aspetta nell’hangar.','is waiting in the hangar.')}`:'')+(nr.length&&c?'<br>':'')+(c?`<i class="nu"></i> ${$t(`Hai <b>${SV.nu} nuclei</b>: puoi sbloccare qualcosa nella Raccolta.`,`You have <b>${SV.nu} cores</b>: you can unlock something in the Catalog.`,`Tienes <b>${SV.nu} núcleos</b>: puedes desbloquear algo en el Catálogo.`)}`:'')}
+function rkOver(r){const el=ui('oNext'),nr=(r.nr||[]).map(id=>ARMORS[id].name),c=rkCan(),co=cpOver(r);el.hidden=!nr.length&&!c&&!co;if(el.hidden)return;
+ el.innerHTML=co+(co&&(nr.length||c)?'<br>':'')+(nr.length?`<b>${$t(nr.length>1?'NUOVI ROVER':'NUOVO ROVER',nr.length>1?'NEW ROVERS':'NEW ROVER')}: ${nr.join(', ')}</b> ${nr.length>1?$t('ti aspettano nell’hangar.','are waiting in the hangar.','te esperan en el hangar.'):$t('ti aspetta nell’hangar.','is waiting in the hangar.')}`:'')+(nr.length&&c?'<br>':'')+(c?`<i class="nu"></i> ${$t(`Hai <b>${SV.nu} nuclei</b>: puoi sbloccare qualcosa nella Raccolta.`,`You have <b>${SV.nu} cores</b>: you can unlock something in the Catalog.`,`Tienes <b>${SV.nu} núcleos</b>: puedes desbloquear algo en el Catálogo.`)}`:'')}

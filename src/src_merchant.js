@@ -280,11 +280,11 @@ function zBuyIt(){const i=ZS.sel,it=shopItems[i],b=ui('zBuy');if(state!=='shop'|
  zAct();if(SV.coins<pr){retrig(b,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:pr-SV.coins});return}
  spendC(pr);SND.buy();SND.mk('cash');it.done=true;let say=zPick(ZK.buy[it.k]||ZK.buy.item),keep=false;
  if(it.k==='heal'){hp=Math.min(maxHP(),hp+maxHP()*.5);ZS.heal=0}
- else if(it.k==='item')rgGive(it.id,1);
+ else if(it.k==='item'){SV.zb[it.id]=1;rgGive(it.id,1)}
  else if(it.k==='gadget')SV.keys[SV.planet]=1;
  else if(it.k==='boost')ZB.pend[it.id]=1;
  else if(it.k==='box'){keep=true;const r=Math.random(),id=r<.62&&rgDraw(1,shopItems.map(x=>x.id))[0];
-  if(id){const q=RGI[id];rgGive(id,1);it.name=rgT(q.n);it.desc=rgT(q.d);it.col=q.col;it.got={k:'item',id};say=zPick(ZK.boxIt)}
+  if(id){const q=RGI[id];SV.zb[id]=1;rgGive(id,1);it.name=rgT(q.n);it.desc=rgT(q.d);it.col=q.col;it.got={k:'item',id};say=zPick(ZK.boxIt)}
   else if(r<.87){const n=Math.round(it.base*2);SV.coins+=n;it.name=$t(`${NF(n)} essenze`,`${NF(n)} essence`,`${NF(n)} de esencia`);it.desc=$t('Erano di qualcuno. Adesso sono tue.','They were someone’s. Now they’re yours.','Eran de alguien. Ahora son tuyas.');it.got={k:'ess'};say=zPick(ZK.boxEs)}
   else{it.name=$t('Niente','Nothing','Nada');it.desc=$t('Solo carta da pacchi. Di ottima qualità.','Just wrapping paper. Top quality, though.','Solo papel de embalar. De gran calidad.');it.got={k:'no'};say=zPick(ZK.boxNo)}}
  shownCoins=SV.coins;if(SV.coins<pr*.15&&Math.random()<.4&&!keep)say=zPick(ZK.lastCoins);zSay(say,it.got&&it.got.k==='no'?'laugh':'happy');SND.mercHappy();

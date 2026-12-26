@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="three.min.js?v=f488a0a7bd3f" as="script">
-<link rel="preload" href="game.js?v=43f425e47af7" as="script">
+<link rel="preload" href="game.js?v=4a27ed8b8f28" as="script">
 <link rel="preload" href="audio.js?v=454e275ea0ff" as="script">
 <!-- font inclusi nel gioco (fonts.css, generato da tools/fonts/mkfonts.py), non bloccanti: la pagina compare subito -->
 <link href="fonts.css?v=2c0c632936a9" rel="stylesheet" media="print" onload="this.media='all'">
@@ -497,12 +497,12 @@ svg{display:block}
 #mvTitle.out .tstart{opacity:0;transform:translateY(10px);transition:opacity .25s,transform .3s;animation:none}
 /* ingresso della base dopo il titolo: barra che scende, pannelli a cascata */
 #mBar.boot{animation:barIn .45s cubic-bezier(.2,.8,.25,1) .05s both}
-.mv[data-v=hub].boot :is(#mStat,.roth,.hplay,#hObj,.hb){animation:hubIn .5s cubic-bezier(.2,.8,.25,1) both}
-.mv[data-v=hub].boot #mStat{animation-delay:.12s}.mv[data-v=hub].boot .hplay{animation-delay:.2s}.mv[data-v=hub].boot #hObj{animation-delay:.27s}
+.mv[data-v=hub].boot :is(#hPz,.roth,.hrow,#hCp,.hb){animation:hubIn .5s cubic-bezier(.2,.8,.25,1) both}
+.mv[data-v=hub].boot #hCp{animation-delay:.12s}.mv[data-v=hub].boot .hrow{animation-delay:.48s}
 .mv[data-v=hub].boot .hb:nth-child(1){animation-delay:.32s}.mv[data-v=hub].boot .hb:nth-child(2){animation-delay:.36s}.mv[data-v=hub].boot .hb:nth-child(3){animation-delay:.4s}.mv[data-v=hub].boot .hb:nth-child(4){animation-delay:.44s}.mv[data-v=hub].boot .roth{animation-delay:.5s}
 @keyframes hubIn{from{opacity:0;transform:translateY(16px)}}
 @keyframes barIn{from{opacity:0;transform:translateY(-14px)}}
-@media(prefers-reduced-motion:reduce){#mBar.boot,.mv[data-v=hub].boot :is(#mStat,.roth,.hplay,#hObj,.hb){animation:none}#mvTitle.out .tlk{transition:none}}
+@media(prefers-reduced-motion:reduce){#mBar.boot,.mv[data-v=hub].boot :is(#hPz,.roth,.hrow,#hCp,.hb){animation:none}#mvTitle.out .tlk{transition:none}}
 @media(prefers-reduced-motion:reduce){#mvTitle .tstart{animation:none}}
 
 /* titolo */
@@ -818,6 +818,21 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 #shop .zbuy.poor{--bg:var(--wd3);--bg2:var(--wd);--fg:var(--crd);--bd:var(--wd3)}#shop .zbuy.poor b{font-size:15px}#shop .zbuy:disabled{opacity:.6}
 #shop .zgo #rrB{flex:0 0 62px;margin:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;--bg:var(--wd3);--bg2:var(--wd2);--fg:var(--crm);--bd:var(--brs)}#rrB svg{width:20px;height:20px}#rrB span{display:flex;gap:4px;align-items:center;font-size:13px}#rrB .cn{width:10px;height:10px}#shop #rrB.poor{opacity:.55}
 #shop .zess{display:flex;gap:8px;align-items:center}
+/* ---- base riorganizzata, 6.1.0 ---- */
+#menu[data-v=hub] #mBack,#mBar #muteB{display:none}#menu:not([data-v=hub]) :is(#mOp,#mDw){display:none}#mOp svg{width:22px;height:22px}#mBar #mDw{--b:#ffc83d;--bd:#ffc83d;border-color:#ffc83d;color:#ffc83d;text-shadow:none}#mDw .sd{width:14px;height:14px}#menu[data-v=hub] .mbar{gap:7px}#menu[data-v=hub] .mbar .coinbox{font-size:15px;padding-left:8px;padding-right:9px}
+#menu .hub{gap:9px;position:relative}
+#hCp{display:block;width:100%;font:inherit;color:#fff;text-align:left;cursor:pointer;background-color:#000;--b:#7dffb0;border:2px solid #7dffb0;padding:8px 11px 10px}
+#hCp .cpT{display:flex;align-items:center;gap:11px}#hCp .cpT>b{font-family:var(--disp);font-size:30px;line-height:.9;color:#7dffb0;letter-spacing:.02em}#hCp em,.cpH em{font-style:normal;font-size:.58em;margin-left:1px}#hCp .cpT span{min-width:0;flex:1}#hCp small{display:block;font-size:10px;font-weight:800;letter-spacing:.18em;color:#fff}#hCp u{display:block;text-decoration:none;font-size:12.5px;font-weight:700;color:#b9c4d2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpB{display:flex;gap:4px;margin-top:8px;height:10px}.cpB .m{flex:100;position:relative;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#000 calc(10% - 2px) 10%),#20262e;overflow:hidden}.cpB .m b{position:absolute;inset:0;transform-origin:left;background:#7dffb0;display:block}.cpB .m::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#000 calc(10% - 2px) 10%)}.cpB .x{flex:26;display:grid;grid-template-columns:repeat(11,1fr);gap:1px}.cpB .x u{background:#3a3220}.cpB .x u.f{background:#ffc83d}
+#menu .hgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#menu .hgrid .hb{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:8px 3px 10px;min-height:78px}#menu .hgrid .hb .hic{width:32px;height:32px}#menu .hgrid .hb .hic svg{width:20px;height:20px}#menu .hgrid .hb span{width:100%;min-width:0}#menu .hgrid .hb b{font-size:12.5px!important;letter-spacing:.06em!important}#menu .hgrid .hb small{font-size:10.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#menu .hgrid .hb::after{left:30%;width:40%}
+.hrow{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:8px;align-items:stretch}
+#hPlB{font:inherit;color:#fff;cursor:pointer;background-color:#000;--b:#fff;border:2px solid #fff;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 9px;text-align:left;min-width:0}#hPlB span{min-width:0;flex:1}#hPlB b{display:block;font-family:var(--disp);font-size:14px;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hPlB small{display:block;font-size:10.5px;line-height:1.15;color:#b9c4d2;font-weight:700;margin-top:3px}.glb{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 30%,#fff 0 8%,var(--c,#ff6a00) 26%,color-mix(in srgb,var(--c,#ff6a00) 45%,#000) 62%,#000 78%)}
+#menu .hrow .btn.hplay{min-height:74px;width:100%;height:100%;margin:0}.bx3{position:absolute;left:15px;bottom:4px;display:flex;gap:2px}.bx3 i{width:6px;height:6px;border:1px solid #6a7484}.bx3 i.on{background:var(--c);border-color:var(--c)}#menu .btn.hplay .hpL{padding:0 6px 9px 18px}#menu .btn.hplay .hpL b{font-size:29px;letter-spacing:.08em;line-height:1.05}#menu .btn.hplay .hpL b.lg{font-size:22px;letter-spacing:.03em}#menu .btn.hplay .hpA{width:58px}
+#hPz{position:absolute;right:0;bottom:calc(100% + 30px);width:74px;padding:7px 4px 6px;font:inherit;color:#fff;background-color:rgba(0,0,0,.82);--b:var(--ic);border:2px solid var(--ic);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;z-index:2}#hPz[hidden]{display:none}#hPz .ic{color:var(--ic)}#hPz .ic svg{width:26px;height:26px;display:block}#hPz small{font-size:10px;line-height:1.1;font-weight:800;text-align:center}#hPz.pop{animation:zok .4s steps(4)}
+#menu[data-v=cp] .cth{margin-top:0}#cpV{display:flex;flex-direction:column;gap:6px;margin-top:12px}.cpH{display:flex;align-items:center;gap:12px}.cpH b{flex:none;white-space:nowrap;font-family:var(--disp);font-size:44px;line-height:.9;color:#7dffb0}.cpH span{font-size:13px;line-height:1.35;font-weight:600;color:#d6dde6}#cpV>.cpB{height:14px;margin:4px 0 6px}
+.cpR{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font:inherit;color:#fff;text-align:left;background:#000;border:1px solid #3a4450;border-left:4px solid var(--c);padding:8px 10px;cursor:pointer;min-height:44px}.cpR b{display:block;font-size:13px;font-weight:700;line-height:1.2}.cpR i{display:block;height:5px;background:#20262e;margin-top:6px;overflow:hidden}.cpR i u{display:block;height:100%;background:var(--c);transform-origin:left}.cpR em{font-style:normal;font-family:var(--disp);font-size:14px;font-weight:700;color:var(--c);white-space:nowrap}.cpR.ok{background:#0d1a14}
+.cpG{display:grid;grid-template-columns:1fr 1fr;gap:5px}.cps{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#8f9aa8;background:#000;border:1px solid #2a323c;padding:7px 8px;line-height:1.15}.cps i{width:12px;height:12px;border:2px solid #5a6472;flex:none}.cps.ok{color:#ffc83d;border-color:#ffc83d}.cps.ok i{background:#ffc83d;border-color:#ffc83d}.cps.w{grid-column:span 2}
+.cpO b{color:#7dffb0}
 /* ---- casino' di Zarko ---- */
 .sd{display:inline-block;width:15px;height:15px;flex:none;vertical-align:-2px;background:radial-gradient(circle,#fff6e6 0 26%,#ffc83d 28%);clip-path:polygon(50% 0,63% 34%,100% 37%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 37%,37% 34%)}
 #shop #czS,#shop .czds{display:none}#shop.cz #czS{display:flex;flex-direction:column}#shop.cz .czds{display:flex}#shop.cz #zsM{display:none}#shop .coinbox.pop{animation:zok .45s steps(5)}
@@ -1313,7 +1328,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <div id="app">
 <canvas id="c"></canvas>
 <div id="load">ROVER ASSAULT · LOADING…</div>
-<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=f06f1170f3cd";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
+<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=1f3d5830290a";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
 
 <div id="stV" aria-hidden="true"></div>
 <div id="hud" hidden>
@@ -1376,6 +1391,8 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
     <button class="ib px back" id="mBack" aria-label="Indietro" data-en-aria="Back"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg></button>
     <div class="mtl" id="mTitle"></div>
     <div class="coinbox px" id="mCw" aria-label="Nuclei" data-en-aria="Cores"><i class="nu"></i><span id="mC">0</span></div>
+    <div class="coinbox px" id="mDw" aria-label="Polvere di stelle" data-en-aria="Stardust" hidden><i class="sd"></i><span id="mD">0</span></div>
+    <button class="ib px" id="mOp" data-go="op" aria-label="Opzioni" data-en-aria="Options"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="2" width="10" height="1"/><rect x="7" y="1" width="2" height="3"/><rect x="1" y="6" width="10" height="1"/><rect x="2" y="5" width="2" height="3"/><rect x="1" y="10" width="10" height="1"/><rect x="5" y="9" width="2" height="3"/></svg></button>
     <button class="ib px" id="muteB" aria-label="Audio"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="4" width="3" height="4"/><rect x="4" y="3" width="1" height="6"/><rect x="5" y="2" width="1" height="8"/><rect x="6" y="1" width="1" height="10"/><rect x="8" y="4" width="1" height="4"/><rect x="10" y="3" width="1" height="6"/></svg></button>
   </div>
 
@@ -1399,17 +1416,16 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 
   <!-- 2. BASE -->
   <div class="mv" data-v="hub" hidden>
-    <div class="mstat tele cf" id="mStat"></div>
     <div class="roth" id="rotH"><i>‹</i><span data-en="DRAG TO ROTATE">TRASCINA PER RUOTARE</span><i>›</i></div>
     <div class="hub">
-      <button class="btn go hplay" data-go="pl"><span class="hpL"><b data-en="PLAY">GIOCA</b><small id="hPl"></small><span class="hAsc" id="hAsc"></span></span><i class="hpA" aria-hidden="true"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor"><path d="M2 1h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2z"/></svg></i></button>
-      <div id="hObj" class="px"></div>
+      <button class="px" id="hPz" hidden></button>
+      <button class="px" id="hCp" data-go="cp"></button>
       <div class="hgrid">
-        <button class="hb px" data-go="ha" style="--c:var(--amb)"><i class="hic"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="1" width="8" height="2"/><rect x="1" y="3" width="10" height="4"/><rect x="2" y="7" width="8" height="2"/><rect x="4" y="9" width="4" height="2"/><rect x="5" y="4" width="2" height="2" fill="#000"/></svg></i><span><b>HANGAR</b><small id="hHa"></small></span><em class="hn">02</em></button>
-        <button class="hb px" data-go="ar" style="--c:var(--cyan)"><i class="hic"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="4" width="9" height="3"/><rect x="10" y="5" width="2" height="1"/><rect x="2" y="7" width="3" height="3"/><rect x="6" y="3" width="2" height="1"/></svg></i><span><b data-en="CATALOG">RACCOLTA</b><small id="hAr"></small></span><em class="hn">03</em></button>
-        <button class="hb px" data-go="bx" id="bxTab" style="--c:#7dffb0"><i class="hic"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="2" width="6" height="8"/><rect x="1" y="4" width="2" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="9" y="7" width="2" height="1"/><rect x="4" y="0" width="1" height="2"/><rect x="7" y="0" width="1" height="2"/><rect x="4" y="4" width="1" height="1" fill="#000"/><rect x="7" y="4" width="1" height="1" fill="#000"/></svg></i><span><b data-en="BESTIARY">BESTIARIO</b><small id="hBx"></small></span><em class="hn">04</em></button>
-        <button class="hb px" data-go="op" style="--c:#fff"><i class="hic"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="2" width="10" height="1"/><rect x="7" y="1" width="2" height="3"/><rect x="1" y="6" width="10" height="1"/><rect x="2" y="5" width="2" height="3"/><rect x="1" y="10" width="10" height="1"/><rect x="5" y="9" width="2" height="3"/></svg></i><span><b data-en="OPTIONS">OPZIONI</b><small data-en="Audio, FPS, language">Audio, FPS, lingua</small></span><em class="hn">05</em></button>
+        <button class="hb px" data-go="ha" style="--c:var(--amb)"><i class="hic"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="1" width="8" height="2"/><rect x="1" y="3" width="10" height="4"/><rect x="2" y="7" width="8" height="2"/><rect x="4" y="9" width="4" height="2"/><rect x="5" y="4" width="2" height="2" fill="#000"/></svg></i><span><b>HANGAR</b><small id="hHa"></small></span></button>
+        <button class="hb px" data-go="ar" style="--c:var(--cyan)"><i class="hic"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="4" width="9" height="3"/><rect x="10" y="5" width="2" height="1"/><rect x="2" y="7" width="3" height="3"/><rect x="6" y="3" width="2" height="1"/></svg></i><span><b data-en="CATALOG">RACCOLTA</b><small id="hAr"></small></span></button>
+        <button class="hb px" data-go="bx" id="bxTab" style="--c:#7dffb0"><i class="hic"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="2" width="6" height="8"/><rect x="1" y="4" width="2" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="9" y="7" width="2" height="1"/><rect x="4" y="0" width="1" height="2"/><rect x="7" y="0" width="1" height="2"/><rect x="4" y="4" width="1" height="1" fill="#000"/><rect x="7" y="4" width="1" height="1" fill="#000"/></svg></i><span><b data-en="BESTIARY">BESTIARIO</b><small id="hBx"></small></span></button>
       </div>
+      <div class="hrow"><button class="px" id="hPlB" data-go="pl"><i class="glb" aria-hidden="true"></i><span><b id="hPl"></b><small id="hPc"></small></span></button><button class="btn go hplay" id="hGo"><span class="hpL"><b data-en="PLAY">GIOCA</b></span><i class="hpA" aria-hidden="true"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor"><path d="M2 1h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2z"/></svg></i></button></div>
     </div>
   </div>
 
@@ -1437,6 +1453,9 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
   <!-- 6. BESTIARIO -->
   <div class="mv" data-v="bx" hidden>
     <section class="sheet px tall"><div class="tp"><div id="bxV"></div></div></section>
+  </div>
+  <div class="mv" data-v="cp" hidden>
+    <section class="sheet px tall"><div class="tp"><p class="cth"><span data-en="CURRENT GOALS">OBIETTIVI DEL MOMENTO</span></p><div id="hObj" class="px"></div><div id="cpV"></div></div></section>
   </div>
   <!-- 7. OPZIONI -->
   <div class="mv" data-v="op" hidden>
@@ -1520,6 +1539,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js?v=f488a0a7bd3f"></script>
 <script src="audio.js?v=454e275ea0ff"></script>
-<script src="game.js?v=43f425e47af7"></script>
+<script src="game.js?v=4a27ed8b8f28"></script>
 </body>
 </html>

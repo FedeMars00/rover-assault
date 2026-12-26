@@ -499,10 +499,47 @@ def z_casino(k):
     k.on('shoe');k.box('woodD',.42,.16,.56,0,.08,0,.015);k.box('brass',.44,.02,.58,0,.165,0,.006);k.box('ink',.36,.05,.06,0,.035,.27,0);k.box('cream',.33,.02,.05,0,.03,.29,0);k.disc('glowP',(0,.176,0),(0,1,0),.09,.012,5)
     k.on('ball');k.ball('cream',.034,.034,.034,0,0,0,8,6)
     return dict(dist=.35,ground=False,rays=56)
+# ---------------------------------------------------------------- TROFEI dei cinque boss, per la mensola dell'hangar (larghi circa 2.4, guardano +z)
+def h_trofei(k):
+    k.ms=.05;G=['t0','t1','t2','t3','t4'];k.off={g:(0,20+i*20,0) for i,g in enumerate(G)}
+    def base():k.prism('ironD',[(-1.05,0),(1.05,0),(.9,.22),(-.9,.22)],1.1,0,b=.02,sub=1) if 0 else k.box('ironD',2.1,.2,1.1,0,.1,0,.04);k.box('gold',1.1,.12,.05,0,.1,.56,.01)
+    def lean(n0,ax,a,p):
+        for q in k.parts[n0:]:q[3].transform(Matrix.Translation(p)@Matrix.Rotation(a,4,ax))
+    # Fameterna: la bocca tritatutto
+    k.on('t0');base();cy=1.3
+    n0=len(k.parts);k.lathe('rust',[(1.0,-.45),(1.12,-.1),(1.05,.3),(.8,.38),(.68,.2),(.62,-.3)],0,0,0,12,axis='z',cap=False);k.lathe('rustD',[(1.16,-.12),(1.2,0),(1.14,.1)],0,0,0,12,axis='z',cap=False);k.disc('glowO',(0,0,-.2),(0,0,1),.68,.05,12);k.disc('glowY',(0,0,-.14),(0,0,1),.36,.05,8)
+    lean(n0,'X',0,(0,cy,0))
+    for i in range(10):a=i*2*pi/10;d=Vector((C(a),S(a),0));o=Vector((0,cy,.3));k.beam('ice',o+d*.86,o+d*.5+Vector((0,0,.08)),.17,.1);k.beam('ice',o+d*.52+Vector((0,0,.08)),o+d*.34+Vector((0,0,.1)),.09,.06)
+    for a in(.5,2.64):k.box('iron',.3,.3,.5,C(a)*1.1,cy+S(a)*1.1,-.05,.03)
+    # Candore: lastre di vetro chiaro
+    k.on('t1');base()
+    for x,z,h,w,a,b in((0,0,2.3,.34,.04,0),(-.42,.12,1.7,.27,.24,.1),(.45,.08,1.85,.28,-.22,.05),(-.75,-.05,1.15,.2,.45,0),(.78,.05,1.2,.21,-.45,0),(.2,.32,1.1,.2,-.08,.3),(-.2,-.3,1.9,.24,.1,-.15)):
+        n0=len(k.parts);k.loft('ice',[(0,0,0,w*.8,w*.45),(h*.72,0,0,w,w*.55),(h,.05,0,.02,.02)],5,sub=1);k.loft('iceD',[(h*.1,0,.03,w*.4,w*.45),(h*.66,0,.03,w*.45,w*.56)],4,sub=1);lean(n0,'Z',a,(x,.15,z))
+    k.ball('glowY',.16,.16,.16,0,.55,.42,7,5)
+    # Dilago: massa verde che ha inghiottito una ruota
+    k.on('t2');base()
+    for x,y,z,r in((0,.8,0,.82),(-.6,.55,.1,.5),(.62,.6,.05,.52),(.15,1.45,-.05,.5),(-.3,1.25,.15,.42)):k.ball('gree' if r>.45 else 'greeD',r,r*.85,r*.75,x,y,z,9,6)
+    n0=len(k.parts);k.lathe('ironD',[(.5,-.14),(.52,.14),(.34,.16),(.3,-.1)],0,0,0,10,axis='z',cap=False);k.disc('iron',(0,0,.05),(0,0,1),.32,.08,8);lean(n0,'Y',.35,(.28,.95,.5))
+    for x,y,z,r in((-.55,.75,.46,.15),(-.2,1.5,.42,.11),(.65,.95,.42,.1),(-.75,.4,.42,.09),(.35,1.75,.28,.09)):k.ball('glowG',r,r,r,x,y,z,7,5)
+    for x,h in((-.85,.45),(.9,.5),(-.35,.35),(.4,.3)):k.loft('gree',[(-.12,x,.42,.06,.05),(h*.5,x,.4,.1,.08),(h,x,.34,.14,.1)],6,sub=1)
+    # Deriva: rostro di basalto spezzato
+    k.on('t3');base();n0=len(k.parts)
+    k.loft('bas',[(0,0,0,.72,.5),(.7,0,.02,.62,.46),(1.5,.02,.1,.36,.32),(2.15,.05,.28,.03,.03)],6,sub=1);k.loft('basD',[(-.05,-.5,-.1,.36,.3),(.75,-.58,-.05,.24,.2),(1.25,-.66,.05,.02,.02)],5,sub=1);k.loft('basD',[(-.05,.52,-.1,.34,.3),(.6,.6,-.05,.22,.18),(1.0,.68,.05,.02,.02)],5,sub=1)
+    for P in(((-.1,.15,.5),(.08,.55,.49),(-.06,.9,.44),(.06,1.3,.38)),((.08,.55,.49),(.32,.8,.36)),((-.06,.9,.44),(-.28,1.1,.34))):
+        for a,b in zip(P,P[1:]):k.beam('glowV',a,b,.075,.05)
+    lean(n0,'X',.06,(0,.2,0))
+    # Numen: un arco dell'anello col suo occhio
+    k.on('t4');base();cy=1.25
+    n0=len(k.parts);k.lathe('cream',[(1.0,-.16),(1.06,0),(1.0,.16),(.76,.16),(.72,0),(.76,-.16)],0,0,0,20,axis='z',cap=False);k.lathe('gold',[(1.07,-.05),(1.1,0),(1.07,.05)],0,0,0,20,axis='z',cap=False);k.lathe('gold',[(.75,.15),(.72,.19),(.68,.15)],0,0,0,20,axis='z',cap=False);lean(n0,'X',0,(0,cy,0))
+    k.ball('cream',.46,.46,.4,0,cy,0,12,8);k.disc('glowO',(0,cy,.36),(0,0,1),.27,.05,12);k.disc('glowY',(0,cy,.4),(0,0,1),.16,.04,10);k.box('basD',.06,.26,.04,0,cy,.45,0)
+    for i in range(12):a=(i+.5)*2*pi/12;d=Vector((C(a),S(a),0));k.beam('gold' if i%2 else 'glowY',Vector((0,cy,-.05))+d*1.06,Vector((0,cy,-.05))+d*(1.32 if i%2 else 1.22),.09,.06)
+    for sd in(-1,1):k.beam('gold',(sd*.5,.18,0),(sd*.62,cy-.75,0),.1,.1)
+    return dict(dist=.8,ground=False,rays=56)
 MODELS=dict(r_bagger=('R',r_bagger),r_pump=('R',r_pump),r_still=('R',r_still),r_homes=('R',r_homes),r_cart=('R',r_cart),
  m_folk=('M',m_folk),m_niche=('M',m_niche),m_city=('M',m_city),m_vault=('M',m_vault),
  p_house=('P',p_house),p_glass=('P',p_glass),p_masks=('P',p_masks),p_gourd=('P',p_gourd),
  f_cooler=('F',f_cooler),f_turbine=('F',f_turbine),f_ash=('F',f_ash),f_pylon=('F',f_pylon),
  a_shell=('A',a_shell),a_relics=('A',a_relics),a_ribs=('A',a_ribs),
  n_numen=('N',n_numen),
- z_casino=('Z',z_casino))
+ z_casino=('Z',z_casino),
+ h_trofei=('H',h_trofei))

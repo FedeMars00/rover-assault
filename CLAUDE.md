@@ -73,16 +73,17 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_storm.js` | Tappa Tempesta |
 | `src/src_guard.js` | 3.7.0: guardiani della strada (mini boss): modelli, 3 mosse uniche ciascuno, entrate, crolli |
 | `src/src_sign.js` | 3.0.0: attacchi unici dei boss, tetto morbido al danno |
-| `src/src_ferrox.js` | I cinque nemici di Ferrox |
-| `src/src_nivalis.js` | I cinque nemici di Nivalis |
-| `src/src_viridia.js` | I nove nemici di Viridia |
-| `src/src_pyros.js` | Gli otto nemici di Pyros |
-| `src/src_umbra.js` | Gli otto nemici di Umbra |
+| `src/src_ferrox.js` | I cinque di Ferrox (nemici) |
+| `src/src_nivalis.js` | I cinque di Nivalis |
+| `src/src_viridia.js` | I nove di Viridia |
+| `src/src_pyros.js` | Gli otto di Pyros |
+| `src/src_umbra.js` | Gli otto di Umbra |
 | `src/src_candore.js` | Candore, boss di Manes |
 | `src/src_dilago.js` | Dilago, boss di Persona |
 | `src/src_caldera.js` | Deriva, boss di Favilla |
 | `src/src_numen.js` | Numen, boss finale |
-| `src/src_casino.js` | 6.0.0: Casino' di Zarko, polvere di stelle, cinque premi |
+| `src/src_casino.js` | Casino' di Zarko, polvere di stelle, premi |
+| `src/src_goal.js` | 6.1.0: completamento 111%, base, trofei |
 | `src/src_relics.js` | 3.6.0: relitti, 5 oggetti per pianeta, con le loro combinazioni |
 | `src/src_style.js` | Sei oggetti che cambiano il modo di giocare, regole di patto e santuario |
 | `src/src_story.js` | 4.5.0: animazione d'inizio nell'hangar, finale, chi passa fuori dall'oblo' |
@@ -91,9 +92,9 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_read.js` | 5.6.0: leggibilita': segni a terra, chi spara, stati sul rover, coda dei messaggi |
 | `src/src_depart.js` | Decollo |
 | `src/src_models.js`, `src/src_worlds.js` | Da `tools/blender/armi.py` e `mondi.py` |
-| `src/src_lang.js` | Versione inglese di tutti i dati e delle battute di Zarko (`LGEN`), `applyLang`, `setLang` |
+| `src/src_lang.js` | Versione inglese di dati e battute di Zarko (`LGEN`), `applyLang`, `setLang` |
 
-`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `FL` (colpi e bivi), `GN` (armi rifatte), `RD` (leggibilita'), `RU` (ruggine), `ZR` (modello di Zarko), `WM` (paesaggi), `MD` (modelli), `DP` (decollo), `CD` (Deriva), `DL` (Dilago), `CN` (Candore), `NM` (Numen) e `CS` (casino'). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
+`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `FL` (colpi e bivi), `GN` (armi rifatte), `RD` (leggibilita'), `RU` (ruggine), `ZR` (modello di Zarko), `WM` (paesaggi), `MD` (modelli), `DP` (decollo), `CD` (Deriva), `DL` (Dilago), `CN` (Candore), `NM` (Numen) `CS` (casino') e `CP` (completamento). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
 
 **Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
 
@@ -134,7 +135,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   - `spawn(t, x, z)`, `dps(id, L, n, sec)`, `freeze(v)`.
 - Per i ritocchi numerici basta `node --check`. Fare screenshot (Playwright con Chrome swiftshader) solo per i cambi visivi, e solo sul pianeta interessato.
 
-## Nuova sessione (passaggio di consegne)
+## Nuova sessione
 - Script di prova: tutti in `tools/` del repo. All'inizio di una sessione nuova copiarli dove li cercano (`/home/claude/tools`) e installare le dipendenze:
   `mkdir -p /home/claude/tools && cp -r tools/* /home/claude/tools/ && cd /home/claude/tools && npm i && pip install playwright --break-system-packages` (Chrome in `/usr/bin/google-chrome`). Le cartelle `/home/claude/dev` (copia dev) e `/home/claude/lab` (laboratorio) vanno ricreate con `mkdir -p`.
 - Flusso dopo ogni modifica:
@@ -145,6 +146,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `bash tools/artifact.sh`, poi `index.html`, `game.js`, `es.js`, `audio.js` (e `three.min.js`, `sw.js` se cambiati) da `/home/claude/art` (5 pianeti aperti SOLO li', scelta utente; repo senza `DEV_*`). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 26 DICEMBRE 2026: versione 6.0.0 (three.js 188, 64 colori) su `main` e nell'artifact; la corsa unica 4.0.0 sta nel ramo `corsa-unica`. Prossimi lavori e documento di design: `docs/in-sospeso.md`.
+- STATO AL 26 DICEMBRE 2026: versione 6.1.0 (three.js 188, 64 colori) su `main` e nell'artifact; la corsa unica 4.0.0 sta nel ramo `corsa-unica`. Prossimi lavori e documento di design: `docs/in-sospeso.md`.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).

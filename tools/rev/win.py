@@ -27,9 +27,10 @@ async def one(p,pl,how,go):
     await W(1800);await pg.screenshot(path=f'{O}/win_{pl}_{how}.png')
     bt=await ev("()=>[...document.querySelectorAll('#over .btn')].filter(b=>b.offsetParent).map(b=>b.textContent+(b.classList.contains('alt')?'':' [principale]'))")
     print('pianeta',pl,how,await ev("()=>__cg.rsv.st"),bt)
+    print('  completamento',await ev("()=>[__cg.cpPct(),document.getElementById('oNext').innerText,localStorage.cingolo_save_v1.match(/\"br\":[^}]*}/)]"))
     if go:
       await pg.mouse.up();await ev("g=>document.getElementById(g).click()",go);await W(3500);print('  dopo',go,'->',await ev("()=>__cg.rsv2.st+' pianeta '+__cg.rsv2.pl+' vista '+__cg.rsv2.mv+' corsa sospesa '+!!__cg.rsv2.rs"))
-    print('  errori',errs[:3]);await b.close()
+    await W(2500);await pg.screenshot(path=f'{O}/dopo_{pl}_{how}.png');print('  errori',errs[:3]);await b.close()
 async def main():
   async with async_playwright() as p:
     await one(p,1,'win','revB');await one(p,4,'win','menuB');await one(p,1,'quit',None)
