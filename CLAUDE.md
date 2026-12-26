@@ -10,7 +10,7 @@ Ogni modifica o aggiunta, d'ora in poi, deve tenere conto del consumo di batteri
 
 Gioco web mobile in three.js r188 (`three.min.js` costruito da `tools/three/build.sh`, solo le classi usate), stile low-poly con retinatura e 64 colori. Interfaccia e testi in inglese (sempre la lingua di partenza), italiano e spagnolo (opzione LINGUA).
 Valuta: solo "essenze"/"essence": mai monete, oro o denaro, ne' nei testi ne' nella grafica. Dettagli in `docs/roguelite.md`.
-Rispondere all'utente in italiano, in modo conciso. Prima di testare, leggere solo i file necessari.
+Rispondere all'utente in italiano, in modo conciso.
 
 ## Come usare questa guida
 Questo file contiene solo regole, flusso di lavoro e indice. Il dettaglio sta in `docs/`: PRIMA di modificare una parte del gioco leggere il file corrispondente (basta la sezione interessata: `grep -n '^## ' docs/<file>.md`), non tutti. Se due sezioni si contraddicono vale la piu' recente (data nel titolo; senza data, quella piu' in basso nel file). `docs/revisione-giudici.md` e' la piu' vecchia: es. il punto A4 (partenza automatica al primo avvio) e' superato da "Navigazione al primo avvio" in `docs/interfaccia.md`.
@@ -22,7 +22,7 @@ Questo file contiene solo regole, flusso di lavoro e indice. Il dettaglio sta in
 | Libreria three.js, tavolozza, risoluzione | `docs/grafica.md` |
 | Titolo, base, hangar, arsenale della home, mappa stellare e volo, bestiario 3D, opzioni, lingue, 9:16, giro della base | `docs/interfaccia.md` |
 | Essenze (nei docs vecchi: monete), chiavi, scanner, vibrazione, HUD, fine corsa, corsa sospesa, chiusura della corsa | `docs/corsa.md` |
-| Armi: danni, livelli, tendina, colpi del rover, modelli Lv.10, Fulmine, Acido, schermata d'evoluzione | `docs/armi.md` |
+| Armi: danni, livelli, tendina, colpi del rover, bivi, Gelo, schermata d'evoluzione | `docs/armi.md` |
 | Aspetto del rover, armature e loro poteri | `docs/rover-armature.md` |
 | Mostri non boss, colpi nemici (`ES`), stati sul rover (`STX`) | `docs/nemici.md` |
 | Boss e ingressi, Ascesa e sblocco dei pianeti, Blindato, arene | `docs/boss.md` |
@@ -60,7 +60,7 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `es.js` | Spagnolo, generato da `build.py` da `src/es.json` e `src/es_zarko.js`: non modificare a mano |
 | `ios-app/` | Progetto iOS, usa i file del gioco dalla radice (`docs/ios.md`) |
 | `audio.js` | Espone `window.SND`: Web Audio, musica procedurale ed effetti |
-| `src/src_arsenal.js` | Armi aggiunte (dalla 7ª alla 20ª) |
+| `src/src_arsenal.js` | Armi aggiunte: dati, stati, fulmine |
 | `src/src_bestiary.js` | Mostri di Viridia, Pyros e Umbra |
 | `src/src_arena.js` | Scenografie delle arene, pericoli, boss e varianti dei boss |
 | `src/src_merchant.js` | Mercante Zarko |
@@ -85,7 +85,7 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_style.js` | 3.15.0: sei oggetti che cambiano il modo di giocare e regole di patto oscuro e santuario |
 | `src/src_story.js` | 4.5.0: animazione d'inizio nell'hangar, finale, chi passa fuori dall'oblo' |
 | `src/src_feel.js` | Colpi e bivi |
-| `src/src_guns.js` | Gatling, Perforante, Ventaglio, Aculei |
+| `src/src_guns.js` | Armi rifatte, effetti di sparo, Gelo |
 | `src/src_depart.js` | Decollo |
 | `src/src_models.js` | Generato da `tools/blender/armi.py` |
 | `src/src_lang.js` | Versione inglese di tutti i dati e delle battute di Zarko (`LGEN`), `applyLang`, `setLang` |
@@ -104,7 +104,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Salvataggio in `localStorage`, chiave `cingolo_save_v1`, da non cambiare. Prima di un `location.reload()` con un salvataggio nuovo usare `svLoad`.
 
 ## Scelte dell'utente da non annullare (dettagli in `docs/`)
-- Niente: velocita' 1,5x (tolta nella 3.14.0), pausa o rallentatore al dito alzato, modalita' o build per i giudici, laboratorio musicale pubblicato, evoluzione rapida (la schermata si vede sempre), collegamento tra versioni dello stesso ruolo nel bestiario.
+- Niente: velocita' 1,5x (tolta nella 3.14.0), pausa o rallentatore al dito alzato, build per i giudici, laboratorio musicale pubblicato, evoluzione rapida (la schermata si vede sempre), collegamento tra versioni dello stesso ruolo nel bestiario.
 - Niente: sfera di carica dei nemici, aloni a spigolo (solo luci morbide `SG` o texture), luce dei colpi nemici piu' alta, scenografie dietro il boss, cerchi generici attorno alle armi (solo il blaster Lv.10), aureole verticali sui boss.
 - Musica SENZA melodia principale in tutto il gioco: partiture soliste e strumenti cancellati il 25 dicembre 2026, non riscriverli in nessuna forma (controllo: `python3 tools/rev/nolead.py`, prima di ogni rilascio); dalla 3.14.2, sui pianeti e nei boss (non base e Zarko), niente arpeggi o campanelle che cambiano nota: sopra al basso solo accordi interi o una nota ferma (`docs/audio.md`); arena di Umbra senza musica (`VS_MUSIC=false`).
 - Boss: ingresso unico e cinematografico, mosse animate e danno uguale a cio' che si vede; Deriva mai drago, demone o corna, Dilago mai animale.
@@ -112,6 +112,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Boss del pianeta solo in fondo; ascesa solo tornando su un pianeta completato (5.0.0). Battuto il boss la corsa finisce: solo pianeta successivo o hangar, mai continuare o rigiocare da li' (3.14.1).
 - Patto oscuro piu' probabile quanto meno ci si fa colpire, santuario celeste quante piu' tappe si ripuliscono senza far passare nemici (3.15.0). Oggetti nuovi: devono cambiare il modo di giocare, non i numeri, e partire da un gesto del giocatore invece che da un timer; possono cambiare i comandi; il prezzo si deve sentire (circa un quarto della vita massima).
 - La X non e' mai obbligatoria per uscire; l'ingresso del primo boss della corsa e dell'asceso non si salta; col boss battuto il rover non spara.
+- Nove armi: le dieci tolte nella 5.5.0 non tornano. Mai corsie disegnate.
 - Mai due armi insieme, mai tre oggetti gratuiti o tre armi in armeria tra cui scegliere (massimo due), dopo il bivio l'altra strada non si specchia e non si ricongiunge, nube tra i pianeti senza scritte e non saltabile (3.12.0).
 - Livelli scritti sempre `Lv.X`; pubblico casual, un solo pollice, sessioni da 3-5 minuti.
 
@@ -141,6 +142,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `bash tools/artifact.sh`, poi `index.html`, `game.js`, `es.js`, `audio.js` (e `three.min.js`, `sw.js` se cambiati) da `/home/claude/art` (5 pianeti aperti SOLO li', scelta utente; repo senza `DEV_*`). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 26 DICEMBRE 2026: versione 5.4.0 (three.js 188, 64 colori) su `main` e nell'artifact; la corsa unica 4.0.0 sta nel ramo `corsa-unica`. Prossimi lavori e documento di design: `docs/in-sospeso.md`.
+- STATO AL 26 DICEMBRE 2026: versione 5.5.0 (three.js 188, 64 colori) su `main` e nell'artifact; la corsa unica 4.0.0 sta nel ramo `corsa-unica`. Prossimi lavori e documento di design: `docs/in-sospeso.md`.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).

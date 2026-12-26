@@ -8,7 +8,7 @@ async def main():
     for (W,F,T,PL) in [(a,int(f),int(t),0) for a,f,t in (x.split(':') for x in os.environ.get('LISTA','blaster:4:5,blaster:9:10,fulmine:4:5,fulmine:9:10').split(','))]:
       b,pg=await page_ctx(p,390,693);ev=pg.evaluate;errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
       await pg.wait_for_timeout(600)
-      await ev("([pl,w,l])=>{for(const q of Object.keys(SND))if(typeof SND[q]==='function')SND[q]=()=>0;__cg.lang('it');window.__god=1;__cg.setPl(pl);__cg.rgStart();__cg.rgPlayNow();__cg.setLvl(w,l)}",[PL,W,F])
+      await ev("([pl,w,l])=>{for(const q of Object.keys(SND))if(typeof SND[q]==='function')SND[q]=()=>0;__cg.lang('it');window.__god=1;window.__gel=1;__cg.setPl(pl);__cg.rgStart();__cg.rgPlayNow();__cg.setLvl(w,l)}",[PL,W,F])
       await pg.wait_for_timeout(500);await ev("(a)=>{__cg.evoGo(a[0],a[1],a[2])}",[W,F,T]);
       for t in (1500,5200):
         await pg.wait_for_timeout(t);await pg.screenshot(path='/tmp/q.png');S.append(Image.open('/tmp/q.png').convert('RGB').resize((390,693),Image.LANCZOS))

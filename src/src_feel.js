@@ -16,14 +16,14 @@ const WHT={blaster:{k:1.5,c:1},fulmine:{k:2.4,s:.17,c:2}};
 const FL={q:[],ln:-1,lt:0,ch:0,n:0,nf:0,sw:0,dk:0,fxn:0,rod:[],cg:null};
 const wfk=(id,l,i)=>{const w=SV.weapons[id];return !!(w&&w.lvl>=l&&w.b&&w.b[l]===i)};
 const wfkNext=id=>{const w=SV.weapons[id];if(!WFK[id]||!w)return 0;for(const l of[5,10])if(w.lvl>=l&&!(w.b&&w.b[l]!=null))return l;return 0};
-const wfkList=id=>{const w=SV.weapons[id];return w&&w.b&&WFK[id]?[5,10].filter(l=>w.b[l]!=null&&w.lvl>=l).map(l=>WFK[id][l][w.b[l]]):[]};
+const wfkList=id=>{const w=SV.weapons[id];return w&&w.b&&WFK[id]?[5,10].filter(l=>w.b[l]!=null&&w.lvl>=l).map(l=>wfkO(id,l,w.b[l])):[]};
 const flRm=e=>e.d.boss||e.d.crate||e.d.fo||e.d.mid||e.d.nuc;
 function flAt(t,f){FL.q.push({t,f})}
 /* ---- a segno: spinta, fermo, schegge dalla parte del rover, stella d'impatto. Al massimo 7 effetti per fotogramma ---- */
-function flHit(e,dmg,wid,hx){const W=WHT[wid];if(!W)return;
+function flHit(e,dmg,wid,hx){const W=WHT[wid];if(!W)return;if(GCH[wid]&&wfkG(wid))gnChill(e,wid);
  if(!flRm(e)){const m=Math.max(.45,e.d.r||.5);e.kb=Math.min(7,(e.kb||0)+W.k*(1+Math.min(1.4,dmg/Math.max(1,e.hp0||e.d.hp||30)))/m*.6);if(W.s)e.stn=Math.max(e.stn||0,W.s)}
  if(++FL.fxn>7||e.z<-34)return;const x=hx!=null?hx:e.x,y=e.y+.35,z=e.z+(e.d.r||.5)*.7;
- SG.cross(x,y,z,0xffffff,.5,.085,.07,1);
+ if(GIM[wid])GIM[wid](e,x,y,z);else SG.cross(x,y,z,0xffffff,.5,.085,.07,1);if(!W.c)return;
  const c=e.d.acc!=null?e.d.acc:e.d.col;for(let i=0;i<W.c+1;i++)FXD.add({x,y,z,vx:rnd(-3,3),vy:rnd(1.5,4),vz:rnd(1.5,5),g:16,life:rnd(.35,.6),s0:rnd(.05,.09),s1:0,ease:E.late,vr:rnd(-14,14),c:CC(i?e.d.col:c),scroll:1,bounce:1,floor:.03,sq:[1,.5,1.4]})}
 /* nel ciclo dei nemici, dopo il movimento: la spinta rallenta da sola, chi e' fulminato trema sul posto */
 function flMove(e,dt,z0){if(e.stn>0){e.stn-=dt;e.z=lerp(z0,e.z,.12);e.zx=rnd(-.05,.05);if(Math.random()<dt*22)SG.add({x:e.x+rnd(-.4,.4),y:e.y+rnd(0,.9),z:e.z+.3,vx:rnd(-2,2),vy:rnd(-1,2),vz:0,life:.12,s0:.09,s1:0,c:CC(0xfff07a),k:.9,scroll:1})}else e.zx=0;
@@ -46,7 +46,7 @@ function flBlHit(s,e){if(s.cr){/* niente scritta: il critico si vede dal colpo d
  if(!s.bn&&wfk('blaster',5,0)){let b=null,bd=6;for(const q of enemies){if(q===e||q.dead||q.inv||q.d.crate||q.w<.5||q.z>-1)continue;const d=Math.hypot(q.x-e.x,q.z-e.z);if(d<bd){bd=d;b=q}}
   if(b){const dx=b.x-e.x,dz=b.z-e.z,l=Math.hypot(dx,dz)||1;addShot('b',0x9ff3ff,e.x+dx/l*.3,s.y,e.z+dz/l*.3,dx/l*30,dz/l*30,s.dmg*.55,'blaster',{life:.32,bn:1,skip:e,onHit:flBlHit})}}}
 /* chi muore per mano di un'arma coi bivi */
-function flKill(e,wid){gnKill(e,wid);if(e.d.crate||e.d.nuc)return;
+function flKill(e,wid){if(e.frT>0)gnShat(e,0);gnKill(e,wid);if(e.d.crate||e.d.nuc)return;
  if(wid==='blaster'&&wfk('blaster',10,0)&&T-FL.sw>.12){FL.sw=T;const st=wst('blaster');for(let i=0;i<3;i++){const a=(i-1)*1.1+rnd(-.2,.2);addShot('b',0x9ff3ff,e.x,e.y+.5,e.z,Math.sin(a)*9,-Math.cos(a)*9,st.dmg*.7,'blaster',{hom:1,tg:null,life:1.1,skip:e,bn:1}).m.scale.setScalar(.75)}}
  if(wid==='fulmine'&&wfk('fulmine',10,1)&&!e.ov){const d=wst('fulmine').dmg*.7,x=e.x,y=e.y+.5,z=e.z;SG.flash(x,y,z,0xfff07a,2.4,.2);fx.ring(x,.06,z,0xfff07a,3,.3);SND.shot('fulmineS',x,8);
   let n=0;for(const q of enemies){if(q===e||q.dead||q.inv||q.d.crate||n>4)continue;if(Math.hypot(q.x-x,q.z-z)<3.4){n++;q.ov=1;ZAP.bolt(x,y,z,q.x,q.y+.45,q.z,0xfff07a,{w:.07,life:.2,jag:.35,n:10});flAt(.04+n*.03,()=>{if(!q.dead)hitE(q,d,'fulmine');q.ov=0})}}}}
@@ -83,8 +83,8 @@ function flTick(dt){FL.fxn=0;gnTick(dt);for(let i=FL.q.length-1;i>=0;i--){const 
   if(r.t<=0||r.z>-1.2)FL.rod.splice(i,1)}}
 function flClear(){FL.q.length=0;FL.rod.length=0;FL.dk=0;FL.lt=FL.ch=0;gnClear()}
 /* ---- bivio dell'arma: due schede alla fine dell'evoluzione, si tocca quella voluta ---- */
-function wfkAsk(id){const l=wfkNext(id);if(!l)return false;FL.ask={id,l,t:performance.now()};const el=ui('evoFk');el.innerHTML=`<p>${$t('Scegli come cresce','Choose how it grows')}</p>`;
- WFK[id][l].forEach((o,i)=>{const b=document.createElement('button');b.className='px';b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="${o.ic}"/></svg><b>${$t(o.n[0],o.n[1])}</b><span>${$t(o.d[0],o.d[1])}</span>`;b.addEventListener('click',e=>{e.stopPropagation();wfkPick(i)});b.addEventListener('pointerdown',e=>e.stopPropagation());el.appendChild(b)});
+function wfkAsk(id){const l=wfkNext(id);if(!l)return false;/* gelo: una volta su tre circa prende il posto di una delle due schede, mai due volte sulla stessa arma */const op=[0,1];if(GCH[id]&&!wfkG(id)&&(window.__gel||Math.random()<.36))op[Math.random()*2|0]=2;FL.ask={id,l,op,t:performance.now()};const el=ui('evoFk');el.innerHTML=`<p>${$t('Scegli come cresce','Choose how it grows')}</p>`;
+ op.forEach((oi,i)=>{const o=wfkO(id,l,oi),b=document.createElement('button');b.className='px'+(oi===2?' gel':'');b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="${o.ic}"/></svg><b>${$t(o.n[0],o.n[1])}</b><span>${$t(o.d[0],o.d[1])}</span>`;b.addEventListener('click',e=>{e.stopPropagation();wfkPick(i)});b.addEventListener('pointerdown',e=>e.stopPropagation());el.appendChild(b)});
  el.hidden=false;ui('evoSt').hidden=true;ui('evoInfo').hidden=true;retrig(el,'in');return true}
-function wfkPick(i){const q=FL.ask;if(!q||performance.now()-q.t<350&&!window.__fkA)return;const w=SV.weapons[q.id];(w.b||(w.b={}))[q.l]=i;FL.ask=null;save();barDirty=true;SND.rg('take');HAPT.play([10,24,14],1);flashScreen(hex(WEAPONS[q.id].col),.3,.3);
+function wfkPick(i){const q=FL.ask;if(!q||performance.now()-q.t<350&&!window.__fkA)return;const w=SV.weapons[q.id];(w.b||(w.b={}))[q.l]=q.op[i];FL.ask=null;save();barDirty=true;SND.rg('take');HAPT.play([10,24,14],1);flashScreen(hex(WEAPONS[q.id].col),.3,.3);
  if(wfkAsk(q.id))return;ui('evoFk').hidden=true;ui('evoSt').hidden=false;resumeEvo()}

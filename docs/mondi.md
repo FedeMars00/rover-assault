@@ -2,6 +2,11 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Strada libera su tutti i pianeti, 5.5.0 (26 dicembre 2026, richiesta utente: "rendi i percorsi liberi come sul pianeta 1")
+- `OPN=[0,1,2,3,4]`: niente righe ne' bordi luminosi in tutto il gioco. Ogni pianeta ha la sua voce in `OPE` (game.js, sopra `drawGround`): tinta del suolo attorno (`o`, `k`, `m`), solchi (`ru`, `ra`), cordolo (`sh`, `w`), quanto il terreno invade (`n`), segni propri (`mk`) e bordo (`ed`).
+- Robigo: terra battuta. Manes: viale di lapidi sepolto dalla neve. Persona: sentiero di terra della tribu', pietre piatte, foglie, ciuffi ai lati (la terra copre TUTTA la larghezza giocabile: piu' stretta sembrava che si potesse stare solo al centro). Favilla: cenere su lastre di basalto, braci. Augura: superficie scura con cerchi come sull'acqua, polvere di stelle ai lati.
+- Prova: `PL=1..4 python3 tools/rev/aperta.py` (strada, inseguimento, tempesta, mini boss, boss, bivio): nessun errore.
+
 ## Strada fusa col terreno, 5.2.0 (26 dicembre 2026, richiesta utente: corsie invisibili)
 - Pianeti in `OPN` (per ora solo Robigo): niente righe ne' bordi luminosi (`railMat.visible=false`), suolo attorno della stessa tinta della strada (`OPG` meta, `OPC` attuale, segue zone e `groundTint`), bordi di sabbia sparsa e solchi di vecchi cingoli (`opnEdge`, dentro `drawGround`).
 - La logica resta a cinque corsie: posizioni, attacchi e segnali non cambiano. Provato su strada, inseguimento, tempesta, mini boss, boss e bivio (`tools/rev/aperta.py`).

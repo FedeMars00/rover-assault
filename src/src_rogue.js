@@ -257,13 +257,13 @@ const rgWeapon=()=>{const c=wCur();return c==='blaster'?null:c};
 /* peso di chi completa una combinazione: con 1.35 la meta' delle corse non ne vedeva nessuna */
 const RGCW=2.2,rgAff=(k,h)=>RGC.some(c=>c.a===k&&h.includes(c.b)||c.b===k&&h.includes(c.a))?RGCW:1;
 /* bussola e lente servono solo con armi che sparano proiettili dritti: con le altre non si propongono */
-const RGW={bussola:['ventaglio','aculei','gatling','cristallo'],lente:['ventaglio','aculei','gatling','cristallo','criogeno','doppietta']},rgFit=id=>!RGW[id]||!rgWeapon()||RGW[id].includes(rgWeapon());
+const RGW={bussola:['ventaglio','aculei','gatling'],lente:['ventaglio','aculei','gatling']},rgFit=id=>!RGW[id]||!rgWeapon()||RGW[id].includes(rgWeapon());
 /* ce = solo oggetti celestiali (santuario); se non bastano si completa con gli altri */
 function rgDraw(n,not,ce){if(ce){const a=rgDrawF(n,not,'c');return a.length<n?a.concat(rgDrawF(n-a.length,(not||[]).concat(a))):a}return rgDrawF(n,not)}
 function rgDrawF(n,not,ff){const have=(run.it||[]).concat(run.ac?run.ac.id:[]),pool=Object.keys(RGI).filter(id=>RGI[id].w>0&&(!ff||RGI[id].f===ff)&&plHere(id)&&rkOpen(id)&&rgFit(id)&&rsFit(id)&&!have.includes(id)&&!(not&&not.includes(id))&&!(id==='cuore'&&run.usH)),out=[];while(out.length<n&&pool.length){let s=0;for(const k of pool)s+=RGI[k].w*rgAff(k,have);let r=Math.random()*s,i=0;for(;i<pool.length-1;i++){const k=pool[i];r-=RGI[k].w*rgAff(k,have);if(r<0)break}out.push(pool.splice(i,1)[0])}return out}
 const rgItems=ids=>ids.map(id=>({k:'item',id,col:RGI[id].col}));
 /* prezzo di un'arma in armeria: cresce col valore dell'arma, col livello offerto e col giro */
-function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
+function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&rkOpen('w_'+k)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
 function rgWeapons(ids){const cur=rgWeapon(),pool=(ids||[]).filter(k=>k!==cur&&WEAPONS[k]).slice(0,2);/* due armi al massimo (3.12.2, richiesta utente) */
  const L=pool.map(id=>({k:'weapon',id,lvl:wLv(id),col:WEAPONS[id].col}));for(const o of L)o.pr=rgPrice(o.id,o.lvl);
  /* prima arma della corsa (3.12.1, richiesta utente: usciva quasi sempre il ventaglio, la meno cara): le armi proposte costano uguale e sono tutte alla portata,
@@ -272,7 +272,7 @@ function rgWeapons(ids){const cur=rgWeapon(),pool=(ids||[]).filter(k=>k!==cur&&W
 /* mescolata uniforme (sort con Math.random favorisce chi sta gia' davanti) */
 const rgMix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a};
 /* armi che possono uscire: tutte quelle aperte (RKU w_* si sbloccano nella base), con la stessa probabilita' */
-const rgArms=()=>rgMix(WORDER.filter(k=>k!=='blaster'&&k!=='drone'&&rkOpen('w_'+k))).slice(0,4);
+const rgArms=()=>rgMix(WORDER.filter(k=>k!=='blaster'&&rkOpen('w_'+k))).slice(0,4);
 
 /* ---------- incontri lungo la strada (richiesta utente: nessuna scelta dopo Zarko, ma luoghi che capitano ogni tanto a meta' corsa) ----------
  rgPlan estrae a inizio giro quanti incontri ci sono (0-2), quando, se sono un arco solo o due affiancati, e cosa contengono: sta in run.pl, quindi
@@ -329,13 +329,13 @@ function rgNext(){rgStageOff();clearWorld();R.g.visible=true;tS=0;ptEnter(run.si
 /* fine: vittoria dopo il boss dell'Ascesa */
 function rgWin(){SV.wins=(SV.wins||0)+1;rkFeat('win',1);gameOver('win');if(SV.planet===PLANETS.length-1)STO.fin=1}
 /* catalogo della base: cio' che si puo' trovare in corsa (SV.fd = gia' trovati) */
-function rgFound(w){const f=SV.fd||{};if(w===2)return Object.keys(RGI).length+WORDER.length-2;let n=0;for(const k in f)if(w?k.startsWith('w_'):RGI[k])n++;return n}
+function rgFound(w){const f=SV.fd||{};if(w===2)return Object.keys(RGI).length+WORDER.length-1;let n=0;for(const k in f)if(w?k.startsWith('w_'):RGI[k])n++;return n}
 /* combinazioni scoperte; delle altre si vede il nome del pezzo gia' trovato, come indizio */
 function rgCbCat(f){const d=SV.cbd||{},on=c=>d[c.a+'+'+c.b],nm=k=>f[k]?rgT(RGI[k].n):'???',L=RGC.slice().sort((a,b)=>(on(b)?1:0)-(on(a)?1:0));
  return `<p class="cth">${$t('COMBINAZIONI','COMBOS')} <em>${RGC.filter(on).length}/${RGC.length}</em></p><p class="mhint">${$t('Due oggetti giusti nella stessa corsa danno un effetto in più','The right two items in one run add an extra effect')}</p>`+
  L.map(c=>{const ok=on(c);return `<div class="wr px${ok?'':' lk'}" style="--ic:${rgHex(RGI[ok||f[c.a]||!f[c.b]?c.a:c.b].col)}"><span class="ic">${ok||f[c.a]?rgIcon(RGI[c.a].ic):f[c.b]?rgIcon(RGI[c.b].ic):ICON.star}</span><div><b>${ok?rgT(c.n):'???'}</b><small>${nm(c.a)} + ${nm(c.b)}${ok?': '+rgT(c.d):''}</small></div><span></span></div>`}).join('')}
 function rgCatalog(){const f=SV.fd||{},row=(ic,c,n,d,ok,tg)=>`<div class="wr px${ok?'':' lk'}" style="--ic:${c}"><span class="ic">${ic}</span><div><b>${ok?n:'???'}</b><small>${ok?d:$t('Da trovare in corsa','To be found in a run')}</small></div><span class="ctg">${ok?tg:''}</span></div>`;
  return rfCatalog()+rgCbCat(f)+`<p class="cth">${$t('OGGETTI','ITEMS')} <em>${rgFound(0)}/${Object.keys(RGI).length}</em></p>`+Object.keys(RGI).map(k=>{const I=RGI[k];return row(rgIcon(I.ic),rgHex(I.col),rgT(I.n),rgT(I.d),f[k],rfTag(k)+(I.pl==null?'':' · '+PLANETS[I.pl].name))}).join('')+
- `<p class="cth">${$t('ARMI','WEAPONS')} <em>${rgFound(1)}/${WORDER.length-2}</em></p>`+WORDER.filter(k=>k!=='blaster'&&k!=='drone').map(k=>{const W=WEAPONS[k];return row(ICON[k],hex(W.col),W.name,W.desc,f['w_'+k],'')}).join('')}
+ `<p class="cth">${$t('ARMI','WEAPONS')} <em>${rgFound(1)}/${WORDER.length-1}</em></p>`+WORDER.filter(k=>k!=='blaster').map(k=>{const W=WEAPONS[k];return row(ICON[k],hex(W.col),W.name,W.desc,f['w_'+k],'')}).join('')}
 /* elenco della corsa (fine partita, tendina) */
 function rgBuild(cls){const L=(run&&run.it)||[],w=rgWeapon();const ac=rxAct();return ((run&&run.tf)||[]).map(f=>`<span class="bi tf" style="--c:${hex(RGF[f].c)}" title="${rgT(RGF[f].tn)}">${rgIcon(RGF[f].ic)}</span>`).concat(ac?[`<span class="bi" style="--c:${rgHex(RGI[ac.id].col)}" title="${rgT(RGI[ac.id].n)}">${rgIcon(RGI[ac.id].ic)}</span>`]:[]).concat(w?[`<span class="bi" style="--c:${rgHex(WEAPONS[w].col)}" title="${WEAPONS[w].name}">${ICON[w]}<small>Lv.${SV.weapons[w].lvl}</small></span>`]:[]).concat(L.map(id=>`<span class="bi" style="--c:${rgHex(RGI[id].col)}" title="${rgT(RGI[id].n)}">${rgIcon(RGI[id].ic)}</span>`)).join('')}

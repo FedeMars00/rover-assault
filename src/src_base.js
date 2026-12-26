@@ -13,7 +13,7 @@ const RV={
 /* prezzo in nuclei di cio' che all'inizio non puo' capitare in corsa (w_ = arma); tutto il resto e' gia' aperto */
 const RKU={candela:16,tamburo:16,dado:16,trombetta:16,ombrello:16,doppiofondo:16,bussola:20,lumaca:20,lente:20,scatola:24,bilancia:24,jukebox:24,clessidra:24,fungo:24,leva:24,
  orologio:34,yoyo:34,seme:34,campana:34,eco:34,satellite:40,cannone:40,falce:56,corona:64,
- w_acido:24,w_mine:24,w_doppietta:30,w_fiamma:34,w_gatling:34,w_meteora:40,w_sonico:46,w_prisma:46,w_cristallo:46,w_buconero:56};
+ w_fiamma:34,w_gatling:34,w_sonico:46};
 //@@CODE
 const RK={calm:0,fal:0};
 const rkOpen=k=>!RKU[k]||!!(SV.ul&&SV.ul[k]);

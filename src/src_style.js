@@ -63,7 +63,7 @@ function rsDash(d){if(RS.cd>0||dying||AR.cin)return false;const x0=R.x;let x1=cl
  for(let i=0;i<3;i++)SG.beam(x0,.45+i*.4,-1-i*2.6,x1,.45+i*.4,-1-i*2.6,i?0x37e0ff:0xffffff,.3-i*.07,.24,1.1);fx.ring(x0,.06,0,0x37e0ff,2,.3);shake(.12);fovKick=2;SND.rg('lance');HAPT.play([14],1);
  if(rgHas('sterzata'))for(let i=0;i<3;i++)addShot('w',0x00e5ff,clamp(lerp(x0,x1,i/2),-3.6,3.6),.7,-1,0,-26,15*u,'@onda',{fn:rgWave,hit:new Set(),w:1.7,kt:0,life:2});return true}
 /* correzione per arma (misurata: rilascio al momento giusto = circa 1,35 volte lo sparo normale) */
-const RSW={gatling:3.2,fiamma:1.65,fulmine:1.25,buconero:1.15,meteora:1.2,criogeno:1.1,prisma:.6};
+const RSW={gatling:3.2,fiamma:1.65,fulmine:1.25};
 /* ---------- colpo carico: al posto dello sparo. Al massimo parte da solo (piu' debole): chi non alza mai il dito non resta senza arma ---------- */
 function rsFire(dt,firing){if(RS.q>0){RS.qt-=dt;while(RS.q>0&&RS.qt<=0){RS.qt+=.034;RS.q--;fire()}return}
  if(firing){const o=RS.c;RS.c=Math.min(2.6,o+dt*Math.min(2,rxRate())/STM.jam);const k=Math.min(1,RS.c/1.7),x=R.x;

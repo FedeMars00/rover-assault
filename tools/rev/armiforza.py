@@ -9,9 +9,9 @@ async def main():
   async with async_playwright() as p:
     b,pg=await page_ctx(p,200,356);er=[];pg.on('pageerror',lambda e:er.append((e.stack or str(e))[:400]));await pg.wait_for_timeout(800)
     await pg.evaluate("()=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0;window.__god=1;window.__noev=1;window.__nosp=1;__cg.setPl(0);__cg.rgStart();__cg.rgPlayNow();__cg.ptSet([{k:'strada',z:0,n:0},{k:'boss',z:3,n:8}],0);__cg.rgPlayNow()}")
-    for w in os.environ.get('W','blaster,fulmine,gatling,perforante,ventaglio,aculei').split(','):
-      for a in(0,1):
-        for c in(0,1):
+    for w in os.environ.get('W','blaster,fulmine,gatling,perforante,ventaglio,aculei,ricerca,fiamma,sonico').split(','):
+      for a in(0,1,2):
+        for c in(0,1) if a==2 else(0,1,2):
           try:print(await pg.evaluate(JS,[w,a,c]))
           except Exception as e:print(w,a,c,'ERR',str(e)[:500])
     print('errori',er[:5]);await b.close()

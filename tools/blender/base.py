@@ -30,7 +30,7 @@ class Kit:
         bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
         if b:bmesh.ops.bevel(bm,geom=bm.edges[:],offset=b,segments=1,affect='EDGES',clamp_overlap=True)
         s.xf(bm,x,y,z,0,ry,rz);return s.add(bm,mat,sub)
-    def lathe(s,mat,prof,x,y,z,seg=8,axis='z',rot=0,sub=None,sx=1,sy=1):
+    def lathe(s,mat,prof,x,y,z,seg=8,axis='z',rot=0,sub=None,sx=1,sy=1,cap=True):
         """solido di rotazione: prof = [(raggio, distanza lungo l'asse)], l'asse e' z (canne) o y (colonne)"""
         if sub is None:sub=s.ls
         bm=bmesh.new();R=[]
@@ -43,8 +43,8 @@ class Kit:
                 if len(A)==1:bm.faces.new((A[0],B[i],B[j]))
                 elif len(B)==1:bm.faces.new((A[i],A[j],B[0]))
                 else:bm.faces.new((A[i],A[j],B[j],B[i]))
-        if len(R[0])>1:bm.faces.new(R[0][::-1])
-        if len(R[-1])>1:bm.faces.new(R[-1])
+        if cap and len(R[0])>1:bm.faces.new(R[0][::-1])
+        if cap and len(R[-1])>1:bm.faces.new(R[-1])
         if axis=='y':bm.transform(Matrix.Rotation(-math.pi/2,4,'X'))
         if axis=='x':bm.transform(Matrix.Rotation(math.pi/2,4,'Y'))
         s.xf(bm,x,y,z);return s.add(bm,mat,sub)
@@ -101,7 +101,7 @@ class Kit:
         """compatto: posizioni a 16 bit, ombra e materiale a 8 bit, indici a 16 bit, in base64"""
         o={}
         for (g,l),(P,C,M,I) in s.out.items():
-            b=struct.pack('<HH',len(P),len(I))+b''.join(struct.pack('<hhh',*[int(round(c*8000)) for c in p]) for p in P)+bytes(int(round(c*255)) for c in C)+bytes(M)
+            b=struct.pack('<HH',len(P),len(I))+b''.join(struct.pack('<hhh',*[int(round(c*8000)) for c in p]) for p in P)+bytes(min(255,int(round(c*32))*8) for c in C)+bytes(M)
             if len(b)%2:b+=b'\0'
             b+=struct.pack('<%dH'%len(I),*I);o.setdefault(g,[]).append([l,base64.b64encode(b).decode()])
         return o
