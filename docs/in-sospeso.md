@@ -1,4 +1,4 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 4.8.0)
+# Lavoro in sospeso (26 dicembre 2026, versione 4.9.0)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Domande aperte all'utente
@@ -7,7 +7,7 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - **Corsa del giorno** (`docs/idee.md`) e **App Store** (bundle id, contatto): "ci pensiamo poi".
 
 ## Approvate dall'utente (26 dicembre 2026), da non rimettere in discussione
-- Dilago di carne livida; Fucina senza corna; la parabola con una luce sola come volto di Deriva; i suoi colpi che accecano o rallentano; i testi delle quattro inquadrature dell'inizio; il nocciolo coi semi di Dilago; Zarko che disinfetta il bancone.
+- Dilago di carne livida (bolle piu' grandi: no, per ora va bene cosi'); Fucina senza corna; la parabola con una luce sola come volto di Deriva; i suoi colpi che accecano o rallentano; i testi delle quattro inquadrature dell'inizio; il nocciolo coi semi di Dilago; Zarko che disinfetta il bancone.
 
 ## Provato dall'utente e dai suoi amici su telefoni veri (artifact e GitHub Pages)
 - Piace. Fluidita' a posto (60 fps). DIFFICOLTA' DA NON TOCCARE: boss impegnativi e giusto cosi', duri col solo blaster, meglio con un'altra arma.

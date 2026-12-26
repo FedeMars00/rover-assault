@@ -161,12 +161,12 @@ function ptRow(k,z,safe,o){for(let i=0;i<5;i++)if(!safe.includes(i)&&(!PT.lim||L
 function ptObUpd(dt){if(!PTO.length){if(PT.obN){PT.obN=0;for(const k in PTOM)for(const m of PTOM[k])m.count=0}return}PT.obN=1;for(const k in PTOM)PTOM[k].n=0;
  for(let i=PTO.length-1;i>=0;i--){const o=PTO[i],pz=o.z;o.t+=dt;o.z+=(S+o.v)*dt;
   if(o.hp>0)for(const s of shots){if(s.z<o.z+.6&&s.z>o.z-1.2&&Math.abs(s.x-o.x)<.85&&s.vz<0&&!s.fn){s.life=0;o.hp-=s.dmg||1;fx.spark(o.x+rnd(-.4,.4),rnd(.6,2),o.z+.5,0xdff6ff,2,4);if(o.hp<=0){fx.debris(o.x,1.2,o.z,o.k==='uovo'?[0xff3cac,0x5a1040,0xd8ff3c]:[0xdff6ff,0x9fd0f0,0x3f7ae0],10,4,.2);SND.bx('crystalBreak',o.x,o.z);o.z=99;break}}}
-  if(o.sp)o.rot+=dt*o.sp;
+  if(o.sp)o.rot+=dt*o.sp;if(o.k==='lama')obTick(o,dt);
   if(o.px){/* scafo contro forma vera, per tutta la lunghezza */if(o.tk>0)o.tk-=dt;if(!dying&&!(o.tk>0)&&o.z<50&&o.z+o.hz>-RVZ&&pz-o.hz<RVZ&&Math.abs(R.x-o.x)<o.w+RVX){RX.hk=0;hurt(o.d,true);shake(.16);
     if(o.tick){for(const q of PTO)if(q.tick)q.tk=o.tick;fx.spark(R.x,.2,0,0xffb000,8,5)}else if(o.k==='marea'){o.tk=9;for(let k=0;k<3;k++)fx.spark(R.x,.6,0,0x6ae0c0,6,6)}else{fx.debris(o.x,.8,0,BOSS[SV.planet].deb,10,5,.18);o.z=99}}}
   else if(pz<-.0&&o.z>=0&&o.z<50&&!dying&&Math.abs(R.x-o.x)<o.w){RX.hk=0;hurt(o.d,true);if(o.k!=='pit'){fx.debris(o.x,.8,0,BOSS[SV.planet].deb,10,5,.18);o.z=99}else{R.hop=1;fx.smoke(R.x,.1,0,PL.dust,5,.6)}shake(.2)}
   if(o.z>9){PTO[i]=PTO[PTO.length-1];PTO.length--;continue}}
- for(const o of PTO){const M=PTOM[o.k],n=M.n;if(n>=40)continue;M.n=n+1;const g=Math.min(1,o.t*4);dummy.position.set(o.x,o.k==='pit'||o.k==='lava'?0:(g-1)*1.6+(o.hop?Math.abs(Math.sin(o.t*5))*.3:o.bob!=null?Math.sin(o.t*7+o.bob*1.7)*.3:0),o.z);dummy.rotation.set(o.rot,0,0);dummy.scale.setScalar(o.s||1);dummy.updateMatrix();for(const m of M)m.setMatrixAt(n,dummy.matrix)}
+ for(const o of PTO){const M=PTOM[o.k],n=M.n;if(n>=40)continue;M.n=n+1;const g=Math.min(1,o.t*4);dummy.position.set(o.x,o.k==='pit'||o.k==='lava'?0:o.k==='lama'?.62-1.7*(1-E.outB(Math.min(1,o.t/.22))):o.k==='onda'?-3.6*(1-E.outC(Math.min(1,o.t/.75))):(g-1)*1.6+(o.hop?Math.abs(Math.sin(o.t*5))*.3:o.bob!=null?Math.sin(o.t*7+o.bob*1.7)*.3:0),o.z);o.k==='lama'?dummy.rotation.set(0,.24*Math.sin(o.t*4+o.x*2),-o.rot):dummy.rotation.set(o.rot,0,0);dummy.scale.setScalar(o.s||1);dummy.updateMatrix();for(const m of M)m.setMatrixAt(n,dummy.matrix);if(o.k==='onda'||o.k==='lama')obX(o)}
  for(const k in PTOM)for(const m of PTOM[k]){m.count=PTOM[k].n;m.instanceMatrix.needsUpdate=true}}
 function ptObClear(){PTO.length=0;for(const k in PTOM)for(const m of PTOM[k])m.count=0}
 /* corsie libere concatenate: la prossima e' sempre raggiungibile da quella di prima */
