@@ -8717,7 +8717,7 @@ function rfNew(f){const F=RGF[f];SV.tfd=SV.tfd||{};SV.tfd[f]=1;if(f==='ombra'&&r
   c.hidden=false;retrig(c,'in');clearTimeout(c._t);c._t=setTimeout(()=>{c.hidden=true},3600);R.hop=1;fx.ring(R.x,.06,0,F.c,5,.7);fx.ring(R.x,.06,0,0xffffff,3,.45);SG.flash(R.x,1,0,F.c,4,.5);flashScreen(hex(F.c),.4,.5);SND.unlock();HAPT.play([20,40,30],1)},650)}
 /* quanti oggetti della famiglia avresti prendendo questo: riga sulla scheda di scelta */
 function rfCard(id){const g=RGI[id].g,F=RGF[g];if(!F||!run)return '';const swap=RGI[id].a&&run.ac&&RGI[run.ac.id]&&RGI[run.ac.id].g===g?1:0,n=(RF.n[g]||0)+1-swap,own=(run.tf||[]).includes(g);
- const pt=RGI[id].pl==null?'':`<u style="color:#fff;text-decoration:none"> · ${plTag(id)}</u>`;
+ const pt=RGI[id].pl==null?'':`<u style="color:${n>=3&&!own?'#000':'#fff'};text-decoration:none"> · ${plTag(id)}</u>`;
  return `<em class="fam${n>=3&&!own?' full':''}" style="--f:${hex(F.c)}">${rgT(F.n)}${own?'':` ${Math.min(3,n)}/3`}${n>=3&&!own?` · ${rgT(F.tn).toUpperCase()}`:''}${pt}</em>`}
 /* ogni passo (da rxPlay) */
 function rfPlay(dt,firing,live,u){RF.t+=dt;const x=R.x,on=RF.on;
