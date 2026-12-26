@@ -1,8 +1,9 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 4.12.0)
+# Lavoro in sospeso (26 dicembre 2026, versione 4.13.0)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Boss rifatti (26 dicembre 2026)
-- Animazioni e attacchi: Fameterna (4.9.0, tre mosse), Candore (4.10.0), Dilago (4.11.0), Deriva (4.12.0). Da chiedere: se il fiore nel cielo di Dilago manca all'utente; se rifare anche Numen e le altre mosse di Fameterna.
+- Animazioni e attacchi: Fameterna (4.9.0 e 4.13.0, restano `volley` e `rain`), Candore (4.10.0), Dilago (4.11.0), Deriva (4.12.0). Da chiedere: se il fiore nel cielo di Dilago manca all'utente; se rifare anche Numen.
+- Artifact: dal 26 dicembre 2026 ha tutti e 5 i pianeti sbloccati (`tools/artifact.sh`), su richiesta dell'utente; GitHub Pages no.
 
 ## Domande aperte all'utente
 - **Corsa del giorno** (`docs/idee.md`) e **App Store** (bundle id, contatto): "ci pensiamo poi".
