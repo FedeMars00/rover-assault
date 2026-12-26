@@ -2,6 +2,12 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Impatti sordi, mai campane, 5.2.1 (26 dicembre 2026, richiesta utente: "sembra una lattina vuota", "quando vengo colpito sembra il suono di una campana"; prevale sulla sezione sotto)
+- Negli impatti MAI toni puri che restano a vibrare ne' modulazione stonata: `kM` tolto, al suo posto `kP` (rumore stretto che si spegne subito) piu' un corpo che cade tra 600 e 100 Hz.
+- `MT` (vecchi suoni di lamiera) sotto i 2 kHz e senza grande eco diventa da solo una botta sorda; restano intonati musica, menu, vetro e ghiaccio acuti, rintocchi lontani dei boss. `tinkle` e' ghiaia, tranne su Manes e Augura. Tolto il tintinnio dei bossoli, `anvil` della musica e' un colpo di legno.
+- Eco di Robigo piu' corta e quasi senza rimbalzi separati (rimbombavano come dentro un barattolo).
+- Controllo: `python3 tools/rev/suoni.py [audio.js]`, colonna `campana` sotto 0,12 per armi, impatti e danni (prima: Blaster 0,64, colpo a segno 0,49, rover colpito 0,30).
+
 ## Suoni a strati e furia dei boss, 5.2.0 (26 dicembre 2026, richiesta utente: tutto generato nel gioco, ma ricco e pieno di dettagli)
 - **Bottega dei suoni** in `audio.js` (`KR` ricette, `kN` rumore filtrato, `kO` oscillatore, `kM` corpo che risuona, `kC` scoppiettio, `kS` saturazione). Ogni suono e' composto campione per campione in 4 versioni, a tempo perso (`kWarm`), poi si suona la copia pronta: un nodo invece di 6-12, quindi anche piu' leggero.
 - `KSH`: quanto si alzano le frequenze sopra i 600 Hz. Serve perche' gli altoparlanti dei telefoni non rendono i bassi: ogni ricetta nuova va misurata (`tools/rev/suoni.py`), con almeno un quarto dell'energia sopra i 500 Hz.
