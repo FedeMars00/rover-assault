@@ -1,4 +1,4 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 5.7.0)
+# Lavoro in sospeso (26 dicembre 2026, versione 5.8.0)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Boss rifatti (26 dicembre 2026)
@@ -10,8 +10,8 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - Ordine proposto dopo la 5.0.0: leggibilita', vertical slice (Blaster su Robigo), armi a ondate con bivi a Lv.5 e Lv.10, effetti di stato, Zarko, mondo e grafica.
 - FATTA la vertical slice (5.2.0): Blaster e Fulmine con modelli in Blender, colpi che pesano, bivi a Lv.5 e Lv.10, suoni a strati, furia dei boss, strada aperta su Robigo. APPROVATI dall'utente dopo averci giocato: peso dei colpi, design del Blaster, qualita' generale, strada senza corsie. Suoni bocciati (metallici, campana) e rifatti nella 5.2.1: chiedere se ora vanno.
 - FATTI: armi e strada libera (5.5.0), leggibilita' ed effetti di stato visibili (5.6.0, `docs/nemici.md`).
-- FATTO Zarko (5.7.0, `docs/mercante.md`).
-- POI, ordine dato dall'utente a voce il 26 dicembre 2026: modelli in Blender dei livelli dei pianeti, effetto ruggine, infine Numen rifatto "top del top" (anelli che ruotano, occhi animati).
+- FATTI Zarko (5.7.0, `docs/mercante.md`) e i pianeti in Blender (5.8.0, `docs/mondi.md`).
+- POI, ordine dato dall'utente a voce il 26 dicembre 2026: effetto ruggine, infine Numen rifatto "top del top" (anelli che ruotano, occhi animati).
 - Decisi il 26 dicembre 2026: il fiore di Dilago resta com'e'; Numen si rifa', ma piu' avanti; i due rombi sulla barra del percorso restano; preferite Blaster, Fulmine e Gatling; niente copie separate del gioco, si lavora su quello attuale.
 - L'utente vuole critiche oggettive e domande da studio spiegate in parole semplici.
 

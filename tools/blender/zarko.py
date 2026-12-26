@@ -6,59 +6,8 @@ from base import *
 COL=dict(skin=0x3aa05c,skinD=0x1c4a32,skinL=0x9ad86a,belly=0xe0f0a8,shirt=0xff7ac0,shirtD=0x8a2e5a,cream=0xfff6e6,gold=0xffc83d,brass=0xc07a3c,strap=0x55301c,amb=0xff9a2a,ambD=0xff6a3d,eye=0xffc83d,dark=0x140a07,mouth=0x8a2e5a,tong=0xff7ac0,lens=0x7fd0c8,glow=0x6a7aff,towel=0xfff6e6,stripe=0xff6a3d,leaf=0x9ad86a)
 base.MAT.clear();base.MAT.update({k:i for i,k in enumerate(COL)})
 pi=math.pi
-class Z(Kit):
-    def loft(s,mat,rings,n=12,sub=.2,a0=0,a1=2*pi,thick=0,axis='y',cap=True,p=2.0,flat=None):
-        """anelli lungo l'asse: (posizione, cx, c2, r1, r2). axis y: r1=x r2=z, c2=z. axis z: r1=x r2=y, c2=y. p>2 = piu' squadrato. flat=(+1|-1): mezza forma, piatta sotto|sopra.
-        thick: guscio aperto da a0 a a1"""
-        bm=bmesh.new();full=abs(a1-a0-2*pi)<1e-4;R=[]
-        def pt(r,a,o=0):
-            c,sn=math.cos(a),math.sin(a);e=2/p;x=math.copysign(abs(c)**e,c)*(r[3]+o);w=math.copysign(abs(sn)**e,sn)*(r[4]+o)
-            if flat==1 and w<0:w=0
-            if flat==-1 and w>0:w=0
-            return (r[1]+x,r[0],r[2]+w) if axis=='y' else (r[1]+x,r[2]+w,r[0])
-        m=n if full else n+1
-        for r in rings:R.append([bm.verts.new(pt(r,a0+(a1-a0)*i/n)) for i in range(m)])
-        def skin(R,rev=False):
-            for A,B in zip(R,R[1:]):
-                for i in range(n):
-                    j=(i+1)%m;f=[A[i],A[j],B[j],B[i]];bm.faces.new(f[::-1] if rev else f)
-        skin(R)
-        if thick:
-            Q=[[bm.verts.new(pt(r,a0+(a1-a0)*i/n,-thick)) for i in range(m)] for r in rings];skin(Q,True)
-            for A,B in((R[0],Q[0]),(Q[-1],R[-1])):
-                for i in range(n):bm.faces.new((A[(i+1)%m],A[i],B[i],B[(i+1)%m]))
-            if not full:
-                for i in range(len(R)-1):
-                    for e,fl in((0,0),(m-1,1)):
-                        f=[R[i][e],R[i+1][e],Q[i+1][e],Q[i][e]];bm.faces.new(f[::-1] if fl else f)
-        elif cap and full:bm.faces.new(R[0][::-1]);bm.faces.new(R[-1])
-        bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=1e-4);bmesh.ops.dissolve_degenerate(bm,edges=bm.edges[:],dist=1e-4)
-        return s.add(bm,mat,sub)
-    def hit(s,bm,o,d):
-        t=BVHTree.FromBMesh(bm);l,n,i,ds=t.ray_cast(Vector(o),Vector(d).normalized());return (l,n) if l else None
-    def patch(s,mat,bm,o,d,r,h=.012,n=6,star=0,rot=0,sq=1):
-        """dischetto (o stella) appoggiato alla superficie dove cade il raggio"""
-        q=s.hit(bm,o,d)
-        if not q:return
-        l,nn=q
-        if nn.dot(Vector(d))>0:nn=-nn
-        t=Vector((0,1,0)).cross(nn);t=t.normalized() if t.length>.05 else Vector((1,0,0));b=nn.cross(t)
-        b2=bmesh.new();m=n*2 if star else n;V=[]
-        for hh in(-.02,h):V.append([b2.verts.new(l+nn*hh+(t*math.cos(rot+i*2*pi/m)*sq+b*math.sin(rot+i*2*pi/m))*(r*(star if star and i%2 else 1))) for i in range(m)])
-        for i in range(m):j=(i+1)%m;b2.faces.new((V[0][i],V[0][j],V[1][j],V[1][i]))
-        b2.faces.new(V[1]);return s.add(b2,mat,.5)
-    def fan(s,mat,pts,th,x,y,z,ry=0,rz=0,rx=0,b=.006):
-        """lamina piatta: contorno (x,y) spesso th"""
-        bm=bmesh.new();v=[bm.verts.new((p[0],p[1],-th/2)) for p in pts];f=bm.faces.new(v);r=bmesh.ops.extrude_face_region(bm,geom=[f]);bmesh.ops.translate(bm,vec=(0,0,th),verts=[q for q in r['geom'] if isinstance(q,bmesh.types.BMVert)])
-        bm.transform(Matrix.Translation((x,y,z))@Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(ry,4,'Y')@Matrix.Rotation(rx,4,'X'));return s.add(bm,mat,.3)
-    def ball(s,mat,rx,ry,rz,x,y,z,n=8,m=5,sub=.4,top=None):
-        """ellissoide; top=k: solo la calotta sopra quella quota (-1..1)"""
-        lo=-1 if top is None else top;P=[]
-        for i in range(m+1):
-            a=math.asin(lo)+(pi/2-math.asin(lo))*i/m;P.append((y+math.sin(a)*ry,x,z,max(1e-5,math.cos(a)*rx),max(1e-5,math.cos(a)*rz)))
-        return s.loft(mat,P,n,sub)
 def zarko():
-    k=Z('zarko');H=(0,.93,0);E=(.235,.3,.13)
+    k=Org('zarko');H=(0,.93,0);E=(.235,.3,.13)
     k.off={'head':H,'jaw':H,'gog':(0,H[1]+.46,.14),'eyeL':(60,0,0),'eyeR':(65,0,0),'lidL':(-E[0],H[1]+E[1],E[2]),'lidR':(E[0],H[1]+E[1],E[2]),'pup':(5,0,0),
      'frL':(-.33,H[1]+.12,-.1),'frR':(.33,H[1]+.12,-.1),'crest':(0,5,0),'arm':(9,.79,0),'fore':(9,.79-.36,0),'hand':(9,.79-.63,0),'t0':(0,.16,-.2),'t1':(20,0,0),'t2':(25,0,0),'t3':(30,0,0),'brow':(40,0,0),'tong':(45,0,0)}
     # busto a pera, collo sottile

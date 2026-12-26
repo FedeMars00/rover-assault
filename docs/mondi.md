@@ -2,6 +2,17 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Civilta' cadute: modelli in Blender ai bordi, 5.8.0 (26 dicembre 2026, richiesta utente: "i modelli in Blender dei livelli dei pianeti")
+Storia decisa nel documento di design (una causa, cinque modi di cadere): non si spiega mai, si vede. I venti modelli sono idee di Claude, da provare.
+- **Robigo estraeva:** `r_bagger` escavatore (la ruota gira), `r_pump` pompa (il bilanciere dondola), `r_still` distilleria con la fiaccola accesa, `r_homes` case dei minatori (una finestra accesa), `r_cart` vagoncini di cristalli. Sostituiscono `pipe`, `crane`, `shed`, `tanks`.
+- **Manes conservava:** `m_folk` abitanti gelati a meta' gesto, `m_niche` parete delle nicchie, `m_city` quartiere nel ghiaccio, `m_vault` archivio dei ricordi (anello di tavolette che gira). Sostituiscono `cols`, `henge`.
+- **Persona faceva crescere:** `p_house` case-albero, `p_glass` serra sfondata, `p_masks` volti di legno, `p_gourd` ultimo raccolto. Alberi, muro e radure ridotti; rispettano le radure dei santuari.
+- **Favilla bruciava:** `f_cooler` torri di raffreddamento, `f_turbine` turbina che gira ancora, `f_ash` paese sepolto, `f_pylon` tralicci. Tolte le costole di drago (`bones`: Deriva non e' piu' un drago).
+- **Augura, nessuna civilta':** `a_shell` conchiglia, `a_ribs` arcate d'osso, `a_relics` resti pietrificati degli altri quattro mondi che tornano a galla e girano piano.
+- Fabbrica: `tools/blender/mondi.py` (attrezzi) + `mondi_modelli.py` (i modelli) -> `src/src_worlds.js` (blocco `WM`, 289 KB: valori a differenze in 1-2 byte). `python3 tools/blender/mondi.py r_pump` rifa' solo quello (gli altri da `mondi.json`). Colori: gli stessi dei bordi vecchi, gia' tarati sulla tavolozza (massimo 16 per pianeta). Fogli aperti (`drift`) devono guardare in su.
+- Gioco: `wmLay(nome,wmIts(n,[x min,x max,scala min,max,rotazione]),materiale,materiale luminoso)`; pezzo mobile = gruppo `mov` + perno in `WMV`, una matrice per livello (`wmMove`, `L.mv` in `bdMat`).
+- Costo: 1-3 mila triangoli l'uno, scena +10%, draw call in corsa 154-188 (prima 127-177). Prove: `PL=0..4 python3 tools/rev/paesi.py out.jpg` (zone), con `M=r_pump,...` ritratti isolati.
+
 ## Strada libera su tutti i pianeti, 5.5.0 (26 dicembre 2026, richiesta utente: "rendi i percorsi liberi come sul pianeta 1")
 - `OPN=[0,1,2,3,4]`: niente righe ne' bordi luminosi in tutto il gioco. Ogni pianeta ha la sua voce in `OPE` (game.js, sopra `drawGround`): tinta del suolo attorno (`o`, `k`, `m`), solchi (`ru`, `ra`), cordolo (`sh`, `w`), quanto il terreno invade (`n`), segni propri (`mk`) e bordo (`ed`).
 - Robigo: terra battuta. Manes: viale di lapidi sepolto dalla neve. Persona: sentiero di terra della tribu', pietre piatte, foglie, ciuffi ai lati (la terra copre TUTTA la larghezza giocabile: piu' stretta sembrava che si potesse stare solo al centro). Favilla: cenere su lastre di basalto, braci. Augura: superficie scura con cerchi come sull'acqua, polvere di stelle ai lati.
