@@ -23,7 +23,7 @@ const ZK={
  /* prima sosta su ogni pianeta: cosa aspettarsi dai nemici del posto */
  plFirst:['Robigo, la vecchia miniera Halvar. Le macchine lavorano ancora: solo che adesso lavorano contro di te.',
   'Manes! Qui tutto quello che ti colpisce ti gela qualcosa: i cingoli, l’arma, l’umore.',
-  'Persona: ogni pianta vuole morderti o scioglierti. Occhio all’acido: ti corrode la corazza.',
+  'Persona: ogni pianta vuole morderti o scioglierti. Occhio alle pozze verdi: bruciano.',
   'Favilla scotta. Guarda i cerchi rossi a terra: lì cadrà qualcosa di incandescente, e presto.',
   'Augura. Qui il vuoto ti ruba la vista e l’energia. Io resto dietro al bancone, grazie.'],
  hello:[
@@ -68,7 +68,7 @@ const ZK={
  crit:['Sei quasi a pezzi! Prima la riparazione, poi gli acquisti. Fidati.','Quella spia rossa lampeggia per te. Riparazione della scocca, adesso.'],
  status:{gelo:'Hai ancora il ghiaccio nei cingoli: sterzerai tardi per un po’.',torpore:'Sei ancora intorpidito. Uscirai lento dalle curve, attento.',visco:'Hai la linfa sui cingoli. Che schifo. Si stacca da sola, tranquillo.',
   fuoco:'Stai ancora fumando! Spegniti prima di toccare la merce.',veleno:'Il veleno è ancora in circolo. Durerà poco, ma ti farà male.',spine:'Hai degli aculei piantati nella scocca. Te li togli tu o te li faccio pagare?',
-  acido:'L’acido ti sta ancora mangiando la corazza. Per ora ogni colpo fa più male.',risucchio:'Il vuoto ti succhia ancora energia. Per ora sei più fragile.',
+  
   emp:'L’EMP ti ha inceppato l’arma. Passa presto, ma intanto spari piano.',gelarma:'Hai l’arma gelata. Spara lenta finché non si scongela.',
   buio:'Hai ancora il buio negli occhi? Strizza i fari, passa.',cenere:'Sei coperto di cenere. Ti presto uno straccio? No, si vende anche quello.',abbaglio:'Sei ancora abbagliato. Guardami bene: sono io, Zarko. Il bello.'},
  rich:['Quante essenze! Ti brillano perfino i cingoli.','Con tutta quella luce addosso potresti comprarti mezzo negozio. Comincia dalla metà migliore.','{essenze} essenze? Ti stendo il tappeto rosso. Si paga a parte.'],
@@ -139,7 +139,7 @@ const ZK={
   ['La lancia del Leone ti gela i cingoli: sterzi tardi, quindi anticipa le curve.','Il sigillo della Regina si spezza a metà strada in tre schegge. Non restare nel mezzo.',
    'La tenda d’aurora copre due corsie: la terza è sempre libera. Trovala in fretta.','L’arma gelata spara più lenta per un po’. Se puoi, schiva invece di sparare.'],
   ['Il seme del Mascherone arriva a balzi. Guarda il cerchio rosso, non il seme.','Gli aculei del Totem restano piantati e pungono per un po’. Meglio schivarli tutti.',
-   'La pozza della Mongolfiera corrode la corazza: i colpi fanno più male. Non passarci sopra.','La linfa della Maschera carnivora ti incolla i cingoli: muoviti presto e di poco.'],
+   'La pozza della Mongolfiera brucia e continua a bruciare. Non passarci sopra.','La linfa della Maschera carnivora ti incolla i cingoli: muoviti presto e di poco.'],
   ['Il masso del Carceriere rotola sulla corsia e ti butta fuori. Cambia corsia prima che arrivi.','Il lapillo del Sepolto cade dove eri: il cerchio rosso ti dice dove.',
    'La nube di cenere del Sacrestano ti toglie la vista. Esci dal cerchio, non aspettare.','La meteora del Colosso fa un’onda larga quasi tre corsie. Vai sul bordo opposto.'],
   ['La sfera del Carro ti attira verso di sé. Allontanati presto, che più è vicina più tira.','L’impulso dell’Astrolabio rimbalza sul bordo e torna sulla tua corsia. Non fidarti dell’angolo.',

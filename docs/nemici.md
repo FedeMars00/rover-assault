@@ -2,6 +2,18 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Leggibilita' (5.6.0, 26 dicembre 2026, richiesta utente: "massimo focus su leggibilita'"): vale per ogni cosa nuova
+Tutto in `src/src_read.js` (`RD`). Le soluzioni sono idee di Claude; l'utente deve ancora provarle.
+1. **Rosso a terra = qui arriva il danno.** Nemici: un anello solo se in corsia e a z > -16 (tolti i triangoli sopra la testa e l'anello sotto i boss). Colpi: niente anello sotto il colpo; `rdShot` calcola dove attraversa z=0 (rimbalzo di `rifrazione`, `gravita`), ci mette l'anello nell'ultimo 1,2 s e una riga tratteggiata. Righe e anelli sullo stesso punto si fondono (`RD.xs`); con piu' di 8 colpi solo anelli. Parabole: anello fisso con uno interno che si riempie.
+2. **Chi spara:** mentre carica (`e.chg`) diventa rosso (`rdTint`) e una riga scura cresce verso il rover (massimo 5). La vecchia linea in aria `e.aim` non si vede piu'.
+3. **Colpi nemici, una famiglia:** corpo rosso, cuore chiaro, contorno nero (`rdHull`, guscio BackSide) su tutti i pianeti; l'anellino colorato (`ESART`) dice l'effetto. Colpi propri dei boss: aspetto loro, contorno rosso.
+4. **Chi ti ha colpito:** `rdSrc` salva il nemico nel colpo, `rdHurt` disegna per mezzo secondo una riga chiara da lui al rover e lo fa lampeggiare. Non contro i boss.
+5. **Stati sul rover, senza scritte:** brucia = fiamme e vita a scatti ogni 0,5 s (`dotHit`), lento = blocchi sui cingoli, inceppato = scintille o ghiaccio sulla canna, accecato = nube sulla torretta e velo lontano. **CORROSO tolto** (+25% di danno, non si vedeva): `STAL` manda `acido` su `veleno` e `risucchio` su `torpore`.
+6. **Messaggi uno alla volta:** in corsa `toast` va in coda (`rdPush`/`rdMsg`): pericolo, avviso, buona notizia, resto; niente doppioni, massimo 4, scadono dopo 5 s; fermi durante titoli di zona, schede e ingressi. Le etichette nello stesso posto si sostituiscono.
+7. **Meno rumore:** esplosioni dimezzate addosso al rover (`full` le lascia intere), anelli degli effetti color polvere per strada (`ifxAdd`), meno detriti e fumo, macchie delle strade piu' tenui (`OPE`), strada di Manes piu' scura, emblemi delle arene tolti.
+- Costo: una InstancedMesh per le righe e una per i blocchi; draw call in corsa uguali a prima (140-175). Bot: Robigo 6/7, Manes 4/7, Persona 3/7, Augura 2/7.
+- Prove: `tools/rev/folla.py` (stessi momenti affollati prima e dopo), `tools/rev/stati.py` (un riquadro per stato e coda), hook `__cg.stato(k,sec)`, `__cg.msg`, `__cg.coda()`. Con `__hold` le transizioni CSS restano ferme: il velo di ACCECATO non si vede nelle foto.
+
 ## Guardiani della strada (3.7.0, 25 dicembre 2026, richiesta utente: 3 mosse uniche, disegno piu' interessante, animazioni dedicate, un po' piu' di vita)
 `src/src_guard.js` (marcatori `GU`). Tappa `mini`. Vita 700 (era 560), `Tn` 20 (era 16); meta' vita: 1,15 s di furia, poi avvisi del 10% piu' corti e pause piu' brevi. Tra una mossa e l'altra, ogni due attese, una raffica leggera (`foVolley`).
 | Pianeta | Guardiano | Mosse (`GUM[pl]`) |

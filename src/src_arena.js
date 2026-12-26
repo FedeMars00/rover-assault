@@ -37,25 +37,15 @@ function arPillar(pl,s,i){const g=new THREE.Group(),lm=new THREE.MeshBasicMateri
    Ogni scenografia e' costruita una volta (pigra), vive nel gruppo walls (visibile solo in arena), sale dal terreno con i pilastri
    e ha poche parti animate (an: spin/sway/bob/flick). Registrata nel batcher. */
 /* scenografie di fondo dell'arena (arSet/ARSET) tolte su richiesta dell'utente: coprivano nemici e boss */
-function arEmblem(pl,mt){const em=new THREE.Group(),B=(sx,sz,x,z,ry)=>{const m=new THREE.Mesh(GEO.box,mt);m.scale.set(sx,.01,sz);m.position.set(x,0,z);m.rotation.y=ry||0;em.add(m);return m},
-  Rg=(r,w)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r-w,r,64),mt);m.rotation.x=-Math.PI/2;em.add(m)};
- if(pl===0){Rg(3.4,.08);Rg(2.2,.06);for(let k=0;k<12;k++){const a=k/12*Math.PI*2;B(.5,.45,Math.cos(a)*3.62,Math.sin(a)*3.62,-a)}for(let k=0;k<6;k++){const a=k/6*Math.PI*2;B(.08,1.1,Math.cos(a)*2.8,Math.sin(a)*2.8,-a+Math.PI/2)}}
- else if(pl===1){for(let k=0;k<6;k++){const a=k/6*Math.PI*2,am=a+Math.PI/6;B(3.4,.07,Math.cos(am)*2.95,Math.sin(am)*2.95,-am+Math.PI/2);B(.07,3.3,Math.cos(a)*1.65,Math.sin(a)*1.65,-a+Math.PI/2);for(const q of[-1,1])B(.06,.8,Math.cos(a)*2.2+Math.cos(a+q*1.2)*.3,Math.sin(a)*2.2+Math.sin(a+q*1.2)*.3,-(a+q*.6)+Math.PI/2)}}
- else if(pl===2){Rg(3.5,.07);for(let k=0;k<10;k++){const a=k*.9,r=.6+k*.29,m=new THREE.Mesh(GEO.oct,mt);m.scale.set(.32,.01,.9);m.position.set(Math.cos(a)*r,0,Math.sin(a)*r);m.rotation.y=-a;em.add(m)}}
- else if(pl===3){Rg(2.9,.09);Rg(1.6,.05);for(let k=0;k<16;k++){const a=k/16*Math.PI*2,L=k%2?.7:1.3;B(.1,L,Math.cos(a)*(3.1+L/2),Math.sin(a)*(3.1+L/2),-a+Math.PI/2)}}
- else{Rg(3.6,.06);Rg(2.4,.04);for(let k=0;k<4;k++){const a=k*Math.PI/2,m=new THREE.Mesh(GEO.oct,mt);m.scale.set(.5,.01,3.4);m.position.set(Math.cos(a)*1.7,0,Math.sin(a)*1.7);m.rotation.y=-a+Math.PI/2;em.add(m)}for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;B(.08,1.4,Math.cos(a)*1.1,Math.sin(a)*1.1,-a+Math.PI/2)}}
- em.position.set(0,.035,-9);return em}
 function arTheme(pl){if(AR.theme===pl)return;AR.theme=pl;
  for(const w of wallP){if(!w.base){w.base=[...w.p.children];w.th={}}w.base.forEach(c=>c.visible=false);for(const k in w.th)w.th[k].g.visible=false;
   if(!w.th[pl]){w.th[pl]=arPillar(pl,w.s,w.i);w.p.add(w.th[pl].g)}const t=w.th[pl];t.g.visible=true;w.lm=t.lm;w.lc=t.lc;w.tt=t}
- if(!walls.userData.emm){walls.userData.emm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide});walls.userData.ems={}}
- const ems=walls.userData.ems;for(const k in ems)ems[k].visible=false;if(!ems[pl]){ems[pl]=arEmblem(pl,walls.userData.emm);walls.add(ems[pl])}ems[pl].visible=true;walls.userData.em=ems[pl];
- walls.userData.emm.color.setHex(ARACC[pl]).multiplyScalar(.7)}
+}
+/* 5.6.0: disegni a terra dell'arena (cerchi, fiocco di neve, rosa) tolti: a terra contano solo i pericoli */
 const ARRAGE=new THREE.Color(0xff2a2a);
 function arWallsAnim(dt){const rage=AR.boss&&AR.boss.bs.ph>1?1:0;AR.rage=damp(AR.rage||0,rage,2,dt);
  for(const w of wallP){const t=w.tt;if(!t)continue;if(t.spin)t.spin.rotation.y+=dt*(t.fl?1:2.2);if(t.float){t.float.position.y=1.75+Math.sin(T*1.6+w.i)*.18;t.float.rotation.y+=dt*.6}if(t.fl)t.fl.scale.y=-(.5+Math.random()*.3);
-  /* furia del boss: le luci dei pilastri pulsano rosse, veloci */if(AR.rage>.02&&w.lm)w.lm.color.lerp(ARRAGE,AR.rage*(.45+.45*Math.sin(T*11-w.i*.7)))}
- if(walls.userData.emm){walls.userData.emm.opacity=walls.userData.fm.opacity*(.55+.35*AR.rage);const em=walls.userData.em;if(em)em.rotation.y+=dt*(.12+AR.rage*.9)}}
+  /* furia del boss: le luci dei pilastri pulsano rosse, veloci */if(AR.rage>.02&&w.lm)w.lm.color.lerp(ARRAGE,AR.rage*(.45+.45*Math.sin(T*11-w.i*.7)))}}
 /* --- pericoli d'arena: cerchio rosso, poi colpo --- */
 /* lastre di vetro di Candore: servono anche ai pericoli e agli ostacoli di Manes, che possono comparire prima del boss */
 function cndGeo(){if(!MC.cndE)MC.cndE=new THREE.MeshBasicMaterial({color:0x9ff3ff});

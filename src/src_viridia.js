@@ -98,7 +98,7 @@ spDef(2,'bombarda','vescicola','Mongolfiera di zucca',{sk:'bolla',col:0xff8800,a
   /* il cesto dondola in ritardo; lo spirito alza la bomba sopra la testa e poi la tira giu' */
   r.bsk.rotation.x=Math.sin(t*2.4-1)*.12-k*.35;r.bsk.rotation.z=Math.sin(t*1.9)*.14-clamp((e.vx||0)*.08,-.3,.3);r.spi.position.y=-.26+Math.abs(Math.sin(t*5))*.05+c*.1-k*.12;r.spi.rotation.y=Math.sin(t*2.2)*.3*(1-c);
   r.arm.rotation.x=.55-c*1.05+k*1.3;r.arm.position.y=r.spi.position.y-.02;r.bom.visible=k<.25;r.bom.scale.setScalar(.75+c*.55);r.bom.rotation.y=t*2;return yy+p*.12+c*.06},
- {role:'Bombardiere',k:12,short:'Zucca gonfia di gas con un cesto sotto e un lanciatore entusiasta.',lore:'La zucca si gonfia da sola con i gas della palude. Il lanciatore invece si gonfia d’orgoglio: è l’unico della tribù con un mezzo di trasporto. Non sa come si scende, ma da lassù la mira è ottima.',tip:'Quando alza la zucchetta sopra la testa sta per tirarla: esci dal cerchio, la pozza corrode.'});
+ {role:'Bombardiere',k:12,short:'Zucca gonfia di gas con un cesto sotto e un lanciatore entusiasta.',lore:'La zucca si gonfia da sola con i gas della palude. Il lanciatore invece si gonfia d’orgoglio: è l’unico della tribù con un mezzo di trasporto. Non sa come si scende, ma da lassù la mira è ottima.',tip:'Quando alza la zucchetta sopra la testa sta per tirarla: esci dal cerchio, la pozza brucia.'});
 SPEC.vescicola.mv=(e,dt,vz)=>vz*(1+.22*Math.sin(e.t*2.4));
 
 /* ---- creature speciali di Persona ---- */

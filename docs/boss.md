@@ -116,7 +116,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 ## Boss Blindato — corazza ablativa
 - Solo il modificatore `blindato`: sostituiti scudi/nuclei a 75% e 35% con una riserva finita pari al 18% degli HP effettivi del boss (dopo l'eventuale x1,7 dell'Ascesa). Il 40% di ogni danno valido viene assorbito finché la riserva dura; il resto colpisce gli HP. Quattro piastre si rompono ai quarti della riserva; nessun blocco, spawn di nuclei, rigenerazione, cambio di attacco o invulnerabilità aggiuntiva. Restano le invulnerabilità originali della specie (es. inabissamento). `bsArmorBuild` aggancia modelli distinti a head/body/mant/tor/cen; `bsArmorInit` ripristina i pool, `bsArmorDamage` smista in `hitE`, `baHUD` mostra quattro segmenti e percentuale, cue `SND.bossPlate`. Bestiario aggiornato IT/EN; ID variante e salvataggi invariati. Eliminato l'extra estetico xPl casuale sui boss non blindati. Cache aggiornata.
 
-## Arene: scenografie, emblemi e furia
+## Arene: scenografie e furia (5.6.0: gli emblemi a terra sono stati TOLTI, `arEmblem` non esiste piu')
 - Scenografie di fondo dietro il boss (`arSet`/`ARSET`) TOLTE su richiesta dell'utente: coprivano nemici e boss. Non rimetterle davanti al rover.
 - `arEmblem(pl,mt)`: emblema additivo a terra (z -9) per pianeta (ingranaggio, fiocco esagonale, spirale di foglie, sole, stella a quattro punte), gira piano.
 - Furia del boss (`b.ph>1` → `AR.rage`): le luci dei pilastri pulsano rosse, l'emblema gira piu' veloce e si accende.

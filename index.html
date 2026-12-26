@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="three.min.js?v=f488a0a7bd3f" as="script">
-<link rel="preload" href="game.js?v=4a3dbdcf9214" as="script">
+<link rel="preload" href="game.js?v=e4f8a6bddf4a" as="script">
 <link rel="preload" href="audio.js?v=fc0cd86b64fb" as="script">
 <!-- font inclusi nel gioco (fonts.css, generato da tools/fonts/mkfonts.py), non bloccanti: la pagina compare subito -->
 <link href="fonts.css?v=2c0c632936a9" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1295,7 +1295,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <div id="app">
 <canvas id="c"></canvas>
 <div id="load">ROVER ASSAULT · LOADING…</div>
-<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=f64b5c24d064";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
+<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=b4093eedf3d8";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
 
 <div id="stV" aria-hidden="true"></div>
 <div id="hud" hidden>
@@ -1498,6 +1498,6 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js?v=f488a0a7bd3f"></script>
 <script src="audio.js?v=fc0cd86b64fb"></script>
-<script src="game.js?v=4a3dbdcf9214"></script>
+<script src="game.js?v=e4f8a6bddf4a"></script>
 </body>
 </html>

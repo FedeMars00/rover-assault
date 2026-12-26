@@ -47,7 +47,7 @@
  crit:['¡Estás a punto de caerte a pedazos! Primero la reparación, luego las compras. Hazme caso.','Esa luz roja parpadea por ti. Repara el casco, ahora.'],
  status:{gelo:'Aún tienes hielo en las orugas: girarás tarde un rato.',torpore:'Sigues entumecido. Saldrás lento de las curvas, cuidado.',visco:'Llevas savia en las orugas. Qué asco. Se quita sola, tranquilo.',
   fuoco:'¡Todavía echas humo! Apágate antes de tocar la mercancía.',veleno:'El veneno sigue haciendo efecto. Durará poco, pero dolerá.',spine:'Llevas espinas clavadas en el casco. ¿Te las quitas tú o te las cobro?',
-  acido:'El ácido sigue comiéndose tu coraza. De momento cada golpe duele más.',risucchio:'El vacío sigue drenando tu energía. De momento eres más frágil.',
+  
   emp:'El PEM te ha encasquillado el arma. Se pasa pronto, pero de momento disparas lento.',gelarma:'Tienes el arma congelada. Dispara lento hasta que se descongele.',
   buio:'¿Aún tienes oscuridad en los ojos? Parpadea con los faros, se pasa.',cenere:'Estás cubierto de ceniza. ¿Te presto un trapo? No, también los vendo.',abbaglio:'Sigues deslumbrado. Mira bien: soy yo, Zarko. El guapo.'},
  rich:['¡Cuánta esencia! Te brillan hasta las orugas.','Con toda esa luz encima podrías comprar media tienda. Empieza por la mitad buena.','¿{essenze} de esencia? Te extiendo la alfombra roja. Se vende aparte.'],
@@ -115,7 +115,7 @@
   ['La lanza del León congela las orugas: giras tarde, así que toma las curvas con tiempo.','El sello de la Reina se divide en tres esquirlas a mitad de camino. No te quedes en medio.',
    'La cortina de aurora cubre dos carriles: el tercero siempre está libre. Encuéntralo rápido.','Un arma congelada dispara más lento un rato. Si puedes, esquiva en vez de disparar.'],
   ['La semilla del Mascarón rebota al llegar. Mira el círculo rojo, no la semilla.','Las espinas del Tótem se quedan clavadas y pinchan un rato. Mejor esquivarlas todas.',
-   'El charco del Globo calabaza corroe la coraza: los golpes duelen más. No pases por encima.','La savia de la Máscara carnívora pega las orugas: muévete pronto y poco.'],
+   'El charco del Globo calabaza quema, y sigue quemando. No pases por encima.','La savia de la Máscara carnívora pega las orugas: muévete pronto y poco.'],
   ['La roca del Carcelero rueda por el carril y te lanza fuera. Cambia antes de que llegue.','El lapilli del Sepultado cae donde estabas: el círculo rojo te dice dónde.',
    'La nube del Sacristán te quita la vista. Sal del círculo, no esperes.','El meteoro del Coloso lanza una onda de casi tres carriles. Vete al extremo opuesto.'],
   ['La esfera del Carro te atrae. Aléjate pronto: cuanto más cerca, más tira.','El pulso del Astrolabio rebota en el borde y vuelve a tu carril. No te fíes del ángulo.',

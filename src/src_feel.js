@@ -72,7 +72,7 @@ function flFulmine(o){const lg=wfk('fulmine',5,0),hops=(o.L>=10?7:o.L>=5?5:3)+(l
  flMuz(0,col,front?2.4:1.7);SG.cross(o.x,y0,z0,0xffffff,.9,.17,.12,1);if(!SV.lowFl)FL.dk=Math.max(FL.dk,PL===PLANETS[1]?.6:.34);
  lightX(X,1.4,-4,col,2.8);PP.ca=Math.max(PP.ca,.3);shake(front?.16:n?.1:.05);if(n)hitstop=Math.max(hitstop,.022);SND.shot('fulmine',o.x,o.L)}
 /* ogni fotogramma di gioco */
-function flTick(dt){FL.fxn=0;gnTick(dt);for(let i=FL.q.length-1;i>=0;i--){const q=FL.q[i];if((q.t-=dt)<=0){FL.q.splice(i,1);q.f()}}
+function flTick(dt){FL.fxn=0;gnTick(dt);rdTick(dt);for(let i=FL.q.length-1;i>=0;i--){const q=FL.q[i];if((q.t-=dt)<=0){FL.q.splice(i,1);q.f()}}
  if(FL.dk>0)FL.dk=Math.max(0,FL.dk-dt*2.6);
  /* colpo carico: conta il tempo nella stessa corsia; un anello di luce si stringe attorno alla bocca */
  const on=SV.sel==='blaster'&&wfk('blaster',5,1),l=LANES.reduce((b,v,i)=>Math.abs(v-R.x)<Math.abs(LANES[b]-R.x)?i:b,0);if(l!==FL.ln){if(FL.ln>=0)gnLane(LANES[FL.ln]);FL.ln=l;FL.lt=0;FL.ch=0}
@@ -81,7 +81,7 @@ function flTick(dt){FL.fxn=0;gnTick(dt);for(let i=FL.q.length-1;i>=0;i--){const 
  for(let i=FL.rod.length-1;i>=0;i--){const r=FL.rod[i];r.t-=dt;r.z+=S*dt;r.k-=dt;if(Math.random()<dt*20)SG.add({x:r.x+rnd(-.1,.1),y:rnd(.1,1.3),z:r.z,vx:0,vy:rnd(0,2),vz:0,life:.18,s0:.1,s1:0,c:CC(0xfff07a),k:1,scroll:1});
   if(r.k<=0){r.k=.42;ZAP.bolt(r.x,.03,r.z,r.x+rnd(-.1,.1),1.5,r.z,0xfff07a,{w:.06,life:.3,jag:.12,n:8});let n=0;for(const e of enemies){if(n>2||!axOk(e)||e.inv||e.d.crate)continue;if(Math.hypot(e.x-r.x,e.z-r.z)<3.6){n++;ZAP.bolt(r.x,1.4,r.z,e.x,e.y+.45,e.z,0xfff07a,{w:.06,life:.2,jag:.35,n:10});hitE(e,r.d,'fulmine')}}if(n)SND.shot('fulmineS',r.x,3)}
   if(r.t<=0||r.z>-1.2)FL.rod.splice(i,1)}}
-function flClear(){FL.q.length=0;FL.rod.length=0;FL.dk=0;FL.lt=FL.ch=0;gnClear()}
+function flClear(){FL.q.length=0;FL.rod.length=0;FL.dk=0;FL.lt=FL.ch=0;gnClear();rdClear()}
 /* ---- bivio dell'arma: due schede alla fine dell'evoluzione, si tocca quella voluta ---- */
 function wfkAsk(id){const l=wfkNext(id);if(!l)return false;/* gelo: una volta su tre circa prende il posto di una delle due schede, mai due volte sulla stessa arma */const op=[0,1];if(GCH[id]&&!wfkG(id)&&(window.__gel||Math.random()<.36))op[Math.random()*2|0]=2;FL.ask={id,l,op,t:performance.now()};const el=ui('evoFk');el.innerHTML=`<p>${$t('Scegli come cresce','Choose how it grows')}</p>`;
  op.forEach((oi,i)=>{const o=wfkO(id,l,oi),b=document.createElement('button');b.className='px'+(oi===2?' gel':'');b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="${o.ic}"/></svg><b>${$t(o.n[0],o.n[1])}</b><span>${$t(o.d[0],o.d[1])}</span>`;b.addEventListener('click',e=>{e.stopPropagation();wfkPick(i)});b.addEventListener('pointerdown',e=>e.stopPropagation());el.appendChild(b)});
