@@ -1,13 +1,12 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 4.9.0)
+# Lavoro in sospeso (26 dicembre 2026, versione 4.9.1)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Domande aperte all'utente
-- **Armeria sugli altri pianeti**: l'arco dell'armeria della prima strada compare di rado anche li' (15% su Persona, vedi `docs/roguelite.md`, "Pianeta 1"). Corretto solo sul pianeta 1. Correggerlo ovunque rende i pianeti piu' facili: chiedere.
-- **Finale**: tolti gli occhi azzurri (unica delle sei idee di Claude che l'utente non ha nominato tra quelle approvate). Il visore ora resta spento e lo zoom e' piu' freddo: chiedere se va bene cosi' o se li rivuole.
 - **Corsa del giorno** (`docs/idee.md`) e **App Store** (bundle id, contatto): "ci pensiamo poi".
 
 ## Approvate dall'utente (26 dicembre 2026), da non rimettere in discussione
 - Dilago di carne livida (bolle piu' grandi: no, per ora va bene cosi'); Fucina senza corna; la parabola con una luce sola come volto di Deriva; i suoi colpi che accecano o rallentano; i testi delle quattro inquadrature dell'inizio; il nocciolo coi semi di Dilago; Zarko che disinfetta il bancone.
+- Chiuse il 26 dicembre 2026: niente occhi azzurri nel finale; armeria garantita e anticipata SOLO sul pianeta 1, gli altri restano come sono; l'inizio nuovo si rivede una volta da solo.
 
 ## Provato dall'utente e dai suoi amici su telefoni veri (artifact e GitHub Pages)
 - Piace. Fluidita' a posto (60 fps). DIFFICOLTA' DA NON TOCCARE: boss impegnativi e giusto cosi', duri col solo blaster, meglio con un'altra arma.

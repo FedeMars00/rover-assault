@@ -13,7 +13,7 @@ const STL=[
  la camera indietreggia (stoBack/stCamIn, STB secondi) finche' si vedono il rover e l'oblo'.
  Fuori dall'oblo' (stHangar/stOut) c'e' Numen piccolo tra le altre luci, mai spiegato (richiesta utente), e ogni tanto passa qualcosa: asteroidi, un cargo, una cometa, Zarko col chiosco.
  FINALE (k=1): battuto Numen asceso, premendo HANGAR il rover vola nello spazio (scena FIN), la camera gli gira attorno, entra nei suoi occhi, nero, segnale radio e una frase.
- STO.on: 0 chiusa, 1 inizio, 2 finale. L'inizio si vede una volta (SV.sto bit 4; 1 e 2 erano delle scene vecchie); entrambe si riaprono dalle opzioni. Nei test non partono da sole (navigator.webdriver, salvo window.__sto). Orologio di prova window.__stT */
+ STO.on: 0 chiusa, 1 inizio, 2 finale. L'inizio si vede una volta (SV.sto bit 16 dalla 4.9.1: chi aveva visto solo la versione vecchia, bit 4, rivede una volta quella nuova; 1 e 2 erano delle scene vecchie); entrambe si riaprono dalle opzioni. Nei test non partono da sole (navigator.webdriver, salvo window.__sto). Orologio di prova window.__stT */
 const STO={on:0,t:0,i:-1,ct:0,nx:null,mt:0,end:null,p:new THREE.Vector3(),q:new THREE.Quaternion(),q1:new THREE.Quaternion(),v:new THREE.Vector3(),fin:0,ty:0};
 const STB=4.2;/* durata dell'indietreggiamento dal monitor */
 const STP=[0xd9773a,0x8fc7ef,0x7ccf4a,0xff6a2a,0x8a68ec];
@@ -189,7 +189,7 @@ function finFrame(rdt){STO.t=window.__stT!=null?window.__stT:STO.t+rdt;const t=S
 function stoPlay(k,end){if(STO.on)return;const el=ui('sto');STO.t=0;STO.i=-1;STO.zo=0;STO.rd=null;STO.ct=0;STO.end=end||null;ui('stoS').textContent=$t('SALTA','SKIP');ui('stoL').innerHTML='';el.className=k?'fin':'';el.hidden=false;ui('app').classList.add('stoh');
  if(k){if(!FIN.sc)finBuild();STO.gp=R.g.position.clone();STO.gr=R.g.rotation.clone();R.g.visible=true;FIN.sc.add(R.g);STO.on=2;SND.home('whoosh')}
  else{hgSync();if(!HNG.on){el.hidden=true;ui('app').classList.remove('stoh');STO.end=null;end&&end();return}HNG.r.pn&&(HNG.r.pn.m.visible=false);HNG.r.pn=null;HNG.r.pT=1.5;HNG.r.pI=0;STO.nx=null;STO.on=1;inFree();INS.sh=[];INS.cam=INS.cam||new THREE.PerspectiveCamera(58,9/16,.3,320);inGo(0)}}
-function stoEnd(){if(!STO.on)return;const k=STO.on-1;STO.on=0;SV.sto=(SV.sto|0)|(k?8:4);save();ui('sto').hidden=true;const a=ui('app');a.classList.remove('stoh');a.classList.add('stoi');setTimeout(()=>a.classList.remove('stoi'),700);
+function stoEnd(){if(!STO.on)return;const k=STO.on-1;STO.on=0;SV.sto=(SV.sto|0)|(k?8:16);save();ui('sto').hidden=true;const a=ui('app');a.classList.remove('stoh');a.classList.add('stoi');setTimeout(()=>a.classList.remove('stoi'),700);
  if(k){SND.musFilter(20000);R.g.position.copy(STO.gp);R.g.rotation.copy(STO.gr);(HNG.on?HNG.sc:scene).add(R.g);PP.fade=1}else{const m=HNG.r.scr.material;m.map=HNG.r.scrT;m.color.setHex(0xa0ffff);m.needsUpdate=true;inFree();if(!STO.zo)PP.fade=1}
  const f=STO.end;STO.end=null;f&&f()}
 function stTap(){if(!STO.on||window.__stT!=null)return;if(STO.on===1){if(STO.zo){if(STO.t>.6)stoEnd()}else if(STO.nx!=null)return;else if(STO.t<STO.ty){ui('stoL').className='all';STO.ty=STO.t}else{SND.ui();if(STO.i<3){STO.nx=STO.i+1;PP.fade=.01}else{STO.mt=STO.t;stoBack()}}}else if(STO.i>0&&STO.t>STO.ty)stoEnd();else if(STO.i===0&&STO.t>STO.ty)STO.t=Math.max(STO.t,STL[1][1][0])}
@@ -197,4 +197,4 @@ ui('sto').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefaul
 addEventListener('keydown',e=>{if(STO.on&&(e.key===' '||e.key==='Enter'||e.key==='Escape')){e.stopImmediatePropagation();e.preventDefault();e.key==='Escape'?stoEnd():stTap()}},true);
 for(const b of document.querySelectorAll('[data-sto]'))b.addEventListener('click',()=>{audio();SND.ui();stoPlay(+b.dataset.sto)});
 /* inizio: la prima volta che si entra nella base */
-const stoAuto=k=>{if(!((SV.sto|0)&(k?8:4))&&(!navigator.webdriver||window.__sto))stoPlay(k)};
+const stoAuto=k=>{if(!((SV.sto|0)&(k?8:16))&&(!navigator.webdriver||window.__sto))stoPlay(k)};

@@ -612,7 +612,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='4.9.0 · 2026-12-26';
+const VERSION='4.9.1 · 2026-12-26';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -8427,7 +8427,7 @@ function rgPlan(){if(!run)return;RG.ei=0;rgArcOff();if(run.pl&&run.pl.c===run.si
  const mk=id=>({id,v:id==='caduti'?Math.round(130*PL.coin*(1+.25*c)/5)*5:0,L:id==='armeria'?rgArms():id==='santuario'?rgDraw(5,null,1):id==='patto'?rxPactIds(2):id==='mio'?SV.cad.it.slice():null});
  for(let i=0;i<n;i++){const a=[];if(fst&&noW){used.push('armeria');a.push(mk('armeria'))}else a.push(mk(draw()));if(used.length<Object.keys(RGP).length&&(inf||Math.random()<(fst?.5:.4)))a.push(mk(draw()));ev.push({t:sl[i]+rnd(-.03,.03),a:a.sort(()=>Math.random()-.5)})}
  /* rover caduto (4.1.0): la corsa persa su questo pianeta si ritrova alla prima strada della corsa dopo */if(rd&&!TUT.on&&SV.cad&&SV.cad.pl===SV.planet&&(!run.cd||run.cd===run.si+1)){run.cd=run.si+1;ev.push({t:.36,a:[mk('mio')]})}
- if(fst)ev[0].t=SV.planet===0?rnd(.5,.58):rnd(.6,.7);/* al primo giro servono le essenze per comprare. Pianeta 1: strada piu' lunga (fs) e arco prima, cosi' non cade negli ultimi 9 s, dove rgRoad lo salta */
+ if(fst)ev[0].t=SV.planet===0?rnd(.38,.45):rnd(.6,.7);/* al primo giro servono le essenze per comprare. Pianeta 1: strada piu' lunga (fs) e arco prima, cosi' non cade negli ultimi 9 s, dove rgRoad lo salta */
  ev.sort((a,b)=>a.t-b.t);const g=fst?rnd(.2,.3):sl[2]+rnd(-.03,.03);run.pl={c:run.si,g,ev,fs:fst&&SV.planet===0?1:0};if(used.length)run.lastEv=used[used.length-1];run.pl.inf=inf?1:0;run.pl.nu=rint(6,10)+(ptFinal()?rint(2,3):0)}
 /* archi: gli stessi modelli di rgPed 'bivio', in pool per tipo di luogo */
 const RGK=[];
@@ -10127,7 +10127,7 @@ addEventListener('resize',()=>setTimeout(rotChk,80));addEventListener('orientati
  g('errB').addEventListener('click',()=>{audio();const p=g('errT');p.hidden=!p.hidden;if(!p.hidden){let L=[];try{L=JSON.parse(localStorage.getItem(ERRK)||'[]')}catch(e){}p.textContent=L.length?L.join('\n'):$t('Nessun errore registrato.','No errors logged.')}})}
 const perfSplit=()=>{const r={};scene.updateMatrixWorld();btSync();renderer.info.autoReset=false;renderer.info.reset();draw(scene,camera);r.all=renderer.info.render.calls;const se=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;renderer.info.reset();draw(scene,camera);r.noShadow=renderer.info.render.calls;renderer.shadowMap.enabled=se;const pp=PP.on;PP.on=false;renderer.info.reset();draw(scene,camera);r.noPP=renderer.info.render.calls;PP.on=pp;renderer.info.autoReset=true;r.bk=BT.bk.size;let sh=0;BT.bk.forEach(b=>{if(b.castShadow||(b.m&&b.m.castShadow))sh++});r.bkShadow=sh;return JSON.stringify(r)};
 function txtApply(){const a=ui('app');a.classList.toggle('ts1',(SV.txt|0)===1);a.classList.toggle('ts2',(SV.txt|0)===2)}
-function renderOpts(){for(const b of document.querySelectorAll('[data-sto="1"]'))b.hidden=!((SV.sto|0)&2)&&!DEV_PL;for(const v of document.querySelectorAll('.vol')){const k=v.dataset.vol,n=k==='mus'?SV.mvol:SV.svol,i=v.querySelector('input');if(+i.value!==n)i.value=n;i.style.setProperty('--p',n+'%');v.querySelector('.vv').textContent=n?n:$t('MUTO','MUTE');v.classList.toggle('z',!n)}
+function renderOpts(){for(const b of document.querySelectorAll('[data-sto="1"]'))b.hidden=!((SV.sto|0)&10)&&!DEV_PL;for(const v of document.querySelectorAll('.vol')){const k=v.dataset.vol,n=k==='mus'?SV.mvol:SV.svol,i=v.querySelector('input');if(+i.value!==n)i.value=n;i.style.setProperty('--p',n+'%');v.querySelector('.vv').textContent=n?n:$t('MUTO','MUTE');v.classList.toggle('z',!n)}
  for(const b of document.querySelectorAll('[data-o=vib]'))b.hidden=!HAPT.ok;for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-checked',String(b.dataset.lang===SV.lang));ui('oVis').textContent=$t('VISTA ','VIEW ')+(SV.vis==='nitida'?$t('NITIDA','SHARP'):$t('RETINO','DITHER'));document.querySelectorAll('[data-o]').forEach(b=>{const f=OPTL[b.dataset.o];if(f)b.textContent=f()});
  const h=ui('opHint');if(h)h.textContent=(SV.eco?$t('30 FPS: consuma meno batteria. ','30 FPS: saves battery. '):$t('60 FPS: massima fluidità. ','60 FPS: maximum smoothness. '))+(SV.fx?$t('Effetti visivi completi.','Full visual effects.'):$t('Effetti visivi ridotti: niente scossoni, meteo e particelle decorative.','Reduced visual effects: no screen shake, weather or decorative particles.'))}
 ui('oVis').addEventListener('click',()=>{SV.vis=SV.vis==='nitida'?'retino':'nitida';ppSize();save();renderOpts();SND.ui()});
@@ -10460,7 +10460,7 @@ LGEN.ZK={
  la camera indietreggia (stoBack/stCamIn, STB secondi) finche' si vedono il rover e l'oblo'.
  Fuori dall'oblo' (stHangar/stOut) c'e' Numen piccolo tra le altre luci, mai spiegato (richiesta utente), e ogni tanto passa qualcosa: asteroidi, un cargo, una cometa, Zarko col chiosco.
  FINALE (k=1): battuto Numen asceso, premendo HANGAR il rover vola nello spazio (scena FIN), la camera gli gira attorno, entra nei suoi occhi, nero, segnale radio e una frase.
- STO.on: 0 chiusa, 1 inizio, 2 finale. L'inizio si vede una volta (SV.sto bit 4; 1 e 2 erano delle scene vecchie); entrambe si riaprono dalle opzioni. Nei test non partono da sole (navigator.webdriver, salvo window.__sto). Orologio di prova window.__stT */
+ STO.on: 0 chiusa, 1 inizio, 2 finale. L'inizio si vede una volta (SV.sto bit 16 dalla 4.9.1: chi aveva visto solo la versione vecchia, bit 4, rivede una volta quella nuova; 1 e 2 erano delle scene vecchie); entrambe si riaprono dalle opzioni. Nei test non partono da sole (navigator.webdriver, salvo window.__sto). Orologio di prova window.__stT */
 const STO={on:0,t:0,i:-1,ct:0,nx:null,mt:0,end:null,p:new THREE.Vector3(),q:new THREE.Quaternion(),q1:new THREE.Quaternion(),v:new THREE.Vector3(),fin:0,ty:0};
 const STB=4.2;/* durata dell'indietreggiamento dal monitor */
 const STP=[0xd9773a,0x8fc7ef,0x7ccf4a,0xff6a2a,0x8a68ec];
@@ -10636,7 +10636,7 @@ function finFrame(rdt){STO.t=window.__stT!=null?window.__stT:STO.t+rdt;const t=S
 function stoPlay(k,end){if(STO.on)return;const el=ui('sto');STO.t=0;STO.i=-1;STO.zo=0;STO.rd=null;STO.ct=0;STO.end=end||null;ui('stoS').textContent=$t('SALTA','SKIP');ui('stoL').innerHTML='';el.className=k?'fin':'';el.hidden=false;ui('app').classList.add('stoh');
  if(k){if(!FIN.sc)finBuild();STO.gp=R.g.position.clone();STO.gr=R.g.rotation.clone();R.g.visible=true;FIN.sc.add(R.g);STO.on=2;SND.home('whoosh')}
  else{hgSync();if(!HNG.on){el.hidden=true;ui('app').classList.remove('stoh');STO.end=null;end&&end();return}HNG.r.pn&&(HNG.r.pn.m.visible=false);HNG.r.pn=null;HNG.r.pT=1.5;HNG.r.pI=0;STO.nx=null;STO.on=1;inFree();INS.sh=[];INS.cam=INS.cam||new THREE.PerspectiveCamera(58,9/16,.3,320);inGo(0)}}
-function stoEnd(){if(!STO.on)return;const k=STO.on-1;STO.on=0;SV.sto=(SV.sto|0)|(k?8:4);save();ui('sto').hidden=true;const a=ui('app');a.classList.remove('stoh');a.classList.add('stoi');setTimeout(()=>a.classList.remove('stoi'),700);
+function stoEnd(){if(!STO.on)return;const k=STO.on-1;STO.on=0;SV.sto=(SV.sto|0)|(k?8:16);save();ui('sto').hidden=true;const a=ui('app');a.classList.remove('stoh');a.classList.add('stoi');setTimeout(()=>a.classList.remove('stoi'),700);
  if(k){SND.musFilter(20000);R.g.position.copy(STO.gp);R.g.rotation.copy(STO.gr);(HNG.on?HNG.sc:scene).add(R.g);PP.fade=1}else{const m=HNG.r.scr.material;m.map=HNG.r.scrT;m.color.setHex(0xa0ffff);m.needsUpdate=true;inFree();if(!STO.zo)PP.fade=1}
  const f=STO.end;STO.end=null;f&&f()}
 function stTap(){if(!STO.on||window.__stT!=null)return;if(STO.on===1){if(STO.zo){if(STO.t>.6)stoEnd()}else if(STO.nx!=null)return;else if(STO.t<STO.ty){ui('stoL').className='all';STO.ty=STO.t}else{SND.ui();if(STO.i<3){STO.nx=STO.i+1;PP.fade=.01}else{STO.mt=STO.t;stoBack()}}}else if(STO.i>0&&STO.t>STO.ty)stoEnd();else if(STO.i===0&&STO.t>STO.ty)STO.t=Math.max(STO.t,STL[1][1][0])}
@@ -10644,7 +10644,7 @@ ui('sto').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefaul
 addEventListener('keydown',e=>{if(STO.on&&(e.key===' '||e.key==='Enter'||e.key==='Escape')){e.stopImmediatePropagation();e.preventDefault();e.key==='Escape'?stoEnd():stTap()}},true);
 for(const b of document.querySelectorAll('[data-sto]'))b.addEventListener('click',()=>{audio();SND.ui();stoPlay(+b.dataset.sto)});
 /* inizio: la prima volta che si entra nella base */
-const stoAuto=k=>{if(!((SV.sto|0)&(k?8:4))&&(!navigator.webdriver||window.__sto))stoPlay(k)};
+const stoAuto=k=>{if(!((SV.sto|0)&(k?8:16))&&(!navigator.webdriver||window.__sto))stoPlay(k)};
 /*ST_CODE_END*/
 /*LG_CODE*/
 /* ================= LINGUA: applicazione =================
