@@ -5,7 +5,7 @@ from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 MAT={'body':0,'plate':1,'dark':2,'metal':3,'acc':4,'gold':5,'glow':6,'cer':7,'glass':8}
 class Kit:
-    def __init__(s,name):s.name=name;s.off={};s.parts=[];s.cur=('base',1)
+    def __init__(s,name):s.name=name;s.off={};s.parts=[];s.cur=('base',1);s.ls=.1
     def on(s,group,lv=1):s.cur=(group,lv);return s
     def add(s,bm,mat,sub=.16):
         """sub = lato massimo delle facce: le grandi si dividono, cosi' l'ombra sfuma"""
@@ -30,8 +30,9 @@ class Kit:
         bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
         if b:bmesh.ops.bevel(bm,geom=bm.edges[:],offset=b,segments=1,affect='EDGES',clamp_overlap=True)
         s.xf(bm,x,y,z,0,ry,rz);return s.add(bm,mat,sub)
-    def lathe(s,mat,prof,x,y,z,seg=8,axis='z',rot=0,sub=.1,sx=1,sy=1):
+    def lathe(s,mat,prof,x,y,z,seg=8,axis='z',rot=0,sub=None,sx=1,sy=1):
         """solido di rotazione: prof = [(raggio, distanza lungo l'asse)], l'asse e' z (canne) o y (colonne)"""
+        if sub is None:sub=s.ls
         bm=bmesh.new();R=[]
         for r,a in prof:
             if r<=1e-5:R.append([bm.verts.new((0,0,a))])

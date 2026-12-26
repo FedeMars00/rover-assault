@@ -4,12 +4,12 @@ Object.assign(WEAPONS,{
  fulmine:{name:'Fulmine',pl:1,price:1400,wear:.25,rep:2,col:0xfff07a,rate:.46,dmg:26,desc:'Scarica che percorre tutta la corsia e salta da un nemico all’altro'},
  acido:{name:'Acido',pl:2,price:2000,wear:.05,rep:2.2,col:0xc6ff3d,rate:.1,dmg:4,desc:'Getto continuo che macchia di acido tutta la corsia'},
  boomerang:{name:'Lanciatestate',pl:2,price:2400,wear:.38,rep:2.2,col:0xffb000,rate:1.55,dmg:54,desc:'Bombe ad area, poi testate nucleari a cinque corsie'},
- aculei:{name:'Aculei',pl:2,price:2600,wear:.05,rep:1.8,col:0xd8ff3c,rate:.07,dmg:9,desc:'Mitraglia di spine a cadenza altissima'},
+ aculei:{name:'Aculei',pl:2,price:2600,wear:.05,rep:1.8,col:0xd8ff3c,rate:.07,dmg:10.5,desc:'Gli aculei restano piantati: chi muore li scaglia sui vicini'},
  mine:{name:'Mine',pl:2,price:3000,wear:.3,rep:2.6,col:0xff2a2a,rate:.9,dmg:75,desc:'Mine di prossimità lanciate sulle corsie'},
  fiamma:{name:'Lanciafiamme',pl:3,price:4200,wear:.06,rep:2.6,col:0xff6a00,rate:.055,dmg:5,desc:'Getto di fuoco corto che incendia i nemici'},
  meteora:{name:'Meteora',pl:3,price:5200,wear:.4,rep:3,col:0xff3c1a,rate:1.15,dmg:95,desc:'Richiama rocce infuocate sui bersagli vicini'},
  doppietta:{name:'Doppietta',pl:3,price:4600,wear:.3,rep:2.6,col:0xffd27a,rate:.75,dmg:18,desc:'Rosa di pallettoni che respinge i nemici'},
- gatling:{name:'Gatling',pl:3,price:6000,wear:.04,rep:3,col:0xffee55,rate:.16,dmg:10,desc:'Più tieni premuto, più le canne girano'},
+ gatling:{name:'Gatling',pl:3,price:6000,wear:.04,rep:3,col:0xffee55,rate:.16,dmg:10,desc:'Si scalda se resti nella stessa corsia, si raffredda se ti sposti'},
  buconero:{name:'Buco nero',pl:4,price:9000,wear:.45,rep:3.6,col:0xa020ff,rate:1.6,dmg:44,desc:'Sfera di vuoto che risucchia e stritola'},
  prisma:{name:'Prisma',pl:4,price:11000,wear:.04,rep:3.4,col:0xff7ae0,rate:.09,dmg:20,desc:'Raggio continuo che si rifrange sui bersagli'},
  sonico:{name:'Onda sonica',pl:4,price:10000,wear:.3,rep:3.2,col:0x00ffd0,rate:.8,dmg:62,desc:'Onda larga che respinge e cancella i proiettili'},
@@ -39,12 +39,10 @@ Object.assign(EVOTXT,{
  fulmine:{5:'La scarica rimbalza su cinque nemici',10:'Sette rimbalzi e nemici storditi'},
  acido:{5:'Macchie più larghe e durature',10:'Doppio getto: le macchie rallentano i nemici'},
  boomerang:{5:'Mini-nuke: esplosione più ampia',10:'Nuke: fungo atomico e due onde su cinque corsie'},
- aculei:{5:'Doppia fila di spine',10:'Spine velenose'},
  mine:{5:'Due mine per lancio',10:'Mine a grappolo'},
  fiamma:{5:'Getto più lungo',10:'Fiamma più larga, bruciatura raddoppiata'},
  meteora:{5:'Tre meteore per richiamo',10:'Quattro meteore che lasciano lava'},
  doppietta:{5:'Nove pallettoni',10:'Pallettoni incendiari'},
- gatling:{5:'Doppia canna rotante',10:'Traccianti esplosivi'},
  buconero:{5:'Risucchio più ampio e lungo',10:'Collasso devastante'},
  prisma:{5:'Il raggio si divide in due',10:'Il raggio si divide in tre'},
  sonico:{5:'Onda più larga',10:'Onda su tutta la carreggiata'},
@@ -287,7 +285,6 @@ const AXF={
   const tx=big?0:tg?clamp(tg.x,-XMAX,XMAX):o.x,tz=tg?clamp(tg.z+(tg.d.ground?S*dur*.55:0),-24,-5):-12;
   const s=addShot('nb',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg*o.cm,o.id,{fn:axLob,sx:o.x,sz:o.z,tx,tz,u:0,dur,h:big?4.1:3.1,y0:o.y,life:2,land:axNukeLand,L:o.L,rad});s.m.scale.setScalar(big?1.65:mini?1.3:1);
   fx.marker(tx,tz,o.W.col,rad,dur);fx.smoke(o.x,o.y,o.z,0x74706b,3,.32);R.rc.v+=5;SND.shot(o.id,o.x,o.L);return o.st.rate*(big?1.85:mini?1.42:1)},
- aculei(o){AX.alt=!AX.alt;const xs=o.L>=5?[o.x-.15,o.x+.15]:[o.x+(AX.alt?.08:-.08)];for(const x of xs){const a=rnd(-.05,.05);addShot('n',o.W.col,x,o.y,o.z,Math.sin(a)*36,-Math.cos(a)*36,o.st.dmg,o.id,{life:1.4,onHit:o.L>=10?axPoison:null})}SND.shot('aculei',o.x,o.L);if(Math.random()<.25)casing()},
  mine(o){const bd=axBD(),n=o.L>=5?2:1,li=LANES.reduce((b,v,i)=>Math.abs(v-o.x)<Math.abs(LANES[b]-o.x)?i:b,0);for(let i=0;i<n;i++){const l=clamp(li+(n>1?(i?1:-1):0)+(n>1&&li===0?1:0)-(n>1&&li===4?1:0),0,4);
    addShot('mn',o.W.col,o.x,o.y,o.z,0,0,o.st.dmg,o.id,{fn:axLob,sx:o.x,sz:o.z,tx:LANES[l],tz:bd>12?rnd(-bd-.6,-bd+1.6):rnd(-13,-9),u:0,dur:.45,h:2,y0:o.y,life:9,land:axMineLand,L:o.L})}SND.shot('mine',o.x,o.L)},
  fiamma(o){const sp=o.L>=10?.2:.13,bd=axBD();for(let i=0;i<2;i++){const a=rnd(-sp,sp),v=Math.max(rnd(22,26),bd*rnd(1.95,2.2)),life=bd>11?.76:o.L>=5?.62:.5;/* la fiamma rallenta (attrito 1,2): per arrivare al boss parte piu' veloce */addShot('fl',0xff6a00,o.x,o.y-.05,o.z-.2,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{fn:axFlame,life,l0:life,hit:new Set(),burn:o.st.dmg*(o.L>=10?8:4),wide:o.L>=10})}
@@ -297,9 +294,6 @@ const AXF={
   fx.flash(o.x,o.y+.6,o.z,o.W.col,1.6,.25);for(let i=0;i<8;i++)FXG.add({x:o.x,y:o.y+.4,z:o.z,vx:rnd(-1,1),vy:rnd(8,12),vz:rnd(-1,0),life:.5,s0:.14,s1:0,str:2,c:CC(0xff6a00),scroll:0});SND.shot('meteora',o.x,o.L)},
  doppietta(o){const bd=axBD(),n=o.L>=5?9:7;for(let i=0;i<n;i++){const a=rnd(-.26,.26),v=rnd(27,33);addShot('k',o.W.col,o.x+rnd(-.1,.1),o.y,o.z,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{life:Math.max(rnd(.38,.5),bd/v),onHit:axKnock,inc:o.L>=10})}
   R.rc.v+=9;shake(.08);fovKick=2;LM.intensity=1.8;fx.smoke(o.x,o.y,o.z-.6,0xcfd5dc,4,.45,{scroll:0});casing();casing();SND.shot('doppietta',o.x,o.L)},
- gatling(o){AX.spin=Math.min(1,AX.spin+.07);AX.spinT=.22;AX.alt=!AX.alt;AX.gn++;const x=o.x+(o.L>=5?(AX.alt?.14:-.14):0),a=rnd(-.035,.035)*(1+AX.spin),tr=o.L>=10&&AX.gn%5===0;
-  addShot('b',tr?0xff6a00:o.W.col,x,o.y,o.z,Math.sin(a)*34,-Math.cos(a)*34,o.st.dmg*(tr?2:1),o.id,tr?{ex:1.3}:null);if(Math.random()<.6)casing();SND.shot('gatling',o.x,o.L,AX.spin);
-  return lerp(o.st.rate,o.st.rate*.27,AX.spin)},
  buconero(o){const kv=clamp(axBD()/11,1,1.8);/* arriva al bersaglio dell'arena e ci resta sopra */addShot('h',o.W.col,o.x,o.y+.3,o.z-.6,0,-13*kv,o.st.dmg,o.id,{fn:axHole,kv,life:o.L>=5?2.8:2.3,pr:o.L>=5?4.2:3.2,big:o.L>=10});R.rc.v+=8;shake(.06);PP.ca=Math.max(PP.ca,.4);SND.shot('buconero',o.x,o.L)},
  prisma(o){const cols=[0xff7ae0,0x00e5ff,0xffee55];AX.pc=(AX.pc+1)%3;const col=cols[AX.pc],tg=axLaneHit(o.x,-1,null),z1=tg?tg.z:-46,w=o.L>=10?.3:.22;
   fx.beam(o.x,o.y,o.z-.3,z1,col,w*1.5,.1);fx.beam(o.x,o.y,o.z-.3,z1,0xffffff,w*.5,.09);

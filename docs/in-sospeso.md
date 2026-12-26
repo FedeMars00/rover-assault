@@ -1,4 +1,4 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 5.3.1)
+# Lavoro in sospeso (26 dicembre 2026, versione 5.4.0)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Boss rifatti (26 dicembre 2026)
@@ -14,6 +14,8 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - L'utente vuole critiche oggettive e domande da studio spiegate in parole semplici.
 
 ## Domande aperte all'utente
+- LISTA FINALE DELLE ARMI (`docs/armi.md`, "Scelta delle armi"): serve il suo si' esplicito prima di togliere o rifare le altre.
+- Con la protezione di mezzo secondo il bot vince un po' di piu' (6/7 su Robigo, 3/6 su Persona): troppo facile o va bene?
 - Motore, razzi e decollo della 5.3.0: vanno bene? Il decollo anche per TORNA ALL'HANGAR (idea di Claude)?
 - Com'e' andata la prova della 5.1.0 sul telefono (fluidita', calore, pixel)?
 - Cosa fa tornare il giocatore: corsa del giorno o missioni brevi?

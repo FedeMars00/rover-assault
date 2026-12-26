@@ -7,7 +7,7 @@ function mdGeo(id,grp){const k=id+grp;let r=MDG.get(k);if(r)return r;r=[];
  MDG.set(k,r);return r}
 const MDMAT={};
 function mdMat(q,col,L){const k=q<2?'s'+q:'g'+col.getHex()+'|'+L;let m=MDMAT[k];if(m)return m;
- if(q===2)m=new THREE.MeshBasicMaterial({color:col.clone().multiplyScalar(1.05+L*.06)});else{m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:q?.36:.62,metalness:q?.62:.12});m.userData.vcb=1}
+ if(q===2)m=new THREE.MeshBasicMaterial({color:col.clone().multiplyScalar(1.05+L*.06)});else{m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:q?.44:.62,metalness:q?.32:.12});m.userData.vcb=1}
  return MDMAT[k]=m}
 /* monta un gruppo del modello dentro par, fino al livello L. pal = colori delle superfici (indice MAT di base.py). I pezzi di livello >1 hanno userData.lv */
 function mdPut(par,id,grp,L,pal,col){const out=[];let G=mdGeo(id,grp).filter(g=>g.lv<=L);

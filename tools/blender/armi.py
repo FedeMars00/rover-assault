@@ -110,7 +110,199 @@ def fulmine():
     k.lathe('glow',[(0,-.085),(.06,-.06),(.085,0),(.06,.06),(0,.085)],0,.71,.12,8,axis='y')
     for sd in(-1,1):k.prism('gold',[(.5,.12),(.38,.21),(.04,.21),(.0,.19),(.36,.19),(.47,.1)],.02,sd*.265,b=.004)
     return k.bake()
-K=[blaster(),fulmine()]
+def piv(bm,a,px=0,pz=0,axis='Y'):
+    """ruota un pezzo gia' fatto attorno a un perno"""
+    bm.transform(Matrix.Translation((px,0,pz))@Matrix.Rotation(a,4,axis)@Matrix.Translation((-px,0,-pz)));return bm
+def gatling():
+    k=Kit('gatling');k.ls=.24;k.off={'spin':(0,.02,-.4)};k.on('base')
+    # castello: cassa corta e larga, guance avvitate, motore dietro
+    k.prism('body',[(.42,-.17),(.46,.02),(.36,.2),(-.2,.22),(-.36,.12),(-.36,-.14),(-.24,-.23),(.34,-.23)],.5,0,b=.028)
+    for sd in(-1,1):
+        k.prism('plate',[(.34,-.1),(.36,.04),(.27,.14),(-.12,.15),(-.24,.06),(-.24,-.08),(-.16,-.15),(.27,-.15)],.05,sd*.262,b=.014)
+        for z,y in((.28,.04),(-.16,.05),(.24,-.1),(-.13,-.1)):k.bolt(sd*.288,y,z,.024)
+    k.lathe('dark',[(.2,-.02),(.2,.05),(.17,.08)],0,0,.44,10);k.lathe('metal',[(.15,0),(.15,.1),(.12,.13)],0,0,.5,10)
+    for i in range(6):a=i*math.pi/3+.26;k.box('dark',.03,.03,.1,math.cos(a)*.15,math.sin(a)*.15,.56,.008)
+    # maniglia di trasporto e impugnatura
+    k.prism('dark',[(.26,.2),(.3,.34),(.22,.39),(-.12,.39),(-.2,.34),(-.17,.2),(-.1,.2),(-.12,.32),(.2,.32),(.18,.2)],.07,0,b=.012)
+    k.prism('dark',[(.36,-.22),(.1,-.22),(.14,-.5),(.22,-.56),(.4,-.56),(.42,-.5)],.18,0,b=.025)
+    # tamburo dei colpi sul fianco, con nervature, e nastro che entra
+    k.lathe('dark',[(.21,-.1),(.235,-.08),(.235,.08),(.21,.1)],-.43,-.08,.08,12,axis='x')
+    for i in range(8):a=i*math.pi/4;k.box('acc',.21,.03,.05,-.43,-.08+math.sin(a)*.238,.08+math.cos(a)*.238,.008,rx=-a)
+    k.lathe('metal',[(.09,-.13),(.09,-.1)],-.43,-.08,.08,8,axis='x')
+    for i in range(5):k.box('gold',.13,.028,.045,-.33+i*.012,.12+i*.018-.02*(i>3),.02-i*.03,.006,rz=.3)
+    k.prism('dark',[(.1,.04),(.1,.2),(-.14,.2),(-.14,.04)],.1,-.3,b=.014)
+    # collare
+    k.lathe('dark',[(.21,.05),(.235,.0),(.235,-.08),(.2,-.11)],0,.02,-.32,12);k.torus('metal',.215,.022,0,.02,-.41,12)
+    # canne (girano)
+    k.on('spin')
+    for i in range(6):
+        a=i*math.pi/3;k.bore('metal',.045,.028,1.0,math.cos(a)*.122,math.sin(a)*.122,0,7,rot=a,deep=.35)
+    k.lathe('dark',[(.055,.02),(.055,-.9)],0,0,0,6);k.lathe('glow',[(.068,-.3),(.068,-.56)],0,0,0,6)
+    for z,r in((-.16,.19),(-.62,.185),(-.88,.18)):
+        k.lathe('dark',[(r-.02,0),(r,-.012),(r,-.05),(r-.02,-.062)],0,0,z,12)
+    # livelli
+    k.on('base',2)
+    for sd in(-1,1):k.box('acc',.02,.03,.36,sd*.29,.1,.06,.006)
+    k.on('base',3)
+    for i in range(4):k.box('metal',.42,.1,.02,0,.24,.36-i*.05,.006,rx=-.3)
+    k.on('base',4)
+    k.box('dark',.05,.06,.16,.17,.27,.02,.01);k.torus('acc',.055,.012,.17,.35,-.05,8);k.box('glow',.012,.05,.012,.17,.35,-.05,.002)
+    k.on('base',5)
+    k.lathe('dark',[(.19,-.09),(.21,-.07),(.21,.07),(.19,.09)],.42,-.08,.08,12,axis='x')
+    for i in range(8):a=i*math.pi/4;k.box('acc',.19,.03,.045,.42,-.08+math.sin(a)*.213,.08+math.cos(a)*.213,.008,rx=-a)
+    k.lathe('metal',[(.08,.1),(.08,.13)],.42,-.08,.08,8,axis='x')
+    k.on('spin',6);k.torus('glow',.195,.016,0,0,-.4,14);k.torus('glow',.19,.014,0,0,-.75,14)
+    k.on('base',7)
+    for sd in(-1,1):k.prism('plate',[(-.2,-.2),(-.18,.24),(-.42,.2),(-.62,.12),(-.62,-.02),(-.4,-.16)],.035,sd*.27,b=.012,rz=-sd*.1);k.bolt(sd*.3,.05,-.42,.026)
+    k.on('base',8)
+    for sd in(-1,1):
+        for i in range(4):k.box('glow',.02,.025,.05,sd*.292,-.02,.24-i*.09,.004)
+    k.on('spin',9)
+    k.lathe('metal',[(.15,.02),(.2,-.02),(.215,-.12),(.19,-.12),(.16,-.03)],0,0,-.94,12)
+    for i in range(6):a=i*math.pi/3+math.pi/6;k.box('acc',.035,.035,.13,math.cos(a)*.2,math.sin(a)*.2,-.99,.008)
+    k.on('base',10)
+    k.prism('gold',[(.4,.36),(.54,.56),(.32,.46),(.05,.42),(-.16,.42),(-.16,.385),(.2,.39)],.03,0,b=.008)
+    for sd in(-1,1):k.lathe('gold',[(.245,-.015),(.245,.015)],sd*.43,-.08,.08,12,axis='x')
+    return k.bake()
+def perforante():
+    k=Kit('perforante');k.ls=.24;k.off={'barrel':(0,.04,-.4)};k.on('base')
+    # fucile lungo e stretto: calcio scheletrico, cassa a losanga, condensatori in fila
+    k.prism('body',[(.5,-.1),(.5,.1),(.36,.19),(-.3,.19),(-.46,.1),(-.46,-.1),(-.32,-.18),(.38,-.18)],.32,0,b=.025)
+    k.prism('dark',[(.86,-.2),(.92,-.16),(.9,.1),(.8,.14),(.46,.12),(.46,.06),(.76,.05),(.8,-.08),(.46,-.06),(.46,-.12),(.72,-.15)],.12,0,b=.018)
+    k.box('plate',.16,.3,.06,0,-.03,.91,.02)
+    for sd in(-1,1):
+        k.prism('plate',[(.4,-.06),(.4,.08),(.3,.14),(-.2,.14),(-.34,.06),(-.34,-.06),(-.24,-.12),(.32,-.12)],.045,sd*.178,b=.012)
+        for i in range(4):k.lathe('metal',[(.05,0),(.05,.03),(.035,.04)] if sd>0 else [(.035,-.04),(.05,-.03),(.05,0)],sd*.2,0,.24-i*.14,8,axis='x');k.lathe('glow',[(.028,.03),(.028,.055)] if sd>0 else [(.028,-.055),(.028,-.03)],sd*.2,0,.24-i*.14,6,axis='x')
+    k.prism('dark',[(.34,-.17),(.1,-.17),(.14,-.46),(.22,-.52),(.38,-.52),(.4,-.46)],.16,0,b=.022)
+    k.prism('dark',[(-.02,-.17),(-.3,-.17),(-.26,-.3),(-.08,-.3)],.14,0,b=.018)
+    k.box('dark',.14,.04,.62,0,.21,.0,.01)
+    for i in range(6):k.box('metal',.17,.016,.04,0,.235,.26-i*.1,.004)
+    k.lathe('dark',[(.15,.05),(.17,0),(.17,-.06),(.13,-.1)],0,.04,-.42,4,rot=math.pi/4)
+    # rotaie: due travi lunghe col filo di luce in mezzo (rinculano)
+    k.on('barrel')
+    for sd in(-1,1):
+        k.prism('metal',[(0,-.055),(0,.055),(-1.22,.045),(-1.34,.0),(-1.22,-.045)],.05,sd*.085,b=.01)
+        k.prism('body',[(-.04,-.085),(-.04,.085),(-.5,.08),(-.62,.0),(-.5,-.08)],.05,sd*.125,b=.012)
+        for i in range(3):k.box('dark',.02,.07,.05,sd*.155,0,-.14-i*.13,.006)
+    k.lathe('glow',[(.018,0),(.018,-1.2)],0,0,0,6)
+    for z in(-.68,-.9,-1.12):k.prism('dark',[(.035,-.1),(.035,.1),(-.035,.1),(-.035,-.1)],.27,0,0,z,b=.014);k.box('acc',.1,.02,.05,0,.108,z,.004)
+    k.on('base',2)
+    for sd in(-1,1):k.box('acc',.016,.024,.5,sd*.204,.11,.03,.004)
+    k.on('base',3)
+    for i in range(3):k.box('metal',.3,.09,.022,0,.2,.42+i*.05,.006,rx=-.3)
+    k.on('base',4)
+    # cannocchiale lungo
+    k.box('dark',.05,.08,.08,0,.27,.16,.01);k.box('dark',.05,.08,.08,0,.27,-.14,.01);k.bore('dark',.065,.045,.6,0,.35,.3,8,rot=math.pi/8,deep=.1);k.lathe('metal',[(.08,0),(.08,-.05)],0,.35,-.24,8,rot=math.pi/8);k.lathe('glow',[(.046,0),(.03,-.012)],0,.35,-.285,8);k.lathe('dark',[(.03,0),(.03,.05)],0,.41,.0,6,axis='y')
+    k.on('barrel',5)
+    for y in(-.12,.12):k.prism('metal',[(-.1,-.02),(-.1,.02),(-1.0,.018),(-1.08,0),(-1.0,-.018)],.05,0,y,0,b=.008)
+    k.on('barrel',6)
+    for z in(-.68,-.9,-1.12):k.box('glow',.29,.02,.02,0,0,z,.002)
+    k.on('base',7)
+    for sd in(-1,1):k.prism('plate',[(.44,-.14),(.52,.0),(.42,.17),(.1,.2),(-.1,.12),(-.08,-.1),(.1,-.17)],.04,sd*.235,b=.012,rz=-sd*.1);k.bolt(sd*.262,.03,.36,.024)
+    k.on('base',8)
+    for sd in(-1,1):k.box('glow',.016,.02,.26,sd*.262,.07,.2,.004)
+    k.on('barrel',9)
+    for sd in(-1,1):k.prism('acc',[(-1.12,-.075),(-1.12,.075),(-1.3,.06),(-1.5,.0),(-1.3,-.06)],.035,sd*.125,b=.008)
+    k.on('base',10)
+    k.prism('gold',[(.5,.2),(.62,.4),(.42,.3),(.3,.24),(.3,.2)],.03,0,b=.006)
+    for sd in(-1,1):k.prism('gold',[(.48,.12),(.36,.21),(-.3,.21),(-.46,.12),(-.46,.1),(-.3,.19),(.35,.19)],.018,sd*.165,b=.004)
+    return k.bake()
+def ventaglio():
+    k=Kit('ventaglio');k.ls=.24;k.off={'barrel':(0,.03,-.3)};k.on('base')
+    # tromboncino: cassa bassa e larga, spalle spioventi, cilindro dei colpi in vista
+    k.prism('body',[(.44,-.14),(.46,.06),(.34,.16),(-.16,.18),(-.34,.08),(-.34,-.12),(-.22,-.2),(.36,-.2)],.54,0,b=.03)
+    k.prism('dark',[(.49,-.1),(.49,.06),(.44,.09),(.44,-.13)],.4,0,b=.014)
+    for sd in(-1,1):k.lathe('metal',[(.07,0),(.07,.05),(.05,.07)],sd*.11,-.02,.47,8);k.lathe('glow',[(.035,0),(.035,.08)],sd*.11,-.02,.47,6)
+    for sd in(-1,1):
+        k.prism('plate',[(.36,-.1),(.38,.05),(.28,.13),(-.08,.14),(-.24,.05),(-.24,-.08),(-.14,-.15),(.28,-.15)],.05,sd*.282,b=.014)
+        for z,y in((.28,.03),(-.14,.03)):k.bolt(sd*.308,y,z,.026)
+        k.prism('acc',[(.26,.17),(.2,.23),(-.08,.24),(-.2,.17)],.09,sd*.19,b=.012)
+    # tamburo a rivoltella in alto
+    k.lathe('metal',[(.15,-.17),(.17,-.15),(.17,.15),(.15,.17)],0,.2,.1,8,rot=math.pi/8)
+    for i in range(8):a=i*math.pi/4;k.lathe('gold',[(.032,-.185),(.032,.185)],math.cos(a)*.112,.2+math.sin(a)*.112,.1,6)
+    k.prism('dark',[(.34,.1),(.34,.26),(.29,.4),(.24,.4),(.22,.1)],.12,0,b=.014);k.prism('dark',[(-.08,.1),(-.08,.36),(-.16,.34),(-.2,.1)],.16,0,b=.014)
+    k.prism('dark',[(.34,-.19),(.08,-.19),(.12,-.48),(.2,-.54),(.38,-.54),(.4,-.48)],.18,0,b=.025)
+    # pompa sotto
+    k.prism('dark',[(-.02,-.2),(-.36,-.2),(-.34,-.32),(-.06,-.32)],.34,0,b=.02)
+    for i in range(4):k.box('body',.36,.02,.03,0,-.325,-.09-i*.07,.006)
+    k.on('barrel')
+    piv(k.prism('dark',[(.06,-.11),(.06,.11),(-.12,.1),(-.12,-.1)],.52,0,b=.02),0)
+    def can(a,r=.062):
+        for bm in(k.bore('metal',r,r*.66,.62,0,0,0,8,rot=math.pi/8,deep=.45),k.lathe('dark',[(r*1.32,0),(r*1.32,-.09)],0,0,-.14,8,rot=math.pi/8),k.lathe('acc',[(r*1.1,0),(r*1.36,-.02),(r*1.36,-.09),(r*1.1,-.1)],0,0,-.5,8,rot=math.pi/8)):piv(bm,a,0,.5)
+    for i in(-2,-1,0,1,2):can(-i*.185)
+    k.on('base',2)
+    for sd in(-1,1):k.box('acc',.018,.03,.4,sd*.312,-.08,.08,.006)
+    k.on('base',3)
+    for i in range(3):k.box('metal',.44,.09,.022,0,.15,.4+i*.05,.006,rx=-.25)
+    k.on('base',4)
+    k.torus('acc',.05,.012,0,.45,-.13,8);k.box('glow',.012,.04,.012,0,.45,-.13,.002);k.box('dark',.03,.06,.03,0,.38,-.13,.006)
+    k.on('barrel',5)
+    for i in(-3,3):can(-i*.185,.055)
+    k.on('barrel',6)
+    for i in(-2,-1,0,1,2):piv(k.torus('glow',.07,.014,0,0,-.4,8),-i*.185,0,.5)
+    k.on('base',7)
+    for sd in(-1,1):k.prism('plate',[(.3,-.12),(.42,.06),(.26,.24),(-.12,.24),(-.34,.1),(-.3,-.08)],.045,sd*.35,b=.014,rz=-sd*.18);k.bolt(sd*.39,.07,.04,.028)
+    k.on('base',8)
+    for sd in(-1,1):
+        for i in range(3):k.box('glow',.02,.022,.06,sd*.382,.0,.2-i*.11,.004)
+    k.on('barrel',9)
+    for sd in(-1,1):piv(k.prism('metal',[(-.05,-.1),(-.05,.13),(-.4,.1),(-.52,.0),(-.4,-.08)],.035,sd*.1,b=.01),-sd*.56,0,.5)
+    k.on('base',10)
+    for i in range(5):a=(i-2)*.42;bm=k.prism('gold',[(.3,.3),(.34,.3),(.36,.62),(.33,.66)],.05,0,b=.006);bm.transform(Matrix.Translation((0,.26,0))@Matrix.Rotation(-a,4,'Z')@Matrix.Translation((0,-.26,0)))
+    k.lathe('gold',[(.176,-.02),(.176,.02)],0,.2,.1,8,rot=math.pi/8)
+    return k.bake()
+def aculei():
+    k=Kit('aculei');k.ls=.24;k.off={'barrel':(0,.0,-.4)};k.on('base')
+    def quill(x,y,z,rx,rz,l=.3,r=.024,m='cer'):
+        bm=k.lathe(m,[(0,-.02),(r,.0),(r*.8,l*.55),(0,l)],0,0,0,5,axis='y',sub=.3);bm.transform(Matrix.Translation((x,y,z))@Matrix.Rotation(rx,4,'X')@Matrix.Rotation(rz,4,'Z'))
+        if m=='cer':bm=k.lathe('dark',[(r*1.5,-.01),(r*1.4,.045)],0,0,0,5,axis='y',sub=.3);bm.transform(Matrix.Translation((x,y,z))@Matrix.Rotation(rx,4,'X')@Matrix.Rotation(rz,4,'Z'))
+    # schiena a gobba da istrice, muso stretto
+    k.prism('body',[(.5,-.12),(.54,.04),(.42,.2),(.16,.27),(-.16,.2),(-.42,.06),(-.42,-.1),(-.28,-.19),(.4,-.19)],.42,0,b=.032)
+    for sd in(-1,1):
+        k.prism('plate',[(.42,-.08),(.44,.03),(.33,.12),(.1,.16),(-.14,.12),(-.3,.03),(-.3,-.07),(-.2,-.13),(.34,-.13)],.05,sd*.222,b=.014)
+        k.lathe('dark',[(.11,-.03),(.11,.03)],sd*.24,-.01,.12,10,axis='x');k.lathe('glow',[(.075,0),(.075,.04)] if sd>0 else [(.075,-.04),(.075,0)],sd*.24,-.01,.12,8,axis='x')
+        for i in range(3):k.box('dark',.02,.03,.1,sd*.252,-.0,-.08-i*.08,.006,rx=.4)
+        k.bolt(sd*.25,.02,.36,.024)
+    for r in range(3):
+        for i in range(3-(r%2)):
+            x=(i-(2-(r%2))/2)*.14;quill(x,.2-.02*r+.05*(r==1),.34-r*.17,.75,-x*2.2,.3-.03*r)
+    k.prism('dark',[(.36,-.18),(.12,-.18),(.16,-.48),(.24,-.54),(.4,-.54),(.42,-.48)],.17,0,b=.025)
+    # caricatore a lisca: aculei di riserva affiancati
+    k.prism('dark',[(-.02,-.18),(-.26,-.18),(-.3,-.44),(-.08,-.44)],.13,0,b=.016)
+    for i in range(4):k.box('cer',.15,.016,.17,0,-.23-i*.055,-.15-i*.01,.004)
+    k.lathe('dark',[(.16,.05),(.17,.0),(.16,-.07),(.12,-.1)],0,0,-.4,8,rot=math.pi/8)
+    # muso: canna piatta a fessura fra due mascelle, con aculei pronti
+    k.on('barrel')
+    for sd in(-1,1):
+        k.prism('metal',[(0,-.07),(0,.07),(-.62,.05),(-.74,.0),(-.62,-.05)],.045,sd*.1,b=.012)
+        for i in range(4):k.box('dark',.02,.05,.04,sd*.128,0,-.1-i*.12,.006)
+    k.box('dark',.17,.035,.56,0,.055,-.3,.01);k.box('dark',.17,.035,.56,0,-.055,-.3,.01)
+    for x in(-.05,.05):k.lathe('cer',[(.02,0),(.02,-.3),(0,-.42)],x,0,-.4,5,sub=.3)
+    k.box('glow',.1,.016,.4,0,.08,-.26,.004)
+    k.on('base',2)
+    for sd in(-1,1):k.box('acc',.018,.026,.34,sd*.252,.09,.02,.004)
+    k.on('base',3)
+    for sd in(-1,1):quill(sd*.17,.14,.4,1.0,-sd*.7,.26);quill(sd*.18,.15,.22,.9,-sd*.7,.24)
+    k.on('base',4)
+    k.box('dark',.04,.1,.05,0,.27,-.2,.008);k.torus('acc',.045,.011,0,.34,-.2,8);k.box('glow',.01,.04,.01,0,.34,-.2,.002)
+    k.on('barrel',5)
+    for sd in(-1,1):
+        k.prism('metal',[(-.02,-.05),(-.02,.05),(-.5,.035),(-.6,.0),(-.5,-.035)],.04,sd*.19,b=.01);k.lathe('cer',[(.02,0),(.02,-.24),(0,-.36)],sd*.15,0,-.34,5,sub=.3)
+    k.on('base',6)
+    for sd in(-1,1):k.lathe('glow',[(.05,-.12),(.06,-.1),(.06,.1),(.05,.12)],sd*.2,-.17,.0,8);k.lathe('dark',[(.066,-.02),(.066,.02)],sd*.2,-.17,.0,8)
+    k.on('base',7)
+    for sd in(-1,1):k.prism('plate',[(.4,-.08),(.5,.08),(.36,.24),(.08,.3),(-.06,.22),(.0,.02),(.16,-.1)],.04,sd*.285,b=.012,rz=-sd*.16);k.bolt(sd*.32,.1,.26,.024)
+    k.on('base',8)
+    for sd in(-1,1):
+        for i in range(3):quill(sd*.31,.24-.02*i,.36-i*.12,.8,-sd*1.0,.22,.02,'glow')
+    k.on('barrel',9)
+    for i in range(6):
+        a=i*math.pi/3+math.pi/6;bm=k.lathe('acc',[(.022,0),(.02,.1),(0,.2)],0,0,0,5,axis='y',sub=.3);bm.transform(Matrix.Translation((math.cos(a)*.13,math.sin(a)*.1,-.66))@Matrix.Rotation(a-math.pi/2,4,'Z')@Matrix.Rotation(-.9,4,'X'))
+    k.on('base',10)
+    for i in range(5):quill((i-2)*.07,.27-.012*abs(i-2),.06,.45,-(i-2)*.22,.5-.05*abs(i-2),.026,'gold')
+    for sd in(-1,1):k.prism('gold',[(.48,.1),(.37,.21),(.14,.27),(-.14,.2),(-.38,.07),(-.38,.05),(-.14,.18),(.14,.25),(.35,.19)],.018,sd*.215,b=.004)
+    return k.bake()
+K=[blaster(),fulmine(),gatling(),perforante(),ventaglio(),aculei()]
 out={k.name:k.js() for k in K}
 for k in K:print(k.name,k.stats(),sum(v[1] for v in k.stats().values()),'triangoli')
 s=json.dumps(out,separators=(',',':'));print(len(s)//1024,'KB')

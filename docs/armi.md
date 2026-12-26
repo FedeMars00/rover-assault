@@ -4,11 +4,21 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 
 > Dalla 3.12.0 si ha una sola arma per volta: vedi `docs/roguelite.md`. La rastrelliera `#bar` della tendina e' nascosta.
 
-## Scelta delle armi, in corso (26 dicembre 2026, a voce con l'utente): NON togliere nulla prima del suo si' sulla lista finale
-- Metodo: ogni arma ha un verbo, un gesto suo. Chi non ce l'ha diventa ramo di un'altra o esce. Quelle che restano vanno rifatte tutte come Blaster e Fulmine: modello in Blender, suoni nuovi, colpi e bivi su misura.
-- DECISE, restano: Blaster (tranquilla), Fulmine (salta fra i nemici ammassati), Gatling (si scalda restando nella stessa corsia, rallenta se ci si sposta), Perforante (allineare: piu' danno a ogni nemico attraversato), Ventaglio (da vicino devastante, lontano quasi niente), Aculei (contagiare: restano piantati e alla morte schizzano sui vicini).
-- DECISE, escono: Mortaio, Lanciatestate (bomba nucleare), Acido.
-- DA DECIDERE (proposte di Claude): Drone oggetto; restano Ricerca, Criogeno, Lanciafiamme, Buco nero, Onda sonica; Doppietta ramo del Ventaglio, Prisma ramo del Perforante, Cristallo ramo degli Aculei; escono Mine e Meteora. Fuoco, ghiaccio e ruggine devono avere un posto (armi o rami).
+## Gatling, Perforante, Ventaglio e Aculei rifatti, 5.4.0 (26 dicembre 2026, gesti decisi a voce con l'utente; prevale sulle sezioni sotto)
+- Codice in `src/src_guns.js` (marcatore `GN`): `GNF[id]` spara e restituisce la cadenza, `gnLane` parte a ogni cambio di corsia (da `flTick`), `gnKill` alla morte, `gnTick` ogni passo. Bivi in `WFK`, spinta in `WHT`.
+- **Gatling**: `AX.spin` sale in 1,5 s restando nella stessa corsia, cambiando corsia scende al 35%. A pieno regime cadenza x3,5 e colpi arancioni. Bivi: Canne roventi / Volano, Sfogo / Traccianti.
+- **Perforante**: `gnLance`, +50% di danno a ogni nemico attraversato (fino a 6), la lancia cresce e il suono si fa piu' profondo. Bivi: Ricarica lampo (3 in fila) / Sponda, Prisma / Colpo di grazia (sotto il 35% della vita, mai i boss).
+- **Ventaglio**: `gnFall`, x2,4 entro 6 m, 0,42 oltre 13 m; contro i boss mai sotto 0,95. Bivi: Contraccolpo / Strozzatura, A bruciapelo / Sterzata.
+- **Aculei**: fino a 10 piantati per nemico (`e.sps`, disegnati in una sola InstancedMesh), alla morte schizzano sui vicini e ci restano. Bivi: Veleno / Richiamo (cambiando corsia tornano indietro), Istrice / Schegge.
+- Colpi del rover: `SOL` (colore pieno) e `HALO` (alone solo dietro) al posto di luce sommata: il colore resta leggibile su neve e sabbia. Le armi a raffica fanno lampeggiare il nemico al massimo ogni 0,26 s (prima restava una sagoma bianca).
+- Suoni: `gatling`, `gatV`, `perforante`, `perfH`, `perfR`, `ventaglio`, `aculei`, `acuH`, `acuB`, `acuR`, piu' il soffio delle canne che girano (`spin`).
+- Danno al secondo su un bersaglio, Lv.1/5/10: Gatling 266/426/775, Perforante 159/275/782, Ventaglio a 12 m 86/158/326 (da vicino x3), Aculei 242/409/832. Prova di resistenza: `tools/rev/armiforza.py`.
+
+## Scelta delle armi (26 dicembre 2026, a voce con l'utente): NON togliere nulla prima del suo si' esplicito sulla lista finale
+- Metodo: ogni arma ha un verbo, un gesto suo. Chi non ce l'ha diventa ramo di un'altra o esce. Quelle che restano vanno rifatte tutte: modello in Blender, suoni nuovi, colpi e bivi su misura.
+- Fatte: Blaster, Fulmine, Gatling, Perforante, Ventaglio, Aculei.
+- Decise, escono: Mortaio, Lanciatestate (bomba nucleare), Acido.
+- DA CONFERMARE (proposte di Claude): Drone oggetto; restano Ricerca (agganci passando davanti), Criogeno (congeli e frantumi passandoci addosso), Lanciafiamme (il fuoco passa da uno all'altro), Buco nero (raggruppa), Onda sonica (cancella i colpi); Doppietta, Prisma e Cristallo spariscono come armi (i loro effetti sono gia' nei rami Contraccolpo, Prisma e Schegge); escono Mine e Meteora. Alla ruggine va trovato un posto.
 
 ## Colpi che pesano, bivi e modelli in Blender, 5.2.0 (26 dicembre 2026, richieste utente; prevale sulle sezioni sotto per Blaster e Fulmine)
 - Codice in `src/src_feel.js` (marcatore `FL`). `flHit` (spinta `e.kb`, fermo `e.stn`, schegge, stella), `flMuz` (contraccolpo), `flMove` (chiamata nel ciclo dei nemici), `flTick`, `flClear` (da `clearWorld`). Valori per arma in `WHT`: un'arma nuova entra nel sistema aggiungendo la sua riga.

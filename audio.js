@@ -76,7 +76,7 @@ function kC(B,o){for(let i=0;i<o.n;i++){const u=Math.pow(Math.random(),o.e||1.8)
 const kS=(B,d)=>{const g=1/Math.tanh(d);for(let i=0;i<B.length;i++)B[i]=Math.tanh(B[i]*d)*g};
 /* finitura: s alza le frequenze sopra i ~600 Hz (gli altoparlanti dei telefoni non rendono i bassi: senza, i colpi sparirebbero), poi porta al picco voluto */
 const kFin=(B,pk,s)=>{let m=0;if(s){let l=0;const c=1-Math.exp(-6.2832*600/KSR);for(let i=0;i<B.length;i++){l+=(B[i]-l)*c;B[i]+=(B[i]-l)*s}for(let i=0;i<B.length;i++)m=Math.max(m,Math.abs(B[i]));for(let i=0;i<B.length;i++)B[i]=Math.tanh(B[i]/m*1.6);m=0}for(let i=0;i<B.length;i++)m=Math.max(m,Math.abs(B[i]));const g=m>0?pk/m:0,f=KSR*.012|0;for(let i=0;i<B.length;i++)B[i]*=g*(i>B.length-f?(B.length-i)/f:1)};
-const KSH={ign:.8,boost:1.4,land:.6,blaster:.9,blasterC:1.3,blasterH:1,fulmine:1.4,hit3:2.5,boomS:1.6,boomB:2.4,hurt:.9,hurtH:1.1,die3:.8};
+const KSH={gatV:1.2,perforante:1.2,perfH:.6,ventaglio:1.2,ign:.8,boost:1.4,land:.6,blaster:.9,blasterC:1.3,blasterH:1,fulmine:1.4,hit3:2.5,boomS:1.6,boomB:2.4,hurt:.9,hurtH:1.1,die3:.8};
 /* RICETTE: [secondi, picco, compositore(B, variazione), priorita', riverbero] */
 const KR={
  /* BLASTER: schiocco morbido, corpo pieno che cade, botta bassa, sbuffo */
@@ -89,6 +89,18 @@ const KR={
    kN(B,{d:.26,v:1,m:'l',f0:6000,f1:500,k:5});kO(B,{d:.2,f:300*r,f2:60,pc:7,v:.8,w:'t',k:5});kO(B,{d:.34,f:130,f2:36,pc:6,v:1.1,k:4.5});
    kN(B,{t:.06,d:1.4,v:.42,m:'l',f0:950,f1:70,a:.05,k:3.2});for(let i=0;i<4;i++)kN(B,{t:.16+i*rnd(.13,.2),d:.3,v:.24*(1-i*.2),m:'l',f0:rnd(340,620),f1:90,a:.05,k:4});kS(B,2)},1,.24],
  fulmineS:[.2,.45,(B,r)=>{for(let i=0,t=0;i<7;i++){kN(B,{t,d:rnd(.006,.016),v:rnd(.6,1.2),m:'b',f0:rnd(1300,4600),q:.8,k:5});t+=rnd(.004,.016)}kO(B,{d:.08,f:340*r,f2:110,v:.78,w:'t',k:5});kN(B,{d:.12,v:.52,m:'l',f0:3800,f1:700,k:6})},0,.08],
+ /* GATLING, PERFORANTE, VENTAGLIO, ACULEI (5.4.0) */
+ gatling:[.17,.5,(B,r)=>{kN(B,{d:.01,v:1.5,m:'b',f0:2300,f1:1200,q:.6,k:5});kO(B,{d:.08,f:420*r,f2:95,pc:7,v:.55,w:'t',k:5});kN(B,{d:.09,v:1.4,m:'l',f0:3400,f1:380,k:6});kS(B,1.8)},1,.04],
+ gatV:[1.3,.95,(B,r)=>{kN(B,{d:.8,v:2.2,m:'l',f0:5000,f1:240,a:.01,k:4});kO(B,{d:.5,f:260*r,f2:40,pc:6,v:1,w:'t',k:4});kN(B,{t:.03,d:1.2,v:1.4,m:'b',f0:900,f1:320,q:.6,a:.05,k:2.8});kC(B,{t:.05,n:30,d:.9,v:.5,f0:700,f1:3200,l:.014});kS(B,2)},1,.14],
+ perforante:[.95,.92,(B,r)=>{kN(B,{d:.014,v:1.4,m:'b',f0:2600,q:.6});kO(B,{d:.3,f:520*r,f2:54,pc:7,v:.9,w:'t',k:4.5});kO(B,{d:.45,f:140,f2:36,v:.95,k:4});kN(B,{d:.3,v:1.7,m:'l',f0:5600,f1:300,k:5});kN(B,{t:.02,d:.8,v:.9,m:'b',f0:2400,f1:340,q:.8,a:.03,k:3.4});kS(B,2.2)},1,.16],
+ perfH:[.4,.8,(B,r)=>{kO(B,{d:.18,f:360*r,f2:62,pc:6,v:.7,w:'t',k:4.5});kN(B,{d:.16,v:2,m:'l',f0:3600,f1:320,k:5});kP(B,{v:.9,r,p:[[420,.06,1],[950,.035,.7]]});kC(B,{t:.02,n:9,d:.2,v:.5,f0:600,f1:2400,l:.02});kS(B,1.8)},1,.08],
+ perfR:[.5,.5,(B,r)=>{kN(B,{d:.45,v:1.4,m:'b',f0:500,f1:2200,q:.8,a:.34,k:1.4});kO(B,{d:.12,f:300*r,f2:110,v:.5,w:'t',k:5})},1,.14],
+ ventaglio:[.85,.95,(B,r)=>{kN(B,{d:.02,v:1.6,m:'b',f0:2100,f1:1300,q:.5,k:4});kN(B,{d:.34,v:2.4,m:'l',f0:5200,f1:280,k:5});kO(B,{d:.26,f:330*r,f2:46,pc:7,v:1,w:'t',k:4.5});kO(B,{d:.36,f:115,f2:36,v:.9,k:4});kN(B,{t:.03,d:.6,v:.8,m:'b',f0:620,f1:260,q:.7,a:.03,k:3.4});
+   for(const [t,f] of[[.24,560],[.33,430]]){kP(B,{t,v:.5,r,p:[[f,.035,1],[f*2.1,.02,.5]]});kN(B,{t,d:.03,v:.5,m:'b',f0:1500,q:.8,k:5})}kS(B,2.3)},1,.12],
+ aculei:[.16,.42,(B,r)=>{kN(B,{d:.1,v:1.5,m:'b',f0:3000*r,f1:900,q:.8,a:.004,k:5});kO(B,{d:.05,f:380*r,f2:170,v:.35,w:'t',k:6})},1,.03],
+ acuH:[.16,.4,(B,r)=>{kP(B,{v:1,r,p:[[520,.02,1],[1300,.014,.7]]});kN(B,{d:.02,v:1,m:'b',f0:1700,q:.8,k:5});kO(B,{d:.05,f:260*r,f2:120,v:.4,w:'t',k:6})},0,.03],
+ acuB:[.6,.7,(B,r)=>{kN(B,{d:.18,v:1.5,m:'l',f0:3800,f1:500,k:5});for(let i=0;i<9;i++)kN(B,{t:i*.018+rnd(0,.02),d:.08,v:rnd(.6,1.2),m:'b',f0:rnd(1600,3400),f1:900,q:.9,k:5});kO(B,{d:.14,f:290*r,f2:80,v:.6,w:'t',k:5})},1,.1],
+ acuR:[.5,.65,(B,r)=>{kN(B,{d:.26,v:1.2,m:'b',f0:700,f1:2600,q:.8,a:.2,k:1.5});kN(B,{t:.24,d:.12,v:1.6,m:'l',f0:3200,f1:500,k:5});kO(B,{t:.24,d:.12,f:330*r,f2:95,v:.6,w:'t',k:5})},1,.07],
  /* A SEGNO, un materiale per pianeta: rottame, pietra e ghiaccio, legno, cenere, vetro */
  hit0:[.24,.6,(B,r)=>{kO(B,{d:.09,f:330*r,f2:95,pc:6,v:.55,w:'t',k:5});kN(B,{d:.09,v:1.8,m:'l',f0:3000,f1:380,k:4.5});kP(B,{v:1,r,p:[[380,.06,1],[820,.04,.7],[1500,.025,.4]]});kC(B,{t:.01,n:7,d:.13,v:.68,f0:600,f1:2300,l:.018})},0,.04],
  hit1:[.26,.55,(B,r)=>{kO(B,{d:.08,f:290*r,f2:85,pc:6,v:.45,w:'t',k:5});kN(B,{d:.04,v:1.8,m:'b',f0:1900,f1:900,q:.6,k:5});kP(B,{v:.8,r,p:[[640,.04,1],[1400,.03,.7]]});kC(B,{n:12,d:.18,v:.72,f0:1500,f1:4200,l:.01})},0,.08],
@@ -235,6 +247,9 @@ function ambTick(){
  else{ambNext=t+rnd(2,5);T({type:'sine',f:mf(rnd(70,90)|0),d:2,v:.01,a:.4,bus:'a',rev:.8,pan:rnd(-1,1),vib:[3,8]})}
 }
 const rint=(a,b)=>Math.floor(rnd(a,b+1));
+/* canne della gatling che girano: soffio che sale coi giri, k 0..1 */
+function spin(k){if(!ready||!k&&!L.gt)return;if(!L.gt){const e={n:loopNoise(),b:bq('bandpass',400,1.1),g:G(0,busW),o:loopOsc('triangle',60),l:bq('lowpass',420,.6),h:G(0,busW),v:-1};e.n.connect(e.b);e.b.connect(e.g);e.o.connect(e.l);e.l.connect(e.h);L.gt=e}
+ const e=L.gt;if(Math.abs(k-e.v)<.02&&k)return;if(!k&&!e.v)return;e.v=k;const t=ctx.currentTime;e.b.frequency.setTargetAtTime(300+1300*k,t,.06);e.g.gain.setTargetAtTime(k*.11,t,.06);e.o.frequency.setTargetAtTime(55+95*k,t,.06);e.h.gain.setTargetAtTime(k*.06,t,.06)}
 /* RAZZI DEL ROVER (5.3.0): un solo suono continuo dall'accensione sulla strada all'arrivo sul pianeta dopo. level 0..1.2 potenza, air 1 = nell'aria (soffio pieno),
    0 = nello spazio (resta solo la vibrazione dello scafo). Tutto rumore piu' un sub: niente note */
 function rocket(level,air){if(!ready||!level&&!L.rk)return;if(!L.rk){const e={n:loopNoise(),lo:bq('lowpass',300,.6),lg:G(0,busS),hi:bq('bandpass',1500,.45),hg:G(0,busS),mid:bq('bandpass',420,.8),mg:G(0,busS),fl:loopNoise(),fp:bq('lowpass',9,.5),fg:G(1.6),o:loopOsc('sine',41),og:G(0,busS)};
@@ -252,7 +267,7 @@ function charge(level){
  if(!ready)return;if(!L.chg){const o=loopOsc('triangle',400),o2=loopOsc('square',403),f=bq('lowpass',2000,2),g=G(0,busS);o.connect(f);const g2=G(.25);o2.connect(g2);g2.connect(f);f.connect(g);L.chg={o,o2,g}}
  const t=ctx.currentTime;L.chg.o.frequency.setTargetAtTime(380+level*1500,t,.03);L.chg.o2.frequency.setTargetAtTime(383+level*1500,t,.03);L.chg.g.gain.setTargetAtTime(level>0?.004+level*level*.03:0,t,.03);
 }
-function silenceLoops(){if(!ready)return;engine(0,0,false,0);thruster(0);charge(0);rocket(0)}
+function silenceLoops(){if(!ready)return;engine(0,0,false,0);thruster(0);charge(0);rocket(0);spin(0)}
 
 /* ---------- colonne sonore procedurali: un tema per pianeta (intro/corsa/arena) + bazar del mercante ---------- */
 const SCALES={dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],min:[0,2,3,5,7,8,10],phr:[0,1,3,5,7,8,10],mix:[0,2,4,5,7,9,10],hmin:[0,2,3,5,7,8,11],minp:[0,3,5,7,10]};
@@ -1021,7 +1036,7 @@ function homeSound(k,arg){
 
 /* ---------- effetti ---------- */
 const S={
- overTheme,init,engine,surface,ambience,ambTick,thruster,rocket,rocketAt,charge,silenceLoops,music,musTick,musFilter,home:homeSound,homeMix,
+ overTheme,init,engine,surface,ambience,ambTick,thruster,rocket,rocketAt,spin,charge,silenceLoops,music,musTick,musFilter,home:homeSound,homeMix,
  get ready(){return ready},
  _ctx(){return ctx},
  /* m,s: volumi 0..1 (true/false valgono 1/0) */
@@ -1037,6 +1052,10 @@ const S={
   if(!ready)return;const p=P(x),k=(1+Math.min(lv||1,10)*.02)*(.97+Math.random()*.06);/* H3: altezza variabile ±3% */
   if(id==='blaster'){if(ok('sb',50))kPlay('blaster',{x,v:.62,r:1-Math.min(lv||1,10)*.008});return}
   if(id==='fulmineS'){if(ok('sfz',26))kPlay('fulmineS',{x,v:.6,r:1+Math.min(8,lv||0)*.05});return}
+  if(id==='gatling'){if(ok('sgt',52))kPlay('gatling',{x,v:.5+.16*(ex||0),r:.9+.22*(ex||0)});return}
+  if(id==='perfH'){kPlay('perfH',{x,v:Math.min(1,.55+.12*lv),r:1-Math.min(5,lv)*.05});return}/* sempre piu' profondo a ogni nemico in fila */
+  if(id==='aculei'||id==='acuH'){if(ok('s'+id,id==='aculei'?46:60))kPlay(id,{x,v:id==='aculei'?.6:.5});return}
+  if(id==='perforante'||id==='perfR'||id==='ventaglio'||id==='gatV'||id==='acuB'||id==='acuR'){kPlay(id,{x,v:id==='perforante'?.72:id==='ventaglio'?.6:.85});return}
   if(id==='fulmine'||id==='blasterC'||id==='blasterH'||id==='blasterR'){kPlay(id,{x,v:id==='fulmine'?.8:1,r:id==='fulmine'?1-Math.min(lv||1,10)*.012:1});return}
   if(SHX[id]){SHX[id](p,k,lv,ex);return}
   if(id==='blaster'){if(!ok('sb',55))return;const r=rp(.05);FM({type:'square',f:1250*k*r,f2:260,d:.09,v:.032,ratio:1.5,idx:2,pan:p,q:['lowpass',5000,1200]});T({type:'sine',f:200*r,f2:65,d:.08,v:.075});N({d:.022,v:.04,q:['highpass',5500],pan:p});if(lv>=5)T({t:.012,type:'square',f:1700*r,f2:500,d:.06,v:.015,pan:-p})}
@@ -1052,7 +1071,7 @@ const S={
  space(i){space(i)},rage(n){rage(n)},_kit(){return{n:KIT.n,q:KIT.q.length,b:Object.keys(KIT.b).map(k=>k+KIT.b[k].length).join(' ')}},
  casing(){/* niente tintinnio dei bossoli a ogni colpo (5.2.1) */},
  hit(x,z,metal,wid){if(!ok('hit',26))return;const v=att(z),p=P(x),r=rp(.1);
-  kPlay('hit'+clamp(M.planet|0,0,4),{x,z,v:metal?.8:.62,r:metal?.82:rnd(.94,1.14)});if(wid==='blaster'||wid==='fulmine')return;
+  kPlay('hit'+clamp(M.planet|0,0,4),{x,z,v:metal?.8:.62,r:metal?.82:rnd(.94,1.14)});if(wid==='aculei')S.shot('acuH',x,1);if(wid==='blaster'||wid==='fulmine'||wid==='gatling'||wid==='perforante'||wid==='ventaglio'||wid==='aculei')return;
   if(metal){MT({f:rnd(700,1100),d:.22,v:.03*v,pan:p,rev:.12});N({d:.03,v:.05*v,q:['highpass',3500],pan:p})}
   else{N({d:.05,v:.05*v,q:['bandpass',1400*r,0,1.5],pan:p});T({type:'sine',f:300*r,f2:120,d:.05,v:.05*v,pan:p})}
   if(wid==='perforante'){T({type:'sawtooth',f:3000,f2:1200,d:.12,v:.02*v,pan:p,q:['highpass',1500]});MT({f:2400,d:.25,v:.015*v,pan:p,rev:.2})}
@@ -1186,7 +1205,7 @@ const S={
  }
 };
 const GAIN={es:2.6,mk:1.8,ar:1.5,ax:1.6,bx:1.6,danger:1.6,hit:1.5,crate:2.2,rg:1.5,eshot:4.5,whizz:5,whoosh:2.5,idle:5,ui:4,blip:5,casing:2,tread:3,count:3,buy:1.8,deny:2,gate:2,toast:3,select:2.5,tab:3,jam:1.5,servo:4,coinBounce:3,hurt:1,boom:1,st:1,space:1,rage:1,hop:2,alarm:3,droneBack:2,drone:2,reflect:2,shield:2,land:1.3,warp:2,shell:1.5,backfire:1.2,shopBell:1.6,mercHappy:2.5,fall:2.5,lvup:1.6,armor:1.5,planet:2,pause:2,heartbeat:1.4};
-const GSHOT={criogeno:3,fulmine:1.6,fulmineS:1.6,blasterC:1.6,blasterH:1.6,blasterR:1.6,acido:3,boomerang:2.6,aculei:3.6,mine:1.6,fiamma:4,meteora:1.5,doppietta:1,gatling:2.8,buconero:1.4,prisma:5,sonico:1,cristallo:2.2,blaster:1.6,ventaglio:2.4,ricerca:2.2,drone:4,mortaio:1.5,perforante:.85,dmissile:2};
+const GSHOT={criogeno:3,fulmine:1.6,fulmineS:1.6,blasterC:1.6,blasterH:1.6,blasterR:1.6,acido:3,boomerang:2.6,aculei:1.6,mine:1.6,fiamma:4,meteora:1.5,doppietta:1,gatling:1.6,perfH:1.6,perfR:1.6,gatV:1.6,acuH:1.6,acuB:1.6,acuR:1.6,buconero:1.4,prisma:5,sonico:1,cristallo:2.2,blaster:1.6,ventaglio:1.6,ricerca:2.2,drone:4,mortaio:1.5,perforante:1.6,dmissile:2};
 const GDIE={mantide:2.2,sporangio:2,sporina:3,carnivora:2,magmite:1.6,golem:.8,fenice:1.6,spettro:2,obelisco:1.2,occhio:1.4,scarabeo:2.4,sciame:3.4,corazzato:.8,bombarda:.7};
 for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||k==='init'||k==='_lab'||k==='setPrefs'||k==='_ctx'||k==='suspend'||k==='_g')continue;
  S[k]=function(){VM=k==='shot'?(GSHOT[arguments[0]]||1)*.71*(.85+Math.random()*.3)/* H3: -3 dB e volume variabile ±~1,2 dB */:k==='edie'?(GDIE[arguments[0]]||1):(GAIN[k]||1);try{return f.apply(S,arguments)}finally{VM=1}}}

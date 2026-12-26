@@ -5,7 +5,7 @@ from PIL import Image
 async def main():
   async with async_playwright() as p:
     S=[]
-    for (W,F,T,PL) in [('blaster',4,5,0),('blaster',9,10,0),('fulmine',4,5,0),('fulmine',9,10,1)]:
+    for (W,F,T,PL) in [(a,int(f),int(t),0) for a,f,t in (x.split(':') for x in os.environ.get('LISTA','blaster:4:5,blaster:9:10,fulmine:4:5,fulmine:9:10').split(','))]:
       b,pg=await page_ctx(p,390,693);ev=pg.evaluate;errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
       await pg.wait_for_timeout(600)
       await ev("([pl,w,l])=>{for(const q of Object.keys(SND))if(typeof SND[q]==='function')SND[q]=()=>0;__cg.lang('it');window.__god=1;__cg.setPl(pl);__cg.rgStart();__cg.rgPlayNow();__cg.setLvl(w,l)}",[PL,W,F])
@@ -21,5 +21,5 @@ async def main():
       print(errs[:2]);await b.close()
   o=Image.new('RGB',(390*4,1386))
   for i,f in enumerate(S):o.paste(f,(i//2*390,i%2*693))
-  o.save('/tmp/evf.jpg',quality=90)
+  o.save(''+os.environ.get('OUTF','/tmp/evf.jpg')+'',quality=90)
 asyncio.run(main())
