@@ -8,7 +8,7 @@ Ogni modifica o aggiunta, d'ora in poi, deve tenere conto del consumo di batteri
 
 # Rover Assault: guida al progetto per Claude
 
-Gioco web mobile in three.js r128 (`three.min.js` servito dal repo), stile low-poly con retinatura. Interfaccia e testi in italiano e inglese (opzione LINGUA, vedi "Lingue").
+Gioco web mobile in three.js r128 (`three.min.js` servito dal repo), stile low-poly con retinatura. Interfaccia e testi in inglese (sempre la lingua di partenza), italiano e spagnolo (opzione LINGUA).
 Valuta: solo "essenze"/"essence": mai monete, oro o denaro, ne' nei testi ne' nella grafica. Dettagli in `docs/roguelite.md`.
 Rispondere all'utente in italiano, in modo conciso. Prima di testare, leggere solo i file necessari.
 
@@ -46,7 +46,7 @@ Il gioco è pubblicato come artifact "Rover Assault":
 - slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`
 - link https://claude.ai/artifact/3fC4cCctfLUyYaTEaJioZ7
 
-Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `game.js`, `audio.js` e (se cambiano) `fonts.css`, `three.min.js`, `manifest.json`, `sw.js`, icone. Prendi la `base_version` corrente da `get_artifact`. Non creare un artifact nuovo.
+Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `game.js`, `es.js`, `audio.js` e (se cambiano) `fonts.css`, `three.min.js`, `manifest.json`, `sw.js`, icone. Prendi la `base_version` corrente da `get_artifact`. Non creare un artifact nuovo.
 
 ## File
 
@@ -55,6 +55,7 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `index.html` | Markup e tutto il CSS (HUD, menu, negozio, pausa) |
 | `game.js` | Motore completo, racchiuso in un unico blocco `{ 'use strict'; ... }` |
 | `fonts.css` | Font inclusi (generato da `tools/fonts/mkfonts.py`): mai richieste a Google Fonts o ad altri siti |
+| `es.js` | Spagnolo, generato da `build.py` da `src/es.json` e `src/es_zarko.js`: non modificare a mano |
 | `ios-app/` | Progetto iOS, usa i file del gioco dalla radice (`docs/ios.md`) |
 | `audio.js` | Espone `window.SND`: Web Audio, musica procedurale ed effetti |
 | `src/src_arsenal.js` | Armi aggiunte (dalla 7ª alla 20ª) |
@@ -111,7 +112,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - La strada puo' curvare nello shader (`bendW`, `docs/mondi.md`): non toccare `project_vertex`; la logica resta dritta.
 - Nomi CSS globali gia' usati: `.go`, `.st`, `.bc`, `.dn`, `.sg`. In JS `HG` e' gia' preso; nello shader finale usare `exp2`, non `exp`.
 - Usare `APP.w/APP.h` e `--vh`, mai `innerWidth/innerHeight` e `vh`.
-- Ogni testo nuovo in italiano e inglese (`$t`, `LGEN`; verifica `__cg.langCheck()`).
+- Ogni testo nuovo in italiano, inglese e spagnolo (`$t`, `LGEN`, `src/es.json`, `src/es_zarko.js`; verifica `node tools/lang/mancano.js` e `__cg.langCheck()`; `docs/interfaccia.md`, Lingue).
 - Parti animate salvate nei riferimenti del rig, altrimenti vengono fuse; non usare `mergeLeaves` sui modelli registrati nel batcher.
 
 ## Test
@@ -128,11 +129,11 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   1. `python3 build.py` (aggiorna anche gli hash in index.html), poi `node --check game.js && node --check audio.js`.
   2. Aggiornare la documentazione: il dettaglio nel file giusto di `docs/`; `CLAUDE.md` solo se cambiano regole, flusso, indice o stato attuale. `CLAUDE.md` deve restare breve (sotto i 15 KB).
   3. Commit e push su `main` e `roguelite` (stesso commit) con le righe finali `Co-Authored-By: Claude ... <noreply@anthropic.com>` e `Claude-Session: <link della sessione>`.
-  4. Copia dev, solo per i test (pianeti e bestiario aperti): `bash tools/dev.sh` (fa anche il punto 1), cioe' `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html audio.js fonts.css three.min.js manifest.json sw.js *.png /home/claude/dev/`
+  4. Copia dev, solo per i test (pianeti e bestiario aperti): `bash tools/dev.sh` (fa anche il punto 1), cioe' `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html es.js audio.js fonts.css three.min.js manifest.json sw.js *.png /home/claude/dev/`
   5. (Laboratorio musicale: artifact ELIMINATO il 12 dicembre 2026 su richiesta dell'utente, non ripubblicarlo ne' ricrearlo.)
-  6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `index.html`, `game.js`, `audio.js` DAL REPO, senza flag `DEV_*` (dalla 2.0.0). `base_version` sempre da `get_artifact`.
+  6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `index.html`, `game.js`, `es.js`, `audio.js` DAL REPO, senza flag `DEV_*` (dalla 2.0.0). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 25 DICEMBRE 2026: versione 4.6.1 (impatti dei boss allineati ai segnali; 4.6.0 Deriva rifatto; 4.5.0 inizio nell'hangar, finale nello spazio, oblo' vivo; 4.4.0 rover nella bocca di Fameterna; 4.3.0 Dilago rifatto; 4.2.0 Candore rifatto; nomi nuovi, boss = rover caduti, rover caduto delle corse perse, link al portfolio; la 4.0.0 con la corsa unica e' stata tolta e sta nel ramo `corsa-unica`; 3.17.0 storia nuova in tutti i testi, inizio e finale, Umbra lilla con fontane di luce al posto del mare rosso e delle croci verdi; 3.16.0 i 17 oggetti a tempo ora partono da un gesto, `GS` in `src_style.js`; 3.15.0 sei oggetti che cambiano il modo di giocare, patto oscuro a chi si fa colpire poco, santuario a chi ripulisce le tappe; 3.14.3 musica dei pianeti senza linee che si muovono, base e Zarko invariati; 3.14.1 dopo la vittoria solo pianeta successivo o hangar; 3.14.0 velocita' 1,5x tolta; 3.13.0 preparazione per l'App Store: font inclusi, grafica persa e ripresa, informativa, progetto iOS mai compilato) su `main` e nell'artifact. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
+- STATO AL 26 DICEMBRE 2026: versione 4.7.0 (spagnolo, avvio sempre in inglese; 4.6.1 impatti dei boss allineati ai segnali; 4.6.0 Deriva rifatto; 4.5.0 inizio nell'hangar, finale nello spazio, oblo' vivo; 4.4.0 rover nella bocca di Fameterna; 4.3.0 Dilago rifatto; 4.2.0 Candore rifatto; nomi nuovi, boss = rover caduti, rover caduto delle corse perse, link al portfolio; la 4.0.0 con la corsa unica e' stata tolta e sta nel ramo `corsa-unica`; 3.17.0 storia nuova in tutti i testi, inizio e finale, Umbra lilla con fontane di luce al posto del mare rosso e delle croci verdi; 3.16.0 i 17 oggetti a tempo ora partono da un gesto, `GS` in `src_style.js`; 3.15.0 sei oggetti che cambiano il modo di giocare, patto oscuro a chi si fa colpire poco, santuario a chi ripulisce le tappe) su `main` e nell'artifact. Dettagli in `docs/roguelite.md`. Limite noto: l'Acido (lime) si legge poco sul verde di Viridia; il Fulmine si vede meno su Nivalis che sui pianeti scuri.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).

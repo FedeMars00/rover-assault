@@ -263,7 +263,7 @@ function ptSecTick(dt){tS=7;PT.dimT=.55;if(SV.fx&&Math.random()<dt*16)SG.add({x:
  else if(!PT.done&&phaseT>runLen-1.4&&!enemies.some(e=>!e.dead&&e.z<-4)){PT.done=1;ptPrize('segreta',3)}
  runLen=Math.max(runLen,PT.done?0:phaseT+1.3)}
 /* premio dopo mini-boss e zona segreta: nuclei e un oggetto (rgGift: uno o due proposti) */
-function ptNu(n){run.nu=(run.nu||0)+n;dmgNum(R.x,2.4,0,$t(`+${n} NUCLEI`,`+${n} CORES`),0xff8ac8,'st');if(SND.ready)SND.unlock()}
+function ptNu(n){run.nu=(run.nu||0)+n;dmgNum(R.x,2.4,0,$t(`+${n} NUCLEI`,`+${n} CORES`,`+${n} NÚCLEOS`),0xff8ac8,'st');if(SND.ready)SND.unlock()}
 function ptPrize(kind,nu){ptNu(nu);const ids=rgDraw(rgFreeN());if(!ids.length)return;clearWorld();PT.dimT=1;rgGift({kind:'premio',k:kind==='segreta'?$t('TESORO DELLA ZONA SEGRETA','SECRET ZONE TREASURE'):kind==='caccia'?$t('TROFEO DI CACCIA','HUNTING TROPHY'):$t('BOTTINO DEL GUARDIANO','GUARDIAN LOOT'),ids,end:()=>{rgBack();runLen=phaseT+7}})}
 /* ---------- inseguimento e mini-boss: vita, durata, premio ---------- */
 function ptFoeTick(dt,s){if(GU.cr)guCorpseTick(dt);if(PT.foeOut>0){PT.foeOut-=dt;if(PT.foeOut<=0){if(s.k==='caccia')foChaseOn();else foMiniOn()}}

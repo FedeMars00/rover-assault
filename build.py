@@ -12,6 +12,10 @@ for pre,fn in [('AX','src/src_arsenal.js'),('BX','src/src_bestiary.js'),('AR','s
 open('game.js','w').write(g)
 print('built')
 
+# spagnolo: es.js (testi + battute di Zarko), caricato solo da chi sceglie quella lingua
+import json
+es=json.load(open('src/es.json',encoding='utf-8'));zk=open('src/es_zarko.js',encoding='utf-8').read();zk=zk[zk.index('*/')+2:].strip()
+open('es.js','w',encoding='utf-8').write('/* generato da build.py: src/es.json e src/es_zarko.js */\nwindow.RA_ES={s:'+json.dumps(es,ensure_ascii=False,separators=(',',':'))+',zk:'+zk+'};\n')
 # Cache bust: same version in preload and script tags, based on Git blob content.
 # The origin and localStorage keys remain unchanged.
 h=open('index.html',encoding='utf-8').read()
@@ -20,5 +24,8 @@ for fn in ('game.js','audio.js','fonts.css'):
     v=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()[:12]
     h,n=re.subn(r'((?:src|href)=")'+re.escape(fn)+r'(?:\?v=[^"]*)?(")',lambda m:m[1]+fn+'?v='+v+m[2],h)
     if n!=2:raise RuntimeError('Expected preload and script for '+fn)
+data=open('es.js','rb').read()
+h,n=re.subn(r'RA_ESU="es\.js\?v=[^"]*"',lambda m:'RA_ESU="es.js?v='+hashlib.sha1(data).hexdigest()[:12]+'"',h)
+if n!=1:raise RuntimeError('RA_ESU')
 open('index.html','w',encoding='utf-8').write(h)
 print('asset versions updated')

@@ -274,15 +274,15 @@ function rxActTick(dt){rkTick(dt);if(RX.sw&&RX.sw.visible)rxSweepTick(dt);
  if(RX.toll>0){RX.toll=0;for(const e of enemies)if(rxOk(e)){e.slow=Math.max(e.slow||0,2.4);e.st=Math.max(e.st,0)+2;hitE(e,(e.d.boss?60:22)*rgU(),'@campana')}if(rgHas('stella'))rxStars(4);if(rgHas('piuma'))RX.feather=1}
  const f=RX.sf;if(f){if(f.done>0){f.done-=dt;if(f.done<=0){f.done=.05;if(!evoQ.length&&!dying)rxPrize()}return}f.t-=dt;
   if(f.k>=f.g){f.done=.7;SND.unlock();fx.ring(R.x,.06,0,0xff9a2f,6,.6);flashScreen('#ffd0a0',.4,.4)}
-  else if(f.t<=0){RX.sf=null;SND.deny();toast($t(`Sfida persa: ${f.k} su ${f.g}`,`Challenge lost: ${f.k} of ${f.g}`),'warn')}}}
+  else if(f.t<=0){RX.sf=null;SND.deny();toast($t(`Sfida persa: ${f.k} su ${f.g}`,`Challenge lost: ${f.k} of ${f.g}`,`Desafío perdido: ${f.k} de ${f.g}`),'warn')}}}
 
 /* ---------- sfida a tempo e patto oscuro ---------- */
-function rxChallenge(){const g=Math.round(16+3*cycle);RX.sf={t:12,g,k:0,done:0};spawnT=0;earlyN=2;SND.wave();toast($t(`Sfida: distruggi ${g} nemici in 12 secondi`,`Challenge: destroy ${g} enemies in 12 seconds`),'warn')}
+function rxChallenge(){const g=Math.round(16+3*cycle);RX.sf={t:12,g,k:0,done:0};spawnT=0;earlyN=2;SND.wave();toast($t(`Sfida: distruggi ${g} nemici in 12 secondi`,`Challenge: destroy ${g} enemies in 12 seconds`,`Desafío: destruye ${g} enemigos en 12 segundos`),'warn')}
 function rxPrize(){RX.sf=null;rkFeat('sf',1);const ids=rgDraw(rgFreeN());if(!ids.length)return;clearWorld();
  rgGift({kind:'premio',k:$t('SFIDA VINTA','CHALLENGE WON'),ids,end:rgBack})}
 function rxPactIds(n){return Object.keys(RGI).filter(k=>RGI[k].f==='p'&&rkOpen(k)&&!(run.it||[]).includes(k)).sort(()=>Math.random()-.5).slice(0,n)}
 function rxPact(d){const ids=(d&&d.L||rxPactIds(2)).filter(k=>RGI[k]&&!rgHas(k));const end=d&&d.end||rgBack,h=d&&d.ht;clearWorld();if(!ids.length){end();return}
- rgPick({kind:'patto',k:$t(`PATTO OSCURO · VITA MASSIMA ${maxHP()}`,`DARK PACT · MAX HEALTH ${maxHP()}`),t:h==null?$t('Firmi?','Will you sign?'):h===0?$t('Mai colpito: il buio ti vuole. Firmi?','Never hit: the dark wants you. Sign?'):$t(`Colpito solo ${h} ${h===1?'volta':'volte'}. Firmi?`,`Hit only ${h} ${h===1?'time':'times'}. Sign?`),list:ids.map(id=>({k:'item',id,col:RGI[id].col})),skip:{t:$t('RIFIUTA E RIPARTI','REFUSE AND LEAVE'),f:end},ok:o=>{const r=hp/maxHP();run.mh=Math.min(.6,(run.mh||0)+RGI[o.id].mh);hp=Math.max(1,maxHP()*r);SND.rg('pact');flashScreen('#7a3ac8',.6,.8);rgGive(o.id);end()}})}
+ rgPick({kind:'patto',k:$t(`PATTO OSCURO · VITA MASSIMA ${maxHP()}`,`DARK PACT · MAX HEALTH ${maxHP()}`,`PACTO OSCURO · VIDA MÁXIMA ${maxHP()}`),t:h==null?$t('Firmi?','Will you sign?'):h===0?$t('Mai colpito: il buio ti vuole. Firmi?','Never hit: the dark wants you. Sign?'):$t(`Colpito solo ${h} ${h===1?'volta':'volte'}. Firmi?`,`Hit only ${h} ${h===1?'time':'times'}. Sign?`,`Solo te han dado ${h} ${h===1?'vez':'veces'}. ¿Firmas?`),list:ids.map(id=>({k:'item',id,col:RGI[id].col})),skip:{t:$t('RIFIUTA E RIPARTI','REFUSE AND LEAVE'),f:end},ok:o=>{const r=hp/maxHP();run.mh=Math.min(.6,(run.mh||0)+RGI[o.id].mh);hp=Math.max(1,maxHP()*r);SND.rg('pact');flashScreen('#7a3ac8',.6,.8);rgGive(o.id);end()}})}
 
 /* ---------- modelli ---------- */
 Object.assign(AXB,{yo(g){RGD.yoyo(g);SHOT.tail(g,0xff3cac,.2,.5,.1)}});

@@ -232,7 +232,7 @@ const ZB={pend:{},active:{}};
 function zTier(){const s=SV.spent||0;let t=0;for(let i=0;i<ZTIER.length;i++)if(s>=ZTIER[i][0])t=i;return t}
 function zDisc(){return ZTIER[zTier()][2]}
 function zPrice(it){return Math.max(1,Math.ceil(it.base*(1-zDisc())))}
-function zSpend(n){const t0=zTier();SV.spent=(SV.spent||0)+n;const t1=zTier();if(t1>t0){setTimeout(()=>{toast($t(`Fedeltà: cliente ${ZTIER[t1][1]}, sconto ${Math.round(ZTIER[t1][2]*100)}%`,`Loyalty: ${ZTIER[t1][1]} customer, ${Math.round(ZTIER[t1][2]*100)}% off`),'good');zSay(ZK.loyal[t1],'laugh');ZS.idle=0;SND.mk('tier');zConfetti()},500)}}
+function zSpend(n){const t0=zTier();SV.spent=(SV.spent||0)+n;const t1=zTier();if(t1>t0){setTimeout(()=>{toast($t(`Fedeltà: cliente ${ZTIER[t1][1]}, sconto ${Math.round(ZTIER[t1][2]*100)}%`,`Loyalty: ${ZTIER[t1][1]} customer, ${Math.round(ZTIER[t1][2]*100)}% off`,`Fidelidad: cliente ${ZTIER[t1][1].toLowerCase()}, ${Math.round(ZTIER[t1][2]*100)}% de descuento`),'good');zSay(ZK.loyal[t1],'laugh');ZS.idle=0;SND.mk('tier');zConfetti()},500)}}
 function zSay(t,mood,o){if(!t)return;t=zFmt(t,o);sayText(t);ZS.talk=t.length*.024+.1;if(mood){ZS.mood=mood;ZS.mt=mood==='laugh'?1.3:mood==='sad'?1.8:2.2}const lz=shopM.userData.r.lz.userData.r.st;if(mood==='happy'||mood==='laugh')lz.happy=.7}
 function zItems(){/* merce della sosta: al massimo 6 pezzi, quanti ne entrano sul bancone (3x2). Le armi stanno nell'armeria; un'arma compare qui solo a chi ha
  ancora il solo blaster (approvato dall'utente il 24 dicembre 2026), a un prezzo quasi sempre alla portata e mai in offerta */
@@ -247,7 +247,7 @@ function zItems(){/* merce della sosta: al massimo 6 pezzi, quanti ne entrano su
  const all=L.concat(bs.slice(0,1),ex,bs.slice(1)).slice(0,6),s=pick(all.filter(x=>x.k!=='weapon'));if(s){s.sale=true;s.base0=s.base;s.base=Math.round(s.base*.7)}
  return all}
 function zDet(it){
- if(it.k==='item'){const I=RGI[it.id],at=I.a?`<p><em>${$t('ATTIVO','ACTIVE')}</em>${$t(`si ricarica con ${I.a} nemici`,`${I.a} kills recharge it`)}${run&&run.ac?'. '+$t('Sostituisce','Replaces')+' '+rgT(RGI[run.ac.id].n):''}</p>`:'',c=rgWith(it.id);return c.map(x=>`<p><em class="cb">COMBO</em>${$t('con','with')} ${rgT(RGI[x.a===it.id?x.b:x.a].n)}: ${rgT(x.d)}</p>`).join('')+`<p class="zfam">${rfCard(it.id)}</p>`+at}
+ if(it.k==='item'){const I=RGI[it.id],at=I.a?`<p><em>${$t('ATTIVO','ACTIVE')}</em>${$t(`si ricarica con ${I.a} nemici`,`${I.a} kills recharge it`,`se recarga con ${I.a} enemigos`)}${run&&run.ac?'. '+$t('Sostituisce','Replaces')+' '+rgT(RGI[run.ac.id].n):''}</p>`:'',c=rgWith(it.id);return c.map(x=>`<p><em class="cb">COMBO</em>${$t('con','with')} ${rgT(RGI[x.a===it.id?x.b:x.a].n)}: ${rgT(x.d)}</p>`).join('')+`<p class="zfam">${rfCard(it.id)}</p>`+at}
  if(it.k==='weapon'){const c=wCur(),l=(SV.weapons[c]||{lvl:1}).lvl;return `<p><em>${$t('TRASFORMA','TRANSFORMS')}</em>${WEAPONS[c].name} Lv.${l} → ${it.name}</p>`}
  if(it.k==='heal')return `<p><em>${$t('SALUTE','HEALTH')}</em>${Math.round(hp)} → ${Math.round(Math.min(maxHP(),hp+maxHP()*.5))} ${$t('su','of')} ${maxHP()}</p>`;
  return ''}
@@ -278,8 +278,8 @@ function zBarHTML(){const m=maxHP(),it=ZS.sel>=0?shopItems[ZS.sel]:null,up=it&&i
  return `<div class="zhp${hp<m*.45?' low':''}" role="img" aria-label="${$t('Salute','Health')} ${Math.round(hp)}/${m}"><i class="up" style="transform:scaleX(${(up/m).toFixed(3)})"></i><i style="transform:scaleX(${clamp(hp/m,0,1).toFixed(3)})"></i><b>${up?`${Math.round(hp)} → ${Math.round(up)}`:`${Math.round(hp)}/${m}`}</b></div><span class="zow">`+
  `<span class="w" style="--c:${hex(W.col)}" title="${W.name}">${ICON[w]}<small>Lv.${(SV.weapons[w]||{lvl:1}).lvl}</small></span>`+sh.map(k=>`<span class="${pt.includes(k)?'hl':''}" style="--c:${rgHex(RGI[k].col)}" title="${rgT(RGI[k].n)}">${rgIcon(RGI[k].ic)}</span>`).join('')+(ow.length>MX?`<span class="n">+${ow.length-MX+1}</span>`:'')+'</span>'}
 /* sconto cliente: una stellina accanto alle essenze, il tocco spiega quanto manca */
-function zStar(){const t=zTier(),el=ui('sLoy');el.className='zloy t'+t;el.innerHTML=ICON.star+(t?`<b>−${Math.round(ZTIER[t][2]*100)}%</b>`:'');const c=zRerollCost(),r=ui('rrB');r.classList.toggle('poor',SV.coins<c);ui('rrC').textContent=c;r.setAttribute('aria-label',$t(`Rifornisci: merce nuova per ${c} essenze`,`Restock: new goods for ${c} essence`))}
-function zLoy(){const t=zTier(),nx=ZTIER[t+1];audio();SND.tab();toast((t?$t(`Cliente ${ZTIER[t][1].toLowerCase()}: sconto del ${Math.round(ZTIER[t][2]*100)}% per questa corsa. `,`${ZTIER[t][1]} customer: ${Math.round(ZTIER[t][2]*100)}% off for this run. `):'')+(nx?$t(`Spendi ancora ${NF(nx[0]-(SV.spent||0))} essenze per avere il ${Math.round(nx[2]*100)}% di sconto`,`Spend ${NF(nx[0]-(SV.spent||0))} more essence to get ${Math.round(nx[2]*100)}% off`):$t('Sconto massimo raggiunto','Top discount reached')),'good')}
+function zStar(){const t=zTier(),el=ui('sLoy');el.className='zloy t'+t;el.innerHTML=ICON.star+(t?`<b>−${Math.round(ZTIER[t][2]*100)}%</b>`:'');const c=zRerollCost(),r=ui('rrB');r.classList.toggle('poor',SV.coins<c);ui('rrC').textContent=c;r.setAttribute('aria-label',$t(`Rifornisci: merce nuova per ${c} essenze`,`Restock: new goods for ${c} essence`,`Reponer: mercancía nueva por ${c} de esencia`))}
+function zLoy(){const t=zTier(),nx=ZTIER[t+1];audio();SND.tab();toast((t?$t(`Cliente ${ZTIER[t][1].toLowerCase()}: sconto del ${Math.round(ZTIER[t][2]*100)}% per questa corsa. `,`${ZTIER[t][1]} customer: ${Math.round(ZTIER[t][2]*100)}% off for this run. `,`Cliente ${ZTIER[t][1].toLowerCase()}: ${Math.round(ZTIER[t][2]*100)}% de descuento en esta partida. `):'')+(nx?$t(`Spendi ancora ${NF(nx[0]-(SV.spent||0))} essenze per avere il ${Math.round(nx[2]*100)}% di sconto`,`Spend ${NF(nx[0]-(SV.spent||0))} more essence to get ${Math.round(nx[2]*100)}% off`,`Gasta ${NF(nx[0]-(SV.spent||0))} de esencia más para tener un ${Math.round(nx[2]*100)}% de descuento`):$t('Sconto massimo raggiunto','Top discount reached')),'good')}
 function zRerollCost(){return Math.max(1,Math.ceil((40+35*ZS.rr)*PL.coin*(1-zDisc())))}
 function zClick(e){const card=e.target.closest('.zcl');if(!card)return;audio();const i=+card.dataset.i,it=shopItems[i];if(!it)return;
  /* il tocco sulla casella mostra soltanto; ritoccarla torna al bancone */
@@ -290,10 +290,10 @@ function zBuyIt(){const i=ZS.sel,it=shopItems[i],b=ui('zBuy');if(state!=='shop'|
  if(it.k==='heal'){hp=Math.min(maxHP(),hp+maxHP()*.5);it.done=true}
  else if(it.k==='item'){rgGive(it.id);it.done=true}
  else if(it.k==='weapon')it.done=true
- else if(it.k==='gadget'){SV.keys[SV.planet]=1;it.done=true;toast($t(`${it.name}: ora puoi aprire i varchi di ${PL.name}`,`${it.name}: you can now open the gates on ${PL.name}`),'good')}
+ else if(it.k==='gadget'){SV.keys[SV.planet]=1;it.done=true;toast($t(`${it.name}: ora puoi aprire i varchi di ${PL.name}`,`${it.name}: you can now open the gates on ${PL.name}`,`${it.name}: ahora puedes abrir los pasos de ${PL.name}`),'good')}
  else if(it.k==='scanner'){SV.scan=1;it.done=true;toast($t('Scanner tattico: ora vedi la vita dei nemici','Tactical scanner: you can now see enemy health'),'good')}
  else if(it.k==='info'){run.inf=1;it.done=true;toast($t('Soffiata: due incontri doppi nella prossima strada','Tip: two double encounters on the next road'),'good')}
- else if(it.k==='boost'){ZB.pend[it.id]=1;it.done=true;toast($t(`${it.name}: attiva appena riparti`,`${it.name}: active as soon as you leave`),'good')}
+ else if(it.k==='boost'){ZB.pend[it.id]=1;it.done=true;toast($t(`${it.name}: attiva appena riparti`,`${it.name}: active as soon as you leave`,`${it.name}: se activa en cuanto salgas`),'good')}
  zSpend(pr);zBest();ZS.sel=-1;zPreview(it,true);{/* reazione all'acquisto: potere sbloccato, colpo grosso, ultime essenze, altrimenti per tipo */
   const t=it.k==='evo'&&SV.armors[it.id]===3?zPick(ZK.buy.evo3):pr>2000*PL.coin&&Math.random()<.5?zPick(ZK.big):SV.coins<pr*.15&&SV.coins<150*PL.coin&&Math.random()<.6?zPick(ZK.lastCoins):zPick(ZK.buy[it.k]||ZK.buy.weapon);
   zSay(t,pr>2000?'laugh':'happy')}SND.mercHappy();

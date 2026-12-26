@@ -309,20 +309,27 @@ function lsw(o,en,on){if(!o||!en)return;for(const k in en){const v=en[k],c=o[k];
  if(v&&typeof v==='object'&&!Array.isArray(v)&&c&&typeof c==='object'&&!Array.isArray(c)){lsw(c,v,on);continue}
  if(Array.isArray(v)&&Array.isArray(c)&&v.length&&typeof v[0]==='object'&&!Array.isArray(v[0])&&c.length===v.length){lsw(c,v,on);continue}
  if(!o.__it)Object.defineProperty(o,'__it',{value:{},enumerable:false});if(!(k in o.__it))o.__it[k]=c;o[k]=on?v:o.__it[k]}}
-function applyLang(){const on=EN;document.documentElement.lang=on?'en':'it';
- lsw(PLANETS,LGEN.PLANETS,on);lsw(WEAPONS,LGEN.WEAPONS,on);lsw(ARMORS,LGEN.ARMORS,on);lsw(GADGETS,LGEN.GADGETS,on);lsw(EVOTXT,LGEN.EVOTXT,on);
- LGEN.WVAR.forEach((z,i)=>lsw(WVAR[i],z,on));lsw(SPEC,LGEN.SPEC,on);lsw(BXI,LGEN.BXI,on);lsw(PLORE,LGEN.PLORE,on);
- lsw(STX,LGEN.STX,on);lsw(ES,LGEN.ES,on);lsw(BOSS,LGEN.BOSS,on);lsw(BSMOD,LGEN.BSMOD,on);lsw(ZBD,LGEN.ZBD,on);lsw(ZK,LGEN.ZK,on);
- ZTIER.forEach((t,i)=>{if(t.it==null)t.it=t[1];t[1]=on?LGEN.ZTIER[i]:t.it});
+/* spagnolo: stessa struttura di LGEN con ogni testo passato da tr(); le battute di Zarko hanno il loro blocco (src/es_zarko.js) */
+let LGES=null;function lgMap(v){return typeof v==='string'?tr(v):Array.isArray(v)?v.map(lgMap):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,lgMap(x)])):v}
+function lgSrc(){if(!ESD)return LGEN;if(!LGES){LGES={};for(const k in LGEN)LGES[k]=k==='ZK'?ESD.zk:lgMap(LGEN[k])}return LGES}
+function applyLang(){ESD=SV.lang==='es'&&window.RA_ES||null;const on=EN,G=lgSrc();document.documentElement.lang=!on?'it':ESD?'es':'en';
+ lsw(PLANETS,G.PLANETS,on);lsw(WEAPONS,G.WEAPONS,on);lsw(ARMORS,G.ARMORS,on);lsw(GADGETS,G.GADGETS,on);lsw(EVOTXT,G.EVOTXT,on);
+ G.WVAR.forEach((z,i)=>lsw(WVAR[i],z,on));lsw(SPEC,G.SPEC,on);lsw(BXI,G.BXI,on);lsw(PLORE,G.PLORE,on);
+ lsw(STX,G.STX,on);lsw(ES,G.ES,on);lsw(BOSS,G.BOSS,on);lsw(BSMOD,G.BSMOD,on);lsw(ZBD,G.ZBD,on);lsw(ZK,G.ZK,on);
+ ZTIER.forEach((t,i)=>{if(t.it==null)t.it=t[1];t[1]=on?G.ZTIER[i]:t.it});
  /* HTML statico: data-en (testo), data-enh (con markup), data-en-aria (etichetta accessibile) */
- for(const el of document.querySelectorAll('[data-en]')){if(el.dataset.it==null)el.dataset.it=el.textContent;el.textContent=on?el.dataset.en:el.dataset.it}
- for(const el of document.querySelectorAll('[data-enh]')){if(el.dataset.ith==null)el.dataset.ith=el.innerHTML;el.innerHTML=on?el.dataset.enh:el.dataset.ith}
- for(const el of document.querySelectorAll('[data-en-aria]')){if(el.dataset.itAria==null)el.dataset.itAria=el.getAttribute('aria-label')||'';el.setAttribute('aria-label',on?el.dataset.enAria:el.dataset.itAria)}}
+ for(const el of document.querySelectorAll('[data-en]')){if(el.dataset.it==null)el.dataset.it=el.textContent;el.textContent=on?tr(el.dataset.en):el.dataset.it}
+ for(const el of document.querySelectorAll('[data-enh]')){if(el.dataset.ith==null)el.dataset.ith=el.innerHTML;el.innerHTML=on?tr(el.dataset.enh):el.dataset.ith}
+ for(const el of document.querySelectorAll('[data-en-aria]')){if(el.dataset.itAria==null)el.dataset.itAria=el.getAttribute('aria-label')||'';el.setAttribute('aria-label',on?tr(el.dataset.enAria):el.dataset.itAria)}}
 /* cambio di lingua dal menu o dalla pausa: tutto cio' che e' gia' a schermo si riscrive */
-function setLang(l){if(l===SV.lang)return;SV.lang=l;EN=l==='en';save();applyLang();
+function setLang(l){if(l===SV.lang)return;
+ if(l==='es'&&!window.RA_ES){esLoad(()=>setLang('es'));return}
+ SV.lang=l;EN=l!=='it';save();applyLang();langRedraw();toast($t('Lingua: italiano','Language: English','Idioma: español'),'good')}
+/* es.js: scaricato una volta, solo quando serve */
+let esBusy=0;function esLoad(f){if(esBusy)return;esBusy=1;const s=document.createElement('script');s.src=window.RA_ESU||'es.js';s.onload=()=>{esBusy=0;window.RA_ES?f():s.onerror()};s.onerror=()=>{esBusy=0;s.remove();renderOpts();toast($t('Spagnolo non disponibile: controlla la connessione','Spanish not available: check your connection'),'warn')};document.head.appendChild(s)}
+function langRedraw(){
  TABC.el=null;TABC.id=null;TABC.lv=-1;TABC.c=-1;TABC.x=-1;barDirty=true;
  const r=shopM.userData.r;if(r.signDraw)r.signDraw();
  renderOpts();renderMenu();if(MV.v)mNav(MV.v,true);
  if(AR.boss){ui('bossN').textContent=BOSS[AR.boss.bs.pl].name}
- if(state==='pause'||state==='wait'||state==='count'||state==='play')hud();
- toast(EN?'Language: English':'Lingua: italiano','good')}
+ if(state==='pause'||state==='wait'||state==='count'||state==='play')hud();}
