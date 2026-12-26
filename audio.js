@@ -118,7 +118,10 @@ const KR={
  sonR:[.8,.8,(B,r)=>{kO(B,{d:.26,f:280*r,f2:52,pc:6,v:1,w:'t',k:4.5});kN(B,{d:.2,v:1.6,m:'l',f0:3800,f1:320,k:5});for(let i=0;i<7;i++)kP(B,{t:i*.035,v:.8*(1-i*.1),r:r*rnd(.7,1.3),p:[[420,.05,1],[980,.03,.6]]});kC(B,{n:22,d:.5,v:.6,f0:700,f1:3200,l:.018});kS(B,1.9)},1,.14],
  gelF:[.5,.42,(B,r)=>{kN(B,{d:.2,v:.7,m:'b',f0:3400*r,f1:1300,q:.7,a:.05,k:3.5});kC(B,{n:22,d:.34,v:.95,f0:1100,f1:4200,l:.01,e:1.1});kP(B,{t:.1,v:.7,r,p:[[620,.03,1],[1400,.02,.6]]})},0,.12],
  gelS:[.8,.75,(B,r)=>{kN(B,{d:.03,v:1.7,m:'b',f0:2100,f1:1000,q:.6,k:5});kO(B,{d:.16,f:260*r,f2:62,pc:6,v:.8,w:'t',k:5});for(let i=0;i<7;i++)kP(B,{t:Math.pow(i/7,1.4)*.32,v:.95*(1-i*.1),r:r*rnd(.8,1.6),p:[[560,.04,1],[1250,.03,.7],[2300,.016,.35]]});kC(B,{n:32,d:.5,v:.75,f0:1200,f1:4600,l:.012});kS(B,1.7)},1,.16],
- gelC:[.24,.3,(B,r)=>{kC(B,{n:12,d:.18,v:1,f0:900,f1:3600,l:.012});kP(B,{v:.6,r,p:[[520,.03,1]]})},0,.05],
+ /* ruggine: crosta che si sbriciola e tonfo sordo (mai lattina); piastra che si aggancia */
+rugF:[.6,.6,(B,r)=>{kC(B,{n:30,d:.34,v:.95,f0:380,f1:1500,l:.022,e:1.3});kN(B,{d:.09,v:1.3,m:'l',f0:900*r,f1:260,k:5});kO(B,{t:.01,d:.2,f:150*r,f2:58,pc:5,v:.85,w:'t',k:5});for(let i=0;i<4;i++)kP(B,{t:.05+i*.055,v:.6*(1-i*.18),r:r*rnd(.7,1.1),p:[[240,.05,1],[470,.03,.6]]});kS(B,1.5)},1,.16],
+rugP:[.22,.4,(B,r)=>{kN(B,{d:.03,v:1,m:'l',f0:1300*r,f1:420,k:6});kO(B,{d:.1,f:210*r,f2:120,pc:4,v:.8,w:'t',k:6});kC(B,{t:.02,n:6,d:.1,v:.6,f0:500,f1:1500,l:.014})},0,.1],
+gelC:[.24,.3,(B,r)=>{kC(B,{n:12,d:.18,v:1,f0:900,f1:3600,l:.012});kP(B,{v:.6,r,p:[[520,.03,1]]})},0,.05],
  /* A SEGNO, un materiale per pianeta: rottame, pietra e ghiaccio, legno, cenere, vetro */
  hit0:[.24,.6,(B,r)=>{kO(B,{d:.09,f:330*r,f2:95,pc:6,v:.55,w:'t',k:5});kN(B,{d:.09,v:1.8,m:'l',f0:3000,f1:380,k:4.5});kP(B,{v:1,r,p:[[380,.06,1],[820,.04,.7],[1500,.025,.4]]});kC(B,{t:.01,n:7,d:.13,v:.68,f0:600,f1:2300,l:.018})},0,.04],
  hit1:[.26,.55,(B,r)=>{kO(B,{d:.08,f:290*r,f2:85,pc:6,v:.45,w:'t',k:5});kN(B,{d:.04,v:1.8,m:'b',f0:1900,f1:900,q:.6,k:5});kP(B,{v:.8,r,p:[[640,.04,1],[1400,.03,.7]]});kC(B,{n:12,d:.18,v:.72,f0:1500,f1:4200,l:.01})},0,.08],
@@ -1055,7 +1058,7 @@ const S={
   if(id==='ricL'){kPlay('ricL',{x,v:.7,r:.9+.06*Math.min(6,lv)});return}/* piu' acuto a ogni aggancio */
   if(id==='ricerca'||id==='ricH'||id==='fiaC'||id==='sonC'){if(ok('s'+id,id==='ricH'?45:id==='sonC'?55:id==='fiaC'?70:30))kPlay(id,{x,v:id==='ricerca'?.62:id==='ricH'?(lv?.7:.42):.7,r:id==='sonC'?1.1-.05*Math.min(6,lv):1});return}
   if(id==='sonico'){kPlay('sonico',{x,v:Math.min(.95,.72+.05*(lv||0)),r:1.02-.04*Math.min(6,lv||0)});return}/* piu' carica, piu' profonda */
-  if(id==='ricF'||id==='ricB'||id==='ricX'||id==='fiaX'||id==='fiaW'||id==='fiaB'||id==='sonB'||id==='sonR'||id==='gelF'||id==='gelS'||id==='gelC'){if(ok('s'+id,id==='gelC'?80:40))kPlay(id,{x,v:id==='sonB'||id==='ricX'?.95:.8});return}
+  if(id==='ricF'||id==='ricB'||id==='ricX'||id==='fiaX'||id==='fiaW'||id==='fiaB'||id==='sonB'||id==='sonR'||id==='gelF'||id==='gelS'||id==='gelC'||id==='rugF'||id==='rugP'){if(ok('s'+id,id==='gelC'?80:40))kPlay(id,{x,v:id==='sonB'||id==='ricX'?.95:.8});return}
   if(id==='fulmine'||id==='blasterC'||id==='blasterH'||id==='blasterR'){kPlay(id,{x,v:id==='fulmine'?.8:1,r:id==='fulmine'?1-Math.min(lv||1,10)*.012:1});return}
   if(id==='blaster'){if(!ok('sb',55))return;const r=rp(.05);FM({type:'square',f:1250*k*r,f2:260,d:.09,v:.032,ratio:1.5,idx:2,pan:p,q:['lowpass',5000,1200]});T({type:'sine',f:200*r,f2:65,d:.08,v:.075});N({d:.022,v:.04,q:['highpass',5500],pan:p});if(lv>=5)T({t:.012,type:'square',f:1700*r,f2:500,d:.06,v:.015,pan:-p})}
   else if(id==='ventaglio'){if(!ok('sv',90))return;[0,4,7].forEach((s,i)=>T({type:'sawtooth',f:560*Math.pow(2,s/12)*k,f2:180,d:.15,v:.026,t:i*.01,q:['lowpass',3200,600],pan:p+(i-1)*.35}));N({d:.09,v:.07,q:['bandpass',2600,700,1.2],pan:p});T({type:'sine',f:150,f2:55,d:.12,v:.09})}
@@ -1199,7 +1202,7 @@ const S={
  }
 };
 const GAIN={es:2.6,mk:1.8,ar:1.5,ax:1.6,bx:1.6,danger:1.6,hit:1.5,crate:2.2,rg:1.5,eshot:4.5,whizz:5,whoosh:2.5,idle:5,ui:4,blip:5,casing:2,tread:3,count:3,buy:1.8,deny:2,gate:2,toast:3,select:2.5,tab:3,jam:1.5,servo:4,coinBounce:3,hurt:1,boom:1,st:1,space:1,rage:1,hop:2,alarm:3,droneBack:2,drone:2,reflect:2,shield:2,land:1.3,warp:2,shell:1.5,backfire:1.2,shopBell:1.6,mercHappy:2.5,fall:2.5,lvup:1.6,armor:1.5,planet:2,pause:2,heartbeat:1.4};
-const GSHOT={fulmine:1.6,fulmineS:1.6,blasterC:1.6,blasterH:1.6,blasterR:1.6,aculei:1.6,gatling:1.6,perfH:1.6,perfR:1.6,gatV:1.6,acuH:1.6,acuB:1.6,acuR:1.6,blaster:1.6,ventaglio:1.6,drone:4,perforante:1.6,dmissile:2,ricerca:1.6,ricB:1.6,ricL:1.6,ricF:1.6,ricH:1.6,ricX:1.6,fiaC:1.6,fiaX:1.6,fiaW:1.6,fiaB:1.6,sonico:1.6,sonB:1.6,sonC:1.6,sonR:1.6,gelF:1.6,gelS:1.6,gelC:1.6};
+const GSHOT={fulmine:1.6,fulmineS:1.6,blasterC:1.6,blasterH:1.6,blasterR:1.6,aculei:1.6,gatling:1.6,perfH:1.6,perfR:1.6,gatV:1.6,acuH:1.6,acuB:1.6,acuR:1.6,blaster:1.6,ventaglio:1.6,drone:4,perforante:1.6,dmissile:2,ricerca:1.6,ricB:1.6,ricL:1.6,ricF:1.6,ricH:1.6,ricX:1.6,fiaC:1.6,fiaX:1.6,fiaW:1.6,fiaB:1.6,sonico:1.6,sonB:1.6,sonC:1.6,sonR:1.6,gelF:1.6,gelS:1.6,gelC:1.6,rugF:1.6,rugP:1.6};
 const GDIE={mantide:2.2,sporangio:2,sporina:3,carnivora:2,magmite:1.6,golem:.8,fenice:1.6,spettro:2,obelisco:1.2,occhio:1.4,scarabeo:2.4,sciame:3.4,corazzato:.8,bombarda:.7};
 for(const k of Object.keys(S)){const f=S[k];if(typeof f!=='function'||k==='init'||k==='_lab'||k==='setPrefs'||k==='_ctx'||k==='suspend'||k==='_g')continue;
  S[k]=function(){VM=k==='shot'?(GSHOT[arguments[0]]||1)*.71*(.85+Math.random()*.3)/* H3: -3 dB e volume variabile ±~1,2 dB */:k==='edie'?(GDIE[arguments[0]]||1):(GAIN[k]||1);try{return f.apply(S,arguments)}finally{VM=1}}}

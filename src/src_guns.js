@@ -84,7 +84,8 @@ function gnMuz(id,x,col,k){FLP.set(x,0,R.muzZ).applyMatrix4(R.bar.matrixWorld);c
   for(let i=0;i<6;i++){const a=rnd(-.6,.6),v=rnd(4,10);FXS.add({x:X+a*.4,y:Y+rnd(-.1,.1),z:Z-.3,vx:Math.sin(a)*v,vy:rnd(.2,1.2),vz:-Math.cos(a)*v,drag:5,life:rnd(.35,.6),s0:.1,s1:rnd(.35,.6),ease:E.bell,vr:rnd(-3,3),c:CC(i%2?0x8a7a6a:0xb8a890),scroll:0})}
   for(let i=0;i<9;i++){const a=rnd(-.6,.6),v=rnd(14,28);FXG.add({x:X,y:Y,z:Z-.2,vx:Math.sin(a)*v,vy:rnd(-.5,2),vz:-Math.cos(a)*v,drag:4,g:6,life:rnd(.14,.3),s0:.08,s1:0,str:3,c:CC(i%3?0xffa030:0xfff0c0),scroll:0})}}
  else if(id==='aculei'){/* molla: nessun lampo, solo schegge d'osso e uno sbuffo */if(Math.random()<.5)FXD.add({x:X,y:Y,z:Z,vx:rnd(-3,3),vy:rnd(1.5,3.5),vz:rnd(-1,2),g:14,life:.35,s0:.045,s1:0,ease:E.late,vr:rnd(-20,20),c:CC(0xf6ead0),scroll:0,sq:[.5,.5,2]});if(Math.random()<.35)FXS.add({x:X,y:Y,z:Z-.2,vx:rnd(-.6,.6),vy:.4,vz:-3,drag:5,life:.22,s0:.05,s1:.16,ease:E.bell,vr:2,c:CC(0xd8cbb0),scroll:0})}
- if(wfkG(id)&&Math.random()<k)FXG.add({x:X+rnd(-.1,.1),y:Y,z:Z-.2,vx:rnd(-1.5,1.5),vy:rnd(-.2,.8),vz:-rnd(3,8),drag:4,life:.3,s0:.09,s1:0,c:CC(0xbfeaff),scroll:0})}
+ if(wfkG(id)&&Math.random()<k)FXG.add({x:X+rnd(-.1,.1),y:Y,z:Z-.2,vx:rnd(-1.5,1.5),vy:rnd(-.2,.8),vz:-rnd(3,8),drag:4,life:.3,s0:.09,s1:0,c:CC(0xbfeaff),scroll:0});
+ if(wfkR(id)&&Math.random()<k)FXG.add({x:X+rnd(-.1,.1),y:Y,z:Z-.2,vx:rnd(-1.5,1.5),vy:rnd(-.2,1),vz:-rnd(3,8),g:5,drag:4,life:.34,s0:.09,s1:0,c:CC(Math.random()<.5?0xc8642a:0xffa030),scroll:0})}
 /* segno sul bersaglio (da flHit, col tetto di 7 per fotogramma): x,y,z = punto colpito */
 const GIM={
  gatling(e,x,y,z){/* scintille di rimbalzo che schizzano verso di te */for(let i=0;i<2;i++)FXG.add({x,y,z,vx:rnd(-6,6),vy:rnd(1.5,6),vz:rnd(2,8),g:18,life:rnd(.14,.26),s0:.055,s1:0,str:4.5,c:CC(i?0xffa030:0xfff0c0),scroll:1})},
@@ -226,7 +227,7 @@ function gnSo(dt){if(!SO.c||SV.sel!=='sonico')return;SO.t-=dt;if(SO.t<=0){SO.t=.
 /* ================= GELO: effetto che puo' capitare quando un'arma evolve ================= */
 const GI={im:null};
 const wfkG=id=>{const b=(SV.weapons[id]||{}).b;return !!b&&(b[5]===2||b[10]===2)};
-const wfkO=(id,l,i)=>i===2?WGEL:WFK[id][l][i];
+const wfkO=(id,l,i)=>i===2?WGEL:i===3?WRUS:WFK[id][l][i];
 function gnChill(e,wid){if(e.dead||e.d.crate||e.frT>0||e.d.nuc)return;const m=Math.max(.6,(e.d.r||.5)*1.5);e.frz=(e.frz||0)+GCH[wid]/m*(flRm(e)?.35:1);e.frD=1;e.slow=Math.max(e.slow||0,.5);
  if(e.frz>=1){e.frz=0;if(flRm(e)){/* boss e creature grosse non si bloccano: lo strato di ghiaccio scoppia */SG.flash(e.x,e.y+.8,e.z,0xbfeaff,2.4,.2);fx.debris(e.x,e.y+1,e.z+.4,[0xdff6ff,0x9fdcff,0xffffff],SV.fx?12:6,6,.18);SND.shot('gelS',e.x,1);const st=wst(wid);hitE(e,st.dmg/Math.max(.2,st.rate)*1.3,'@gelo')}
   else{e.frT=2.4;e.kb=0;e.stn=0;gnVr(e.x,e.y+.5,e.z,0xdff6ff,1.2,.2);fx.smoke(e.x,.3,e.z,0xe8f6ff,3,.4);SND.shot('gelF',e.x,1)}}}

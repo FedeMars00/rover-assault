@@ -4,6 +4,13 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 
 > Dalla 3.12.0 si ha una sola arma per volta: vedi `docs/roguelite.md`. La rastrelliera `#bar` della tendina e' nascosta.
 
+## Ruggine, 5.9.0 (26 dicembre 2026, richiesta utente; il funzionamento e' un'idea di Claude, da provare)
+- Secondo effetto speciale d'evoluzione accanto al Gelo (`src/src_rust.js`, `RU`, scheda `WRUS`, valore `w.b[l]===3`). Quattro volte su dieci un effetto prende il posto di una delle due schede (`wfkFx`): Robigo propone la ruggine, Manes il gelo, gli altri pianeti uno dei due. Non sul Lanciafiamme.
+- I colpi arrugginiscono (`ruHit`, `GRU`): le croste salgono dai piedi alla testa. A ruggine piena la corazza cade (`ruStrip`): +50% di danno da li' in poi (boss e creature grosse +25% per 4 s, poi si ricomincia) e 2-4 piastre a terra.
+- Piastre (`RU.L`): volano in avanti, anello ciano, attirate dal rover entro 2,5 m. Ognuna vale 2,5 di scudo (massimo 25) e si vede addosso; quando lo scudo cala saltano via. Anche l'oggetto Spora di ruggine (`e.rg`) mostra le croste.
+- Materiali col marcatore `ZMK` (tavolozza calda fissa): senza, su Manes e Persona la ruggine diventava rosso pericolo.
+- Prove: `PL=1 python3 tools/rev/ruggine.py out.jpg`, `window.__gel=3` (scheda sempre), `__cg.rug`. Bot su Robigo: 8/10 con la ruggine, 9/10 senza.
+
 ## Nove armi, un effetto di sparo per arma e il Gelo, 5.5.0 (26 dicembre 2026, richieste utente a voce; prevale su tutto cio' che sta sotto)
 - **Armi del gioco: nove.** Blaster, Fulmine, Gatling, Perforante, Ventaglio, Aculei, Ricerca, Lanciafiamme, Onda sonica. CANCELLATE su richiesta dell'utente (dati, testi, suoni, modelli, codice): Mortaio, Acido, Lanciatestate, Mine, Meteora, Doppietta, Prisma, Cristallo, Buco nero, Criogeno. Non riproporle. Il Drone e' solo un oggetto (`RGI.drone`; `WEAPONS.drone` tiene i suoi numeri ma non sta in `WORDER`).
 - Salvataggi vecchi (`SV.w9`, in game.js dopo il caricamento): l'arma tolta diventa la piu' vicina allo stesso livello, i nuclei spesi per sbloccarla tornano indietro, il piano della corsa sospesa si rifa'.
