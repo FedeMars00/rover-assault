@@ -2,6 +2,12 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Decollo dalla strada verso il pianeta dopo, 5.3.0 (26 dicembre 2026, richiesta utente: passaggio senza stacchi; prevale su "Chiudere la corsa e rotta")
+- `src/src_depart.js` (marcatore `DP`), `state='dep'`. VAI SU <pianeta> (`nxGo` -> `depGo`): via il menu, bande nere, il rover avanza da dov'e' (S fino a 15), escono gli ugelli, i razzi si accendono (`DPT.G` 1,75 s), spinta con onda di polvere (`DPT.B` 2,75), sale fra sbuffi e scie, a `DPT.E` (5 s) `depEnd` fa tutto cio' che faceva `nxGo` e chiama `gxLaunch(1)`: il volo parte gia' in spinta con la stessa inquadratura (camera 1,05 dietro nella mappa = 7,2 m sulla strada). Hangar e mappa non si vedono piu' in mezzo.
+- Il ciclo tratta `dep` come corsa per scorrimento, polvere e impronte (`mov`, `Sm`), non per nemici e spari. Un tocco dopo 1 s salta alla salita. Il controluce del pianeta (`rim`) si spegne, da dietro dava un riflesso rosa.
+- `depWarm` (1,1 s dopo la schermata di vittoria) costruisce la mappa e la disegna una volta di nascosto: gli shader si compilano sotto il menu fermo.
+- TORNA ALL'HANGAR e il volo scelto dalla mappa sono come prima. Prova: `tools/rev/decollo.py out.jpg pianeta` (`BOSS=1` battendo il boss, `SH`/`WS` tempi), `__cg.dp`.
+
 ## Chiavi per pianeta
 - `SV.keys[pianeta]=1`; `hasKey()` vale solo sul pianeta corrente; `keyName()` = "Chiave di <Pianeta>". Il mercante la offre solo se manca. Migrazione: vecchia `SV.gadgets.chiave` → `SV.keys[0]`.
 - Nella diramazione (branchT>0) spawn ogni `rnd(1.6,2.3)` e all'ingresso del varco ~50% dei nemici davanti (non boss/casse) viene rimosso.

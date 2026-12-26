@@ -76,7 +76,7 @@ function kC(B,o){for(let i=0;i<o.n;i++){const u=Math.pow(Math.random(),o.e||1.8)
 const kS=(B,d)=>{const g=1/Math.tanh(d);for(let i=0;i<B.length;i++)B[i]=Math.tanh(B[i]*d)*g};
 /* finitura: s alza le frequenze sopra i ~600 Hz (gli altoparlanti dei telefoni non rendono i bassi: senza, i colpi sparirebbero), poi porta al picco voluto */
 const kFin=(B,pk,s)=>{let m=0;if(s){let l=0;const c=1-Math.exp(-6.2832*600/KSR);for(let i=0;i<B.length;i++){l+=(B[i]-l)*c;B[i]+=(B[i]-l)*s}for(let i=0;i<B.length;i++)m=Math.max(m,Math.abs(B[i]));for(let i=0;i<B.length;i++)B[i]=Math.tanh(B[i]/m*1.6);m=0}for(let i=0;i<B.length;i++)m=Math.max(m,Math.abs(B[i]));const g=m>0?pk/m:0,f=KSR*.012|0;for(let i=0;i<B.length;i++)B[i]*=g*(i>B.length-f?(B.length-i)/f:1)};
-const KSH={blaster:.9,blasterC:1.3,blasterH:1,fulmine:1.4,hit3:2.5,boomS:1.6,boomB:2.4,hurt:.9,hurtH:1.1,die3:.8};
+const KSH={ign:.8,boost:1.4,land:.6,blaster:.9,blasterC:1.3,blasterH:1,fulmine:1.4,hit3:2.5,boomS:1.6,boomB:2.4,hurt:.9,hurtH:1.1,die3:.8};
 /* RICETTE: [secondi, picco, compositore(B, variazione), priorita', riverbero] */
 const KR={
  /* BLASTER: schiocco morbido, corpo pieno che cade, botta bassa, sbuffo */
@@ -106,6 +106,13 @@ const KR={
  /* ROVER COLPITO: botta sorda, terra e pezzi pesanti; forte = piu' lunga e profonda */
  hurt:[.6,.9,(B,r)=>{kN(B,{d:.03,v:2,m:'l',f0:3600,f1:900,k:4});kO(B,{d:.24,f:300*r,f2:52,pc:7,v:.93,w:'t',k:4.5});kO(B,{d:.32,f:120*r,f2:38,pc:5,v:.81,k:4.5});kN(B,{d:.24,v:2.2,m:'l',f0:2400,f1:200,k:5});kP(B,{t:.012,v:1.2,r,p:[[290,.09,1],[610,.06,.7],[1150,.035,.4]]});kC(B,{t:.04,n:12,d:.32,v:.68,f0:380,f1:1700,l:.03});kS(B,2.4)},2,.05],
  hurtH:[1.1,.98,(B,r)=>{kN(B,{d:.05,v:2.28,m:'l',f0:4200,f1:800,k:4});kO(B,{d:.42,f:340*r,f2:40,pc:7,v:1.04,w:'t',k:4});kO(B,{d:.62,f:105*r,f2:27,pc:5,v:1.04,k:3.8});kN(B,{d:.5,v:2.47,m:'l',f0:3000,f1:130,k:4.5});kP(B,{t:.015,v:1.33,r:r*.85,p:[[250,.14,1],[540,.1,.8],[1050,.06,.5]]});kC(B,{t:.05,n:28,d:.7,v:.76,f0:300,f1:1600,l:.04});kN(B,{t:.1,d:.9,v:.57,m:'l',f0:460,f1:80,a:.06,k:3});kS(B,2.7)},2,.09],
+ /* MOTORE E RAZZI (5.3.0) */
+ skid:[.42,.5,(B,r)=>{kN(B,{d:.3,v:.9,m:'b',f0:900*r,f1:420,q:.7,a:.03,k:3.5});kC(B,{n:16,d:.3,v:.7,f0:380,f1:1900,l:.02,e:1.2})},0,.04],
+ ign:[1.5,.8,(B,r)=>{for(const t of[0,.07]){kP(B,{t,v:.5,r,p:[[300,.05,1],[720,.03,.6]]});kO(B,{t,d:.06,f:210,f2:90,v:.35,w:'t',k:5})}kN(B,{t:.1,d:.27,v:.5,m:'b',f0:2600,f1:1100,q:.8,a:.18,k:1.5});
+   kN(B,{t:.35,d:.7,v:2,m:'l',f0:3200,f1:260,a:.012,k:4});kO(B,{t:.35,d:.4,f:210*r,f2:48,pc:5,v:1,w:'t',k:4.5});kN(B,{t:.36,d:1.1,v:1,m:'b',f0:520,f1:300,q:.7,a:.04,k:2.6});kC(B,{t:.36,n:14,d:.4,v:.5,f0:500,f1:2200,l:.02});kS(B,1.7)},1,.12],
+ boost:[2.3,.97,(B,r)=>{kN(B,{d:.05,v:1.6,m:'l',f0:5200,f1:1800,k:3});kN(B,{d:1.1,v:2.4,m:'l',f0:5600,f1:300,a:.008,k:3.6});kO(B,{d:.8,f:190*r,f2:34,pc:5,v:1.3,w:'t',k:3.6});kO(B,{d:1.2,f:80,f2:30,v:1.1,k:3});kN(B,{t:.05,d:2.2,v:1.5,m:'b',f0:700,f1:260,q:.6,a:.06,k:2.4});kC(B,{t:.02,n:24,d:.8,v:.5,f0:380,f1:1900,l:.035});kS(B,2.2)},1,.2],
+ entry:[2.2,.9,(B)=>{kN(B,{d:2.2,v:1.5,m:'l',f0:260,f1:3600,a:1.35,k:.5});kN(B,{d:2.1,v:1.2,m:'b',f0:380,f1:1100,q:.6,a:1.2,k:.6});kO(B,{d:2.1,f:44,f2:70,v:.5,a:1.1,k:.6});for(let i=0;i<40;i++)kN(B,{t:.3+Math.sqrt(Math.random())*1.6,d:rnd(.01,.04),v:rnd(.3,1),m:'b',f0:rnd(500,2600),q:1,k:5});kS(B,1.5)},1,.1],
+ land:[1.1,.8,(B,r)=>{kN(B,{d:.26,v:1.2,m:'l',f0:1800,f1:200,k:4.5});kO(B,{d:.24,f:230*r,f2:50,v:.9,w:'t',k:4.5});kC(B,{t:.03,n:16,d:.4,v:.6,f0:400,f1:1900,l:.025});kN(B,{t:.16,d:.8,v:.6,m:'b',f0:1300,f1:420,q:.7,a:.1,k:3})},1,.08],
  /* STATI SUL ROVER: brucia, rallenta, acceca */
  stFire:[.9,.5,(B)=>{kN(B,{d:.3,v:.9,m:'b',f0:300,f1:1800,q:.8,a:.05,k:4});kN(B,{t:.06,d:.8,v:.5,m:'b',f0:2600,f1:900,q:.7,a:.05,k:3,g:.35});kC(B,{t:.05,n:30,d:.75,v:.7,f0:1600,f1:6000,l:.008,e:1.2})},2,.1],
  stSlow:[.9,.5,(B,r)=>{kO(B,{d:.26,f:230*r,f2:62,pc:3,v:.41,w:'t',k:3});kN(B,{d:.5,v:1.44,m:'l',f0:1500,f1:160,k:4});kC(B,{t:.03,n:20,d:.55,v:.9,f0:500,f1:1900,l:.03,e:1.2})},2,.1],
@@ -154,23 +161,35 @@ const L={};
 function loopOsc(type,f){const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start();return o}
 function loopNoise(){const s=ctx.createBufferSource();s.buffer=nBuf;s.loop=true;s.start();return s}
 function bq(type,f,q){const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q||1;return b}
+/* MOTORE DEL ROVER (5.3.0, richiesta utente: resti leggero come un soffio, ma diverso da fermo, in accelerata, in marcia e di lato).
+   Quattro strati, tutti di rumore o quasi: respiro (il soffio di prima, segue il suolo del pianeta), cingoli (giro di maglie composto una volta, gira piu' svelto con la
+   velocita'), motore elettrico (ronzio sordo sotto i 400 Hz, niente fischio), sforzo (aria che si apre solo quando accelera o cambia corsia).
+   Piu' leggero di prima: due oscillatori invece di quattro, parametri scritti ogni 3 fotogrammi */
+function trackBuf(){const n=KSR*1.2|0,B=new Float32Array(n),W=new Float32Array(n+KSR*.2|0),K=9;for(let i=0;i<K;i++){const t=(i+rnd(-.05,.05)+.08)/K*1.2,v=i%3?rnd(.55,.8):1;
+  kN(W,{t,d:.09,v:1.1*v,m:'b',f0:rnd(330,460),f1:210,q:1.1,a:.006,k:4.5});kN(W,{t:t+.012,d:.05,v:.5*v,m:'b',f0:rnd(900,1300),f1:600,q:.8,a:.004,k:5});kC(W,{t:t+.02,n:3,d:.07,v:.3*v,f0:700,f1:2300,l:.012})}
+ for(let i=0;i<W.length;i++)B[i%n]+=W[i];let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(B[i]));for(let i=0;i<n;i++)B[i]*=.8/m;const b=ctx.createBuffer(1,n,KSR);b.getChannelData(0).set(B);return b}
 function engineMake(){
- if(L.eng||!ready)return;const e={};
- e.o1=loopOsc('sawtooth',48);e.o2=loopOsc('square',72);e.o2.detune.value=9;e.lp=bq('lowpass',260,3);e.g=G(0,busS);
- e.o1.connect(e.lp);e.o2.connect(e.lp);e.lp.connect(e.g);
- e.n=loopNoise();e.bp=bq('bandpass',1500,.9);e.rg=G(0);e.am=G(0);e.lfo=loopOsc('square',10);e.lg=G(.5);
- e.n.connect(e.bp);e.bp.connect(e.am);e.lfo.connect(e.lg);e.lg.connect(e.am.gain);e.am.connect(e.rg);e.rg.connect(busS);
- e.wh=loopOsc('triangle',600);e.wg=G(0,busS);e.wh.connect(e.wg);
+ if(L.eng||!ready)return;const e={n:0,s:0,ac:0,lt:0,sk:0,off:1};e.out=G(1);if(ctx.createStereoPanner){e.pn=ctx.createStereoPanner();e.out.connect(e.pn);e.pn.connect(busS)}else e.out.connect(busS);
+ e.ns=loopNoise();e.bp=bq('bandpass',surf*.7,.55);e.bg=G(0,e.out);e.ns.connect(e.bp);e.bp.connect(e.bg);/* respiro */
+ e.ap=bq('bandpass',600,.7);e.ag=G(0,e.out);e.ns.connect(e.ap);e.ap.connect(e.ag);/* sforzo */
+ e.tr=ctx.createBufferSource();e.tr.buffer=trackBuf();e.tr.loop=true;e.tr.playbackRate.value=.5;e.tr.start();e.tl=bq('lowpass',1500,.5);e.tg=G(0,e.out);e.tr.connect(e.tl);e.tl.connect(e.tg);/* cingoli */
+ e.o=loopOsc('triangle',90);e.hl=bq('lowpass',300,.6);e.hg=G(0,e.out);e.o.connect(e.hl);e.hl.connect(e.hg);/* motore */
+ e.lf=loopOsc('sine',6.5);e.lg=G(0);e.lf.connect(e.lg);e.lg.connect(e.hg.gain);/* il minimo che pulsa piano */
  L.eng=e;
 }
 let surf=1500;
-function surface(k){surf={dust:1500,snow:2600,spore:900,ember:700,spark:2000}[k]||1500;if(L.eng)L.eng.bp.frequency.setTargetAtTime(surf,ctx.currentTime,.2)}
+function surface(k){surf={dust:1500,snow:2400,spore:950,ember:800,spark:1900}[k]||1500}
+/* speed m/s, rev 0..1 (via!), on, lat velocita' di lato con segno (- sinistra) */
 function engine(speed,rev,on,lat){
- if(!ready)return;engineMake();const e=L.eng,t=ctx.currentTime,k=on?1:0;
- const f=40+speed*4.2+rev*38;e.o1.frequency.setTargetAtTime(f,t,.08);e.o2.frequency.setTargetAtTime(f*1.5,t,.08);
- e.lp.frequency.setTargetAtTime(180+speed*55+rev*900,t,.08);e.g.gain.setTargetAtTime(k*(.035+rev*.05+speed*.0015),t,.1);
- e.lfo.frequency.setTargetAtTime(3+speed*2.4+rev*22,t,.1);e.rg.gain.setTargetAtTime(k*(speed>.3||rev>0?.028+speed*.002+rev*.03:0),t,.1);
- e.wh.frequency.setTargetAtTime(500+speed*70,t,.1);e.wg.gain.setTargetAtTime(k*Math.min(.012,lat*.0025),t,.05);
+ if(!ready)return;engineMake();const e=L.eng;if(!on&&e.off)return;const d=speed-e.s;e.s=speed;e.ac+=(Math.max(-1,Math.min(1.4,d*9+rev*.9))-e.ac)*.07;const al=Math.min(1,Math.abs(lat)/9);e.lt+=(al-e.lt)*.3;
+ /* appena parte uno spostamento deciso: ghiaia smossa sotto i cingoli */
+ if(al>.42&&!e.sk){e.sk=1;if(on)kPlay('skid',{v:.34+al*.2,x:lat>0?2.4:-2.4,r:rnd(.9,1.12)})}else if(al<.16)e.sk=0;
+ if(e.n++%3&&on)return;e.off=!on;const t=ctx.currentTime,k=on?1:0,v=Math.min(1.7,speed/8),mv=Math.min(1,speed/1.5),up=Math.max(0,e.ac),lt=e.lt,p=(q,x,c)=>q.setTargetAtTime(x,t,c);
+ p(e.bp.frequency,surf*(.5+.32*v+.12*lt),.12);p(e.bg.gain,k*(.03+.085*mv*(.6+.4*v)),.14);
+ p(e.ap.frequency,420+900*up+500*lt+160*v,.09);p(e.ag.gain,k*(.2*up+.13*lt*mv),.07);
+ p(e.tr.playbackRate,.45+.62*v+.12*lt,.12);p(e.tl.frequency,1000+900*v+700*lt,.12);p(e.tg.gain,k*mv*(.13+.07*v+.06*lt),.1);
+ p(e.o.frequency,72+46*v+70*up+24*lt,.13);p(e.hl.frequency,240+160*v+420*up,.12);p(e.hg.gain,k*(.034+.006*mv+.03*up),.12);p(e.lg.gain,k*.015*(1-mv),.2);
+ if(e.pn)p(e.pn.pan,Math.max(-.35,Math.min(.35,lat*.035)),.08);
 }
 let snowT=0;
 const AMB={
@@ -216,6 +235,15 @@ function ambTick(){
  else{ambNext=t+rnd(2,5);T({type:'sine',f:mf(rnd(70,90)|0),d:2,v:.01,a:.4,bus:'a',rev:.8,pan:rnd(-1,1),vib:[3,8]})}
 }
 const rint=(a,b)=>Math.floor(rnd(a,b+1));
+/* RAZZI DEL ROVER (5.3.0): un solo suono continuo dall'accensione sulla strada all'arrivo sul pianeta dopo. level 0..1.2 potenza, air 1 = nell'aria (soffio pieno),
+   0 = nello spazio (resta solo la vibrazione dello scafo). Tutto rumore piu' un sub: niente note */
+function rocket(level,air){if(!ready||!level&&!L.rk)return;if(!L.rk){const e={n:loopNoise(),lo:bq('lowpass',300,.6),lg:G(0,busS),hi:bq('bandpass',1500,.45),hg:G(0,busS),mid:bq('bandpass',420,.8),mg:G(0,busS),fl:loopNoise(),fp:bq('lowpass',9,.5),fg:G(1.6),o:loopOsc('sine',41),og:G(0,busS)};
+  e.n.connect(e.lo);e.lo.connect(e.lg);e.n.connect(e.hi);e.hi.connect(e.hg);e.n.connect(e.mid);e.mid.connect(e.mg);e.fl.connect(e.fp);e.fp.connect(e.fg);e.fg.connect(e.mg.gain);e.fg.connect(e.lg.gain);e.o.connect(e.og);L.rk=e}
+ level*=.8;const e=L.rk;if(!level){if(!e.on)return;e.on=0}else e.on=1;const t=ctx.currentTime,p=(q,x,c)=>q.setTargetAtTime(x,t,c),a=air==null?1:air;
+ p(e.lo.frequency,140+level*(260+520*a),.1);p(e.lg.gain,level*(.3+.1*a),level?.09:.25);p(e.mid.frequency,300+level*240*(.5+.5*a),.1);p(e.mg.gain,level*(.1+.16*a),level?.09:.25);
+ p(e.hi.frequency,1100+level*900,.12);p(e.hg.gain,level*a*.085,level?.1:.3);p(e.og.gain,level*.12,level?.1:.25);p(e.fg.gain,Math.min(1,level)*.9,.1)}
+/* momenti dei razzi: 'ign' ugelli e accensione (la vampata e' 0,35 s dopo), 'boost' spinta, 'entry' ingresso nell'aria, 'land' arrivo */
+function rocketAt(k,t){kPlay(k,{v:k==='land'?.8:.85,t:t||0,pr:1});if(k==='boost')duck(.8,.2)}
 function thruster(level){
  if(!ready)return;if(!L.thr){const n=loopNoise(),f=bq('lowpass',300,1),g=G(0,busS),o=loopOsc('sawtooth',55),og=G(.25);o.connect(og);og.connect(f);n.connect(f);f.connect(g);L.thr={n,f,g,o}}
  const t=ctx.currentTime;L.thr.f.frequency.setTargetAtTime(200+level*1400,t,.1);L.thr.g.gain.setTargetAtTime(level*.09,t,.1);L.thr.o.frequency.setTargetAtTime(45+level*30,t,.1);
@@ -224,7 +252,7 @@ function charge(level){
  if(!ready)return;if(!L.chg){const o=loopOsc('triangle',400),o2=loopOsc('square',403),f=bq('lowpass',2000,2),g=G(0,busS);o.connect(f);const g2=G(.25);o2.connect(g2);g2.connect(f);f.connect(g);L.chg={o,o2,g}}
  const t=ctx.currentTime;L.chg.o.frequency.setTargetAtTime(380+level*1500,t,.03);L.chg.o2.frequency.setTargetAtTime(383+level*1500,t,.03);L.chg.g.gain.setTargetAtTime(level>0?.004+level*level*.03:0,t,.03);
 }
-function silenceLoops(){if(!ready)return;engine(0,0,false,0);thruster(0);charge(0)}
+function silenceLoops(){if(!ready)return;engine(0,0,false,0);thruster(0);charge(0);rocket(0)}
 
 /* ---------- colonne sonore procedurali: un tema per pianeta (intro/corsa/arena) + bazar del mercante ---------- */
 const SCALES={dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],min:[0,2,3,5,7,8,10],phr:[0,1,3,5,7,8,10],mix:[0,2,4,5,7,9,10],hmin:[0,2,3,5,7,8,11],minp:[0,3,5,7,10]};
@@ -811,8 +839,7 @@ const ARS={
  vsOpen(p){if(!ok('vso',600))return;[0,5,10,15].forEach((s,i)=>MT({t:i*.07,f:mf(79+s),d:.9,v:.02,pan:p,rev:.7}));T({type:'sine',f:mf(43),f2:mf(31),d:1.2,v:.1})},
  vsStars(p){tinkle(16,.5,p,.02);FM({t:.02,f:880,f2:2200,d:.4,v:.04,ratio:2.01,idx:6,pan:p,rev:.5});N({d:.35,v:.15,q:['highpass',3000],pan:p})},
  /* mappa stellare: il rover accende i getti e vola fino al pianeta, poi entra in atmosfera */
- gxGo(p,d){d=d||3.6;N({d:.5,v:.12,q:['lowpass',900,200],dst:true});T({type:'sawtooth',f:55,f2:150,d:d*.8,v:.06,a:.3,q:['lowpass',700,2400],dst:true});N({t:.3,d:d*.7,v:.045,a:d*.5,q:['bandpass',600,3500,1.4]});T({type:'sine',f:110,f2:440,d:d*.75,v:.05,a:.4,vib:[7,6]});[0,7,12].forEach((s,i)=>T({t:.2+i*.15,type:'triangle',f:mf(55+s),d:1.6,v:.025,a:.3,rev:.7}))},
- gxEntry(p){N({d:1.1,v:.2,a:.15,q:['lowpass',1400,120],dst:true,rev:.4});T({type:'sine',f:80,f2:30,d:1,v:.35});N({t:.05,d:.6,v:.04,q:['highpass',3000],rev:.5})},
+ gxEntry(){rocketAt('entry')},
  /* ingresso cinematico di Numen */
  vsCall(p,d){d=d||2.3;/* il cielo chiama: un coro che si gonfia a semitoni per tutta la durata e un vetro che sale (il battito e' a parte: vsBeat, a tempo con la stella) */
   [0,1,7,12,13].forEach((s,i)=>T({t:i*d*.14,type:'triangle',f:mf(50+s),f2:mf(50+s)*1.012,d:d+.5-i*d*.1,v:.024,a:d*.7,vib:[3.2+i*.4,mf(50+s)*.012],q:['lowpass',900,2600],rev:.9}));
@@ -994,7 +1021,7 @@ function homeSound(k,arg){
 
 /* ---------- effetti ---------- */
 const S={
- overTheme,init,engine,surface,ambience,ambTick,thruster,charge,silenceLoops,music,musTick,musFilter,home:homeSound,homeMix,
+ overTheme,init,engine,surface,ambience,ambTick,thruster,rocket,rocketAt,charge,silenceLoops,music,musTick,musFilter,home:homeSound,homeMix,
  get ready(){return ready},
  _ctx(){return ctx},
  /* m,s: volumi 0..1 (true/false valgono 1/0) */
@@ -1087,7 +1114,7 @@ const S={
  land(x,z){const v=att(z);T({type:'sine',f:90,f2:32,d:.32,v:.25*v});N({d:.22,v:.12*v,q:['lowpass',700],pan:P(x)})},
  jam(){T({type:'square',f:140,f2:90,d:.06,v:.05});N({d:.04,v:.08,q:['highpass',3000]});N({t:.07,d:.05,v:.05,q:['bandpass',1200,0,4]});MT({t:.02,f:900,d:.12,v:.02,rat:[1,2.2]});N({t:.1,d:.35,v:.03,a:.05,q:['highpass',2000,600]})},
  breakW(){tinkle(10,.8,0,.015);N({d:.5,v:.25,q:['bandpass',1800,500,1.2],dst:true});T({type:'sawtooth',f:320,f2:55,d:.45,v:.1,dst:true});[0,.09,.21].forEach((t,i)=>T({t,type:'triangle',f:rnd(1200,2200),d:.25,v:.04,rev:.3}))},
- tread(){if(!ok('tr',140))return;N({d:.12,v:.04,q:['bandpass',2600,0,5]})},
+ tread(){/* 5.3.0: lo spostamento di lato lo racconta engine() (skid) */},
  backfire(){T({type:'sine',f:140,f2:45,d:.12,v:.15});N({d:.06,v:.12,q:['lowpass',1500],dst:true})},
  select(i){T({type:'square',f:mf(72+i*2),d:.04,v:.03,q:['lowpass',4000]});N({t:.03,d:.05,v:.06,q:['bandpass',1800,0,3]});T({t:.06,type:'triangle',f:mf(84+i*2),d:.08,v:.03})},
  ui(){T({type:'square',f:1180,d:.03,v:.02,q:['lowpass',5000]})},
@@ -1100,7 +1127,7 @@ const S={
  blip(){if(!ok('bl',45))return;T({type:'square',f:rnd(380,760),d:.045,v:.04,q:['bandpass',rnd(900,2200),0,2]})},
  /* conto alla rovescia: gocce morbide e basse di volume (richiesta utente) */
  count(n){T({type:'sine',f:n?mf(67+(3-n)*2):mf(74),d:n?.11:.32,v:n?.016:.02,a:.012,q:['lowpass',1400],rev:.25});if(!n)T({type:'sine',f:mf(81),d:.36,v:.009,a:.03,q:['lowpass',1600],rev:.35})},
- rev(){T({type:'sawtooth',f:60,f2:180,d:.45,v:.05,q:['lowpass',900,2500]})},
+ rev(){/* si rimette in moto: soffio che si apre, senza tromba */N({d:.5,v:.07,a:.09,q:['bandpass',380,1150,.8]});T({type:'triangle',f:72,f2:150,d:.42,a:.05,v:.06,q:['lowpass',420,800]})},
  gate(){tinkle(6,.4,.6,.014);T({type:'sine',f:300,f2:1800,d:.4,v:.05,rev:.4});N({d:.3,v:.05,q:['bandpass',800,5000,3]});T({t:.1,type:'square',f:mf(84),d:.2,v:.02,rev:.3})},
  branch(){N({d:.9,v:.1,a:.2,q:['bandpass',300,4000,1.5],rev:.4});[0,4,7,11].forEach((s,i)=>T({t:.1+i*.07,type:'triangle',f:mf(76+s),d:.5,v:.03,rev:.5}))},
  arena(){T({type:'sawtooth',f:440,d:.9,v:.05,vib:[2.2,120],q:['lowpass',2500]});T({type:'sine',f:55,f2:40,d:1.6,v:.25,rev:.5});N({d:1.4,v:.07,q:['highpass',3000],rev:.5})},
@@ -1113,7 +1140,7 @@ const S={
  planet(){T({type:'sine',f:mf(64),f2:mf(76),d:.4,v:.04,rev:.4})},
  shipLand(){S.hiss();[0,.1,.2,.3].forEach(t=>MT({t:t+.05,f:rnd(200,300),d:.25,v:.02,rat:[1,2.4]}));T({type:'sine',f:80,f2:28,d:.6,v:.3});N({d:.5,v:.18,q:['lowpass',900,150],rev:.3});T({t:.25,type:'triangle',f:mf(76),d:.2,v:.03});T({t:.35,type:'triangle',f:mf(83),d:.3,v:.03,rev:.3})},
  mercHappy(){[0,7,12].forEach((s,i)=>T({t:i*.05,type:'square',f:mf(84+s),d:.1,v:.02,q:['bandpass',1800,0,1.5]}))},
- intro(){T({type:'sawtooth',f:110,f2:440,d:.7,v:.04,q:['lowpass',600,4000],rev:.3});N({d:.6,v:.05,q:['bandpass',600,3000,2]})},
+ intro(){kPlay('land',{v:.8})},
  drone(i){T({type:'sine',f:500+i*80,f2:1400,d:.25,v:.03,rev:.2});N({d:.2,v:.04,q:['bandpass',1500,4000,3]})},
  over(){[7,4,0,-5].forEach((s,i)=>T({t:i*.22,type:'triangle',f:mf(69+s),d:.5,v:.05,rev:.4,dl:.2}))},
  record(){[0,4,7,12].forEach((s,i)=>T({t:.9+i*.1,type:'square',f:mf(79+s),d:.3,v:.03,rev:.3}))},

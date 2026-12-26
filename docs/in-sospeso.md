@@ -1,4 +1,4 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 5.2.1)
+# Lavoro in sospeso (26 dicembre 2026, versione 5.3.0)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Boss rifatti (26 dicembre 2026)
@@ -14,6 +14,7 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - L'utente vuole critiche oggettive e domande da studio spiegate in parole semplici.
 
 ## Domande aperte all'utente
+- Motore, razzi e decollo della 5.3.0: vanno bene? Il decollo anche per TORNA ALL'HANGAR (idea di Claude)?
 - Com'e' andata la prova della 5.1.0 sul telefono (fluidita', calore, pixel)?
 - Cosa fa tornare il giocatore: corsa del giorno o missioni brevi?
 - **Corsa del giorno** (`docs/idee.md`) e **App Store** (bundle id, contatto): "ci pensiamo poi".

@@ -2,6 +2,11 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Motore del rover e razzi, 5.3.0 (26 dicembre 2026, richiesta utente: il soffio piace, resti leggero, ma si senta la differenza fra fermo, accelerata, marcia e lato)
+- `engine(speed,rev,on,lat)` (lat ora ha il segno): respiro (soffio, dipende dal suolo), cingoli (giro di maglie composto una volta, `trackBuf`, piu' svelto con la velocita'), ronzio sordo sotto i 400 Hz che al minimo pulsa piano, sforzo (aria che si apre in accelerata e di lato). Cambio di corsia deciso: ghiaia (`skid`) dal lato giusto. Parametri scritti ogni 3 fotogrammi, un oscillatore di suono invece di tre.
+- `rocket(level,air)`: suono continuo dei razzi dal decollo all'arrivo. `air` 1 = nell'aria, 0 = nello spazio (solo lo scafo). `rocketAt('ign'|'boost'|'entry')` per i momenti, `land` all'arrivo. Tolte le note della vecchia partenza (`gxGo`, `home('launch')`).
+- Prova: `tools/rev/motore.py [audio.js]` (fasi del motore; `R=1` razzi), `VOLO=1 SEC=22 tools/rev/registra.py` (viaggio intero).
+
 ## Impatti sordi, mai campane, 5.2.1 (26 dicembre 2026, richiesta utente: "sembra una lattina vuota", "quando vengo colpito sembra il suono di una campana"; prevale sulla sezione sotto)
 - Negli impatti MAI toni puri che restano a vibrare ne' modulazione stonata: `kM` tolto, al suo posto `kP` (rumore stretto che si spegne subito) piu' un corpo che cade tra 600 e 100 Hz.
 - `MT` (vecchi suoni di lamiera) sotto i 2 kHz e senza grande eco diventa da solo una botta sorda; restano intonati musica, menu, vetro e ghiaccio acuti, rintocchi lontani dei boss. `tinkle` e' ghiaia, tranne su Manes e Augura. Tolto il tintinnio dei bossoli, `anvil` della musica e' un colpo di legno.

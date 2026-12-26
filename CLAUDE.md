@@ -75,8 +75,8 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_sign.js` | 3.0.0: attacchi unici dei boss, tetto morbido al danno |
 | `src/src_ferrox.js` | 3.2.0: i cinque nemici standard di Ferrox (insetti di rottami) |
 | `src/src_nivalis.js` | 3.8.0: i cinque nemici standard di Nivalis (statue risvegliate) |
-| `src/src_viridia.js` | 3.9.0: i nove nemici di Viridia (tribu' delle maschere di legno), comprese le creature speciali |
-| `src/src_pyros.js` | 3.10.0: gli otto nemici di Pyros (demoni di cenere), comprese le creature speciali |
+| `src/src_viridia.js` | 3.9.0: i nove nemici di Viridia (tribu' delle maschere di legno) |
+| `src/src_pyros.js` | 3.10.0: gli otto nemici di Pyros (demoni di cenere) |
 | `src/src_umbra.js` | 3.11.0: gli otto nemici di Umbra (occhi e anelli), comprese le creature speciali |
 | `src/src_candore.js` | 4.10.0: Candore, boss di Manes: pose delle lastre, attacchi, morte |
 | `src/src_dilago.js` | 4.3.0: Dilago, boss di Persona: corpo, mosse, morte |
@@ -85,10 +85,11 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_style.js` | 3.15.0: sei oggetti che cambiano il modo di giocare (scatto, scia, sfioro, carica, ancora, sangue), regole di patto oscuro e santuario |
 | `src/src_story.js` | 4.5.0: animazione d'inizio nell'hangar, finale, chi passa fuori dall'oblo' |
 | `src/src_feel.js` | Colpi e bivi delle armi |
+| `src/src_depart.js` | Decollo dopo il boss |
 | `src/src_models.js` | Modelli generati da `tools/blender/armi.py` |
 | `src/src_lang.js` | Versione inglese di tutti i dati e delle battute di Zarko (`LGEN`), `applyLang`, `setLang` |
 
-`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `FL` (colpi e bivi), `MD` (modelli), `CD` (Deriva), `DL` (Dilago) e `CN` (Candore). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
+`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `FL` (colpi e bivi), `MD` (modelli), `DP` (decollo), `CD` (Deriva), `DL` (Dilago) e `CN` (Candore). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
 
 **Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
 
@@ -139,6 +140,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `bash tools/artifact.sh`, poi `index.html`, `game.js`, `es.js`, `audio.js` (e `three.min.js`, `sw.js` se cambiati) da `/home/claude/art` (5 pianeti aperti SOLO li', scelta utente; repo senza `DEV_*`). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 26 DICEMBRE 2026: versione 5.2.1 (three.js 188, 64 colori) su `main` e nell'artifact; la corsa unica 4.0.0 sta nel ramo `corsa-unica`. Prossimi lavori e documento di design: `docs/in-sospeso.md`.
+- STATO AL 26 DICEMBRE 2026: versione 5.3.0 (three.js 188, 64 colori) su `main` e nell'artifact; la corsa unica 4.0.0 sta nel ramo `corsa-unica`. Prossimi lavori e documento di design: `docs/in-sospeso.md`.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).

@@ -457,6 +457,12 @@ RGC.push(
  {a:'travaso',b:'nocciolo',n:['Effetto domino','Domino Effect'],d:['il danno in eccesso passa a tre nemici','leftover damage passes to three enemies']},
 );
 /*PI_DATA_END*/
+/*DP_DATA*/
+/* DECOLLO DALLA STRADA (5.3.0, richiesta utente): battuto il boss, VAI SU <pianeta> chiude il menu e il rover riparte da dov'e': avanza, accende i razzi, si stacca da terra,
+   sale nel cielo e passa SENZA stacco al volo sulla mappa (gxLaunch(1), che salta l'accensione). Prima si vedevano l'hangar e la mappa in mezzo.
+   Tempi in secondi: G razzi che si accendono, B spinta (si stacca), E fine (passaggio allo spazio). Un tocco dopo 1 s salta alla salita */
+const DPT={G:1.75,B:2.75,E:5};
+/*DP_DATA_END*/
 /*ST_DATA*/
 /* STORIA (4.5.0, richieste utente): animazione d'inizio (quattro inquadrature, avanti solo al tocco) e animazione finale. Testi: [secondo (solo finale), IT, EN] */
 const STL=[
@@ -638,7 +644,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='5.2.1 · 2026-12-26';
+const VERSION='5.3.0 · 2026-12-26';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2087,7 +2093,7 @@ const TKS=[{c:0x4a2410,a:.55,l:2.4},{c:0x5d84aa,a:.6,l:3},{c:0x231c0c,a:.62,l:2.
 const tks=[];let tkD=0,tkS=TKS[0];const tkC=new THREE.Color();
 function tkPlanet(i){tkS=TKS[i]||TKS[0];TKmat.blending=tkS.add?THREE.AdditiveBlending:THREE.NormalBlending;TKmat.opacity=tkS.a;TKmat.needsUpdate=true;tks.length=0;TK.count=0}
 function tkUpd(dt,S){
- if(R.g.visible&&S>.5&&state==='play'){tkD+=S*dt;const yaw=Math.atan2(-R.vx,S);while(tkD>=.25){tkD-=.25;for(const s of[-1,1]){if(tks.length>=240)tks.shift();tks.push({x:R.x+s*.52,z:.5+tkD,yaw,t:0})}}}
+ if(R.g.visible&&S>.5&&(state==='play'||state==='dep'&&DP.y<.05)){tkD+=S*dt;const yaw=Math.atan2(-R.vx,S);while(tkD>=.25){tkD-=.25;for(const s of[-1,1]){if(tks.length>=240)tks.shift();tks.push({x:R.x+s*.52,z:.5+tkD,yaw,t:0})}}}
  let n=0;for(let i=0;i<tks.length;i++){const k=tks[i];k.t+=dt;k.z+=S*dt;const u=k.t/tkS.l;if(u>=1||k.z>9)continue;
   dummy.position.set(k.x,.03,k.z);dummy.rotation.set(0,k.yaw,0);dummy.scale.set(.34*(u<.7?1:1-(u-.7)/.3),1,.25);dummy.updateMatrix();TK.setMatrixAt(n,dummy.matrix);
   tkC.setHex(tkS.c);if(tkS.add)tkC.multiplyScalar(1-u);TK.setColorAt(n,tkC);tks[n++]=k}
@@ -3951,6 +3957,7 @@ function camGoal(){
   /* bancone in vista (piano, cassa, cocktail, vassoio); con un oggetto scelto la camera si avvicina al vassoio (ZS.fk) */
   const f=E.ioC(clamp(ZS.fk||0,0,1)),sx=shopM.position.x,sz=shopM.position.z;gP.set(sx+.3+.3*f,7-.6*f,sz+9.7-1.3*f);gL.set(sx+.3+.36*f,.55+.15*f,sz);return (a<.8?45:40)-3*f}gP.set(0,d*.42,-4+d*.25);gL.set(0,-3.2,-21);return fov}
  if(camMode==='pick'){const c=window.__pc;if(c){gP.set(c[0],c[1],c[2]);gL.set(c[3],c[4],c[5]);return c[6]}const k=RG.kind==='bivio';gP.set(0,k?4.3:4.4,k?4.6:2.2);gL.set(0,k?-1.2:-1.3,-8);return a<.8?52:44}
+ if(camMode==='dep')return depCam();
  if(camMode==='death'){gP.set(R.x*.6,d*.35,d*.42);gL.set(R.x,.4,-1);return fov-6}
  /* boss asceso: la camera alza un po' lo sguardo e allarga il campo, cosi' l'aureola sopra la testa resta sotto la barra del boss */CAMI=damp(CAMI,AR.boss&&AR.boss.bs&&AR.boss.bs.imp&&!AR.boss.dead?1:0,1.5,1/60);
  /* E4: camera un po' piu' vicina e sguardo piu' avanti: nemici lontani piu' grandi */gP.set(R.x*.12,d*.57,d*.76+.5);gL.set(R.x*.1,CAMI*1.5,-9.6-CAMI*3);if(PB.on)pbCam();const f0=fov+(S-8)*.35+(branchT>0?3:0)+CAMI*6;
@@ -5036,7 +5043,7 @@ function esStep(s,dt){const f=s.def;s.t+=dt;
  return s.z>6||s.z<-70||Math.abs(s.x)>9}
 function shadowsPass(){
  rgN=0;wnN=0;
- if(R.g.visible&&state!=='menu'&&state!=='intro'){ring(R.x,0,.95,0x00e5ff);ring(R.x,0,.62+.06*Math.sin(T*6),0x00e5ff)}
+ if(R.g.visible&&state!=='menu'&&state!=='intro'&&state!=='dep'){ring(R.x,0,.95,0x00e5ff);ring(R.x,0,.62+.06*Math.sin(T*6),0x00e5ff)}
  for(const e of enemies){if(e.dead||e.z>3||e.z<-44||!e.m.visible||AR.cin&&e.d.boss)continue;const d=e.d,k=Math.min(1,e.m.scale.x);
   if(d.crate){ring(e.x,e.z,d.r*1.3*k,e.type==='rare'?0xff00d8:0x8a8a8a);continue}
   const danger=!dying&&!d.boss&&e.z>-16&&e.z<.5&&Math.abs(e.x-R.x)<d.r+.55&&(state==='play');
@@ -5049,7 +5056,7 @@ function shadowsPass(){
  for(const z of EZ)if(z.t>.1)ring(z.x,z.z,z.r*.92*(1+.04*Math.sin(T*8)),0xff2a2a);
  arRings();
  RNG.count=rgN;RNG.instanceMatrix.needsUpdate=true;if(RNG.instanceColor)RNG.instanceColor.needsUpdate=true;WARN.count=wnN;WARN.instanceMatrix.needsUpdate=true;
- if(R.g.visible&&state!=='menu')shadow(R.x,0,.85,R.y);
+ if(R.g.visible&&state!=='menu')shadow(R.x,0,.85,R.y+(state==='dep'?DP.y:0));
  for(const e of enemies)if(!e.dead&&e.m.visible)shadow(e.x,e.z,e.d.r*1.25*Math.min(1,e.m.scale.x),e.y+e.drop);
  for(const s of shots)if(s.mort)shadow(s.x,s.z,.35,s.y);
  for(const s of eshots)shadow(s.x,s.z,s.ex?.3:.22,s.y);
@@ -5935,7 +5942,7 @@ function gxRig(){if(GX.wr)return GX.wr;const A=(c,o)=>new THREE.MeshBasicMateria
  GX.sc.add(X.tr,X.ring);X.tr.visible=X.ring.visible=false;return GX.wr=X}
 /* camera in orbita attorno al rover: a = angolo dal muso (0) verso il lato, d distanza, y altezza */
 function gxOrb(p,f,a,d,y){const X=GX.wr;X.t3.set(f.z,0,-f.x).normalize();GX.gp.copy(p).addScaledVector(f,Math.cos(a)*d).addScaledVector(X.t3,Math.sin(a)*d).y+=y}
-function gxLaunch(){const i=GX.f;if(i>=SV.planets||GX.warp)return;audio();if(GX.ov){gxOv(false,true);GX.ovk=0;GX.ps=1;GX.pl.forEach((o,k)=>o.S.scale.setScalar(GXS[k]));if(GX.cam.view&&GX.cam.view.enabled)GX.cam.clearViewOffset()}SND.home('launch');if(SV.planet!==i){SV.planet=i;save()}
+function gxLaunch(go){const i=GX.f;if(i>=SV.planets||GX.warp)return;audio();if(GX.ov){gxOv(false,true);GX.ovk=0;GX.ps=1;GX.pl.forEach((o,k)=>o.S.scale.setScalar(GXS[k]));if(GX.cam.view&&GX.cam.view.enabled)GX.cam.clearViewOffset()}if(SV.planet!==i){SV.planet=i;save()}
  const X=gxRig(),P=GX.pl[i].S.position,r=GXS[i],here=gxHere(),W={t:0,T:GXW.T,i,A:new THREE.Vector3(),B:new THREE.Vector3(),C:new THREE.Vector3(),P:P.clone(),r,q:new THREE.Vector3(),ent:0,pun:0,roll:0,sh:0,fov:52,crd:0};
  /* il rover vero (armatura e arma comprese), fuori dal batcher; getti e scudo riusati */
  if(GX.rv)GX.sc.remove(GX.rv);const nb=here!==i&&SV.kw&&SV.kw.pl!==i&&WEAPONS[SV.kw.id]?gxNube(X,i):null,wm0=nb&&R.wm;if(wm0)R.bar.remove(wm0);const rv=new THREE.Group(),body=gxClone(R.g);if(wm0){R.bar.add(wm0);for(const w of nb.wp)GX.cb.add(w)}body.position.set(0,0,0);body.rotation.set(0,0,0);rv.add(body);
@@ -5950,7 +5957,8 @@ function gxLaunch(){const i=GX.f;if(i>=SV.planets||GX.warp)return;audio();if(GX.
  for(let k=0;k<X.N;k++)X.h.set([W.A.x,W.A.y,W.A.z],k*3);X.tr.visible=true;X.ring.visible=false;
  /* camera: stacco netto di tre quarti davanti al rover (non attraversa il pianeta di partenza) */gxOrb(W.A,X.hf,.75,1.25,.2);GX.gl.copy(W.A);GX.k=4;GX.cp.copy(GX.gp);GX.cl.copy(GX.gl);GX.cam.fov=44;
  const P_=PLANETS[i];ui('gxCard').innerHTML=`<small>${$t('ROTTA','COURSE')} · RA-11</small><b>${P_.name.toUpperCase()}</b><span>${$t('Pianeta','Planet')} ${i+1}</span>`;ui('gxCard').className='';
- GX.warp=W;state='warp';show(null);cinOn(true);SND.ar('gxGo',0,W.T+(nb?GXN.len:0))}
+ GX.warp=W;state='warp';show(null);cinOn(true);W.gn=go?1:0;
+ if(go){/* si arriva dal decollo sulla strada: gia' in spinta, camera alle spalle, stessa inquadratura */W.r=GXW.P1;GX.u.copy(W.A).sub(f);rv.lookAt(GX.u);X.qb.copy(rv.quaternion);W.fov=72;GX.cam.fov=70;GX.gp.copy(W.A).addScaledVector(f,-1.05).y+=.34;GX.cp.copy(GX.gp);GX.gl.copy(W.A).addScaledVector(f,2.2);GX.cl.copy(GX.gl)}else SND.rocketAt('ign')}
 /* ===== NUBE (3.12.0, richiesta utente): lasciando un pianeta vinto per un altro, a meta' volo il rover entra in una nube spaziale e perde tutto:
    gli oggetti si staccano uno alla volta, le essenze scivolano via, l'arma si smonta fino al Lv.1. Nessuna scritta, non si salta.
    Dati in SV.kw (scritti alla vittoria): id e l = arma e livello, it = oggetti, co = essenze, pl = pianeta lasciato, to = arrivo (letto da startRun). */
@@ -6018,7 +6026,7 @@ function gxWarp(rdt){const W=GX.warp,rv=GX.rv,X=GX.wr;W.r=window.__gxT!=null?win
   a[k*6]=px+sx*w;a[k*6+1]=py+sy*w;a[k*6+2]=pz+sz*w;a[k*6+3]=px-sx*w;a[k*6+4]=py-sy*w;a[k*6+5]=pz-sz*w}
  X.tr.geometry.attributes.position.needsUpdate=true;
  /* spinta: onda d'urto perpendicolare alla rotta, piccolo lampo, scossa e campo visivo che si apre */
- if(t>=P1&&!W.pun){W.pun=1;for(let k=0;k<X.N;k++)X.h.set([pos.x,pos.y,pos.z],k*3);X.ring.visible=true;X.ring.position.copy(pos);X.ring.lookAt(X.t3.copy(pos).add(fwd));flashScreen('#9fefff',.25,.25);W.sh=.06;if(SND.home)SND.home('toggle',true);HAPT.play([18,30,8])}
+ if(t>=P1&&!W.pun){W.pun=1;for(let k=0;k<X.N;k++)X.h.set([pos.x,pos.y,pos.z],k*3);X.ring.visible=true;X.ring.position.copy(pos);X.ring.lookAt(X.t3.copy(pos).add(fwd));flashScreen('#9fefff',.25,.25);W.sh=.06;if(!W.gn)SND.rocketAt('boost');HAPT.play([18,30,8])}
  if(X.ring.visible){const k=(t-P1)/.6;if(k>=1)X.ring.visible=false;else{X.ring.scale.setScalar(.05+E.outC(k)*.55);X.ring.material.opacity=(1-k)*.9}}
  W.sh=Math.max(t>=P4?.05*E.inC(Math.min(1,(t-P4)/(W.T-P4)))+.01:0,W.sh-rdt*.12);
  /* campo visivo: chiuso sul rover all'accensione, aperto in crociera, ancora piu' aperto nel tuffo */
@@ -6031,6 +6039,8 @@ function gxWarp(rdt){const W=GX.warp,rv=GX.rv,X=GX.wr;W.r=window.__gxT!=null?win
   GX.gp.copy(pos).addScaledVector(fwd,-1.05-.45*k).addScaledVector(sd,.15*k).y+=.34+.3*k;GX.gl.copy(pos).lerp(W.P,.1+.06*k);GX.k=6}
  else{/* tuffo: dietro e di lato, quasi in piano, per non guardare il dorso illuminato */GX.gp.copy(pos).addScaledVector(fwd,-1.1).addScaledVector(X.t3.set(fwd.z,0,-fwd.x).normalize(),.16).y+=.04;GX.gl.copy(pos).lerp(W.P,.22);GX.k=12}
  if(W.nb)gxNubeTick(W,X,pos,fwd,rdt);
+ /* razzi: tremolano, spinta, crociera nel vuoto (solo lo scafo che vibra), ruggito nell'aria del pianeta; nella nube quasi spariscono */
+ SND.rocket((t<P1?.12+.4*t/P1:t<P2?1.1:t<P3?.7:t<P4?.45:.8)*(W.nb?1-.75*W.nb.k:1)*(t>W.T-.2?0:1),t<P1?.55:t<P4?0:Math.min(1,(t-P4)/.7));
  /* scie di velocita': ciano in crociera, braci ambra nel tuffo */
  const on=t>P1+.1,lv=on?Math.min(1,(t-P1-.1)*2.5)*(t>W.T-.25?0:1)*(t>=P3&&t<P4?.45:1)*(W.nb?1-.7*W.nb.k:1):0;GX.spd.visible=lv>.02;GX.spd.material.color.setHex(t>=P4?0xffb060:0x9fd0f0);
  if(GX.spd.visible){const a2=GX.spd.geometry.attributes.position.array,vz=(t<P3?30:t<P4?14:46)*rdt;
@@ -6668,7 +6678,7 @@ function gameOver(how){const win=how==='win',quit=how==='quit',R0=run,pl=SV.plan
  const nx=pl+1,go=win&&nx<SV.planets&&nx<PLANETS.length,rb=ui('revB');rb.hidden=!go;if(go){rb.textContent=$t(`VAI SU ${PLANETS[nx].name.toUpperCase()} ▶`,`GO TO ${PLANETS[nx].name.toUpperCase()} ▶`,`IR A ${PLANETS[nx].name.toUpperCase()} ▶`);rb.dataset.nx=nx}
  /* corsa vinta: solo pianeta successivo o hangar (3.14.1); su Augura resta l'hangar, in evidenza */ui('againB').hidden=win;ui('menuB').classList.toggle('alt',!win||go);rb.classList.toggle('alt',!go);
  /* cio' che si perde nella nube se si vola su un altro pianeta (gxLoss) */{const c=wCur();SV.kw=win?{id:c,l:(SV.weapons[c]||{lvl:1}).lvl,it:(R0.it||[]).concat(R0.ac?[R0.ac.id]:[]).slice(-12),co:SV.coins,pl}:null;if(!win)delete SV.kw}
- runEnd();if(SV.kw){/* nella base si vede ancora l'arma della vittoria: la perdita dei livelli succede in volo */SV.weapons={[SV.kw.id]:{lvl:SV.kw.l,xp:0,cond:100}};SV.sel=SV.kw.id;save()}rkOver(R0);show('over');ui('hud').hidden=true;ui('lowV').classList.remove('on');if(win)SND.unlock();else SND.over();if(rec&&!win)SND.record()}
+ runEnd();if(SV.kw){/* nella base si vede ancora l'arma della vittoria: la perdita dei livelli succede in volo */SV.weapons={[SV.kw.id]:{lvl:SV.kw.l,xp:0,cond:100}};SV.sel=SV.kw.id;save()}rkOver(R0);show('over');ui('hud').hidden=true;ui('lowV').classList.remove('on');if(go)setTimeout(depWarm,1100);if(win)SND.unlock();else SND.over();if(rec&&!win)SND.record()}
 ui('revB').addEventListener('click',()=>{audio();nxGo(+ui('revB').dataset.nx)});
 ui('againB').addEventListener('click',startRun);
 ui('menuB').addEventListener('click',()=>{if(STO.fin){STO.fin=0;stoPlay(1,toMenu)}else toMenu()});/* battuto Numen asceso: si torna all'hangar passando dall'animazione finale */
@@ -6692,7 +6702,7 @@ function endAsk(){ask({k:$t('ABBANDONA LA CORSA','ABANDON THE RUN'),t:$t(`Abband
  p:$t('Perdi armi, oggetti ed essenze di questa corsa. Se vuoi solo fermarti, torna alla base: potrai <em>riprendere</em>.','You lose this run’s weapons, items and essence. If you just need a break, go back to base: you can <em>resume</em> later.'),
  y:$t('ABBANDONA','ABANDON'),n:$t('ANNULLA','CANCEL'),onY:()=>gameOver('quit')})}
 ui('endRunB').addEventListener('click',()=>{audio();endAsk()});
-function nxGo(nx){runEnd();SV.planet=nx;save();toMenu();mNav('pl');setTimeout(()=>{if(state==='menu'&&MV.v==='pl'){gxFocus(nx,1);gxLaunch()}},650)}
+function nxGo(nx){depGo(nx)}
 /* pausa: un tocco fuori dal pannello riprende la corsa come RIPRENDI (pressione e rilascio entrambi fuori, e non il tocco che l'ha aperta) */
 {let dn=false;const pz=ui('pause');pz.addEventListener('pointerdown',e=>{dn=state==='pause'&&!e.target.closest('.sheet')&&performance.now()-pauseT0>300});
  pz.addEventListener('click',e=>{if(!dn||state!=='pause'||e.target.closest('.sheet'))return;dn=false;audio();SND.tab();ui('resB').click()})}
@@ -10398,7 +10408,7 @@ const SENSF=[.7,.55,.42],sens=()=>XMAX*2/(Math.min(APP.w,700)*SENSF[SV.steer??1]
 canvas.addEventListener('pointerdown',e=>{
  audio();if(dragId!==null)return;
  if(state==='evo'){if(!evo)return;if(!evo.ready){evoTap();return}if(!FL.ask)resumeEvo()}
- else if(state==='wait')beginCount();
+ else if(state==='wait')beginCount();else if(state==='dep')depSkip();
  if(state==='play'||state==='count'){rsTap(e);dragId=e.pointerId;touching=true;sx=e.clientX;srx=R.tx;try{canvas.setPointerCapture(e.pointerId)}catch(_){}}
 });
 canvas.addEventListener('pointermove',e=>{if(e.pointerId!==dragId)return;R.tx=clamp(srx+(e.clientX-sx)*sens(),-XMAX,XMAX);if(R.tx===XMAX||R.tx===-XMAX){sx=e.clientX;srx=R.tx}});
@@ -10481,22 +10491,23 @@ function loop(now){
   /* scheda del bestiario aperta: la scena della home resta ferma sull'ultimo fotogramma (coperta dal pannello), si anima solo l'anteprima */
   if(bxo&&BXV.drawn>2&&BXV.fw===APP.w&&BXV.fh===APP.h){bxvDraw(rdt);return}
   menuRot(rdt);gtex.offset.y+=rdt*.12;if(bxo){bxvDraw(rdt);BXV.fw=APP.w;BXV.fh=APP.h}}
- const vdt=play?dt:rdt;
+ else if(state==='dep'){depTick(rdt);if(state!=='dep')return}/* decollo dalla strada: src_depart.js */
+ const vdt=play?dt:rdt,mov=play||state==='dep',Sm=mov?S:0;
  if(state==='menu'||state==='intro'){turn.visible=true;turn.rotation.y=R.g.rotation.y;turn.scale.setScalar(state==='intro'?Math.max(.001,1-introT*2):1);turn.position.set(0,0,0)}else turn.visible=false;
  if(state!=='play'&&state!=='count'&&state!=='menu')R.rev=damp(R.rev,0,6,rdt);
- if(!play)R.vx=damp(R.vx,0,8,rdt);
+ if(!mov)R.vx=damp(R.vx,0,8,rdt);
  if(state==='menu'){R.g.position.set(0,0,0)}
- rigRobot(vdt,play?S:0);
- if(play||state==='count')robotEmit(vdt,play?S:0);
- if(play)tkUpd(vdt,S);
+ rigRobot(vdt,mov?S:0);if(state==='dep')depPose();
+ if(play||state==='count'||state==='dep'&&DP.y<.05)robotEmit(vdt,Sm);
+ if(mov)tkUpd(vdt,S);
  if(!play){if(state==='count'||state==='wait'||state==='shop'||state==='over')rigDrones(rdt,false)}
  rgTick(rdt);rigShip(vdt);rigGate(vdt);rigWalls(vdt);
  groundTint.lerp(groundTintGoal,1-Math.exp(-3*vdt));groundMat.color.copy(groundTint);if(!railMat.visible){OPC.lerp(OPG,1-Math.exp(-1.2*vdt));edgeMat.color.copy(OPC).multiply(groundTint)}
  if(state!=='menu'&&SV.fx)ambient(vdt);
  skyOrb.rotation.y+=rdt*.02;skyRing.rotation.z+=rdt*.01;
  if(turn.visible)turn.userData.ring.scale.setScalar(1+.015*Math.sin(T*3));
- efxUpd(vdt,play?S:0);ifxUpd(vdt,play?S:0);emitUpd(vdt);
- FXG.update(vdt,play?S:0);SG.update(vdt,play?S:0);ZAP.update(vdt,play?S:0);SOUL.update(vdt);FXS.update(vdt,play?S:0);FXD.update(vdt,play?S:0);
+ efxUpd(vdt,Sm);ifxUpd(vdt,Sm);emitUpd(vdt);
+ FXG.update(vdt,Sm);SG.update(vdt,Sm);ZAP.update(vdt,Sm);SOUL.update(vdt);FXS.update(vdt,Sm);FXD.update(vdt,Sm);
  shadowsPass();SH.count=shN;SH.instanceMatrix.needsUpdate=true;
  if(play||state==='count'||state==='wait'){hudT-=rdt;if(hudT<=0){hudT=.05;hud()}if(barDirty){barDirty=false;renderTab();if(armOpen)renderBar()}}
  updCam(rdt);
@@ -10534,7 +10545,7 @@ function weather(dt){const a=PL.amb;if(a==='dust')return;/* Robigo: niente mulin
 const VS_MUSIC=false;
 function musicState(){
  let sec='none';
- if(state==='menu'||state==='warp')sec='menu';/* nel volo il tema della home sfuma (filtro sotto) */
+ if(state==='menu'||state==='warp')sec='menu';else if(state==='dep')sec='none';/* nel volo il tema della home sfuma (filtro sotto) */
  else if(state==='shop')sec='shop';else if(state==='pick')sec=RG.kind==='santuario'?'menu':'shop';/* il santuario ha il tema sommerso della base */
  else if(['play','count','wait','pause','evo','intro','fork'].includes(state))sec=phase==='arena'||phase==='toArena'&&S<2||PT.foe&&!PT.done&&SV.planet!==4?'arena':phase==='exit'&&PT.k==='zarko'?'shop':'run';
  if(dying||state==='over')sec='none';
@@ -10548,7 +10559,7 @@ function audioTick(rdt){
  if(!SND.ready)return;
  SND.musTick();SND.ambTick();musicState();
  const play=state==='play',on=(play||state==='count'||state==='wait'||state==='shop')&&R.g.visible&&!dying;
- SND.engine(play&&!armOpen?S:0,R.rev,on&&!armOpen,Math.abs(R.vx));
+ {const dep=state==='dep';SND.engine((play||dep)&&!armOpen?DP.y>.05&&dep?0:S:0,R.rev,(on||dep&&!DP.b)&&!armOpen,R.vx);if(state!=='dep'&&state!=='warp')SND.rocket(0)}
  SND.thruster(shopM.visible&&ship.st!=='off'?(ship.st==='idle'?.08:ship.st==='land'?1-sat(ship.t/2.4)*.75:1):0);
  if(!play)SND.charge(0);
  if(play&&!dying&&hp/maxHP()<.3){hbT-=rdt;if(hbT<=0){hbT=.85;SND.heartbeat();if((hbN=(hbN||0)+1)%2)SND.alarm()}}
@@ -10916,6 +10927,52 @@ LGEN.ZK={
  tierHi:['','My regular customer! I saved the best goods for you. The second best.','My trusted customer, what a pleasure. I polished the counter for you.','Here comes family! Rolling out the red carpet. Free, this time.'],
 };
 /*LG_DATA_END*/
+/*DP_CODE*/
+const DP={t:0,nx:0,y:0,p:0,jk:0,g:0,b:0,on:0,j:null,w:0,cl:0,f:new V3(),u:new V3()};
+/* mappa e pezzi del volo costruiti mentre si legge la schermata di vittoria, cosi' il passaggio non si inceppa */
+function depWarm(){if(state!=='over'||DP.w)return;DP.w=1;if(!GX.ok)gxBuild();else if(GX.pls!==SV.planets)gxPlanets();gxRig();depJets();
+ /* un disegno di prova della mappa col rover, gli sbuffi e i getti: gli shader si compilano adesso, sotto il menu fermo, non al momento del passaggio */
+ const X=GX.wr,g=new THREE.Group(),t=gxTex('rgba(196,164,255,.95)','rgba(120,88,214,.8)',5),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,opacity:.5,depthWrite:false})),im=new THREE.InstancedMesh(new THREE.OctahedronGeometry(1,0),new THREE.MeshBasicMaterial({color:0xffffff}),1);im.setColorAt(0,new THREE.Color(1,1,1));
+ g.add(gxClone(R.g),sp,im,...X.jets);X.pl.visible=X.tr.visible=X.ring.visible=true;g.add(X.pl);GX.sc.add(g);const vs=GX.spd.visible,h=[];GX.spd.visible=true;g.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;h.push(o)}});
+ try{const rt=renderer.getRenderTarget();renderer.setRenderTarget(PP.rt||null);renderer.render(GX.sc,GX.cam);renderer.setRenderTarget(rt)}catch(e){}
+ for(const o of h)o.frustumCulled=true;GX.spd.visible=vs;X.pl.visible=X.tr.visible=X.ring.visible=false;for(const o of[...X.jets,X.pl])g.remove(o);GX.sc.remove(g);t.dispose();im.dispose()}
+function depJets(){if(DP.j)return;const A=c=>new THREE.MeshBasicMaterial({color:c,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}),m0=A(0x00b8e0),m1=new THREE.MeshBasicMaterial({color:0xffffff,fog:false}),nz=M(0x2b2f36),g0=new THREE.ConeGeometry(.2,1.3,8),g1=new THREE.ConeGeometry(.1,.7,6),g2=new THREE.CylinderGeometry(.13,.2,.34,8);
+ DP.j=[-.42,.42].map(x=>{const g=new THREE.Group(),fl=new THREE.Group(),n=new THREE.Mesh(g2,nz),a=new THREE.Mesh(g0,m0),b=new THREE.Mesh(g1,m1);n.rotation.x=-Math.PI/2;a.rotation.x=b.rotation.x=Math.PI/2;a.position.z=.65;b.position.z=.35;fl.position.z=.16;fl.add(a,b);g.add(n,fl);g.position.set(x,.42,.72);g.userData.fl=fl;for(const q of[n,a,b])q.frustumCulled=false;return g})}
+function depGo(nx){if(state!=='over')return;depJets();DP.nx=nx;DP.t=DP.y=DP.p=DP.jk=DP.g=DP.b=DP.cl=0;DP.on=1;DP.ri=rim.intensity;state='dep';for(const e of enemies.splice(0)){put(e.pk,e.m);if(e.aim)e.aim.visible=false}for(const s of eshots.splice(0))put(s.k,s.m);
+ show(null);ui('hud').hidden=true;cinOn(true);PP.fadeG=0;timeScale=1;R.tx=0;R.look=0;S=2;tS=2;camMode='dep';camK=2.4;R.g.visible=true;for(const g of DP.j){g.scale.setScalar(.001);R.g.add(g)}droneStop();SND.rev();HAPT.play([10],1)}
+function depSkip(){if(DP.t>1&&DP.t<DPT.E-1.2){if(!DP.b){DP.y=Math.max(DP.y,2)}DP.t=DPT.E-1.2}}
+/* mondo che scorre e regia; chiamata al posto di update() */
+function depTick(dt){const t=DP.t+=dt,{G,B,E:Z}=DPT,c=t-B;
+ tS=t<.35?3:t<B?15:26;S=lerp(S,tS,1-Math.exp(-(t<B?1.5:1.1)*dt));gtex.offset.y+=S*dt*REP/LEN;bdUpd(S*dt);ptWorldTick(dt);pyTick(dt);umTick(dt,S);
+ for(const p of props){p.position.z+=S*dt;if(p.position.z>16)p.position.z-=170}
+ const ox=R.x;R.x=damp(R.x,0,2.2,dt);R.vx=(R.x-ox)/Math.max(dt,1e-4);
+ /* controluce colorato dei nemici: da dietro il rover diventava un riflesso rosa */rim.intensity=DP.ri*(1-.9*pbSm(0,.8,t));
+ /* razzi: ugelli che escono, fiamma che tremola, poi piena */
+ if(t>G-.35&&!DP.g){DP.g=1;SND.rocketAt('ign',Math.max(0,G-t));HAPT.play([12,60,12,40,18],1)}
+ DP.jk=t<G?0:t<B?lerp(.12,.55,(t-G)/(B-G))*(.7+Math.random()*.5):1.35+Math.random()*.25;
+ const out=pbSm(G-.45,G-.05,t);for(const g of DP.j){g.scale.setScalar(Math.max(.001,out));g.userData.fl.visible=DP.jk>.02;g.userData.fl.scale.set(1+DP.jk*.25,1+DP.jk*.25,Math.max(.01,DP.jk*1.25))}
+ if(t>G&&DP.y<6&&Math.random()<dt*(t<B?26:60))for(const s of[-1,1])FXS.add({x:R.x+s*rnd(.2,.7),y:.12,z:1.1+rnd(0,.7),vx:s*rnd(.6,3),vy:rnd(.2,1.4),vz:rnd(1,4),drag:2,life:rnd(.5,1),s0:.05,s1:rnd(.35,.75),ease:E.bell,vr:rnd(-2,2),c:CC(PL.dust),scroll:1});
+ if(t>=B&&!DP.b){DP.b=1;SND.rocketAt('boost');fx.ring(R.x,.06,.8,0x00e5ff,5,.5);fx.ring(R.x,.05,.8,0xffffff,3,.35);shake(.5);fovKick=4;PP.ca=.5;flashScreen('#9fefff',.22,.25);lightX(R.x,1,1.5,0x00e5ff,4);HAPT.play([30,20,50],2);
+  for(let i=0;i<26;i++){const a=i/26*6.283,v=rnd(5,9);FXS.add({x:R.x,y:.15,z:.9,vx:Math.cos(a)*v,vy:rnd(.2,1.2),vz:Math.sin(a)*v,drag:3,life:rnd(.6,1.1),s0:.1,s1:rnd(.5,1),ease:E.bell,vr:rnd(-2,2),c:CC(PL.dust),scroll:1})}}
+ /* salita: prima il muso si alza, poi il rover se ne va */
+ if(c>0){DP.p=pbSm(-.15,1.7,c)*1.02;DP.y=.55*c*c+4.3*c*c*c*.62;if(c<.6)shake(.08)}else DP.p=-.05*pbSm(G,B,t);
+ DP.f.set(0,Math.sin(DP.p),-Math.cos(DP.p));
+ /* strato di polvere o nuvole che si attraversa salendo, poi scie di velocita' */
+ if(DP.y>2.5&&DP.cl<3&&DP.y>2.5+DP.cl*5){DP.cl++;for(let i=0;i<16;i++){const a=rnd(0,6.283),r=rnd(2.6,8);FXS.add({x:R.x+Math.cos(a)*r,y:DP.y+DP.f.y*rnd(16,30)+Math.sin(a)*r*.7,z:DP.f.z*rnd(14,28),vx:0,vy:-DP.f.y*30,vz:-DP.f.z*30,life:rnd(1,1.4),s0:rnd(.5,1.3),s1:rnd(1.2,2.6),ease:E.late,vr:rnd(-.6,.6),c:CC(i%3?PL.dust:PL.sky),scroll:0})}}
+ if(c>.6)for(let n=dt*150;n>Math.random();n--){const a=rnd(0,6.283),r=rnd(1.8,8),v=rnd(50,85);FXG.add({x:R.x+Math.cos(a)*r,y:DP.y+DP.f.y*24+Math.sin(a)*r*.6,z:DP.f.z*24,vx:0,vy:-DP.f.y*v,vz:-DP.f.z*v,life:.6,s0:.05,s1:.04,str:12,c:CC(Math.random()<.3?0xffffff:0x9fd0f0),scroll:0})}
+ SND.rocket(DP.jk<.02?0:Math.min(1.2,.25+DP.jk*.65),1-pbSm(1.4,2.5,c));
+ if(t>=Z-.1&&!DP.fl){DP.fl=1;flashScreen('#00b8e0',.3,.28)}if(t>=Z)depEnd()}
+/* dopo rigRobot: quota e muso */
+function depPose(){R.g.position.y=R.y+DP.y+(DP.b?Math.sin(T*31)*.02:DP.jk*.03*Math.sin(T*67));R.g.rotation.x=DP.p;R.g.rotation.z=DP.b?Math.sin(T*2.1)*.05:0}
+/* camera: di tre quarti dietro mentre avanza, bassa sui razzi quando si accendono, poi incollata alle spalle nella salita, con la stessa inquadratura con cui comincia il volo */
+function depCam(){const t=DP.t,{G,B,E:Z}=DPT,a=pbSm(.2,G,t),b=pbSm(B-.05,B+1.5,t),x=R.x,y=DP.y,U=DP.u.set(0,Math.cos(DP.p),Math.sin(DP.p)),k=7.2;
+ gP.set(lerp(x*.2,x+2.7,a),lerp(5.6,1.55,a)+y*.55,lerp(6.6,5.3,a));gL.set(x,lerp(.2,.95,a)+y,lerp(-6,-1.6,a));
+ if(b>0){FXM.set(x-DP.f.x*k,y+.4-DP.f.y*k+2.4*lerp(U.y,1,.6),-DP.f.z*k+1.2*U.z);FXM.y=Math.max(.7,FXM.y);gP.lerp(FXM,b);FXM.set(x,y+.4+DP.f.y*15,DP.f.z*15);gL.lerp(FXM,b)}
+ camK=t<G?2.6:t<B?4:lerp(5,30,pbSm(0,1.4,t-B));return lerp(56,70,b)}
+const FXM=new V3();
+/* arrivo in quota: base del pianeta nuovo pronta sotto, poi si vola gia' in spinta */
+function depEnd(){for(const g of DP.j)R.g.remove(g);R.g.rotation.x=R.g.rotation.z=0;DP.on=DP.fl=DP.w=0;rim.intensity=DP.ri;const nx=DP.nx,t0=performance.now();runEnd();SV.planet=nx;save();toMenu();mNav('pl',true);gxFocus(nx,1);gxLaunch(1);PP.fade=0;DP.ms=performance.now()-t0}
+/*DP_CODE_END*/
 /*ST_CODE*/
 /* ================= STORIA =================
  INIZIO (k=0): quattro inquadrature 3D a tutto schermo (INB, piu' sotto), si va avanti solo al tocco. Dopo l'ultima si scopre che erano su un monitor verticale del muro dell'hangar:
@@ -11177,7 +11234,7 @@ window.__cg={get arcq(){return RG.arc.map(a=>[a.d&&a.d.id,+a.p.g.position.x.toFi
   const rt=new V3().setFromMatrixColumn(cam.matrixWorld,0),up=new V3().setFromMatrixColumn(cam.matrixWorld,1);
   ids.forEach((id,r)=>lvs.forEach((L,k)=>{const m=weaponModel(id,L),h=m.userData.halo;if(h)m.remove(h);const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new V3()),ce=b.getCenter(new V3()),s=.82/Math.max(sz.x,sz.y,sz.z);
    const g=new THREE.Group();m.position.copy(ce).multiplyScalar(-1);g.add(m);g.scale.setScalar(s);g.position.copy(rt).multiplyScalar(k-(lvs.length-1)/2).addScaledVector(up,(ids.length-1)/2-r);sc.add(g)}));
-  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},/* bivi delle armi e colpi */fk(id,a,b){const w=SV.weapons[id];w.b={5:a,10:b};return JSON.stringify([SV.sel,w])},enHp(v){for(const e of enemies)if(!e.d.crate)e.hp=e.hp0=v;return enemies.length},flq(){return FL},snowT(){return [PL===PLANETS[1],SV.planet,PLANETS.indexOf(PL)]},wfkAsk(id){return wfkAsk(id)},wfkPick(i){wfkPick(i)},fhAt(id,z0=-70,z1=-8){for(const L of BD){if(!L.m.userData.fh)continue;const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);if(!e||e[0]!==id)continue;const o=L.it.filter(o=>o.z>z0&&o.z<z1).sort((a,b)=>b.z-a.z)[0];return o?[o.side*o.x,o.z,o.side,o.sx]:null}return null},fhSolo(id){for(const L of BD){const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);L.m.visible=!id||!!(e&&(e[0]===id||e[0]===id+'_g'||e[0]===id+'_o'))}for(const o of props)o.visible=!id;return id},erupt(){PYB.et=0;PYB.mt=0;return !!PYB.vol},umBoatNow(){const b=umBoat();b.on=1;b.x=9;b.z=-34;b.v=0;b.s=1;b.g.scale.setScalar(1);b.g.visible=true;return 1},tour(){SV.tourD=0;SV.tourP=1;tourOpen();return 1},tourNext(){TOUR.t0=0;tourNext();return TOUR.st},get tourS(){return {on:TOUR.on,st:TOUR.st,P:SV.tourP,D:SV.tourD}},evoGo(id,f,t){SV.weapons[id]={lvl:t,xp:0,cond:100};SV.sel=id;startEvo({id,from:f,to:t});return 1},fhStats(){return BD.filter(L=>L.m.userData.fh).map(L=>[[...FHB.geo].find(e=>e[1]===L.m.geometry)[0],L.m.geometry.attributes.position.count/3,L.it.length,+L.m.geometry.boundingSphere.radius.toFixed(1)])},zoneSet(k){const v=WVAR[SV.planet][k];WV={...WV0,...v,g:{...WV0.g,...(v.g||{})},rnd:0,src:v};worldApply(SV.planet);return WV.n},get rsv2(){return {st:state,rs:SV.rs,rc:SV.rc,coins:SV.coins,pl:SV.planet,pls:SV.planets,cyc:cycle,ask:!ui('ask').hidden,mv:MV.v,gx:GX.warp}},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},get evo(){return evo},evoCalls(){renderer.info.autoReset=false;renderer.info.reset();draw(evoScene,evoCam);const c=renderer.info.render.calls;renderer.info.autoReset=true;return c},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},
+  rr.render(sc,cam);const u=c.toDataURL('image/png');rr.dispose();return u},ban(a,b){banner(a,b)},/* bivi delle armi e colpi */fk(id,a,b){const w=SV.weapons[id];w.b={5:a,10:b};return JSON.stringify([SV.sel,w])},enHp(v){for(const e of enemies)if(!e.d.crate)e.hp=e.hp0=v;return enemies.length},flq(){return FL},get dp(){return {t:+DP.t.toFixed(2),y:+DP.y.toFixed(1),S:+S.toFixed(1),s:state,pl:SV.planet,w:GX.warp?+GX.warp.r.toFixed(2):null,ms:DP.ms|0}},wfkAsk(id){return wfkAsk(id)},wfkPick(i){wfkPick(i)},fhAt(id,z0=-70,z1=-8){for(const L of BD){if(!L.m.userData.fh)continue;const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);if(!e||e[0]!==id)continue;const o=L.it.filter(o=>o.z>z0&&o.z<z1).sort((a,b)=>b.z-a.z)[0];return o?[o.side*o.x,o.z,o.side,o.sx]:null}return null},fhSolo(id){for(const L of BD){const e=[...FHB.geo].find(e=>e[1]===L.m.geometry);L.m.visible=!id||!!(e&&(e[0]===id||e[0]===id+'_g'||e[0]===id+'_o'))}for(const o of props)o.visible=!id;return id},erupt(){PYB.et=0;PYB.mt=0;return !!PYB.vol},umBoatNow(){const b=umBoat();b.on=1;b.x=9;b.z=-34;b.v=0;b.s=1;b.g.scale.setScalar(1);b.g.visible=true;return 1},tour(){SV.tourD=0;SV.tourP=1;tourOpen();return 1},tourNext(){TOUR.t0=0;tourNext();return TOUR.st},get tourS(){return {on:TOUR.on,st:TOUR.st,P:SV.tourP,D:SV.tourD}},evoGo(id,f,t){SV.weapons[id]={lvl:t,xp:0,cond:100};SV.sel=id;startEvo({id,from:f,to:t});return 1},fhStats(){return BD.filter(L=>L.m.userData.fh).map(L=>[[...FHB.geo].find(e=>e[1]===L.m.geometry)[0],L.m.geometry.attributes.position.count/3,L.it.length,+L.m.geometry.boundingSphere.radius.toFixed(1)])},zoneSet(k){const v=WVAR[SV.planet][k];WV={...WV0,...v,g:{...WV0.g,...(v.g||{})},rnd:0,src:v};worldApply(SV.planet);return WV.n},get rsv2(){return {st:state,rs:SV.rs,rc:SV.rc,coins:SV.coins,pl:SV.planet,pls:SV.planets,cyc:cycle,ask:!ui('ask').hidden,mv:MV.v,gx:GX.warp}},zrage(){ZS.poke=6;zRageGo();zSay(zPick(ZK.pokeMax))},get zrg(){return {rg:ZS.rg,t:ZS.rgT,n:ZS.rgN,sulk:ZS.sulk,crook:ZS.crook}},evo(id){const w=SV.weapons[id]||(SV.weapons[id]={lvl:1,xp:0,cond:100});w.lvl++;evoQ.push({id,from:w.lvl-1,to:w.lvl})},give(id){SV.weapons[id]={lvl:1,xp:0,cond:100};barDirty=true},set sel(v){selectW(v)},get dr(){return SV.sel+' volo:'+droneT.toFixed(1)+' mun:'+(SV.weapons.drone?Math.round(SV.weapons.drone.cond):'-')+' n:'+droneCount()+' xp:'+(SV.weapons.drone?SV.weapons.drone.lvl+'/'+SV.weapons.drone.xp.toFixed(1):'-')+' attivi:'+drones.filter(d=>d.mode==='on'||d.mode==='launch').length},set god(v){window.__god=v},get hp(){return hp},armor(id,l){SV.armors[id]=l;SV.worn=id;applyLook();if(state==='menu')renderMenu()},get evoT(){return evo?evo.t:-1},get evo(){return evo},evoCalls(){renderer.info.autoReset=false;renderer.info.reset();draw(evoScene,evoCam);const c=renderer.info.render.calls;renderer.info.autoReset=true;return c},say(t,ty){toast(t,ty)},drop(id){if(id!=='blaster')delete SV.weapons[id];barDirty=true},drone(){toggleDrone();return droneT},scan(v){SV.scan=v?1:0;return SV.scan},hurtT(d,ex){const g=window.__god;window.__god=0;hurt(d,ex);window.__god=g;return Math.round(hp)},eshot(k,x,z){eShot(x||0,.7,z||-14,0,4,1,k==='es'?1:0,k);return eshots.length},shotKinds(){const o={};for(const x of shots)o[x.kk]=(o[x.kk]||0)+1;return JSON.stringify(o)},lastE(){const e=window.__lastSp;return e?[e.x,e.m.position.y,e.z]:null},killAll(){for(const e of enemies)e.dead=true;return enemies.length},hpE(f){for(const e of enemies)if(!e.dead)e.hp=e.hp0*f;return enemies.length},zit(){return zItems().map(i=>i.k+':'+i.id+':'+i.base).join(' ')},shopNow(){camMode='shop';shopM.visible=true;shopM.position.set(0,0,-20);shopM.rotation.set(0,0,0);ship.st='idle';ship.t=0;shopM.userData.r.legs.forEach(l=>l.scale.y=1);openShop()},wset(id,o){Object.assign(SV.weapons[id],o);barDirty=true},setLvl(id,l){SV.weapons[id]={lvl:l,xp:0,cond:100};SV.sel=id;barDirty=true;mountWeapon();updateDrones()},kill(){hurt(1e6)},get phase(){return phase},
  /* roguelite: stato, regali e simulazione veloce senza disegno (bot che guida) */
  get rg(){return {st:state,ph:phase,cyc:cycle,it:run&&run.it,w:Object.keys(SV.weapons).map(k=>k+SV.weapons[k].lvl),co:SV.coins,hp:Math.round(hp),k:run&&run.kills,ne:run&&run.nEv,kind:RG.kind,list:RG.list&&RG.list.map(o=>o.id+(o.md?':'+o.md:'')+(o.pr?':'+o.pr:'')),cb:RG.cb.map(c=>c.n[0]),wins:SV.wins,rs:SV.rs&&{cyc:SV.rs.cyc,nx:SV.rs.nx}}},rgGive(...a){for(const id of a)rgGive(id,1);return RG.has},
  rgCheck(){const bad=[];for(const k in RGI){const I=RGI[k];for(const f of['n','d','q'])if(!I[f]||!I[f][0]||!I[f][1])bad.push(k+'.'+f);if(!RGD[k])bad.push(k+' modello')}for(const c of RGC)if(!RGI[c.a]||!RGI[c.b])bad.push('combo '+c.a);return bad.length?bad:'ok'},
