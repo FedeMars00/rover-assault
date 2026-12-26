@@ -984,6 +984,23 @@ const MKS={
  rage(){T({type:'sawtooth',f:70,f2:120,d:.5,a:.08,v:.05,vib:[18,14],q:['lowpass',700]});T({type:'square',f:140,f2:230,d:.45,a:.1,v:.015,q:['bandpass',900,0,3]});N({t:.1,d:.4,a:.15,v:.03,q:['bandpass',2600,4200,2]})},
  slam(){T({type:'sine',f:130,f2:42,d:.22,v:.11});N({d:.09,v:.09,q:['lowpass',900]});N({d:.04,v:.04,q:['bandpass',2400,0,3]});MT({t:.03,f:rnd(2300,2900),d:.25,v:.012,rat:[1,2.7,5.1]});MT({t:.07,f:rnd(3100,3600),d:.2,v:.008,rat:[1,2.3]})},
  hiss(){N({d:.75,a:.04,v:.075,q:['highpass',3200,5200,1]});T({type:'sawtooth',f:62,f2:48,d:.6,a:.05,v:.03,q:['lowpass',500],vib:[30,8]})},
+ /* casino': carta, gettone, dadi, pallina, bicchieri, rulli; niente campanelle */
+ card(){N({d:.09,a:.01,v:.06,q:['bandpass',2600,1300,1.2]});N({t:.05,d:.03,v:.04,q:['lowpass',900]})},
+ chip(){T({type:'triangle',f:420,f2:260,d:.05,v:.05,q:['lowpass',1500]});N({d:.02,v:.05,q:['bandpass',1800,0,2]})},
+ rat(){for(let i=0;i<7;i++)N({t:i*.09+rnd(0,.03),d:.035,v:.05,q:['bandpass',rnd(900,1700),0,3]})},
+ dice(){for(let i=0;i<4;i++){const t=i*.07+i*i*.012;T({t,type:'sine',f:rnd(230,320),f2:140,d:.05,v:.07/(1+i*.6)});N({t,d:.025,v:.06/(1+i*.6),q:['bandpass',1500,0,2]})}},
+ spin(){N({d:1.6,a:.2,v:.035,q:['bandpass',500,300,1.4]});T({type:'triangle',f:90,f2:62,d:1.2,a:.1,v:.03,q:['lowpass',400]})},
+ tik(){N({d:.014,v:.022,q:['bandpass',1500,0,3]})},
+ hop(){T({type:'triangle',f:rnd(360,470),f2:240,d:.05,v:.05,q:['lowpass',1600]});N({d:.018,v:.04,q:['bandpass',1900,0,2]})},
+ cup(){N({d:.13,a:.02,v:.045,q:['bandpass',700,420,1.3]});T({type:'sine',f:170,f2:120,d:.06,v:.035})},
+ lever(){T({type:'sawtooth',f:150,f2:70,d:.26,v:.03,q:['lowpass',700]});N({t:.2,d:.05,v:.09,q:['lowpass',1000]})},
+ stop(){T({type:'sine',f:170,f2:70,d:.1,v:.1});N({d:.03,v:.08,q:['bandpass',1200,0,2]})},
+ whis(){[0,.16,.32].forEach((t,i)=>T({t,type:'sine',f:[900,1080,840][i],f2:[1080,900,1000][i],d:.13,a:.03,v:.018,rev:.3}));},
+ roll(){for(let i=0;i<22;i++)N({t:i*.055,d:.05,v:.02+i*.0022,q:['bandpass',320+i*14,0,1.4]})},
+ toss(){N({d:.5,a:.05,v:.04,q:['bandpass',600,2200,1.2]});for(let i=0;i<9;i++)N({t:.1+i*.15,d:.04,v:.03,q:['bandpass',1300,800,2]})},
+ lost(){T({type:'triangle',f:150,f2:88,d:.4,a:.01,v:.06,q:['lowpass',600]});N({d:.2,v:.03,q:['lowpass',500]})},
+ win(){[53,60,65,69].forEach(m=>T({type:'triangle',f:mf(m),d:.7,a:.03,v:.028,q:['lowpass',1800],rev:.3}));N({d:.5,a:.1,v:.03,q:['bandpass',900,2600,1]})},
+ jack(){for(let i=0;i<16;i++)N({t:i*.045,d:.05,v:.03+i*.002,q:['bandpass',300+i*30,0,1.4]});[41,53,60,65,69,72].forEach(m=>T({t:.72,type:'sawtooth',f:mf(m),d:2,a:.03,v:.022,q:['lowpass',500,2600],rev:.4}));T({t:.72,type:'sine',f:90,f2:42,d:.6,v:.14});for(let i=0;i<26;i++)N({t:.8+i*.06+rnd(0,.04),d:.03,v:.028,q:['bandpass',rnd(1400,3000),0,3]})},
  huff(){N({d:.28,a:.03,v:.035,q:['bandpass',1100,500,1.5]})},
 };
 /* ---------- HOME: linguaggio sonoro originale del terminale Rover ---------- 

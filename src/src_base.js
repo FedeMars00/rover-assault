@@ -11,7 +11,7 @@ const RV={
  velo:{hp:70,def:0,it:'stella',df:['La vita più bassa di tutti.','The lowest health of all.'],ft:'win',n:1,t:['Vinci una corsa','Win a run']}
 };
 /* prezzo in nuclei di cio' che all'inizio non puo' capitare in corsa (w_ = arma); tutto il resto e' gia' aperto */
-const RKU={candela:16,tamburo:16,dado:16,trombetta:16,ombrello:16,doppiofondo:16,bussola:20,lumaca:20,lente:20,scatola:24,bilancia:24,jukebox:24,clessidra:24,fungo:24,leva:24,
+const RKU={candela:16,tamburo:16,trombetta:16,ombrello:16,doppiofondo:16,bussola:20,lumaca:20,lente:20,scatola:24,bilancia:24,jukebox:24,clessidra:24,fungo:24,leva:24,
  orologio:34,yoyo:34,seme:34,campana:34,eco:34,satellite:40,cannone:40,falce:56,corona:64,
  w_fiamma:34,w_gatling:34,w_sonico:46};
 //@@CODE
@@ -31,7 +31,7 @@ function rkBank(){const r=run||SV.rs&&SV.rs.run;if(!r||!r.nu)return;SV.nu=(SV.nu
 function rkFeat(k,n){const f=SV.ft;f[k]=(f[k]||0)+n;for(const id in RV){const V=RV[id];if(V.ft===k&&SV.armors[id]==null&&f[k]>=V.n)rkRover(id)}}
 function rkRover(id){SV.armors[id]=3;if(RV[id].it)SV.ul[RV[id].it]=1;SV.rvNew=1;if(run)(run.nr=run.nr||[]).push(id);save();SND.unlock();toast($t(`Nuovo rover nell’hangar: ${ARMORS[id].name}`,`New rover in the hangar: ${ARMORS[id].name}`,`Rover nuevo en el hangar: ${ARMORS[id].name}`),'good')}
 /* ---------- inizio corsa: oggetto iniziale del rover ---------- */
-function rkStart(){RK.calm=0;const V=RV[SV.worn];if(!V||!V.it||!RGI[V.it])return;rgGive(V.it,true);setTimeout(()=>{if(run)toast(`${ARMORS[SV.worn].name}: ${$t('parti con','you start with')} ${rgT(RGI[V.it].n)}`,'good')},1800)}
+function rkStart(){RK.calm=0;/* portafortuna vinto al casino' */if(SV.pf&&SV.cp&&SV.cp[SV.pf]&&RGI[SV.pf])rgGive(SV.pf,true);const V=RV[SV.worn];if(!V||!V.it||!RGI[V.it])return;rgGive(V.it,true);setTimeout(()=>{if(run)toast(`${ARMORS[SV.worn].name}: ${$t('parti con','you start with')} ${rgT(RGI[V.it].n)}`,'good')},1800)}
 /* Simbionte: se per 6 secondi non ti colpiscono, ricresce (1% al secondo). Chiamata da rxActTick */
 function rkTick(dt){RK.calm+=dt;if(RK.calm>6&&hp>0&&!dying&&passive('corteccia')){const m=maxHP();if(hp<m){hp=Math.min(m,hp+m*.01*dt);if(SV.fx&&Math.random()<dt*5)FXG.add({x:R.x+rnd(-.7,.7),y:rnd(.2,.7),z:rnd(-.5,.5),vx:0,vy:1.1,vz:0,life:.6,s0:.06,s1:0,c:CC(0x7dffb0),scroll:0})}}
  if(RK.fal>0){RK.fal-=dt;if(SV.fx)for(const e of enemies)if(e.fal&&!e.dead&&Math.random()<dt*9)SG.add({x:e.x+rnd(-.5,.5),y:e.y+rnd(.2,1),z:e.z+rnd(-.4,.4),vx:0,vy:1.2,vz:0,life:.6,s0:.16,s1:0,c:CC(Math.random()<.4?0xffffff:0xa98cff),k:.8,scroll:0})}}

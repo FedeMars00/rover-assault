@@ -2,6 +2,19 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Casino' di Zarko, 6.0.0 (26 dicembre 2026, richiesta utente)
+Codice `src/src_casino.js` (blocco `CS`), modelli `z_casino` in `tools/blender/mondi_modelli.py` (tavolozza `Z`). Prende il posto del negozio in quella sosta.
+- **Quando** (`czDecide`, all'atterraggio): in media un Zarko su cinque (richiesta utente). `SV.czA` cresce di .2 a ogni sosta e scala di 1 quando esce. Mai il primo Zarko della corsa, mai due nella stessa corsa, mai con vita sotto il 45% o col solo blaster. `window.__cz='bj'|'ru'|'da'|'bi'|'sl'|0` lo forza.
+- **Polvere di stelle** (`SV.ds`, stella ambra `.sd`): non si perde mai, come i nuclei. Si cambia dalle essenze (`czRate`, 3 essenze per granello per il valore del pianeta), al massimo un quarto di quelle che avevi arrivando, e NON torna mai indietro. 20 in regalo la prima volta, 10 a chi arriva senza. Mai comprabile con soldi veri.
+- **Un gioco a caso per visita** (mai lo stesso due volte di fila), 8 mani, puntate 5/10/20. `CZG`: `bj` Ventuno, `ru` roulette a 19 caselle, `da` dadi (Zarko ne tira tre e tiene i migliori due), `bi` tre bicchieri, `sl` rulli. Ogni gioco e' un generatore (`yield n` = secondi, `yield f` = aspetta), lo stesso codice gira in `czSim`.
+- **Ritorno misurato** (`python3 tools/rev/casino_sim.py`, 20000 mani): Ventuno .99, roulette .89-.93 (numero secco .80), dadi .99, bicchieri 1.05 con chi segue bene il 62% delle volte, rulli .93. Rifarlo a ogni ritocco di `CZR`, `CZL` o dei moltiplicatori.
+- **Zarko bara o aiuta** (`CZR.ch` 18% delle vincite, `CZR.hp` 8% delle perdite): `czSly` guarda altrove, fischietta e muove una mano. In quella finestra il tasto BARI! TI HO VISTO (un tentativo per mano) fa pagare il doppio e parte la sfuriata (idea di Claude). `czHelp` = "nessuno ha visto nulla".
+- **Colpo grosso** (5 volte la puntata o piu'): luci che corrono, pioggia di stelle, contatore che sale, suono `jack`. Mano fortunata 1%: paga cinque volte.
+- **Mani:** `czHand(i,x,y,z)` in coordinate del tavolo, `czIK` piega braccio e avambraccio (si allungano se serve). Il fumetto sparisce quando ha finito di parlare (`.mute`), cosi' si vede la faccia. `czClose` rimette a posto le braccia.
+- **Banco dei premi:** usa e getta per la corsa, cari e UNO per visita (`CZU`: riparazione completa 60, overclock 45, scudo 40); cinque oggetti che si vincono solo li' (`CZP`): Settimo colpo 250, Ruota dei colpi 300, Dado a sette facce 350 (il vecchio, che girava da solo, e' tolto), Doppio o niente 400, Asso nella manica 500. Un premio vinto resta tuo: nella Raccolta scegli quale portare in corsa (`SV.pf`, idea di Claude).
+- **Asso** (`cxAce`, `cxAceGo`, `cxAceEnd`): una volta per corsa, a un passo dalla morte, una mano di Ventuno; il chiosco compare a y 120, lontano dalla strada. **Gettone** (`cxFace`, `cxFlip`): verde con Zarko pollice in su, rosso con le braccia a X (richiesta utente); mai "moneta" nei testi.
+- Prove: `tools/rev/casino.py` (`G S PLAN LK WH LG`), `tools/rev/premi.py`. App Store: gioco d'azzardo simulato da dichiarare nel questionario dell'eta' (`docs/ios.md`).
+
 ## Il bancone e' il negozio, 5.7.0 (26 dicembre 2026, richiesta utente: "ripensa a Zarko per bene"). PREVALE SU TUTTO CIO' CHE SEGUE
 Le soluzioni sono idee di Claude, l'utente deve ancora provarle. Codice in `src/src_merchant.js`, modello in `src/src_zmod.js`.
 - **Pezzi veri, non un elenco.** Al massimo 4 vassoi sul piano (`ZS.sl`, `zInit`, `zFill`, `zSet`: ogni modello ridotto allo stesso ingombro). Si tocca l'oggetto o il suo cartellino (`.zcl`, posizione scritta da `zPos` ogni fotogramma solo se cambia il pixel); la camera e Zarko guardano quel pezzo (`ZS.px`, `ZS.fk`).

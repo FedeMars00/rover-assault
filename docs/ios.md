@@ -34,3 +34,6 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Preparata con la 3.13.0 (
 
 ## Informativa e assistenza
 - `privacy.html` e `assistenza.html` (it + en) nella radice, per il sito; nel gioco Opzioni > INFO > INFORMATIVA PRIVACY (`#privB`, `#privT`). Se cambia cio' che il gioco salva o invia, aggiornare tutti e due i testi, la data e `PrivacyInfo.xcprivacy`.
+
+## Fascia d'eta' (26 dicembre 2026)
+Dalla 6.0.0 c'e' il Casino' di Zarko: nel questionario di App Store Connect va dichiarato il gioco d'azzardo simulato, anche se non si usano soldi veri. La fascia d'eta' sale: controllare quella assegnata e i Paesi con regole proprie prima dell'invio. Se si vuole una fascia piu' bassa serve una versione senza casino' (`czDecide` che non lo sceglie mai).

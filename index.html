@@ -31,8 +31,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="three.min.js?v=f488a0a7bd3f" as="script">
-<link rel="preload" href="game.js?v=c46e4d3f983a" as="script">
-<link rel="preload" href="audio.js?v=d65d6d12a3d2" as="script">
+<link rel="preload" href="game.js?v=43f425e47af7" as="script">
+<link rel="preload" href="audio.js?v=454e275ea0ff" as="script">
 <!-- font inclusi nel gioco (fonts.css, generato da tools/fonts/mkfonts.py), non bloccanti: la pagina compare subito -->
 <link href="fonts.css?v=2c0c632936a9" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="fonts.css?v=2c0c632936a9" rel="stylesheet"></noscript>
@@ -818,6 +818,33 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 #shop .zbuy.poor{--bg:var(--wd3);--bg2:var(--wd);--fg:var(--crd);--bd:var(--wd3)}#shop .zbuy.poor b{font-size:15px}#shop .zbuy:disabled{opacity:.6}
 #shop .zgo #rrB{flex:0 0 62px;margin:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;--bg:var(--wd3);--bg2:var(--wd2);--fg:var(--crm);--bd:var(--brs)}#rrB svg{width:20px;height:20px}#rrB span{display:flex;gap:4px;align-items:center;font-size:13px}#rrB .cn{width:10px;height:10px}#shop #rrB.poor{opacity:.55}
 #shop .zess{display:flex;gap:8px;align-items:center}
+/* ---- casino' di Zarko ---- */
+.sd{display:inline-block;width:15px;height:15px;flex:none;vertical-align:-2px;background:radial-gradient(circle,#fff6e6 0 26%,#ffc83d 28%);clip-path:polygon(50% 0,63% 34%,100% 37%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 37%,37% 34%)}
+#shop #czS,#shop .czds{display:none}#shop.cz #czS{display:flex;flex-direction:column}#shop.cz .czds{display:flex}#shop.cz #zsM{display:none}#shop .coinbox.pop{animation:zok .45s steps(5)}
+#shop.cz .sheet{background:repeating-linear-gradient(180deg,#143a28 0 9px,#123423 9px 10px);--b:#ffc83d}
+#shop .merch{transition:opacity .15s steps(3)}#shop.czin.mute .merch{opacity:0;pointer-events:none}
+#shop.ace .zess{visibility:hidden}
+#czG{position:absolute;inset:0;pointer-events:none;z-index:2}#czG>i{position:absolute;left:0;top:0;font-style:normal;font-weight:800;font-size:19px;line-height:1;padding:5px 9px 4px;background:#fff6e6;color:#2a170e;border:2px solid #2a170e;box-shadow:2px 2px 0 0 rgba(12,6,4,.8);white-space:nowrap}#czG>i[hidden]{display:none}#czG>i.top{background:#ffc83d}#czG>i.bad{background:#ff6a3d}#czG>i.blk{background:#2e1810;color:#fff6e6;border-color:#fff6e6}#czG>i.ok{background:#9ad86a}
+.czc{position:absolute;left:0;top:0;width:25vw;max-width:110px;height:104px;background:none;border:3px dashed #ffc83d;pointer-events:auto;cursor:pointer;animation:czcb .8s steps(2) infinite;padding:0}@keyframes czcb{50%{border-color:#fff6e6}}.czc:active{background:rgba(255,200,61,.25)}
+#czS .czt{display:flex;justify-content:space-between;align-items:center;flex:none;font-size:13px;font-weight:800;letter-spacing:.12em;color:#ffc83d;margin-bottom:5px}#czS .czt span{font-size:11px;color:#e0f0a8;letter-spacing:.08em}
+#czS .czy{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;justify-content:center;margin-bottom:8px}
+#czS .czo b{display:block;font-size:19px;line-height:1.1;color:#fff6e6}#czS .czo p{margin:3px 0 0;font-size:14px;line-height:1.3;font-weight:600;color:#e0f0a8}#czS .czo .czm{color:#ffc83d;font-size:13px}
+#czS .czi{margin:0;text-align:center;font-size:14px;font-weight:700;color:#e0f0a8}
+#czS .czx{display:flex;align-items:center;gap:7px;flex-wrap:wrap}#czS .czx>span{font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff6e6;flex:0 0 74px;line-height:1.15}#czS .czx .btn{flex:1;margin:0;min-height:44px;padding:4px 4px 2px;font-size:14px;letter-spacing:0;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}#shop #czS .czx .btn{--bg:#1c1236;--bg2:#120a26;--fg:#fff;--bd:#c6a8ff}#czS .czx em{font-style:normal;font-size:13px;color:#e3c9a3;flex:1}#czS .czx .sd{width:13px;height:13px}
+#czS .czb{display:flex;gap:8px;flex:none}#czS .czq{flex:1;min-height:44px;font:inherit;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff6e6;background:#0c2418;border:2px solid #3aa05c;cursor:pointer}#czS .czq.on{background:#ffc83d;color:#2a170e;border-color:#fff6e6}#czS .czq.on .sd{background:radial-gradient(circle,#fff 0 26%,#8a4f28 28%)}#czS .czq:disabled{opacity:.35}
+#czS .czr{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;flex:1;min-height:0}#czS .czr~.czb .czq{min-height:36px}#czS .czr button{font:inherit;font-weight:800;font-size:15px;color:#fff6e6;border:1px solid #e0f0a8;padding:0;min-height:25px;cursor:pointer;min-width:0}#czS .czr .c{background:#d8502a}#czS .czr .k{background:#2e1810}#czS .czr .w{background:#1c5a3a}#czS .czr .z{background:#3aa05c}#czS .czr .l{font-size:10.5px;letter-spacing:0}#czS .czr .on{outline:3px solid #ffc83d;outline-offset:-1px;z-index:1;background:#ffc83d;color:#2a170e}
+#czS .czr .l:nth-last-child(-n+4){grid-column:span 1}#czS .czr .z{grid-column:span 1}#czS .czr .l.c,#czS .czr .l.w:last-child{grid-column:span 2}
+#czS .czp{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;flex:none}#czS .czp span{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:#ffc83d;background:#0c2418;padding:2px 8px}#czS .czp img{width:28px;height:28px;image-rendering:pixelated}
+#czS .cza{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0}#czS .cza.n1{grid-template-columns:1fr}#czS .cza.n3 .btn:last-child{grid-column:span 2}#czS .cza .btn{margin:0;font-size:16px;padding:4px 6px;min-height:42px;letter-spacing:.04em;line-height:1.1}#czS .cza.n4 .btn{font-size:13.5px}#czS .cza .alt{--bg:#fff6e6;--bg2:#e9d2ad;--fg:#2a170e;--bd:#8a4f28}
+#czS .czw{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;color:#fff6e6}#czS .czw span{flex-basis:100%;text-align:center;font-size:14px;font-weight:800;letter-spacing:.1em}#czS .czw b{font-size:36px;line-height:1}#czS .czw .sd{width:26px;height:26px}#czS .czw.ok b,#czS .czw.jk b{color:#ffc83d}#czS .czw.no b{color:#e3a08a}#czS .czw.jk{animation:zok .5s steps(5) 4}#czS .czw.jk b{font-size:46px}
+#czS .czl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;display:flex;flex-direction:column;gap:5px}#czS .czh{margin:4px 0 0;font-size:11px;font-weight:800;letter-spacing:.08em;color:#ffc83d}
+#czS .czk{flex:none;display:grid;grid-template-columns:30px minmax(0,1fr) 78px;gap:8px;align-items:center;background:#0c2418;border:1px solid #3aa05c;padding:5px 6px}#czS .czk .ic{color:var(--ic);display:grid;place-items:center}#czS .czk .ic svg{width:26px;height:26px}#czS .czk b{font-size:14px;color:#fff6e6;line-height:1.1}#czS .czk p{margin:2px 0 0;font-size:11.5px;line-height:1.22;color:#cfe0a8}#czS .czk .btn{margin:0;min-height:40px;font-size:14px;padding:2px 3px;letter-spacing:0;display:flex;align-items:center;justify-content:center;gap:4px;--bg:#ffc83d;--bg2:#e8a020;--fg:#2a170e;--bd:#8a4f28}#czS .czk .btn .sd{background:radial-gradient(circle,#fff 0 26%,#8a4f28 28%);width:13px;height:13px}#czS .czk .btn:disabled{opacity:.55;font-size:11px}
+#shop #czS .zgo{flex:none}#shop #czS .zgo .btn{margin:0;min-height:50px;font-size:17px;padding:4px 6px;letter-spacing:.06em;flex:1}#shop #czS .zgo .btn{white-space:nowrap}#shop #czS .zgo .sm{flex:0 0 78px;font-size:12.5px;letter-spacing:.02em;--bg:#1c5a3a;--bg2:#143a28;--fg:#fff6e6;--bd:#ffc83d}#shop #czS .zgo .btn:disabled{opacity:.5}#shop #czS .zgo .czg{--bg:#ffc83d;--bg2:#e8a020;--fg:#2a170e;--bd:#8a4f28}#shop #czS .zgo .czz{font-size:14px;--bg:#8a2e5a;--bg2:#5a1c3a;--fg:#fff6e6;--bd:#ff7ac0}#shop.ace #czS .zgo{display:none}
+@media(max-height:700px){#shop.cz .sheet{height:calc(var(--vh) * 39);max-height:calc(var(--vh) * 39)}#czS .czo p{font-size:13px}}@media(max-height:660px){#shop.czin .sheet{height:calc(var(--vh) * 41.5);max-height:calc(var(--vh) * 41.5);padding-top:10px;padding-bottom:11px}#czS .czt{margin-bottom:3px}#czS .czy{gap:5px;margin-bottom:6px}#czS .czr{gap:2px}#czS .czr button{min-height:23px;font-size:14px}#czS .czr~.czb .czq{min-height:32px}}
+#cft{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:rgba(10,6,4,.82);padding:16px}#cft[hidden]{display:none}#cft .cfb{width:min(100%,340px);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}#cft small{font-size:13px;font-weight:800;letter-spacing:.16em;color:#ffc83d}#cft p{margin:0;font-size:16px;font-weight:700;line-height:1.3;color:#fff6e6;min-height:2.6em}#cft p b{color:#ffc83d}
+#cft .cfs{perspective:700px;width:190px;height:220px;display:grid;place-items:center}#cft .cfc{position:relative;width:176px;height:176px;transform-style:preserve-3d;transform:rotateX(18deg)}#cft .cfc i{position:absolute;inset:0;background-size:100%;image-rendering:pixelated;backface-visibility:hidden;border-radius:50%}#cft .cfc .b{transform:rotateX(180deg)}#cft .cfc.go{animation:cft 1.6s cubic-bezier(.2,.6,.3,1) forwards}@keyframes cft{0%{transform:translateY(0) rotateX(18deg)}45%{transform:translateY(-90px) rotateX(calc(var(--r)*.62)) scale(1.12)}100%{transform:translateY(0) rotateX(var(--r))}}
+#cft .zgo{display:flex;gap:8px;width:100%}#cft .zgo .btn{flex:1;margin:0;min-height:52px}
+.ubt.pfb{font-size:12px;background:#ffc83d}.ubt.pfb.on{background:#9ad86a}
 #shop .st3 span{background:#140b06;color:var(--dim)}#shop .st3 b{color:var(--crm)}
 #shop .ar,#shop .wr,#shop .repall{--b:var(--wd3)}
 #shop .empty{color:var(--dim)}
@@ -1286,7 +1313,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <div id="app">
 <canvas id="c"></canvas>
 <div id="load">ROVER ASSAULT · LOADING…</div>
-<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=20accb372327";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
+<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=f06f1170f3cd";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
 
 <div id="stV" aria-hidden="true"></div>
 <div id="hud" hidden>
@@ -1439,14 +1466,18 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <div id="bxD" hidden><div class="bk"></div><div class="pn px"><i class="grab" aria-hidden="true"></i><button class="ib px" id="bxX" aria-label="Chiudi" data-en-aria="Close">✕</button><div id="bxStage"><canvas id="bxC" width="200" height="150" tabindex="0" role="img"></canvas><div id="bxSz" aria-hidden="false"><span data-en="SIZE">TAGLIA</span><span class="br"><i></i><i></i><i></i><i></i><i></i></span><b>M</b></div><button type="button" class="bxN p" id="bxPrev" aria-label="Creatura precedente" data-en-aria="Previous creature"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg></button><button type="button" class="bxN n" id="bxNext" aria-label="Creatura successiva" data-en-aria="Next creature"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M3.5 1.5 7 5 3.5 8.5"/></svg></button><div id="bxVt" aria-hidden="true"></div><div id="bxHint" aria-hidden="true"><svg viewBox="0 0 16 8" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/><rect x="12" y="1" width="1" height="6"/><rect x="13" y="2" width="1" height="4"/><rect x="14" y="3" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/></svg><span data-en="DRAG TO ROTATE">TRASCINA PER RUOTARE</span></div></div><div id="bxT"></div></div></div>
 
 <div id="shop" class="scr" hidden>
-  <div class="ztop"><span class="zsg"><i></i><span data-en="PIT STOP ·">SOSTA ·</span>&nbsp;<span id="sCyc">0%</span></span><span class="zess"><span class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></span></span></div>
+  <div class="ztop"><span class="zsg"><i></i><span data-en="PIT STOP ·">SOSTA ·</span>&nbsp;<span id="sCyc">0%</span></span><span class="zess"><span class="coinbox px sm czds" id="sDw"><i class="sd"></i><span id="sD">0</span></span><span class="coinbox px sm" id="sCw"><i class="cn"></i><span id="sC">0</span></span></span></div>
   <div class="items" id="items"></div>
   <div class="merch"><div class="bub" role="button" tabindex="0" aria-label="Parla con Zarko" data-en-aria="Talk to Zarko"><b>ZARKO</b><p id="say" aria-live="polite"></p></div></div>
-  <section class="sheet px zsh">
+  <div id="czG"><i hidden></i><i hidden></i><i hidden></i></div>
+  <section class="sheet px zsh" id="czS"></section>
+  <section class="sheet px zsh" id="zsM">
     <div class="tp" data-p="me"><div class="zbar" id="zbar"></div><div id="zCard"></div></div>
     <div class="zgo"><button class="btn" id="rrB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.6M4 13a8 8 0 0 0 14.5 3.6"/><path d="M5 3v5h5M19 21v-5h-5"/></svg><span><i class="cn"></i><b id="rrC">40</b></span></button><button class="btn go" id="leaveB" data-en="HIT THE ROAD ▶">RIPARTI ▶</button><button class="btn" id="zBk" hidden><svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M15 6H8V2H6v2H4v2H2v4h2v2h2v2h2v-4h7z"/></svg><span data-en="BACK">INDIETRO</span></button><button class="btn" id="zHg" hidden></button><button class="btn gold zbuy" id="zBuy" hidden></button></div>
   </section>
 </div>
+
+<div id="cft" hidden></div>
 
 <div id="evo" class="scr nop" hidden>
   <div class="evotop"><small id="evoPh">ANALISI ARMA</small><div class="evsteps" id="evoSteps"><i></i><i></i><i></i><i></i></div><h2 id="evoN"></h2><div id="evoLv"></div></div>
@@ -1488,7 +1519,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js?v=f488a0a7bd3f"></script>
-<script src="audio.js?v=d65d6d12a3d2"></script>
-<script src="game.js?v=c46e4d3f983a"></script>
+<script src="audio.js?v=454e275ea0ff"></script>
+<script src="game.js?v=43f425e47af7"></script>
 </body>
 </html>

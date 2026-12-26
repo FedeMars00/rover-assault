@@ -11,6 +11,7 @@ PALS=dict(
  P=dict(lfd=0x0e2a10,lf1=0x1f5a18,lf2=0x2f7a22,lf3=0x3c9a2a,mos=0x4a6a30,mosd=0x2a3a20,tr=0x5a3a1a,trd=0x3a2412,trl=0x7a5a3a,st=0x8a8a84,pk=0xff3cac,wh=0xe8dcb8,org=0xc8782a,orgd=0x8a4a1a,dark=0x140e08,glow=0xcfe6ff),
  F=dict(bs=0x2a1f1c,bsd=0x150d0b,bsl=0x4a3a3a,ash=0x5e4a44,cr=0x3a0c06,crl=0x7a2a10,bn=0x9a8a7a,bnd=0x5a4a40,glow=0xffb000,glow2=0xff6a00,glow3=0xfff07a),
  N=dict(st=0xe6dce6,stm=0xb4a4ba,std=0x5a4a68,gold=0xe8a84a,goldd=0x8a4f28,ink=0x1a1020,glowS=0xfff0d8,glowI=0xff6a1a,glowD=0x7a2408,glowL=0xffc23a,glowK=0x0a0408,glowF1=0xc83a0a,glowF2=0xff6a14,glowF3=0xffb02a,glowF4=0xfff0c0),
+ Z=dict(felt=0x3aa05c,feltD=0x1c4a32,wood=0x8a4f28,woodD=0x55301c,woodK=0x2e1810,brass=0xffc83d,cop=0xc07a3c,cream=0xfff6e6,sand=0xffe0a0,coral=0xff6a3d,wine=0x8a2e5a,pink=0xff7ac0,ink=0x140a07,teal=0x2a8a9a,glowP=0xff7ac0,glowA=0xffc83d),
  A=dict(m1=0xe4e0ea,m2=0xbab4c6,m3=0x8e889c,m4=0x4e4860,wet=0x110a28,shr=0x251650,glow=0x7a58e0,glow2=0xb494ff,glow3=0xffffff))
 class W(Org):
     def __init__(s,name,pal):
@@ -128,7 +129,7 @@ class W(Org):
             vi(len(P));vi(len(I))
             for ax in range(3):
                 q=0
-                for c in P:v=int(round(c[ax]*(1000 if len(s.P)==15 else 100)));vi(v-q);q=v
+                for c in P:v=int(round(c[ax]*(1000 if len(s.P)in(15,16) and 'glowA' in s.P and 'felt' in s.P or 'glowS' in s.P else 100)));vi(v-q);q=v
             for a,m in zip(A,M):B.append(int(max(0,min(1,a))*15)*16+m)
             q=0
             for v in I:vi(v-q);q=v

@@ -1457,5 +1457,21 @@
 "The lumps on your treads hold you back: switch lanes earlier.": "Los bloques de las orugas te frenan: cambia de carril antes.",
 "While your weapon sparks or is iced over, just dodge.": "Mientras el arma chispee o esté helada, piensa solo en esquivar.",
 "Rust": "Óxido",
-"Your shots corrode. Fully rusted, armor falls off: pick up the plates and wear them": "Tus disparos corroen. Con óxido al máximo la coraza se cae: recoge las placas y póntelas"
+"Your shots corrode. Fully rusted, armor falls off: pick up the plates and wear them": "Tus disparos corroen. Con óxido al máximo la coraza se cae: recoge las placas y póntelas",
+"Seventh Shot": "Séptimo disparo",
+"Every seventh hit you try your luck: half the time it’s a huge critical.": "Cada siete impactos pruebas suerte: la mitad de las veces sale un crítico enorme.",
+"The first six are practice.": "Los seis primeros son de prueba.",
+"Wheel of Shots": "Rueda de disparos",
+"Every time you change lanes the wheel spins: your next hit carries fire, frost, rust or lightning, at random.": "Cada vez que cambias de carril la rueda gira: tu próximo impacto lleva fuego, hielo, óxido o rayo, al azar.",
+"It spins. Then so does your head.": "Gira. Luego te gira la cabeza.",
+"change lanes to load a random effect": "cambia de carril para cargar un efecto al azar",
+"You roll it. The higher the number, the bigger the effect. On a one nothing happens. On a seven everything does.": "Lo lanzas tú. Cuanto más alto el número, mayor el efecto. Con uno no pasa nada. Con siete pasa todo.",
+"The seventh side shows only when it feels like it.": "La séptima cara solo aparece cuando le apetece.",
+"Double or Nothing": "Doble o nada",
+"When you take an item you can flip Zarko’s token. Thumbs up: you get another one too. Crossed arms: you lose the one you picked.": "Cuando coges un objeto puedes lanzar la ficha de Zarko. Pulgar arriba: recibes otro más. Brazos en X: pierdes el que habías elegido.",
+"One side is laughing. So is the other.": "Por un lado se ríe. Por el otro también.",
+"Ace Up the Sleeve": "As en la manga",
+"Once per run, when you’re about to die, Zarko shows up and offers a hand of Twenty-One. Win and you’re back with half your health. Lose and it’s over.": "Una vez por partida, cuando estás a punto de morir, Zarko aparece y te propone una mano de Veintiuno. Si ganas, vuelves con media vida. Si pierdes, se acabó.",
+"Zarko swears he’s never seen it.": "Zarko jura que nunca lo ha visto.",
+"Your weapon fires 30% faster until the next stop": "Tu arma dispara un 30% más rápido hasta la próxima parada"
 }

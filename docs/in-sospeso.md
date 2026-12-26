@@ -1,4 +1,4 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 5.10.0)
+# Lavoro in sospeso (26 dicembre 2026, versione 6.0.0)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Boss rifatti (26 dicembre 2026)
@@ -11,6 +11,10 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - FATTA la vertical slice (5.2.0): Blaster e Fulmine con modelli in Blender, colpi che pesano, bivi a Lv.5 e Lv.10, suoni a strati, furia dei boss, strada aperta su Robigo. APPROVATI dall'utente dopo averci giocato: peso dei colpi, design del Blaster, qualita' generale, strada senza corsie. Suoni bocciati (metallici, campana) e rifatti nella 5.2.1: chiedere se ora vanno.
 - FATTI: armi e strada libera (5.5.0), leggibilita' ed effetti di stato visibili (5.6.0, `docs/nemici.md`).
 - FATTI Zarko (5.7.0, `docs/mercante.md`) e i pianeti in Blender (5.8.0, `docs/mondi.md`), la ruggine (5.9.0, `docs/armi.md`).
+- FATTO Casino' di Zarko (6.0.0, `docs/mercante.md`). Da provare: ritmo delle mani, si capisce quando bara?, prezzi dei premi, durata.
+- IN CODA, deciso a voce il 26 dicembre 2026: COMPLETAMENTO FINO AL 111% (il rover e' il numero 11). 100% = scoperta: comprare ogni oggetto da Zarko almeno una volta, sbloccare tutto coi nuclei, ricettario delle combinazioni con un nome (caselle vuote), tutte le trasformazioni del rover, tutte le armi a Lv.10 (non tutti i rami), bestiario a tre gradini (incontrato, ucciso, ucciso tot volte = scheda completa; boss 5 volte), ascesi battuti. 11% in piu' = bravura: pianeti, boss e ascesi senza farsi colpire.
+- NO per ora all'incentivo giornaliero (l'utente vuole aspettare).
+- Zarko resta con la trattativa attuale; la ruggine su tutti va bene ("ruggine cosmica").
 - FATTO Numen (5.10.0, `docs/boss.md`, ultima sezione). Da provare sul telefono: scatti nell'arena finale, ingresso e morte nuovi.
 - Decisi il 26 dicembre 2026: il fiore di Dilago resta com'e'; Numen si rifa', ma piu' avanti; i due rombi sulla barra del percorso restano; preferite Blaster, Fulmine e Gatling; niente copie separate del gioco, si lavora su quello attuale.
 - L'utente vuole critiche oggettive e domande da studio spiegate in parole semplici.

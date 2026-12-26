@@ -42,8 +42,6 @@ Object.assign(RGI,{
   ic:'<path d="M3 12a9 8 0 0 1 18 0zM9.500 12v7a2.500 2.500 0 0 0 5 0v-7"/><path d="M8 8.500h.1M13 7h.1M16.500 9.500h.1"/>'},
  scatola:{f:'r',col:0xff7a2a,w:1,p:180,n:['Scatola nera','Black Box'],d:['Registra i danni che subisci. Ogni 20 PV persi lancia dodici missili.','Records the damage you take. Every 20 HP lost it launches twelve missiles.'],q:['Di un rover caduto. Ultima nota: «che bella luce».','From a fallen rover. Last entry: “what a lovely light.”'],
   ic:'<path d="M3 8h18v11H3zM7 8V5h10v3M3 13h18"/><circle cx="8" cy="16" r="1"/>'},
- dado:{f:'b',col:0xffffff,w:1,p:170,n:['Dado a sette facce','Seven-sided Die'],d:['Ogni 12 nemici distrutti senza farti colpire il dado gira. Quasi sempre fa del bene.','Every 12 kills without getting hit, the die rolls. Almost always something good.'],q:['La settima faccia ride.','The seventh side is laughing.'],
-  ic:'<path d="M12 2.500 20.500 7.500v9L12 21.500 3.500 16.500v-9z"/><path d="M12 12v9.500M12 12 3.500 7.500M12 12l8.500-4.500"/><path d="M8 14h.1M16 14h.1M12 7h.1"/>'},
  ingranaggio:{f:'r',col:0x9aa6b2,w:1,p:190,n:['Ingranaggio impazzito','Mad Gear'],d:['Più a lungo tieni premuto, più spari in fretta. Se lasci, si ferma.','The longer you hold, the faster you fire. Let go and it stops.'],q:['Manca il freno. Di serie.','No brake. That’s stock.'],
   ic:'<circle cx="12" cy="12" r="3"/><path d="M12 2.500v4M12 17.500v4M2.500 12h4M17.500 12h4M5.300 5.300l2.800 2.800M15.900 15.900l2.800 2.800M18.700 5.300l-2.800 2.800M8.100 15.900l-2.800 2.800"/><circle cx="12" cy="12" r="6.500"/>'},
  lente:{f:'c',col:0x8ab8ff,w:1,p:180,n:['Lente gravitazionale','Gravity Lens'],d:['I tuoi colpi curvano verso i nemici.','Your shots bend toward enemies.'],q:['Lo spazio è storto. Approfittane.','Space is bent. Take advantage.'],
@@ -141,7 +139,7 @@ const rxAct=()=>run&&run.ac&&RGI[run.ac.id]?run.ac:null;
 function rxReset(){plReset();rsReset();RX.rev=0;RX.still=0;RX.drum=0;RX.kills=0;RX.grow=0;RX.rec=0;RX.bite=0;RX.wave='';RX.yo=0;rxClear()}
 function rxClear(){plClear();for(const c of RX.cl)c.t=0;RX.mg.t=0;RX.mg.a=RX.mg.b=null;RX.ar=0;RX.sling=0;RX.hk=0;if(RX.sw)RX.sw.visible=false;RX.sf=null;RX.slowT=0;RX.rateT=0;RX.beamT=0;if(RX.box)RX.box.visible=false;if(RX.ghost)RX.ghost.visible=false}
 /* cadenza dell'arma */
-function rxRate(){let k=SV.worn==='rottame'?.92:1;if(RG.n){if(rgHas('ingranaggio'))k*=1+.6*Math.min(1,RX.rev/4);if(rgHas('corona'))k*=1.8}if(RX.rateT>0)k*=2;return k}
+function rxRate(){let k=SV.worn==='rottame'?.92:1;if(RG.n){if(rgHas('ingranaggio'))k*=1+.6*Math.min(1,RX.rev/4);if(rgHas('corona'))k*=1.8}if(RX.rateT>0)k*=2;if(ZB.active.over)k*=1.3;return k}
 /* giardino pensile: la cura che non serve diventa scudo (al massimo 30) */
 const rxOver=v=>{if(v>0&&rgCombo('seme','rugiada')&&shield<30){shield=Math.min(30,shield+v);SND.shieldUp()}};
 const rxHeal=(k,snd)=>{const m=maxHP(),g=Math.min(m-hp,m*k);if(!dying)rxOver(m*k-g);if(g<=0||dying)return;hp+=g;dmgNum(R.x,1.6,0,'+'+Math.max(1,Math.round(g))+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,1.9,.4);if(snd!==0)SND.feed()};
@@ -191,7 +189,6 @@ function rxPlay(dt,firing,live,u){if(run.tf&&run.tf.length)rfPlay(dt,firing,live
    if(RX.ar>0){const r1=RX.ar+=dt*17;for(let i=eshots.length-1;i>=0;i--){const q=eshots[i];if(Math.hypot(q.x-x,q.z)<r1){fx.spark(q.x,q.y,q.z,0xffe0a0,3,3);put(q.k,q.m);eshots.splice(i,1)}}
     for(const e of enemies)if(rxOk(e)&&e.arN!==RX.arN&&Math.hypot(e.x-x,e.z)<r1+e.d.r){e.arN=RX.arN;fx.spark(e.x,e.y+.4,e.z,0xffe0a0,6,6);hitE(e,26*u,'@anello')}if(r1>14)RX.ar=0}}
   if(rgHas('seme')){const o=RX.grow;RX.grow=Math.min(10,o+dt);const g=RG.look.seme;if(g&&g.visible&&(o*4|0)!==(RX.grow*4|0))g.scale.setScalar((g.userData.bs||.26)*(.55+.11*RX.grow));if(RX.grow>=10&&enemies.some(e=>rxOk(e)&&e.z>-18)){RX.grow=0;rxBloom(u)}}
-  if(rgHas('dado')&&GS.dk>=12&&enemies.length){GS.dk=0;rxDice(u)}
   if(rgHas('cactus')&&!(cd.cac>0))for(const e of enemies)if(rxOk(e)&&e.z>-1.8&&e.z<2&&Math.abs(e.x-x)<2.9){cd.cac=.12;hitE(e,70*u,'@spine');fx.spark(e.x,e.y+.3,e.z,0x9ad86a,8,6);SND.rg('bite');break}
   if(rgHas('candela')&&firing&&!(cd.can>0)&&(hp<maxHP()*.5||rgHas('brace'))){cd.can=hp<maxHP()*.5?.32:.62;rxHoming(rgNear(x,-4,null,34),x+rnd(-.4,.4),-.8,rnd(-6,6),-16,13*u,0xffb347,'@fiamma')}
   if(firing){RX.rev=Math.min(4,RX.rev+dt);
@@ -204,7 +201,7 @@ function rxPlay(dt,firing,live,u){if(run.tf&&run.tf.length)rfPlay(dt,firing,live
  /* nubi del fungo */
  if(rgHas('fungo'))for(const c of RX.cl){if(c.t<=0)continue;c.t-=dt;c.z+=S*dt*.35;c.k-=dt;if(SV.fx&&Math.random()<dt*16)SG.add({x:c.x+rnd(-1,1),y:rnd(.1,.9),z:c.z+rnd(-1,1),vx:rnd(-.2,.2),vy:.35,vz:0,life:.8,s0:.2,s1:.03,c:CC(rgHas('brace')?0xff8a3d:0xb08aff),k:.65,scroll:0});
   if(c.k<=0){c.k=.3;for(const e of enemies)if(rxOk(e)&&Math.hypot(e.x-c.x,e.z-c.z)<1.5+e.d.r){e.slow=Math.max(e.slow||0,.5);if(rgHas('brace'))axDot(e,7*u,1.6,0xff6a00,'@fuoco');hitE(e,4.5*u,'@spore')}}}
- if(RG.pl)plPlay(dt,firing,live,u);if(RG.st)rsPlay(dt,firing,live,u);
+ if(RG.pl)plPlay(dt,firing,live,u);if(RG.st)rsPlay(dt,firing,live,u);if(RG.cz)cxPlay(dt,live);
 }
 /* anello che si allarga attorno al rover (anello di Saturno, fioritura): una sola mesh, costruita la prima volta */
 function rxSweep(col,v){let m=RX.sw;if(!m){const g=new THREE.RingGeometry(.9,1,56).rotateX(-Math.PI/2);m=RX.sw=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=3;m.visible=false;scene.add(m)}
@@ -223,7 +220,7 @@ function rxDice(u){const f=rint(0,6),x=R.x;let n;SND.rg('roll');
  else{n=$t('STELLE','STARS');rxStars(4)}
  dmgNum(x,2,0,n,0xffffff,'st')}
 /* colpo a segno dell'arma */
-function rxHit(e,wp){if(!wp)return;const u=rgU();
+function rxHit(e,wp){if(!wp)return;const u=rgU();if(RG.cz){cxHit(e);if(e.dead)return}
  /* satellite: tempo passato a colpire lo stesso nemico (pause fino a 0,8 s) */
  if(rgHas('satellite')&&!e.dead){const n=run.t,d=n-(e.fcT==null?-9:e.fcT);e.fcT=n;e.fc=d<.8?(e.fc||0)+d:0;if(e.fc>=1.2&&!(RG.cd.sat>0)){e.fc=0;RG.cd.sat=2;rxStrike(e)}}
  if(rgHas('bilancia')){if(R.x<-.35)e.slow=Math.max(e.slow||0,1.1);else if(R.x>.35)axDot(e,9*u,2,0xff6a00,'@fuoco')}
@@ -236,7 +233,7 @@ function rxKill(e,wid){const u=rgU();rfKill();if(RG.pl)plKill(e,wid);if(RG.st)rs
  if(rgHas('fungo')&&e.z<-1&&e.z>-30&&!(RG.cd.fun>0)){RG.cd.fun=.35;rxCloud(e.x,e.z)}
  if(rgHas('trombetta')&&e.d.xp>=3&&!e.d.boss){for(const o of enemies)if(rxOk(o)&&!o.d.boss)o.st=Math.max(o.st,0)+3;fx.ring(R.x,.06,-3,0xffee55,8,.5);SND.rg('horn')}
  if(rgHas('catena')&&wid!=='@spettro'&&shots.length<120){const o=rgNear(e.x,e.z,e,24);if(o)rxHoming(o,e.x,e.z,rnd(-6,6),4,20*u,0x9a8cff,'@spettro')}}
-function rxCrate(e){if(!rgHas('doppiofondo'))return;rgQueue(e.x,.6,e.z,0,1);const u=rgU();for(let i=0;i<4;i++){const o=rgNear(e.x,e.z,null,16);if(o)rxHoming(o,e.x,e.z,rnd(-9,9),rnd(-9,2),12*u,0xd9a441,'@cassa')}rxHeal(.02,0);if(rgHas('dado'))rxDice(u)}
+function rxCrate(e){if(!rgHas('doppiofondo'))return;rgQueue(e.x,.6,e.z,0,1);const u=rgU();for(let i=0;i<4;i++){const o=rgNear(e.x,e.z,null,16);if(o)rxHoming(o,e.x,e.z,rnd(-9,9),rnd(-9,2),12*u,0xd9a441,'@cassa')}rxHeal(.02,0);if(rgOwn('dado'))rxDice(u)}
 function rxHurt(d){RX.grow=0;GS.dk=0;if(RG.pl)plHurt();if(rgHas('scatola')&&(RX.rec+=d)>=20){RX.rec=0;const u=rgU();for(let i=0;i<12;i++)rxHoming(rgNear(R.x+(i-5.5)*.6,-8,null,36),R.x+(i-5.5)*.18,-.3,(i-5.5)*2.4,-9,30*u,0xff7a2a,'@scatola');SND.rg('sign');dmgNum(R.x,2,0,$t('REGISTRATO','RECORDED'),0xff7a2a,'st')}}
 /* prima del danno: vero = il colpo non fa niente */
 /* k = da dove arriva: 1 proiettile, 2 urto, 0 attacco ad area (quelli segnati in rosso a terra) */
@@ -259,12 +256,13 @@ function rxUse(){const a=rxAct();if(!a||state!=='play'||dying||AR.cin||armOpen||
  else if(id==='scatolone'){R.inv=Math.max(R.inv||0,4);rxBox(4);SND.rg('door')}
  else if(id==='fischietto'){SND.rg('horn');for(let i=0;i<8;i++)rgDuckAt(-3.2+i*.9);if(rgHas('paperella')){const s=rgDuckAt(x);s.big=2.7;s.dmg=120*u;s.vx=rnd(-2,2);s.vz=-10}}
  else if(id==='leva'){RX.sling=.6;RG.clr=Math.max(RG.clr,60);rxPush(11,30);for(const e of enemies)if(rxOk(e))hitE(e,14*u,'@leva');flashScreen('#c6a8ff',.4,.4);shake(.3);SND.rg('drum')}
+ else if(id==='dado')cxDie();
  else if(id==='jukebox'){RX.rateT=6;SND.rg('juke');flashScreen('#ff6ec7',.3,.4)}
  rxBtn()}
 function rgDuckAt(x){return addShot('dk',0xffffff,clamp(x,-3.5,3.5),.7,-1,rnd(-4,4),-11-rnd(0,3),30*rgU(),'@papera',{fn:rgDuckFn,hit:new Set(),kt:rnd(0,.3),life:5})}
 function rxBox(t){let b=RX.box;if(!b){b=RX.box=new THREE.Group();const c=M(0xc07a3c),d=M(0x8a4f28);P('box',c,1.7,1.25,1.9,0,.66,0,b);P('box',d,1.74,.1,.3,0,1.24,0,b);for(const s of[-1,1])P('box',d,.8,.05,1.9,s*1.15,1.2,0,b).rotation.z=-s*.5;P('box',MS(0x140808),.9,.16,.04,0,.8,.97,b);castAll(b);scene.add(b);btReg(b)}b.visible=true;RX.boxT=t}
 /* sempre attivo, anche senza oggetti: sfida, rintocco, effetti a tempo degli attivi */
-function rxActTick(dt){rkTick(dt);if(RX.sw&&RX.sw.visible)rxSweepTick(dt);
+function rxActTick(dt){if(CZ.ace&&CZ.ace.go){cxAceGo();return}rkTick(dt);if(RX.sw&&RX.sw.visible)rxSweepTick(dt);
  if(RX.slowT>0)RX.slowT-=dt;if(RX.rateT>0){RX.rateT-=dt;if(SV.fx&&Math.random()<dt*20)SG.add({x:R.x+rnd(-.8,.8),y:rnd(.4,1.6),z:rnd(-.5,.5),vx:rnd(-1,1),vy:1.6,vz:0,life:.5,s0:.1,s1:0,c:CC(Math.random()<.5?0xff6ec7:0x37e0ff),k:.9,scroll:0})}
  if(RX.box&&RX.box.visible){RX.boxT-=dt;if(rgHas('scatola')&&(RX.boxM=(RX.boxM||0)-dt)<=0){RX.boxM=.3;rxHoming(rgNear(R.x,-8,null,36),R.x,-.4,rnd(-8,8),-8,26*rgU(),0xff7a2a,'@scatola')}RX.box.position.set(R.x,Math.abs(Math.sin(T*9))*.05*Math.min(1,Math.abs(R.vx)),0);if(RX.boxT<=0||dying)RX.box.visible=false}
  if(RX.slowT>0&&!RG.n)for(const q of eshots)if(!q.lob&&q.vz){q.x-=(q.vx||0)*dt*.72;q.z-=q.vz*dt*.72}
@@ -307,7 +305,6 @@ Object.assign(RGD,{
  trombetta(g){const h=P('cone',M(0xffd23a),.6,.66,.6,0,.06,-.24,g);h.rotation.x=Math.PI/2;P('cyl',M(0xffd23a),.14,.5,.14,0,.06,.24,g).rotation.x=Math.PI/2;P('cyl',M(0x37a0c8),.26,.44,.26,0,-.26,.3,g)},
  fungo(g){P('cyl',M(0xf4f0ff),.26,.54,.26,0,-.2,0,g);P('sph',M(0x7a3ac8),.96,.6,.96,0,.16,0,g);for(let i=0;i<5;i++){const a=i*1.257;P('sph',GL(0xd8c0ff),.16,.12,.16,Math.cos(a)*.3,.34,Math.sin(a)*.3,g)}},
  scatola(g){P('box',M(0xff7a2a),.8,.46,.5,0,0,0,g);for(const s of[-1,1])P('box',MS(0x2b2f36),.1,.5,.54,s*.24,0,0,g);P('cyl',GL(0xffffff),.12,.06,.12,0,.26,0,g)},
- dado(g){const d=P('ico',M(0xffffff),.86,.86,.86,0,0,0,g);d.rotation.set(.4,.3,0);for(const p of[[0,.1,-.38],[.16,-.12,-.34],[-.16,-.1,-.34],[.3,.24,-.1],[-.3,.2,.1],[0,.4,.06],[.1,-.36,0]])P('sph',MS(0x140808),.1,.1,.1,p[0],p[1],p[2],g)},
  ingranaggio(g){const m=MS(0x9aa6b2);P('cyl',m,.66,.16,.66,0,0,0,g).rotation.x=Math.PI/2;for(let i=0;i<8;i++){const a=i*.785;P('box',m,.16,.2,.16,Math.cos(a)*.38,Math.sin(a)*.38,0,g).rotation.z=a}P('cyl',GL(0xffb000),.26,.2,.26,0,0,0,g).rotation.x=Math.PI/2},
  lente(g){P('tor',MS(0xe8b060),.72,.72,1,0,.12,0,g);P('sph',GL(0x8ab8ff),.56,.56,.14,0,.12,0,g);P('cyl',M(0x55301c),.12,.46,.12,.26,-.36,0,g).rotation.z=.6},
  doppiofondo(g){P('box',M(0xb07a3a),.8,.3,.6,0,-.2,0,g);P('box',GL(0xffb000),.7,.1,.5,0,0,0,g);const l=P('box',M(0x8a5a24),.84,.12,.64,0,.24,.1,g);l.rotation.x=.4;for(const s of[-1,1])P('box',MS(0x3a2a18),.08,.34,.64,s*.28,-.2,0,g)},

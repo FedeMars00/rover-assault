@@ -125,7 +125,7 @@ const LGEN={
  },
  BOSS:[{name:'Fameterna',sub:'Fallen to hunger'},{name:'Candore',sub:'Fallen to light'},{name:'Dilago',sub:'Fallen to change'},{name:'Deriva',sub:'Gone adrift'},{name:'Numen',sub:'The Watching Star'}],
  BSMOD:{blindato:{adj:'Armored',txt:'core shields'},vorticoso:{adj:'Whirling',txt:'spiral volleys'},evocatore:{adj:'Summoner',txt:'elite reinforcements'},tempestoso:{adj:'Stormy',txt:'double rain'},martellante:{adj:'Hammering',txt:'wave shots'},impetuoso:{adj:'Reckless',txt:'side charges'},rabbioso:{adj:'Rabid',txt:'early rage'}},
- ZBD:{scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'}},
+ ZBD:{over:{name:'Overclock',desc:'Your weapon fires 30% faster until the next stop'},scudo:{name:'Emergency Shield',desc:'Start out with a shield that soaks up hits'}},
 };
 /* Battute di Zarko in inglese: stessa forma di ZK (stessi elenchi, stesse posizioni, stessi segnaposto). */
 LGEN.ZK={

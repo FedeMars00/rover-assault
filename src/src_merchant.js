@@ -388,5 +388,5 @@ function zkRig(dt){const lz=shopM.userData.r.lz,r=lz.userData.r;zIdle(dt);
  if(ZS.nv&&!ZS.rg&&!ZS.sulk&&!ZS.off){const n=ZS.nv;zAngry(r,dt,n>1?1:.45);r.frills.forEach((f,i)=>{f.scale.setScalar(damp(f.scale.x,n>1?1.6+.07*Math.sin(T*24):1.2,9,dt))});r.tail.forEach((q,i)=>q.rotation.y=Math.sin(T*(n>1?15:8)-i*.8)*(n>1?.7:.45));
   if(n>1){r.torso.scale.x=1.05+.02*Math.sin(T*11);r.head.rotation.z=Math.sin(T*36)*.022;ZS.st-=dt;if(ZS.st<=0){ZS.st=.42;zSteam(r,4,1)}}}
  if(ZS.tg>0){ZS.tg-=dt;const u=1-Math.max(0,ZS.tg)/.55,v=E.bell(Math.min(1,u));r.tongue.scale.set(1.5,1.5,.001+3.2*v);r.tongue.rotation.y=Math.sin(u*9)*.12*v;r.jaw.rotation.x=.42*v;if(ZS.tg<=0){r.tongue.scale.set(1,1,.001);r.tongue.rotation.y=0}}
- zRage(dt,lz,r);
+ zRage(dt,lz,r);if(CZ.on)czTick(dt,lz,r);
 }

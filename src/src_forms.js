@@ -5,7 +5,7 @@ const RGF={
  natura:{c:0x7dd85a,n:['NATURA','NATURE'],tn:['Giungla a cingoli','Rolling Jungle'],td:['Liane spinose frustano chi si avvicina. A ogni ondata ricresci un po’.','Thorny vines lash anyone who gets close. You regrow a little every wave.'],
   ic:'<path d="M12 21V9M12 13C7 13 4 10 4 5c5 0 8 3 8 8zM12 10c0-4 3-6 8-6 0 5-3 8-8 8M8 21h8"/>',L:['paperella','lumaca','girasole','cactus','fungo','fischietto','seme']},
  giochi:{c:0xff9a2f,n:['GIOCHI','TOYS'],tn:['Gran luna park','Grand Carnival'],td:['Ogni 8 nemici distrutti partono fuochi d’artificio. L’oggetto attivo si ricarica al doppio.','Every 8 kills set off fireworks. Your active item recharges twice as fast.'],
-  ic:'<circle cx="12" cy="10" r="7"/><path d="M12 3v14M5 10h14M7 5l10 10M17 5 7 15M12 17l-4 5h8z"/>',L:['yoyo','dado','tamburo','trombetta','barattolo','pulsante','jukebox','scatolone','ombrello','palla','calamita']},
+  ic:'<circle cx="12" cy="10" r="7"/><path d="M12 3v14M5 10h14M7 5l10 10M17 5 7 15M12 17l-4 5h8z"/>',L:['yoyo','tamburo','trombetta','barattolo','pulsante','jukebox','scatolone','ombrello','palla','calamita']},
  tempesta:{c:0xfff07a,n:['TEMPESTA','STORM'],tn:['Occhio del ciclone','Eye of the Storm'],td:['Chi ti si avvicina brucia e gela insieme, e dal cielo cadono fulmini.','Anyone who gets close burns and freezes at once, and lightning falls from the sky.'],
   ic:'<path d="M7 14a4 4 0 0 1 0-8 5.500 5.500 0 0 1 10.500 1A3.800 3.800 0 0 1 17 14M13 11l-3 5h4l-3 6"/>',L:['lacrima','brace','nocciolo','tuono','bilancia','prisma']},
  astri:{c:0x8ab8ff,n:['ASTRI','STARS'],tn:['Costellazione','Constellation'],td:['Cinque stelle ti girano attorno e sparano raggi, ognuna al suo bersaglio.','Five stars orbit you and fire beams, each at its own target.'],

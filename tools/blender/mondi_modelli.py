@@ -426,9 +426,83 @@ def n_numen(k):
     for a in(0,2.1,4.2):d=Vector((S(a),0,C(a)));k.beam('st',d*.08,d*.2+Vector((0,-.2,0)),.08,.06);k.beam('glowF3',d*.2+Vector((0,-.2,0)),d*.07+Vector((0,-.52,0)),.055,.04)
     k.on('shd');k.rock('st',.16,0,0,0,sy=1.5)
     return dict(dist=.7,ground=False,rays=64)
+# ---------------------------------------------------------------- CASINO' DI ZARKO: tavolo verde, divisa da croupier, attrezzi dei cinque giochi
+def z_casino(k):
+    k.ms=.05
+    G=['table','bowl','rotor','cup','die','slot','lever','chip','visor','vest','bow','shoe','ball'];k.off={g:(0,20+i*20,0) for i,g in enumerate(G)}
+    # tavolo a mezzaluna: dietro dritto (li' sta Zarko), davanti curvo verso il cliente
+    def moon(o,n=18):
+        P=[]
+        for i in range(n+1):
+            a=pi*i/n;c,s=C(a),S(a);P.append((math.copysign(abs(c)**.55,c)*(1.78-o),-.05+s**.8*(.76-o)))
+        return [(1.78-o,-.62+o*.4)]+P+[(-1.78+o,-.62+o*.4)]
+    def slab(m,o,y0,y1):
+        P=moon(o);bm=bmesh.new();A=[bm.verts.new((x,y0,z)) for x,z in P];B=[bm.verts.new((x,y1,z)) for x,z in P];n=len(P)
+        for i in range(n):j=(i+1)%n;bm.faces.new((A[j],A[i],B[i],B[j]))
+        top=bm.faces.new(B);bot=bm.faces.new(A[::-1]);bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);return k.add(bm,m,9)
+    k.on('table');slab('woodD',.02,-.12,-.012);slab('wood',.06,-.02,.004);slab('feltD',.13,.0,.01);slab('felt',.155,.004,.014)
+    P=moon(.03);k.tube('wine',[(x,.012,z) for x,z in P],.062,6);k.tube('cop',[(x*.985,-.085,z*.97) for x,z in P],.022,4)
+    for i,(x,z) in enumerate(P):
+        if 0<i<len(P)-1:k.ball('brass',.022,.022,.022,x*1.03,-.01,z*1.05,5,3)
+    for sd in(-1,1):# portabicchieri d'ottone
+        k.torus_y('brass',.1,.016,sd*1.5,.018,.1,12);k.cy('ink',.09,.012,sd*1.5,.012,.1,12)
+    # roulette: catino e rotore
+    k.on('bowl');k.lathe('wood',[(.7,0),(.84,.04),(.86,.12),(.8,.155),(.74,.14),(.66,.07),(.6,.055)],0,0,0,28,axis='y',cap=False);k.lathe('brass',[(.815,.15),(.8,.168),(.775,.155)],0,0,0,28,axis='y',cap=False);None
+    for i in range(8):a=i*pi/4+.2;k.box('brass',.075,.018,.022,C(a)*.69,.108,S(a)*.69,.004,ry=-a+pi/4)
+    k.on('rotor');k.lathe('cop',[(.33,.05),(.24,.085),(.12,.11),(.05,.17),(.028,.2)],0,0,0,16,axis='y',cap=False);k.ball('brass',.045,.045,.045,0,.225,0,8,5)
+    for i in range(4):a=i*pi/2;k.beam('brass',(0,.17,0),(C(a)*.17,.19,S(a)*.17),.022);k.ball('brass',.028,.028,.028,C(a)*.18,.19,S(a)*.18,6,4)
+    for i in range(19):a=(i+.5)*2*pi/19;k.box('brass',.12,.03,.01,C(a)*.4,.062,S(a)*.4,0,ry=-a)
+    k.lathe('brass',[(.462,.05),(.462,.07),(.45,.07)],0,0,0,38,axis='y',cap=False);k.lathe('brass',[(.602,.055),(.602,.072),(.592,.07)],0,0,0,38,axis='y',cap=False)
+    # bicchiere di rame capovolto (orlo a y 0)
+    k.on('cup');k.lathe('cop',[(.165,.0),(.168,.03),(.15,.05),(.142,.2),(.128,.3),(.1,.335),(0,.345)],0,0,0,16,axis='y',cap=False);k.lathe('brass',[(.172,.0),(.178,.02),(.168,.04)],0,0,0,16,axis='y',cap=False);k.lathe('brass',[(.146,.17),(.154,.185),(.144,.2)],0,0,0,16,axis='y',cap=False);k.lathe('ink',[(.16,.004),(.14,.05),(0,.06)],0,0,0,12,axis='y',cap=False)
+    k.disc('sand',(0,.346,0),(0,1,0),.045,.012,5)
+    # dado: 1 su, 6 giu', 2 davanti, 5 dietro, 3 a destra, 4 a sinistra
+    k.on('die');k.box('cream',.2,.2,.2,0,0,0,.03)
+    F={1:((0,1,0),(1,0,0),(0,0,1)),6:((0,-1,0),(1,0,0),(0,0,1)),2:((0,0,1),(1,0,0),(0,1,0)),5:((0,0,-1),(1,0,0),(0,1,0)),3:((1,0,0),(0,1,0),(0,0,1)),4:((-1,0,0),(0,1,0),(0,0,1))}
+    D={1:[(0,0)],2:[(-1,-1),(1,1)],3:[(-1,-1),(0,0),(1,1)],4:[(-1,-1),(1,1),(-1,1),(1,-1)],5:[(-1,-1),(1,1),(-1,1),(1,-1),(0,0)],6:[(-1,-1),(-1,0),(-1,1),(1,-1),(1,0),(1,1)]}
+    for f,(n,u,v) in F.items():
+        n,u,v=Vector(n),Vector(u),Vector(v)
+        for a,b in D[f]:k.disc('coral' if f==1 else 'ink',n*.1035+u*a*.052+v*b*.052,n,.031 if f==1 else .021,.004,6)
+    # macchina a rulli: finestra aperta al centro (y .5), corona a ventaglio, leva a destra
+    k.on('slot')
+    k.box('wine',1.56,.3,.62,0,.15,0,.03);k.box('woodD',1.66,.06,.7,0,.03,0,.015);k.box('wine',1.56,.2,.62,0,.86,0,.03)
+    for sd in(-1,1):k.box('wine',.2,.5,.62,sd*.68,.53,0,.02);k.box('brass',.035,.56,.03,sd*.58,.52,.32,.006)
+    for y in(.27,.77):k.box('brass',1.2,.035,.03,0,y,.32,.006)
+    for x in(-.19,.19):k.box('brass',.026,.48,.03,x,.52,.325,.005)
+    k.box('ink',1.16,.5,.04,0,.52,-.2,0);k.box('sand',.62,.13,.02,0,.14,.315,.01);k.box('ink',.5,.05,.03,0,.13,.316,0)
+    k.fan('wine',[(-.62,0),(.62,0),(.5,.2),(.25,.33),(0,.38),(-.25,.33),(-.5,.2)],.12,0,.95,-.05);k.fan('brass',[(-.56,.02),(.56,.02),(.45,.18),(.22,.29),(0,.335),(-.22,.29),(-.45,.18)],.13,0,.95,-.05);k.fan('woodK',[(-.51,.04),(.51,.04),(.41,.16),(.2,.26),(0,.3),(-.2,.26),(-.41,.16)],.14,0,.95,-.05)
+    st=[(S(i*pi/5)*(.11 if i%2==0 else .05),C(i*pi/5)*(.11 if i%2==0 else .05)) for i in range(10)][::-1];k.fan('glowP',st,.16,0,1.09,-.05)
+    for i in range(9):a=pi*(i+.5)/9;k.ball('glowA',.026,.026,.026,C(a)*.6,.955+S(a)*.36,.03,6,4)
+    k.cy('brass',.08,.06,.8,.4,0,10,axis='x')
+    k.on('lever');k.beam('brass',(0,0,0),(.06,.5,0),.035);k.ball('coral',.075,.075,.075,.065,.55,0,9,6);k.ball('brass',.055,.055,.055,0,0,0,8,5)
+    # gettone di polvere: stella a cinque punte, rosa, con stella crema in rilievo
+    s5=lambda R,r:[(S(i*pi/5)*(R if i%2==0 else r),C(i*pi/5)*(R if i%2==0 else r)) for i in range(10)][::-1]
+    k.on('chip');n0=len(k.parts);k.fan('brass',s5(.105,.066),.04,0,0,0,b=.008);k.fan('cream',s5(.062,.034),.05,0,0,0,b=.004)
+    for p in k.parts[n0:]:p[3].transform(Matrix.Translation((0,.02,0))@Matrix.Rotation(-pi/2,4,'X'))
+    # visiera verde da croupier, spinta indietro sulla fronte
+    k.on('visor');k.loft('brass',[(-.035,0,0,.279,.239),(-.02,0,0,.279,.239)],16,thick=.02,sub=.3)
+    bm=bmesh.new();n=12;A=[];B=[]
+    for i in range(n+1):a=pi*(.08+.84*i/n);A.append(bm.verts.new((C(a)*.272,.0,S(a)*.232)));B.append(bm.verts.new((C(a)*.4,.05+.05*S(a),S(a)*.47)))
+    for i in range(n):bm.faces.new((A[i+1],A[i],B[i],B[i+1]))
+    r=bmesh.ops.solidify(bm,geom=bm.faces[:],thickness=.018);bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);k.add(bm,'felt',.4)
+    k.tube('brass',[(C(pi*(.08+.84*i/n))*.402,.05+.05*S(pi*(.08+.84*i/n)),S(pi*(.08+.84*i/n))*.472) for i in range(n+1)],.013,4)
+    # gilet sopra la camicia a fiori (le maniche restano le sue)
+    SH=[(.1,0,.03,.415,.375),(.3,0,.05,.42,.385),(.5,0,.03,.375,.325),(.68,0,.0,.345,.27),(.8,0,-.01,.3,.225)]
+    k.on('vest');q=[(y,c,z,a+.022,b+.022) for y,c,z,a,b in SH[:4]]+[(.78,0,-.008,.29,.23)];v=k.loft('woodK',q,16,a0=pi*.5+.3,a1=pi*2.5-.3,thick=.03);k.loft('wine',[(.085,0,.028,.445,.405),(.125,0,.033,.447,.408)],16,a0=pi*.5+.3,a1=pi*2.5-.3,thick=.03)
+    for sd in(-1,1):
+        for y in(.2,.34,.48):k.patch('brass',v,(sd*.17,y,2),(0,0,-1),.024,.014,7)
+        k.patch('wine',v,(sd*.26,.56,2),(0,0,-1),.05,.012,4,rot=.78,sq=1.3)
+    k.on('bow')
+    for sd in(-1,1):k.fan('coral',[(0,.02),(.075,.06),(.09,.0),(.075,-.06),(0,-.02)][::sd] if sd>0 else [(0,-.02),(-.075,-.06),(-.09,0),(-.075,.06),(0,.02)],.05,0,0,0)
+    k.box('brass',.04,.05,.065,0,0,0,.008)
+    # sabot delle carte
+    k.on('shoe');k.box('woodD',.42,.16,.56,0,.08,0,.015);k.box('brass',.44,.02,.58,0,.165,0,.006);k.box('ink',.36,.05,.06,0,.035,.27,0);k.box('cream',.33,.02,.05,0,.03,.29,0);k.disc('glowP',(0,.176,0),(0,1,0),.09,.012,5)
+    k.on('ball');k.ball('cream',.034,.034,.034,0,0,0,8,6)
+    return dict(dist=.35,ground=False,rays=56)
 MODELS=dict(r_bagger=('R',r_bagger),r_pump=('R',r_pump),r_still=('R',r_still),r_homes=('R',r_homes),r_cart=('R',r_cart),
  m_folk=('M',m_folk),m_niche=('M',m_niche),m_city=('M',m_city),m_vault=('M',m_vault),
  p_house=('P',p_house),p_glass=('P',p_glass),p_masks=('P',p_masks),p_gourd=('P',p_gourd),
  f_cooler=('F',f_cooler),f_turbine=('F',f_turbine),f_ash=('F',f_ash),f_pylon=('F',f_pylon),
  a_shell=('A',a_shell),a_relics=('A',a_relics),a_ribs=('A',a_ribs),
- n_numen=('N',n_numen))
+ n_numen=('N',n_numen),
+ z_casino=('Z',z_casino))

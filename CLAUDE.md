@@ -9,7 +9,7 @@ Ogni modifica o aggiunta, d'ora in poi, deve tenere conto del consumo di batteri
 # Rover Assault: guida al progetto per Claude
 
 Gioco web mobile in three.js r188 (`three.min.js` costruito da `tools/three/build.sh`, solo le classi usate), stile low-poly con retinatura e 64 colori. Interfaccia e testi in inglese (sempre la lingua di partenza), italiano e spagnolo (opzione LINGUA).
-Valuta: solo "essenze"/"essence": mai monete, oro o denaro, ne' nei testi ne' nella grafica. Dettagli in `docs/roguelite.md`.
+Valute: "essenze"/"essence" (piu' nuclei e polvere di stelle, che restano): mai monete, oro o denaro, ne' nei testi ne' nella grafica. Dettagli in `docs/roguelite.md`.
 Rispondere all'utente in italiano, in modo conciso.
 
 ## Come usare questa guida
@@ -27,7 +27,7 @@ Qui solo regole, flusso e indice. Il dettaglio sta in `docs/`: PRIMA di modifica
 | Mostri non boss, colpi nemici (`ES`), stati sul rover (`STX`) | `docs/nemici.md` |
 | Boss e ingressi, Ascesa e sblocco dei pianeti, Blindato, arene | `docs/boss.md` |
 | Zone, cambio di zona, meteo, bordi dei 5 pianeti | `docs/mondi.md` |
-| Zarko: bancone, trattativa, battute, sfuriata | `docs/mercante.md` |
+| Zarko: bancone, trattativa, casino', battute, sfuriata | `docs/mercante.md` |
 | Storia: ogni testo narrativo, inizio e finale, chi e' chi | `docs/storia.md` |
 | **Inizio di una chat nuova: domande aperte, cose da verificare** | `docs/in-sospeso.md` |
 | Idee approvate ma rimandate (corsa unica, corsa del giorno) | `docs/idee.md` |
@@ -70,18 +70,19 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_forms.js` | Roguelite, tappa 4: famiglie di oggetti e trasformazioni |
 | `src/src_path.js` | 3.0.0: percorso a tappe, cambio di zona, passaggi, bivi, zone segrete, 10 zone nuove |
 | `src/src_foes.js` | Creature degli inseguimenti (3 mosse uniche ciascuna, 3.4.0), collisione esatta `fz*` |
-| `src/src_storm.js` | 5.0.0: tappa Tempesta, una per pianeta |
+| `src/src_storm.js` | Tappa Tempesta |
 | `src/src_guard.js` | 3.7.0: guardiani della strada (mini boss): modelli, 3 mosse uniche ciascuno, entrate, crolli |
 | `src/src_sign.js` | 3.0.0: attacchi unici dei boss, tetto morbido al danno |
-| `src/src_ferrox.js` | 3.2.0: i cinque nemici standard di Ferrox (insetti di rottami) |
-| `src/src_nivalis.js` | 3.8.0: i cinque nemici di Nivalis (statue) |
-| `src/src_viridia.js` | 3.9.0: i nove nemici di Viridia (tribu' delle maschere di legno) |
+| `src/src_ferrox.js` | I cinque nemici di Ferrox |
+| `src/src_nivalis.js` | I cinque nemici di Nivalis |
+| `src/src_viridia.js` | I nove nemici di Viridia |
 | `src/src_pyros.js` | Gli otto nemici di Pyros |
 | `src/src_umbra.js` | Gli otto nemici di Umbra |
 | `src/src_candore.js` | Candore, boss di Manes |
 | `src/src_dilago.js` | Dilago, boss di Persona |
 | `src/src_caldera.js` | Deriva, boss di Favilla |
-| `src/src_numen.js` | 5.10.0: Numen, boss finale |
+| `src/src_numen.js` | Numen, boss finale |
+| `src/src_casino.js` | 6.0.0: Casino' di Zarko, polvere di stelle, cinque premi |
 | `src/src_relics.js` | 3.6.0: relitti, 5 oggetti per pianeta, con le loro combinazioni |
 | `src/src_style.js` | Sei oggetti che cambiano il modo di giocare, regole di patto e santuario |
 | `src/src_story.js` | 4.5.0: animazione d'inizio nell'hangar, finale, chi passa fuori dall'oblo' |
@@ -92,7 +93,7 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_models.js`, `src/src_worlds.js` | Da `tools/blender/armi.py` e `mondi.py` |
 | `src/src_lang.js` | Versione inglese di tutti i dati e delle battute di Zarko (`LGEN`), `applyLang`, `setLang` |
 
-`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `FL` (colpi e bivi), `GN` (armi rifatte), `RD` (leggibilita'), `RU` (ruggine), `ZR` (modello di Zarko), `WM` (paesaggi), `MD` (modelli), `DP` (decollo), `CD` (Deriva), `DL` (Dilago), `CN` (Candore) e `NM` (Numen). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
+`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `FL` (colpi e bivi), `GN` (armi rifatte), `RD` (leggibilita'), `RU` (ruggine), `ZR` (modello di Zarko), `WM` (paesaggi), `MD` (modelli), `DP` (decollo), `CD` (Deriva), `DL` (Dilago), `CN` (Candore), `NM` (Numen) e `CS` (casino'). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
 
 **Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
 
@@ -144,6 +145,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `bash tools/artifact.sh`, poi `index.html`, `game.js`, `es.js`, `audio.js` (e `three.min.js`, `sw.js` se cambiati) da `/home/claude/art` (5 pianeti aperti SOLO li', scelta utente; repo senza `DEV_*`). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 26 DICEMBRE 2026: versione 5.10.0 (three.js 188, 64 colori) su `main` e nell'artifact; la corsa unica 4.0.0 sta nel ramo `corsa-unica`. Prossimi lavori e documento di design: `docs/in-sospeso.md`.
+- STATO AL 26 DICEMBRE 2026: versione 6.0.0 (three.js 188, 64 colori) su `main` e nell'artifact; la corsa unica 4.0.0 sta nel ramo `corsa-unica`. Prossimi lavori e documento di design: `docs/in-sospeso.md`.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).

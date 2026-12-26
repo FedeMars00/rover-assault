@@ -2,6 +2,9 @@
 
 Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dicembre 2026): questo file prevale sugli altri di `docs/` quando si contraddicono.
 
+## Premi del Casino', 6.0.0
+Cinque oggetti con `cz:1` e peso 0 (`CZP` in `src/src_casino.js`): non escono mai in corsa, si vincono da Zarko croupier e se ne porta uno per corsa. `RG.cz` = la corsa ne ha almeno uno. `dado` e' ora un oggetto ATTIVO. Dettagli in `docs/mercante.md`.
+
 ## Corsa in tre atti, 5.0.0 (26 dicembre 2026, richieste utente; prevale su tutto cio' che segue)
 - Tre scontri grossi per pianeta, sempre in quest'ordine: MINI BOSS (guardiano), INSEGUIMENTO (creatura, va abbattuta per forza), BOSS del pianeta in fondo. `ptBig(k)`. Guardiano e inseguimento non escono piu' come tappe comuni ne' nei bivi. Nove o dieci tappe: `q` = tappe per atto ([2,2,2], [3,2,2], [2,3,2], [2,2,3]); corsa vinta 5-7 minuti.
 - Tappa nuova TEMPESTA (`src/src_storm.js`, marcatore `TM`, scelta dall'utente al posto di convoglio, scorta e nidi): 21 s di vento e poco cielo, file di ostacoli, raffiche annunciate che spostano il rover (`ptHold`), un oggetto in premio. `TMP[pianeta]` = nome, colori, forza `w`, ostacolo `ob`, distanza di vista `far`. Manes sterzo lento (`PT.slk`), Favilla pioggia di fuoco (`arHazard`), Augura fulmini. `PP.olD` accorcia i contorni nella foschia.

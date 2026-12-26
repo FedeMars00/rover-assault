@@ -3,7 +3,7 @@
 const WMB=new Map();
 function wmPart(n,g,glow){const d=WMD[n][g];if(!d)return null;const s=atob(d);let o=0;const vi=()=>{let n=0,h=0,b;do{b=s.charCodeAt(o++);n|=(b&127)<<h;h+=7}while(b&128);return n>>>1^-(n&1)},v=vi(),m=vi(),P=new Int16Array(v*3);
  for(let a=0;a<3;a++)for(let i=0,q=0;i<v;i++)P[i*3+a]=q+=vi();const A=new Uint8Array(v);for(let i=0;i<v;i++)A[i]=s.charCodeAt(o++);const I=new Uint16Array(m);for(let i=0,q=0;i<m;i++)I[i]=q+=vi();const W=WMC[WMP[n]],c=new THREE.Color();
- const p=new Float32Array(v*3),C=new Float32Array(v*3);for(let i=0;i<v;i++){for(let j=0;j<3;j++)p[i*3+j]=P[i*3+j]/(WMP[n]==='N'?1000:100);const a=(A[i]>>4)/15,k=glow?1:.3+.7*Math.min(1,a*a*1.25);c.setHex(W[A[i]&15]);C[i*3]=c.r*k;C[i*3+1]=c.g*k;C[i*3+2]=c.b*Math.min(1,k*1.05)}
+ const p=new Float32Array(v*3),C=new Float32Array(v*3);for(let i=0;i<v;i++){for(let j=0;j<3;j++)p[i*3+j]=P[i*3+j]/(/[NZ]/.test(WMP[n])?1000:100);const a=(A[i]>>4)/15,k=glow?1:.3+.7*Math.min(1,a*a*1.25);c.setHex(W[A[i]&15]);C[i*3]=c.r*k;C[i*3+1]=c.g*k;C[i*3+2]=c.b*Math.min(1,k*1.05)}
  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(p,3));q.setAttribute('color',new THREE.BufferAttribute(C,3));q.setIndex(new THREE.BufferAttribute(I,1));q.computeVertexNormals();q.computeBoundingSphere();return q}
 /* perni e moti dei pezzi mobili: [x,y,z, asse, velocita' (giri continui) o ampiezza (negativa = dondola)] */
 const WMV={r_bagger:[1.7,3.9,-7.2,'x',.55],r_pump:[2.2,4.6,.4,'x',-.2],m_vault:[3.4,6.6,0,'y',.16],f_turbine:[1.5,3.3,0,'x',.5],a_relics:[5,4.6,0,'y',.14]};
