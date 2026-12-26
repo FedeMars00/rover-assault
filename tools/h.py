@@ -2,7 +2,7 @@ import sys, asyncio, json
 from playwright.async_api import async_playwright
 import os
 REPO = os.environ.get('REPO','/home/claude/rover-assault')
-THREE = open('/home/claude/tools/node_modules/three/build/three.min.js').read()
+THREE = open(REPO+'/three.min.js').read()
 
 async def page_ctx(p, w=405, h=720, vib=False):
     b = await p.chromium.launch(executable_path='/usr/bin/google-chrome',

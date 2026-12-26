@@ -61,18 +61,18 @@ function cdGeo(){if(CD.geo)return CD.geo;
 /* materiali del pozzo e della coda, con lo stesso marcatore della tavolozza fredda */
 const cdMk=c=>MC['dv'+c]||(MC['dv'+c]=new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.8,metalness:.05,opacity:.25})),cdGl=c=>MC['dg'+c]||(MC['dg'+c]=new THREE.MeshBasicMaterial({color:c,opacity:.25,fog:false}));
 /* un materiale per esemplare (colpito, varianti, furia); lo shader e' uno solo */
-function cdMat(){const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,skinning:true,side:THREE.DoubleSide,roughness:.82,metalness:.03,opacity:.25});
+function cdMat(){const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,side:THREE.DoubleSide,roughness:.82,metalness:.03,opacity:.25});
  const c=h=>({value:new THREE.Color(h)}),u=m.userData.u={uT:{value:0},uFl:{value:.12},uB:{value:0},uG:{value:1},uEye:{value:1},uTh:{value:0},uWg:{value:.16},uTk:{value:0},uDk:{value:1},uGo:{value:0},uBody:c(0x2a2646),uAcc:c(0x7a6cff),uHot:c(0xe8e4ff)};
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aG;varying vec4 vG;uniform float uT,uFl;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvG=aG;{float f=aG.z*uFl;transformed.z+=f*(sin(uT*3.1+position.x*1.3+position.y*1.7)+.5*sin(uT*7.3+position.x*3.1));transformed.x+=f*.45*sin(uT*2.3+position.y*2.1);}');
-  sh.fragmentShader=sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance=emissive*(.07+.3*dot(vColor,vec3(.36,.4,.24)));/* colpito: un lampo, non una sagoma bianca */').replace('#include <common>','#include <common>\nvarying vec4 vG;uniform float uB,uG,uEye,uTh,uWg,uTk,uDk,uGo;uniform vec3 uBody,uAcc,uHot;')
-   .replace('#include <color_fragment>','#include <color_fragment>\nfloat kd=floor(vG.w*8.5+.5);{/* fantasma: le punte delle ali (e tutto il corpo quando muore, uGo) svaniscono a retino */vec2 gq=mod(floor(gl_FragCoord.xy),2.);float gb=(gq.x<.5?(gq.y<.5?.12:.62):(gq.y<.5?.87:.37));if(max(kd>2.5&&kd<3.5?vG.z*.62:0.,uGo)>gb)discard;}float lm=dot(vColor,vec3(.36,.4,.24));if(kd>.5&&kd<1.5)diffuseColor.rgb=mix(diffuseColor.rgb,uBody*(lm*4.6+.12),uTk);else diffuseColor.rgb*=uDk;')
+  sh.fragmentShader=sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance=emissive*(.07+.3*dot(vColor.rgb,vec3(.36,.4,.24)));/* colpito: un lampo, non una sagoma bianca */').replace('#include <common>','#include <common>\nvarying vec4 vG;uniform float uB,uG,uEye,uTh,uWg,uTk,uDk,uGo;uniform vec3 uBody,uAcc,uHot;')
+   .replace('#include <color_fragment>','#include <color_fragment>\nfloat kd=floor(vG.w*8.5+.5);{/* fantasma: le punte delle ali (e tutto il corpo quando muore, uGo) svaniscono a retino */vec2 gq=mod(floor(gl_FragCoord.xy),2.);float gb=(gq.x<.5?(gq.y<.5?.12:.62):(gq.y<.5?.87:.37));if(max(kd>2.5&&kd<3.5?vG.z*.62:0.,uGo)>gb)discard;}float lm=dot(vColor.rgb,vec3(.36,.4,.24));if(kd>.5&&kd<1.5)diffuseColor.rgb=mix(diffuseColor.rgb,uBody*(lm*4.6+.12),uTk);else diffuseColor.rgb*=uDk;')
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float ph=fract(uB-vG.y*1.15),pw=pow(1.-ph,4.)+.6*pow(max(0.,1.-abs(ph-.22)*7.),2.);vec3 q;'+
-    'if(kd<3.5){if(kd>2.5){float wv=max(0.,1.-abs(fract(uB*.5-vG.y*.8)-.5)*4.5);q=vColor*uAcc*uWg*vG.x*(3.6+5.*wv*wv*uG)+vColor*(.24+.2*wv*wv);}else q=vColor*uDk*vec3(.12,.12,.2)+uAcc*vG.x*(.3+.75*pw*uG)*(.35+lm);}'+
+    'if(kd<3.5){if(kd>2.5){float wv=max(0.,1.-abs(fract(uB*.5-vG.y*.8)-.5)*4.5);q=vColor.rgb*uAcc*uWg*vG.x*(3.6+5.*wv*wv*uG)+vColor.rgb*(.24+.2*wv*wv);}else q=vColor.rgb*uDk*vec3(.12,.12,.2)+uAcc*vG.x*(.3+.75*pw*uG)*(.35+lm);}'+
     'else if(kd<4.5)q=uAcc*(.45+.95*vG.x)*(.7+1.*pw*uG)+uHot*smoothstep(.7,1.,vG.x)*(.4+1.1*pw*uG)+uAcc*vG.x*.7*(1.-smoothstep(.04,.13,vG.y));'+
     'else if(kd<5.5)q=uHot*uEye*1.7+uAcc*uEye*.4;'+
-    'else if(kd<6.5)q=vColor*.35+uAcc*uTh*1.5+uHot*uTh*uTh*.9;else q=vec3(0.);totalEmissiveRadiance+=q;}')};
+    'else if(kd<6.5)q=vColor.rgb*.35+uAcc*uTh*1.5+uHot*uTh*uTh*.9;else q=vec3(0.);totalEmissiveRadiance+=q;}')};
  m.customProgramCacheKey=()=>'deriva';return m}
 const CDV=[0,1,2,3,4,5,6,7].map(()=>new THREE.Vector3()),CDQ=[0,1,2,3].map(()=>new THREE.Quaternion()),CDM4=[0,1,2,3].map(()=>new THREE.Matrix4()),CDE=new THREE.Euler();
 const CDW=[.05,.3,.3,.2,.1],CDX=[.1,.5,.55,.35,.2],CDS1=[.3,.16,.05,-.05],CDF1=[.95,.6,.28,.02],CDS2=[.12,.08,.04,0],CDF2=[.4,.28,.12,0],CDHD=[[0,0,0,0,0],[0,0,0,0,0]];/* lingua, dita delle ali aperte/chiuse, mani: costanti */
