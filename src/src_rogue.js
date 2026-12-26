@@ -288,7 +288,7 @@ function rgPlan(){if(!run)return;RG.ei=0;rgArcOff();if(run.pl&&run.pl.c===run.si
  for(let i=0;i<n;i++){const a=[];if(fst&&noW){used.push('armeria');a.push(mk('armeria'))}else a.push(mk(draw()));if(used.length<Object.keys(RGP).length&&(inf||Math.random()<(fst?.5:.4)))a.push(mk(draw()));ev.push({t:sl[i]+rnd(-.03,.03),a:a.sort(()=>Math.random()-.5)})}
  /* rover caduto (4.1.0): la corsa persa su questo pianeta si ritrova alla prima strada della corsa dopo */if(rd&&!TUT.on&&SV.cad&&SV.cad.pl===SV.planet&&(!run.cd||run.cd===run.si+1)){run.cd=run.si+1;ev.push({t:.36,a:[mk('mio')]})}
  if(fst)ev[0].t=SV.planet===0?rnd(.38,.45):rnd(.6,.7);/* al primo giro servono le essenze per comprare. Pianeta 1: strada piu' lunga (fs) e arco prima, cosi' non cade negli ultimi 9 s, dove rgRoad lo salta */
- ev.sort((a,b)=>a.t-b.t);const g=fst?rnd(.2,.3):sl[2]+rnd(-.03,.03);run.pl={c:run.si,g,ev,fs:fst&&SV.planet===0?1:0};if(used.length)run.lastEv=used[used.length-1];run.pl.inf=inf?1:0;run.pl.nu=rint(6,10)+(ptFinal()?rint(2,3):0)}
+ ev.sort((a,b)=>a.t-b.t);const g=fst?rnd(.2,.3):sl[2]+rnd(-.03,.03);run.pl={c:run.si,g,ev,fs:fst&&SV.planet===0?1:0};if(used.length)run.lastEv=used[used.length-1];run.pl.inf=inf?1:0;run.pl.nu=Math.round(rint(13,17)*(run.asc?1.5:1))}
 /* archi: gli stessi modelli di rgPed 'bivio', in pool per tipo di luogo */
 const RGK=[];
 function rgArcOff(){for(const a of RG.arc)rgArcFree(a);RG.arc.length=0}
@@ -316,8 +316,8 @@ function rgRumor(){const have=(run&&run.it||[]).concat(run&&run.ac?run.ac.id:[])
  return pick([$t(`${a} e ${b} insieme... ho sentito dire che sono forti. Io non ho detto niente.`,`${a} and ${b} together... I’ve heard they’re strong. You didn’t hear it from me.`,`${a} y ${b} juntos... he oído que son buenísimos. Yo no he dicho nada.`),$t(`Un cliente aveva ${a} e ${b}. Non è più tornato a comprare: non gli serviva altro.`,`A customer had ${a} and ${b}. Never came back to shop: he needed nothing else.`,`Un cliente tenía ${a} y ${b}. No volvió a comprar: no le hacía falta nada más.`)])}
 /* ---------- flusso ---------- */
 /* dopo il boss (fase exit): 1 oggetto su 2 */
-function rgReward(){RG.got=run.si;const ids=rgDraw(PT.k==='boss'?2:rgFreeN());if(!ids.length)return;
- rgGift({kind:'premio',k:PT.k==='arena'?$t('BOTTINO DELL’ARENA','ARENA LOOT'):$t('BOTTINO DEL BOSS','BOSS LOOT'),ids,end:()=>{rgStageOff();state='play';show(null);ui('hud').hidden=false;const z=ptNx()&&ptNx().k==='zarko';camMode=z?'shop':'game';camK=z?2.2:5;phaseT=Math.max(phaseT,1.2)}})}
+function rgReward(){RG.got=run.si;const ids=rgDraw(rgFreeN());if(!ids.length)return;
+ rgGift({kind:'premio',k:$t('BOTTINO DELL’ARENA','ARENA LOOT'),ids,end:()=>{rgStageOff();state='play';show(null);ui('hud').hidden=false;const z=ptNx()&&ptNx().k==='zarko';camMode=z?'shop':'game';camK=z?2.2:5;phaseT=Math.max(phaseT,1.2)}})}
 /* luogo a meta' giro: d = incontro estratto da rgPlan (L = armi o oggetti gia' scelti) */
 function rgPlace(id,d){clearWorld();PP.fade=1;const L0=d&&d.L;
  if(id==='armeria'){const L=rgWeapons(L0||rgArms());

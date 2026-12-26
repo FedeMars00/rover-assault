@@ -79,7 +79,8 @@ const ZK={
  maxW:['La tua {arma} è al massimo. Più di così serve solo una buona mira.','{arma} al Lv.10: un’opera d’arte. Peccato non avertela venduta io.'],
  onlyBlaster:['Ancora col blaster? Ti voglio bene, ma passa dall’armeria.','Il blaster è un classico. Anche le fionde lo erano.'],
  imp:['Senti quel ronzio? In fondo alla strada {boss} si mette l’aureola. Rossa. Non è mai un buon segno.','Il finale è vicino: il boss torna più cattivo, più grosso e con un anello che pulsa sulla testa. Preparati bene.'],
- impRoute:['Batti il boss asceso e ti si apre la rotta per il prossimo pianeta. Ma prima riparati: i rottami non comprano niente.'],
+ impRoute:['Batti {boss} e ti si apre la rotta per il prossimo pianeta. Ma prima riparati: i rottami non comprano niente.'],
+ last:['In fondo a questa strada c’è {boss}. Uno solo, una volta sola. Spendi qui, che dopo non serve più.','Hai già battuto il guardiano e la bestia. Manca {boss}. Lui però non si è mai alzato presto per nessuno.'],
  impWin:['L’hai fatto. L’aureola si è spenta e il cielo è tornato del suo colore. Quasi.','Boss asceso a terra! Ho sentito l’onda d’urto fin qui: mi sono caduti tre bicchieri.'],
  fin:['L’hai spento. O acceso: dipende da che parte guardi. I pianeti hanno già ricominciato a brillare. Piano.','Potevi andartene, sai? Avevo anche un passaggio da venderti. Buono. Non l’hai nemmeno guardato.'],
  impNew:['Nuova rotta aperta! Ti seguo col chiosco, come sempre: dove vai tu, si vende.'],
@@ -196,7 +197,7 @@ function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>
  if(!SV.zpl[P]){SV.zpl[P]=1;return[ZK.plFirst[P],'wave',[zPick(ZK.tip[P])]]}
  if(arena&&arena.bd===2&&impCyc())return[zPick(ZS.fin?ZK.fin:ZS.newP===P?ZK.impNew:ZK.impWin),'laugh']
  if(arena&&arena.bd===2&&Math.random()<.85)return[zPick(ZK.boss[P]),'laugh']
- if(ptLeft()===1&&Math.random()<.8)return[zPick(P===SV.planets-1&&SV.planets<PLANETS.length&&Math.random()<.5?ZK.impRoute:ZK.imp),'think']
+ if(ptLeft()===1&&Math.random()<.8)return[zPick(run.asc?ZK.imp:P===SV.planets-1&&SV.planets<PLANETS.length&&Math.random()<.5?ZK.impRoute:ZK.last),'think']
  if(own.length&&own.every(k=>broken(k)))return[zPick(ZK.dry),'sad']
  if(hp<maxHP()*.18)return[zPick(ZK.crit),'sad']
  if(cur&&SV.sel!=='drone'&&broken(SV.sel))return[zPick(ZK.dryCur),'think']
@@ -262,7 +263,7 @@ const zIc=it=>it.k==='item'?rgIcon(RGI[it.id].ic):ICON[it.ic];
 function zMk(it){if(it.k!=='item'||!run)return '';const g=RGI[it.id].g;if(RGF[g]&&!(run.tf||[]).includes(g)&&RF.n[g]===2&&!(RGI[it.id].a&&run.ac&&RGI[run.ac.id]&&RGI[run.ac.id].g===g))return 'fam';return rgWith(it.id).length?'combo':''}
 /* un solo consiglio per volta, tra le cose che puoi pagare; ZS.why = motivo (battuta ZK.best e riga nella scheda) */
 function zBest(){const f=hp/maxHP(),ok=shopItems.filter(it=>!it.done&&SV.coins>=zPrice(it)),F=t=>ok.find(t),L=[['heal',f<.45&&F(x=>x.k==='heal')],['weapon',F(x=>x.k==='weapon')],['fam',F(x=>zMk(x)==='fam')],['combo',F(x=>zMk(x)==='combo')],['heal',f<.75&&F(x=>x.k==='heal')],['shield',zBossNext()&&F(x=>x.k==='boost'&&x.id!=='oro')]],r=L.find(q=>q[1]);ZS.best=r?r[1]:null;ZS.why=r?r[0]:''}
-function zBossNext(){for(let i=run.si+1;i<run.sg.length;i++){const k=run.sg[i].k;if(k==='zarko')return false;if(k==='boss')return true}return false}
+function zBossNext(){for(let i=run.si+1;i<run.sg.length;i++){const k=run.sg[i].k;if(k==='zarko')return false;if(ptBig(k))return true}return false}
 const zWhy=()=>({heal:$t('Hai poca vita','Low on health'),weapon:$t('Hai solo il blaster','Blaster only'),fam:$t('Ti trasforma','Transforms you'),combo:$t('Fa combo','Makes a combo'),shield:$t('Boss in arrivo','Boss ahead')})[ZS.why]||'';
 function zCard(it){const bs=it===ZS.best&&!it.done&&ZS.why!=='combo'&&ZS.why!=='fam';/* combo e famiglia hanno gia' la loro riga */
  return `<div class="zdt" style="--ic:${hex(it.col)}"><div class="zx"><b>${it.name}</b>${bs?`<p class="zy"><em>ZARKO</em>${zWhy()}</p>`:''}<p>${it.desc}</p>${zDet(it)}</div></div>`}

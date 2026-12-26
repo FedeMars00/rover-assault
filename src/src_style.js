@@ -88,14 +88,14 @@ function rsPlay(dt,firing,live,u){const x=R.x;if(RS.cd>0)RS.cd-=dt;if(RS.ds>0){R
 function rsKill(e){if(!rgHas('sangue')||dying)return;const m=maxHP(),v=m*(e.d.boss?.1:e.d.xp>=3?.03:.012),g=Math.min(v,m-hp);hp+=g;if(rgHas('cuorenero')&&v>g&&shield<30)shield=Math.min(30,shield+v-g);if(SV.fx)SG.add({x:e.x,y:e.y+.5,z:e.z,vx:(R.x-e.x)*2.4,vy:.6,vz:-e.z*2.4,life:.4,s0:.16,s1:.05,c:CC(0xff6ec7),k:1,scroll:0})}
 /* ================= PATTO OSCURO E SANTUARIO CELESTE (richiesta utente, 25 dicembre 2026) =================
  Il buio cerca chi non si fa colpire: run.ht = colpi presi dall'ultimo boss. La luce cerca chi non lascia passare nessuno: run.cs = tappe ripulite.
- Il patto compare dopo il primo o il secondo boss, il santuario dopo un'arena o un boss; stessi conteggi per il peso degli archi sulla strada (rgPlan). */
+ Il patto compare dopo il guardiano o l'inseguimento (5.0.0), il santuario anche dopo un'arena; stessi conteggi per il peso degli archi sulla strada (rgPlan). */
 const RSH=10,rsDark=()=>{const k=1-Math.min(1,(run.ht||0)/RSH);return k<=0?0:Math.min(1,.05+.95*k*Math.sqrt(k))},rsLight=()=>Math.min(.9,.32*(run.cs||0));
 function rsHit(){if(!run||Math.abs(run.t-RS.hT)<.5)return;RS.hT=run.t;run.ht=(run.ht||0)+1}
 function rsStage(k){const n=RS.kl,p=RS.ps;RS.kl=RS.ps=0;if(!run||n<5||!(k==='strada'||k==='agguato'||k==='caccia'||k==='passo'))return;const r=n/(n+p);run.cs=(run.cs||0)+(p===0?1:r>=.9?.5:r>=.8?.2:0);
  if(p===0)setTimeout(()=>{if(run&&state==='play'){toast($t('Tappa ripulita: il santuario è più vicino','Stage cleared: the shrine draws closer'),'good')}},900)}
 /* uscita da un luogo aperto a fine arena o boss: si torna a guidare senza conto alla rovescia, come dopo un premio */
 function rsEnd(){rgStageOff();R.g.visible=true;R.x=R.tx=0;PP.fade=1;S=0;state='play';show(null);ui('hud').hidden=false;const z=ptNx()&&ptNx().k==='zarko';camMode=z?'shop':'game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);phaseT=1.2;rgLook();barDirty=true}
-function rsPlace(){if(run.rl===run.si)return false;run.rl=run.si;const b=PT.k==='boss';let r=null;if(!b&&PT.k!=='arena')return false;
+function rsPlace(){if(run.rl===run.si)return false;run.rl=run.si;const b=ptBig(PT.k);let r=null;if(!b&&PT.k!=='arena')return false;
  if(b){const p=rsDark();if((run.mh||0)<.5&&rxPactIds(1).length&&Math.random()<p)r='patto'}
  if(!r&&(run.sa||0)<2&&Math.random()<rsLight())r='santuario';const h=run.ht||0;if(window.__rsL)__rsL.push([PT.k,h,+(run.cs||0).toFixed(1),r]);if(b)run.ht=0;if(!r)return false;
  if(r==='patto')rxPact({end:rsEnd,ht:h});else{run.sa=(run.sa||0)+1;run.cs=0;rgPlace('santuario',{end:rsEnd,cl:1})}return state==='pick'}

@@ -32,14 +32,24 @@ function foBuild(t,g,b,dk,r,d){const acc=GL(d.acc),i=+(t.replace(/\D+/,'').charA
 /* cartello rosso su una corsia da z0 a z1 */
 function foWarn(i,x,z0,z1,u,wd){const w=arWarn(i);w.visible=true;w.position.set(x,.05,(z0+z1)/2);w.scale.set(wd||1.3,.02,Math.abs(z1-z0));w.userData.mat.opacity=(.2+.42*Math.abs(Math.sin(u*u*Math.PI*6)))*(.55+.45*u)}
 const foNear=()=>LANES.reduce((b,v,i)=>Math.abs(v-R.x)<Math.abs(LANES[b]-R.x)?i:b,0);
-function foHud(e){const h=ui('midH');if(!e){if(!h.hidden)h.hidden=true;return}if(h.hidden){h.hidden=false;ui('midN').textContent=e.fnm||foName(e).n}hs(ui('midI'),'transform',`scaleX(${clamp((e.hpS!=null?e.hpS:e.hp/e.hp0),0,1).toFixed(3)})`)}
-function foChaseOn(){const pl=SV.planet,sd=Math.random()<.5?-1:1,e=spawnE('caccia'+pl,sd*8.5,7.6,{});e.Tn=17;e.sd=sd;e.fs='in';e.ft=0;e.x=e.bx=sd*8.5;PT.foe=1;const n=foName(e);banner(n.n,$t('Ti sta addosso: resisti','It’s right on you: hold on'),1);SND.ar('bossRoar',sd*4);shake(.4);fovKick=3;bxSeenFo(e);HAPT.play([40,40,60],1)}
-function foFlee(){for(const e of enemies)if(!e.dead&&e.d.mid&&e.fs!=='out'){e.fs='out';e.ft=0;arWarnHide();fzHide();foHud(null);PT.lanes=[];toast($t(`${foName(e).n}: seminata!`,`${foName(e).n}: you lost it!`,`${foName(e).n}: ¡lo has dejado atrás!`),'good');foPrize(e,0)}}
+/* 5.0.0: guardiano e inseguimento usano la barra dei boss (bossH, bhArm); AR.mid = vita 0..1 da mostrare, null = nessuno */
+function foHud(e){if(!e){if(AR.mid!=null){AR.mid=null;BH.on=0;ui('bossH').hidden=true}return}if(AR.mid!=null)AR.mid=clamp(e.hpS!=null?e.hpS:e.hp/e.hp0,0,1)}
+function foBar(e){const n=foName(e),h=ui('bossH');AR.mid=1;AR.btr=1;ui('bossN').textContent=n.n;ui('bossS').textContent=run.asc?$t('Asceso','Ascended'):e.type.startsWith('caccia')?$t('Ti dà la caccia','It’s hunting you'):$t('Guardiano della strada','Guardian of the road');h.classList.toggle('var',!!run.asc);h.classList.toggle('imp',!!run.asc);h.classList.remove('p2');baHUD(null);bhArm(.05);e.shd=bhDur(run.asc)-.35}
+/* vita e forza degli scontri: k durata, ascesi piu' resistenti e piu' veloci */
+function foBoost(e,k){k*=run.asc?1.4:1;e.hp*=k;e.hp0=e.hp;RX.bh=0}
+/* entrata: camera bassa con le bande nere, poi la barra. I primi 45 s la preda e' fresca, poi si stanca */
+const FOT=2.7,foCinOn=()=>AR.fc>0;
+function foCin(e,dt){if(e.fc==null){e.fc=0;AR.fc=1;e.inv=true;cinOn(true);esClear();R.inv=Math.max(R.inv||0,FOT+.4);for(const o of enemies)if(o!==e&&!o.dead&&!o.d.mid)o.d.crate?0:killE(o,null)}
+ const t=e.fc+=dt,ss=x=>{x=sat(x);return x*x*(3-2*x)},ch=e.type.startsWith('caccia'),k=ss(t/.3)*(1-ss((t-FOT+.75)/.7));CIN.k=k;CIN.lk=k*.9;
+ if(ch){const u=ss(t/1.5),v=ss((t-1.25)/.9);CIN.p.set(lerp(-e.sd*1.6,-e.sd*2.6,v),lerp(1.15,2.7,v),lerp(-7.5,6.4,v));CIN.l.set(lerp(e.sd*2.4,e.x*.6,v),lerp(1.9,2.2,v),lerp(4,-8,v));CIN.f=lerp(54,58,u)}
+ else{const u=ss(t/2);CIN.p.set(lerp(3.1,1.4,u),lerp(.9,2.3,u),lerp(-4.2,-5.6,u));CIN.l.set(e.x*.6,lerp(3.2,2.5,u)+Math.max(0,(e.jy||0)*.35),Math.max(-34,e.z));CIN.f=lerp(50,44,u)}
+ if(t>=FOT&&AR.fc){AR.fc=0;CIN.k=CIN.lk=0;cinOn(false);foBar(e)}}
+function foChaseOn(){const pl=SV.planet,sd=Math.random()<.5?-1:1,e=spawnE('caccia'+pl,sd*6,17,{});e.Tn=26;foBoost(e,1.55);e.sd=sd;e.fs='in';e.ft=0;e.x=e.bx=sd*6;PT.foe=1;const n=foName(e);banner(n.n,$t('Abbatti la bestia per passare','Take the beast down to get through'),1);SND.ar('bossRoar',sd*4);shake(.4);bxSeenFo(e);HAPT.play([40,40,60],1);foCin(e,0)}
 function foPrize(e,won){const m=maxHP(),k=Math.min(m-hp,m*(won?.12:.06));if(k>0){hp+=k;dmgNum(R.x,1.6,0,'+'+Math.round(k)+' '+$t('PV','HP'),0x7dffb0,'st')}}
-function foMiniOn(){const pl=SV.planet,e=spawnE('mini'+pl,0,-62,{});e.Tn=20;e.fs='in';e.ft=0;e.cd=1.4;if(pl===2||pl===4)e.gro=0;if(pl===2||pl===3||pl===4)e.z=-15;if(pl===3)e.jy=22;PT.foe=1;const n=foName(e);banner(n.n,$t('Guardiano della strada','Guardian of the road'),1);SND.ar('bossRise',0);bxSeenFo(e)}
+function foMiniOn(){const pl=SV.planet,e=spawnE('mini'+pl,0,-62,{});e.Tn=24;foBoost(e,pl===2?1.15:1.6);/* Persona: si divide in due, la vita vera e' di piu' */e.fs='in';e.ft=0;e.cd=1.4;if(pl===2||pl===4)e.gro=0;if(pl===2||pl===3||pl===4)e.z=-15;if(pl===3)e.jy=22;PT.foe=1;const n=foName(e);banner(n.n,$t('Guardiano della strada','Guardian of the road'),1);SND.ar('bossRise',0);bxSeenFo(e);foCin(e,0)}
 function bxSeenFo(e){SV.fos=SV.fos||{};const k=e.type+(e.type.startsWith('mini')?'n':'');if(!SV.fos[k]){SV.fos[k]=1;const n=foName(e);setTimeout(()=>{if(state==='play')toast(n.tip,'warn')},1600)}}
 function foCopies(e){const L=[-2.9,2.9];for(let k=0;k<2;k++){const c=spawnE('mini4b',e.x,e.z,{});c.fs='copy';c.own=e;c.bx=L[k];c.fi=k+1;fx.portal(L[k],2.8,e.z,0xff7ae0,.5)}e.fi=0;SND.warp(e.x,e.z)}
-function foBeh(e,dt){const d=e.d,t=e.type;if(d.mid)sgCapTick(e,dt);
+function foBeh(e,dt){const d=e.d,t=e.type;if(d.mid)sgCapTick(e,dt);if(e.fc!=null){if(e.fc<FOT)foCin(e,dt);else if(e.shd>0){e.shd-=dt;e.inv=e.shd>0;if(e.cd<.4)e.cd=.4}e.age=(e.age||0)+dt;if(run.asc){if(e.cd>.4&&!(e.shd>0))e.cd-=dt*.35;if(SV.fx&&Math.random()<dt*16)SG.add({x:e.x+rnd(-1.6,1.6),y:rnd(.3,3.4),z:e.z+rnd(-1,1),vx:0,vy:rnd(1,2.4),vz:0,life:.8,s0:.2,s1:.02,c:CC(0xd0102a),k:.9,scroll:0})}}
  if(t==='lume'){e.x=clamp(e.bx+Math.sin(e.t*2.2)*1.3,-XMAX,XMAX);return d.spd*.6}
  if(t.startsWith('caccia'))return foChase(e,dt);
  if(t==='mini4b'){const o=e.own;if(!o||o.dead){killE(e,null);return 0}e.x=damp(e.x,e.bx,5,dt);if(o.fs!=='mv'){e.z=damp(e.z,-15,3,dt);e.jy=damp(e.jy||0,0,4,dt);e.dvp=e.gz=e.cst=0;e.tchg=0}return 0}
@@ -149,11 +159,10 @@ function foBag(e){if(!e.bag||!e.bag.length){e.bag=[0,1,2].sort(()=>Math.random()
 function foChase(e,dt){e.ft+=dt;foHud(e);const X=4.4,pl=+e.type.slice(6);fzBegin();const r=foChase1(e,dt,X,pl);foShardTick(e,dt);fzEnd();return r}
 function foChase1(e,dt,X,pl){
  if(e.z<-6&&!(e.jy<-1)&&SV.fx&&Math.random()<dt*10)fx.smoke(e.x+rnd(-.8,.8),.1,e.z+rnd(0,1.5),pl===4?0x8a1420:PL.dust,1,.45);
- if(e.fs==='in'){const u=sat(e.ft/1.5);e.x=e.bx=lerp(e.sd*7,e.sd*X,E.ioC(u));e.z=lerp(7.6,-13,E.outC(u));if(u>=1){e.fs='run';e.ft=0;e.cd=.7}return 0}
- if(e.fs==='run'){e.fv=null;e.x=e.bx=damp(e.x,e.sd*(X+Math.sin(e.t*1.3)*.4),3,dt);e.z=damp(e.z,-13+Math.sin(e.t*.8)*1.5,2,dt);e.cd-=dt;if(e.cd<=0&&!dying){e.mvn=foBag(e);e.fs='mv';e.ft=0;e.mt=0;e.mp=0;e.hd=0;e.sk1=0;e.st1=null;e.tx=R.x;e.rep=cycle<1?0:cycle<3?1:2}return 0}
+ if(e.fs==='in'){const u=sat(e.ft/FOT),v=sat((u-.4)/.55);e.x=e.bx=lerp(e.sd*6.2,e.sd*X,E.ioC(v));e.z=u<.4?lerp(17,6.5,E.outQ(u/.4)):lerp(6.5,-13,E.ioC(v));if(u>=1){e.fs='run';e.ft=0;e.cd=.7}return 0}
+ if(e.fs==='run'){e.fv=null;e.x=e.bx=damp(e.x,e.sd*(X+Math.sin(e.t*1.3)*.4),3,dt);e.z=damp(e.z,-13+Math.sin(e.t*.8)*1.5,2,dt);e.cd-=dt;if(e.cd<=0&&!dying){e.mvn=foBag(e);e.fs='mv';e.ft=0;e.mt=0;e.mp=0;e.hd=0;e.sk1=0;e.st1=null;e.tx=R.x;e.rep=(cycle<1?0:cycle<3?1:2)+(run.asc?1:0)}return 0}
  if(e.fs==='mv'){e.mt+=dt;if(FOM[pl][e.mvn](e,dt)){e.fs='back';e.ft=0;e.x0=e.x;e.z0=e.z;e.jy0=e.jy||0;e.tchg=0;e.bk=0;e.wv=0;e.arc=0}return 0}
  if(e.fs==='back'){const u=sat(e.ft/.85),b=e.z0>2;e.fv=Math.PI;e.x=e.bx=b?(u<.3?lerp(e.x0,e.sd*6.6,u/.3):lerp(e.sd*6.6,e.sd*X,(u-.3)/.7)):lerp(e.x0,e.sd*X,E.ioC(u));e.z=lerp(e.z0,-13,E.ioC(u));e.jy=lerp(e.jy0,0,E.ioC(u));if(u>=1){e.fs='run';e.cd=rnd(.35,.75)-.05*cycle}return 0}
- if(e.fs==='out'){e.inv=false;e.tchg=0;e.jy=damp(e.jy||0,0,5,dt);e.fv=null;e.wv=e.arc=e.bk=0;e.x=e.bx+=e.sd*5*dt;e.z+=(5+e.ft*16)*dt;if(e.ft>1.7){e.dead=true;foHud(null)}return 0}
  return 0}
 const d_=e=>e.d.dmg;
 /* ---------- guardiani ---------- */
@@ -176,4 +185,4 @@ function foDie(e){const t=e.type,x=e.x,z=e.z;arWarnHide();if(t.startsWith('cacci
  if(!foAlive()){foHud(null);timeScale=.4;AR.slowT=performance.now()+500;SND.ar('bossDie',x);flashScreen('#ffffff',.6,.5)}
  shake(.45);for(let k=0;k<6;k++)setTimeout(()=>{if(state==='play'||state==='pick'){explode(x+rnd(-1.5,1.5),rnd(.6,3.4),z+rnd(-1,1),e.d.acc,rnd(.7,1.2),{debris:BOSS[SV.planet].deb})}},k*90);
  if(t.startsWith('caccia')){toast($t(`${foName(e).n}: abbattuta!`,`${foName(e).n}: taken down!`,`${foName(e).n}: ¡abatido!`),'good');foPrize(e,1)}}
-function foClear(){arWarnHide();fzHide();guThClear();guCorpseEnd();for(const e of enemies)if(e.d.fo&&(e.ob||e.sp2))guEnd(e);foHud(null);PT.lanes.length=0;for(const e of enemies){if(e.q)e.q.length=0}}
+function foClear(){if(AR.fc){AR.fc=0;CIN.k=CIN.lk=0;cinOn(false)}arWarnHide();fzHide();guThClear();guCorpseEnd();for(const e of enemies)if(e.d.fo&&(e.ob||e.sp2))guEnd(e);foHud(null);PT.lanes.length=0;for(const e of enemies){if(e.q)e.q.length=0}}
