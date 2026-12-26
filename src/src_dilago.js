@@ -6,13 +6,16 @@
  e mostra polpa, semi e nocciolo luminoso. r.mant gruppo della massa, r.eye e r.siph punti vuoti (spaccatura e cima), r.ten 8 colonie [{a,g,b}] che gli girano attorno,
  r.bub bolle che crescono e scoppiano, r.core nocciolo. Del rover restano solo sagome (r.wr) che si travedono nella melma: mai evidenti (richiesta utente).
  Mosse (chiavi interne di prima): whip = si scioglie e allaga le corsie segnate; grab = contagio, macchie che ti inseguono una dopo l'altra e scoppiano; ink = si divide e lancia pezzi di se'. */
+/* 4.7.1 (scelta dell'utente): il corpo e' carne livida, il fluo sta SOLO nelle bolle e nel nocciolo. FLM(c) = materiale con opacita' 0.35 senza trasparenza: marcatore alfa, lo shader finale aggiunge FLESHPAL. */
+const FLK=.35,DLC={a:0x7a3444,b:0x864552,c:0x4a1a2c,d:0x260c1a};
+const FLM=c=>MC['fl'+c]||(MC['fl'+c]=new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.8,metalness:0,opacity:FLK}));
 const DLU={uT:{value:0},uInf:{value:0},uMelt:{value:0},uOpen:{value:0}};
-function dlBody(){if(!GEO.dlB){const g=new THREE.IcosahedronGeometry(1,7),p=g.attributes.position,n=p.count,c=new Float32Array(n*3),A=[0xff3cac,0xd8ff3c,0x8ad62a,0x4a1236,0xff8ad0].map(h=>new THREE.Color(h));
+function dlBody(){if(!GEO.dlB){const g=new THREE.IcosahedronGeometry(1,7),p=g.attributes.position,n=p.count,c=new Float32Array(n*3),A=[DLC.a,DLC.b,DLC.c,DLC.d,0x86404a].map(h=>new THREE.Color(h));
   for(let i=0;i<n;i+=3){const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3,y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3,z=(p.getZ(i)+p.getZ(i+1)+p.getZ(i+2))/3;
-   const v=Math.sin(x*5.1+z*3.3)+Math.sin(y*6.3-x*2.7)+Math.sin(z*5.7+y*4.1),m=Math.sin(x*11+y*7)*Math.sin(z*9-y*8);let q=A[0];if(y<-.45+.18*Math.sin(x*6+z*5))q=A[2];if(Math.abs(v)<.2)q=A[3];else if(v>1.75)q=A[1];else if(m>.72)q=A[4];
+   const v=Math.sin(x*5.1+z*3.3)+Math.sin(y*6.3-x*2.7)+Math.sin(z*5.7+y*4.1),m=Math.sin(x*11+y*7)*Math.sin(z*9-y*8);let q=A[0];if(y<-.45+.18*Math.sin(x*6+z*5))q=A[2];if(Math.abs(v)<.13)q=A[3];else if(v>1.5)q=A[1];else if(m>.72)q=A[4];
    for(let k=0;k<3;k++){c[(i+k)*3]=q.r;c[(i+k)*3+1]=q.g;c[(i+k)*3+2]=q.b}}
   g.setAttribute('color',new THREE.BufferAttribute(c,3));GEO.dlB=g}
- if(!MC.dlM){const m=MC.dlM=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.92,metalness:0});
+ if(!MC.dlM){const m=MC.dlM=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.92,metalness:0,opacity:FLK});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,DLU);s.vertexShader='uniform float uT,uInf,uMelt,uOpen;varying float vK;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 n0=normalize(position);
    float f=.15*sin(n0.x*3.1+uT*1.3)*sin(n0.y*2.7-uT*.9+1.)+.11*sin(n0.z*4.3+uT*1.7+n0.x*2.)+.07*sin(n0.y*7.+uT*2.6+n0.z*5.)+.05*sin(n0.x*9.-uT*2.1);
    float dn=max(0.,-n0.y),dF=dot(n0,vec3(0.,.17,.985)),ca=uOpen*smoothstep(.74,.95,dF),li=uOpen*smoothstep(.5,.7,dF)*(1.-smoothstep(.7,.86,dF));vK=ca;
@@ -20,19 +23,19 @@ function dlBody(){if(!GEO.dlB){const g=new THREE.IcosahedronGeometry(1,7),p=g.at
    transformed.z-=ca*1.15;transformed.y+=.1+.12*sin(uT*1.9)*(1.-uMelt);transformed.y=max(transformed.y-uMelt*.7,-1.1);`);
    s.fragmentShader='varying float vK;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.42,.06),smoothstep(.12,.4,vK));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.7,.95,.08),smoothstep(.72,.95,vK));')}}
  return new THREE.Mesh(GEO.dlB,MC.dlM)}
-/* macchia: contorno irregolare, bordo rosa e cuore scuro; usata sotto il boss, nelle corsie allagate e nel contagio */
+/* macchia: contorno irregolare, bordo di carne e cuore scuro; usata sotto il boss, nelle corsie allagate e nel contagio */
 function dlPud(){if(!GEO.dlP){const V=[],N=20,r=k=>.5*(1+.13*Math.sin(k*2.3)+.09*Math.sin(k*3.7+1));for(let k=0;k<N;k++){const a=k/N*6.2832,b=(k+1)/N*6.2832;V.push(0,0,0,Math.cos(b)*r((k+1)%N),0,Math.sin(b)*r((k+1)%N)*-1,Math.cos(a)*r(k),0,-Math.sin(a)*r(k))}
   for(let i=0;i<V.length;i+=9){const t=[V[i+3],V[i+4],V[i+5]];V[i+3]=V[i+6];V[i+4]=V[i+7];V[i+5]=V[i+8];V[i+6]=t[0];V[i+7]=t[1];V[i+8]=t[2]}
   GEO.dlP=new THREE.BufferGeometry();GEO.dlP.setAttribute('position',new THREE.Float32BufferAttribute(V,3));GEO.dlP.computeVertexNormals()}
- const g=new THREE.Group();[[0xff3cac,1,.012],[0x2a3a20,.86,.022],[0x8ad62a,.52,.032]].forEach(([c,s,y],i)=>{const m=new THREE.Mesh(GEO.dlP,MC['dl'+c]||(MC['dl'+c]=new THREE.MeshStandardMaterial({color:c,roughness:1,side:THREE.DoubleSide})));m.scale.set(s,1,s);m.position.y=y;m.rotation.y=i*1.9;g.add(m)});return g}
+ const g=new THREE.Group();[[DLC.a,1,.012],[DLC.d,.86,.022],[DLC.c,.52,.032]].forEach(([c,s,y],i)=>{const m=new THREE.Mesh(GEO.dlP,MC['dl'+c]||(MC['dl'+c]=new THREE.MeshStandardMaterial({color:c,roughness:1,side:THREE.DoubleSide,opacity:FLK})));m.scale.set(s,1,s);m.position.y=y;m.rotation.y=i*1.9;g.add(m)});return g}
 function dlBuild(r,g,b){const pink=MS(0xff3cac),lime=MS(0xd8ff3c),dk=MS(0x2a3a20),gr=MS(0x8ad62a);
  r.pud=dlPud();r.pud.scale.set(6,1,5.6);g.add(r.pud);r.mant=new THREE.Group();r.mant.position.y=1.15;g.add(r.mant);r.dlB=dlBody();r.mant.add(r.dlB);
  r.eye=new THREE.Object3D();r.eye.position.set(0,.3,1);r.siph=new THREE.Object3D();r.siph.position.set(0,1.7,.2);r.mant.add(r.eye);r.mant.add(r.siph);
  r.core=P('sph',GL(0xd8ff3c),.5,.6,.4,0,.28,.32,r.mant);r.seed=new THREE.Group();r.seed.position.set(0,.28,.45);r.mant.add(r.seed);for(let k=0;k<7;k++){const a=k*.9;P('oct',dk,.13,.26,.1,Math.cos(a)*.42,Math.sin(a)*.5,0,r.seed).rotation.z=a-1.57}
  r.bub=[];for(let k=0;k<9;k++){const a=k*2.4,y=-.3+(k*.37%1.5),q=P('sph',k%3===0?lime:k%3===1?pink:gr,.4,.4,.4,Math.cos(a)*(1.35-.25*Math.abs(y)),y,Math.sin(a)*(1.25-.25*Math.abs(y)),r.mant);r.bub.push({q,p:k*.73,s:.26+.09*(k%4)})}
  /* resti del rover, appena intravisti (richiesta utente): sagome scure e sporche a filo della superficie, affiorano solo quando la massa si assottiglia */
- r.wr=new THREE.Group();r.mant.add(r.wr);{const w1=MS(0x3a1030),w2=MS(0x2a3a20),c=new THREE.Group();c.position.set(.98,.12,.42);c.rotation.set(.3,.6,1);r.wr.add(c);for(let k=0;k<4;k++)P('box',k&1?w1:w2,.3,.13,.3,0,-.36+k*.24,0,c);const p=P('box',w1,.6,.42,.1,-.78,.55,.62,r.wr);p.rotation.set(-.3,-.8,.4);P('cyl6',w2,.4,.14,.4,-.3,.95,-.95,r.wr).rotation.set(1.2,0,.4)}
- r.ten=[];for(let k=0;k<8;k++){const a=k*.785+.39,q=new THREE.Group();q.position.set(Math.sin(a)*2,0,Math.cos(a)*1.9);g.add(q);P('sph',k%2?pink:gr,1,.62,.9,0,.1,0,q);const t=P('sph',lime,.34,.34,.34,.1,.42,.12,q);P('sph',b,.6,.4,.6,.42,.05,-.2,q);r.ten.push({a,g:q,b:t})}}
+ r.wr=new THREE.Group();r.mant.add(r.wr);{const w1=FLM(DLC.d),w2=MS(0x2a3a20),c=new THREE.Group();c.position.set(.98,.12,.42);c.rotation.set(.3,.6,1);r.wr.add(c);for(let k=0;k<4;k++)P('box',k&1?w1:w2,.3,.13,.3,0,-.36+k*.24,0,c);const p=P('box',w1,.6,.42,.1,-.78,.55,.62,r.wr);p.rotation.set(-.3,-.8,.4);P('cyl6',w2,.4,.14,.4,-.3,.95,-.95,r.wr).rotation.set(1.2,0,.4)}
+ r.ten=[];for(let k=0;k<8;k++){const a=k*.785+.39,q=new THREE.Group();q.position.set(Math.sin(a)*2,0,Math.cos(a)*1.9);g.add(q);P('sph',FLM(k%2?DLC.a:DLC.c),1,.62,.9,0,.1,0,q);const t=P('sph',k%2?lime:pink,.34,.34,.34,.1,.42,.12,q);P('sph',FLM(DLC.b),.6,.4,.6,.42,.05,-.2,q);r.ten.push({a,g:q,b:t})}}
 /* movimento comune (gioco, ingresso, bestiario): inf gonfio, melt sciolto, op spaccatura */
 function dlPose(e,dt,inf,melt,op){const r=e.r;DLU.uT.value+=dt*(1+inf);DLU.uInf.value=inf;DLU.uMelt.value=melt;DLU.uOpen.value=op;MC.dlM.emissive.copy(r.bM.emissive);MC.dlM.emissiveIntensity=r.bM.emissiveIntensity;
  const h=e.bs&&e.bs.imp?.55:1;MC.dlM.color.setRGB(h,h*(h<1?.7:1),h);r.core.visible=r.seed.visible=op>.12;if(op>.12){const k=Math.min(1,op*1.2);r.core.scale.set(.5*k*(1+.12*Math.sin(e.t*6)),.6*k,.4*k);r.seed.scale.setScalar(k)}
@@ -48,7 +51,7 @@ function dlAnim(e,dt){const b=e.bs,r=e.r,c=e.chg;
  dlPose(e,dt,b.dI,b.dM,b.dO);r.mant.position.y=1.15;r.mant.rotation.y=damp(r.mant.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z),-.5,.5),3,dt);r.mant.rotation.z=Math.sin(e.t*.8)*.05;for(let k=0;k<8;k++)dlTen(e,k,1.9+b.dM*1.7+.12*Math.sin(e.t+k),.72+b.dM*.5)}
 /* --- allagamento: la massa corre lungo la corsia, travolge e lascia uno strato appiccicoso --- */
 const DLF=[],DLN=10;
-function dlfMk(){const g=new THREE.Group(),s=[];for(let i=0;i<DLN;i++){const q=dlPud(),m=P('sph',i%2?MS(0xff3cac):MS(0x8ad62a),.8,.34,.9,(i%3-1)*.35,.1,0,q);q.userData.m=m;g.add(q);s.push(q)}const h=new THREE.Group();g.add(h);P('sph',MS(0xff3cac),1.55,1.25,1.5,0,.25,0,h);P('sph',MS(0x8ad62a),1.1,.8,1,.45,.2,.45,h);P('sph',MS(0xd8ff3c),.5,.5,.5,-.4,.65,.4,h);g.userData.s=s;g.userData.h=h;return g}
+function dlfMk(){const g=new THREE.Group(),s=[];for(let i=0;i<DLN;i++){const q=dlPud(),m=P('sph',i%3===1?MS(i%2?0xff3cac:0xd8ff3c):FLM(i%2?DLC.a:DLC.b),i%3===1?.36:.8,.34,i%3===1?.36:.9,i%3===1?(i%2?.45:-.45):(i%3-1)*.35,.1,0,q);q.userData.m=m;g.add(q);s.push(q)}const h=new THREE.Group();g.add(h);P('sph',FLM(DLC.a),1.55,1.25,1.5,0,.25,0,h);P('sph',FLM(DLC.b),1.1,.8,1,.45,.2,.45,h);P('sph',MS(0xd8ff3c),.5,.5,.5,-.4,.65,.4,h);g.userData.s=s;g.userData.h=h;return g}
 function dlFlow(x,e,d,delay){DLF.push({x,z0:e.z+1.4,t:-delay,d,m:null,hit:0,st:0})}
 /* --- contagio: una macchia sotto il rover si gonfia e scoppia, poi ne nasce un'altra dove sei andato --- */
 const DLS=[];

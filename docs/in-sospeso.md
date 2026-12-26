@@ -1,10 +1,9 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 4.7.0)
+# Lavoro in sospeso (26 dicembre 2026, versione 4.7.1)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Domande aperte all'utente
-- **Rosa di Dilago**: oggi e' il magenta acceso dei fiori di Persona (`0xff3cac`). L'utente non e' sicuro che gli piaccia. Proposta di Claude: spegnerlo verso una carne livida e lasciare il fluo solo alle bolle. Aspettare la risposta.
 - **Idee di Claude gia' nel gioco, da confermare o togliere**: la parabola con una luce sola come volto di Deriva; i suoi colpi che accecano o rallentano invece di bruciare; gli occhi azzurri del rover nel finale; i testi delle quattro diapositive dell'inizio; il nocciolo coi semi di Dilago; Zarko che disinfetta il bancone.
-- **Armatura di Favilla (Forgia)**: descritta come ossa di drago, viene dal tempo in cui il boss era un drago. Ora Deriva non lo e' piu': chiedere se va cambiata.
+- **Armatura di Favilla (Fucina, `brace`)**: descritta come ossa di drago e con due corna sull'elmo, viene dal tempo in cui il boss era un drago. Proposta di Claude: tenere le costole, togliere le corna, riscrivere il testo. Aspettare la risposta.
 
 ## Da verificare
 - **Mai provato su un telefono vero**: fluidita', gesti, suono del radar nel finale, difficolta'.
