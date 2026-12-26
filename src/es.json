@@ -1397,5 +1397,21 @@
 "Drones": "Drones",
 "Spanish not available: check your connection": "Español no disponible: revisa la conexión",
 "THE SKY": "EL CIELO",
-"FALLS SILENT": "CALLA"
+"FALLS SILENT": "CALLA",
+"Ricochet": "Rebote",
+"Hits jump to the nearest enemy": "Los disparos que aciertan saltan al enemigo más cercano",
+"Charged shot": "Disparo cargado",
+"Stay in the same lane: you fire a shot that pierces everything": "Quédate en el mismo carril: sale un disparo que lo atraviesa todo",
+"Every kill releases three homing darts": "Cada enemigo destruido suelta tres dardos que persiguen",
+"Hammer": "Martillo",
+"One shot in eight explodes": "Uno de cada ocho disparos explota",
+"Long chain": "Cadena larga",
+"The bolt jumps farther and more often: bunch them up": "La descarga salta más lejos y más veces: agrúpalos",
+"Lightning rod": "Pararrayos",
+"Leaves a rod where it strikes: it zaps anyone nearby": "Donde cae deja una barra que electrocuta a quien esté cerca",
+"Storm front": "Frente",
+"One bolt in three also hits the lanes beside you": "Una descarga de cada tres alcanza también los carriles de al lado",
+"Overload": "Sobrecarga",
+"Enemies killed by lightning burst and shock their neighbours": "Quien muere electrocutado explota y electrocuta a los vecinos",
+"Choose how it grows": "Elige cómo crece"
 }

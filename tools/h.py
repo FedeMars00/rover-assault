@@ -12,7 +12,7 @@ async def page_ctx(p, w=405, h=720, vib=False):
     await pg.route('**/three.min.js', r3)
     await pg.route('**/fonts.g*/**', lambda r: r.abort())
     pg.on('pageerror', lambda e: print('PAGEERR', e))
-    pg.on('console', lambda m: m.type in ('error', 'warning') and print('CON', m.type, m.text[:300]))
+    pg.on('console', lambda m: m.type in ('error', 'warning') and 'ReadPixels' not in m.text and print('CON', m.type, m.text[:300]))
     if os.environ.get('INIT'): await pg.add_init_script(os.environ['INIT'])
     await pg.goto('file://' + REPO + '/index.html')
     await pg.wait_for_timeout(1500)

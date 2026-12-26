@@ -4,6 +4,14 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 
 > Dalla 3.12.0 si ha una sola arma per volta: vedi `docs/roguelite.md`. La rastrelliera `#bar` della tendina e' nascosta.
 
+## Colpi che pesano, bivi e modelli in Blender, 5.2.0 (26 dicembre 2026, richieste utente; prevale sulle sezioni sotto per Blaster e Fulmine)
+- Codice in `src/src_feel.js` (marcatore `FL`). `flHit` (spinta `e.kb`, fermo `e.stn`, schegge, stella), `flMuz` (contraccolpo), `flMove` (chiamata nel ciclo dei nemici), `flTick`, `flClear` (da `clearWorld`). Valori per arma in `WHT`: un'arma nuova entra nel sistema aggiungendo la sua riga.
+- **Blaster**: un colpo ogni 0,22 s da 15,4 danni (prima 0,16 e 10), portata 35 m (prima 61), dardo con guscio pieno ciano e punta bianca. Critico (Lv.10) dorato e senza scritta.
+- **Fulmine**: portata 33 m, la scarica passa da un nemico all'altro uno alla volta (`FL.q`), chi e' colpito si blocca un istante, il mondo si abbassa (`FL.dk`, non con RIDUCI LAMPI). `ZAP` ora e' pieno e saturo con contorno scuro su TUTTI i pianeti (fusione normale): la luce sommata diventava una colonna bianca, soprattutto su Manes.
+- **Bivi** (`WFK`): due scelte a Lv.5 e due a Lv.10, in `SV.weapons[id].b`. Blaster: Rimbalzo / Colpo carico (1,35 s nella stessa corsia), Sciame / Martello (uno su otto esplode). Fulmine: Catena lunga / Paletto, Fronte / Sovraccarico. Si sceglie alla fine della schermata d'evoluzione (`#evoFk`, `wfkAsk`, `wfkPick`); con `FL.ask` acceso il tocco fuori non fa proseguire. Il bot sceglie a caso (`window.__fk` per forzare). Regola: un bivio cambia il gesto, non i numeri.
+- **Modelli**: `tools/blender/armi.py` (serve `pip install bpy`) genera `src/src_models.js` (marcatore `MD`), con pezzi per livello e occlusione nei vertici. Non modificarlo a mano.
+- Prove: `__cg.fk(id,a,b)`, `__cg.enHp(v)`, `tools/rev/armaseq.py` (sequenza di foto di un'arma), `tools/rev/bivioarma.py` (schermata dei bivi).
+
 ## Progressione armi
 - XP per livello: `need(L)=16*L^1.7` (prima 10*L^1.55).
 - Lo scanner luminoso davanti al rover (R.scan) è sempre nascosto.

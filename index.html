@@ -31,8 +31,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="three.min.js?v=f488a0a7bd3f" as="script">
-<link rel="preload" href="game.js?v=8d1650397ff1" as="script">
-<link rel="preload" href="audio.js?v=098be4bb0eb6" as="script">
+<link rel="preload" href="game.js?v=d6c97eba4cfa" as="script">
+<link rel="preload" href="audio.js?v=a4c863bd616c" as="script">
 <!-- font inclusi nel gioco (fonts.css, generato da tools/fonts/mkfonts.py), non bloccanti: la pagina compare subito -->
 <link href="fonts.css?v=2c0c632936a9" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="fonts.css?v=2c0c632936a9" rel="stylesheet"></noscript>
@@ -712,6 +712,9 @@ html[lang=en] .ar.on::after{content:"IN USE"}html[lang=es] .ar.on::after{content
 .evobot{margin-top:auto;display:grid;gap:14px;justify-items:center;text-align:center}
 #evoLv.mx.up .ln::after{content:"MAX";display:inline-block;margin-left:.35em;padding:2px 5px 1px;font-family:inherit;font-size:11px;letter-spacing:.14em;color:#000;background:var(--yel);text-shadow:none;vertical-align:6px;animation:stamp .42s .55s steps(6) backwards}
 #evoInfo{margin:0;font-size:15px;font-weight:800;max-width:340px;color:#000;background:var(--yel);padding:3px 8px 2px;opacity:0}
+#evoFk{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(calc(var(--vw)*92),420px);pointer-events:auto}#evoFk[hidden]{display:none}#evoFk p{grid-column:1/-1;margin:0;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--yel)}
+#evoFk button{pointer-events:auto!important;cursor:pointer;--b:#00e5ff;background:rgba(0,0,0,.92);color:#fff;font:inherit;text-align:left;padding:12px 11px 13px;min-height:150px;display:flex;flex-direction:column;gap:7px;box-shadow:none}#evoFk svg{width:34px;height:34px;color:#00e5ff}#evoFk b{font-size:16px;line-height:1.1;text-transform:uppercase}#evoFk span{font-size:13.5px;line-height:1.28;font-weight:700;color:#ddd}#evoFk button:active{background:#04323e}
+#evoFk.in button{animation:fkL .22s steps(5) both}#evoFk.in button:last-child{animation-name:fkR}
 #evoInfo.on{animation:infIn .3s steps(5) forwards}@keyframes infIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::before{content:"NUEVO"}
 #evoInfo.new::before{content:"NUOVO";display:inline-block;margin-right:8px;padding:1px 5px 0;background:#000;color:var(--yel);font-size:11px;letter-spacing:.14em;vertical-align:2px}
@@ -1280,7 +1283,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 .rv small u{text-decoration:none;color:#fff;font-weight:800}.rv .rvI{display:flex;gap:5px;align-items:center;color:var(--c)}.rv .rvI svg{width:16px;height:16px;flex:none}.rv.lk{background-color:#0b0b0b}.rv.lk>b,.rv.lk .sw{opacity:.5}.rv .rvL{color:#d0d0d0;display:flex;gap:5px;align-items:flex-start}.rv .rvL svg{width:11px;height:12px;flex:none;margin-top:2px;color:var(--amb)}
 .rvF{display:flex;align-items:center;gap:8px;margin-top:auto}.rvF>i{flex:1;height:8px;background:#1a1a1a;overflow:hidden}.rvF>i b{display:block;height:100%;background:var(--amb);transform-origin:left}.rvF em{font-style:normal;font-size:11px;font-weight:800;color:var(--amb)}.arP .rvF{margin-top:10px}
 .arS.rvS{grid-template-columns:auto 1fr}.rvS p{margin:0;font-size:14px;line-height:1.3;color:#fff}#oNext{margin-top:12px;line-height:1.5}
-#evo:has(#evoGo:not([hidden])) .evx{display:none}
+#evo:has(#evoGo:not([hidden])) .evx,#evo:has(#evoFk:not([hidden])) .evx{display:none}
 .evx{position:absolute;right:12px;bottom:calc(10px + var(--pb));font-style:normal;font-size:11px;font-weight:800;letter-spacing:.1em;color:#7c8792}
 #shop .zgo .btn{flex:1}
 .pkr .ptx>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -1292,7 +1295,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 <div id="app">
 <canvas id="c"></canvas>
 <div id="load">ROVER ASSAULT · LOADING…</div>
-<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=e50d446489ba";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
+<script>/* lingua gia' dal primo fotogramma: inglese, a meno che il salvataggio ne ricordi un'altra (stessa regola di game.js). es.js si scarica solo in spagnolo */window.RA_ESU="es.js?v=0c6d433fa470";try{var l=JSON.parse(localStorage.getItem('cingolo_save_v1')||'{}').lang;if(l==='it'||l==='es'){document.documentElement.lang=l;document.getElementById('load').textContent='ROVER ASSAULT · '+(l==='it'?'CARICAMENTO…':'CARGANDO…')}if(l==='es')document.write('<script src="'+window.RA_ESU+'"><\/script>')}catch(e){}</script>
 
 <div id="stV" aria-hidden="true"></div>
 <div id="hud" hidden>
@@ -1456,7 +1459,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 
 <div id="evo" class="scr nop" hidden>
   <div class="evotop"><small id="evoPh">ANALISI ARMA</small><div class="evsteps" id="evoSteps"><i></i><i></i><i></i><i></i></div><h2 id="evoN"></h2><div id="evoLv"></div></div>
-  <div class="evobot"><i class="evx" data-en="DOUBLE TAP · SKIP">DOPPIO TOCCO · SALTA</i><p id="evoInfo"></p><div class="evst px" id="evoSt"></div><p class="prompt px" id="evoGo" hidden><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b data-en="Touch and hold">Appoggia il dito</b><small data-en="to resume">per riprendere</small></span></p></div>
+  <div class="evobot"><i class="evx" data-en="DOUBLE TAP · SKIP">DOPPIO TOCCO · SALTA</i><p id="evoInfo"></p><div id="evoFk" hidden></div><div class="evst px" id="evoSt"></div><p class="prompt px" id="evoGo" hidden><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b data-en="Touch and hold">Appoggia il dito</b><small data-en="to resume">per riprendere</small></span></p></div>
 </div>
 <div id="wait" class="scr nop center" hidden><p class="prompt px"><span class="finger"><svg viewBox="0 0 24 24"><path d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></svg><i class="rip"></i></span><span class="pt"><b data-en="Touch and hold">Appoggia il dito</b><small id="waitP">per partire</small></span></p><div class="hints px"><span class="hn"><span class="hi"><svg class="hk hf" viewBox="0 0 24 24" aria-hidden="true"><g class="sb"><rect x="10.3" y="0" width="3" height="4" rx=".8"/><rect x="10.3" y="5.2" width="3" height="2.2" rx=".8"/></g><circle class="rg" cx="11.8" cy="10.9" r="4.6"/><g class="fg"><g transform="translate(4.4 8.6) scale(.7)"><path class="hd" d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></g></g></svg></span><span class="ht"><em data-en="HOLD">TIENI PREMUTO</em><b data-en="FIRE">SPARA</b></span></span><span class="hn"><span class="hi"><svg class="hk hs" viewBox="0 0 24 24" aria-hidden="true"><g class="ar"><path d="M0 10.5 5.4 5.6v3.3h2.8v3.2H5.4v3.3z"/><path d="M24 10.5 18.6 5.6v3.3h-2.8v3.2h2.8v3.3z"/></g><g class="fg"><g transform="translate(4.4 8.6) scale(.7)"><path class="hd" d="M9 12.5V4.6a1.6 1.6 0 0 1 3.2 0V10h.4V8.7a1.6 1.6 0 0 1 3.2 0V10h.4V9.3a1.6 1.6 0 0 1 3.2 0v5.9c0 3.4-2.3 5.8-5.6 5.8h-1.4c-2 0-3.2-.8-4.3-2.3l-2.9-4a1.6 1.6 0 0 1 2.5-2z"/></g></g></svg></span><span class="ht"><em data-en="DRAG">TRASCINA</em><b data-en="STEER">STERZA</b></span></span></div></div>
 <div id="count" class="scr nop center" hidden><b class="big" id="cN">3</b></div>
@@ -1494,7 +1497,7 @@ html[lang=en] #evoInfo.new::before{content:"NEW"}html[lang=es] #evoInfo.new::bef
 
 <script>try{if("serviceWorker"in navigator&&location.protocol==="https:"&&window.top===window)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}</script>
 <script src="three.min.js?v=f488a0a7bd3f"></script>
-<script src="audio.js?v=098be4bb0eb6"></script>
-<script src="game.js?v=8d1650397ff1"></script>
+<script src="audio.js?v=a4c863bd616c"></script>
+<script src="game.js?v=d6c97eba4cfa"></script>
 </body>
 </html>

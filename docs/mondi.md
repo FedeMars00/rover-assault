@@ -2,6 +2,11 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Strada fusa col terreno, 5.2.0 (26 dicembre 2026, richiesta utente: corsie invisibili)
+- Pianeti in `OPN` (per ora solo Robigo): niente righe ne' bordi luminosi (`railMat.visible=false`), suolo attorno della stessa tinta della strada (`OPG` meta, `OPC` attuale, segue zone e `groundTint`), bordi di sabbia sparsa e solchi di vecchi cingoli (`opnEdge`, dentro `drawGround`).
+- La logica resta a cinque corsie: posizioni, attacchi e segnali non cambiano. Provato su strada, inseguimento, tempesta, mini boss, boss e bivio (`tools/rev/aperta.py`).
+- Per aprire un altro pianeta: aggiungerlo a `OPN` e dare a `opnEdge` i suoi segni (neve pestata, terra battuta, cenere, essenza).
+
 ## Sei zone per pianeta e cambio mentre si guida, 3.0.0 (24 dicembre 2026, richiesta utente; prevale sulla sezione sotto)
 - Zone nuove (`WVAR[p][4..5]`, campo `ar`, modelli in `PTAR` di src_path): Ferrox Fonderia sepolta, Ponte dei relitti; Nivalis Lago sottile, Grotta dell'aurora; Viridia Radici giganti, Palude luminosa; Pyros Orlo del cratere, Foresta di cenere; Umbra Mare capovolto, Pioggia di stelle. `b` = zona di cui usano i conteggi dei bordi (`ptLay`).
 - `ptShift(k)`: i bordi vecchi passano in `BDO`, escono dietro la camera e si buttano; i nuovi nascono oltre la nebbia (z sotto -100). Il terreno affiora in 6 passate (`ptGround`), luci e nebbia sfumano (`ptEnvTick`). Niente dissolvenza nera. Geometrie preparate a inizio corsa (`ptWarm`); picco misurato sotto 8 ms.

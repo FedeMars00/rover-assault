@@ -193,7 +193,7 @@ function axRay(px,pz,dx,dz,skip,maxT){let b=null,bt=maxT;for(const e of enemies)
    amp>0 = scarica di corsia: ampiezza costante (resta nella corsia), larghezza che cresce un po' in lontananza (si legge fino in fondo). */
 const ZAP=(()=>{/* + contorno scuro sotto (fusione normale, mezza opacita'): la scarica si legge anche sulla neve */const N=24,P=40,B=[],tn=new V3(),vw=new V3(),sd=new V3(),cc=new THREE.Color(),cg=new THREE.Color(),u=new V3(),v=new V3(),d=new V3(),WH=new THREE.Color(0xffffff);
  const idx=[];for(let b=0;b<N;b++)for(let i=0;i<P-1;i++){const a=(b*P+i)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
- let glow=null,core=null,shade=null,live=0,dirty=false;const DK=new THREE.Color(0x140f26);
+ let glow=null,core=null,shade=null,snow=false,live=0,dirty=false;const DK=new THREE.Color(0x140f26);
  const mk=sh=>{const g=new THREE.BufferGeometry(),n=N*P*2*3;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n),3).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n),3).setUsage(THREE.DynamicDrawUsage));g.setIndex(idx);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:sh?.5:1,blending:sh?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
@@ -213,9 +213,10 @@ const ZAP=(()=>{/* + contorno scuro sotto (fusione normale, mezza opacita'): la 
    b.on=true;b.A.set(ax,ay,az);b.B.set(bx,by,bz);b.col.setHex(col);b.w=o.w||.08;b.life=o.life||.2;b.jag=o.jag||.3;b.amp=o.amp||0;b.n=Math.max(2,Math.min(P,o.n||12));b.sc=o.sc==null?1:o.sc;b.t=0;b.rt=.04;path(b);live++;return b},
   update(dt,S){if(!live)return;live=0;for(const b of B){if(!b.on)continue;b.t+=dt;if(b.t>=b.life){b.on=false;dirty=true;continue}live++;
    const dz=S*dt*b.sc;if(dz){b.A.z+=dz;b.B.z+=dz;for(const p of b.pts)p.z+=dz}b.rt-=dt;if(b.rt<=0){b.rt=.04;path(b)}}},
-  sync(){if(!live&&!dirty)return;if(!glow){shade=mk(1);glow=mk();core=mk()}dirty=false;
+  sync(){if(!live&&!dirty)return;if(!glow){shade=mk(1);glow=mk();core=mk()}dirty=false;/* sulla neve sommare luce da' solo bianco: li' il fulmine e' pieno e saturo, anima chiara e contorno scuro (5.2.0) */const sn=true;if(sn!==snow){snow=sn;for(const m of[glow,core])m.material.blending=sn?THREE.NormalBlending:THREE.AdditiveBlending}
    for(let i=0;i<N;i++){const b=B[i];let f=0;if(b.on){const q=b.t/b.life;f=(Math.random()<.16?.45:1)*(1-q*q)}
-    cg.copy(b.col).multiplyScalar(HG*.24);cc.copy(WH).lerp(b.col,.45).multiplyScalar(HG*.95);ribbon(shade,i,b,1.9*f,DK,1);ribbon(glow,i,b,2.8,cg,f);ribbon(core,i,b,1,cc,f)}
+    cg.copy(b.col).multiplyScalar(HG*.24);cc.copy(WH).lerp(b.col,.45).multiplyScalar(HG*.95);if(sn){cg.copy(b.col);if(!(cg.r>.6&&cg.b>.9)){cg.g*=.72;cg.b*=.2}cc.setRGB(1.25,1.2,.9);const q=Math.sqrt(f);ribbon(shade,i,b,3.4*q,DK,1);ribbon(glow,i,b,2.3*q,cg,1);ribbon(core,i,b,.8*f,cc,1);continue}
+    ribbon(shade,i,b,1.9*f,DK,1);ribbon(glow,i,b,2.8,cg,f);ribbon(core,i,b,1,cc,f)}
    for(const m of[shade,glow,core]){m.geometry.attributes.position.needsUpdate=true;m.geometry.attributes.color.needsUpdate=true;m.visible=live>0}},
   clear(){for(const b of B)b.on=false;dirty=live>0;live=0},
   get n(){return live},hit:new Set(),ln:[],st:[]}})();
@@ -274,26 +275,7 @@ const ACD=(()=>{const NG=56,NS=110,G=[],SP=[],D=new THREE.Object3D(),v=new V3();
 const AXF={
  criogeno(o){const bd=axBD(),n=o.L>=5?5:3,sp=o.L>=5?.3:.2;for(let i=0;i<n;i++){const a=(i/(n-1)-.5)*2*sp+rnd(-.05,.05),v=rnd(22,27);addShot('i',o.W.col,o.x,o.y,o.z,Math.sin(a)*v,-Math.cos(a)*v,o.st.dmg,o.id,{life:Math.max(rnd(.4,.5),bd/v),onHit:axFreeze})}
   for(let i=0;i<3;i++)FXG.add({x:o.x,y:o.y,z:o.z-.3,vx:rnd(-3,3),vy:rnd(-.5,1),vz:-rnd(8,16),drag:3,life:.35,s0:.12,s1:0,c:CC(i?0xdff6ff:0x9ff3ff),scroll:0});SND.shot('criogeno',o.x,o.L)},
- fulmine(o){/* scarica di corsia: corre lungo la corsia fino in fondo e colpisce chi incontra, poi salta ai vicini (stessi bersagli totali e stesso calo di danno di prima) */
-  const hops=o.L>=10?7:o.L>=5?5:3,X=clamp(o.x,-XMAX,XMAX),y0=o.y,z0=o.z-.55,ZE=-46,col=o.W.col,hit=ZAP.hit,ln=ZAP.ln,st=ZAP.st;hit.clear();ln.length=0;st.length=0;let dmg=o.st.dmg,left=hops;
-  for(const e of enemies){if(!axOk(e)||e.inv||e.z>z0||e.z<ZE+1)continue;if(Math.abs(e.x-X)<(e.d.r||.5)+.42)ln.push(e)}ln.sort((a,b)=>b.z-a.z);
-  /* due filamenti intrecciati lungo la corsia + traccia luminosa sul fondo stradale + scintille che restano a terra */
-  ZAP.bolt(X,y0,z0,X,.8,ZE,col,{w:.075,life:.3,amp:.26,n:40,sc:0});ZAP.bolt(X,y0,z0,X,.8,ZE,col,{w:.03,life:.22,amp:.5,n:40,sc:0});
-  SG.beam(X,.05,z0-.4,X,.05,ZE,col,.16,.3,.3);
-  for(let z=z0-2;z>ZE+2;z-=rnd(2.2,3.6))SG.add({x:X+rnd(-.25,.25),y:.07,z,vx:rnd(-.6,.6),vy:rnd(.6,2.2),vz:0,g:7,drag:1,life:rnd(.18,.34),s0:rnd(.05,.09),s1:0,c:CC(col),k:.9,scroll:1});
-  for(let i=0;i<3;i++){const z=rnd(ZE+6,z0-3),y=lerp(y0,.8,(z0-z)/(z0-ZE));ZAP.bolt(X,y,z,X+rnd(-1.3,1.3),y+rnd(-.5,1.1),z+rnd(-1.6,1.6),col,{w:.035,life:.14,jag:.55,n:8,sc:0})}
-  /* bocca: croce di luce e lampo; in fondo alla corsia: la scarica si schianta all'orizzonte */
-  SG.cross(o.x,y0,z0,0xffffff,.8,.16,.14,1);SG.flash(o.x,y0,z0,col,1.1,.12);SG.flash(X,.8,ZE,col,2.4,.26);SG.cross(X,.8,ZE,col,2.4,.28,.28,.7);
-  const strike=e=>{hit.add(e);const ty=e.y+.45;SG.flash(e.x,ty,e.z,col,1.2,.14);sgSpark(e.x,ty,e.z,col,6,5);
-   ZAP.bolt(e.x+rnd(-.5,.5),ty+rnd(.2,.6),e.z+rnd(-.4,.4),e.x+rnd(-.5,.5),ty-rnd(.2,.5),e.z+rnd(-.4,.4),0xffffff,{w:.03,life:.12,jag:.6,n:6});
-   hitE(e,dmg,o.id);if(o.L>=10)e.slow=Math.max(e.slow||0,.8);dmg*=.86;left--};
-  for(const e of ln){if(left<=0)break;strike(e);if(!e.d.crate)st.push(e)}
-  /* corsia vuota: un ramo parte dalla scarica e va a prendere il nemico piu' vicino */
-  if(!st.length&&left>0){const t=nearest(X,o.z,-1);if(t&&t.z>-30&&!hit.has(t)){const bz=Math.min(z0-.5,t.z+1.4),by=lerp(y0,.8,(z0-bz)/(z0-ZE));ZAP.bolt(X,by,bz,t.x,t.y+.45,t.z,col,{w:.09,life:.24,jag:.3,n:14});strike(t);st.push(t)}}
-  /* salti: dal nemico gia' colpito piu' vicino a quello nuovo (rete che si allarga) */
-  while(left>0&&st.length){let bs=null,bt=null,bd=5.5;for(const e of enemies){if(!axOk(e)||e.inv||hit.has(e)||e.d.crate)continue;for(const s of st){const dd=Math.hypot(e.x-s.x,e.z-s.z);if(dd<bd){bd=dd;bs=s;bt=e}}}
-   if(!bt)break;ZAP.bolt(bs.x,bs.y+.45,bs.z,bt.x,bt.y+.45,bt.z,col,{w:.08,life:.22,jag:.32,n:14});strike(bt);st.push(bt)}
-  lightX(X,1.4,-4,col,2.6);PP.ca=Math.max(PP.ca,.3);SND.shot('fulmine',o.x,o.L)},
+ fulmine(o){flFulmine(o)},
  acido(o){/* getto continuo lungo la corsia: gocce basse e veloci (si fermano sul primo nemico) e, una su tre, gocce alte che
   scavalcano e ricadono piu' lontano: le macchie arrivano fino in fondo alla corsia. Lv.10: due getti affiancati */
   const X=clamp(o.x,-XMAX,XMAX),k=ACD.k=(ACD.k+1)%997,xs=o.L>=10?[X-.42,X+.42]:[X];
