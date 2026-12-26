@@ -59,7 +59,7 @@ function arWallsAnim(dt){const rage=AR.boss&&AR.boss.bs.ph>1?1:0;AR.rage=damp(AR
 /* --- pericoli d'arena: cerchio rosso, poi colpo --- */
 function arObj(k){const p=AR.objPool[k]||(AR.objPool[k]=[]);let g=p.pop();if(!g){g=new THREE.Group();
   if(k===0){P('box',MS(0x5a2a12),.7,.5,.9,0,0,0,g).rotation.set(.3,.5,.2);P('box',MS(0x8a3a1a),.5,.4,.5,.2,.3,.1,g).rotation.set(-.2,.3,.6);P('box',MS(0x2b2f36),.12,.7,.12,-.2,.1,.2,g).rotation.z=.8}
-  else if(k===1){const c=P('cone',MS(0xdff6ff),.5,1.8,.5,0,0,0,g);c.rotation.x=Math.PI;P('cone',GL(0x9ff3ff),.2,1,.2,0,.2,0,g).rotation.x=Math.PI}
+  else if(k===1){/* una delle lastre di Candore, di punta */const q=new THREE.Group();q.rotation.z=.5;q.scale.set(.3,2.5,1.15);q.position.y=.4;g.add(q);q.add(new THREE.Mesh(GEO.cndO[1],MS(0x2a5cb8)));q.add(new THREE.Mesh(GEO.cndI[1],MC.cndE));q.rotation.x=.5}
   else if(k===2){P('cyl',ADDM(0xd8ff3c),.9,1,.9,0,0,0,g);P('cyl',ADDM(0xff3cac),.5,1,.5,0,0,0,g)}
   else if(k===3){P('cyl',ADDM(0xff6a00),.95,1,.95,0,0,0,g);P('cyl',ADDM(0xffee55),.45,1,.45,0,0,0,g)}
   else{P('box',ADDM(0xa020ff),.7,1,.7,0,0,0,g);P('box',ADDM(0xffffff),.18,1,.18,0,0,0,g)}
@@ -74,7 +74,7 @@ function arHzUpd(dt){for(let i=AR.hz.length-1;i>=0;i--){const h=AR.hz[i];h.t+=dt
   if(u<1)continue;
   const c=BOSS[k].lane;
   if(k===0){explode(h.x,.4,h.z,0xff6a00,.9,{debris:BOSS[0].deb});fx.decal(h.x,h.z,1,4);SND.boom(h.x,h.z,1,true)}
-  else if(k===1){fx.debris(h.x,.6,h.z,BOSS[1].deb,14,5,.16);fx.flash(h.x,.8,h.z,0x9ff3ff,2.4,.2);fx.ring(h.x,.06,h.z,0xffffff,1.8,.3);SND.ax('shatter',h.x,h.z)}
+  else if(k===1){fx.debris(h.x,.6,h.z,BOSS[1].deb,16,6,.18);cnSpike(h.x,h.z-.2,1.25,0,.6);for(let j=0;j<6;j++){const an=j*1.047;cnSpike(h.x+Math.cos(an)*.85,h.z+Math.sin(an)*.7,.55,.03+.02*j,.45)}fx.flash(h.x,.8,h.z,0x9ff3ff,2.4,.2);fx.ring(h.x,.06,h.z,0xffffff,1.8,.3);SND.ax('shatter',h.x,h.z)}
   else{const o=arObj(k);o.position.set(h.x,2.4,h.z);o.scale.set(1,.01,1);let t0=0;const col=o;emit(.55,(dt,u)=>{u=Math.min(1,u);col.scale.set(1-u*.6,Math.max(.01,4.8*E.outB(Math.min(1,u*4))*(1-E.inC(u))),1-u*.6);if(u>=.98&&col.visible){col.visible=false;AR.objPool[k].push(col);col.scale.set(1,1,1)}});
    fx.flash(h.x,1.2,h.z,c[0],3,.25);fx.spark(h.x,.5,h.z,c[0],14,7,{vy:8});fx.ring(h.x,.06,h.z,c[0],2,.35);if(k===3){fx.fire(h.x,.6,h.z,.9);fx.decal(h.x,h.z,.9,4)}SND.ar('column'+k,h.x)}
   if(h.obj){h.obj.visible=false;AR.objPool[k].push(h.obj);h.obj=null}
@@ -502,15 +502,16 @@ function bsBuild(t,g0,b,dk,mid,r,d){const pl=+t.slice(4),acc=GL(d.acc).clone(),g
    LO=[[.95,.8,.3,1.1,-1,-.2,.2],[.92,1.7,.26,1.08,-.5,.12,-.14],[1.2,1.1,.34,1.2,-.84,-.1,.1],[1,1.5,.28,1.12,-.62,.22,.24],[1.18,1.25,.32,1.18,-.78,-.16,-.22],[.8,.95,.26,1.06,-.92,.08,.12]];
   r.pet=[];for(let i=0;i<6;i++)for(const sd of[1,-1]){const L=(sd>0?UP:LO)[i],pv=new THREE.Group();pv.rotation.y=i*Math.PI/3+(sd<0?Math.PI/6:0);r.body.add(pv);const p=new THREE.Group();pv.add(p);
    const q=new THREE.Group();q.position.set(L[3],L[4],0);q.rotation.set(L[5],L[6],-L[5]*.7);q.scale.set(L[2],L[1],L[0]);p.add(q);const k=(i+(sd<0?1:0))%3;
-   const o=new THREE.Mesh(GEO.cndO[k],sd>0?[b,mid,deep,mid,deep,b][i]:[deep,mid,deep,b,mid,deep][i]),n2=new THREE.Mesh(GEO.cndI[k],inn);o.castShadow=true;q.add(o);q.add(n2);r.pet.push({p,s:sd})}
+   const o=new THREE.Mesh(GEO.cndO[k],sd>0?[mid,deep,b,deep,mid,deep][i]:[deep,mid,deep,mid,b,mid][i]),n2=new THREE.Mesh(GEO.cndI[k],inn);o.castShadow=true;q.add(o);q.add(n2);r.pet.push({p,s:sd,pv,q})}
+  r.rvG=new THREE.Group();r.body.add(r.rvG);
   /* il rover dentro: scafo, cingoli, torretta mozza e il faro (r.core) */
-  {const dk=MS(0x1a2436),gr=MS(0x6a8ab0),rv=new THREE.Group();rv.position.set(-.08,-.5,0);rv.rotation.y=Math.PI/2;rv.scale.setScalar(1.3);r.body.add(rv);/* guarda verso la fessura piu' larga (lastra 0) */P('box',gr,.62,.3,.86,0,0,0,rv);for(const sd of[-1,1])P('box',dk,.17,.3,.98,sd*.38,-.12,0,rv);P('box',gr,.42,.24,.42,0,.27,-.06,rv).rotation.z=.12;P('box',dk,.09,.09,.42,.05,.3,.3,rv).rotation.x=.5}
-  r.core=P('ico',acc,.5,.5,.5,.42,-.12,0,r.body);P('ico',GL(0xffffff),.3,.3,.3,.48,-.12,0,r.body);
+  {const dk=MS(0x1a2436),gr=MS(0x6a8ab0),rv=new THREE.Group();rv.position.set(-.08,-.5,0);rv.rotation.y=Math.PI/2;rv.scale.setScalar(1.3);r.rvG.add(rv);/* guarda verso la fessura piu' larga (lastra 0) */P('box',gr,.62,.3,.86,0,0,0,rv);for(const sd of[-1,1])P('box',dk,.17,.3,.98,sd*.38,-.12,0,rv);P('box',gr,.42,.24,.42,0,.27,-.06,rv).rotation.z=.12;P('box',dk,.09,.09,.42,.05,.3,.3,rv).rotation.x=.5}
+  r.core=P('ico',acc,.5,.5,.5,.42,-.12,0,r.rvG);P('ico',GL(0xffffff),.3,.3,.3,.48,-.12,0,r.rvG);
   r.orb=new THREE.Group();r.orb.position.y=H+.75;r.orb.rotation.z=.14;r.body.add(r.orb);
   for(let k=0;k<7;k++){const a=k*.72,q=P('box',k%2?GL(0x9ff3ff):pale,.3+.1*(k%3),.1,.16,Math.cos(a)*1.02,.06*Math.sin(k*2.3),Math.sin(a)*1.02,r.orb);q.rotation.set(.3*Math.sin(k),-a+Math.PI/2,.25*Math.cos(k*1.7))}
   r.base=new THREE.Group();r.base.position.y=.35;g.add(r.base);P('cyl6',ADDM(0x2a5a8a),3.2,.03,3.2,0,-.3,0,r.base);
   for(let k=0;k<6;k++){const a=k*Math.PI/3;P('oct',k%2?MS(0x9fd0f0):MS(0xe6f6ff),.3,.8,.3,Math.cos(a)*1.7,0,Math.sin(a)*1.7,r.base).rotation.z=.25}
-  r.coreH=esHalo(r.body,0x9ff3ff,.6,2.1,2.1,2.1,.7,-.05,0,0);r.coreH.userData.i=.05;delete r.body.userData.sgl;SG.ext.push(r.coreH)}
+  r.coreH=esHalo(r.rvG,0x9ff3ff,.6,2.1,2.1,2.1,.7,-.05,0,0);r.coreH.userData.i=.05;delete r.rvG.userData.sgl;SG.ext.push(r.coreH)}
  else if(pl===2){
   /* Dilago: tutto in src_dilago.js */dlBuild(r,g,b)}
  else if(pl===3){
@@ -806,10 +807,7 @@ function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],mx=e.x,my=e.y+(d.my||2),mz=e.
  else if(b.atk==='grind'){/* Fameterna: aspira (il rover viene tirato verso la sua corsia) e sputa ferraglia tritata, vedi bsBeh */b.grind=b.ph>1?2.6:2.1;b.gT=.25;e.pu=1;SND.ar('bossCharge',e.x,b.grind);b.tt=b.grind+.4}
  else if(b.atk==='burrow'){/* Fameterna: si inabissa, una gobba di sabbia corre lungo la corsia e alla fine erutta la trivella (wormTick) */const T=b.ph>1?1.05:1.3,gap=.35;b.sub=1;e.inv=true;
   b.lanes.forEach((x,i)=>wormMound(x,e.z+2.5,T,i*gap,d));const end=T+(b.lanes.length-1)*gap+1;b.q.push({t:end,f:()=>{b.sub=0;e.inv=false;shake(.4);fovKick=2.5;SND.ar('bossRise',e.x);fx.ring(e.x,.06,e.z,0xffb000,5.5,.55);for(let k=0;k<12;k++){const a=k*.524;fx.smoke(e.x+Math.cos(a)*1.4,.3,e.z+Math.sin(a)*1.2,PL.dust,1,1.5,{vx:Math.cos(a)*2.4,vz:Math.sin(a)*2.4,vy:rnd(.8,2),scroll:0})}}});b.tt=end+.5;SND.ar('bossSlam0',e.x)}
- else if(b.atk==='beam'){/* Candore aperto: un raggio dal nucleo a ogni corsia segnata, colpisce chi ci resta sopra (GELO) */arWarnHide();const w=e.r.body.matrixWorld.elements,cx=w[12],cy=w[13],cz=w[14];let hit=false;
-  b.lanes.forEach((x,i)=>{b.q.push({t:i*.07,f:()=>{if(e.dead)return;SG.beam(cx,cy,cz,x,.45,3.5,B.lane[0],1.2,.6,1);SG.beam(cx,cy,cz,x,.45,3.5,0xffffff,.34,.42,1.1);SG.flash(cx,cy,cz,0xdff6ff,2.6,.25);
-   for(let k=0;k<6;k++){const z=lerp(e.z+2,1.5,k/5);b.q.push({t:k*.03,f:()=>{eFlash(x,.4,z,B.lane[0],1.5,.18);fx.debris(x,.3,z,B.deb,2,4,.12)}})}
-   if(!dying&&!hit&&Math.abs(R.x-x)<BHW){hit=true;if(hurt(d.dmg,false)>0)stApply('gelo',1.4)}}})});
+ else if(b.atk==='beam'){/* Candore aperto: un raggio dal nucleo a ogni corsia segnata, colpisce chi ci resta sopra (GELO) */arWarnHide();cnFire(e,b,d);
   shake(.3);fovKick=2.5;PP.ca=Math.max(PP.ca,.5);lightX(0,1,-6,B.lane[0],4);SND.ar('bossSlam1',e.x);e.pu=1.4;b.tt=1.05}
  else if(b.atk==='spin'){/* Candore che ruota: bracci di gemme a spirale in ogni direzione (bullet hell), in furia piu' bracci e verso invertito a meta' */
   const D=b.ph>1?3:2.4,arms=b.ph>1?5:4,stp=b.ph>1?.1:.09,n=Math.round(D/stp),o0=rnd(0,6.28);b.spin=D;
@@ -819,7 +817,7 @@ function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],mx=e.x,my=e.y+(d.my||2),mz=e.
   for(let w=0;w<W;w++)b.q.push({t:w*.5,f:()=>{if(e.dead)return;const n=15,off=(w%2)*.5;for(let k=0;k<n;k++){const a=((k+off)/(n-.5)-.5)*2.5;bsShot(d,e.x+Math.sin(a)*1.4,my,mz+Math.cos(a)*.4,Math.sin(a)*8.5,Math.cos(a)*8.5,d.dmg*.5,0)}
    eFlash(e.x,my,mz,0xb0001a,3,.25);fx.ring(e.x,my,e.z,0x8a0010,6,.6);SND.ar('bossShot',e.x);shake(.15)}});e.pu=1.4;b.tt=W*.5+.6}
  else bsSummon(e,(b.ph>1?4:3)+(bsHas(b,'evocatore')?1:0))}
-function bsSummon(e,n){const B=BOSS[e.bs.pl];for(let k=0;k<n;k++){const x=clamp(e.x+(k-(n-1)/2)*1.8,-XMAX,XMAX),z=e.z+2.5,t=B.minion[k%2];fx.portal(x,1.1,z,ARACC[e.bs.pl],.6);
+function bsSummon(e,n){const B=BOSS[e.bs.pl];for(let k=0;k<n;k++){const x=clamp(e.x+(k-(n-1)/2)*1.8,-XMAX,XMAX),z=e.z+2.5,t=B.minion[k%2];if(e.bs.pl===1){/* escono da un blocco di ghiaccio che si spacca */cnSpike(x,z,1.5,0,.3+k*.12);cnSpike(x+.4,z+.2,.9,.05,.3+k*.12);cnSpike(x-.4,z+.1,1,.08,.3+k*.12)}else fx.portal(x,1.1,z,ARACC[e.bs.pl],.6);
   e.bs.q.push({t:.35+k*.12,f:()=>{if(state!=='play')return;const m=spawnE(t,x,z,{w:0});if(m&&bsHas(e.bs,'evocatore')){m.hp*=2.2;m.hp0=m.hp;m.elite=1}fx.flash(x,1,z,ARACC[e.bs.pl],2,.25)}})}SND.warp(e.x,e.z);e.pu=1.2}
 /* bocca di Fameterna: i bracci della trivella rientrano, i rulli si scostano e in fondo si vede il rover divorato, coi fari che sfarfallano */
 function wfMaw(e,r,o){r.mo=o;const k=1-o;for(const s of r.spk){s.scale.x=.95*Math.max(.12,k);s.position.x=.95-.475*Math.max(.12,k)}r.roll[0].position.x=-.28-.52*o;r.roll[1].position.x=.28+.52*o;r.cut.scale.set(1+.1*o,1,1+.1*o);r.wrk.visible=o>.04;if(o>.04){r.core.scale.y*=1-.8*o;r.wrk.position.y=.05+.95*o;r.wrk.rotation.set(Math.sin(e.t*9)*.05,Math.sin(e.t*2.3)*.12,Math.sin(e.t*7)*.06);const on=Math.sin(e.t*13)+Math.sin(e.t*31)>-.5;r.lmp[0].visible=on;r.lmp[1].visible=on&&Math.sin(e.t*5)>-.2}}
@@ -853,19 +851,13 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(b&&b.sdy)yy
    if(Math.random()<dt*14)fx.smoke(R.x+rnd(-1.5,1.5),.2,rnd(-3,-8),PL.dust,1,.5,{vx:(e.x-R.x)*.8,vz:-7,vy:.4,life:.6,scroll:0})}
   else if(Math.random()<dt*3)fx.smoke(e.x+rnd(-1.4,1.4),rnd(1.5,3.5),e.z+rnd(-.5,.5),PL.dust,1,.4,{vy:-1.2,life:.8,scroll:0})}
  else if(b.pl===1){/* Candore: le lastre si scostano per i raggi e scoprono il rover, ruota per il bullet hell, resta chiuso per evocare */
-  if(b.st==='enter'&&b.iq){/* ingresso cinematico (niIntro): petali in volo b.pa, apertura b.iop, nucleo b.icore/b.ich, base b.ibase, aureola b.iorb */e.m.visible=!!b.ivis;const o=b.iop,t=b.ct;
+  if(b.st==='enter'&&b.iq){/* ingresso cinematico (niIntro): petali in volo b.pa, apertura b.iop, nucleo b.icore/b.ich, base b.ibase, aureola b.iorb */e.m.visible=!!b.ivis;const o=b.iop,t=b.ct;if(r.wasIq!==1){r.wasIq=1;r.rvG.rotation.set(0,0,0);r.rvG.position.set(0,0,0);r.fu=0;r.hpL=null}
    for(let k=0;k<12;k++){const q=r.pet[k],a=b.pa&&b.pa[k];let x=o*1.15,y=q.s*o*.35,z=0,rx=q.s*o*.12,ry=0,rz=-q.s*o*.3,sc=1;
     if(a){const u=(t-a.t0)/a.d;if(u<=0)sc=.001;else if(u<1){const f=1-E.outC(u);x+=a.x*f;y+=a.y*f;z+=a.z*f;rx+=a.rx*f;ry+=a.ry*f;rz+=a.rz*f;sc=Math.min(1,u*2.5)}}
     q.p.position.set(x,y,z);q.p.rotation.set(rx,ry,rz);q.p.scale.setScalar(Math.max(.001,sc))}
    r.op=o;r.core.scale.setScalar(Math.max(.001,(.2+b.icore)*(1+.15*Math.sin(e.t*8))));r.coreH.userData.i=b.ich;r.body.rotation.y+=dt*b.ispin;r.body.position.y=2.6+Math.sin(e.t*1.3)*.12*b.ibob;r.body.rotation.z=Math.sin(e.t*.7)*.05;
    r.orb.scale.setScalar(Math.max(.001,b.iorb));r.orb.rotation.y-=dt*(.6+b.ispin*.5);r.base.scale.setScalar(Math.max(.001,b.ibase));r.base.rotation.y+=dt*(.2+b.ispin*.1);return yy}
-  const tele=b.st==='tele',bm=b.atk==='beam',tgt=bm&&(tele||(b.st==='rec'&&b.tt>.35))?1:b.spin>0?.22:tele&&b.atk==='spin'?.3*e.chg:tele&&b.atk!=='beam'?.12+.3*e.chg:0;
-  r.op=damp(r.op,tgt,tgt>r.op?(tele?3:6):4.5,dt);const o=r.op;for(const q of r.pet){q.p.position.set(o*1.15,q.s*o*.35,0);q.p.rotation.set(q.s*o*.12,0,-q.s*o*.3)}r.core.scale.setScalar((.45+o*.75)*(1+.15*Math.sin(e.t*8)));
-  if(b.spin>0){b.spin-=dt;r.spin=damp(r.spin,ph2?9:6.5,4,dt)}else r.spin=damp(r.spin,.45,2,dt);r.body.rotation.y+=dt*r.spin;
-  r.body.position.y=2.6+Math.sin(e.t*1.3)*.12;r.body.rotation.z=Math.sin(e.t*.7)*.05;r.orb.rotation.y-=dt*(1.1+r.spin*.35);r.base.rotation.y+=dt*(.35+r.spin*.08);
-  r.coreH.userData.i=.04+o*.8+(tele&&bm?c*.5:0)+(b.spin>0?.25:0);
-  if(tele&&bm&&Math.random()<dt*40){const w=r.body.matrixWorld.elements,a=rnd(0,6.28),rr=rnd(2.4,3.4),dx=Math.cos(a)*rr,dy=rnd(-1.4,1.4),dz=Math.sin(a)*rr*.6;
-   SG.add({x:w[12]+dx,y:w[13]+dy,z:w[14]+dz,vx:-dx/.32,vy:-dy/.32,vz:-dz/.32,life:.32,s0:.06,s1:.02,c:CC(0xdff6ff),k:1.2,scroll:0})}}
+  cnAnim(e,dt)}/* tutto in src_candore.js */
  else if(b.pl===2){/* Dilago: tutto in src_dilago.js */dlAnim(e,dt);if(b.st==='enter'&&b.iq)return yy}
  else if(b.pl===3){/* Caldera: tutto in src_caldera.js */if(b.st==='enter'&&b.iq)e.m.scale.multiplyScalar(b.ipit);cdAnim(e,dt)}
  else{/* Numen: fluttua sopra il mare; l'anello gira piano, i petali respirano, gli occhi sbattono fuori tempo, il grande occhio segue il rover,
@@ -911,7 +903,7 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(b&&b.sdy)yy
   if(pu>.96&&!b.ipk){b.ipk=1;const w=r.xImp.matrixWorld.elements;fx.ring(w[12],w[13],w[14],0x8a0010,4.6,.9);SG.cross(w[12],w[13],w[14],0xb0001a,ph2?4.2:3,.22,.45,.55)}else if(pu<.5)b.ipk=0}
  if(ph2&&Math.random()<dt*12)FXG.add({x:e.x+rnd(-1.6,1.6),y:rnd(.5,3.5),z:e.z+rnd(-1,1),vx:0,vy:rnd(1,2),vz:0,life:.5,s0:.12,s1:0,c:CC(ARACC[b.pl]),scroll:0});
  return yy}
-function bsDie(e){const b=e.bs,B=BOSS[b.pl];AR.boss=null;sgClear();PT.dimT=1;b.sdy=0;if(b.pl===3)cdDie(e);else if(b.pl===2)dlDie(e);baHUD(null);arWarnHide();wormClear();dlClear();vfClear();b.cs=null;b.hw=b.hc=0;
+function bsDie(e){const b=e.bs,B=BOSS[b.pl];cnRays(b);AR.boss=null;sgClear();PT.dimT=1;b.sdy=0;if(b.pl===3)cdDie(e);else if(b.pl===2)dlDie(e);else if(b.pl===1)cnDie(e);baHUD(null);arWarnHide();wormClear();dlClear();vfClear();b.cs=null;b.hw=b.hc=0;
  if(b.pl===4){/* Numen: la porcellana va in pezzi, la stella sale e si spegne */const w=e.r.star.matrixWorld.elements;SG.cross(w[12],w[13],w[14],0x37e0ff,16,.7,2.4,2);SG.cross(w[12],w[13],w[14],0xffffff,8,.3,1.8,1.8);SND.ar('vsDie',e.x);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(e.x,.3+k*.8,e.z,0xd8fff0,7+k*3,1),k*180)}b.grind=0;ui('bossH').hidden=true;b.q.length=0;
  AR.chain={x:e.x,z:e.z,n:12,t:0,pl:b.pl,imp:b.imp};AR.slowT=performance.now()+1100;timeScale=.3;SND.ar('bossDie',e.x);flashScreen('#ffffff',.8,.6);shake(.5);hitstop=.12;HAPT.bossBlow();
  for(const o of enemies)if(!o.dead&&!o.d.boss&&!o.d.crate)killE(o,null);for(const q of eshots)put(q.k,q.m);eshots.length=0;
@@ -948,10 +940,10 @@ function arTick(dt){
  if(AR.slowT&&performance.now()>AR.slowT){AR.slowT=0;if(!dying)timeScale=1}
  if(phase==='arena'&&arena&&!dying&&state==='play'){
   if(!AR.boss&&!arena.bd&&arena.pause<=0&&arena.wave>0){AR.hzT-=dt;if(AR.hzT<=0){AR.hzT=rnd(3.4,5.6)/(1+.1*cycle);arHazard(Math.random()<.6?R.x:LANES[rint(0,4)],0)}}}
- arHzUpd(dt);if(CD.fall)cdFall(dt);wormTick(dt);dlTick(dt);vfTick(dt);arBossUI(dt);
- const c=AR.chain;if(c){c.t+=dt;if(c.t>=.11){c.t=0;c.n--;const x=c.x+rnd(-2,2),y=rnd(.5,3.5),z=c.z+rnd(-1.2,1.2),k=rnd(.6,1.2);explode(x,y,z,pick(BOSS[c.pl].lane),k,{debris:BOSS[c.pl].deb});SND.boom(x,z,1,true);shake(.12);if(c.n>0)HAPT.bossPop((k-.6)/.6);
-   if(c.n<=0){AR.chain=null;explode(c.x,1.5,c.z,ARACC[c.pl],2,{debris:BOSS[c.pl].deb});fx.ring(c.x,.06,c.z,0xffffff,9,.7);fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
+ arHzUpd(dt);cnTick(dt);if(CD.fall)cdFall(dt);wormTick(dt);dlTick(dt);vfTick(dt);arBossUI(dt);
+ const c=AR.chain;if(c){c.t+=dt;if(c.t>=.11){c.t=0;c.n--;const x=c.x+rnd(-2,2),y=rnd(.5,3.5),z=c.z+rnd(-1.2,1.2),k=rnd(.6,1.2);if(c.pl===1){/* vetro, non fuoco */fx.debris(x,y,z,BOSS[1].deb,7,6,.15,{scroll:0});fx.flash(x,y,z,0xdff6ff,1.2,.12);SND.ax('shatter',x,z)}else explode(x,y,z,pick(BOSS[c.pl].lane),k,{debris:BOSS[c.pl].deb});SND.boom(x,z,1,true);shake(.12);if(c.n>0)HAPT.bossPop((k-.6)/.6);
+   if(c.n<=0){AR.chain=null;if(c.pl!==1)explode(c.x,1.5,c.z,ARACC[c.pl],2,{debris:BOSS[c.pl].deb});fx.ring(c.x,.06,c.z,0xffffff,9,.7);fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
     banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;if(c.pl===4){/* la stella sconfitta (3.17.0, richiesta utente): enorme stella ciano a quattro punte sopra l'oceano, il colore del rover */const L=c.imp?30:22;SG.cross(c.x,6,c.z,0x00b8ff,L,1.8,3.6,1.5);SG.cross(c.x,6,c.z,0x37e0ff,L*.7,1.1,3.4,1.8);SG.cross(c.x,6,c.z,0xffffff,L*.45,.6,3,2);SG.flash(c.x,6,c.z+.2,0xc8f6ff,5,.8);for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,.1,c.z,k%2?0xb8a0ff:0x37e0ff,9+k*5,1.4),k*220)}if(c.imp){impUnlock();/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */{const V=c.pl===4;if(!V){SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4)}flashScreen(V?'#c8f6ff':'#3a0004',.55,1)}for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
 }
-function arClear(){sgClear();cdFallEnd();wormClear();dlClear();vfClear();vsSky(1);if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
+function arClear(){sgClear();cdFallEnd();cnClear();wormClear();dlClear();vfClear();vsSky(1);if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
 function arRings(){vsRings();{/* Deriva: il punto preso di mira, dello stesso raggio del danno */const e=AR.boss,b=e&&e.bs;if(b&&b.pl===3&&b.atk==='gaze'&&b.gzX!=null&&(b.st==='tele'||b.st==='rec'&&b.tt>.55)){const c=e.chg,lk=b.st==='rec'||c>.75;ring(b.gzX,.2,BHW*(lk?1:1.25-.25*c),0xff2a2a);if(lk)ring(b.gzX,.2,BHW*.5,0xff2a2a)}}for(const h of AR.hz){if(h.t<0)continue;const u=h.u||0,bl=Math.abs(Math.sin(u*u*Math.PI*7))>.35;ring(h.x,h.z,1.1*(1.25-.25*u),0xff2a2a);if(bl||u>.8)ring(h.x,h.z,1.32*(1.25-.25*u),0xff2a2a);ring(h.x,h.z,Math.max(.08,1.05*u),0xff2a2a);warnAt(h.x,1.35+Math.sin(T*9)*.1,h.z)}}
