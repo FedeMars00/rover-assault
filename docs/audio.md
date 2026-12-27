@@ -56,18 +56,24 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Batteria a pattern: `DR(at,s,{k:'X...',s:'....'},v)` con le voci in `DRK` (k cassa, K cassa pesante, s/S rullante, c clap, h/o charleston, r rim, a incudine, m tamburello, z shaker, b spazzola, R ride, g/G conga, y taiko, t/T tom). Strumenti nuovi in `MI`: `taiko`, `glass`, `kalimba`, `cello`, `mbox`, `slide`.
 - Titoli nella scheda pianeta: `PV_SONG`/`PV_SONG_EN` in game.js. Controllo: `SND._mus()` (lunghezze di accordi e melodie: devono coincidere con battute x step), `tools/must.py` (suona ogni tema in menu/corsa/arena e il mercante, controlla errori).
 
-## Nessuna melodia principale (3.6.0, 25 dicembre 2026; richiesta dell'utente ripetuta due volte: vale piu' di ogni altra riga di questo file)
+## Melodia principale e tema di Rover Assault (27 dicembre 2026)
+
+- **Decisione approvata.** Un breve tema originale puo' comparire solo nella schermata iniziale e nel finale della storia. Il tema resta da comporre. La musica della base e di Zarko resta invariata.
+- Durante la corsa e gli scontri resta il sottofondo senza melodia principale. L'arena di Augura resta senza musica, anche durante lo scontro con Numen. Il finale della storia e' una scena separata.
+- Le partiture e gli strumenti solisti rimossi nella 3.6.0 restano esclusi. Quando si aggiunge il tema, verificare che si interrompa uscendo dalle due scene e che non si sovrapponga alla musica della base o del combattimento.
+
+### Materiale rimosso nella 3.6.0 (25 dicembre 2026)
 - CANCELLATE da `audio.js` tutte le partiture soliste (`lead`/`blead` di 5 pianeti e 5 boss, home, Zarko, frase di sconfitta), chi le suonava (`MEL`, `PM`), gli strumenti che servivano solo a loro (`wail ocar flute clar whistle marimba lead synlead`), l'interruttore `NOLEAD` e il laboratorio musicale (`SND._lab`, `tools/musiclab`) che lo rimetteva su "acceso". Le descrizioni sopra che parlano di voce, flauto, ocarina, tema A/B cantato sono storia.
 - Tolti anche i due motivi fissi che si sentivano come una melodia: le quattro note di Umbra con la loro eco (`MOT`; ora un battito grave su una sola nota) e i richiami d'ocarina nel ponte di Viridia.
-- Restano accordi, bassi, pad, bordoni, arpeggi, percussioni, conchiglia di Viridia (una nota sola). Chi aggiunge musica resta dentro questi ruoli.
-- `python3 tools/rev/nolead.py` fallisce se torna una partitura solista: lanciarlo prima di ogni rilascio. `tools/must.py` suona tutti i temi, `SND._meter()` misura il volume, `SND._seek(b)` salta a una battuta.
+- Restano accordi, bassi, pad, bordoni, arpeggi, percussioni, conchiglia di Viridia (una nota sola). Fuori dalle due scene indicate sopra, chi aggiunge musica resta dentro questi ruoli.
+- `python3 tools/rev/nolead.py` controlla che non tornino le vecchie partiture e gli strumenti rimossi. Lanciarlo prima di ogni rilascio. `tools/must.py` suona tutti i temi, `SND._meter()` misura il volume, `SND._seek(b)` salta a una battuta.
 
 ## Nessuna linea che si muove (3.14.2, 25 dicembre 2026; l'utente sentiva ancora una melodia su piu' pianeti)
 - Le partiture soliste erano gia' via, ma arpeggi, campanelle e cori che cambiavano nota si sentivano come una melodia. REGOLA: sopra al basso ogni strumento suona o l'accordo intero (tenuto o in un colpo solo) o UNA nota ferma ripetuta per tutto il brano, scelta tra quelle comuni agli accordi. Vale piu' delle descrizioni sopra.
 - Note ferme: Ferrox oud mi (64); Nivalis campanelle si (83, 95) e campana del boss mi (64), arpa ad accordi interi; Viridia coro sol+re (67, 74); Pyros violoncelli al galoppo sulla fondamentale, colpi in cluster su do (48); Umbra campane di vetro re (86, boss 74).
 - ECCEZIONI (richiesta utente): la base (`HOME`, arpeggio sonar) e Zarko (`SHOP`) restano com'erano: la regola vale solo per i 5 pianeti e i loro boss.
 - `chH(c,o)`: accordo a voci ferme (note raccolte sempre nella stessa ottava) per cori, archi e arpa; `chT` resta per i pad.
-- `tools/rev/nolead.js` (chiamato da `nolead.py`) suona a secco ogni brano e fallisce se uno strumento sopra al basso cambia nota.
+- `tools/rev/nolead.js` (chiamato da `nolead.py`) suona a secco i brani dei pianeti e dei boss e fallisce se uno strumento sopra al basso cambia nota.
 
 ## Sound design della home
 - `SND.home(k,arg)` usa sintesi Web Audio one-shot sui bus esistenti, con firma melodica comune e feedback differenziati per boot/hub/pianeti/hangar/arsenale/bestiario/opzioni, dossier, equip, lancio, toggle, volume e rotazione. `SND.homeMix(v)` smussa il gain della musica originale in base alla vista, senza riavviare la partitura. `mNav` suona solo per transizioni reali; click generico escluso dai controlli con cue dedicato. Nessun file audio, loop o timer nuovo. Rispetta mute e volumi, le chiamate durante le partite rimangono invariate.

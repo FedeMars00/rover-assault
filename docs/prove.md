@@ -7,7 +7,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Aggiornato il 25 dicembre
 - `ptflow.py` = flusso vero col dito (conto alla rovescia, evoluzione, bottino, Zarko, ripresa, morte, salvataggio vecchio): atteso `errs []`.
 - 4.8.0: `bivio.py out.jpg pianeta forma lato` (bivio col dito, pausa, tempi), `offerta.py N pianeti` (scelte prima del primo boss), `inizio.py` (inquadrature dell'inizio), `storia_flusso.py` (inizio e finale col dito).
 - Immagini: `ptshot.py` (tappe), `fkshot.py` (bivio), `enshot.py` (nemici standard), `chshot.py` (mosse delle creature), `zui.py` (Zarko); `grid.py` = collage.
-- 3.5.0/3.6.0: `cd.py` (Caldera, fotogramma per fotogramma), `relv.py` (relitti in azione), `misura.py`/`combos.py` (forza degli oggetti, combinazioni), `nolead.py` (nessuna melodia, obbligatorio prima del rilascio).
+- 3.5.0/3.6.0: `cd.py` (Caldera, fotogramma per fotogramma), `relv.py` (relitti in azione), `misura.py`/`combos.py` (forza degli oggetti, combinazioni), `nolead.py` (controllo delle parti soliste rimosse e dei brani di pianeti e boss, obbligatorio prima del rilascio).
 - 3.7.0, guardiani: `gushot.py out.jpg pianeta mossa` (0-2 mosse, -1 entrata, 9 attesa, 8 crollo; `Z=2` da vicino), `gusim.py N pianeti` (danno e durata col bot, `FOM=k` una sola mossa), `guperf.py` (draw call).
 - Misure: `ptperf.py` (draw call e picchi), `chsim.py` (danno negli inseguimenti), `chhit.py` (bordo della collisione), `bosst.py` (un boss).
 - `tools/ed.py` = modifiche sicure: il testo da cambiare deve comparire una volta sola.
