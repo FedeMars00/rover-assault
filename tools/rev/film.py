@@ -3,8 +3,9 @@ import sys,re,json,subprocess,os,numpy as np,scipy.io.wavfile as w
 from PIL import Image,ImageDraw,ImageFont
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..');A=open(R+'/audio.js').read();i=A.index('const FLM={');j=A.index('\n};',i)+3
 F=json.loads(subprocess.run(['node','-e',A[i:j]+';console.log(JSON.stringify(FLM))'],capture_output=True,text=True).stdout);SR=32000;MT=['l_ru','l_cr','l_wd','l_em','l_wt'];px=lambda x:max(-1,min(1,x/5))*.85
+MV=['l_mc','l_gl','l_br','l_gw','l_ch']
 L={}
-VL=json.loads(re.sub(r'([a-zA-Z0-9]+):',r'"\1":',re.search(r'const FVL=(\{.*?\});',A)[1]).replace(':.',':0.'))
+VL=json.loads(re.sub(r'([a-zA-Z0-9_]+):',r'"\1":',re.search(r'const FVL=(\{.*?\});',A)[1]).replace(':.',':0.'))
 def lay(n):
     if n not in L:L[n]=w.read(f'/tmp/snd/{n}.wav')[1].astype(float)
     return L[n]
@@ -13,7 +14,7 @@ def mix(items,p=0):
     for t0,name in items:
         for e in F[name]:
             t,l,v=e[:3];r=e[3] if len(e)>3 else 1;x0=e[4] if len(e)>4 and e[4] is not None else 0;x1=e[5] if len(e)>5 and e[5] is not None else x0;r1=e[6] if len(e)>6 else r
-            a=lay(MT[p] if l=='@' else 'l_'+l);d=len(a)/SR*2/(r+r1);n=int(d*SR);u=np.arange(n)/SR;pos=(r*u+(r1-r)*u*u/(2*d))*SR;b=np.interp(pos,np.arange(len(a)),a,right=0)*v*.95*VL.get(name,1);clips.append((t0+t,b,np.linspace(px(x0),px(x1),n),l))
+            a=lay(MT[p] if l=='@' else MV[p] if l=='&' else 'l_'+l);d=len(a)/SR*2/(r+r1);n=int(d*SR);u=np.arange(n)/SR;pos=(r*u+(r1-r)*u*u/(2*d))*SR;b=np.interp(pos,np.arange(len(a)),a,right=0)*v*.95*VL.get(name,1);clips.append((t0+t,b,np.linspace(px(x0),px(x1),n),l))
     n=int((max(t+len(b)/SR for t,b,_,_ in clips)+.05)*SR);o=np.zeros((n,2))
     for t,b,q,_ in clips:
         k=int(t*SR);an=(q+1)*np.pi/4;o[k:k+len(b),0]+=b*np.cos(an);o[k:k+len(b),1]+=b*np.sin(an)

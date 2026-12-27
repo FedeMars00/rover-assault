@@ -867,7 +867,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='7.6.0';
+const VERSION='7.7.0';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -5807,7 +5807,7 @@ function gxLaunch(go){const i=GX.f;if(i>=SV.planets||GX.warp)return;audio();if(G
  /* camera: stacco netto di tre quarti davanti al rover (non attraversa il pianeta di partenza) */gxOrb(W.A,X.hf,.75,1.25,.2);GX.gl.copy(W.A);GX.k=4;GX.cp.copy(GX.gp);GX.cl.copy(GX.gl);GX.cam.fov=44;
  const P_=PLANETS[i];ui('gxCard').innerHTML=`<small>${$t('ROTTA','COURSE')} · RA-11</small><b>${P_.name.toUpperCase()}</b><span>${$t('Pianeta','Planet')} ${i+1}</span>`;ui('gxCard').className='';
  GX.warp=W;state='warp';show(null);cinOn(true);W.gn=go?1:0;
- if(go){/* si arriva dal decollo sulla strada: gia' in spinta, camera alle spalle, stessa inquadratura */W.r=GXW.P1;GX.u.copy(W.A).sub(f);rv.lookAt(GX.u);X.qb.copy(rv.quaternion);W.fov=72;GX.cam.fov=70;GX.gp.copy(W.A).addScaledVector(f,-1.05).y+=.34;GX.cp.copy(GX.gp);GX.gl.copy(W.A).addScaledVector(f,2.2);GX.cl.copy(GX.gl)}else{SND.rocketAt('ign');SND.film('fly0',{tag:'fly',d:.7})}}
+ if(go){/* si arriva dal decollo sulla strada: gia' in spinta, camera alle spalle, stessa inquadratura */W.r=GXW.P1;GX.u.copy(W.A).sub(f);rv.lookAt(GX.u);X.qb.copy(rv.quaternion);W.fov=72;GX.cam.fov=70;GX.gp.copy(W.A).addScaledVector(f,-1.05).y+=.34;GX.cp.copy(GX.gp);GX.gl.copy(W.A).addScaledVector(f,2.2);GX.cl.copy(GX.gl)}else{W.co=here===i&&GX.lf===i&&!nb;if(W.co)SND.film('corto',{tag:'fly',p:i,d:.7});else{SND.rocketAt('ign');SND.film('fly0',{tag:'fly',d:.7})}}}
 /* ===== NUBE (3.12.0, richiesta utente): lasciando un pianeta vinto per un altro, a meta' volo il rover entra in una nube spaziale e perde tutto:
    gli oggetti si staccano uno alla volta, le essenze scivolano via, l'arma si smonta fino al Lv.1. Nessuna scritta, non si salta.
    Dati in SV.kw (scritti alla vittoria): id e l = arma e livello, it = oggetti, co = essenze, pl = pianeta lasciato, to = arrivo (letto da startRun). */
@@ -5853,7 +5853,10 @@ function gxClone(s){let c;const bar=s===R.bar;if(s.isInstancedMesh){c=new THREE.
  else if(s.isMesh)c=new THREE.Mesh(s.geometry,s.material);else if(s.isPoints)c=new THREE.Points(s.geometry,s.material);else if(s.isLineSegments)c=new THREE.LineSegments(s.geometry,s.material);else if(s.isLight||s.isCamera)return null;else c=new THREE.Group();
  c.position.copy(s.position);c.quaternion.copy(s.quaternion);c.scale.copy(s.scale);c.visible=s.visible;c.frustumCulled=s.frustumCulled;c.renderOrder=s.renderOrder;for(const ch of s.children){const k=gxClone(ch);if(k)c.add(k)}if(bar)GX.cb=c;return c}
 function gxBez(W,s,o){const a=(1-s)*(1-s),b=2*(1-s)*s,c=s*s;return o.set(W.A.x*a+W.C.x*b+W.B.x*c,W.A.y*a+W.C.y*b+W.B.y*c,W.A.z*a+W.C.z*b+W.B.z*c)}
-function gxWarp(rdt){const W=GX.warp,rv=GX.rv,X=GX.wr;W.r=window.__gxT!=null?window.__gxT:W.r+rdt;/* nella nube il viaggio quasi si ferma: GXN.len secondi in piu' */{const n=W.nb,r=W.r;W.t=Math.min(W.T,!n||r<GXN.at?r:r<GXN.at+GXN.len?GXN.at+(r-GXN.at)*GXN.sl:r-GXN.len*(1-GXN.sl));if(n)n.c=r-GXN.at}const t=W.t,{P1,P2,P3,P4}=GXW;{/* regia del suono: una partitura per fase (docs/audio.md); saltando il volo parte solo l'ultima */const f=t>=P4?3:t>=P3?2:t>=P2&&!(W.nb&&t<GXN.at+.3)?1:0;if(f>(W.fq||0)){W.fq=f;SND.film('fly'+f,{tag:'fly',p:W.i,v:f===1&&W.nb?.7:1})}}
+/* volo corto (7.7.0, richiesta utente): se si riparte subito per lo stesso pianeta dell'ultimo volo si vede tutto, ma in 2,3 s invece di 4,6: accensione svelta, crociera quasi saltata, ingresso piu' rapido.
+   GX.lf = ultimo pianeta raggiunto in volo da quando il gioco e' aperto. Partitura sua (corto) */
+const gxPace=t=>t<GXW.P1?1.8:t<GXW.P2?1.4:t<GXW.P3?3:t<GXW.P4?2:1.55;
+function gxWarp(rdt){const W=GX.warp,rv=GX.rv,X=GX.wr;W.r=window.__gxT!=null?window.__gxT:W.r+rdt*(W.co?gxPace(W.r):1);/* nella nube il viaggio quasi si ferma: GXN.len secondi in piu' */{const n=W.nb,r=W.r;W.t=Math.min(W.T,!n||r<GXN.at?r:r<GXN.at+GXN.len?GXN.at+(r-GXN.at)*GXN.sl:r-GXN.len*(1-GXN.sl));if(n)n.c=r-GXN.at}const t=W.t,{P1,P2,P3,P4}=GXW;{/* regia del suono: una partitura per fase (docs/audio.md); saltando il volo parte solo l'ultima */const f=t>=P4?3:t>=P3?2:t>=P2&&!(W.nb&&t<GXN.at+.3)?1:0;if(!W.co&&f>(W.fq||0)){W.fq=f;SND.film('fly'+f,{tag:'fly',p:W.i,v:f===1&&W.nb?.7:1})}}
  /* avanzamento sulla curva: fermo nell'accensione, scatto nella spinta, crociera, frenata d'avvicinamento */
  let s;if(t<P1)s=0;else if(t<P3)s=.96*E.ioC((t-P1)/(P3-P1));else s=.96+.04*E.outC(Math.min(1,(t-P3)/(P4-P3)));
  const pos=gxBez(W,s,GX.v);if(t>=P4){/* tuffo: dal bordo dell'atmosfera verso la superficie */const k=E.inC(Math.min(1,(t-P4)/(W.T-P4)));pos.lerp(W.P,k*.46)}
@@ -5903,7 +5906,7 @@ function gxWarp(rdt){const W=GX.warp,rv=GX.rv,X=GX.wr;W.r=window.__gxT!=null?win
  if(t>=W.T-.55&&W.ent===1){W.ent=2;flashScreen(hex(PVC[W.i].atm),.5,.45)}
  if(t>=W.T-.5)PP.fade=Math.min(1,PP.fade+rdt*2.2);
  if(t>=W.T)gxWarpEnd()}
-function gxWarpEnd(){const W=GX.warp;if(!W)return;GX.warp=null;if(W.nb){gxNubeOff();SV.kw.to=W.i}if(GX.rv){GX.sc.remove(GX.rv);GX.rv=null}GX.spd.visible=false;if(GX.wr){GX.wr.tr.visible=GX.wr.ring.visible=false}GX.spd.material.color.setHex(0x9fd0f0);ui('gxCard').className='';cinOn(false);GX.on=false;SV.here=W.i;GX.ap=SV.planet;state='menu';startRun()}
+function gxWarpEnd(){const W=GX.warp;if(!W)return;GX.lf=W.i;GX.warp=null;if(W.nb){gxNubeOff();SV.kw.to=W.i}if(GX.rv){GX.sc.remove(GX.rv);GX.rv=null}GX.spd.visible=false;if(GX.wr){GX.wr.tr.visible=GX.wr.ring.visible=false}GX.spd.material.color.setHex(0x9fd0f0);ui('gxCard').className='';cinOn(false);GX.on=false;SV.here=W.i;GX.ap=SV.planet;state='menu';startRun()}
 function gxFrame(rdt){
  {const p=GX.warp&&GX.warp.nb&&GX.warp.nb.k>.5?GXPN:GALPAL;if(curPal!==p){setPal(p);curPal=p}}PP.tint.setRGB(1,1,1);PP.sat=1.18;PP.low=0;PP.ca=damp(PP.ca,0,4,rdt);PP.fl=Math.max(0,PP.fl-rdt*PP.flD);if(!GX.warp||GX.warp.t<GX.warp.T-.6)PP.fade=damp(PP.fade,0,5,rdt);
  GX.t+=rdt;const t=GX.t;

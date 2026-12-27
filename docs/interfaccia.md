@@ -14,6 +14,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 
 ## Home: sistema Cardo in vista e volo sempre, 7.4.0 (27 dicembre 2026, richiesta utente; PREVALE sulla sezione sotto)
 - **GIOCA fa vedere SEMPRE decollo, volo e atterraggio**, anche se il rover e' gia' su quel pianeta (`hubPlay`); un tocco salta il volo. Dallo stesso pianeta si parte dal lato illuminato (`gxLaunch`). Sulla strada il rover arriva dal cielo coi getti (`introLand`, `R.drop`; idea di Claude).
+- **Volo corto, 7.7.0 (approvato dall'utente):** ripartendo subito per l'ultimo pianeta raggiunto (`GX.lf`, da quando il gioco e' aperto) il volo si vede tutto ma dura 2,3 s invece di 4,6 (`W.co`, `gxPace`, partitura `corto`). Cambiando pianeta torna intero.
 - **Striscia del sistema** `#hPlB` sopra GIOCA: i cinque pianeti veri su una riga (`hubSys`, `hsyShot`: modelli della mappa fotografati una volta in un canvas, zero disegno continuo), quello scelto col mirino ciano, bloccati in ombra, etichetta ESPLORA oppure NUOVO in ambra se c'e' un pianeta raggiunto e mai provato. Si entra sulla vista d'insieme (`gxOv`), poi un tocco per avvicinarsi.
 - La mappa si costruisce 0,7 s dopo l'arrivo in home, cosi' GIOCA parte senza inceppi. GIOCA porta scritto pianeta e record. Completamento su una riga, tre tasti bassi; `#hPz` tolto. Prova: `tools/rev/partenza.py out.jpg`.
 
