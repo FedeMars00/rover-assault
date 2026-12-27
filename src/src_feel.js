@@ -37,11 +37,11 @@ function flBlaster(o){const {x,y,z,bs,cm}=o,L=bs.L,W=WEAPONS.blaster,bars=R.wm&&
  if(L>=5){sd=R.bside=(R.bside||1)*-1;if(bars&&bars.length>1)bars[sd<0?0:1].userData.k=1}else if(bars&&bars[0])bars[0].userData.k=1;
  const ox=x+sd*.13,dmg=bs.dmg*cm;wearW('blaster',W.wear*(sd?.7:1));
  if(wfk('blaster',5,1)&&FL.ch>=1){/* colpo carico: lancia piena che trapassa */FL.ch=0;FL.lt=0;const s=addShot('p',W.col,x,y,z-.5,0,-40,dmg*6,'blaster',{hit:new Set(),pierce:1,life:.95});s.m.scale.set(1.5,1.5,1.25);
-  fx.beam(x,y,z,-36,W.col,.4,.16);flMuz(0,W.col,2.6);fx.ring(x,.05,-1,W.col,1.6,.25);shake(.16);fovKick=3;hitstop=Math.max(hitstop,.03);PP.ca=Math.max(PP.ca,.25);SND.shot('blasterC',x,L);HAPT.play([18],2);casing();return bs.rate*2.2}
+  fx.beam(x,y,z,-36,W.col,.4,.16);flMuz(0,W.col,2.6);fx.ring(x,.05,-1,W.col,1.6,.25);shake(.16);fovKick=3;hitstop=Math.max(hitstop,.03);PP.ca=Math.max(PP.ca,.25);SND.shot('blasterC',x,L);HAPT.play([18],2);return bs.rate*2.2}
  const cr=L>=10&&Math.random()<.15,hm=wfk('blaster',10,1)&&++FL.n%8===0,k=dmg*(cr?2:1);
  if(hm){/* martello: ogni ottavo colpo esplode */const s=addShot('p',0xffc23d,ox,y,z,0,-30,dmg*2.4,'blaster',{ex:2.1,life:1.15});s.m.scale.set(1.25,1.25,.5);flMuz(sd*.12,0xffc23d,1.7);shake(.07);SND.shot('blasterH',x,L)}
  else{const s=addShot('b',cr?0xffc23d:W.col,ox,y,z,0,-30,k,'blaster',{life:1.17,onHit:flBlHit,cr});s.m.scale.set(1.35,1.35,1.25);if(cr)s.m.scale.setScalar(1.9);flMuz(sd*.12,W.col,cr?1.5:1);SND.shot('blaster',x+sd*.3,L)}
- fx.muzzle(R.bar,sd*.12,0,R.muzZ,W.col,.38);casing();return (bs.rate/(.75+.25*cm))/(sd?1.25:1)}
+ fx.muzzle(R.bar,sd*.12,0,R.muzZ,W.col,.38);return (bs.rate/(.75+.25*cm))/(sd?1.25:1)}
 function flBlHit(s,e){if(s.cr){/* niente scritta: il critico si vede dal colpo dorato e dallo scoppio */fx.flash(s.x,s.y,e.z,0xffffff,1.6,.16);fx.ring(s.x,s.y,e.z,0xfff2b0,1.1,.25);SND.blip()}
  if(!s.bn&&wfk('blaster',5,0)){let b=null,bd=6;for(const q of enemies){if(q===e||q.dead||q.inv||q.d.crate||q.w<.5||q.z>-1)continue;const d=Math.hypot(q.x-e.x,q.z-e.z);if(d<bd){bd=d;b=q}}
   if(b){const dx=b.x-e.x,dz=b.z-e.z,l=Math.hypot(dx,dz)||1;addShot('b',0x9ff3ff,e.x+dx/l*.3,s.y,e.z+dz/l*.3,dx/l*30,dz/l*30,s.dmg*.55,'blaster',{life:.32,bn:1,skip:e,onHit:flBlHit})}}}
@@ -51,9 +51,9 @@ function flKill(e,wid){ruKill(e);if(e.frT>0)gnShat(e,0);gnKill(e,wid);if(e.d.cra
  if(wid==='fulmine'&&wfk('fulmine',10,1)&&!e.ov){const d=wst('fulmine').dmg*.7,x=e.x,y=e.y+.5,z=e.z;SG.flash(x,y,z,0xfff07a,2.4,.2);fx.ring(x,.06,z,0xfff07a,3,.3);SND.shot('fulmineS',x,8);
   let n=0;for(const q of enemies){if(q===e||q.dead||q.inv||q.d.crate||n>4)continue;if(Math.hypot(q.x-x,q.z-z)<3.4){n++;q.ov=1;ZAP.bolt(x,y,z,q.x,q.y+.45,q.z,0xfff07a,{w:.07,life:.2,jag:.35,n:10});flAt(.04+n*.03,()=>{if(!q.dead)hitE(q,d,'fulmine');q.ov=0})}}}}
 /* FULMINE. La corsia si accende, poi la scarica corre da un nemico all'altro, uno alla volta (si vede e si sente la catena). Portata 33 m */
-function flFulmine(o){const lg=wfk('fulmine',5,0),hops=(o.L>=10?7:o.L>=5?5:3)+(lg?3:0),rg=lg?8.5:5.5,fall=lg?.93:.86,X=clamp(o.x,-XMAX,XMAX),y0=o.y,z0=o.z-.55,ZE=-33,col=o.W.col,sn=PL===PLANETS[1]?.45:1/* sulla neve la luce che si somma sbianca tutto: colonna e alone ridotti */,front=wfk('fulmine',10,0)&&++FL.nf%3===0;
+function flFulmine(o){const lg=wfk('fulmine',5,0),hops=(o.L>=10?7:o.L>=5?5:3)+(lg?3:0),rg=lg?8.5:5.5,fall=lg?.93:.86,X=clamp(o.x,-XMAX,XMAX),y0=(FLP.set(0,0,R.muzZ).applyMatrix4(R.bar.matrixWorld),FLP.y),xm=FLP.x,z0=o.z-.55,ZE=-33,col=o.W.col,sn=PL===PLANETS[1]?.45:1/* sulla neve la luce che si somma sbianca tutto: colonna e alone ridotti */,front=wfk('fulmine',10,0)&&++FL.nf%3===0;
  const run=(X,dmg0,hops,side)=>{const hit=new Set(),ln=[];for(const e of enemies){if(!axOk(e)||e.inv||e.z>z0||e.z<ZE)continue;if(Math.abs(e.x-X)<(e.d.r||.5)+.42)ln.push(e)}ln.sort((a,b)=>b.z-a.z);
-  const xa=o.x,w=side?.7:1;ZAP.bolt(xa,y0,z0,X,.8,ZE,col,{w:.11*w*(sn<1?.75:1),life:.26,amp:.2,n:40,sc:0});ZAP.bolt(xa,y0,z0,X,.8,ZE,col,{w:.04,life:.34,amp:.55,n:40,sc:0});
+  const xa=side?o.x:xm,w=side?.7:1;ZAP.bolt(xa,y0,z0,X,.8,ZE,col,{w:.11*w*(sn<1?.75:1),life:.26,amp:.2,n:40,sc:0});ZAP.bolt(xa,y0,z0,X,.8,ZE,col,{w:.04,life:.34,amp:.55,n:40,sc:0});
   if(sn===1)SG.beam(X,.05,z0-.4,X,.05,ZE,col,.13,.3,.22);if(sn===1)SG.flash(X,.8,ZE,col,2.2*w,.22);
   for(let z=z0-2;z>ZE+2;z-=rnd(2.4,4))SG.add({x:X+rnd(-.25,.25),y:.07,z,vx:rnd(-.9,.9),vy:rnd(1,3),vz:0,g:8,drag:1,life:rnd(.2,.4),s0:rnd(.05,.09),s1:0,c:CC(col),k:.9,scroll:1});
   for(let i=0;i<(side?1:3);i++){const z=rnd(ZE+6,z0-3),y=lerp(y0,.8,(z0-z)/(z0-ZE));ZAP.bolt(X,y,z,X+rnd(-1.5,1.5),y+rnd(-.6,1.2),z+rnd(-1.6,1.6),col,{w:.035,life:.14,jag:.55,n:8,sc:0})}
@@ -69,7 +69,7 @@ function flFulmine(o){const lg=wfk('fulmine',5,0),hops=(o.L>=10?7:o.L>=5?5:3)+(l
   return st.length};
  const n=run(X,o.st.dmg,hops,0);if(front)for(const s of[-1,1]){const x=X+s*1.75;if(Math.abs(x)<=XMAX+.1)run(x,o.st.dmg*.6,3,1)}
  /* bocca: croce di luce; il mondo si abbassa un istante, cosi' la scarica si legge anche sulla neve (non con RIDUCI LAMPI) */
- flMuz(0,col,front?2.4:1.7);SG.cross(o.x,y0,z0,0xffffff,.9,.17,.12,1);if(!SV.lowFl)FL.dk=Math.max(FL.dk,PL===PLANETS[1]?.6:.34);
+ flMuz(0,col,front?2.4:1.7);SG.cross(xm,y0,z0,0xffffff,.9,.17,.12,1);if(!SV.lowFl)FL.dk=Math.max(FL.dk,PL===PLANETS[1]?.6:.34);
  lightX(X,1.4,-4,col,2.8);PP.ca=Math.max(PP.ca,.3);shake(front?.16:n?.1:.05);if(n)hitstop=Math.max(hitstop,.022);SND.shot('fulmine',o.x,o.L)}
 /* ogni fotogramma di gioco */
 function flTick(dt){FL.fxn=0;gnTick(dt);rdTick(dt);ruTick(dt);for(let i=FL.q.length-1;i>=0;i--){const q=FL.q[i];if((q.t-=dt)<=0){FL.q.splice(i,1);q.f()}}

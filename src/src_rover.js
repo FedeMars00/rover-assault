@@ -34,12 +34,14 @@ const RVB=16;/* maglie per cingolo */
  R.m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.5,metalness:.22});R.m.userData.vcb=1;heroMat(R.m,'other');
  R.gm=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true});R.gm.userData.vcb=1;
  g.add(R.ch);R.head.position.set(0,.86,.02);R.ch.add(R.head);R.exh=new V3(.3,1.08,.56);
- R.gun.position.set(0,.7,-.36);R.ch.add(R.gun);{const m=M(0x2b2f36);P('box',m,.3,.24,.24,0,0,0,R.gun);heroMat(m,'dark')}R.gun.add(R.bar);
+ R.gun.position.set(0,.7,-.36);R.ch.add(R.gun);{const m=M(0x2b2f36);R.gbox=P('box',m,.3,.24,.24,0,0,0,R.gun);heroMat(m,'dark')}R.gun.add(R.bar);
  R.muzZ=-.7;R.wcache={};R.wpop=1;R.wk=1;
  R.pad=new THREE.Group();R.pad.visible=false;
  R.shield=new THREE.Mesh(GEO.ico,new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending,wireframe:true}));R.shield.scale.setScalar(2.2);R.shield.position.y=.7;R.shield.visible=false;g.add(R.shield);
  /* quattro cingoli: gruppo che si alza e si piega (b), pezzi fissi (f, dietro girati di mezzo giro), ruote */
- for(const z of[-1,1])for(const s of[-1,1]){const b=new THREE.Group(),f=new THREE.Group();b.position.set(s*.6,.435,z*.42);if(z>0)f.rotation.y=Math.PI;b.add(f);g.add(b);const w=[-.2,.2].map(q=>{const h=new THREE.Group();h.position.set(0,-.29,q);b.add(h);return h}),t=new THREE.Group();b.add(t);R.pods.push({b,f,w,t,s,z,y:0,v:0,ph:Math.random()*6})}
+ for(const z of[-1,1])for(const s of[-1,1]){const b=new THREE.Group(),f=new THREE.Group();b.position.set(s*.6,.435,z*.42);if(z>0)f.rotation.y=Math.PI;b.add(f);g.add(b);const w=[-.2,.2].map(q=>{const h=new THREE.Group();h.position.set(0,-.29,q);b.add(h);return h}),t=new THREE.Group();b.add(t);R.pods.push({b,f,w,t,s,z,y:0,v:0,yw:0,wv:0,sp:0,ph:Math.random()*6});b.rotation.order='YZX'}
+ /* quattro ammortizzatori: stelo e molla ambra (due mesh a istanze) */
+ {const rs=[];for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.066,.026,4,8));t.rotation.x=Math.PI/2;t.position.y=-.42+i*.168;t.updateMatrix();rs.push(t)}const mk=(ge,m)=>{const q=new THREE.InstancedMesh(ge,m,4);q.frustumCulled=false;q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);const m4=new THREE.Matrix4();for(let i=0;i<4;i++)q.setMatrixAt(i,m4);g.add(q);return q};R.sus=[mk(new THREE.CylinderGeometry(.026,.036,1,6),MS(0x4c5563)),mk(mergeGeos(rs),MS(0xffb000))]}
  /* nastri: una sola InstancedMesh per tutti e quattro (maglia = piastra + dente), matrici scritte a mano */
  {const a=new THREE.BoxGeometry(.25,.034,.078),d=new THREE.BoxGeometry(.2,.03,.03);d.translate(0,-.03,0);const ge=mergeGeos([new THREE.Mesh(a),new THREE.Mesh(d)]),n=ge.attributes.position.count,c=new Float32Array(n*3),A=new THREE.Color(0x2c3038),B=new THREE.Color(0x14161b);for(let i=0;i<n;i++){const q=i<n/2?B:A;c[i*3]=q.r;c[i*3+1]=q.g;c[i*3+2]=q.b}ge.setAttribute('color',new THREE.BufferAttribute(c,3));
   R.belt=new THREE.InstancedMesh(ge,R.m,RVB*4);R.belt.frustumCulled=false;R.belt.castShadow=R.belt.receiveShadow=true;R.belt.instanceMatrix.setUsage(THREE.DynamicDrawUsage);const m=new THREE.Matrix4();for(let i=0;i<RVB*4;i++)R.belt.setMatrixAt(i,m);g.add(R.belt);
