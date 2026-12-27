@@ -12,7 +12,7 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - FATTI: armi e strada libera (5.5.0), leggibilita' ed effetti di stato visibili (5.6.0, `docs/nemici.md`).
 - FATTI Zarko (5.7.0, `docs/mercante.md`) e i pianeti in Blender (5.8.0, `docs/mondi.md`), la ruggine (5.9.0, `docs/armi.md`).
 - FATTO Casino' di Zarko (6.0.0, `docs/mercante.md`). Da provare: ritmo delle mani, si capisce quando bara?, prezzi dei premi, durata.
-- FATTI completamento fino al 111% e base riorganizzata (6.1.0, `docs/roguelite.md` e `docs/interfaccia.md`). Da provare: pesi delle voci, trenta oggetti da Zarko invece di tutti (idea di Claude), GIOCA diretto, mensole dei trofei.
+- FATTI completamento fino al 111% e base riorganizzata (6.1.0, `docs/roguelite.md` e `docs/interfaccia.md`). Da provare: pesi delle voci, GIOCA diretto, mensole dei trofei.
 - NO per ora all'incentivo giornaliero (l'utente vuole aspettare).
 - Zarko resta con la trattativa attuale; la ruggine su tutti va bene ("ruggine cosmica").
 - FATTO Numen (5.10.0, `docs/boss.md`, ultima sezione). Da provare sul telefono: scatti nell'arena finale, ingresso e morte nuovi.
@@ -20,7 +20,6 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - L'utente vuole critiche oggettive e domande da studio spiegate in parole semplici.
 
 ## Domande aperte all'utente
-- Rover 6.2.0 (`docs/rover-armature.md`): Fucina diventata Meridiana (idea di Claude), va bene? Gli occhi sul visore in corsa e nell'hangar piacciono (nel finale restano spenti)?
 - Zarko 5.7.0: la trattativa diverte o e' un perditempo? Pacco chiuso, e tolti sconto cliente, scanner e scorte: vanno bene?
 - Leggibilita' 5.6.0: colpi nemici tutti rossi, CORROSO tolto ed emblemi delle arene tolti sono scelte di Claude: vanno bene?
 - Armi: lista chiusa e rifatta nella 5.5.0 (`docs/armi.md`, "Nove armi"). I rami delle armi e il funzionamento del Gelo sono idee di Claude: l'utente deve ancora provarli.
@@ -31,6 +30,7 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - **Corsa del giorno** (`docs/idee.md`) e **App Store** (bundle id, contatto): "ci pensiamo poi".
 
 ## Approvate dall'utente (26 dicembre 2026), da non rimettere in discussione
+- 27 dicembre 2026: Meridiana al posto della Fucina; occhi sul visore del rover in corsa e nell'hangar (spenti SOLO nel finale); trenta oggetti diversi da Zarko per il 111%.
 - Dilago di carne livida (bolle piu' grandi: no, per ora va bene cosi'); Fucina senza corna; la parabola con una luce sola come volto di Deriva; i suoi colpi che accecano o rallentano; i testi delle quattro inquadrature dell'inizio; il nocciolo coi semi di Dilago; Zarko che disinfetta il bancone.
 - Chiuse il 26 dicembre 2026: niente occhi azzurri nel finale; armeria garantita e anticipata SOLO sul pianeta 1, gli altri restano come sono; l'inizio nuovo si rivede una volta da solo.
 

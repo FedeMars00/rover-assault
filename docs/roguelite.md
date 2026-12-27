@@ -165,7 +165,7 @@ File nuovi: `src/src_path.js` (marcatori `PT`: tappe, zone, passaggi, bivi, segr
 - Test: `__cg.rg` (stato), `__cg.rgGive(...)`, `__cg.rgSet({cyc,coins,hp,x})`; script in `tools/rev`: `rgsim.py N` (corse intere col bot, `PL`, `SK`, `GOD`), `rgv.py out.png viste` (schermate), `rgflow.py` (flusso vero con ripresa), `rgperf.py`.
 
 ## Completamento fino al 111%, 6.1.0 (`src/src_goal.js`, blocco `CP`)
-- 100 punti di scoperta (`CPW`, somma dei pesi 100): pianeti 10, ascesi 10, bestiario 18 (media dei tre gradini), oggetti e armi trovati 14, combinazioni 10, trasformazioni 8, armi al Lv.10 8, sblocchi coi nuclei 8, comprati da Zarko 6 (`CPZK`=30 diversi, non tutti: scelta di Claude), rover 4, premi del Casino' 4.
+- 100 punti di scoperta (`CPW`, somma dei pesi 100): pianeti 10, ascesi 10, bestiario 18 (media dei tre gradini), oggetti e armi trovati 14, combinazioni 10, trasformazioni 8, armi al Lv.10 8, sblocchi coi nuclei 8, comprati da Zarko 6 (`CPZK`=30 diversi, non tutti: approvato dall'utente il 27 dicembre 2026), rover 4, premi del Casino' 4.
 - 11 punti di bravura (`SV.br`): b0-b4 boss senza farsi colpire, a0-a4 ascesi, `all` corsa intera (`run.ht`=0). Si sommano subito, anche prima del 100.
 - Contatori: `SV.w10` (armi al Lv.10), `SV.zb` (comprati da Zarko), `SV.br`. Il resto si legge dai dati che c'erano gia'. w10 e zb contano dalla 6.1.0.
 - `run.cp0` = percentuale a inizio corsa; `cpOver` la confronta nella schermata finale. `cpNext` = traguardo piu' vicino. Test: `__cg.cpPct()`, `cpCats()`, `cpSet(o)`, `tro()`; `tools/rev/win.py`.

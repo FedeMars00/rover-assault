@@ -7,7 +7,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Base: scafo a cuneo, testa col visore e due occhi, quattro cingoli triangolari indipendenti (`R.pods`, `rigPods`), nastri in una sola `InstancedMesh` (`R.belt`), sul retro due barre ciano accese = il numero 11, sempre visibili in corsa.
 - Occhi (`rigFace`): seguono la sterzata, battono, si stringono quando viene colpito. Nel FINALE il visore e' spento (`R.face.visible=false`): niente occhi azzurri li', scelta dell'utente.
 - Ogni armatura e' com'era il boss di quel pianeta prima di cadere: Rottamaia (pala coi denti, bobina: la fame di Fameterna), Boreale (vetro e lente: la luce di Candore), Simbionte (massa verde che cola, sacche, fiore: Dilago), Meridiana (vele di celle solari e lampada: Deriva), Veglia (pietra chiara, oro, anelli d'occhi: Numen).
-- `brace` si chiamava Fucina: fuoco e costole non c'entravano piu' con Deriva, che e' il buio. Nome Meridiana / Sundial / Reloj de sol e testi sono IDEA DI CLAUDE, da confermare. Poteri, vita, difetti e sblocchi INVARIATI.
+- `brace` si chiamava Fucina: fuoco e costole non c'entravano piu' con Deriva, che e' il buio. Nome Meridiana / Sundial / Reloj de sol e testi approvati dall'utente il 27 dicembre 2026. Poteri, vita, difetti e sblocchi INVARIATI.
 - Costruita solo l'armatura indossata (`rvBuild`), prima erano tutte e cinque nella scena: da 1217 a 669 parti registrate. Prova col bot su Robigo: 12/16 contro 13/16 di prima, difficolta' invariata.
 - `HERO.bodyK` per pianeta: abbassato perche' da dietro la scocca non sbianchi al sole; nell'hangar vale 1.
 - Prove: `tools/rev/rover.py out.jpg [id] [angoli]` (hangar), `tools/rev/rovergioco.py out.jpg [id] [pianeti]` (in corsa).
