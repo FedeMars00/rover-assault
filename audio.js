@@ -76,37 +76,44 @@ function kC(B,o){for(let i=0;i<o.n;i++){const u=Math.pow(Math.random(),o.e||1.8)
 const kS=(B,d)=>{const g=1/Math.tanh(d);for(let i=0;i<B.length;i++)B[i]=Math.tanh(B[i]*d)*g};
 /* finitura: s alza le frequenze sopra i ~600 Hz (gli altoparlanti dei telefoni non rendono i bassi: senza, i colpi sparirebbero), poi porta al picco voluto */
 const kFin=(B,pk,s)=>{let m=0;if(s){let l=0;const c=1-Math.exp(-6.2832*600/KSR);for(let i=0;i<B.length;i++){l+=(B[i]-l)*c;B[i]+=(B[i]-l)*s}for(let i=0;i<B.length;i++)m=Math.max(m,Math.abs(B[i]));for(let i=0;i<B.length;i++)B[i]=Math.tanh(B[i]/m*1.6);m=0}for(let i=0;i<B.length;i++)m=Math.max(m,Math.abs(B[i]));const g=m>0?pk/m:0,f=KSR*.012|0;for(let i=0;i<B.length;i++)B[i]*=g*(i>B.length-f?(B.length-i)/f:1)};
-const KSH={gatV:1.2,perforante:1.2,perfH:.6,ventaglio:1.2,ricerca:1.4,ricB:1.4,ricH:1.8,ricX:2,fiaW:1.4,fiaX:1.3,sonico:3.4,sonB:2.8,sonR:1.2,ign:.8,boost:1.4,land:.6,blaster:.9,blasterC:1.3,blasterH:1,fulmine:1.4,hit3:2.5,boomS:1.6,boomB:2.4,hurt:.9,hurtH:1.1,die3:.8};
+const KSH={gatV:.8,perforante:.5,perfH:.6,ventaglio:.6,ricerca:.5,ricB:.8,ricH:1.2,ricX:2,fiaW:1.4,fiaX:1.3,sonico:3.4,sonB:2.8,sonR:1.2,ign:.8,boost:1.4,land:.6,blaster:.5,blasterC:.8,blasterH:.9,fulmine:1.4,hit3:2.5,boomS:1.6,boomB:2.4,hurt:.9,hurtH:1.1,die3:.8};
+/* LASER (7.4.0, richiesta utente: chi spara luce deve suonare come un laser, niente di metallico). Il segno di un laser e' UNA nota che precipita (o sale) in un attimo: due onde piene quasi uguali
+   che scendono insieme da f a f2, un corpo tondo sotto, un filo d'aria. Mai scatti secchi, mai toni che restano a vibrare, rapporti fm solo interi (gli altri danno il timbro di lamiera) */
+function kL(B,o){const t=o.t||0,d=o.d,f=o.f,f2=o.f2,v=o.v||1,pc=(o.pc||6)*(f>f2?.55:1),k=(o.k||4)*.85,a=o.a||.002,lp=o.lp||4200;/* pc: caduta non troppo svelta, altrimenti la nota sparisce prima di sentirsi e resta solo il tonfo */kO(B,{t,d,f,f2,pc,v:v*.95,w:'w',lp,k,a});kO(B,{t,d,f:f*1.011,f2:f2*1.006,pc,v:v*.8,w:'w',lp,k,a});kO(B,{t,d,f:f*.5,f2:f2*.5,pc,v:v*.5,w:'s',k,a,fm:[1,1.6,0]});
+ if(o.b)kO(B,{t,d:d*1.1,f:o.b,f2:o.b*.35,pc:5,v:v*.28,k:k+1.5,a});if(o.n)kN(B,{t,d:d*.9,v:o.n,m:'b',f0:Math.min(6000,f*1.3),f1:Math.max(300,f2*1.6),q:1.1,a:.004,k:k+.5})}
 /* RICETTE: [secondi, picco, compositore(B, variazione), priorita', riverbero] */
 const KR={
  /* BLASTER: schiocco morbido, corpo pieno che cade, botta bassa, sbuffo */
- blaster:[.3,.55,(B,r)=>{kN(B,{d:.012,v:1.42,m:'b',f0:2800,f1:1500,q:.6,k:5});kO(B,{d:.13,f:640*r,f2:105,pc:8,v:.59,w:'t',k:5});kO(B,{d:.17,f:210*r,f2:52,pc:6,v:.65,k:4.5});kO(B,{d:.09,f:1150*r,f2:170,pc:7,v:.19,w:'w',lp:1700,k:6});kN(B,{d:.12,v:1.14,m:'l',f0:4200,f1:420,k:6});kN(B,{t:.04,d:.24,v:.3,m:'l',f0:1100,f1:240,a:.03,k:4});kS(B,2)},1,.07],
- blasterC:[1,.92,(B,r)=>{kN(B,{d:.02,v:1.6,m:'b',f0:2400,f1:1100,q:.6,k:4});kO(B,{d:.42,f:760*r,f2:58,pc:8,v:.75,w:'t',k:4.5});kO(B,{d:.65,f:170,f2:34,pc:6,v:1.12,k:4});kN(B,{d:.36,v:1.6,m:'l',f0:5200,f1:240,k:5});kN(B,{t:.03,d:.3,v:.8,m:'b',f0:620,f1:230,q:.9,k:4});kN(B,{t:.08,d:.9,v:.58,m:'l',f0:900,f1:90,a:.05,k:3.5});kS(B,2.4)},1,.2],
- blasterH:[.6,.75,(B,r)=>{kN(B,{d:.016,v:1.62,m:'b',f0:2200,q:.6});kO(B,{d:.3,f:460*r,f2:50,pc:7,v:.98,w:'t',k:4.5});kO(B,{d:.36,f:150,f2:38,v:.84,k:4.5});kN(B,{d:.24,v:1.62,m:'l',f0:4000,f1:280,k:5.5});kC(B,{t:.02,n:7,d:.2,v:.54,f0:500,f1:1700,l:.025});kS(B,2.2)},1,.12],
- blasterR:[.36,.32,(B,r)=>{kN(B,{d:.27,v:.7,m:'b',f0:350,f1:2400,q:1.4,a:.17,k:2.5});kN(B,{t:.25,d:.05,v:1.4,m:'b',f0:1300,f1:700,q:1,k:5});kO(B,{t:.25,d:.08,f:330*r,f2:150,v:.32,w:'t',k:5})},1,.08],
+ /* cose che cadono dall'alto (7.4.0): legno che si pianta e foglie; masso con la brace; penna che si pianta, quasi solo aria */
+ cad2:[.8,.75,(B,r)=>{kO(B,{d:.2,f:190*r,f2:62,pc:5,v:1.3,w:'t',k:4.5});kN(B,{d:.09,v:1.4,m:'b',f0:900*r,f1:380,q:.9,k:4});kN(B,{d:.3,v:1,m:'l',f0:1800,f1:200,k:4.5});kC(B,{t:.05,n:22,d:.6,v:.45,f0:1200,f1:4200,l:.012,e:1.4});kS(B,1.7)},1,.12],
+ cad3:[1.2,.88,(B,r)=>{kO(B,{d:.45,f:130*r,f2:30,pc:5,v:1.6,w:'t',k:3.8});kN(B,{d:.5,v:1.8,m:'l',f0:2600*r,f1:120,k:4});kC(B,{t:.06,n:30,d:1,v:.6,f0:500,f1:2600,l:.02,e:1.3});kN(B,{t:.08,d:1,v:.35,m:'h',f0:3200,a:.05,k:3});kS(B,2)},1,.18],
+ cad4:[1.1,.7,(B,r)=>{kO(B,{d:.4,f:150*r,f2:44,pc:5,v:1.2,k:4});kN(B,{d:.28,v:1.1,m:'b',f0:3400*r,f1:700,q:.7,k:4});kN(B,{t:.05,d:.95,v:.6,m:'b',f0:1200,f1:3600,q:.7,a:.12,k:2.6});kS(B,1.4)},1,.26],
+ blaster:[.26,.52,(B,r)=>{kL(B,{d:.2,f:2700*r,f2:210,pc:7,b:260,n:.18,k:4.2});kS(B,1.3)},1,.07],
+ blasterC:[1,.9,(B,r)=>{kL(B,{d:.62,f:3600*r,f2:90,pc:5,b:230,n:.4,k:3.2,lp:5200});kL(B,{t:.03,d:.5,f:1500*r,f2:70,pc:5,v:.5,k:3.6});kN(B,{t:.05,d:.85,v:.35,m:'l',f0:1500,f1:120,a:.05,k:3});kS(B,1.7)},1,.18],
+ blasterH:[.6,.72,(B,r)=>{kL(B,{d:.32,f:1700*r,f2:70,pc:6,b:200,n:.5,k:4});kN(B,{d:.24,v:.8,m:'l',f0:3200,f1:240,k:5});kS(B,1.6)},1,.12],
+ blasterR:[.36,.32,(B,r)=>{kL(B,{d:.3,f:380*r,f2:1900,pc:3,v:.8,a:.05,k:1.8,lp:3600});kL(B,{t:.24,d:.1,f:2200*r,f2:1100,pc:4,v:.5,k:4})},1,.08],
  /* FULMINE: strappo, treno di scariche, tuono che rotola */
  fulmine:[1.5,.8,(B,r)=>{kN(B,{d:.012,v:1.4,m:'h',f0:1900});for(let i=0,t=.004;i<18;i++){kN(B,{t,d:rnd(.006,.024),v:rnd(.5,1.2)*(1-i/20),m:'b',f0:rnd(1100,4200),q:.7,k:6});t+=rnd(.004,.02)+i*.0016}
    kN(B,{d:.26,v:1,m:'l',f0:6000,f1:500,k:5});kO(B,{d:.2,f:300*r,f2:60,pc:7,v:.8,w:'t',k:5});kO(B,{d:.34,f:130,f2:36,pc:6,v:1.1,k:4.5});
    kN(B,{t:.06,d:1.4,v:.42,m:'l',f0:950,f1:70,a:.05,k:3.2});for(let i=0;i<4;i++)kN(B,{t:.16+i*rnd(.13,.2),d:.3,v:.24*(1-i*.2),m:'l',f0:rnd(340,620),f1:90,a:.05,k:4});kS(B,2)},1,.24],
  fulmineS:[.2,.45,(B,r)=>{for(let i=0,t=0;i<7;i++){kN(B,{t,d:rnd(.006,.016),v:rnd(.6,1.2),m:'b',f0:rnd(1300,4600),q:.8,k:5});t+=rnd(.004,.016)}kO(B,{d:.08,f:340*r,f2:110,v:.78,w:'t',k:5});kN(B,{d:.12,v:.52,m:'l',f0:3800,f1:700,k:6})},0,.08],
  /* GATLING, PERFORANTE, VENTAGLIO, ACULEI (5.4.0) */
- gatling:[.17,.5,(B,r)=>{kN(B,{d:.01,v:1.5,m:'b',f0:2300,f1:1200,q:.6,k:5});kO(B,{d:.08,f:420*r,f2:95,pc:7,v:.55,w:'t',k:5});kN(B,{d:.09,v:1.4,m:'l',f0:3400,f1:380,k:6});kS(B,1.8)},1,.04],
- gatV:[1.3,.95,(B,r)=>{kN(B,{d:.8,v:2.2,m:'l',f0:5000,f1:240,a:.01,k:4});kO(B,{d:.5,f:260*r,f2:40,pc:6,v:1,w:'t',k:4});kN(B,{t:.03,d:1.2,v:1.4,m:'b',f0:900,f1:320,q:.6,a:.05,k:2.8});kC(B,{t:.05,n:30,d:.9,v:.5,f0:700,f1:3200,l:.014});kS(B,2)},1,.14],
- perforante:[.95,.92,(B,r)=>{kN(B,{d:.014,v:1.4,m:'b',f0:2600,q:.6});kO(B,{d:.3,f:520*r,f2:54,pc:7,v:.9,w:'t',k:4.5});kO(B,{d:.45,f:140,f2:36,v:.95,k:4});kN(B,{d:.3,v:1.7,m:'l',f0:5600,f1:300,k:5});kN(B,{t:.02,d:.8,v:.9,m:'b',f0:2400,f1:340,q:.8,a:.03,k:3.4});kS(B,2.2)},1,.16],
- perfH:[.4,.8,(B,r)=>{kO(B,{d:.18,f:360*r,f2:62,pc:6,v:.7,w:'t',k:4.5});kN(B,{d:.16,v:2,m:'l',f0:3600,f1:320,k:5});kP(B,{v:.9,r,p:[[420,.06,1],[950,.035,.7]]});kC(B,{t:.02,n:9,d:.2,v:.5,f0:600,f1:2400,l:.02});kS(B,1.8)},1,.08],
- perfR:[.5,.5,(B,r)=>{kN(B,{d:.45,v:1.4,m:'b',f0:500,f1:2200,q:.8,a:.34,k:1.4});kO(B,{d:.12,f:300*r,f2:110,v:.5,w:'t',k:5})},1,.14],
- ventaglio:[.85,.95,(B,r)=>{kN(B,{d:.02,v:1.6,m:'b',f0:2100,f1:1300,q:.5,k:4});kN(B,{d:.34,v:2.4,m:'l',f0:5200,f1:280,k:5});kO(B,{d:.26,f:330*r,f2:46,pc:7,v:1,w:'t',k:4.5});kO(B,{d:.36,f:115,f2:36,v:.9,k:4});kN(B,{t:.03,d:.6,v:.8,m:'b',f0:620,f1:260,q:.7,a:.03,k:3.4});
-   for(const [t,f] of[[.24,560],[.33,430]]){kP(B,{t,v:.5,r,p:[[f,.035,1],[f*2.1,.02,.5]]});kN(B,{t,d:.03,v:.5,m:'b',f0:1500,q:.8,k:5})}kS(B,2.3)},1,.12],
- aculei:[.16,.42,(B,r)=>{kN(B,{d:.1,v:1.5,m:'b',f0:3000*r,f1:900,q:.8,a:.004,k:5});kO(B,{d:.05,f:380*r,f2:170,v:.35,w:'t',k:6})},1,.03],
- acuH:[.16,.4,(B,r)=>{kP(B,{v:1,r,p:[[520,.02,1],[1300,.014,.7]]});kN(B,{d:.02,v:1,m:'b',f0:1700,q:.8,k:5});kO(B,{d:.05,f:260*r,f2:120,v:.4,w:'t',k:6})},0,.03],
- acuB:[.6,.7,(B,r)=>{kN(B,{d:.18,v:1.5,m:'l',f0:3800,f1:500,k:5});for(let i=0;i<9;i++)kN(B,{t:i*.018+rnd(0,.02),d:.08,v:rnd(.6,1.2),m:'b',f0:rnd(1600,3400),f1:900,q:.9,k:5});kO(B,{d:.14,f:290*r,f2:80,v:.6,w:'t',k:5})},1,.1],
- acuR:[.5,.65,(B,r)=>{kN(B,{d:.26,v:1.2,m:'b',f0:700,f1:2600,q:.8,a:.2,k:1.5});kN(B,{t:.24,d:.12,v:1.6,m:'l',f0:3200,f1:500,k:5});kO(B,{t:.24,d:.12,f:330*r,f2:95,v:.6,w:'t',k:5})},1,.07],
+ gatling:[.15,.46,(B,r)=>{kL(B,{d:.115,f:3100*r,f2:420,pc:6,b:300,n:.12,k:4.6,lp:4600});kS(B,1.2)},1,.04],
+ gatV:[1.3,.8,(B,r)=>{kL(B,{d:.9,f:1900*r,f2:60,pc:3,b:150,n:.5,k:2.6});kN(B,{t:.02,d:1.1,v:.8,m:'l',f0:2600,f1:200,a:.05,k:2.8});kS(B,1.5)},1,.16],
+ perforante:[.95,.9,(B,r)=>{kL(B,{d:.6,f:4600*r,f2:130,pc:6.5,b:210,n:.35,k:3,lp:6200});kL(B,{t:.012,d:.42,f:2300*r,f2:95,pc:6,v:.55,k:3.4});kO(B,{t:.02,d:.5,f:150,f2:60,v:.22,a:.02,k:4});kN(B,{t:.03,d:.8,v:.3,m:'b',f0:3800,f1:500,q:.8,a:.04,k:3});kS(B,1.6)},1,.2],
+ perfH:[.34,.72,(B,r)=>{kL(B,{d:.2,f:1500*r,f2:110,pc:6,b:190,n:.5,k:4.2});kN(B,{d:.16,v:.9,m:'l',f0:3000,f1:300,k:5});kS(B,1.5)},1,.08],
+ perfR:[.5,.5,(B,r)=>{kL(B,{d:.4,f:240*r,f2:2600,pc:2.6,a:.12,k:1.5,n:.2});kL(B,{t:.36,d:.13,f:2600*r,f2:700,pc:5,v:.7,k:4})},1,.14],
+ ventaglio:[.6,.88,(B,r)=>{for(const [t,f] of[[0,2900],[.014,2250],[.03,3500],[.046,1800]])kL(B,{t,d:.26,f:f*r,f2:f*.055,pc:6.5,v:.55,n:.14,k:4});kO(B,{d:.3,f:230*r,f2:58,pc:5,v:.4,k:4.5});kN(B,{t:.03,d:.45,v:.4,m:'l',f0:2600,f1:260,a:.03,k:3.6});kS(B,1.6)},1,.14],
+ aculei:[.13,.4,(B,r)=>{kL(B,{d:.095,f:3800*r,f2:950,pc:5,n:.12,k:4.6,lp:5200})},1,.03],
+ acuH:[.12,.36,(B,r)=>{kL(B,{d:.08,f:1300*r,f2:260,pc:6,n:.3,b:240,k:5})},0,.03],
+ acuB:[.6,.7,(B,r)=>{for(let i=0;i<8;i++)kL(B,{t:i*.02+rnd(0,.014),d:.12,f:rnd(2600,4200)*r,f2:rnd(500,900),pc:5,v:rnd(.4,.7),n:.1,k:4.4});kO(B,{d:.2,f:260*r,f2:70,v:.7,k:4.5});kS(B,1.4)},1,.1],
+ acuR:[.5,.6,(B,r)=>{for(let i=0;i<4;i++)kL(B,{t:i*.05,d:.12,f:(700+i*330)*r,f2:(1500+i*520)*r,pc:2.6,v:.5,a:.02,k:3});kL(B,{t:.24,d:.16,f:2900*r,f2:420,pc:6,b:260,k:4.2})},1,.07],
  /* RICERCA, LANCIAFIAMME, ONDA SONICA, GELO (5.5.0): niente toni puri, solo aria, colpi sordi e materia */
- ricerca:[.8,.7,(B,r)=>{kN(B,{d:.02,v:1.2,m:'b',f0:1500,q:.6});kO(B,{d:.09,f:260*r,f2:90,v:.7,w:'t',k:5});kN(B,{t:.015,d:.62,v:1.3,m:'b',f0:900*r,f1:2900,q:.7,a:.05,k:3});kN(B,{t:.02,d:.4,v:.8,m:'l',f0:1500,f1:300,a:.02,k:4});kS(B,1.7)},1,.1],
- ricB:[1.2,.95,(B,r)=>{kN(B,{d:.03,v:1.5,m:'b',f0:1300,q:.6});kO(B,{d:.3,f:260*r,f2:48,pc:6,v:1.1,w:'t',k:4.5});kN(B,{t:.02,d:1,v:1.7,m:'b',f0:520*r,f1:1700,q:.6,a:.08,k:2.6});kN(B,{t:.02,d:.8,v:1,m:'l',f0:1100,f1:220,a:.03,k:3.5});kS(B,2)},1,.14],
- ricL:[.07,.34,(B,r)=>{kN(B,{d:.012,v:1.3,m:'b',f0:1900*r,f1:1200,q:.9,k:5});kP(B,{t:.014,v:.9,r,p:[[760,.014,1],[1500,.008,.6]]})},0,.02],
- ricF:[.2,.4,(B,r)=>{for(const t of[0,.055]){kN(B,{t,d:.016,v:1.4,m:'b',f0:1700*r,q:.8,k:5});kO(B,{t,d:.025,f:340,f2:130,v:.22,w:'t',k:7})}},1,.03],
- ricH:[.55,.7,(B,r)=>{kN(B,{d:.012,v:1.3,m:'h',f0:2000});kN(B,{d:.26,v:1.5,m:'l',f0:3600*r,f1:220,k:5.5});kO(B,{d:.22,f:210*r,f2:46,pc:6,v:1.05,k:5});kC(B,{t:.03,n:9,d:.35,v:.35,f0:700,f1:3000,l:.016});kS(B,2)},0,.14],
+ ricerca:[.6,.66,(B,r)=>{kL(B,{d:.12,f:620*r,f2:2500,pc:2.4,a:.01,k:1.6,b:210,v:.8});kL(B,{t:.09,d:.42,f:2500*r,f2:520,pc:3.2,v:.62,k:3,n:.18});kS(B,1.3)},1,.12],
+ ricB:[1.1,.9,(B,r)=>{kL(B,{d:.2,f:320*r,f2:1700,pc:2.4,a:.02,k:1.4,b:190});kL(B,{t:.16,d:.85,f:1900*r,f2:110,pc:3.4,b:170,n:.4,k:2.8});kS(B,1.6)},1,.18],
+ ricL:[.09,.3,(B,r)=>{kL(B,{d:.075,f:1250*r,f2:1900*r,pc:3,v:.8,a:.004,k:3.4,lp:3600})},0,.02],
+ ricF:[.2,.38,(B,r)=>{for(const [t,f] of[[0,1500],[.06,2200]])kL(B,{t,d:.075,f:f*r,f2:f*1.25*r,pc:3,v:.8,a:.004,k:3.2,lp:3800})},1,.03],
+ ricH:[.5,.68,(B,r)=>{kL(B,{d:.26,f:1300*r,f2:70,pc:6,b:200,n:.5,k:4.2});kN(B,{d:.3,v:1,m:'l',f0:3000*r,f1:180,k:4.6});kS(B,1.6)},0,.14],
  ricX:[1.7,.97,(B,r)=>{kN(B,{d:.02,v:1.6,m:'h',f0:1500});kN(B,{d:.7,v:1.7,m:'l',f0:5200*r,f1:110,k:5});kO(B,{d:.7,f:150*r,f2:28,pc:5,v:1.5,k:4});kN(B,{t:.08,d:1.4,v:.55,m:'l',f0:620,f1:80,a:.07,k:3});kC(B,{t:.05,n:28,d:1.1,v:.32,f0:450,f1:3200,l:.03});kS(B,2.5)},1,.3],
  fiaC:[.34,.4,(B,r)=>{kN(B,{d:.3,v:1.2,m:'b',f0:420*r,f1:1700,q:.6,a:.06,k:3});kC(B,{t:.06,n:8,d:.2,v:.4,f0:1200,f1:3800,l:.01})},0,.04],
  fiaX:[.8,.75,(B,r)=>{kN(B,{d:.4,v:1.8,m:'l',f0:2800*r,f1:200,a:.012,k:4.5});kO(B,{d:.26,f:190*r,f2:44,pc:5,v:1,w:'t',k:4.5});kN(B,{t:.03,d:.6,v:.8,m:'b',f0:700,f1:1500,q:.6,a:.05,k:3});kC(B,{t:.05,n:20,d:.5,v:.5,f0:900,f1:4200,l:.012});kS(B,1.8)},1,.12],
@@ -827,9 +834,9 @@ function bossVoice(k,p,t){t=t||1;
   else if(k==='die'){[0,7,12,16,19,24].forEach((s,i)=>T({t:i*.22,type:'triangle',f:mf(55+s),d:2.6,v:.024,a:.5,rev:.9}));tinkle(24,2.4,0,.016)}}}
 const ARS={
  warn(p){if(!ok('arw',120))return;T({type:'square',f:mf(84),d:.07,v:.02,pan:p,q:['lowpass',4000]});T({t:.12,type:'square',f:mf(84),d:.07,v:.02,pan:p,q:['lowpass',4000]});T({t:.6,type:'square',f:mf(88),d:.06,v:.018,pan:p,q:['lowpass',4000]});T({t:.8,type:'square',f:mf(88),d:.06,v:.018,pan:p,q:['lowpass',4000]})},
- column2(p){N({d:.6,v:.12,a:.02,q:['bandpass',900,2600,1],pan:p,rev:.3});T({type:'sine',f:180,f2:420,d:.3,v:.08,pan:p});grains(10,.5,{v:.03,pan:p,q:['highpass',4500]})},
- column3(p){N({d:.7,v:.2,q:['lowpass',1800,240],pan:p,dst:true,rev:.3});T({type:'sine',f:110,f2:38,d:.5,v:.3});grains(12,.6,{v:.04,pan:p,q:['highpass',3500]})},
- column4(p){FM({f:220,f2:1400,d:.5,v:.05,ratio:1.5,idx:5,pan:p,rev:.4});N({d:.45,v:.12,q:['bandpass',1500,0,1],pan:p,dst:true});T({type:'sine',f:70,d:.4,v:.25})},
+ column2(p){kPlay('cad2',{x:p*6,v:.85})},
+ column3(p){kPlay('cad3',{x:p*6,v:.9})},
+ column4(p){kPlay('cad4',{x:p*6,v:.8})},
  bossAlarm(p){for(let i=0;i<4;i++){T({t:i*.32,type:'sawtooth',f:mf(57),f2:mf(64),d:.28,v:.05,q:['lowpass',2400],rev:.3});T({t:i*.32,type:'square',f:mf(45),d:.28,v:.04,q:['lowpass',900]})}},
  /* entrata della barra del boss (src_arena bhStep): apertura, carica sotto le tacche, tacca (k 0..1 sale di nota), aggancio */
  bhOpen(p,imp){T({type:'square',f:imp?180:320,f2:imp?700:1250,d:.13,v:.018,q:['lowpass',2600]});N({d:.05,v:.05,q:['bandpass',3200,0,2]});T({t:.11,type:'sine',f:imp?mf(40):mf(52),d:.09,v:.07})},
@@ -1077,10 +1084,7 @@ const S={
   if(id==='sonico'){kPlay('sonico',{x,v:Math.min(.95,.72+.05*(lv||0)),r:1.02-.04*Math.min(6,lv||0)});return}/* piu' carica, piu' profonda */
   if(id==='ricF'||id==='ricB'||id==='ricX'||id==='fiaX'||id==='fiaW'||id==='fiaB'||id==='sonB'||id==='sonR'||id==='gelF'||id==='gelS'||id==='gelC'||id==='rugF'||id==='rugP'){if(ok('s'+id,id==='gelC'?80:40))kPlay(id,{x,v:id==='sonB'||id==='ricX'?.95:.8});return}
   if(id==='fulmine'||id==='blasterC'||id==='blasterH'||id==='blasterR'){kPlay(id,{x,v:id==='fulmine'?.8:1,r:id==='fulmine'?1-Math.min(lv||1,10)*.012:1});return}
-  if(id==='blaster'){if(!ok('sb',55))return;const r=rp(.05);FM({type:'square',f:1250*k*r,f2:260,d:.09,v:.032,ratio:1.5,idx:2,pan:p,q:['lowpass',5000,1200]});T({type:'sine',f:200*r,f2:65,d:.08,v:.075});N({d:.022,v:.04,q:['highpass',5500],pan:p});if(lv>=5)T({t:.012,type:'square',f:1700*r,f2:500,d:.06,v:.015,pan:-p})}
-  else if(id==='ventaglio'){if(!ok('sv',90))return;[0,4,7].forEach((s,i)=>T({type:'sawtooth',f:560*Math.pow(2,s/12)*k,f2:180,d:.15,v:.026,t:i*.01,q:['lowpass',3200,600],pan:p+(i-1)*.35}));N({d:.09,v:.07,q:['bandpass',2600,700,1.2],pan:p});T({type:'sine',f:150,f2:55,d:.12,v:.09})}
-  else if(id==='perforante'){T({type:'sawtooth',f:260,f2:2600,d:.07,v:.035,q:['lowpass',7000]});T({t:.055,type:'square',f:2300,f2:70,d:.38,v:.055,q:['lowpass',8000,400],rev:.25,pan:p});N({t:.055,d:.28,v:.12,q:['highpass',1800,250],rev:.3,pan:p});T({t:.055,type:'sine',f:95,f2:32,d:.45,v:.2})}
-  else if(id==='drone'){if(!ok('sd',60))return;const r=rp(.08);FM({type:'triangle',f:2100*r,f2:900,d:.06,v:.022,ratio:3,idx:1.5,pan:p,q:['lowpass',6000]});N({d:.015,v:.015,q:['highpass',7000],pan:p})}
+  if(id==='drone'){if(!ok('sd',60))return;const r=rp(.08);T({type:'sawtooth',f:2600*r,f2:520,ft:.06,d:.08,v:.02,pan:p,q:['lowpass',4200,1500]});T({type:'sine',f:1300*r,f2:260,ft:.06,d:.08,v:.02,pan:p})}
   else if(id==='dmissile'){N({d:.45,v:.05,q:['bandpass',700,2600,1.6],a:.03,pan:p})}
  },
  /* 5.2.0: stati sul rover, colore del pianeta, furia del boss */

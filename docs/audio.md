@@ -2,6 +2,11 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Colpi laser, 7.4.0 (27 dicembre 2026, richiesta utente: "tutte le armi che hanno un colpo laser devono fare un suono che ricorda un laser, non metallico"; prevale sulle sezioni sotto per le armi)
+- `kL` in audio.js: due onde piene quasi uguali che precipitano insieme da `f` a `f2`, corpo basso leggero, filo d'aria. Lo usano Blaster, Gatling, Perforante (il piu' lungo e il piu' alto), Ventaglio, Aculei, Ricerca coi loro bivi, e il drone. Fulmine, Lanciafiamme, Onda sonica e Gelo restano com'erano.
+- Regole: rapporti fm solo interi (gli altri danno il timbro di lamiera), nessuno scatto secco, caduta non troppo svelta, corpo basso piano: altrimenti si sente un tonfo e non un laser. Misura: `suoni.py` poi `laser.py` (la nota scende, sopra 280 Hz almeno l'85% per i colpi).
+- `cad2/3/4`: oggetti che cadono dall'alto su Persona, Favilla, Augura.
+
 ## Motore del rover e razzi, 5.3.0 (26 dicembre 2026, richiesta utente: il soffio piace, resti leggero, ma si senta la differenza fra fermo, accelerata, marcia e lato)
 - `engine(speed,rev,on,lat)` (lat ora ha il segno): respiro (soffio, dipende dal suolo), cingoli (giro di maglie composto una volta, `trackBuf`, piu' svelto con la velocita'), ronzio sordo sotto i 400 Hz che al minimo pulsa piano, sforzo (aria che si apre in accelerata e di lato). Cambio di corsia deciso: ghiaia (`skid`) dal lato giusto. Parametri scritti ogni 3 fotogrammi, un oscillatore di suono invece di tre.
 - `rocket(level,air)`: suono continuo dei razzi dal decollo all'arrivo. `air` 1 = nell'aria, 0 = nello spazio (solo lo scafo). `rocketAt('ign'|'boost'|'entry')` per i momenti, `land` all'arrivo. Tolte le note della vecchia partenza (`gxGo`, `home('launch')`).

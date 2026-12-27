@@ -15,6 +15,11 @@ Tutto in `src/src_read.js` (`RD`). Le soluzioni sono idee di Claude; l'utente de
 - Costo: una InstancedMesh per le righe e una per i blocchi; draw call in corsa uguali a prima (140-175). Bot: Robigo 6/7, Manes 4/7, Persona 3/7, Augura 2/7.
 - Prove: `tools/rev/folla.py` (stessi momenti affollati prima e dopo), `tools/rev/stati.py` (un riquadro per stato e coda), hook `__cg.stato(k,sec)`, `__cg.msg`, `__cg.coda()`. Con `__hold` le transizioni CSS restano ferme: il velo di ACCECATO non si vede nelle foto.
 
+## Colpi che cadono dall'alto, 7.4.0 (27 dicembre 2026, richiesta utente: "devono essere ripensati con la grafica e gli effetti speciali nuovi"; le forme sono idee di Claude)
+- Una cosa sola per tutto il gioco, in `src_arena.js`: `HZB` (forme), `arObj`, `arFall` (caduta in diagonale con scia), `arLand` (impatto), `arStick` (resta piantato, poi affonda). La usano arene, canyon, tempesta di Favilla, `rain` dei boss, salto di Deriva, pioggia di schegge del Cervo di Vetro (`foShard`). Mai piu' colonne di luce.
+- Robigo dente di trivella, Manes lama di ghiaccio, Persona totem dipinto che gira come un seme d'acero, Favilla masso con la catena spezzata, Augura penna di serafino con l'occhio. Contorno rosso come gli altri colpi nemici (`rdHull`), cerchio rosso solo dove arriva il danno. Tempi, raggio e danno invariati.
+- I filamenti di Numen (`vfTick`) e i fulmini della tempesta di Augura erano gia' nuovi. Prova: `tools/rev/cadute.py out.jpg`, `__cg.cade(x,ritardo)`.
+
 ## Guardiani della strada (3.7.0, 25 dicembre 2026, richiesta utente: 3 mosse uniche, disegno piu' interessante, animazioni dedicate, un po' piu' di vita)
 `src/src_guard.js` (marcatori `GU`). Tappa `mini`. Vita 700 (era 560), `Tn` 20 (era 16); meta' vita: 1,15 s di furia, poi avvisi del 10% piu' corti e pause piu' brevi. Tra una mossa e l'altra, ogni due attese, una raffica leggera (`foVolley`).
 | Pianeta | Guardiano | Mosse (`GUM[pl]`) |

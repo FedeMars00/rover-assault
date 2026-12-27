@@ -6,6 +6,11 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - `appFit()` (inizio di game.js) calcola il riquadro 9:16 più grande che sta nello schermo: `APP.w/h/x/y` + variabili CSS `--aw --ah --vw --vh`. Tutto il DOM sta in `#app` (centrato, `transform` = containing block). Su desktop pillarbox, su telefoni lunghi letterbox.
 - Nel codice usare sempre `APP.w/APP.h` (mai `innerWidth/innerHeight`) e nel CSS `calc(var(--vh) * N)` al posto di `Nvh`.
 
+## Home: sistema Cardo in vista e volo sempre, 7.4.0 (27 dicembre 2026, richiesta utente; PREVALE sulla sezione sotto)
+- **GIOCA fa vedere SEMPRE decollo, volo e atterraggio**, anche se il rover e' gia' su quel pianeta (`hubPlay`); un tocco salta il volo. Dallo stesso pianeta si parte dal lato illuminato (`gxLaunch`). Sulla strada il rover arriva dal cielo coi getti (`introLand`, `R.drop`; idea di Claude).
+- **Striscia del sistema** `#hPlB` sopra GIOCA: i cinque pianeti veri su una riga (`hubSys`, `hsyShot`: modelli della mappa fotografati una volta in un canvas, zero disegno continuo), quello scelto col mirino ciano, bloccati in ombra, etichetta ESPLORA oppure NUOVO in ambra se c'e' un pianeta raggiunto e mai provato. Si entra sulla vista d'insieme (`gxOv`), poi un tocco per avvicinarsi.
+- La mappa si costruisce 0,7 s dopo l'arrivo in home, cosi' GIOCA parte senza inceppi. GIOCA porta scritto pianeta e record. Completamento su una riga, tre tasti bassi; `#hPz` tolto. Prova: `tools/rev/partenza.py out.jpg`.
+
 ## Base riorganizzata, 6.1.0 (26 dicembre 2026, approvata dall'utente; prevale su cio' che segue)
 - Barra alta della base: logo, nuclei (`#mC`), polvere di stelle (`#mDw`, solo se si e' stati al Casino'), ingranaggio `#mOp` (Opzioni). Tolti telemetria `#mStat` e tasto muto. Il tasto indietro c'e' solo nelle altre schermate.
 - Sotto il rover: `#hPz` premio del Casino' da portare (tocco = passa al successivo, poi nessuno; `SV.pf`; nascosto senza premi), `#hCp` barra del completamento col traguardo piu' vicino, tre tasti Hangar / Raccolta / Bestiario, e in fondo `.hrow` con `#hPlB` (pianeta, apre la mappa) e `#hGo` (GIOCA o RIPRENDI).

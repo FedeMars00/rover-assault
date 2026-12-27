@@ -209,7 +209,7 @@ function zGreet(){const P=SV.planet,cur=SV.weapons[SV.sel],own=WORDER.filter(k=>
 /* battute quando il cliente non tocca niente: prima la coda (presentazioni), poi consigli del pianeta, consigli generali e chiacchiere; al massimo 3 per sosta */
 function zIdle(dt){if(state!=='shop'||ZS.talk>0)return;ZS.idle+=dt;
  if(ZS.q.length&&ZS.idle>2.2){ZS.idle=0;zSay(ZS.q.shift(),'think');return}
- if(ZS.nIdle>=3||ZS.idle<(ZS.nIdle?13:8))return;ZS.idle=0;ZS.nIdle++;
+ if(ZS.nIdle>=3||ZS.idle<(ZS.nIdle?13:8))return;ZS.idle=0;ZS.nIdle++;if(CZ.on){czIdle();return}
  if(Math.random()<.22){const t=rgRumor();if(t){zSay(t,'think');return}}
  const r=Math.random(),P=SV.planet;zSay(r<.45?zPick(ZK.tip[P]):r<.75?zPick(ZK.tipGen):zPick(ZK.chat),r<.75?'think':'laugh')}
 function zAct(){ZS.idle=0}
@@ -297,10 +297,10 @@ function zReroll(){audio();zAct();if(ZS.rg>0)return;const c=zRerollCost(),btn=ui
  zSay(zPick(ZS.rr>=3?ZK.rerollMany:ZK.reroll),ZS.rr>=3?'laugh':'think');SND.mk('reroll');renderShop(true);retrig(ui('sCw'),'pop')}
 function zOpen(){ZB.active={};shopM.userData.r.sgn.visible=false;/* i cartellini stanno al posto dell'insegna */zBst();Object.assign(ZS,{fk:0,px:0,sel:-1,rr:0,idle:0,nIdle:0,poke:0,rg:0,sulk:0,crook:0,hg:0,off:0,nv:0,heal:1,lim:2+Math.floor(Math.random()*4),tg:0});zInit();shopItems=zItems();zFill(.5);const g=zGreet();ZS.q=Array.isArray(g[2])?g[2].slice():[];zBest();if(ZS.why)ZS.q.push(zPick(ZK.best[ZS.why]));
  setTimeout(()=>{if(state==='shop')zSay(g[0],g[1])},350)}
-function zLeave(){shopM.userData.r.sgn.visible=true;ZB.active=ZB.pend;ZB.pend={};if(ZB.active.scudo){shield=Math.max(shield,Math.round(maxHP()*.45));SND.shieldUp();fx.ring(R.x,.05,0,0xffd76a,2.5,.6)}zBst();
+function zLeave(say){shopM.userData.r.sgn.visible=true;ZB.active=ZB.pend;ZB.pend={};if(ZB.active.scudo){shield=Math.max(shield,Math.round(maxHP()*.45));SND.shieldUp();fx.ring(R.x,.05,0,0xffd76a,2.5,.6)}zBst();
  /* congedo: avvisa se riparti malconcio, altrimenti saluta (o commenta lo scudo preso) */
  const bl=hp<maxHP()*.35&&shopItems.some(x=>x.k==='heal'&&!x.done)?ZK.byeLow:ZB.active.scudo&&Math.random()<.6?ZK.byeBoost:ZK.bye;
- toast('Zarko: '+$t('«','“')+zFmt(zPick(bl))+$t('»','”'))}
+ toast('Zarko: '+$t('«','“')+(say||zFmt(zPick(bl)))+$t('»','”'))}
 function zBst(){const el=ui('bst');if(!el)return;const ks=Object.keys(ZB.active).filter(k=>ZB.active[k]&&ZBD[k]);el.innerHTML=ks.map(k=>`<span class="bq" style="--bc:${hex(ZBD[k].col)}" title="${ZBD[k].name}">${ICON[k]}</span>`).join('');el.hidden=!ks.length}
 /* --- i quattro vassoi sul bancone: noce, ottone, velluto e un anello di luce del colore del pezzo --- */
 const ZDISP={y:1.73,z:1.12,h:.34,s:.6};

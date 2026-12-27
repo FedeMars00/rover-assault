@@ -25,6 +25,7 @@ async def main():
       await ev("()=>{window.__god=1;for(let i=0;i<30;i++)__cg.rgStep(1,1)}");print('gira',await ev("()=>__cg.s"))
     await ev("()=>{Math.random=()=>.3;__cg.cxFlip('paperella')}");await sh(500);await pg.click('#cft [data-f=f]');await sh(700);await sh(2000);await pg.click('#cft [data-f=o]')
     await ev("()=>{Math.random=()=>.8;__cg.cxFlip('cactus')}");await pg.wait_for_timeout(200);await pg.click('#cft [data-f=f]');await sh(2600);await pg.click('#cft [data-f=o]')
-    await ev("()=>{__cg.czOwn('asso');__cg.czOwn('dado');__cg.menu();document.querySelector('[data-go=ar]').click()}");await pg.wait_for_timeout(900);await ev("()=>{[...document.querySelectorAll('#ar .tabs button,[data-t]')].find(b=>/TROV|FOUND/.test(b.textContent))?.click();const e=document.querySelector('[data-pf]');e.scrollIntoView({block:'center'});e.click()}");await sh(500)
+    await ev("()=>{__cg.czOwn('asso');__cg.czOwn('dado');__cg.menu();document.querySelector('[data-go=ar]').click()}");await pg.wait_for_timeout(900);await ev("()=>{[...document.querySelectorAll('#ar .tabs button,[data-t]')].find(b=>/TROV|FOUND/.test(b.textContent))?.click();const e=[...document.querySelectorAll('#mArs .ctg')].find(x=>/corsa|runs|partida/.test(x.textContent));e.scrollIntoView({block:'center'})}");await sh(500)
+    o=await ev("()=>{let q=7;Math.random=()=>(q=(q*16807)%2147483647)/2147483647;__cg.rgStart();return __cg.pesca(6000)}");print('in corsa',{k:o.get(k,0) for k in('settimo','ruota','dado','doppio','asso')},'oggetti',len(o))
     print(er[:3]);c=min(len(S),5);r=-(-len(S)//c);o=Image.new('RGB',(W*c,H*r));[o.paste(f,(i%c*W,i//c*H)) for i,f in enumerate(S)];o.save(sys.argv[1],quality=88);await b.close()
 asyncio.run(main())

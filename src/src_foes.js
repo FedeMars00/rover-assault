@@ -69,7 +69,7 @@ function fzBand(ax,az,bx,bz,hw,u,op){const dx=bx-ax,dz=bz-az;fzRect((ax+bx)/2,(a
 function fzDisc(x,z,r,u){if(FZ.nd>=8)return;const n=FZ.nd++;dummy.rotation.set(0,0,0);dummy.position.set(x,.055,z);dummy.scale.set(r,1,r);dummy.updateMatrix();FZ.m[2].setMatrixAt(n,dummy.matrix);FZ.m[3].setMatrixAt(n,dummy.matrix);FZ.u=Math.max(FZ.u,u);for(let i=0;i<5;i++)if(fzOverD(LANES[i],x,z,r))FZ.ln|=1<<i}
 function fzEnd(){const m=FZ.m,u=FZ.u;m[0].count=FZ.nf;m[1].count=FZ.ne;m[2].count=m[3].count=FZ.nd;FZ.vis=0;for(const q of m){const v=q.count>0;q.visible=v;if(v){FZ.vis=1;q.instanceMatrix.needsUpdate=true}}
  FZ.fm.opacity=.5+.12*u+.26*Math.abs(Math.sin(u*u*Math.PI*6));/* piu' coprente degli altri avvisi: su Manes e Persona un rosso tenue diventava rosa o marrone */PT.lanes.length=0;for(let i=0;i<5;i++)if(FZ.ln&(1<<i))PT.lanes.push(LANES[i])}
-function fzHide(){if(!FZ.m)return;for(const q of FZ.m){q.count=0;q.visible=false}FZ.vis=0;for(const h of FSH)put(h.k,h.m);FSH.length=0}
+function fzHide(){if(!FZ.m)return;for(const q of FZ.m){q.count=0;q.visible=false}FZ.vis=0;for(const h of FSH){h.m.visible=false;AR.objPool[1].push(h.m)}FSH.length=0}
 /* rettangolo ruotato contro lo scafo con centro in px (assi separatori) */
 function fzOver(px,x,z,hw,hz,ry){const c=Math.cos(ry),s=Math.sin(ry),C=Math.abs(c),Q=Math.abs(s),dx=x-px;return Math.abs(dx)<=RVX+hw*C+hz*Q&&Math.abs(z)<=RVZ+hw*Q+hz*C&&Math.abs(dx*c-z*s)<=hw+RVX*C+RVZ*Q&&Math.abs(dx*s+z*c)<=hz+RVX*Q+RVZ*C}
 function fzOverD(px,x,z,r){const a=Math.max(0,Math.abs(x-px)-RVX),b=Math.max(0,Math.abs(z)-RVZ);return a*a+b*b<=r*r}
@@ -153,8 +153,8 @@ const FOM=[
 const foWave=(e,z)=>e.tx+1.25*Math.sin(z*.34)*sat(1.2-Math.abs(z)/60);
 function foTrail(e,u){for(let k=0;k<9;k++){const a=-15+k*2.1,b=a+2.1;fzBand(foWave(e,a),a,foWave(e,b),b,.68,u,1)}}
 /* scheggia che cade sul punto segnato */
-function foShard(x,T){const k='foSh',m=get(k,()=>{const g=new THREE.Group();P('oct',GL(0x9ff3ff),.8,2.8,.8,0,1.3,0,g);P('oct',M(0x7a5cff),.5,1.7,.5,.42,.8,.2,g);P('oct',M(0xdff6ff),.45,1.4,.45,-.4,.7,-.15,g);return g});m.position.set(x,16,0);FSH.push({k,m,x,T,t:0})}
-function foShardTick(e,dt){for(let i=FSH.length-1;i>=0;i--){const h=FSH[i];h.t+=dt;const u=sat(h.t/h.T);fzDisc(h.x,0,1,u);/* piu' largo del rover, altrimenti il segno resta nascosto sotto */h.m.position.y=15*(1-E.inC(sat((u-.35)/.65)));h.m.rotation.y+=dt*6;if(u>=1){e.hd=0;foDisc(e,h.x,0,1,.6);fx.debris(h.x,.4,0,BOSS[1].deb,8,5,.15);fx.ring(h.x,.06,0,0xdff6ff,1.2,.25);SND.bx('crystalBreak',h.x,0);shake(.12);put(h.k,h.m);FSH.splice(i,1)}}}
+function foShard(x,T){const m=arObj(1);m.position.set(x,40,0);FSH.push({m,x,T,t:0,sd:Math.random()<.5?-1:1})}
+function foShardTick(e,dt){for(let i=FSH.length-1;i>=0;i--){const h=FSH[i];h.t+=dt;const u=sat(h.t/h.T);fzDisc(h.x,0,1,u);/* piu' largo del rover, altrimenti il segno resta nascosto sotto */arFall(h.m,h.x,0,sat((u-.3)/.7),h.sd,dt,1);if(u>=1){e.hd=0;foDisc(e,h.x,0,1,.6);arLand(1,h.x,0);arStick(h.m,1,h.x,0);FSH.splice(i,1)}}}
 function foBag(e){if(!e.bag||!e.bag.length){e.bag=[0,1,2].sort(()=>Math.random()-.5);if(e.bag[2]===e.mvn)e.bag.reverse()}return window.__fom!=null?window.__fom:e.bag.pop()}
 function foChase(e,dt){e.ft+=dt;foHud(e);const X=4.4,pl=+e.type.slice(6);fzBegin();const r=foChase1(e,dt,X,pl);foShardTick(e,dt);fzEnd();return r}
 function foChase1(e,dt,X,pl){

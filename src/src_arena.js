@@ -17,7 +17,7 @@ const BOSS=[
  {name:'Numen',sub:'La stella che osserva',minion:['spettro','scarabeo'],lane:[0xff9a4a,0xf0e8ff],deb:[0xe8dcd0,0xff9a4a,0xb8a0ff]},
 ];
 const ARACC=[0xff6a00,0x9ff3ff,0xff3cac,0xffb000,0xffb08a];
-const AR={hz:[],hzT:4,boss:null,warn:[],chain:null,slowT:0,tip:false,objPool:{},theme:-1};
+const AR={hz:[],stk:[],hzT:4,boss:null,warn:[],chain:null,slowT:0,tip:false,objPool:{},theme:-1};
 /* --- scenografia: piloni a tema per ogni pianeta --- */
 function arPillar(pl,s,i){const g=new THREE.Group(),lm=new THREE.MeshBasicMaterial({color:0xffffff}),inX=-s*.32,o={g,lm,lc:new THREE.Color(ARACC[pl])};
  if(pl===0){const r1=MS(0x8a3a1a),r2=MS(0x5a2a12),dk=MS(0x2b2f36);P('box',r2,.9,.3,.9,0,.15,0,g);P('box',r1,.62,1.1,.62,0,.85,0,g).rotation.y=.2;P('box',r2,.7,.7,.5,.06,1.7,.05,g).rotation.y=-.3;P('box',r1,.5,.6,.56,-.05,2.3,0,g).rotation.z=.12;
@@ -53,28 +53,46 @@ function cndGeo(){if(!MC.cndE)MC.cndE=new THREE.MeshBasicMaterial({color:0x9ff3f
     const O=[],I=[],n=q.length,v=(A,x,p)=>A.push(x,p[1],-p[0]);/* faccia fuori +x, appena sfaccettata; dentro e bordi nello stesso pezzo luminoso */
     for(let k=0;k<n;k++){const a=q[k],b2=q[(k+1)%n],c0=[.08,-.05],m=.68;v(O,m,c0);v(O,.5,a);v(O,.5,b2);v(I,-.5,c0);v(I,-.5,b2);v(I,-.5,a);v(I,.5,a);v(I,-.5,a);v(I,-.5,b2);v(I,.5,a);v(I,-.5,b2);v(I,.5,b2)}
     for(const[A,L] of[[O,GEO.cndO],[I,GEO.cndI]]){const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(A,3));g2.computeVertexNormals();L.push(g2)}}}}
-function arObj(k){const p=AR.objPool[k]||(AR.objPool[k]=[]);let g=p.pop();if(!g){g=new THREE.Group();
-  if(k===0){P('box',MS(0x5a2a12),.7,.5,.9,0,0,0,g).rotation.set(.3,.5,.2);P('box',MS(0x8a3a1a),.5,.4,.5,.2,.3,.1,g).rotation.set(-.2,.3,.6);P('box',MS(0x2b2f36),.12,.7,.12,-.2,.1,.2,g).rotation.z=.8}
-  else if(k===1){/* una delle lastre di Candore, di punta */cndGeo();const q=new THREE.Group();q.rotation.z=.5;q.scale.set(.3,2.5,1.15);q.position.y=.4;g.add(q);q.add(new THREE.Mesh(GEO.cndO[1],MS(0x2a5cb8)));q.add(new THREE.Mesh(GEO.cndI[1],MC.cndE));q.rotation.x=.5}
-  else if(k===2){P('cyl',ADDM(0xd8ff3c),.9,1,.9,0,0,0,g);P('cyl',ADDM(0xff3cac),.5,1,.5,0,0,0,g)}
-  else if(k===3){P('cyl',cdGl(0x8f86e0),.62,1,.62,0,0,0,g);P('cyl',cdGl(0x37316e),.3,1.04,.3,.42,0,.1,g);P('cyl',cdGl(0x6a5fc0),.26,.9,.26,-.4,0,-.15,g)}
-  else{P('box',ADDM(0xa020ff),.7,1,.7,0,0,0,g);P('box',ADDM(0xffffff),.18,1,.18,0,0,0,g)}
-  castAll(g);scene.add(g)}g.visible=true;return g}
-function arHazard(x,delay,src){AR.hz.push({k:SV.planet,x:clamp(x,-XMAX,XMAX),z:-.2,t:-(delay||0),dur:1.15,src})}
-function arHzUpd(dt){for(let i=AR.hz.length-1;i>=0;i--){const h=AR.hz[i];h.t+=dt;if(h.t<0)continue;
+/* COLPI CHE CADONO DALL'ALTO (rifatti nella 7.4.0, richiesta utente: "ripensati con la grafica e gli effetti speciali nuovi"; prima erano colonne di luce). Una cosa sola per tutto il gioco
+   (arene, tempesta, canyon, pioggia dei boss, pioggia di schegge): dal cielo arriva un OGGETTO del pianeta, in diagonale da lontano, col contorno rosso dei colpi nemici e una scia; si pianta
+   nel cerchio rosso, resta li' un istante e se ne va con la strada. Punta in giu', origine sulla punta. Tempi, raggio e danno uguali a prima. */
+const HZB={
+ /* Robigo: dente della trivella di Fameterna, con la trave strappata ancora attaccata */0(q){q('cone',0x9aa2ae,.8,1.5,.8,0,.75,0,Math.PI);for(let i=0;i<3;i++)q('cyl6',i&1?0x5a3420:0xc46a2a,.5+i*.2,.13,.5+i*.2,0,.62+i*.36,0,.16);q('cyl6',0x5a3420,1,.42,1,0,1.66,0);q('box',0x8a3a1a,.24,1.5,.3,.18,2.3,0).rotation.z=-.22;q('box',0xff8a2a,.3,.14,.36,.36,3,0).rotation.z=-.22;return[0xff8a2a,0xffe9a0,5]},
+ /* Manes: lama di ghiaccio, con le schegge attaccate */1(q){q('cone',0xeaf6ff,.62,2,.5,0,1,0,Math.PI);q('cone',0x9ff3ff,.62,.8,.5,0,2.38,0);q('cone',0x9ff3ff,.3,1.1,.26,.36,1.75,.06,Math.PI).rotation.z=.3;q('cone',0x6f9fe0,.3,.9,.26,-.36,1.85,-.04,Math.PI).rotation.z=-.3;q('oct',0xff6ec7,.2,.5,.2,0,2.1,.2);return[0x9ff3ff,0xffffff,2]},
+ /* Persona: totem appuntito con la faccia dipinta e due foglie che lo fanno girare come un seme d'acero */2(q){q('cone',0x7a4a1a,.6,1.1,.6,0,.55,0,Math.PI);q('cyl6',0xc47a2a,.62,.95,.62,0,1.55,0);q('cyl6',0xff3cac,.68,.13,.68,0,1.1,0);q('cyl6',0xffe23a,.68,.13,.68,0,2,0);for(const s of[-1,1]){q('ico',0x140808,.2,.17,.14,s*.15,1.72,.28);q('oct',0x8ad62a,1.35,.12,.46,s*.78,2.3,0).rotation.z=s*.32;q('box',0xffe23a,.9,.05,.08,s*.7,2.32,.02).rotation.z=s*.32}q('box',0xfff1dc,.34,.11,.12,0,1.38,.3);q('cone',0xff3cac,.3,.5,.3,0,2.4,0);return[0xffe23a,0xff3cac,15]},
+ /* Favilla: masso incandescente nella sua crosta, con la catena spezzata */3(q){q('dode',0x3a2a26,1.15,1.15,1.15,0,.62,0);q('ico',0xff6a00,1.06,1.06,1.06,0,.62,0,.6,.4);q('cone',0xffb000,.6,.7,.6,0,.3,.05,Math.PI);q('tor',0x8b7a72,1.2,1.2,1.5,0,.62,0,1.45,.2);for(let i=0;i<4;i++)q('tor',0xa8988c,.24,.34,1.3,.05*i,1.36+i*.27,0,0,i&1?1.57:0);return[0xff6a00,0xffd27a,6]},
+ /* Augura: penna di serafino con l'occhio, che scende di punta */4(q){q('box',0xf0e8ff,.08,2.7,.08,0,1.35,0);q('cone',0xffffff,.2,.6,.16,0,.3,0,Math.PI);for(let i=0;i<5;i++)for(const s of[-1,1]){const o=q('oct',i&1?0xb8a0ff:0xd8c8ff,.24,.85,.1,s*(.2+.05*Math.sin(i*.8)),.95+i*.42,0);o.rotation.z=-s*.42}q('sph',0xffffff,.34,.3,.22,0,2.1,.08);q('ico',0x7a3ac8,.17,.19,.16,0,2.1,.18);return[0xb8a0ff,0xffffff,3]}
+};
+function arObj(k){const p=AR.objPool[k]||(AR.objPool[k]=[]);let g=p.pop();if(!g){g=new THREE.Group();const a=new THREE.Group();g.add(a);
+  const q=(geo,c,sx,sy,sz,x,y,z,rx,ry)=>{const m=P(geo,GLE(c),sx,sy,sz,x,y,z,a);if(rx||ry)m.rotation.set(rx||0,ry||0,0);return m};g.userData.i=HZB[k](q);g.userData.a=a;rdHull(a,0xff2a2a,.16);scene.add(g)}
+ g.visible=true;g.scale.setScalar(1);g.rotation.set(0,0,0);return g}
+/* posizione in caduta: v 0 in cielo, 1 a terra; sd = da che lato arriva. Scia: due tratti di luce lungo la strada fatta */
+function arFall(g,x,z,v,sd,dt,k){const e=v*v,q=1-e,X=x+sd*3.4*q,Y=15*q,Z=z-9*q,I=g.userData.i;g.position.set(X,Y,Z);g.userData.a.rotation.y+=dt*I[2];g.rotation.z=-sd*.22*q;g.rotation.x=-.5*q;
+ if(v>.04&&v<1){const L=.22,q2=Math.min(1,q+L),ax=x+sd*3.4*q2,ay=15*q2+1.4,az=z-9*q2;SG.beam(X,Y+1.4,Z,ax,ay,az,I[0],.62,.1,.75);SG.beam(X,Y+1.4,Z,(X+ax)/2,(Y+1.4+ay)/2,(Z+az)/2,I[1],.2,.08,.9);
+  if(Math.random()<dt*(SV.fx?44:18))SG.add({x:X+rnd(-.3,.3),y:Y+rnd(1,2),z:Z,vx:sd*rnd(0,1.5),vy:rnd(0,2),vz:-rnd(0,2),life:rnd(.25,.45),s0:.14,s1:0,c:CC(I[Math.random()<.5?0:1]),k:.9,scroll:0});
+  if((k===0||k===3)&&Math.random()<dt*20)fx.smoke(X,Y+1.8,Z,k?0x2a1a17:0x3d3f46,1,.4,{scroll:0})}}
+/* impatto: ognuno col materiale del suo pianeta */
+function arLand(k,x,z){const c=BOSS[k].lane;shake(.14);
+ if(k===0){explode(x,.4,z,0xff6a00,.8,{debris:BOSS[0].deb});fx.decal(x,z,1,4);SND.boom(x,z,1,true)}
+ else if(k===1){fx.debris(x,.6,z,BOSS[1].deb,14,6,.18);cnSpike(x,z-.2,1,0,.6);for(let j=0;j<6;j++){const an=j*1.047;cnSpike(x+Math.cos(an)*.85,z+Math.sin(an)*.7,.55,.03+.02*j,.45)}fx.ring(x,.06,z,0xffffff,1.8,.3);SND.ax('shatter',x,z)}
+ else{fx.ring(x,.06,z,c[0],2,.35);
+  if(k===2){/* terra e petali a corona */fx.debris(x,.3,z,[0x7a4a1a,0xc47a2a,0xff3cac,0xffe23a],16,6,.16);for(let j=0;j<10;j++){const a=j*.628;SG.add({x:x+Math.cos(a)*.3,y:.3,z:z+Math.sin(a)*.3,vx:Math.cos(a)*3.4,vy:rnd(3,5),vz:Math.sin(a)*2.6,g:11,life:.6,s0:.2,s1:.05,c:CC(j&1?0xff3cac:0xffe23a),k:.8,scroll:1})}fx.smoke(x,.3,z,0x5a3a20,4,.7,{vy:1.4})}
+  else if(k===3){fx.debris(x,.4,z,[0x3a2a26,0x5a4e4a,0xff6a00],14,7,.2);for(let j=0;j<12;j++){const a=j*.524;SG.add({x,y:.3,z,vx:Math.cos(a)*rnd(2,4),vy:rnd(4,7),vz:Math.sin(a)*rnd(1.5,3),g:13,life:.7,s0:.22,s1:.04,c:CC(j%3?0xff6a00:0xffd27a),k:1,scroll:1})}fx.smoke(x,.5,z,0x1a1210,4,.9,{vy:2});fx.decal(x,z,.9,4)}
+  else{SG.cross(x,.6,z,0xb8a0ff,2.2,.15,.6,1.1);for(let j=0;j<9;j++)SG.add({x:x+rnd(-.6,.6),y:rnd(.3,1.6),z:z+rnd(-.4,.4),vx:rnd(-1.4,1.4),vy:rnd(.6,2),vz:rnd(-.6,.6),drag:1.5,life:rnd(.6,1),s0:.16,s1:.03,c:CC(j&1?0xd8c8ff:0xb8a0ff),k:.9,scroll:1})}
+  SND.ar('column'+k,x)}
+ SG.flash(x,.8,z,c[0],2,.16)}
+/* l'oggetto piantato: trema, resta mezzo secondo e affonda mentre la strada lo porta via */
+function arStick(g,k,x,z){g.position.set(x,-.25,z);g.rotation.set(-.12,0,rnd(-.16,.16));AR.stk.push({g,k,t:0})}
+function arStkUpd(dt){for(let i=AR.stk.length-1;i>=0;i--){const s=AR.stk[i];s.t+=dt;const u=sat((s.t-.5)/.35);s.g.position.z+=S*dt*.35;s.g.position.y=-.25-2.6*u*u;s.g.userData.a.rotation.z=s.t<.3?Math.sin(s.t*60)*.09*(1-s.t/.3):0;if(u>=1){s.g.visible=false;AR.objPool[s.k].push(s.g);AR.stk.splice(i,1)}}}
+function arHazard(x,delay,src){x=clamp(x,-XMAX,XMAX);AR.hz.push({k:SV.planet,x,z:-.2,t:-(delay||0),dur:1.15,src,sd:Math.abs(x)>.8?Math.sign(x):Math.random()<.5?-1:1})}
+function arHzUpd(dt){arStkUpd(dt);for(let i=AR.hz.length-1;i>=0;i--){const h=AR.hz[i];h.t+=dt;if(h.t<0)continue;
   if(!h.on){h.on=1;SND.ar('warn',h.x);
    if(!AR.tip&&!SV.hzTip){AR.tip=true;SV.hzTip=1;toast($t('Cerchio rosso sotto di te: cambia corsia!','Red circle under you: switch lanes!'),'warn')}}
-  const u=Math.min(1,h.t/h.dur),k=h.k;h.u=u;
-  if(k<=1){const v=sat((u-.5)/.5);if(v>0){if(!h.obj)h.obj=arObj(k);h.obj.position.set(h.x,lerp(13,k?1:.4,E.inC(v)),h.z);h.obj.rotation.y+=dt*(k?0:4);if(k===0&&Math.random()<.5)fx.smoke(h.x,h.obj.position.y+.4,h.z,0x3d3f46,1,.4,{scroll:0})}shadow(h.x,h.z,.4+.6*u,0)}
-  else if(Math.random()<dt*(6+20*u))FXG.add({x:h.x+rnd(-.5,.5),y:.05,z:h.z+rnd(-.4,.4),vx:0,vy:rnd(1,2.5+3*u),vz:0,life:.4,s0:.1,s1:0,c:CC(pick(BOSS[k].lane)),scroll:0});
+  const u=Math.min(1,h.t/h.dur),k=h.k,v=sat((u-.38)/.62);h.u=u;shadow(h.x,h.z,.4+.6*u,0);
+  if(v>0){if(!h.obj)h.obj=arObj(k);arFall(h.obj,h.x,h.z,v,h.sd,dt,k)}
   if(u<1)continue;
-  const c=BOSS[k].lane;
-  if(k===0){explode(h.x,.4,h.z,0xff6a00,.9,{debris:BOSS[0].deb});fx.decal(h.x,h.z,1,4);SND.boom(h.x,h.z,1,true)}
-  else if(k===1){fx.debris(h.x,.6,h.z,BOSS[1].deb,16,6,.18);cnSpike(h.x,h.z-.2,1.25,0,.6);for(let j=0;j<6;j++){const an=j*1.047;cnSpike(h.x+Math.cos(an)*.85,h.z+Math.sin(an)*.7,.55,.03+.02*j,.45)}fx.flash(h.x,.8,h.z,0x9ff3ff,2.4,.2);fx.ring(h.x,.06,h.z,0xffffff,1.8,.3);SND.ax('shatter',h.x,h.z)}
-  else{const o=arObj(k);o.position.set(h.x,2.4,h.z);o.scale.set(1,.01,1);let t0=0;const col=o;emit(.55,(dt,u)=>{u=Math.min(1,u);col.scale.set(1-u*.6,Math.max(.01,4.8*E.outB(Math.min(1,u*4))*(1-E.inC(u))),1-u*.6);if(u>=.98&&col.visible){col.visible=false;AR.objPool[k].push(col);col.scale.set(1,1,1)}});
-   fx.flash(h.x,1.2,h.z,c[0],3,.25);fx.spark(h.x,.5,h.z,c[0],14,7,{vy:8});fx.ring(h.x,.06,h.z,c[0],2,.35);if(k===3){cdIms();cdShard(h.x,.4,h.z,9,6,.45);fx.smoke(h.x,.4,h.z,0x0a0814,4,.9,{vy:2,scroll:0})}SND.ar('column'+k,h.x)}
-  if(h.obj){h.obj.visible=false;AR.objPool[k].push(h.obj);h.obj=null}
-  shake(.14);if(!dying&&Math.abs(R.x-h.x)<1)hurt(h.src?ENEMY[h.src].dmg*.8:15,k===0||k===3);
+  arLand(k,h.x,h.z);arStick(h.obj,k,h.x,h.z);h.obj=null;
+  if(!dying&&Math.abs(R.x-h.x)<1)hurt(h.src?ENEMY[h.src].dmg*.8:15,k===0||k===3);
   for(const e of enemies)if(!e.dead&&!e.d.boss&&!e.inv&&e.w>=.5&&Math.abs(e.x-h.x)<1.3&&Math.abs(e.z-h.z)<1.3)hitE(e,e.hp0*.35,null);
   AR.hz.splice(i,1)}}
 /* --- strisce di allerta sulle corsie (boss) --- */
@@ -922,5 +940,5 @@ function arTick(dt){
    if(c.n<=0){AR.chain=null;fx.ring(c.x,.06,c.z,0xffffff,9,.7);if(c.pl!==3&&c.pl!==0)fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
     banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;/* Numen: la stella ciano la accende nmTick */impUnlock(c.imp);if(c.imp){/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */{const V=c.pl===4;if(!V){SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4)}flashScreen(V?'#c8f6ff':'#3a0004',.55,1)}for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
 }
-function arClear(){sgClear();wfgClear();cdFallEnd();nmFallEnd();cdClear();cnClear();wormClear();dlFallEnd();dlClear();vfClear();vsSky(1);SKYE.visible=true;if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
+function arClear(){sgClear();wfgClear();cdFallEnd();nmFallEnd();cdClear();cnClear();wormClear();dlFallEnd();dlClear();vfClear();vsSky(1);SKYE.visible=true;if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;for(const q of AR.stk){q.g.visible=false;AR.objPool[q.k].push(q.g)}AR.stk.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
 function arRings(){vsRings();{/* Deriva: il punto preso di mira, dello stesso raggio del danno */const e=AR.boss,b=e&&e.bs;if(b&&b.pl===3&&b.atk==='gaze'&&b.gzX!=null&&(b.st==='tele'||b.st==='rec'&&b.tt>.55)){const c=e.chg,lk=b.st==='rec'||c>.75;ring(b.gzX,.2,BHW*(lk?1:1.25-.25*c),0xff2a2a);if(lk)ring(b.gzX,.2,BHW*.5,0xff2a2a)}}for(const h of AR.hz){if(h.t<0)continue;const u=h.u||0,bl=Math.abs(Math.sin(u*u*Math.PI*7))>.35;ring(h.x,h.z,1.1*(1.25-.25*u),0xff2a2a);if(bl||u>.8)ring(h.x,h.z,1.32*(1.25-.25*u),0xff2a2a);ring(h.x,h.z,Math.max(.08,1.05*u),0xff2a2a);warnAt(h.x,1.35+Math.sin(T*9)*.1,h.z)}}

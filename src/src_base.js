@@ -52,7 +52,7 @@ function rkStage(){if(!run)return;run.nh=(run.hq||0)===(run.hs||0)?(run.nh||0)+1
 function rkDown(){if(hp<15)rkRover('rottame');if(run.pt)rkRover('brace');if(!run.hq)rkRover('velo')}
 const arHp=id=>RV[id].hp,arV=id=>RV[id].v;
 /* ---------- inizio corsa: oggetto del personaggio e portafortuna vinto al casino' ---------- */
-function rkStart(){RK.calm=0;if(SV.pf&&SV.cp&&SV.cp[SV.pf]&&RGI[SV.pf])rgGive(SV.pf,true);const V=RV[SV.worn];if(!V||!V.it)return;let id=V.it;
+function rkStart(){RK.calm=0;const V=RV[SV.worn];if(!V||!V.it)return;let id=V.it;
  /* rover di serie: un oggetto a caso, mai nella primissima corsa (li' si impara) */if(id==='?')id=!SV.tut||SV.tut<2&&!(SV.runs>2)?null:rgDraw(1)[0];if(!RGI[id]||rgHas(id))return;
  rgGive(id,true);setTimeout(()=>{if(run)toast(`${ARMORS[SV.worn].name}: ${$t('parti con','you start with')} ${rgT(RGI[id].n)}`,'good')},1800)}
 /* Simbionte: se per 6 secondi non ti colpiscono, ricresce (1% al secondo). Chiamata da rxActTick */

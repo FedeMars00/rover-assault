@@ -54,15 +54,32 @@ function cpRender(){objRender();const L=cpCats(),p=cpPct(L),B=SV.br,nm=i=>i<SV.p
 /* fine corsa: quanto e' salita la percentuale */
 function cpOver(r){const p=cpPct(),a=r&&r.cp0;if(a==null||p<=a)return '';const m=p>=111&&a<111?$t('Rover Assault completato al 111%. Il numero undici ti saluta.','Rover Assault completed at 111%. Number eleven salutes you.','Rover Assault completado al 111%. El número once te saluda.'):a<100&&p>=100?$t('Hai superato il 100%. Restano solo le prove di bravura.','You’ve passed 100%. Only the skill challenges remain.','Has superado el 100%. Solo quedan las pruebas de destreza.'):'';
  return `<span class="cpO">${$t('Completamento','Completion','Completado')} <b>${a}% ▸ ${p}%</b></span>${m?`<br>${m}`:''}`}
-/* ---------- GIOCA: parte subito se il rover e' gia' su quel pianeta; mappa e volo solo quando si cambia (scelta approvata, 27 dicembre 2026) ---------- */
-function hubPlay(){if(state!=='menu'||GX.warp)return;audio();const rs=SV.rs&&!SV.rs.dead?SV.rs:null;if(rs&&SV.planet!==rs.pl)SV.planet=rs.pl;
- if(SV.here!=null&&gxHere()===SV.planet&&!(SV.kw&&SV.kw.pl!==SV.planet)){SND.rocketAt&&SND.home('whoosh');startRun();return}
- mNav('pl');setTimeout(()=>{if(state==='menu'&&GX.on)gxLaunch()},650)}
+/* ---------- GIOCA: il volo e l'atterraggio si vedono SEMPRE, anche se il rover e' gia' su quel pianeta (richiesta utente, 27 dicembre 2026; prima si partiva subito). Un tocco salta il volo ---------- */
+function hubPlay(){if(state!=='menu'||GX.warp)return;audio();const rs=SV.rs&&!SV.rs.dead?SV.rs:null;if(rs&&SV.planet!==rs.pl)SV.planet=rs.pl;mNav('pl',true);gxLaunch();PP.fade=1;PP.fadeG=0}
+/* ---------- il sistema Cardo nella home: striscia coi cinque pianeti. I pianeti sono i modelli della mappa, fotografati una volta (HSY.im) e poi solo ricopiati: niente disegno continuo.
+   La mappa si costruisce qui, a home ferma, cosi' GIOCA parte senza inceppi ---------- */
+const HSY={im:null,n:-1,k:'',w:0};
+const HSB=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function hsyShot(){const N=46,sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(20,1,.1,60),rt=new THREE.WebGLRenderTarget(N,N),px=new Uint8Array(N*N*4),l=new THREE.DirectionalLight(0xffffff,1.5),old=renderer.getRenderTarget(),cc=new THREE.Color(),ca=renderer.getClearAlpha();renderer.getClearColor(cc);
+ l.position.set(-3,3.2,4);sc.add(l,new THREE.AmbientLight(0xffffff,.3));cam.position.set(0,1.3,7.4);cam.lookAt(0,0,0);
+ HSY.im=GX.pl.map((o,i)=>{const p=o.S.position.clone(),s=o.S.scale.x;sc.add(o.S);o.S.position.set(0,0,0);o.S.scale.setScalar(1);renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(sc,cam);renderer.readRenderTargetPixels(rt,0,0,N,N,px);
+  GX.sc.add(o.S);o.S.position.copy(p);o.S.scale.setScalar(s);const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),d=x.createImageData(N,N);
+  for(let y=0;y<N;y++)for(let q=0;q<N;q++){const a=((N-1-y)*N+q)*4,b=(y*N+q)*4;if(px[a+3]<90)continue;const t=(HSB[(y&3)*4+(q&3)]/15-.5)*30,R3=[0,1,2].map(j=>255*Math.pow(px[a+j]/255,1/2.2)),g=(R3[0]+R3[1]+R3[2])/3;/* sei gradini per colore, retinati, un po' piu' saturi: come nel gioco */for(let j=0;j<3;j++)d.data[b+j]=clamp(Math.round((g+(R3[j]-g)*1.5+t)/42)*42,0,255);d.data[b+3]=255}
+  x.putImageData(d,0,0);return c});
+ renderer.setRenderTarget(old);renderer.setClearColor(cc,ca);rt.dispose();HSY.n=SV.planets}
+function hubSys(){const c=ui('hSy');if(!c)return;if(HSY.n!==SV.planets&&!HSY.w){HSY.w=1;setTimeout(()=>{HSY.w=0;if(state!=='menu'||MV.v!=='hub')return;if(!GX.ok)gxBuild();else if(GX.pls!==SV.planets)gxPlanets();hsyShot();HSY.k='';hubSys()},700)}
+ const rs=SV.rs&&!SV.rs.dead?SV.rs:null,cur=rs?rs.pl:SV.planet,nw=[0,1,2,3,4].map(i=>i<SV.planets&&i!==cur&&i!==gxHere()&&!ptBest(i)&&!(SV.imp&&SV.imp[i])),key=[SV.planets,cur,nw,HSY.n,EN,ESD].join();if(HSY.k===key)return;HSY.k=key;
+ const x=c.getContext('2d'),W=340,H=50,r=pvRng(77),X=i=>Math.round((i+.5)*W/5),Y=i=>25+(i&1?2:-1);x.clearRect(0,0,W,H);
+ for(let k=0;k<60;k++){x.fillStyle=k%7?'#3a4a6a':'#9fd0f0';x.fillRect(r()*W|0,r()*H|0,1,1)}
+ for(let i=0;i<4;i++)for(let k=X(i)+25;k<X(i+1)-22;k+=5){x.fillStyle=i+1<SV.planets?'#00e5ff':'#3a4a6a';x.fillRect(k,Math.round(lerp(Y(i),Y(i+1),(k-X(i))/(W/5))),2,1)}
+ for(let i=0;i<5;i++){const a=X(i),b=Y(i);if(HSY.im){x.globalAlpha=i<SV.planets?1:.42;x.drawImage(HSY.im[i],a-23,b-23);x.globalAlpha=1}else{x.fillStyle=i<SV.planets?hex(PLANETS[i].orb):'#1c2a4a';x.beginPath();x.arc(a,b,14,0,7);x.fill()}
+  if(i===cur){x.fillStyle='#00e5ff';for(const s of[-1,1])for(const t of[-1,1]){x.fillRect(a+s*27-(s<0?0:6),b+t*22-(t>0?1:0),7,2);x.fillRect(a+s*27-(s<0?0:1),b+t*22-(t>0?6:0),2,7)}}}
+ ui('hSyN').innerHTML=PLANETS.map((p,i)=>`<i class="${i===cur?'on':nw[i]?'nw':i>=SV.planets?'lk':''}">${i<=SV.planets?p.name:'???'}</i>`).join('');
+ const n=nw.some(Boolean);ui('hPlB').classList.toggle('nw',n);ui('hSyT').textContent=$t('SISTEMA CARDO','CARDO SYSTEM');ui('hSyG').textContent=n?$t('NUOVO ▸','NEW ▸','NUEVO ▸'):$t('ESPLORA ▸','EXPLORE ▸','EXPLORAR ▸');
+ ui('hPc').textContent=$t(`${SV.planets} di 5`,`${SV.planets} of 5`,`${SV.planets} de 5`)}
+/* dalla striscia si entra sulla vista d'insieme: tutti i pianeti in una volta, poi un tocco per avvicinarsi */
+ui('hPlB').addEventListener('click',()=>{if(state==='menu')setTimeout(()=>{if(state==='menu'&&GX.on&&!GX.warp&&!GX.ov)gxOv(true,true)},0)});
 ui('hGo').addEventListener('click',hubPlay);
-/* ---------- premio da portare in corsa: un tocco passa al successivo ---------- */
-function hubPz(){const el=ui('hPz'),L=Object.keys(CZP).filter(k=>SV.cp[k]);if(!L.length){el.hidden=true;return}el.hidden=false;const I=SV.pf&&SV.cp[SV.pf]?CZP[SV.pf]:null;
- el.style.setProperty('--ic',I?hex(I.col):'#6a7484');el.innerHTML=`<span class="ic">${I?rgIcon(I.ic):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</span><small>${I?rgT(I.n):$t('Nessun premio','No prize','Ningún premio')}</small>`;el.setAttribute('aria-label',$t('Premio da portare in corsa: ','Prize to carry: ','Premio para llevar: ')+(I?rgT(I.n):$t('nessuno','none','ninguno')))}
-ui('hPz').addEventListener('click',()=>{audio();const L=['',...Object.keys(CZP).filter(k=>SV.cp[k])],i=L.indexOf(SV.pf||'');SV.pf=L[(i+1)%L.length];save();SND.home('toggle');hubPz();retrig(ui('hPz'),'pop');if(SV.pf)hgPulse(CZP[SV.pf].col)});
 /* ---------- trofei: due mensole appese nell'hangar, boss battuti a sinistra e premi del casino' a destra. Si ricostruiscono solo quando cambia qualcosa ---------- */
 function hgTro(){if(!HNG.ok)return;const b=CPL.filter(i=>SV.imp&&SV.imp[i]),z=Object.keys(CZP).filter(k=>SV.cp[k]),key=b.join('')+'|'+b.filter(i=>SV.ascW&&SV.ascW[i]).join('')+'|'+z.join();const r=HNG.r;if(r.trK===key)return;r.trK=key;
  if(r.tro){HNG.sc.remove(r.tro);r.tro.traverse(o=>{if(o.isMesh&&o.userData.own)o.geometry.dispose()})}const g=r.tro=new THREE.Group();HNG.sc.add(g);

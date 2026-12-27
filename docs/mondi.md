@@ -2,11 +2,14 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Augura: lingua di sabbia scura, 7.4.0 (27 dicembre 2026, richiesta utente: "stai su una sorta di lingua di sabbia scura vicino all'acqua, acqua ai bordi"; PREVALE sulla sezione sotto dove si contraddicono)
+- `umAll` (game.js, dentro `umC`): sabbia scura in mezzo con increspature del vento corte e spezzate (lunghe e continue sembravano onde), bagnata vicino alla riva, orlo di schiuma, poi il mare. `umS` = riva: sempre oltre |x| 4, con insenature ferme e risacca. Alfa 1 = tavolozza normale, .25 = tavolozza lilla del mare.
+- La tinta della sabbia tende al bruno apposta: col viola del mare si leggeva come acqua. Tolta la scia a V, tornano i segni dei cingoli (`TKS[4]`) e la polvere. Onde solo ai lati.
+
 ## Augura e' solo un oceano, 7.3.0 (27 dicembre 2026, richiesta utente: "dev'essere solo un oceano con delle onde e in lontananza ogni tanto uno tsunami"; PREVALE su ogni altra sezione su Umbra/Augura)
 - Tolti dal gioco: riva, scogli, archi, guglie, isole, fontane di luce, barca, scene `a_*` (anche dai modelli: `mondi.py` le salta), pilastri dell'arena, mare capovolto, stelle cadute in acqua, segni dei cingoli. Non rimetterli.
 - `UMB` in game.js: una formula sola (`umG` altezza, `umC` colore) per strada, suolo (`groundMat`/`edgeMat` con `uS`) e piastrelle ai lati (`umSeaMat`). In mezzo (|x|<4,4) l'acqua e' piatta, con solo il filo delle creste; ai lati le onde salgono sopra la quota della strada, mai sotto. `umL`: conta quanta luce arriva, non il colore (il controluce caldo faceva chiazze rosse).
 - Zone = stati del mare (`WVAR[4]`, `sea` altezza in metri, `tsu` frequenza): Bonaccia, Onda lunga, Creste bianche, Mare aperto, Acqua alta, Pioggia di stelle.
-- Scia a V dietro il rover nello shader (`uX`, `uW`).
 - Tsunami `umTsu`: una mesh a z -186, dura 18 s, ogni 14-26 s, corre di lato e riaffonda; mai durante un boss (niente scenografie dietro il boss). Prova: `__cg.tsuNow(t)`.
 - Passaggi stretti = due pareti d'acqua (`onde`), rilievo del bivio = un'onda (idee di Claude).
 - Costo: 69 draw call in corsa contro 90 di prima. Prove: `tools/rev/oceano.py`, `PL=4 aperta.py`, `bivio2.py`.
