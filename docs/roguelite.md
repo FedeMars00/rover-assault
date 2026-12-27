@@ -43,6 +43,7 @@ Cinque oggetti con `cz:1` e peso 0 (`CZP` in `src/src_casino.js`): non escono ma
 - Gli stessi conteggi pesano gli archi sulla strada in `rgPlan`. `rsPlace` da `ptExit`, `rsEnd` riporta alla guida senza conto alla rovescia.
 - Schede: etichetta CELESTE o OSCURO e bordo a sinistra.
 - Prove: bot su Viridia 9/28 (prima 7/28), Ferrox 12/20: difficolta' stabile. Il bot tiene sempre premuto: `carica` per lui vale meno che per una persona. Script: `win.py`, `runs.py` (colpi, tappe ripulite, luoghi usciti), `dps.py`.
+- Decisione del 27 dicembre 2026: restano prioritari gli oggetti che cambiano il modo di giocare. Con moderazione si possono introdurre anche oggetti che migliorano solo le statistiche, soprattutto se rafforzano le sinergie con altri oggetti.
 - Decisione del 27 dicembre 2026: il gesto del giocatore e' facoltativo per i nuovi oggetti. Sono ammessi anche effetti passivi, automatici o a tempo. Restano invariate le attivazioni degli oggetti esistenti.
 - Dalla 3.16.0 i 17 oggetti elencati sotto si attivano con un gesto. I gesti si leggono in un solo posto, `GS`/`gsTick` in `src/src_style.js` (chiamato da `rgPlay`; `gsKill`, `gsReset`). In prova: `__cg.gs`, `__cg.rcd`; il bot (`rgStep`) alza il dito circa 1 s ogni 5.
   - cambio di corsia: tuono (carica il fulmine, parte al colpo dopo), calamita, semina (pianta dov'eri); due corsie in un colpo: marea (stessa direzione); da bordo a bordo entro 2,5 s: anello; ritorno al centro da un bordo: pressa;

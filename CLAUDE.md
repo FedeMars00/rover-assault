@@ -119,7 +119,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Riferimenti (Evangelion, Dune, ecc.) solo come atmosfera, mai elementi riconoscibili.
 - Boss del pianeta solo in fondo; ascesa solo su un pianeta completato. Battuto il boss si vola al pianeta dopo con tutto addosso, senza tornare a casa; hangar solo per la pausa; nuclei spendibili solo a corsa finita (7.0.0).
 - Rover = personaggi: nessuno piu' forte, si sbloccano con traguardi particolari, mai comprati ne' potenziati (6.4.0).
-- Patto oscuro piu' probabile quanto meno ci si fa colpire, santuario celeste quante piu' tappe si ripuliscono senza far passare nemici (3.15.0). Oggetti nuovi: devono cambiare il modo di giocare, non i numeri. Ammessi anche effetti passivi, automatici o a tempo. Possono cambiare i comandi. Il prezzo si deve sentire (circa un quarto della vita massima).
+- Patto oscuro piu' probabile quanto meno ci si fa colpire, santuario celeste quante piu' tappe si ripuliscono senza far passare nemici (3.15.0). Preferire oggetti che cambiano il modo di giocare. Ammessi comandi diversi, effetti passivi, automatici o a tempo e, con moderazione, bonus solo numerici. Prezzo significativo (circa un quarto della vita massima).
 - La X non e' mai obbligatoria per uscire; l'ingresso del primo boss della corsa e dell'asceso non si salta; col boss battuto il rover non spara.
 - Nove armi: le dieci tolte nella 5.5.0 non tornano. Mai corsie disegnate.
 - Mai due armi insieme; oggetti e armi: sempre UNO, prendere o lasciare, scelta tra due solo nel patto oscuro, Zarko un solo pezzo forte (7.0.0); dopo il bivio l'altra strada non si specchia e non si ricongiunge.
