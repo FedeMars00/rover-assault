@@ -9,7 +9,7 @@ async def main():
     b,pg=await page_ctx(p,W,H);er=[];pg.on('pageerror',lambda e:er.append(str(e)[:300]));ev=lambda s,a=None:pg.evaluate(s,a);S=[]
     async def shot():
       f=f'/tmp/bv{len(S)}.png';await pg.screenshot(path=f);S.append(f)
-    await ev("([pl,q])=>{__cg.lang('it');__cg.setPl(pl);window.__god=1;window.__fkq=q;__cg.rgStart();__cg.rgPlayNow();__cg.ptSet([{k:'strada',z:0,n:0},{k:'mini',z:4,n:1,alt:{k:'caccia',z:5}},{k:'strada',z:0,n:2},{k:'boss',z:0,n:3}],0);__cg.rgPlayNow();document.getElementById('hud').hidden=false;window.__nosp=1}",[pl,q])
+    await ev("([pl,q])=>{__cg.lang('it');__cg.setPl(pl);window.__god=1;window.__fkq=q;__cg.rgStart();__cg.rgPlayNow();__cg.ptSet([{k:'strada',z:0,n:0},{k:'agguato',z:4,n:1,alt:{k:'tempesta',z:5}},{k:'strada',z:0,n:2},{k:'boss',z:0,n:3}],0);__cg.rgPlayNow();document.getElementById('hud').hidden=false;window.__nosp=1}",[pl,q])
     await pg.mouse.move(W/2,H*.85);await pg.mouse.down()
     await ev("()=>{for(let i=0;i<4000&&!__cg.pb.on;i++)__cg.sim(1/60)}")
     # tempo di gioco (non di orologio: qui il disegno e' lento)

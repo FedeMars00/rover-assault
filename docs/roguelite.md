@@ -14,6 +14,10 @@ Codice in `src/src_full.js` (blocco `FR`).
 - **Oggetti addosso:** si vedono solo gli ultimi 7 (`RGV`) e le ultime 2 trasformazioni, senza ombra propria: a 35 oggetti i disegni passavano da 100 a 265, ora circa 180. I poteri valgono tutti.
 - Prove: `tools/rev/lunga.py N` (bot; `P0 RV UL GOD ONE SK`), `tools/rev/viaggio.py out.jpg` (volo vero, pausa e ripresa, bancone, fine corsa). Hook `__cg.frI`, `frSkip()`.
 
+## Emblemi dei varchi, 7.5.0 (27 dicembre 2026, richiesta utente: l'armeria non deve mostrare il ventaglio)
+- `rgRouteModel` usa i modelli di Blender `v_*` (`tools/blender/varchi_pianeti.py`): armeria scudo coi fucili incrociati, santuario coppa di luce alata, patto mano artigliata con la fiamma che guarda, sfida cronometro, caduti elmo spaccato, mio rover sepolto.
+- Archi in strada piu' grandi (1,24), velo scuro dietro l'emblema al posto del cono di luce che lo sbiancava, emblema di fronte con un dondolio.
+
 ## Premi del Casino', 6.0.0
 Cinque oggetti con `cz:1` e peso 0 (`CZP` in `src/src_casino.js`): non escono mai in corsa, si vincono da Zarko croupier e se ne porta uno per corsa. `RG.cz` = la corsa ne ha almeno uno. `dado` e' ora un oggetto ATTIVO. Dettagli in `docs/mercante.md`.
 

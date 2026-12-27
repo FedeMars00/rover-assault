@@ -204,15 +204,8 @@ function ptPassTick(dt,s){const p=PT.pass;if(!p){runLen=phaseT;return}p.z+=S*dt;
  if(tail>-3){PT.lim=null;if(!PT.done){PT.done=1;PT.dimT=1;runLen=phaseT+7.4}}else runLen=phaseT+20}
 /* ---------- bivio: il gioco si ferma e si tocca una delle due caselle (4.8.0, richiesta utente; prima si sceglieva guidando) ---------- */
 const PTIC={};/* cartelli: icona su tela, una volta sola */
-function ptIcon(k){if(PTIC[k])return PTIC[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,64);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(3,3,58,58);g.fillStyle=k==='strada'?'#ffffff':k==='passo'?'#00e5ff':'#ff2a2a';const P=(...p)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill()};
- if(k==='caccia'){for(const [x,y] of[[22,40],[42,28]]){g.beginPath();g.ellipse(x,y+4,7,9,0,0,7);g.fill();for(const d of[-7,0,7])P([x+d-3,y-6],[x+d,y-17],[x+d+3,y-6])}}
- else if(k==='mini'){P([14,50],[14,30],[22,14],[26,28],[38,28],[42,14],[50,30],[50,50]);g.fillStyle='#000';g.fillRect(22,34,7,7);g.fillRect(35,34,7,7)}
- else if(k==='passo'){P([10,54],[10,26],[20,14],[44,14],[54,26],[54,54]);g.fillStyle='#000';P([20,54],[20,32],[27,24],[37,24],[44,32],[44,54])}
- else if(k==='arena'){for(const x of[10,22,34,46])g.fillRect(x,18,8,36);g.fillRect(8,40,48,14)}
- else if(k==='tempesta'){for(const [x,y,w] of[[8,14,40],[16,26,40],[6,38,34],[20,50,30]]){g.fillRect(x,y,w,4);g.fillRect(x+w-4,y-6,4,8)}}
- else if(k==='agguato'){for(const [x,y] of[[14,24],[36,18],[24,40],[42,42]]){P([x,y],[x+14,y+5],[x,y+10],[x+4,y+5])}}
- else{P([26,54],[30,12],[34,12],[38,54]);g.fillStyle='#000';for(const y of[20,32,44])g.fillRect(31,y,2,6)}
- const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return PTIC[k]=new THREE.MeshBasicMaterial({map:t,fog:false})}
+function ptIcon(k){if(PTIC[k])return PTIC[k];/* 7.5.0: la stessa icona delle caselle, presa da icone.png */const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),bg=()=>{g.fillStyle='#05060f';g.fillRect(0,0,64,64);g.strokeStyle=k==='strada'?'#ffffff':k==='passo'?'#00e5ff':'#ff2a2a';g.lineWidth=4;g.strokeRect(3,3,58,58)};bg();
+ const t=new THREE.CanvasTexture(c),im=new Image(),q=Math.max(0,PXB.indexOf(k));t.magFilter=THREE.NearestFilter;/* immagine dentro il codice: da file:// una tela con immagini esterne non si puo' passare alla scheda grafica */im.onload=()=>{g.imageSmoothingEnabled=false;g.drawImage(im,q*48,0,48,48,8,8,48,48);t.needsUpdate=true};im.src=PXS;return PTIC[k]=new THREE.MeshBasicMaterial({map:t,fog:false})}
 let PTF=null;
 const PT_MT=[[0x7a4a2a,0x4a2c1c,0xa8703c],[0x6a8ab0,0x3a5a8a,0xdff0ff],[0x3a5a2a,0x24361c,0x5a7a34],[0x4a3a3a,0x261a1a,0x6a5450],[0x3a2a78,0x1c1244,0x7a68b8]];
 /* cosa si legge sulle schede in alto: effetto reale della tappa */
@@ -264,8 +257,8 @@ function pbTick(dt){if(!PB.on)return;const z=PB.z+=S*dt;
 function pbHud(op){const el=ui('forkH');clearTimeout(PB.to);if(!op){PB.hi=0;el.hidden=true;ui('app').classList.remove('fkw');return}
  PB.hi=1;PB.sel=0;PB.t0=performance.now();el.className='';el.innerHTML=`<p class="fq">${$t('Tocca una strada','Tap a road')}</p>`;ui('app').classList.add('fkw');op.forEach((o,i)=>{const h=PB.h[i],c=document.createElement('button');c.dataset.s=i?1:-1;c.className='px fk '+(i?'r':'l');
   const up=h>0?-45:h<0?45:0,ar=`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" style="transform:${i?'':'scaleX(-1) '}rotate(${up}deg)"><path fill="currentColor" d="M1 6h7V2h2v2h2v2h2v4h-2v2h-2v2H8v-4H1z"/></svg>`;
-  c.innerHTML=`<div class="fd">${i?'':ar}<span>${i?$t('Destra','Right'):$t('Sinistra','Left')}${h?' · '+(h>0?$t('sale','climbs'):$t('scende','descends')):''}</span>${i?ar:''}</div><div class="fb"><canvas width="64" height="64"></canvas><b>${o.k==='passo'?rgT(PTPS[o.u]):rgT(PTK[o.k].n)}</b></div><p>${rgT(PTW[o.k])}</p>`;
-  c.querySelector('canvas').getContext('2d').drawImage(ptIcon(o.k).map.image,0,0);el.appendChild(c)});el.hidden=false;retrig(el,'in')}
+  c.innerHTML=`<div class="fd">${i?'':ar}<span>${i?$t('Destra','Right'):$t('Sinistra','Left')}${h?' · '+(h>0?$t('sale','climbs'):$t('scende','descends')):''}</span>${i?ar:''}</div><div class="fb">${pxI(PXI.bv[o.k]!=null?PXI.bv[o.k]:PXI.bv.strada)}<b>${o.k==='passo'?rgT(PTPS[o.u]):rgT(PTK[o.k].n)}</b></div><p>${rgT(PTW[o.k])}</p>`;
+  el.appendChild(c)});el.hidden=false;retrig(el,'in')}
 /* scelta (s -1 sinistra, 1 destra): si riparte subito a tutta velocita', il rover imbocca il ramo da solo. I primi 200 ms non contano: potrebbe essere il dito che guidava */
 function pbGo(s){const f=PT.fork;if(!f||f.sd||!PB.hi||state!=='fork'||performance.now()-PB.t0<200&&!window.__fkA)return;f.sd=PB.sel=PB.s=s;pbTag();const el=ui('forkH');for(const c of el.querySelectorAll('.fk'))c.classList.toggle('on',+c.dataset.s===s);el.classList.add('ok');PB.to=setTimeout(()=>pbHud(0),650);
  state='play';keys.ArrowLeft=keys.ArrowRight=false;S=10;tS=16;R.inv=Math.max(R.inv||0,1.2);SND.rg('go');HAPT.play([10,24,10],1);fovKick=3}

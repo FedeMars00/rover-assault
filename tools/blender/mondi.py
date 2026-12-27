@@ -14,6 +14,14 @@ PALS=dict(
  N=dict(st=0xe6dce6,stm=0xb4a4ba,std=0x5a4a68,gold=0xe8a84a,goldd=0x8a4f28,ink=0x1a1020,glowS=0xfff0d8,glowI=0xff6a1a,glowD=0x7a2408,glowL=0xffc23a,glowK=0x0a0408,glowF1=0xc83a0a,glowF2=0xff6a14,glowF3=0xffb02a,glowF4=0xfff0c0),
  Z=dict(felt=0x3aa05c,feltD=0x1c4a32,wood=0x8a4f28,woodD=0x55301c,woodK=0x2e1810,brass=0xffc83d,cop=0xc07a3c,cream=0xfff6e6,sand=0xffe0a0,coral=0xff6a3d,wine=0x8a2e5a,pink=0xff7ac0,ink=0x140a07,teal=0x2a8a9a,glowP=0xff7ac0,glowA=0xffc83d),
  H=dict(rust=0x8a4424,rustD=0x4a2414,iron=0x4c5563,ironD=0x1b2029,gold=0xd99a1a,ice=0xd8dde3,iceD=0x8aa4c8,gree=0x4a8a1a,greeD=0x24480e,bas=0x4a566e,basD=0x252c3a,cream=0xe6dccf,glowO=0xff6a00,glowY=0xffc040,glowG=0x9ae62a,glowV=0x6a78ff),
+ # varchi della corsa (7.5.0)
+ V=dict(steel=0x93a2b8,steelD=0x46526a,ink=0x171a28,gold=0xf4b644,goldD=0x9c5c20,cream=0xfff0d8,stone=0xcfc0aa,stoneD=0x7c6a60,wine=0x7c2350,obs=0x6e4cc0,rust=0xa8552a,glowA=0xffb000,glowC=0x00e5ff,glowV=0x9a7cff,glowW=0xfff6e6,glowR=0xff4f8f),
+ # pianeti (7.5.0)
+ J1=dict(iron=0x5a4a42,ironD=0x33261f,rust=0xa8522a,rustL=0xd07a3a,steel=0x8a8f98,sand=0xe09a52,glow=0xffc83d),
+ J2=dict(stl=0xe2e4ee,st=0xc0c4d8,std=0x6a7096,sn=0xf4faff,il=0xaee4fa,ic=0x6fb4ea,id=0x3468b0,glow=0x9a86ff),
+ J3=dict(wood=0xb0682c,woodD=0x6e3c1a,wh=0xf4e6c2,pk=0xff3cac,ye=0xffcf3a,dark=0x1a0f0a,lf1=0x2f7a2a,lf2=0x4fa838,lfd=0x1c4a1c,root=0x7a4a24,glow=0xfff07a),
+ J4=dict(iron=0x9a8e94,ironD=0x5a4e58,bone=0xd8c8c0,bs=0x3a2c30,bsd=0x221719,glow=0xffb000,glow2=0xff6a00),
+ J5=dict(m1=0xe6dcff,m2=0xb0a0e4,m3=0x7a62c8,sea=0x4a2fa0,seaD=0x2a1a6a,glow=0xffffff,glow2=0xb494ff),
  A=dict(m1=0xe4e0ea,m2=0xbab4c6,m3=0x8e889c,m4=0x4e4860,wet=0x110a28,shr=0x251650,glow=0x7a58e0,glow2=0xb494ff,glow3=0xffffff))
 class W(Org):
     def __init__(s,name,pal):
@@ -113,6 +121,7 @@ class W(Org):
                 I+=[o+v.index for v in f.verts]
         s.out={}
         for g,(P,A,M,I) in out.items():
+            if g=='core':continue# solo per le ombre
             mp={};N=[]
             for i in I:
                 if i not in mp:mp[i]=len(mp)
@@ -131,7 +140,7 @@ class W(Org):
             vi(len(P));vi(len(I))
             for ax in range(3):
                 q=0
-                for c in P:v=int(round(c[ax]*(1000 if len(s.P)in(15,16) and 'glowA' in s.P and 'felt' in s.P or 'glowS' in s.P else 100)));vi(v-q);q=v
+                for c in P:v=int(round(c[ax]*(1000 if getattr(s,'hi',0) or len(s.P)in(15,16) and 'glowA' in s.P and 'felt' in s.P or 'glowS' in s.P else 100)));vi(v-q);q=v
             for a,m in zip(A,M):B.append(int(max(0,min(1,a))*15)*16+m)
             q=0
             for v in I:vi(v-q);q=v
@@ -140,6 +149,7 @@ class W(Org):
     def tri(s):return sum(len(v[3])//3 for v in s.out.values())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mondi_modelli.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mondi_scene.py')).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'varchi_pianeti.py')).read())
 if __name__=='__main__':
     want=sys.argv[1:];D=os.path.dirname(os.path.abspath(__file__));cache=os.path.join(D,'mondi.json');old=json.load(open(cache)) if os.path.exists(cache) else {}
     for n in[q for q in MODELS if q.startswith('a_')]:MODELS.pop(n)# 7.3.0: Augura e' solo un oceano, i suoi modelli non vanno piu' nel gioco (le funzioni restano qui)
@@ -147,5 +157,6 @@ if __name__=='__main__':
         if want and n not in want and n in old:continue
         k=W(n,PALS[pal]);r=fn(k);k.done(**(r if isinstance(r,dict) else {}));old[n]=k.js();print(n,k.tri(),'tri',sum(len(v) for v in old[n].values())//1024,'KB')
     old={n:old[n] for n in MODELS};json.dump(old,open(cache,'w'))
+    json.dump({n:old.pop(n) for n in[q for q in old if q.startswith('b_')]},open(os.path.join(D,'cartelli.json'),'w'));[MODELS.pop(n) for n in[q for q in MODELS if q.startswith('b_')]]# solo per le icone
     s=json.dumps(old,separators=(',',':'));print(len(s)//1024,'KB in tutto')
     open(os.path.join(D,'..','..','src','src_worlds.js'),'w').write('//@@DATA\n/* PAESAGGI DELLE CIVILTA\' CADUTE, fatti in Blender (tools/blender/mondi.py, mondi_modelli.py: non modificare a mano) */\nconst WMC='+json.dumps({k:list(v.values()) for k,v in PALS.items()},separators=(',',':'))+',WMP='+json.dumps({n:v[0] for n,v in MODELS.items()},separators=(',',':'))+',WMD='+s+';\n//@@CODE\n'+open(os.path.join(D,'mondi.js')).read())

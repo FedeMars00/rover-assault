@@ -263,7 +263,7 @@ function zBack(){ZS.sel=-1;SND.tab();zAct();renderShop(false)}
 function zBarHTML(){const m=maxHP(),it=ZS.sel>=0?shopItems[ZS.sel]:null,up=it&&it.k==='heal'&&!it.done?Math.min(m,hp+m*.5):0,w=rgWeapon()||'blaster',W=WEAPONS[w],pt=it&&it.k==='item'&&!it.done?rgWith(it.id).map(c=>c.a===it.id?c.b:c.a):[];
  const ow=(run.ac&&RGI[run.ac.id]?[run.ac.id]:[]).concat(run.it||[]).filter(k=>RGI[k]).sort((a,b)=>pt.includes(b)-pt.includes(a)),MX=6,sh=ow.length>MX?ow.slice(0,MX-1):ow;
  return `<div class="zhp${hp<m*.45?' low':''}" role="img" aria-label="${$t('Salute','Health')} ${Math.round(hp)}/${m}"><i class="up" style="transform:scaleX(${(up/m).toFixed(3)})"></i><i style="transform:scaleX(${clamp(hp/m,0,1).toFixed(3)})"></i><b>${up?`${Math.round(hp)} → ${Math.round(up)}`:`${Math.round(hp)}/${m}`}</b></div><span class="zow">`+
- `<span class="w" style="--c:${hex(W.col)}" title="${W.name}">${ICON[w]}<small>Lv.${(SV.weapons[w]||{lvl:1}).lvl}</small></span>`+sh.map(k=>`<span class="${pt.includes(k)?'hl':''}" style="--c:${rgHex(RGI[k].col)}" title="${rgT(RGI[k].n)}">${rgIcon(RGI[k].ic)}</span>`).join('')+(ow.length>MX?`<span class="n">+${ow.length-MX+1}</span>`:'')+'</span>'}
+ `<span class="w" style="--c:${hex(W.col)}" title="${W.name}">${icW(w)}<small>Lv.${(SV.weapons[w]||{lvl:1}).lvl}</small></span>`+sh.map(k=>`<span class="${pt.includes(k)?'hl':''}" style="--c:${rgHex(RGI[k].col)}" title="${rgT(RGI[k].n)}">${rgIcon(RGI[k].ic)}</span>`).join('')+(ow.length>MX?`<span class="n">+${ow.length-MX+1}</span>`:'')+'</span>'}
 function zRerollCost(){return Math.max(1,Math.ceil((40+35*ZS.rr)*PL.coin))}
 function zClick(e){const card=e.target.closest('.zcl');if(!card||ZS.rg>0)return;audio();const i=+card.dataset.i,it=shopItems[i];if(!it)return;
  /* il tocco mostra soltanto; ritoccare lo stesso pezzo lo rimette giu' */
@@ -301,7 +301,7 @@ function zLeave(say){shopM.userData.r.sgn.visible=true;ZB.active=ZB.pend;ZB.pend
  /* congedo: avvisa se riparti malconcio, altrimenti saluta (o commenta lo scudo preso) */
  const bl=hp<maxHP()*.35&&shopItems.some(x=>x.k==='heal'&&!x.done)?ZK.byeLow:ZB.active.scudo&&Math.random()<.6?ZK.byeBoost:ZK.bye;
  toast('Zarko: '+$t('«','“')+(say||zFmt(zPick(bl)))+$t('»','”'))}
-function zBst(){const el=ui('bst');if(!el)return;const ks=Object.keys(ZB.active).filter(k=>ZB.active[k]&&ZBD[k]);el.innerHTML=ks.map(k=>`<span class="bq" style="--bc:${hex(ZBD[k].col)}" title="${ZBD[k].name}">${ICON[k]}</span>`).join('');el.hidden=!ks.length}
+function zBst(){const el=ui('bst');if(!el)return;const ks=Object.keys(ZB.active).filter(k=>ZB.active[k]&&ZBD[k]);el.innerHTML=ks.map(k=>`<span class="bq" style="--bc:${hex(ZBD[k].col)}" title="${ZBD[k].name}">${icW(k)}</span>`).join('');el.hidden=!ks.length}
 /* --- i quattro vassoi sul bancone: noce, ottone, velluto e un anello di luce del colore del pezzo --- */
 const ZDISP={y:1.73,z:1.12,h:.34,s:.6};
 function zInit(){if(ZS.sl)return;const r=shopM.userData.r,brass=ZM(0xffc83d,.32,.4);ZS.sl=[];

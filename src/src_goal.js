@@ -60,9 +60,9 @@ function hubPlay(){if(state!=='menu'||GX.warp)return;audio();const rs=SV.rs&&!SV
    La mappa si costruisce qui, a home ferma, cosi' GIOCA parte senza inceppi ---------- */
 const HSY={im:null,n:-1,k:'',w:0};
 const HSB=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function hsyShot(){const N=46,sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(20,1,.1,60),rt=new THREE.WebGLRenderTarget(N,N),px=new Uint8Array(N*N*4),l=new THREE.DirectionalLight(0xffffff,1.5),old=renderer.getRenderTarget(),cc=new THREE.Color(),ca=renderer.getClearAlpha();renderer.getClearColor(cc);
+function hsyShot(){const N=46,sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(23,1,.1,60),rt=new THREE.WebGLRenderTarget(N,N),px=new Uint8Array(N*N*4),l=new THREE.DirectionalLight(0xffffff,1.5),old=renderer.getRenderTarget(),cc=new THREE.Color(),ca=renderer.getClearAlpha();renderer.getClearColor(cc);
  l.position.set(-3,3.2,4);sc.add(l,new THREE.AmbientLight(0xffffff,.3));cam.position.set(0,1.3,7.4);cam.lookAt(0,0,0);
- HSY.im=GX.pl.map((o,i)=>{const p=o.S.position.clone(),s=o.S.scale.x;sc.add(o.S);o.S.position.set(0,0,0);o.S.scale.setScalar(1);renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(sc,cam);renderer.readRenderTargetPixels(rt,0,0,N,N,px);
+ HSY.im=GX.pl.map((o,i)=>{const p=o.S.position.clone(),s=o.S.scale.x;sc.add(o.S);o.S.position.set(0,0,0);o.S.scale.setScalar(1);o.S.updateMatrixWorld(true);plFace(o,cam.position,9,0);renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(sc,cam);renderer.readRenderTargetPixels(rt,0,0,N,N,px);
   GX.sc.add(o.S);o.S.position.copy(p);o.S.scale.setScalar(s);const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),d=x.createImageData(N,N);
   for(let y=0;y<N;y++)for(let q=0;q<N;q++){const a=((N-1-y)*N+q)*4,b=(y*N+q)*4;if(px[a+3]<90)continue;const t=(HSB[(y&3)*4+(q&3)]/15-.5)*30,R3=[0,1,2].map(j=>255*Math.pow(px[a+j]/255,1/2.2)),g=(R3[0]+R3[1]+R3[2])/3;/* sei gradini per colore, retinati, un po' piu' saturi: come nel gioco */for(let j=0;j<3;j++)d.data[b+j]=clamp(Math.round((g+(R3[j]-g)*1.5+t)/42)*42,0,255);d.data[b+3]=255}
   x.putImageData(d,0,0);return c});

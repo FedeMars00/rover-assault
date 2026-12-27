@@ -32,7 +32,7 @@ const RKU={candela:16,tamburo:16,trombetta:16,ombrello:16,doppiofondo:16,bussola
 //@@CODE
 const RK={calm:0,fal:0};
 const rkOpen=k=>!RKU[k]||!!(SV.ul&&SV.ul[k]);
-const rkInfo=k=>{if(k.startsWith('w_')){const id=k.slice(2),W=WEAPONS[id];return{n:W.name,d:W.desc,ic:ICON[id],col:W.col,tg:$t('ARMA','WEAPON')}}const I=RGI[k];return{n:rgT(I.n),d:rgT(I.d),ic:rgIcon(I.ic),col:I.col,tg:(I.a?$t('ATTIVO','ACTIVE')+' · ':I.f==='p'?$t('PATTO','PACT')+' · ':'')+rfTag(k)}};
+const rkInfo=k=>{if(k.startsWith('w_')){const id=k.slice(2),W=WEAPONS[id];return{n:W.name,d:W.desc,ic:icW(id),col:W.col,tg:$t('ARMA','WEAPON')}}const I=RGI[k];return{n:rgT(I.n),d:rgT(I.d),ic:rgIcon(I.ic),col:I.col,tg:(I.a?$t('ATTIVO','ACTIVE')+' · ':I.f==='p'?$t('PATTO','PACT')+' · ':'')+rfTag(k)}};
 /* chi giocava alle prove precedenti tiene aperto cio' che aveva gia' trovato */
 if(!SV.ul){SV.ul={};for(const k in SV.fd||{})if(RKU[k])SV.ul[k]=1}
 SV.nu=SV.nu||0;for(const id in SV.armors)if(id!=='telaio')SV.armors[id]=3;
