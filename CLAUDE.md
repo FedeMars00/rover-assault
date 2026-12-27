@@ -111,9 +111,9 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Il davanti dei nemici è `+z`; il giocatore sta a `z = 0`; i nemici arrivano da `z` negativo.
 - Salvataggio in `localStorage`, chiave `cingolo_save_v1`, da non cambiare. Prima di un `location.reload()` con un salvataggio nuovo usare `svLoad`.
 
-## Scelte dell'utente da non annullare (dettagli in `docs/`)
+## Scelte da rispettare (`docs/`)
 - Niente: velocita' 1,5x (tolta nella 3.14.0), pausa o rallentatore al dito alzato, build per i giudici, laboratorio musicale pubblicato, evoluzione rapida (la schermata si vede sempre), collegamento tra versioni dello stesso ruolo nel bestiario.
-- Niente sfere di carica nemiche, aloni a spigolo (solo luci morbide `SG` o texture), piu' luce sui colpi nemici, cerchi generici attorno alle armi (salvo Blaster Lv.10) e aureole verticali sui boss.
+- Preavvisi chiari, coerenti col nemico e distinti dai colpi. Solo luci morbide (`SG` o texture), senza aumentare quelle dei colpi nemici. Niente cerchi generici attorno alle armi (salvo Blaster Lv.10) o aureole verticali sui boss.
 - Dietro i boss solo sfondi discreti e leggeri.
 - Musica senza melodia principale, salvo un breve tema originale nella schermata iniziale e nel finale. Non ripristinare partiture soliste o strumenti rimossi il 25 dicembre 2026. Su pianeti e boss, sopra al basso solo accordi interi o una nota ferma. Arena di Augura senza musica (`VS_MUSIC=false`). Prima di ogni rilascio eseguire `python3 tools/rev/nolead.py` (`docs/audio.md`).
 - Boss: ingresso unico e cinematografico, mosse animate e danno uguale a cio' che si vede; Deriva mai drago, demone o corna, Dilago mai animale.
