@@ -2,6 +2,13 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Regia del suono a strati, 7.6.0 (27 dicembre 2026, richiesta utente: "sound design di altissimo livello come in questo screen", un montaggio con decine di clip corte; PREVALE sulle sezioni sotto per interfaccia, home, volo, luoghi, evoluzione e colpi nemici)
+- **Idea:** ogni movimento importante ha una partitura, non un suono. Ordine di ogni gesto: risucchio che lo annuncia, scatto, corpo, dettaglio del materiale, coda; gli strati si spostano a destra e a sinistra con cio' che si vede. Niente note, motivetti, campane: la soddisfazione viene dagli scatti che si infittiscono e salgono, non da un arpeggio.
+- **Strati** `l_*` in `KR`: 29 mattoni corti calcolati una volta (due varianti), senza file audio. **Partiture** `FLM`: `[secondi, strato, volume, velocita', x da, x a, velocita' finale]`; `'@'` = materiale del pianeta (ruggine, ghiaccio, legno, brace, acqua). **Volumi per scena** `FVL`.
+- `SND.film(nome,{v,x,p,k,tag,d})` (d = quanto si abbassa la musica), `SND.filmStop(tag)`. Tetto 34 voci (16 con risparmio batteria, che salta i dettagli sotto .2). `ui`, `tab`, `deny`, `unlock`, `lvup`, `walls`, `es`, `evo`, `home(...)` ecc. passano da qui (`FMH`, `FMR`, `FMK`): gli arpeggi e i metalli di prima restano nel codice ma non suonano piu'.
+- **Agganci ai tempi veri:** volo `fly0-3` sulle fasi di `GXW` (in `gxWarp`), arrivo `land` su `introLand`, `cade` alla nascita dell'oggetto che cade, luoghi in `rgPick`, bivio `bivio`/`ramo`, tendina `pan1`/`pan0`. Se si cambia la durata di un'animazione va ritoccata la partitura.
+- **Prove:** `suoni.py` (cuoce gli strati), `film.py out.png [scene]` (mescola, misura la forza rispetto a un colpo, disegna il montaggio), `regia.py` (dentro il gioco: tutte partono, voci che si liberano). Suoni ancora da portare qui: voci dei boss, morti dei mostri.
+
 ## Colpi laser, 7.4.0 (27 dicembre 2026, richiesta utente: "tutte le armi che hanno un colpo laser devono fare un suono che ricorda un laser, non metallico"; prevale sulle sezioni sotto per le armi)
 - `kL` in audio.js: due onde piene quasi uguali che precipitano insieme da `f` a `f2`, corpo basso leggero, filo d'aria. Lo usano Blaster, Gatling, Perforante (il piu' lungo e il piu' alto), Ventaglio, Aculei, Ricerca coi loro bivi, e il drone. Fulmine, Lanciafiamme, Onda sonica e Gelo restano com'erano.
 - Regole: rapporti fm solo interi (gli altri danno il timbro di lamiera), nessuno scatto secco, caduta non troppo svelta, corpo basso piano: altrimenti si sente un tonfo e non un laser. Misura: `suoni.py` poi `laser.py` (la nota scende, sopra 280 Hz almeno l'85% per i colpi).

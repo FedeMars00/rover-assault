@@ -89,7 +89,7 @@ function arHzUpd(dt){arStkUpd(dt);for(let i=AR.hz.length-1;i>=0;i--){const h=AR.
   if(!h.on){h.on=1;SND.ar('warn',h.x);
    if(!AR.tip&&!SV.hzTip){AR.tip=true;SV.hzTip=1;toast($t('Cerchio rosso sotto di te: cambia corsia!','Red circle under you: switch lanes!'),'warn')}}
   const u=Math.min(1,h.t/h.dur),k=h.k,v=sat((u-.38)/.62);h.u=u;shadow(h.x,h.z,.4+.6*u,0);
-  if(v>0){if(!h.obj)h.obj=arObj(k);arFall(h.obj,h.x,h.z,v,h.sd,dt,k)}
+  if(v>0){if(!h.obj){h.obj=arObj(k);SND.film('cade',{x:h.x,p:k,v:.8})}arFall(h.obj,h.x,h.z,v,h.sd,dt,k)}
   if(u<1)continue;
   arLand(k,h.x,h.z);arStick(h.obj,k,h.x,h.z);h.obj=null;
   if(!dying&&Math.abs(R.x-h.x)<1)hurt(h.src?ENEMY[h.src].dmg*.8:15,k===0||k===3);

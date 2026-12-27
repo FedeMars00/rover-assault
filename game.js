@@ -867,7 +867,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='7.5.0';
+const VERSION='7.6.0';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -3960,7 +3960,7 @@ function renderTab(){const tab=ui('armTab'),cid=SV.sel,cw=SV.weapons[cid]||{lvl:
 const armRight=()=>SV.armR!==false;
 function armSide(){document.getElementById('app').classList.toggle('armR',armRight())}
 let barDirty=true,armOpen=false;armSide();setTimeout(()=>{try{txtApply()}catch(e){}},0);
-function armSet(o){if(o===armOpen||(o&&state!=='play'))return;armOpen=o;document.getElementById('app').classList.toggle('armO',o);ui('armDr').hidden=!o;ui('armTab').classList.toggle('open',o);touching=false;dragId=null;if(SND.ready)SND.tab();
+function armSet(o){if(o===armOpen||(o&&state!=='play'))return;armOpen=o;document.getElementById('app').classList.toggle('armO',o);ui('armDr').hidden=!o;ui('armTab').classList.toggle('open',o);touching=false;dragId=null;if(SND.ready)SND.film(o?'pan1':'pan0');
  if(o){ui('armTab').classList.remove('new');renderBar();retrig(ui('armDr'),'go')}}
 /* B5: tocco = apre la tendina; scorrimento verticale sul caricatore = arma successiva/precedente senza pausa */
 {let ty=null,tid=null;const tb=ui('armTab');
@@ -4084,7 +4084,7 @@ function startRun(){
 }
 /* Ascesa: l'ultima tappa della corsa e' il boss asceso; batterlo la prima volta sul pianeta piu' avanzato sblocca il pianeta successivo */
 /* 7.4.0: il rover arriva dal cielo sulla strada (prima compariva gia' fermo): frena coi getti, tocca terra, polvere */
-function introLand(dt){const u=clamp((introT-.12)/.72,0,1),was=R.drop||0;R.drop=8.5*(1-u)*(1-u);if(u<1){if(introT>.15)for(const s of[-.42,.42])SG.beam(R.x+s,R.drop+.25,.1,R.x+s,R.drop-1.1-Math.random()*.5,.1,0x00e5ff,.34,.05,.9);if(R.drop<3&&Math.random()<dt*50)fx.smoke(R.x+rnd(-.8,.8),.15,rnd(-.6,.8),PL.dust,1,.5,{vx:rnd(-3,3),vy:.4,scroll:0})}
+function introLand(dt){const u=clamp((introT-.12)/.72,0,1),was=R.drop||0;if(introT>=.12&&introT-dt<.12)SND.film('land',{p:SV.planet,d:.8});R.drop=8.5*(1-u)*(1-u);if(u<1){if(introT>.15)for(const s of[-.42,.42])SG.beam(R.x+s,R.drop+.25,.1,R.x+s,R.drop-1.1-Math.random()*.5,.1,0x00e5ff,.34,.05,.9);if(R.drop<3&&Math.random()<dt*50)fx.smoke(R.x+rnd(-.8,.8),.15,rnd(-.6,.8),PL.dust,1,.5,{vx:rnd(-3,3),vy:.4,scroll:0})}
  else if(was>0){R.drop=0;R.hop=.5;SND.intro();shake(.22);HAPT.play([24],1);fx.ring(R.x,.05,0,PL.dust,3,.45);for(let i=0;i<10;i++){const a=i*.628;fx.smoke(R.x+Math.cos(a)*.7,.15,Math.sin(a)*.7,PL.dust,1,.6,{vx:Math.cos(a)*3.5,vy:.5,vz:Math.sin(a)*3,scroll:0})}}}
 const impCyc=()=>!!(run&&run.asc);/* 5.0.0: corsa ascesa = pianeta gia' completato */
 function impUnlock(asc){const pl=SV.planet;SV.imp=SV.imp||{};SV.imp[pl]=1;if(asc)(SV.ascW||(SV.ascW={}))[pl]=1;ZS.newP=-1;ZS.fin=0;
@@ -5807,7 +5807,7 @@ function gxLaunch(go){const i=GX.f;if(i>=SV.planets||GX.warp)return;audio();if(G
  /* camera: stacco netto di tre quarti davanti al rover (non attraversa il pianeta di partenza) */gxOrb(W.A,X.hf,.75,1.25,.2);GX.gl.copy(W.A);GX.k=4;GX.cp.copy(GX.gp);GX.cl.copy(GX.gl);GX.cam.fov=44;
  const P_=PLANETS[i];ui('gxCard').innerHTML=`<small>${$t('ROTTA','COURSE')} · RA-11</small><b>${P_.name.toUpperCase()}</b><span>${$t('Pianeta','Planet')} ${i+1}</span>`;ui('gxCard').className='';
  GX.warp=W;state='warp';show(null);cinOn(true);W.gn=go?1:0;
- if(go){/* si arriva dal decollo sulla strada: gia' in spinta, camera alle spalle, stessa inquadratura */W.r=GXW.P1;GX.u.copy(W.A).sub(f);rv.lookAt(GX.u);X.qb.copy(rv.quaternion);W.fov=72;GX.cam.fov=70;GX.gp.copy(W.A).addScaledVector(f,-1.05).y+=.34;GX.cp.copy(GX.gp);GX.gl.copy(W.A).addScaledVector(f,2.2);GX.cl.copy(GX.gl)}else SND.rocketAt('ign')}
+ if(go){/* si arriva dal decollo sulla strada: gia' in spinta, camera alle spalle, stessa inquadratura */W.r=GXW.P1;GX.u.copy(W.A).sub(f);rv.lookAt(GX.u);X.qb.copy(rv.quaternion);W.fov=72;GX.cam.fov=70;GX.gp.copy(W.A).addScaledVector(f,-1.05).y+=.34;GX.cp.copy(GX.gp);GX.gl.copy(W.A).addScaledVector(f,2.2);GX.cl.copy(GX.gl)}else{SND.rocketAt('ign');SND.film('fly0',{tag:'fly',d:.7})}}
 /* ===== NUBE (3.12.0, richiesta utente): lasciando un pianeta vinto per un altro, a meta' volo il rover entra in una nube spaziale e perde tutto:
    gli oggetti si staccano uno alla volta, le essenze scivolano via, l'arma si smonta fino al Lv.1. Nessuna scritta, non si salta.
    Dati in SV.kw (scritti alla vittoria): id e l = arma e livello, it = oggetti, co = essenze, pl = pianeta lasciato, to = arrivo (letto da startRun). */
@@ -5853,7 +5853,7 @@ function gxClone(s){let c;const bar=s===R.bar;if(s.isInstancedMesh){c=new THREE.
  else if(s.isMesh)c=new THREE.Mesh(s.geometry,s.material);else if(s.isPoints)c=new THREE.Points(s.geometry,s.material);else if(s.isLineSegments)c=new THREE.LineSegments(s.geometry,s.material);else if(s.isLight||s.isCamera)return null;else c=new THREE.Group();
  c.position.copy(s.position);c.quaternion.copy(s.quaternion);c.scale.copy(s.scale);c.visible=s.visible;c.frustumCulled=s.frustumCulled;c.renderOrder=s.renderOrder;for(const ch of s.children){const k=gxClone(ch);if(k)c.add(k)}if(bar)GX.cb=c;return c}
 function gxBez(W,s,o){const a=(1-s)*(1-s),b=2*(1-s)*s,c=s*s;return o.set(W.A.x*a+W.C.x*b+W.B.x*c,W.A.y*a+W.C.y*b+W.B.y*c,W.A.z*a+W.C.z*b+W.B.z*c)}
-function gxWarp(rdt){const W=GX.warp,rv=GX.rv,X=GX.wr;W.r=window.__gxT!=null?window.__gxT:W.r+rdt;/* nella nube il viaggio quasi si ferma: GXN.len secondi in piu' */{const n=W.nb,r=W.r;W.t=Math.min(W.T,!n||r<GXN.at?r:r<GXN.at+GXN.len?GXN.at+(r-GXN.at)*GXN.sl:r-GXN.len*(1-GXN.sl));if(n)n.c=r-GXN.at}const t=W.t,{P1,P2,P3,P4}=GXW;
+function gxWarp(rdt){const W=GX.warp,rv=GX.rv,X=GX.wr;W.r=window.__gxT!=null?window.__gxT:W.r+rdt;/* nella nube il viaggio quasi si ferma: GXN.len secondi in piu' */{const n=W.nb,r=W.r;W.t=Math.min(W.T,!n||r<GXN.at?r:r<GXN.at+GXN.len?GXN.at+(r-GXN.at)*GXN.sl:r-GXN.len*(1-GXN.sl));if(n)n.c=r-GXN.at}const t=W.t,{P1,P2,P3,P4}=GXW;{/* regia del suono: una partitura per fase (docs/audio.md); saltando il volo parte solo l'ultima */const f=t>=P4?3:t>=P3?2:t>=P2&&!(W.nb&&t<GXN.at+.3)?1:0;if(f>(W.fq||0)){W.fq=f;SND.film('fly'+f,{tag:'fly',p:W.i,v:f===1&&W.nb?.7:1})}}
  /* avanzamento sulla curva: fermo nell'accensione, scatto nella spinta, crociera, frenata d'avvicinamento */
  let s;if(t<P1)s=0;else if(t<P3)s=.96*E.ioC((t-P1)/(P3-P1));else s=.96+.04*E.outC(Math.min(1,(t-P3)/(P4-P3)));
  const pos=gxBez(W,s,GX.v);if(t>=P4){/* tuffo: dal bordo dell'atmosfera verso la superficie */const k=E.inC(Math.min(1,(t-P4)/(W.T-P4)));pos.lerp(W.P,k*.46)}
@@ -6420,7 +6420,7 @@ ui('gxPips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
   /* doppio tocco sullo spazio vuoto: vista d'insieme / pianeta */const n=performance.now();if(n-dt0<320){dt0=0;gxOv(!GX.ov)}else dt0=n});
  addEventListener('pointercancel',()=>{on=false})}
 addEventListener('keydown',e=>{if(state==='menu'&&GX.on&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();gxStep(e.key==='ArrowLeft'?-1:1)}});
-ui('app').addEventListener('pointerdown',()=>{const W=GX.warp;if(state==='warp'&&W&&!W.nb&&W.t>.6&&W.t<W.T-.6)W.r=W.T-.6});/* un tocco salta al lampo finale */
+ui('app').addEventListener('pointerdown',()=>{const W=GX.warp;if(state==='warp'&&W&&!W.nb&&W.t>.6&&W.t<W.T-.6){W.r=W.T-.6;SND.filmStop('fly',.1)}});/* un tocco salta al lampo finale */
 ui('muteB').addEventListener('click',()=>{audio();/* audio rapido: tutto muto / ripristina gli ultimi volumi */if(SV.mvol||SV.svol){SV.lastVol=[SV.mvol,SV.svol];SV.mvol=SV.svol=0}else{const l=SV.lastVol||[80,100];SV.mvol=l[0]||80;SV.svol=l[1]||100}volSync();save();renderMenu();renderOpts();if(SV.svol)SND.home('toggle',1);toast(SV.svol||SV.mvol?$t(`Audio attivo · musica ${SV.mvol} · effetti ${SV.svol}`,`Audio on · music ${SV.mvol} · effects ${SV.svol}`,`Sonido activado · música ${SV.mvol} · efectos ${SV.svol}`):$t('Audio spento','Audio off'))});
 ui('goB').addEventListener('click',()=>{if(state!=='menu'||!GX.on)return;gxLaunch()});
 /* ================= HOME A SCHERMATE =================
@@ -6711,7 +6711,7 @@ function arHzUpd(dt){arStkUpd(dt);for(let i=AR.hz.length-1;i>=0;i--){const h=AR.
   if(!h.on){h.on=1;SND.ar('warn',h.x);
    if(!AR.tip&&!SV.hzTip){AR.tip=true;SV.hzTip=1;toast($t('Cerchio rosso sotto di te: cambia corsia!','Red circle under you: switch lanes!'),'warn')}}
   const u=Math.min(1,h.t/h.dur),k=h.k,v=sat((u-.38)/.62);h.u=u;shadow(h.x,h.z,.4+.6*u,0);
-  if(v>0){if(!h.obj)h.obj=arObj(k);arFall(h.obj,h.x,h.z,v,h.sd,dt,k)}
+  if(v>0){if(!h.obj){h.obj=arObj(k);SND.film('cade',{x:h.x,p:k,v:.8})}arFall(h.obj,h.x,h.z,v,h.sd,dt,k)}
   if(u<1)continue;
   arLand(k,h.x,h.z);arStick(h.obj,k,h.x,h.z);h.obj=null;
   if(!dying&&Math.abs(R.x-h.x)<1)hurt(h.src?ENEMY[h.src].dmg*.8:15,k===0||k===3);
@@ -8239,7 +8239,7 @@ function rgTick(dt){if(state!=='pick'||!RGS.ped.length)return;RGS.t+=dt;const t=
 
 /* o: {kind, k (riga piccola), t (titolo), list:[{k:'item'|'weapon'|'route',id,col,...}], ok(i), skip:{t,f}} */
 function rgPick(o){if(run)run.ofr=1;RG.kind=o.kind;RG.list=o.list;RG.sel=o.one?0:-1;RG.ok=o.ok;RG.skip=o.skip||null;RG.busy=0;RG.o=o;state='pick';touching=false;dragId=null;clearTimeout(bannerTO);ui('banner').className='';
- rgStageOn(o.kind,o.list);R.g.visible=o.kind==='premio';camMode='pick';camK=o.kind==='premio'?4:30;show('pick');ui('hud').hidden=true;ui('pick').dataset.k=o.kind;rgPickDraw(true);SND.rg(o.kind==='santuario'?'bless':o.kind==='armeria'?'door':o.kind==='patto'?'pact':'show')}
+ rgStageOn(o.kind,o.list);R.g.visible=o.kind==='premio';camMode='pick';camK=o.kind==='premio'?4:30;show('pick');ui('hud').hidden=true;ui('pick').dataset.k=o.kind;rgPickDraw(true);SND.film(o.kind==='santuario'||o.kind==='armeria'||o.kind==='patto'?o.kind:'premio',{p:SV.planet,d:.7})}
 /* oggetti gratuiti (7.0.0, richiesta utente, come in Isaac): sempre UNO solo, prendere o lasciare. La scelta fra due resta solo nel patto oscuro.
    Chi lo lascia lo smonta: qualche essenza (rgScrap) */
 const rgScrap=()=>Math.max(5,Math.round(42*PL.coin*(1+.25*cycle)/5)*5);
@@ -9188,12 +9188,12 @@ function pbTick(dt){if(!PB.on)return;const z=PB.z+=S*dt;
  if(z>BNE)pbOff()}
 /* le due caselle da toccare, in basso a portata di pollice: icona, verso, nome ed effetto dei due rami */
 function pbHud(op){const el=ui('forkH');clearTimeout(PB.to);if(!op){PB.hi=0;el.hidden=true;ui('app').classList.remove('fkw');return}
- PB.hi=1;PB.sel=0;PB.t0=performance.now();el.className='';el.innerHTML=`<p class="fq">${$t('Tocca una strada','Tap a road')}</p>`;ui('app').classList.add('fkw');op.forEach((o,i)=>{const h=PB.h[i],c=document.createElement('button');c.dataset.s=i?1:-1;c.className='px fk '+(i?'r':'l');
+ PB.hi=1;PB.sel=0;PB.t0=performance.now();SND.film('bivio');el.className='';el.innerHTML=`<p class="fq">${$t('Tocca una strada','Tap a road')}</p>`;ui('app').classList.add('fkw');op.forEach((o,i)=>{const h=PB.h[i],c=document.createElement('button');c.dataset.s=i?1:-1;c.className='px fk '+(i?'r':'l');
   const up=h>0?-45:h<0?45:0,ar=`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" style="transform:${i?'':'scaleX(-1) '}rotate(${up}deg)"><path fill="currentColor" d="M1 6h7V2h2v2h2v2h2v4h-2v2h-2v2H8v-4H1z"/></svg>`;
   c.innerHTML=`<div class="fd">${i?'':ar}<span>${i?$t('Destra','Right'):$t('Sinistra','Left')}${h?' · '+(h>0?$t('sale','climbs'):$t('scende','descends')):''}</span>${i?ar:''}</div><div class="fb">${pxI(PXI.bv[o.k]!=null?PXI.bv[o.k]:PXI.bv.strada)}<b>${o.k==='passo'?rgT(PTPS[o.u]):rgT(PTK[o.k].n)}</b></div><p>${rgT(PTW[o.k])}</p>`;
   el.appendChild(c)});el.hidden=false;retrig(el,'in')}
 /* scelta (s -1 sinistra, 1 destra): si riparte subito a tutta velocita', il rover imbocca il ramo da solo. I primi 200 ms non contano: potrebbe essere il dito che guidava */
-function pbGo(s){const f=PT.fork;if(!f||f.sd||!PB.hi||state!=='fork'||performance.now()-PB.t0<200&&!window.__fkA)return;f.sd=PB.sel=PB.s=s;pbTag();const el=ui('forkH');for(const c of el.querySelectorAll('.fk'))c.classList.toggle('on',+c.dataset.s===s);el.classList.add('ok');PB.to=setTimeout(()=>pbHud(0),650);
+function pbGo(s){const f=PT.fork;if(!f||f.sd||!PB.hi||state!=='fork'||performance.now()-PB.t0<200&&!window.__fkA)return;f.sd=PB.sel=PB.s=s;pbTag();SND.film('ramo',{x:s*1.5,p:SV.planet,d:.5});const el=ui('forkH');for(const c of el.querySelectorAll('.fk'))c.classList.toggle('on',+c.dataset.s===s);el.classList.add('ok');PB.to=setTimeout(()=>pbHud(0),650);
  state='play';keys.ArrowLeft=keys.ArrowRight=false;S=10;tS=16;R.inv=Math.max(R.inv||0,1.2);SND.rg('go');HAPT.play([10,24,10],1);fovKick=3}
 ui('forkH').addEventListener('pointerdown',e=>{const c=e.target.closest('.fk');if(!c||state!=='fork')return;e.stopPropagation();e.preventDefault();audio();pbGo(+c.dataset.s)});
 ui('forkH').addEventListener('click',e=>{const c=e.target.closest('.fk');if(c&&state==='fork')pbGo(+c.dataset.s)});/* tastiera e lettori di schermo */

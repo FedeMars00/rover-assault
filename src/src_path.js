@@ -255,12 +255,12 @@ function pbTick(dt){if(!PB.on)return;const z=PB.z+=S*dt;
  if(z>BNE)pbOff()}
 /* le due caselle da toccare, in basso a portata di pollice: icona, verso, nome ed effetto dei due rami */
 function pbHud(op){const el=ui('forkH');clearTimeout(PB.to);if(!op){PB.hi=0;el.hidden=true;ui('app').classList.remove('fkw');return}
- PB.hi=1;PB.sel=0;PB.t0=performance.now();el.className='';el.innerHTML=`<p class="fq">${$t('Tocca una strada','Tap a road')}</p>`;ui('app').classList.add('fkw');op.forEach((o,i)=>{const h=PB.h[i],c=document.createElement('button');c.dataset.s=i?1:-1;c.className='px fk '+(i?'r':'l');
+ PB.hi=1;PB.sel=0;PB.t0=performance.now();SND.film('bivio');el.className='';el.innerHTML=`<p class="fq">${$t('Tocca una strada','Tap a road')}</p>`;ui('app').classList.add('fkw');op.forEach((o,i)=>{const h=PB.h[i],c=document.createElement('button');c.dataset.s=i?1:-1;c.className='px fk '+(i?'r':'l');
   const up=h>0?-45:h<0?45:0,ar=`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" style="transform:${i?'':'scaleX(-1) '}rotate(${up}deg)"><path fill="currentColor" d="M1 6h7V2h2v2h2v2h2v4h-2v2h-2v2H8v-4H1z"/></svg>`;
   c.innerHTML=`<div class="fd">${i?'':ar}<span>${i?$t('Destra','Right'):$t('Sinistra','Left')}${h?' · '+(h>0?$t('sale','climbs'):$t('scende','descends')):''}</span>${i?ar:''}</div><div class="fb">${pxI(PXI.bv[o.k]!=null?PXI.bv[o.k]:PXI.bv.strada)}<b>${o.k==='passo'?rgT(PTPS[o.u]):rgT(PTK[o.k].n)}</b></div><p>${rgT(PTW[o.k])}</p>`;
   el.appendChild(c)});el.hidden=false;retrig(el,'in')}
 /* scelta (s -1 sinistra, 1 destra): si riparte subito a tutta velocita', il rover imbocca il ramo da solo. I primi 200 ms non contano: potrebbe essere il dito che guidava */
-function pbGo(s){const f=PT.fork;if(!f||f.sd||!PB.hi||state!=='fork'||performance.now()-PB.t0<200&&!window.__fkA)return;f.sd=PB.sel=PB.s=s;pbTag();const el=ui('forkH');for(const c of el.querySelectorAll('.fk'))c.classList.toggle('on',+c.dataset.s===s);el.classList.add('ok');PB.to=setTimeout(()=>pbHud(0),650);
+function pbGo(s){const f=PT.fork;if(!f||f.sd||!PB.hi||state!=='fork'||performance.now()-PB.t0<200&&!window.__fkA)return;f.sd=PB.sel=PB.s=s;pbTag();SND.film('ramo',{x:s*1.5,p:SV.planet,d:.5});const el=ui('forkH');for(const c of el.querySelectorAll('.fk'))c.classList.toggle('on',+c.dataset.s===s);el.classList.add('ok');PB.to=setTimeout(()=>pbHud(0),650);
  state='play';keys.ArrowLeft=keys.ArrowRight=false;S=10;tS=16;R.inv=Math.max(R.inv||0,1.2);SND.rg('go');HAPT.play([10,24,10],1);fovKick=3}
 ui('forkH').addEventListener('pointerdown',e=>{const c=e.target.closest('.fk');if(!c||state!=='fork')return;e.stopPropagation();e.preventDefault();audio();pbGo(+c.dataset.s)});
 ui('forkH').addEventListener('click',e=>{const c=e.target.closest('.fk');if(c&&state==='fork')pbGo(+c.dataset.s)});/* tastiera e lettori di schermo */

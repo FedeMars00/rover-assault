@@ -231,7 +231,7 @@ function rgTick(dt){if(state!=='pick'||!RGS.ped.length)return;RGS.t+=dt;const t=
 
 /* o: {kind, k (riga piccola), t (titolo), list:[{k:'item'|'weapon'|'route',id,col,...}], ok(i), skip:{t,f}} */
 function rgPick(o){if(run)run.ofr=1;RG.kind=o.kind;RG.list=o.list;RG.sel=o.one?0:-1;RG.ok=o.ok;RG.skip=o.skip||null;RG.busy=0;RG.o=o;state='pick';touching=false;dragId=null;clearTimeout(bannerTO);ui('banner').className='';
- rgStageOn(o.kind,o.list);R.g.visible=o.kind==='premio';camMode='pick';camK=o.kind==='premio'?4:30;show('pick');ui('hud').hidden=true;ui('pick').dataset.k=o.kind;rgPickDraw(true);SND.rg(o.kind==='santuario'?'bless':o.kind==='armeria'?'door':o.kind==='patto'?'pact':'show')}
+ rgStageOn(o.kind,o.list);R.g.visible=o.kind==='premio';camMode='pick';camK=o.kind==='premio'?4:30;show('pick');ui('hud').hidden=true;ui('pick').dataset.k=o.kind;rgPickDraw(true);SND.film(o.kind==='santuario'||o.kind==='armeria'||o.kind==='patto'?o.kind:'premio',{p:SV.planet,d:.7})}
 /* oggetti gratuiti (7.0.0, richiesta utente, come in Isaac): sempre UNO solo, prendere o lasciare. La scelta fra due resta solo nel patto oscuro.
    Chi lo lascia lo smonta: qualche essenza (rgScrap) */
 const rgScrap=()=>Math.max(5,Math.round(42*PL.coin*(1+.25*cycle)/5)*5);

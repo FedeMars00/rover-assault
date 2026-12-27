@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
-let ECO=false,MG=1,mCrunch=null,VM=1,ctx=null,master,comp,busS,busM,busA,musLP,revIn,dlyIn,revS,revM,dlyS,dlyM,crunch,nBuf,ready=false;
+let FBP=0,ECO=false,MG=1,mCrunch=null,VM=1,ctx=null,master,comp,busS,busM,busA,musLP,revIn,dlyIn,revS,revM,dlyS,dlyM,crunch,nBuf,ready=false;
 /* volumi 0..1 (musica, effetti). Curva percettiva v^2. Effetti e ambiente: busS/busA; musica: busM. Anche le mandate di riverbero e delay
    passano da un guadagno per bus (revS/revM, dlyS/dlyM): con un volume a zero niente di quel bus arriva all'uscita. Entrambi a zero = contesto sospeso. */
 const prefs={mv:1,sv:1},vc=v=>v*v,MUSL=.34;let musK=1;
@@ -76,7 +76,7 @@ function kC(B,o){for(let i=0;i<o.n;i++){const u=Math.pow(Math.random(),o.e||1.8)
 const kS=(B,d)=>{const g=1/Math.tanh(d);for(let i=0;i<B.length;i++)B[i]=Math.tanh(B[i]*d)*g};
 /* finitura: s alza le frequenze sopra i ~600 Hz (gli altoparlanti dei telefoni non rendono i bassi: senza, i colpi sparirebbero), poi porta al picco voluto */
 const kFin=(B,pk,s)=>{let m=0;if(s){let l=0;const c=1-Math.exp(-6.2832*600/KSR);for(let i=0;i<B.length;i++){l+=(B[i]-l)*c;B[i]+=(B[i]-l)*s}for(let i=0;i<B.length;i++)m=Math.max(m,Math.abs(B[i]));for(let i=0;i<B.length;i++)B[i]=Math.tanh(B[i]/m*1.6);m=0}for(let i=0;i<B.length;i++)m=Math.max(m,Math.abs(B[i]));const g=m>0?pk/m:0,f=KSR*.012|0;for(let i=0;i<B.length;i++)B[i]*=g*(i>B.length-f?(B.length-i)/f:1)};
-const KSH={gatV:.8,perforante:.5,perfH:.6,ventaglio:.6,ricerca:.5,ricB:.8,ricH:1.2,ricX:2,fiaW:1.4,fiaX:1.3,sonico:3.4,sonB:2.8,sonR:1.2,ign:.8,boost:1.4,land:.6,blaster:.5,blasterC:.8,blasterH:.9,fulmine:1.4,hit3:2.5,boomS:1.6,boomB:2.4,hurt:.9,hurtH:1.1,die3:.8};
+const KSH={l_thB:2.4,l_sub:2.8,l_hm:2,l_th:.9,l_sv:1.4,gatV:.8,perforante:.5,perfH:.6,ventaglio:.6,ricerca:.5,ricB:.8,ricH:1.2,ricX:2,fiaW:1.4,fiaX:1.3,sonico:3.4,sonB:2.8,sonR:1.2,ign:.8,boost:1.4,land:.6,blaster:.5,blasterC:.8,blasterH:.9,fulmine:1.4,hit3:2.5,boomS:1.6,boomB:2.4,hurt:.9,hurtH:1.1,die3:.8};
 /* LASER (7.4.0, richiesta utente: chi spara luce deve suonare come un laser, niente di metallico). Il segno di un laser e' UNA nota che precipita (o sale) in un attimo: due onde piene quasi uguali
    che scendono insieme da f a f2, un corpo tondo sotto, un filo d'aria. Mai scatti secchi, mai toni che restano a vibrare, rapporti fm solo interi (gli altri danno il timbro di lamiera) */
 function kL(B,o){const t=o.t||0,d=o.d,f=o.f,f2=o.f2,v=o.v||1,pc=(o.pc||6)*(f>f2?.55:1),k=(o.k||4)*.85,a=o.a||.002,lp=o.lp||4200;/* pc: caduta non troppo svelta, altrimenti la nota sparisce prima di sentirsi e resta solo il tonfo */kO(B,{t,d,f,f2,pc,v:v*.95,w:'w',lp,k,a});kO(B,{t,d,f:f*1.011,f2:f2*1.006,pc,v:v*.8,w:'w',lp,k,a});kO(B,{t,d,f:f*.5,f2:f2*.5,pc,v:v*.5,w:'s',k,a,fm:[1,1.6,0]});
@@ -84,6 +84,36 @@ function kL(B,o){const t=o.t||0,d=o.d,f=o.f,f2=o.f2,v=o.v||1,pc=(o.pc||6)*(f>f2?
 /* RICETTE: [secondi, picco, compositore(B, variazione), priorita', riverbero] */
 const KR={
  /* BLASTER: schiocco morbido, corpo pieno che cade, botta bassa, sbuffo */
+ /* STRATI (7.6.0): mattoni corti della regia (FLM), senza note. Due varianti l'uno */
+ l_wS:[.2,.5,(B,r)=>kN(B,{d:.2,v:1,m:'b',f0:1500*r,f1:3800,q:.7,a:.09,k:2.6}),1,.06],
+ l_wM:[.5,.55,(B,r)=>{kN(B,{d:.5,v:1,m:'b',f0:480*r,f1:2500,q:.7,a:.22,k:2.2});kN(B,{d:.48,v:.8,m:'l',f0:950,f1:260,a:.2,k:2.4})},1,.12],
+ l_wL:[1.3,.6,(B,r)=>{kN(B,{d:1.3,v:1,m:'b',f0:260*r,f1:1700,q:.6,a:.5,k:1.9});kN(B,{d:1.25,v:1.1,m:'l',f0:620,f1:150,a:.5,k:1.8})},1,.22],
+ l_wR:[.56,.6,(B,r)=>{kN(B,{d:.55,v:1,m:'b',f0:420*r,f1:3400,q:.7,a:.53,k:.2});kN(B,{d:.55,v:.8,m:'l',f0:200,f1:1100,a:.53,k:.2})},1,.05],
+ l_wRL:[1.31,.62,(B,r)=>{kN(B,{d:1.3,v:1,m:'l',f0:160*r,f1:2600,a:1.26,k:.2});kN(B,{d:1.3,v:.9,m:'b',f0:300,f1:1900,q:.7,a:1.26,k:.2})},1,.08],
+ l_air:[.95,.35,(B)=>kN(B,{d:.95,v:1,m:'h',f0:5200,a:.4,k:2}),1,.3],
+ l_tk:[.05,.5,(B,r)=>{kN(B,{d:.012,v:1.2,m:'b',f0:1700*r,q:.7});kP(B,{v:.7,r,p:[[900,.01,1],[1700,.006,.6]]})},1,.04],
+ l_tk2:[.12,.6,(B,r)=>{kP(B,{v:1,r,p:[[420,.02,1],[950,.012,.6]]});kO(B,{d:.06,f:250*r,f2:140,v:.5,w:'t',k:5})},1,.05],
+ l_lk:[.2,.6,(B,r)=>{for(const t of[0,.055])kP(B,{t,v:t?.9:.6,r:r*(t?.85:1.1),p:[[520,.016,1],[1300,.01,.7]]});kO(B,{t:.055,d:.09,f:170*r,f2:80,v:.7,w:'t',k:5})},1,.06],
+ l_pf:[.3,.55,(B,r)=>{kN(B,{d:.28,v:1,m:'l',f0:1200*r,f1:200,a:.02,k:3.6});kO(B,{d:.1,f:150,f2:80,v:.25,k:5})},1,.08],
+ l_th:[.36,.8,(B,r)=>{kO(B,{d:.26,f:200*r,f2:48,pc:6,v:1.1,w:'t',k:4.2});kN(B,{d:.2,v:1.3,m:'l',f0:1600,f1:170,k:4.4});kS(B,1.6)},1,.08],
+ l_thB:[1.2,.9,(B,r)=>{kN(B,{d:.03,v:1,m:'l',f0:2600,k:4});kO(B,{d:.8,f:118*r,f2:26,pc:5,v:1.5,k:3.4});kN(B,{d:1.1,v:1,m:'l',f0:1100,f1:70,k:3.4});kC(B,{t:.03,n:16,d:.6,v:.3,f0:380,f1:1900,l:.026});kS(B,2)},1,.3],
+ l_sub:[.95,.8,(B,r)=>{kO(B,{d:.92,f:82*r,f2:32,pc:3,v:1,a:.03,k:2.6});kO(B,{d:.5,f:164*r,f2:70,pc:4,v:.22,w:'t',a:.02,k:3.4})},1,.1],
+ l_gr:[.6,.62,(B)=>kC(B,{n:28,d:.56,v:1,f0:450,f1:2600,l:.018,e:1.5}),1,.08],
+ l_grL:[1.45,.62,(B)=>kC(B,{n:54,d:1.4,v:1,f0:380,f1:3200,l:.02,e:1.7}),1,.16],
+ l_sh:[.85,.5,(B)=>kC(B,{n:44,d:.8,v:1,f0:3800,f1:7600,l:.006,e:1,q:1.1}),1,.35],
+ l_cl:[.42,.5,(B,r)=>{for(let i=0;i<9;i++)kN(B,{t:i*.042,d:.045,v:(i%2?.6:1)*(1-i*.08),m:'b',f0:(i%2?1300:760)*r,q:.8,a:.012,k:3})},1,.1],
+ l_sv:[.42,.45,(B,r)=>{kO(B,{d:.4,f:88*r,f2:165,pc:2,v:.8,w:'t',lp:700,a:.08,k:1.8});kN(B,{d:.38,v:.5,m:'b',f0:480,f1:900,q:1,a:.1,k:2})},1,.05],
+ l_br:[1.25,.4,(B,r)=>{kN(B,{d:1.2,v:1,m:'b',f0:420*r,f1:640,q:1.6,a:.5,k:1.5});kN(B,{d:1.2,v:.4,m:'b',f0:1150*r,f1:900,q:1.6,a:.5,k:1.7})},1,.4],
+ l_wt:[1.45,.55,(B)=>{kN(B,{d:1.4,v:1,m:'l',f0:300,f1:1200,a:.55,k:1.4});kN(B,{d:1.3,v:.5,m:'b',f0:700,f1:1700,q:.7,a:.7,k:1.4});for(let i=0;i<9;i++)kO(B,{t:rnd(.2,1.2),d:.09,f:rnd(260,420),f2:rnd(520,760),pc:2,v:.16,a:.01,k:4})},1,.24],
+ l_bb:[.15,.5,(B,r)=>kO(B,{d:.14,f:300*r,f2:760*r,pc:2.4,v:1,a:.008,k:3.6}),1,.12],
+ l_cr:[.55,.55,(B,r)=>{kN(B,{d:.03,v:1.2,m:'b',f0:2100,f1:1100,q:.6,k:5});for(let i=0;i<7;i++)kP(B,{t:Math.pow(i/7,1.4)*.34,v:.9*(1-i*.1),r:r*rnd(.8,1.5),p:[[560,.035,1],[1250,.025,.7],[2300,.014,.35]]});kC(B,{n:22,d:.45,v:.6,f0:1300,f1:4400,l:.01})},1,.14],
+ l_wd:[.5,.6,(B,r)=>{for(let i=0;i<6;i++){const t=Math.pow(i/6,.75)*.4;kP(B,{t,v:1-i*.11,r:r*rnd(.75,1.35),p:[[360,.04,1],[840,.026,.7],[1580,.016,.4]]});kO(B,{t,d:.05,f:rnd(220,360),f2:120,v:.25,w:'t',k:6})}},1,.08],
+ l_em:[.95,.58,(B)=>{kC(B,{n:40,d:.9,v:.8,f0:1400,f1:6000,l:.008,e:1.1});kN(B,{d:.8,v:.6,m:'b',f0:300,f1:950,q:.7,a:.2,k:2.4})},1,.1],
+ l_ru:[.7,.62,(B,r)=>{let t=0;for(let i=0;i<17&&t<.62;i++){kN(B,{t,d:.026,v:.5+.5*Math.sin(i/17*3.14),m:'b',f0:(420+i*24)*r*rnd(.9,1.1),q:1.5,k:3.4});t+=.06-.0024*i+rnd(0,.008)}},1,.12],
+ l_hs:[.65,.45,(B,r)=>{kN(B,{d:.62,v:1,m:'b',f0:3400*r,f1:1300,q:.6,a:.025,k:2.8});kN(B,{d:.3,v:.5,m:'l',f0:900,f1:300,a:.01,k:4})},1,.08],
+ l_zp:[.15,.45,(B,r)=>kL(B,{d:.13,f:1900*r,f2:380,pc:5,k:3.6}),1,.08],
+ l_kn:[1,.5,(B)=>{for(let i=0;i<10;i++)kP(B,{t:rnd(0,.85),v:rnd(.4,1),r:rnd(.7,1.2),p:[[290,.035,1],[680,.022,.6]]})},1,.14],
+ l_hm:[1.05,.45,(B,r)=>{for(const f of[57,59.3,114.6])kO(B,{d:1,f:f*r,f2:f*r*1.12,pc:1,v:f>100?.35:.8,w:'t',lp:320,a:.45,k:1.6})},1,.14],
  /* cose che cadono dall'alto (7.4.0): legno che si pianta e foglie; masso con la brace; penna che si pianta, quasi solo aria */
  cad2:[.8,.75,(B,r)=>{kO(B,{d:.2,f:190*r,f2:62,pc:5,v:1.3,w:'t',k:4.5});kN(B,{d:.09,v:1.4,m:'b',f0:900*r,f1:380,q:.9,k:4});kN(B,{d:.3,v:1,m:'l',f0:1800,f1:200,k:4.5});kC(B,{t:.05,n:22,d:.6,v:.45,f0:1200,f1:4200,l:.012,e:1.4});kS(B,1.7)},1,.12],
  cad3:[1.2,.88,(B,r)=>{kO(B,{d:.45,f:130*r,f2:30,pc:5,v:1.6,w:'t',k:3.8});kN(B,{d:.5,v:1.8,m:'l',f0:2600*r,f1:120,k:4});kC(B,{t:.06,n:30,d:1,v:.6,f0:500,f1:2600,l:.02,e:1.3});kN(B,{t:.08,d:1,v:.35,m:'h',f0:3200,a:.05,k:3});kS(B,2)},1,.18],
@@ -161,7 +191,7 @@ gelC:[.24,.3,(B,r)=>{kC(B,{n:12,d:.18,v:1,f0:900,f1:3600,l:.012});kP(B,{v:.6,r,p
 const KV=4;
 function kBake(n){const L=KR[n],k=KIT.b[n]||(KIT.b[n]=[]);const B=new Float32Array(L[0]*KSR|0);L[2](B,1+rnd(-.045,.045));kFin(B,L[1],KSH[n]);const b=ctx.createBuffer(1,B.length,KSR);b.copyToChannel?b.copyToChannel(B,0):b.getChannelData(0).set(B);k.push(b);return b}
 function kWarm(){if(KIT.busy||!ready)return;KIT.busy=1;const first=['blaster','hurt','boomS','hit0','fulmine','fulmineS','boomB'];for(let v=0;v<KV;v++)for(const n of first.concat(Object.keys(KR).filter(x=>!first.includes(x))))KIT.q.push(n);
- const step=()=>{const n=KIT.q.shift();if(!n)return;if((KIT.b[n]||[]).length<KV)kBake(n);setTimeout(step,28)};setTimeout(step,300)}
+ const step=()=>{let n;do n=KIT.q.shift();while(n&&(KIT.b[n]||[]).length>=(n[1]==='_'?2:KV));if(!n)return;kBake(n);setTimeout(step,28)};setTimeout(step,300)}
 /* o: v volume, x posizione, z distanza, r intonazione, pr forza la priorita' */
 function kPlay(n,o){if(!ready||!prefs.sv||ctx.state!=='running')return;const L=KR[n];o=o||{};const pr=o.pr!=null?o.pr:L[3];if(pr===0&&KIT.n>9||pr===1&&KIT.n>14||KIT.n>20)return;
  const K=KIT.b[n]&&KIT.b[n].length?KIT.b[n]:[kBake(n)];let i=Math.random()*K.length|0;if(i===KIT.i[n]&&K.length>1)i=(i+1)%K.length;KIT.i[n]=i;
@@ -176,7 +206,7 @@ function duck(k,d){if(!busW)return;const t=ctx.currentTime;for(const [g,m] of[[b
 /* RIVERBERO DEL PIANETA, generato: d durata, l quanto si scurisce la coda, p ritardo, e echi separati [secondi, forza], w quanto ce n'e' */
 const SPACE=[{d:1.5,l:.12,p:.03,e:[[.24,.14]],w:.2},{d:3.2,l:.62,p:.03,e:[],w:.28},{d:.9,l:.12,p:.012,e:[],w:.22},{d:2.1,l:.1,p:.03,e:[[.26,.12]],w:.24},{d:4.2,l:.4,p:.06,e:[],w:.38,sw:.18}];
 let conv0=null,convG=null,spc=-1;
-function space(i){if(!ready||!conv0||spc===i)return;spc=i;const S0=SPACE[i]||SPACE[0],sr=ctx.sampleRate,n=sr*S0.d|0,b=ctx.createBuffer(2,n,sr),pd=S0.p*sr|0;
+function space(i){FBP=clamp(M.pendPlanet!=null?M.pendPlanet:M.planet|0,0,4);if(!ready||!conv0||spc===i)return;spc=i;const S0=SPACE[i]||SPACE[0],sr=ctx.sampleRate,n=sr*S0.d|0,b=ctx.createBuffer(2,n,sr),pd=S0.p*sr|0;
  for(let c=0;c<2;c++){const D=b.getChannelData(c);let lp=0;for(let j=pd;j<n;j++){const x=(j-pd)/(n-pd),al=1-(1-S0.l)*Math.min(1,.35+x*1.1);lp+=((Math.random()*2-1)-lp)*Math.max(.03,al);D[j]=lp*Math.pow(1-x,2.8)*(S0.sw?Math.min(1,x/S0.sw):Math.min(1,(j-pd)/(sr*.004)))*(.6+.9*(1-S0.l))}
   for(const [t,v] of S0.e){const o=(t*(1+(c?.03:-.03))*sr)|0;let q=0;for(let j=0;j<sr*.02&&o+j<n;j++){q+=((Math.random()*2-1)-q)*.3;D[o+j]+=q*v*(1-j/(sr*.02))*2.2}}}
  conv0.buffer=b;convG.gain.value=S0.w}
@@ -1020,6 +1050,7 @@ function homeSound(k,arg){
  if(!ready||!prefs.sv)return;
  if(ctx.state!=='running'){if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().then(()=>{if(ctx.state==='running'&&prefs.sv&&!document.hidden)homeSound(k,arg)}).catch(()=>{});return}
  if(!ok('home:'+k,k==='rotate'?240:k==='slider'?90:k==='tick'?65:105))return;
+ if(k==='planet'){film('planet',{p:arg|0,x:0});return}{const f=FMH[k]||k;if(FLM[f]){film(f);return}}
  const at=ctx.currentTime+.008,tones=(notes,spacing=.055,d=.21,v=.035,pan=.15)=>notes.forEach((m,i)=>{
   T({at:at+i*spacing,type:'sine',f:mf(m),d,a:.006,v,pan:i%2?pan:-pan,rev:.16});
   T({at:at+i*spacing+.006,type:'triangle',f:mf(m+12),d:d*.43,a:.004,v:v*.23,q:['lowpass',3100],pan:i%2?pan:-pan})});
@@ -1222,6 +1253,123 @@ const S={
   done(){[0,4,7,12,16].forEach((s,i)=>T({t:i*.08,type:'square',f:mf(72+s),d:.5,v:.035,q:['lowpass',5000],rev:.35,dl:.25}));T({t:.4,type:'triangle',f:mf(96),d:1,v:.03,rev:.5})}
  }
 };
+/* ================= REGIA DEL SUONO (7.6.0, richiesta utente: "sound design di altissimo livello", con lo screen di un montaggio a decine di clip corte) =================
+   Ogni movimento importante ha una partitura: tanti strati corti, ognuno al suo istante, che si spostano nello spazio insieme a cio' che si vede.
+   Ordine di ogni gesto: risucchio che lo annuncia, scatto, corpo, dettaglio del materiale, coda. Niente note, niente melodie, niente campane.
+   FLM[nome] = [[secondi, strato, volume, velocita', x da, x a, velocita' finale], ...]; '@' = materiale del pianeta p. x da -5 (sinistra) a 5.
+   film(nome,{v,x,p,k,tag}); filmStop(tag) sfuma cio' che resta. Con risparmio batteria saltano i dettagli sotto .2. */
+const FMT=['l_ru','l_cr','l_wd','l_em','l_wt'],FON=[];
+const px=x=>clamp((x||0)/5,-1,1)*.85;
+function strat(n,at,v,r,x0,x1,r1,tag){const K=KIT.b[n]&&KIT.b[n].length?KIT.b[n]:[kBake(n)],b=K[Math.random()*K.length|0],s=ctx.createBufferSource(),g=ctx.createGain(),rr=(r||1)*rnd(.965,1.035),d=b.duration/((r||1)+(r1||r||1))*2;
+ s.buffer=b;s.playbackRate.setValueAtTime(rr,at);if(r1)s.playbackRate.linearRampToValueAtTime(r1,at+d);g.gain.value=v;s.connect(g);let out=g;
+ if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.setValueAtTime(px(x0),at);if(x1!=null&&x1!==x0)p.pan.linearRampToValueAtTime(px(x1),at+d);g.connect(p);out=p}
+ out.connect(busS);const w=KR[n][4]*(ECO?.5:1);if(w>.05){const q=G(w*1.25);out.connect(q);q.connect(revS)}
+ const o={s,g,tag,at};FON.push(o);s.onended=()=>{const i=FON.indexOf(o);if(i>=0)FON.splice(i,1);try{out.disconnect();g.disconnect()}catch(e){}};s.start(at)}
+function film(name,o){const F=FLM[name];if(!F||!ready||!prefs.sv||ctx.state!=='running')return false;o=o||{};const t0=ctx.currentTime+.012+(o.t||0),k=o.k||1,V=(o.v==null?1:o.v)*.95*(FVL[name]||1),X=o.x||0,mx=ECO?16:34;
+ for(const [t,l,v,r,x0,x1,r1] of F){if(ECO&&v<.2)continue;if(FON.length>=mx&&v<.4)continue;if(FON.length>mx+10)break;strat(l==='@'?FMT[clamp(o.p|0,0,4)]:'l_'+l,t0+t*k,v*V,r,(x0||0)+X,x1==null?null:x1+X,r1,o.tag||name)}
+ if(o.d)duckM(o.d,.6);return true}
+function filmStop(tag,f){if(!ctx)return;const t=ctx.currentTime;f=f||.12;for(const o of FON)if(o.tag===tag){o.g.gain.cancelScheduledValues(t);if(o.at>t+.02){try{o.s.stop(t)}catch(e){}}else{o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+f);try{o.s.stop(t+f+.02)}catch(e){}}}}
+function duckM(k,d){const g=mDuck.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(k,t+.08);g.linearRampToValueAtTime(1,t+d+.5)}
+/* ritocco di volume per scena, misurato con tools/rev/film.py (forza = quanto pesa rispetto a un colpo di blaster) */
+const FVL={tap:1.9,tab:1.6,sel:1.6,tick:1.6,slider:1.6,toast:1.6,bad:1.5,good:1.4,hub:1.4,ar:1.6,bx:1.8,op:1.6,card:1.7,close:1.5,pan0:1.5,pan1:1.4,bivio:1.4,fly1:1.7,santuario:1.9,pass:1.5,gate:1.5,cade:1.5,shipU:1.3,evB:.8,patto:.7,evO:1.4,evG:1.6,evH:1.6};
+const FLM={
+ /* ---- interfaccia: un tocco e' uno scatto piu' un soffio, mai un bip ---- */
+ tap:[[0,'tk',.5,1.1],[.012,'pf',.16,1.7]],
+ tab:[[0,'tk2',.42,1.35],[.01,'wS',.2,1.3,-1,1.5]],
+ sel:[[0,'lk',.42,1.25],[.02,'wS',.22,1.5]],
+ deny:[[0,'tk2',.5,.72],[.07,'tk2',.42,.6],[0,'th',.22,1.3]],
+ good:[[0,'wR',.2,2.2],[.2,'lk',.4,1.1],[.21,'pf',.3,1.1],[.24,'sh',.4,1.1],[.3,'tk',.25,1.5]],
+ toast:[[0,'wS',.2,1.1,-2,0],[.05,'tk2',.3,1.5],[.11,'tk',.25,1.4]],
+ bad:[[0,'wS',.2,.8,2,0],[.05,'tk2',.36,.95],[.13,'tk2',.36,.75]],
+ pause1:[[0,'wM',.36,.8,2,-2,.45],[.1,'lk',.36,.8],[.12,'sub',.26,1.1]],
+ pause0:[[0,'lk',.34,1.1],[.02,'wR',.3,1.7],[.3,'pf',.3,1.1]],
+ tick:[[0,'tk',.24,1.3]],
+ slider:[[0,'tk',.2,1.5]],
+ rot:[[0,'sv',.13,1.1],[.05,'tk',.12,.9]],
+ pan1:[[0,'lk',.4,1],[.01,'wM',.36,1.2,4,1],[.08,'sv',.22,1.2,4,2],[.2,'tk2',.32,1.05,2],[.24,'pf',.26,1.1,2],[.27,'tk',.18,1.2,3],[.32,'tk',.15,1.3,3],[.37,'tk',.12,1.4,3]],
+ pan0:[[0,'wM',.32,1.3,1,4],[.2,'lk',.36,.9,4],[.22,'pf',.2,1,4]],
+ /* ---- home ---- */
+ boot:[[0,'wL',.42,1.1,-3,2],[0,'sub',.36,1],[.04,'sv',.22,.9,-2,2],[.12,'wS',.24,.9,-3,0],[.24,'tk2',.26,1,-1],[.32,'wS',.2,1.1,-3],[.36,'wS',.2,1.2,0],[.4,'wS',.2,1.3,3],[.42,'tk',.22,1,-3],[.46,'tk',.22,1.08,0],[.5,'tk',.22,1.16,3],[.44,'wM',.28,1.1,-3,3],[.56,'sh',.34,1],[.6,'th',.4,1.05],[.62,'lk',.34,1],[.66,'pf',.26,.9],[.72,'gr',.14,1]],
+ hub:[[0,'wM',.3,1.1,2,-1],[.1,'tk2',.26,1.1],[.16,'pf',.2,1.1]],
+ ha:[[0,'lk',.3,.95],[.02,'sv',.3,.8],[.1,'wM',.24,.9,-2,2],[.28,'lk',.34,.85],[.3,'hs',.16,1.3,2]],
+ ar:[[0,'lk',.32,1.1],[.03,'wd',.2,1.2,-2,2],[.1,'wM',.22,1.1],[.3,'tk2',.24,1.1]],
+ bx:[[0,'wS',.28,.8,-2,2],[.05,'cl',.22,1.2],[.14,'br',.14,1.3],[.2,'tk2',.2,1.2]],
+ op:[[0,'tk2',.3,1.2],[.05,'wS',.18,1.1]],
+ card:[[0,'cl',.22,1.5],[.02,'wS',.24,1.2,-1,1],[.12,'tk2',.24,1.2]],
+ close:[[0,'wS',.26,.8,1,-1],[.08,'tk2',.26,.9]],
+ weapon:[[0,'sv',.26,1.2],[.02,'wS',.2,1],[.13,'lk',.46,1],[.15,'th',.24,1.4],[.22,'tk',.2,1.2],[.28,'tk',.16,1.35]],
+ armor:[[0,'wR',.26,1.2],[.02,'sv',.26,.9],[.36,'th',.4,1.1],[.37,'lk',.4,.85],[.4,'gr',.2,1],[.46,'lk',.26,1.05,-2],[.52,'lk',.22,1.15,2],[.6,'hs',.2,1]],
+ whoosh:[[0,'wL',.4,1.2,-3,3],[.1,'air',.24,1]],
+ /* ---- mappa stellare: si scende dall'alto, le orbite passano ai lati, i nomi si accendono ---- */
+ pl:[[0,'tk2',.34,1.1],[0,'wR',.34,1],[.06,'wL',.42,.9,-4,4],[.46,'sub',.46,1],[.48,'thB',.2,1.2],[.5,'wS',.24,.7,-4,-1],[.58,'wS',.24,.8,4,1],[.66,'wS',.22,.9,-4,-1],[.74,'wS',.2,1,4,1],[.82,'wS',.18,1.1,-4,-1],[.6,'sh',.46,.9],[.8,'br',.2,.8],[1.02,'tk',.2,1,-3],[1.08,'tk',.2,1.08,2],[1.14,'tk',.2,1.16,-1],[1.2,'tk',.2,1.24,3],[1.26,'tk',.2,1.32,0],[1.3,'pf',.22,1.1],[1.2,'hm',.16,1]],
+ planet:[[0,'wM',.4,1,-4,3],[.05,'wL',.22,1.3,-3,2],[.16,'sub',.26,1.2],[.24,'@',.5,1,1],[.3,'pf',.24,1],[.34,'tk',.2,1.1,-2],[.4,'tk',.2,1.2,2],[.46,'tk',.2,1.3,-2],[.52,'lk',.26,1.3,2],[.56,'sh',.24,1.1]],
+ /* ---- decollo e volo: tempi di GXW ---- */
+ fly0:[[0,'lk',.42,.9],[.03,'sv',.32,.8,-1],[.05,'hs',.26,1,-2],[.09,'hs',.24,1.1,2],[.14,'hm',.3,1],[.18,'wR',.5,1],[.2,'em',.24,1.1],[.3,'gr',.22,1.2],[.36,'ru',.16,1.2],[.72,'thB',.62,1],[.74,'th',.5,.9],[.74,'wL',.6,1.3,0,3,.8],[.78,'grL',.24,1.1],[.8,'hs',.34,.8,-3,3],[.9,'sh',.3,.9]],
+ fly1:[[0,'wL',.42,1,-5,4],[.1,'air',.3,1,-3,3],[.22,'wS',.26,.9,-5,-2],[.34,'wS',.24,1,5,2],[.45,'wM',.36,.9,4,-4],[.5,'cl',.18,1.1],[.62,'wS',.24,1.1,-5,-2],[.74,'wS',.22,1.2,5,2],[.84,'wS',.2,1.3,-5,-1],[.9,'wL',.4,.8,4,-3],[1,'sv',.16,1.1],[1.12,'wS',.22,1.1,5,2],[1.24,'wS',.22,1.2,-5,-2],[1.36,'wM',.3,1.1,-3,4],[1.5,'hm',.22,.8]],
+ fly2:[[0,'wR',.5,.9],[0,'sub',.5,.8],[.08,'br',.3,.6],[.14,'@',.3,.8,-2],[.3,'hs',.22,.7,3,-3],[.42,'gr',.2,1]],
+ fly3:[[0,'thB',.5,1.1],[0,'wRL',.55,1.15],[.04,'em',.42,1,-3],[.1,'em',.4,.9,3],[.16,'grL',.3,1.2],[.2,'cl',.3,.8,-2,2],[.34,'gr',.26,1.1,3],[.48,'cl',.32,.9,2,-2],[.6,'ru',.24,1.1],[.66,'gr',.3,1.2,-3],[.86,'wR',.4,1.7]],
+ /* ---- arrivo sulla strada: tempi di introLand ---- */
+ land:[[0,'wL',.44,1.5,2,0,.7],[.04,'hs',.32,1,-2],[.08,'hs',.32,1.1,2],[.16,'cl',.2,1],[.24,'hs',.3,.85,-2],[.28,'hs',.3,.9,2],[.36,'wR',.36,1.25],[.42,'gr',.18,1.2],[.72,'thB',.62,1.1],[.72,'th',.7,1],[.73,'@',.42,1],[.74,'pf',.4,.8],[.75,'sv',.3,.7],[.78,'grL',.32,1],[.86,'tk2',.34,.9,-1.5],[.92,'tk2',.28,1,1.5],[1,'tk2',.2,1.1,-1.5],[1.04,'hs',.24,.7,0],[1.1,'sv',.18,1],[1.2,'gr',.14,.9]],
+ /* ---- varchi, luoghi, scelte ---- */
+ show:[[0,'wR',.26,1.1],[.42,'th',.4,.9],[.44,'gr',.24,1],[.45,'@',.2,.9],[.5,'tk2',.22,1,-2],[.56,'tk2',.2,1.05,2],[.6,'sh',.26,1],[.62,'hm',.16,1.2]],
+ pass:[[0,'wM',.44,1.1,0,0,1.7],[.06,'pf',.4,.9],[.08,'cl',.22,1.3],[.1,'sh',.24,1.1]],
+ armeria:[[0,'wL',.36,.9,-2,2],[0,'ru',.4,.8,-3],[.12,'ru',.36,.7,3],[.3,'thB',.5,1.05],[.32,'hs',.26,.9,-3],[.36,'hs',.24,1,3],[.44,'wd',.26,.8,-3],[.52,'tk2',.36,.9,-4],[.6,'tk2',.34,.95,-2],[.68,'tk2',.34,1,2],[.76,'tk2',.34,1.05,4],[.8,'lk',.36,.9],[.84,'gr',.2,1],[.95,'br',.14,.7]],
+ santuario:[[0,'wL',.34,1.1,0,0,1.6],[0,'br',.34,1.1],[.1,'cl',.26,.9,-4,-1],[.16,'cl',.26,1,4,1],[.3,'air',.36,1],[.36,'sh',.6,.9],[.5,'cl',.18,1.1,-3,0],[.56,'cl',.18,1.2,3,0],[.6,'pf',.24,1.2],[.7,'br',.2,1.4],[.9,'sh',.4,1.2]],
+ patto:[[0,'wRL',.42,.9],[0,'hm',.4,.7],[.1,'br',.4,.55,-3],[.3,'br',.36,.6,3],[.5,'kn',.3,.7],[1.36,'thB',.5,.8],[1.38,'sub',.5,.8],[1.4,'em',.34,.8],[1.5,'ru',.24,.6,-2],[1.6,'br',.3,.5]],
+ premio:[[0,'wR',.3,1],[.1,'sv',.24,.8],[.46,'th',.42,1],[.48,'lk',.34,1],[.5,'sh',.44,1],[.52,'pf',.24,1],[.6,'tk',.2,1.2,-2],[.66,'tk',.2,1.3,2]],
+ bivio:[[0,'wM',.34,.8,-3,3],[.12,'wd',.3,.9,-2],[.18,'wd',.28,1,2],[.3,'lk',.34,1,-3],[.36,'lk',.34,1.06,3],[.4,'wS',.2,1,-4,-2],[.44,'wS',.2,1.1,4,2]],
+ ramo:[[0,'lk',.4,1],[.02,'wR',.36,1.3],[.3,'th',.44,.8],[.32,'wL',.46,.8,-3,3],[.4,'grL',.34,.8],[.42,'@',.4,.8],[.6,'wM',.3,.8,3,-3],[.9,'gr',.2,.9]],
+ take:[[0,'lk',.4,1.2],[0,'wR',.34,2],[.2,'th',.34,1.4],[.21,'pf',.36,1.1],[.23,'sh',.5,1],[.26,'gr',.18,1.4],[.3,'wS',.2,1.4],[.36,'tk',.22,1.3],[.42,'tk',.18,1.5]],
+ leave:[[0,'wS',.26,.8,1,-2],[.08,'tk2',.26,.85]],
+ buy:[[0,'lk',.38,1],[.04,'bb',.2,1.3,-1],[.08,'bb',.2,1.5,1],[.12,'bb',.18,1.7,-1],[.16,'bb',.16,1.9,1],[.2,'wR',.26,1.9],[.42,'th',.32,1.3],[.43,'pf',.26,1],[.45,'sh',.36,1.1]],
+ /* ---- traguardi: la spinta sale, l'aria si apre. Nessun motivetto ---- */
+ unlock:[[0,'wR',.42,1],[0,'hm',.24,1.2],[.1,'tk',.2,1,-2],[.2,'tk',.22,1.15,2],[.29,'tk',.24,1.3,-1],[.37,'tk',.26,1.45,1],[.44,'tk',.28,1.6],[.52,'th',.56,1],[.52,'thB',.4,1.1],[.54,'sh',.7,1],[.55,'air',.4,1],[.56,'lk',.36,1.1],[.6,'wM',.3,1.2,-3,3],[.7,'gr',.16,1.3]],
+ lvup:[[0,'wR',.32,1.7],[.08,'tk',.2,1.1,-1],[.16,'tk',.22,1.3,1],[.24,'tk',.24,1.5],[.32,'th',.36,1.2],[.33,'pf',.32,1.1],[.35,'sh',.5,1.1],[.38,'wS',.24,1.3,-2,2]],
+ clear:[[0,'wL',.4,1,-4,4],[0,'sub',.4,1],[.16,'thB',.42,1],[.3,'grL',.34,.9],[.36,'@',.36,.9,-3],[.46,'@',.3,1,3],[.6,'air',.34,.9],[.7,'pf',.26,.8]],
+ fine:[[0,'wL',.5,.8,0,0,.4],[.1,'sub',.5,.9],[.3,'sv',.3,1,-1,1],[.5,'th',.4,.8],[.7,'gr',.26,.8],[1,'br',.3,.7],[1.3,'tk2',.22,.8]],
+ record:[[.8,'wR',.36,1.1],[.9,'tk',.2,1,-2],[1,'tk',.22,1.15,2],[1.1,'tk',.24,1.3,-1],[1.2,'tk',.26,1.45,1],[1.3,'th',.46,1.1],[1.31,'sh',.6,1],[1.32,'air',.34,1]],
+ gate:[[0,'wM',.4,1.2,0,0,1.8],[.08,'pf',.34,1],[.1,'zp',.2,1.2],[.12,'sh',.4,1.1],[.2,'wL',.26,1.2,-3,3]],
+ branch:[[0,'wL',.44,.9,-4,4],[.1,'grL',.26,1],[.2,'@',.3,.9],[.3,'wM',.3,1,3,-3]],
+ wall1:[[0,'wRL',.36,1.6],[.1,'ru',.36,.6,-4],[.16,'ru',.36,.62,4],[.7,'thB',.6,.9],[.72,'th',.5,.8,-4],[.75,'th',.5,.82,4],[.76,'grL',.36,.9],[.8,'pf',.36,.6],[.95,'hs',.2,.7]],
+ wall0:[[0,'thB',.44,1],[.05,'ru',.4,.7,-4],[.12,'ru',.38,.74,4],[.2,'wL',.4,.8,3,-3],[.4,'grL',.4,.8],[1,'pf',.3,.6]],
+ shipL:[[0,'wL',.5,1.2,3,0,.6],[0,'hs',.3,.8,2],[.2,'hm',.26,1],[.3,'hs',.3,.9,-2],[.44,'thB',.56,1],[.46,'lk',.36,.8,-1.5],[.5,'lk',.34,.85,1.5],[.52,'grL',.3,1],[.56,'sv',.3,.7],[.66,'tk2',.26,.9],[.74,'hs',.26,.6],[.86,'cl',.2,.9],[1,'wd',.2,1]],
+ shipU:[[0,'hs',.36,.8,-2],[.04,'hs',.34,.9,2],[0,'wRL',.44,.9],[.2,'grL',.28,1],[.3,'sv',.24,1],[.9,'wL',.5,1,0,3,1.7],[1.1,'air',.3,1]],
+ hop:[[0,'pf',.2,1.3],[.2,'tk2',.22,.9],[.21,'th',.16,1.5]],
+ /* ---- cio' che cade dall'alto: si sente arrivare ---- */
+ cade:[[0,'wL',.3,1.9,0,0,1.1],[.16,'wM',.34,1.6,0,0,.8],[.3,'@',.16,1.3],[.4,'wR',.34,1.75]],
+ /* ---- evoluzione dell'arma ---- */
+ ev0:[[0,'sub',.4,1],[0,'wRL',.36,.58],[.2,'hm',.3,1],[.5,'wS',.18,.8,-4,0],[.8,'wS',.18,.9,4,0],[1.1,'wS',.2,1,-4,0],[1.35,'wS',.2,1.1,4,0],[1.55,'wS',.22,1.2,-4,0],[1.7,'wS',.22,1.3,4,0]],
+ evK:[[0,'lk',.46,.9],[.01,'th',.32,1.2],[.03,'gr',.18,1.2],[.05,'hs',.14,1.4]],
+ evC:[[0,'wRL',.5,1.4],[0,'hm',.4,1.4],[.2,'em',.22,1.3],[.4,'gr',.2,1.3],[.6,'cl',.2,1.5]],
+ evB:[[0,'thB',.9,.9],[0,'th',.6,.8],[.01,'sub',.6,.9],[.02,'wL',.56,1.3,0,0,.6],[.04,'grL',.5,1],[.06,'sh',.6,.9],[.08,'air',.44,.9],[.3,'pf',.3,.6]],
+ evP:[[0,'wS',.24,1.2,-3,0],[.1,'lk',.4,1.1],[.11,'th',.2,1.5],[.14,'tk',.18,1.4]],
+ evO:[[0,'pf',.3,1.3],[.01,'sh',.34,1.3],[.03,'tk',.2,1.5]],
+ evL:[[0,'lk',.44,1.2],[.02,'sh',.24,1.3]],
+ evD:[[0,'wR',.34,1.5],[.34,'th',.5,1.1],[.35,'lk',.4,1],[.36,'sh',.7,.9],[.38,'air',.4,1],[.42,'wM',.26,1.1,-3,3],[.5,'tk',.2,1.2,-1],[.57,'tk',.2,1.35,1],[.64,'tk',.2,1.5]],
+ evM:[[0,'thB',.6,.8],[.1,'wL',.44,.8,-4,4],[.2,'sh',.7,.8],[.4,'grL',.3,.8],[.6,'air',.36,.8]],
+ evG:[[0,'wS',.18,1.4,-2,2],[.05,'sh',.16,1.4]],
+ evH:[[0,'cl',.16,1.5,-3,1]],
+ /* ---- colpi nemici: materiale di chi li lancia ---- */
+ e_bullone:[[0,'lk',.46,.9],[.01,'th',.34,1.3],[.03,'wS',.26,1]],e_lock:[[0,'tk',.34,1.2],[.12,'tk',.34,1.2]],e_tracciante:[[0,'zp',.42,1.3],[.01,'tk',.24,1.4]],
+ e_colata:[[0,'pf',.5,.8],[.02,'em',.38,1.1],[.05,'bb',.26,.6]],e_zanna:[[0,'cr',.46,1.2],[.02,'wS',.28,1]],e_fiocco:[[0,'wS',.32,1.3],[.01,'sh',.4,1.2]],e_split:[[0,'cr',.32,1.5]],
+ e_aurora:[[0,'cl',.4,1.1],[.02,'air',.34,1.2]],e_seme:[[0,'tk2',.6,1],[.02,'wd',.18,1.4]],e_bounce:[[0,'tk2',.4,.8]],e_aculeo:[[0,'wS',.38,1.6],[0,'tk',.26,1.2]],e_bolla:[[0,'bb',.44,.9],[.02,'pf',.34,1.1]],
+ e_masso:[[0,'th',.5,.9],[.02,'gr',.38,.9],[.04,'wM',.28,.8]],e_lapillo:[[0,'hs',.34,1.3],[.03,'em',.34,1.2]],e_cenere:[[0,'pf',.5,.6],[.03,'br',.2,.9]],e_meteora:[[0,'th',.46,.8],[.01,'wL',.4,1.3],[.04,'em',.4,.9]],
+ e_gravita:[[0,'wR',.4,.7],[0,'sub',.4,1]],e_rifrazione:[[0,'zp',.32,1.6],[.01,'sh',.22,1.3]],e_ricochet:[[0,'zp',.32,1.9],[0,'tk',.28,1.3]],e_ombra:[[0,'br',.36,.9],[.03,'cl',.26,1]],e_lamento:[[0,'br',.44,1.4]],
+ e_scheggia:[[0,'cr',.28,1.8]],e_linfa:[[0,'bb',.42,1.1],[.02,'pf',.24,1.2]],e_pungiglione:[[0,'wS',.32,1.8],[0,'tk',.22,1.5]],e_grandine:[[0,'cr',.28,1.6]],e_sporamadre:[[0,'pf',.44,.9],[.02,'cl',.18,1.3]],
+ e_fuocodrago:[[0,'pf',.46,.7],[.01,'em',.4,.9]],e_frammento:[[0,'wR',.28,1.7],[.3,'tk2',.24,1.3]],e_abisso:[[0,'sub',.5,.9],[.02,'wM',.28,.7]],e_grido:[[0,'br',.44,1.6],[.02,'em',.26,1.2]],e_nota:[[0,'tk2',.38,1.4]],
+ e_lacrima:[[0,'bb',.36,1.5],[.02,'sh',.2,1.3]],e_baccello:[[0,'tk2',.46,1.1],[.02,'wd',.26,1.2]],e_inchiostro:[[0,'bb',.4,.6],[.01,'pf',.38,.8]],e_ferraglia:[[0,'th',.36,1.4],[.01,'ru',.28,1.6]],e_gemma:[[0,'cr',.28,1.4],[.01,'air',.18,1.3]],e_knock:[[0,'th',.46,1]],e_zone:[[0,'wM',.32,1]]
+};
+/* evento del gioco -> partitura */
+const FMH={title:'close',dossier:'card',launch:'whoosh',good:'good',rotate:'rot',toggle:'tap',sort:'tab'},FMR={show:'show',door:'pass',take:'take',sel:'sel',go:'leave',switch:'sel',bless:'santuario',pact:'patto'},FMK={sold:'buy',tap:'tap',show:'sel'};
+{const has=(n,o)=>FLM[n]&&film(n,o);
+ Object.assign(S,{_voci(){return FON.length},film(n,o){return film(n,o)},filmStop(t,f){filmStop(t,f)},
+  ui(){film('tap')},tab(){film('tab')},deny(){film('deny')},select(){film('sel')},pause(on){film(on?'pause1':'pause0')},buy(){film('buy')},toast(t){film(t==='good'?'good':t==='bad'||t==='warn'?'bad':'toast',{v:.8})},
+  gate(){film('gate',{p:FBP})},branch(){film('branch',{p:FBP})},walls(on){film(on?'wall1':'wall0',{p:FBP,d:.6})},arenaClear(){film('clear',{p:FBP,d:.5})},lvup(){film('lvup',{d:.7})},unlock(){film('unlock',{d:.55})},over(){film('fine',{d:.4})},record(){film('record')},
+  shipLand(){film('shipL',{d:.7})},shipLift(){film('shipU')},hop(){film('hop')},intro(){},whoosh(x,t){if(ok('wh',90))film('hub',{x,v:t==='corazzato'||t==='bombarda'?1.2:.8})}});
+ const rg0=S.rg,mk0=S.mk;S.rg=(n,x,z)=>{const f=FMR[n];if(!f||!ready)return rg0.call(S,n,x,z);if(ok('fr'+n,60))film(f,{x:x||0,p:FBP})};S.mk=function(n){const f=FMK[n];if(f&&ready)film(f);else return mk0.apply(S,arguments)};
+ S.es=(n,x,z)=>{if(!ready||!FLM['e_'+n])return;if(ok('es'+n,60))film('e_'+n,{x,v:.9*att(z)})};
+ const ev=S.evo;S.evo=Object.assign({},ev,{start(){film('ev0',{tag:'evo',d:.45})},clank(i){film('evK',{x:(i%3-1)*2,tag:'evo'})},charge(){film('evC',{tag:'evo'})},boom(){filmStop('evo',.06);film('evB',{d:.3})},part(j){film('evP',{x:(j%2?1:-1)*1.5,k:1})},pop(j){film('evO',{x:(j%3-1)*1.5})},
+  lock(){film('evL')},ghost(j){film('evH',{x:(j%2?1:-1)*2})},glint(){film('evG')},milestone(){film('evM')},done(){film('evD',{d:.5})}})}
 const GAIN={es:2.6,mk:1.8,ar:1.5,ax:1.6,bx:1.6,danger:1.6,hit:1.5,crate:2.2,rg:1.5,eshot:4.5,whizz:5,whoosh:2.5,idle:5,ui:4,blip:5,casing:2,tread:3,count:3,buy:1.8,deny:2,gate:2,toast:3,select:2.5,tab:3,jam:1.5,servo:4,coinBounce:3,hurt:1,boom:1,st:1,space:1,rage:1,hop:2,alarm:3,droneBack:2,drone:2,reflect:2,shield:2,land:1.3,warp:2,shell:1.5,backfire:1.2,shopBell:1.6,mercHappy:2.5,fall:2.5,lvup:1.6,armor:1.5,planet:2,pause:2,heartbeat:1.4};
 const GSHOT={fulmine:1.6,fulmineS:1.6,blasterC:1.6,blasterH:1.6,blasterR:1.6,aculei:1.6,gatling:1.6,perfH:1.6,perfR:1.6,gatV:1.6,acuH:1.6,acuB:1.6,acuR:1.6,blaster:1.6,ventaglio:1.6,drone:4,perforante:1.6,dmissile:2,ricerca:1.6,ricB:1.6,ricL:1.6,ricF:1.6,ricH:1.6,ricX:1.6,fiaC:1.6,fiaX:1.6,fiaW:1.6,fiaB:1.6,sonico:1.6,sonB:1.6,sonC:1.6,sonR:1.6,gelF:1.6,gelS:1.6,gelC:1.6,rugF:1.6,rugP:1.6};
 const GDIE={mantide:2.2,sporangio:2,sporina:3,carnivora:2,magmite:1.6,golem:.8,fenice:1.6,spettro:2,obelisco:1.2,occhio:1.4,scarabeo:2.4,sciame:3.4,corazzato:.8,bombarda:.7};
