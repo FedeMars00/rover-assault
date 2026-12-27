@@ -15,6 +15,8 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
   - particelle d'ambiente meno della meta', luminose e senza bordo; niente linee di velocita' ai lati nel tratto normale; felci larghe e rade; mare di Augura senza creste accese; suolo ai lati di Favilla piu' chiaro della strada;
   - CORRETTO: un oggetto appena nato in fondo (`edPut`) per un fotogramma compariva in mezzo alla strada (matrice ancora vuota). Prova: `tools/rev/bordo_strada.py`, deve dare tutti zeri.
 
+- **7.2.4, canyon di Robigo sfoltito (richiesta utente):** pareti `r_cliff*` in roccia color terra a fasce uguali e UNA cosa ciascuna (galleria con lampada, vena d'essenza, ascensore), strutture in ferro scuro; scene da un lato solo con pause aperte. `python3 tools/blender/mondi.py r_cliff r_cliffb r_cliffc`.
+
 ## Luoghi e scene, 6.3.0 (27 dicembre 2026, richiesta utente: "ogni singolo pianeta", meno ripetizioni, piu' chiari, coerenti con la storia; prevale su tutte le sezioni sui bordi qui sotto)
 - Prima: gli stessi modelli sparsi a caso su un anello di 170 m, quattro zone su sei quasi uguali. Ora ogni zona e' UN luogo (`EDZ` in `src/src_edge.js`, blocco `ED`), fatto di scene che passano una volta, con aria tra l'una e l'altra.
 - **Regista** (`ED`): `edNext` pesca la scena da un mazzo mescolato, scambia i lati, aggiunge il riempitivo solo dove non copre un protagonista (`EDV` 8 m liberi davanti). Ogni due mazzi una scena ospite di un'altra zona del pianeta, solo se le geometrie sono gia' pronte. Livelli con `L.st=1`: dietro la camera l'oggetto si butta (`edDrop`). Sull'anello restano solo terreno e orizzonte (`r`).

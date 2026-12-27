@@ -40,7 +40,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 
 ## Oblo' dell'hangar, 7.1.0 (27 dicembre 2026, richiesta utente: Zarko riconoscibile, via il pianeta con l'anello)
 - Zarko fuori dall'oblo' e' il suo chiosco vero, cotto in una mesh sola (`stBake`). Il pianeta e' quello della corsa in pausa o scelto (`stPlanet(i)`, `stPl()`).
-- 7.2.3: chiosco piu' grande (s .33) e Zarko una volta e mezzo il vero, solo li': da lontano si deve capire subito che e' lui. Prova: `tools/rev/oblo.py`.
+- 7.2.4 (richiesta utente: si deve intravedere che passa in lontananza, non vicino): copia lontana `stZarko(1)`, piccola (s .115), senza contorno nero, senza i pezzi minuti, con Zarko il doppio rispetto al banco; passa piano sotto il pianeta, sul cielo libero. Il finale usa la copia vicina `stZarko()`. Prova: `tools/rev/oblo.py`.
 
 ## Hangar della home (officina con oblo')
 - 4.5.0: il monitor del muro e' verticale (`SMN`, `r.scr`) e fa da schermo dell'animazione d'inizio; nell'oblo' ci sono Numen (`r.num`) e chi passa (`r.pass`): `src/src_story.js`, dettagli in `docs/storia.md`.

@@ -5,7 +5,7 @@
 const EDZ=[
 [/* ROBIGO, estraeva. Le macchine girano ancora per nessuno */
  {r:'edge30 dune12 sea8',f:'tire scrap',pf:30,s:['40 r_pipe>9 r_pipe>27 r_pump<20','46 r_pump>8 r_pump>22 r_pump>36','30 r_wheel>14','40 r_pipe<9 r_pipe<27 r_wheel>22','24 r_pump<12 drums>14']},
- {r:'edge30',f:'scrap',pf:60,s:['34 r_cliff>8.5 r_cliffb>25.5 r_cliffc<8.5 r_cliffb<25.5','51 r_cliffb>8.5 r_cliffc>25.5 r_cliff>42.5 r_rope<12 r_rope<36 r_cart<24','34 r_cliffc>8.5 r_cliffb>25.5 tower<16','51 r_cliffb>8.5 r_cliff>25.5 r_cliffb>42.5 r_rope<12 r_rope<36 r_pump<25','34 r_cliffb>8.5 r_cliffc>25.5 r_cliffb<8.5 r_cliff<25.5']},
+ /* 7.2.4: pareti da un lato solo, con pause aperte */{r:'edge24',f:'scrap',pf:90,s:['34 r_cliff>8.5 r_cliffb>25.5','34 r_cliffc>8.5 r_cliff>25.5 r_rope<20','26','34 r_cliffb>8.5 r_cliffc>25.5 r_cart<20','34 r_cliff>8.5 r_cliffb>25.5 r_pump<22','22']},
  {r:'edge30 dune5 sea4',f:'scrap tire scrap',pf:13,s:['28 r_grave>9 r_grave<18','32 r_nest>14 wreck<18','36 wreck>6 wreck>17 wreck>28 r_nest<18','32 r_bagger>15 tire<9','30 r_wheel>14 r_grave<11']},
  {r:'edge30 dune16 sea5',f:'drums',pf:28,s:['34 r_homes>9 r_homes>24 r_homes<16','30 r_tram>14','36 tower>16 r_homes<20','28 r_homes<12 r_cart>14','30 r_tram<14 r_pump>16']},
  {r:'edge18',f:'drums scrap',pf:22,s:['30 r_ladle>13 r_still<15','34 stacks>16 r_ladle<13','34 factory>16 r_ladle<20','32 r_pipe<14 r_still>13']},

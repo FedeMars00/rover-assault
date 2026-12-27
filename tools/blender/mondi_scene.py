@@ -40,7 +40,8 @@ def strati(k,ph,Y,M,buco=None):
         k.add(bm,M[j],9);bm.normal_update()
         if sum(f.normal.x for f in bm.faces)>0:bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
     bm=bmesh.new();v=[bm.verts.new(p) for p in((2.6,11.5,-8.6),(2.6,11.5,8.6),(9,12.2,8.6),(9,12.2,-8.6))];bm.faces.new(v);k.add(bm,'sandD',9)
-CLF=[(-.4,1.1),(2.2,.6),(2.5,1.3),(5.2,.9),(5.6,1.7),(8.2,1.4),(8.7,2.3),(11.5,2.8)];CLM=['brick','rust','sandD','brick','oxide','rust','brick']
+CLF=[(-.4,1.1),(2.2,.6),(2.5,1.3),(5.2,.9),(5.6,1.7),(8.2,1.4),(8.7,2.3),(11.5,2.8)];CLM=['sandD','sand','concD','sandD','sand','concD','sandD']
+# 7.2.4 (richiesta utente: canyon meno pieno): roccia del colore della terra in fasce calme, uguale nelle tre pareti; UNA cosa da guardare per parete, in ferro scuro o luce
 def r_cliff(k):
     """parete del canyon (passo 17) con la bocca di una galleria: puntelli, lampada accesa, binario"""
     strati(k,0,CLF,CLM,(-2.6,1.9));k.bx('dark',.3,3.6,3.2,2.3,1.6,-2.6,0)
@@ -49,28 +50,23 @@ def r_cliff(k):
     k.beam('iron',(.0,4.0,-2.6),(.0,3.3,-2.6),.06);k.ball('glowA',.3,.36,.3,0,3.05,-2.6,7,5)
     for x in(-3.1,-2.1):k.bx('iron',2.6,.1,.12,1,.07,x,0)
     for i in range(3):k.bx('oxide',.25,.08,1.7,.2+i*.8,.02,-2.6,0)
-    for z in(3.1,3.9):k.beam('iron',(.0,0,z),(.6,6.3,z),.09)
-    for i in range(11):k.beam('iron',(.03+i*.055,.5+i*.56,3.1),(.03+i*.055,.5+i*.56,3.9),.07)
-    k.bx('iron',1.6,.14,5,.5,6.2,5.2,.02);k.bx('dark',.4,2,1.7,1.35,7.2,5.6,0);k.bx('cloth',.5,.3,2.4,1.0,8.35,5.6,.03);k.ball('glowA',.2,.24,.2,.7,7.9,5.6,6,4)
-    for z in(3,5.2,7.6):k.beam('iron',(-.2,6.2,z),(-.2,7.1,z),.07)
-    k.beam('iron',(-.2,7.1,2.8),(-.2,7.1,7.7),.07);k.drift('sand',4,7,1.2,.6,6);return dict(dist=2.2)
+    k.drift('sand',4,7,1.2,.6,6);return dict(dist=2.2)
 def r_cliffb(k):
     """parete del canyon: la vena d'essenza che nessuno ha finito di scavare, l'impalcatura e' crollata"""
-    strati(k,1.9,CLF,['rust','oxide','brick','sandD','rust','brick','oxide'])
+    strati(k,1.9,CLF,CLM)
     P=[(.55,1.2,-6.6),(.35,3.0,-4.4),(.9,4.4,-2),(1.0,6.4,.4),(1.3,7.4,3.2),(1.9,9.4,5.4)]
     for a,b in zip(P,P[1:]):
-        for q in range(4):u=Vector(a).lerp(Vector(b),(q+.3)/4);k.shard('glow',k.r(.22,.42),k.r(.8,1.7),u.x+.25,u.y+k.r(-.3,.3),u.z,rx=k.r(-.8,.8),rz=k.r(.7,1.5),seg=5)
-    for z in(1.6,4.6,7.4):k.beam('cloth',(-.5,-.2,z),(-.3,4.6 if z<6 else 3.0,z),.18)
-    k.bx('cloth',1.3,.14,6.2,.1,2.4,4.5,.02,rx=.05);k.bx('cloth',1.3,.14,3.2,.1,4.5,3.1,.02,rx=-.3);k.beam('cloth',(-.4,.2,1.6),(-.4,2.4,4.6),.12);k.beam('cloth',(-.4,2.4,4.6),(-.4,.2,7.4),.12)
+        for q in range(2):u=Vector(a).lerp(Vector(b),(q+.3)/2);k.shard('glow',k.r(.4,.55),k.r(1.5,2.1),u.x+.25,u.y+k.r(-.3,.3),u.z,rx=k.r(-.8,.8),rz=k.r(.7,1.5),seg=5)
+    for z in(3.4,7.0):k.beam('iron',(-.4,-.2,z),(-.3,2.5,z),.2)
+    k.bx('cloth',1.3,.2,4.8,.1,2.5,5.2,.02,rx=.05)
     k.drift('sand',4,6,1.3,.6,-4.6);k.drift('sandD',3,5,.9,.4,5);return dict(dist=2.2)
 def r_cliffc(k):
     """parete del canyon: l'ascensore della miniera, la cabina e' rimasta a mezza altezza con la luce accesa"""
-    strati(k,3.7,CLF,['oxide','brick','rust','oxide','brick','sandD','rust'],(4.6,1.5));k.bx('dark',.3,3,2.4,2.2,1.3,4.6,0);k.bx('conc',.6,.5,3.4,.4,3.2,4.6,.05)
+    strati(k,3.7,CLF,CLM,(4.6,1.5));k.bx('dark',.3,3,2.4,2.2,1.3,4.6,0);k.bx('conc',.6,.5,3.4,.4,3.2,4.6,.05)
     for z in(-3.6,-1.2):
-        for x in(-.9,.7):k.beam('rust',(x,-.2,z),(x,12.4,z),.2)
-    for i in range(6):
-        y=.8+i*2;k.beam('iron',(-.9,y,-3.6),(-.9,y+2,-1.2),.1);k.beam('iron',(-.9,y+2,-3.6),(-.9,y+2,-1.2),.12)
-    k.bx('rust',2.2,.4,3.2,-.1,12.5,-2.4,.05);k.cy('amber',.9,.2,-.9,13.3,-2.4,12,axis='x');k.cy('iron',.2,.5,-1.05,13.3,-2.4,6,axis='x')
+        for x in(-.9,.7):k.beam('iron',(x,-.2,z),(x,12.4,z),.24)
+    for y in(3.4,9.6):k.beam('iron',(-.9,y,-3.6),(-.9,y,-1.2),.2)
+    k.bx('iron',2.2,.4,3.2,-.1,12.5,-2.4,.05);k.cy('amber',.9,.2,-.9,13.3,-2.4,12,axis='x');k.cy('iron',.2,.5,-1.05,13.3,-2.4,6,axis='x')
     for z in(-2.9,-1.9):k.beam('dark',(-.1,7.6,z),(-.1,12.6,z),.06)
     k.bx('amberF',1.5,.2,2.1,-.1,5.2,-2.4,.03);k.bx('amberF',1.5,.2,2.1,-.1,7.6,-2.4,.03);k.bx('glowA',.5,.5,.5,-.1,7.1,-2.4,0)
     for z in(-3.4,-1.4):k.bx('amberF',1.4,2.3,.12,-.1,6.4,z,0)
