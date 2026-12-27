@@ -6,6 +6,10 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - `appFit()` (inizio di game.js) calcola il riquadro 9:16 più grande che sta nello schermo: `APP.w/h/x/y` + variabili CSS `--aw --ah --vw --vh`. Tutto il DOM sta in `#app` (centrato, `transform` = containing block). Su desktop pillarbox, su telefoni lunghi letterbox.
 - Nel codice usare sempre `APP.w/APP.h` (mai `innerWidth/innerHeight`) e nel CSS `calc(var(--vh) * N)` al posto di `Nvh`.
 
+## Testi grandi al centro dello schermo (28 dicembre 2026)
+
+Durante il combattimento il centro dello schermo deve restare libero da testi grandi. Fuori dal combattimento sono ammessi solo per le vittorie, le transizioni e i momenti narrativi importanti.
+
 ## Pianeti nuovi e icone in pixel art, 7.5.0 (27 dicembre 2026, richiesta utente; i soggetti dei pianeti sono idee di Claude; PREVALE sulle descrizioni dei pianeti nelle sezioni sotto)
 - **Pianeti** (`src/src_planets.js`): un modello solo per mappa, volo, striscia della home, oblo' e cieli. Sfera calcolata nel gioco (`plSurf`: quote e colori per faccia), pezzi sopra da Blender (`tools/blender/varchi_pianeti.py`, `w_*`). Robigo cava a gradoni e corona di escavatore spezzata; Manes lastre di ghiaccio e volto addormentato; Persona maschera con le penne; Favilla basalto crepato, catene e lucchetto; Augura gorgo, onda che gira attorno e astrolabio.
 - Il volto del pianeta si gira verso chi guarda (`plFace`). Mappa piu' vicina (`gxCamFor`), tavolozza `GALPAL` a 32 colori. `PVC` tiene solo cio' che sta attorno (atmosfera, lune, spore, braci). `plLit` = luce cotta nei colori, per oblo' e cieli. Prova: `tools/rev/pianeti.py out.jpg`.

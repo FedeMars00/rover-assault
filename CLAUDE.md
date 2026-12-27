@@ -153,5 +153,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
 - STATO AL 27 DICEMBRE 2026: versione 7.7.0 su `main` e nell'artifact. Prossimi lavori e design: `docs/in-sospeso.md`.
-- Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
+- Testi grandi al centro solo per vittorie, transizioni e scene chiave fuori dal combattimento.
+- Ogni rilascio: alzare `VERSION`, sintesi in italiano e screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).
