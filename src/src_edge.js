@@ -31,13 +31,7 @@ const EDZ=[
  {r:'edge30 ridge6 range6',f:'columns',pf:12,s:['50 f_line>12 f_line>36 f_core<24','34 f_core>16','50 f_line<12 f_line<36 f_turbine>25','22']},
  {lk:1,r:'edge12 range4',f:'',pf:50,s:['34 f_mirror>12','36 f_suntower>14 f_mirror>28','34 f_core>15','30 f_suntower>14','32 f_stack>15']},
  {r:'edge30 ridge5 range6',f:'rocks',pf:28,s:['32 f_ash>13 f_swing<16','28 f_lamps<13','32 f_ash<11 f_ash>22','30 f_line>12 f_lamps<18']}],
-[/* AUGURA: nessuna civilta', solo cio' che torna */
- {r:'edge30 rocks10 spire4 star18 starF18',s:['36 a_whale>19 a_shell<16','28 a_coral>8 a_coral<18','30 a_shell>12 arch<15','34 a_whale<19 a_coral>16']},
- {r:'edge30 rocks6 spire3 star46 starF42',s:['30 a_basin>13','30 a_basin<9 a_basin>21','24 a_coral<12','22']},
- {r:'edge30 rocks8 spire4 star14 starF16',s:['30 a_mirror>12','30 a_mirror<10 a_mirror>21','30 a_ribs>13 a_mirror<15','26 arch<12 a_mirror>14']},
- {r:'edge30 rocks10 spire4 float14 star14 starF14',s:['28 a_islr>8 a_islm<17','28 a_islp>8 a_islf<18','28 a_islm>8 a_islr<18','28 a_islf>8 a_islp<17']},
- {r:'edge30 rocks10 star10 starF10',s:['30 a_coral>8 a_ribs<17','30 a_lid>14','30 a_basin<13 a_shell>17','28 a_coral<9 a_lid>17']},
- {r:'edge30 rocks10 spire3 star16 starF16',s:['32 a_lid>13 a_coral<20','30 a_relics>13','36 a_whale<19 a_lid>17','26 a_relics<12']}]];
+[/* AUGURA: solo mare (7.3.0), nessuna scena */]];
 /* posa di ogni modello: x min, x max, scala min, scala max, quanto si gira verso chi arriva, rotazione casuale, meta' lunghezza, quota, ondeggio, larghezza (se c'e', a destra si gira di mezzo giro per mostrare il muso a chi arriva) */
 const EDM={r_pipe:[5.9,5.9,1,1,0,0,9],r_wheel:[6,7.6,.9,1.1,.75,.2,6],r_cliff:[6.1,6.1,1,1,0,0,8.6],r_cliffb:[6.1,6.1,1,1,0,0,8.6],r_cliffc:[6.1,6.1,1,1,0,0,8.6],r_rope:[6.2,6.2,1,1,0,0,2],r_grave:[5.7,6.4,1,1.12,.25,.12,5],r_tram:[6,6.6,.95,1.05,.3,.08,7],r_ladle:[6.2,7,.95,1.1,.5,.12,5],r_train:[5.8,6.4,1,1.1,.1,.06,9],r_nest:[6.4,7.6,.9,1.15,.55,.15,6],
  r_bagger:[8.6,10,.95,1.05,.35,.12,8],r_pump:[6.4,7.6,1,1.15,.6,.15,5],r_still:[7.4,9,.95,1.1,.3,.12,6],r_homes:[6.6,7.8,.95,1.08,.35,.12,6],r_cart:[5.6,6.2,.95,1.05,.15,.1,5],

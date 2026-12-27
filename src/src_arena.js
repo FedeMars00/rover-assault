@@ -30,8 +30,7 @@ function arPillar(pl,s,i){const g=new THREE.Group(),lm=new THREE.MeshBasicMateri
   const fl=new THREE.Group();fl.position.y=2.8;g.add(fl);for(let k=0;k<5;k++){const a=k*1.257,p=P('box',MS(0xff3cac),.24,.05,.42,Math.cos(a)*.24,0,Math.sin(a)*.24,fl);p.rotation.y=-a+Math.PI/2;p.rotation.x=-.5}P('sph',lm,.2,.2,.2,0,.04,0,fl);o.spin=fl}
  else if(pl===3){const ob=MS(0x2a1a17);P('box',MS(0x4a3a3a),1,.3,1,0,.15,0,g);P('box',ob,.6,2.5,.6,0,1.5,0,g);P('box',ob,.46,.4,.46,0,2.9,0,g).rotation.y=.785;
   for(let k=0;k<3;k++)P('box',lm,.05,.7,.05,inX*.95,.8+k*.7,(k-1)*.15,g).rotation.z=(k-1)*.4;P('box',lm,.3,.04,.3,0,3.12,0,g);o.fl=flame(g,0,3.15,0,.24,-.6,0xffb000);o.fl.rotation.x=Math.PI}
- else{P('cyl6',MS(0x100620),.9,.2,.9,0,.1,0,g);for(let k=0;k<3;k++){const a=k*2.094;P('oct',MS(0x2a0a5a),.22,.6,.22,Math.cos(a)*.38,.35,Math.sin(a)*.38,g).rotation.z=Math.cos(a)*.4}
-  const fm=new THREE.Group();fm.position.y=1.75;g.add(fm);P('oct',MS(0x1a1040),.55,2.2,.55,0,0,0,fm);P('box',lm,.05,1.6,.05,inX*.55,0,0,fm);P('tor',lm,1.1,1.1,1.1,0,.2,0,fm).rotation.x=Math.PI/2;o.float=fm}
+ /* Augura: niente, l'arena e' in mezzo al mare (7.3.0) */
  castAll(g);return o}
 /* ===== Arene: scenografia di fondo per pianeta (dietro il boss), emblema a terra per pianeta, furia del boss =====
    Ogni scenografia e' costruita una volta (pigra), vive nel gruppo walls (visibile solo in arena), sale dal terreno con i pilastri

@@ -142,6 +142,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mondi_modelli
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mondi_scene.py')).read())
 if __name__=='__main__':
     want=sys.argv[1:];D=os.path.dirname(os.path.abspath(__file__));cache=os.path.join(D,'mondi.json');old=json.load(open(cache)) if os.path.exists(cache) else {}
+    for n in[q for q in MODELS if q.startswith('a_')]:MODELS.pop(n)# 7.3.0: Augura e' solo un oceano, i suoi modelli non vanno piu' nel gioco (le funzioni restano qui)
     for n,(pal,fn) in MODELS.items():
         if want and n not in want and n in old:continue
         k=W(n,PALS[pal]);r=fn(k);k.done(**(r if isinstance(r,dict) else {}));old[n]=k.js();print(n,k.tri(),'tri',sum(len(v) for v in old[n].values())//1024,'KB')
