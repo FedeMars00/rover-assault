@@ -2,6 +2,15 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Cieli e orizzonti, 7.2.0 (27 dicembre 2026, richiesta utente: cielo e bordi piu' ricchi ma con dettagli chiari, sfondo piu' calmo della strada, che abbia senso con lo spazio e col pianeta; cosa si vede e' un'idea di Claude)
+- `src/src_sky.js` (blocco `SK`): `SKD` (per pianeta: aria all'orizzonte `h` = colore della nebbia, sfumatura `g`, sagome `a`/`b`, luci `e`, pianeta `n`), `skyBuild(i)`. UNA mesh ferma (sfumatura, sagome, stelle a quattro punte) piu' un pianeta vero (`stPlanet`): 3 draw call, le stesse di prima (tolti `skyOrb` e l'anello, che restano in memoria per la tempesta).
+- Il pianeta in cielo e' SEMPRE il prossimo della corsa: Manes da Robigo, Persona da Manes, Favilla da Persona, Augura da Favilla; da Augura si vede Favilla, da dove si arriva.
+- All'orizzonte cio' che il pianeta faceva: Robigo cava a gradoni, ruota d'escavatore e ciminiere; Manes creste di ghiaccio, cupola, due figure a capo chino; Persona chiome e un albero-volto; Favilla vulcano spaccato e torri di raffreddamento; Augura mare di essenza, una schiena ad archi, isole sospese (nessuna civilta').
+- In mezzo, dove nascono i nemici, l'orizzonte resta basso (`vl`). Il cielo non e' mai piu' chiaro ne' piu' mosso della strada.
+- Numen (`SKYE`) si vede su tutti e cinque i pianeti, sempre piu' grande; su Augura sta nel punto dei filamenti (ora lilla, al massimo 9) e sparisce quando Numen scende.
+- Argini calmati: una tinta in luce e una in ombra, niente macchie ne' strisce. Neve di Manes piu' azzurra, cosi' la strada e i nemici chiari si staccano; mai verso il ciano (e' del giocatore).
+- Prove: `tools/rev/vedute.py` (30 zone), `cieli.py`, `cieli_boss.py`.
+
 ## Luoghi e scene, 6.3.0 (27 dicembre 2026, richiesta utente: "ogni singolo pianeta", meno ripetizioni, piu' chiari, coerenti con la storia; prevale su tutte le sezioni sui bordi qui sotto)
 - Prima: gli stessi modelli sparsi a caso su un anello di 170 m, quattro zone su sei quasi uguali. Ora ogni zona e' UN luogo (`EDZ` in `src/src_edge.js`, blocco `ED`), fatto di scene che passano una volta, con aria tra l'una e l'altra.
 - **Regista** (`ED`): `edNext` pesca la scena da un mazzo mescolato, scambia i lati, aggiunge il riempitivo solo dove non copre un protagonista (`EDV` 8 m liberi davanti). Ogni due mazzi una scena ospite di un'altra zona del pianeta, solo se le geometrie sono gia' pronte. Livelli con `L.st=1`: dietro la camera l'oggetto si butta (`edDrop`). Sull'anello restano solo terreno e orizzonte (`r`).

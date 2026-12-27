@@ -2,6 +2,9 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Sospensioni, 7.1.0 (27 dicembre 2026, richiesta utente)
+- `rigPods` in game.js: ogni cingolo sterza, si alza e si schiaccia per conto suo (`SU`, `p.yw`, `p.sp`), con stelo e molla ambra a istanze (`R.sus`). La scocca rolla verso l'esterno quando ci si sposta.
+
 ## I sei rover sono personaggi, 6.4.0 (27 dicembre 2026, richiesta utente: "come in Isaac"; PREVALE SU TUTTO CIO' CHE SEGUE)
 - Nessuno e' piu' forte: cambia il modo di giocare. Si scelgono nell'hangar o con le frecce della home (`rkHub`), si sbloccano con traguardi particolari, meta' bravura e meta' scoperta. MAI comprati, MAI potenziati (provato e scartato lo stesso giorno). Dati in `RV` (`src/src_base.js`).
 

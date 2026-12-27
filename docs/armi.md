@@ -4,6 +4,10 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 
 > Dalla 3.12.0 si ha una sola arma per volta: vedi `docs/roguelite.md`. La rastrelliera `#bar` della tendina e' nascosta.
 
+## Armi aliene attaccate al rover, 7.1.0 (27 dicembre 2026, richieste utente: niente manici ne' missili, effetto laser; i punti d'attacco sono scelti da Claude)
+- `tools/blender/armi.py` senza impugnature, calci e mirini. Dove sta ogni arma: `WMN` (naso, basso, destra, sinistra, due lati, roll bar), montaggio `wMnt`; `SHO` = scarto solo visivo dalla bocca alla corsia, la logica resta al centro.
+- Niente bossoli. Colpi di energia: Perforante = raggio sottile che attraversa (`gnRay`) con punta affusolata; gli altri dardi con coda di luce (`ln`, `bm`) in `src/src_guns.js`.
+
 ## Ruggine, 5.9.0 (26 dicembre 2026, richiesta utente; il funzionamento e' un'idea di Claude, da provare)
 - Secondo effetto speciale d'evoluzione accanto al Gelo (`src/src_rust.js`, `RU`, scheda `WRUS`, valore `w.b[l]===3`). Quattro volte su dieci un effetto prende il posto di una delle due schede (`wfkFx`): Robigo propone la ruggine, Manes il gelo, gli altri pianeti uno dei due. Non sul Lanciafiamme.
 - I colpi arrugginiscono (`ruHit`, `GRU`): le croste salgono dai piedi alla testa. A ruggine piena la corazza cade (`ruStrip`): +50% di danno da li' in poi (boss e creature grosse +25% per 4 s, poi si ricomincia) e 2-4 piastre a terra.

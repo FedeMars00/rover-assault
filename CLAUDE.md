@@ -93,11 +93,11 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_guns.js` | Armi rifatte, effetti di sparo, Gelo |
 | `src/src_read.js` | 5.6.0: leggibilita': segni a terra, chi spara, stati sul rover, coda dei messaggi |
 | `src/src_depart.js` | Razzi |
-| `src/src_full.js` | Corsa unica |
+| `src/src_full.js`, `src/src_sky.js` | Corsa unica; cieli |
 | `src/src_models.js`, `src/src_worlds.js` | Da `tools/blender/armi.py` e `mondi.py` |
 | `src/src_lang.js` | Versione inglese di dati e battute di Zarko (`LGEN`), `applyLang`, `setLang` |
 
-`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `FL` (colpi e bivi), `GN` (armi rifatte), `RD` (leggibilita'), `RU` (ruggine), `ZR` (modello di Zarko), `WM` (paesaggi), `MD` (modelli), `DP` (decollo), `FR` (corsa unica), `CD` (Deriva), `DL` (Dilago), `CN` (Candore), `NM` (Numen) `CS` (casino'), `CP` (completamento), `RB` `RM` (rover), `ED` (bordi). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
+`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `FL` (colpi e bivi), `GN` (armi rifatte), `RD` (leggibilita'), `RU` (ruggine), `ZR` (modello di Zarko), `WM` (paesaggi), `MD` (modelli), `DP` (decollo), `FR` (corsa unica), `SK` (cieli), `CD` (Deriva), `DL` (Dilago), `CN` (Candore), `NM` (Numen) `CS` (casino'), `CP` (completamento), `RB` `RM` (rover), `ED` (bordi). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
 
 **Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
 
@@ -140,7 +140,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Ritocchi numerici: basta `node --check`; screenshot solo per la vista.
 
 ## Nuova sessione
-- Script di prova: tutti in `tools/` del repo. All'inizio di una sessione nuova copiarli dove li cercano (`/home/claude/tools`) e installare le dipendenze:
+- Script di prova in `tools/`. All'inizio copiarli in `/home/claude/tools` e installare le dipendenze:
   `mkdir -p /home/claude/tools && cp -r tools/* /home/claude/tools/ && cd /home/claude/tools && npm i && pip install playwright --break-system-packages` (Chrome in `/usr/bin/google-chrome`). Le cartelle `/home/claude/dev` (copia dev) e `/home/claude/lab` (laboratorio) vanno ricreate con `mkdir -p`.
 - Flusso dopo ogni modifica:
   1. `python3 build.py` (aggiorna gli hash in index.html), poi `node --check game.js && node --check audio.js` e `bash tools/undef.sh $PWD/game.js`.
@@ -150,6 +150,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `bash tools/artifact.sh`, poi `index.html`, `game.js`, `es.js`, `audio.js` (e `three.min.js`, `sw.js` se cambiati) da `/home/claude/art` (5 pianeti aperti SOLO li', scelta utente; repo senza `DEV_*`). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 27 DICEMBRE 2026: versione 7.0.0 su `main` e nell'artifact. Prossimi lavori e design: `docs/in-sospeso.md`.
+- STATO AL 27 DICEMBRE 2026: versione 7.2.0 su `main` e nell'artifact. Prossimi lavori e design: `docs/in-sospeso.md`.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).
