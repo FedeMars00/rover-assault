@@ -17,7 +17,8 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Prove: `PL=1 python3 tools/rev/ruggine.py out.jpg`, `window.__gel=3` (scheda sempre), `__cg.rug`. Bot su Robigo: 8/10 con la ruggine, 9/10 senza.
 
 ## Nove armi, un effetto di sparo per arma e il Gelo, 5.5.0 (26 dicembre 2026, richieste utente a voce; prevale su tutto cio' che sta sotto)
-- **Armi del gioco: nove.** Blaster, Fulmine, Gatling, Perforante, Ventaglio, Aculei, Ricerca, Lanciafiamme, Onda sonica. CANCELLATE su richiesta dell'utente (dati, testi, suoni, modelli, codice): Mortaio, Acido, Lanciatestate, Mine, Meteora, Doppietta, Prisma, Cristallo, Buco nero, Criogeno. Non riproporle. Il Drone e' solo un oggetto (`RGI.drone`; `WEAPONS.drone` tiene i suoi numeri ma non sta in `WORDER`).
+- **Limite deciso il 27 dicembre 2026.** L'arsenale puo' arrivare a 10 armi in totale, Blaster compreso. La decima arma resta da definire. Le dieci eliminate nella 5.5.0 restano escluse.
+- **Nove armi attuali.** Blaster, Fulmine, Gatling, Perforante, Ventaglio, Aculei, Ricerca, Lanciafiamme, Onda sonica. CANCELLATE su richiesta dell'utente (dati, testi, suoni, modelli, codice): Mortaio, Acido, Lanciatestate, Mine, Meteora, Doppietta, Prisma, Cristallo, Buco nero, Criogeno. Non riproporle. Il Drone e' solo un oggetto (`RGI.drone`; `WEAPONS.drone` tiene i suoi numeri ma non sta in `WORDER`).
 - Salvataggi vecchi (`SV.w9`, in game.js dopo il caricamento): l'arma tolta diventa la piu' vicina allo stesso livello, i nuclei spesi per sbloccarla tornano indietro, il piano della corsa sospesa si rifa'.
 - **Ricerca** (`gnLock`, `gnVolley`, `gnMis`): chi passa davanti al rover viene agganciato (mirino a quattro angoli, `RC`), 3 agganci, 4 dal Lv.5, 6 dal Lv.10; a ogni tiro un missile per aggancio. Boss e creature grosse: due agganci. Bivi: Doppio aggancio / Grappolo; Salva (al cambio di corsia) / Testata (mirino pieno).
 - **Lanciafiamme** (`gnJet`, `gnFlame`, `gnFuse`): getto a cono senza proiettili (12-15 m; in arena arriva al bersaglio, `axBD`); chi brucia (`e.bu`) da' fuoco ai vicini entro 3 m, al massimo tre volte. Bivi: Miccia / Terra bruciata; Fiamma azzurra (1,1 s nella stessa corsia, arriva in fondo, mesh `FI.m`) / Muro di fuoco (cambio di corsia).
@@ -37,7 +38,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Suoni: `gatling`, `gatV`, `perforante`, `perfH`, `perfR`, `ventaglio`, `aculei`, `acuH`, `acuB`, `acuR`, piu' il soffio delle canne che girano (`spin`).
 - Danno al secondo su un bersaglio, Lv.1/5/10: Gatling 266/426/775, Perforante 159/275/782, Ventaglio a 12 m 86/158/326 (da vicino x3), Aculei 242/409/832. Prova di resistenza: `tools/rev/armiforza.py`.
 
-## Scelta delle armi (26 dicembre 2026, a voce con l'utente): CHIUSA, vedi "Nove armi" in alto
+## Criteri di scelta delle armi nella 5.5.0 (26 dicembre 2026)
 - Metodo: ogni arma ha un verbo, un gesto suo. Chi non ce l'ha diventa ramo di un'altra o esce.
 - Alla ruggine (vecchio Acido) va ancora trovato un posto.
 

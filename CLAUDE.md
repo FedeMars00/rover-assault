@@ -121,7 +121,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Rover = personaggi: nessuno piu' forte, si sbloccano con traguardi particolari, mai comprati ne' potenziati (6.4.0).
 - Patto oscuro piu' probabile quanto meno ci si fa colpire, santuario celeste quante piu' tappe si ripuliscono senza far passare nemici (3.15.0). Preferire oggetti che cambiano il modo di giocare. Ammessi comandi diversi, effetti passivi, automatici o a tempo e, con moderazione, bonus solo numerici. Prezzo significativo (circa un quarto della vita massima).
 - La X non e' mai obbligatoria per uscire; l'ingresso del primo boss della corsa e dell'asceso non si salta; col boss battuto il rover non spara.
-- Nove armi: le dieci tolte nella 5.5.0 non tornano. Mai corsie disegnate.
+- Massimo 10 armi. Restano escluse le 10 tolte nella 5.5.0. Mai corsie disegnate.
 - Una sola arma. Armi e premi comuni: prendere o lasciare. Scelta tra due oggetti nel patto oscuro e per alcuni premi importanti. Zarko ha un solo pezzo forte. Dopo il bivio l'altra strada non si specchia e non si ricongiunge.
 - Livelli scritti sempre `Lv.X`; pubblico casual, un solo pollice, sessioni da 3-5 minuti.
 

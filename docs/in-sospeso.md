@@ -28,7 +28,7 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - Bordi 6.3.0 (`docs/mondi.md`): piacciono i luoghi nuovi (42 modelli, idee di Claude)? Da provare sul telefono: tempo di caricamento, qualche zona da rifare?
 - Zarko 5.7.0: la trattativa diverte o e' un perditempo? Pacco chiuso, e tolti sconto cliente, scanner e scorte: vanno bene?
 - Leggibilita' 5.6.0: colpi nemici tutti rossi, CORROSO tolto ed emblemi delle arene tolti sono scelte di Claude: vanno bene?
-- Armi: lista chiusa e rifatta nella 5.5.0 (`docs/armi.md`, "Nove armi"). I rami delle armi e il funzionamento del Gelo sono idee di Claude: l'utente deve ancora provarli.
+- Armi: nove attuali, massimo dieci (`docs/armi.md`, "Nove armi"). I rami delle armi e il funzionamento del Gelo sono idee di Claude: l'utente deve ancora provarli.
 - Con la protezione di mezzo secondo il bot vince un po' di piu' (6/7 su Robigo, 3/6 su Persona): troppo facile o va bene?
 - Motore, razzi e decollo della 5.3.0: vanno bene? Il decollo anche per TORNA ALL'HANGAR (idea di Claude)?
 - Com'e' andata la prova della 5.1.0 sul telefono (fluidita', calore, pixel)?
