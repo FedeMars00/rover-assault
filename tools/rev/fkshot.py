@@ -9,7 +9,7 @@ async def main():
   async with async_playwright() as p:
     b,pg=await page_ctx(p,W,H);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]));pg.on('console',lambda m:errs.append(m.text[:400]) if 'THREE' in m.text or 'shader' in m.text.lower() else None)
     ev=lambda s,a=None:pg.evaluate(s,a);await pg.wait_for_timeout(900)
-    await ev("([pl,z,q])=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0;__cg.lang('it');__cg.setPl(pl);window.__god=1;window.__fkq=q;__cg.rgStart();window.__nosp=1;__cg.rgPlayNow();__cg.ptSet([{k:'strada',z,n:0},{k:'mini',z:4,n:1,alt:{k:'caccia',z:5}},{k:'strada',z:0,n:2},{k:'boss',z:0,n:3}],0);__cg.rgPlayNow();__cg.freeze(0)}",[pl,zn,q])
+    await ev("([pl,z,q])=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0;__cg.lang('it');__cg.setPl(pl);window.__god=1;window.__fkq=q;__cg.rgStart();window.__nosp=1;__cg.rgPlayNow();__cg.ptSet([{k:'strada',z,n:0},{k:'strada',z:4,n:1,alt:{k:'agguato',z:5}},{k:'strada',z:0,n:2},{k:'boss',z:0,n:3}],0);__cg.rgPlayNow();__cg.freeze(0)}",[pl,zn,q])
     await ev("()=>{document.getElementById('hud').hidden=false}");n=0;secs=0;Z=[float(x) for x in os.environ.get('ZS','-30,-4,8,18,28,38,48,60,72,92').split(',')];ims=[];tslow=0
     sz=await ev("()=>{for(let i=0;i<4000&&!__cg.pb.on;i++){__cg.sim(1/60)}return __cg.pb.z}")
     for z in Z:

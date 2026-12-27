@@ -2,6 +2,21 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Luoghi e scene, 6.3.0 (27 dicembre 2026, richiesta utente: "ogni singolo pianeta", meno ripetizioni, piu' chiari, coerenti con la storia; prevale su tutte le sezioni sui bordi qui sotto)
+- Prima: gli stessi modelli sparsi a caso su un anello di 170 m, quattro zone su sei quasi uguali. Ora ogni zona e' UN luogo (`EDZ` in `src/src_edge.js`, blocco `ED`), fatto di scene che passano una volta, con aria tra l'una e l'altra.
+- **Regista** (`ED`): `edNext` pesca la scena da un mazzo mescolato, scambia i lati, aggiunge il riempitivo solo dove non copre un protagonista (`EDV` 8 m liberi davanti). Ogni due mazzi una scena ospite di un'altra zona del pianeta, solo se le geometrie sono gia' pronte. Livelli con `L.st=1`: dietro la camera l'oggetto si butta (`edDrop`). Sull'anello restano solo terreno e orizzonte (`r`).
+- Scena = `'lunghezza modello>distanza modello<distanza'` (> lato principale, < altro lato, `lk` = lati fissi). Posa di ogni modello in `EDM` (x, scala, quanto si gira verso chi arriva, meta' lunghezza, quota, ondeggio, mezzo giro).
+- Modelli a nastro, da ripetere al passo giusto: `r_cliff/b/c` 17, `r_pipe` 18, `r_rope` e `f_line` 24, `f_canal` 16, `f_lamps` 17,6.
+- **Modelli nuovi** (42, idee di Claude, `tools/blender/mondi_scene.py`):
+  - Robigo: condotta che perde, ruota sepolta, tre pareti del canyon (galleria, vena, ascensore), teleferica, campo dei caschi, fermata con l'orologio, siviera, locomotiva, nido dei batteri coi fari.
+  - Manes: processione con le lanterne, faro, cena congelata, albero sotto la campana di vetro, scaffali dei ricordi, pescatore nella barca, campanile.
+  - Persona: palo dei volti, albero che fa le maschere, villaggio sospeso, campi a gradoni, fiore-casa, case sulle ninfee, tamburi.
+  - Favilla: viale dei lampioni (uno acceso), acquedotto di lava, reattore, campo degli specchi, torre del sole, altalena, ciminiere col fumo di pietra, linea elettrica.
+  - Augura: calice, schegge di cielo, quattro isole coi resti degli altri mondi, scheletro del gigante, palpebra che sbatte, albero d'essenza.
+- Favilla: le costruzioni usano i viola freddi di `GHOSTPAL` (`PYB.om`, marcatore 0.25) contro il suolo caldo, altrimenti sparivano nel buio. Augura: tolti gli ultimi rossi e verdi (rilievo del bivio, mare capovolto, stelle cadute).
+- Costo: circa un quarto di triangoli in meno in scena, draw call 77-88 (prima 83-97). `game.js` +186 KB compressi. Geometrie delle zone della corsa pronte prima di partire (`edWarm`).
+- Prove: `PL=0..4 Z=0,1.. N=4 python3 tools/rev/luoghi.py out.jpg`; ritratti `python3 tools/rev/modelli.py out.jpg nome,nome`.
+
 ## Civilta' cadute: modelli in Blender ai bordi, 5.8.0 (26 dicembre 2026, richiesta utente: "i modelli in Blender dei livelli dei pianeti")
 Storia decisa nel documento di design (una causa, cinque modi di cadere): non si spiega mai, si vede. I venti modelli sono idee di Claude, da provare.
 - **Robigo estraeva:** `r_bagger` escavatore (la ruota gira), `r_pump` pompa (il bilanciere dondola), `r_still` distilleria con la fiaccola accesa, `r_homes` case dei minatori (una finestra accesa), `r_cart` vagoncini di cristalli. Sostituiscono `pipe`, `crane`, `shed`, `tanks`.

@@ -118,7 +118,7 @@ function ptEnvTick(dt){if(PT.hC==null)return;PT.hC=damp(PT.hC,PT.hB,1.1,dt);PT.s
  ptAmb(dt)}
 /* particelle proprie delle aree nuove */
 function ptAmb(dt){const a=WV.ar;if(!a||!SV.fx)return;PT.amb-=dt;if(PT.amb>0)return;
- if(a==='stelle'){PT.amb=rnd(.25,.7);const x=rnd(-26,26),z=rnd(-70,-30);SG.add({x,y:22,z,vx:-7,vy:-26,vz:0,life:.85,s0:.34,s1:.1,c:CC(0xd8fff0),k:1.1,scroll:0});SG.add({x:x+.5,y:24,z,vx:-7,vy:-26,vz:0,life:.85,s0:.2,s1:.05,c:CC(0x7af0c8),k:.8,scroll:0})}
+ if(a==='stelle'){PT.amb=rnd(.25,.7);const x=rnd(-26,26),z=rnd(-70,-30);SG.add({x,y:22,z,vx:-7,vy:-26,vz:0,life:.85,s0:.34,s1:.1,c:CC(0xf0e8ff),k:1.1,scroll:0});SG.add({x:x+.5,y:24,z,vx:-7,vy:-26,vz:0,life:.85,s0:.2,s1:.05,c:CC(0xb494ff),k:.8,scroll:0})}
  else if(a==='lumi'){PT.amb=.09;SG.add({x:rnd(-9,9),y:rnd(.3,2),z:rnd(-34,-2),vx:rnd(-.4,.4),vy:rnd(.2,.7),vz:0,life:1.8,s0:.02,s1:.13,ease:E.bell,c:CC(Math.random()<.6?0xd8ff3c:0x8ad62a),k:.8,scroll:1})}
  else if(a==='cenere'){PT.amb=.05;FXD.add({x:rnd(-9,9),y:rnd(4,8),z:rnd(-30,0),vx:rnd(-.6,.6),vy:rnd(-1.6,-.8),vz:0,life:2.6,s0:.06,s1:.0001,ease:E.late,vr:3,c:CC(Math.random()<.2?0xff6a00:0x7a7a7a),scroll:1})}
  else if(a==='aurora'){PT.amb=.4;const x=rnd(-8,8);SG.add({x,y:rnd(8,13),z:rnd(-50,-22),vx:rnd(-.6,.6),vy:0,vz:0,life:2.6,s0:.6,s1:3.2,ease:E.bell,c:CC(pick([0x9ff3ff,0x7a5cff,0xff6ec7])),k:.22,scroll:0})}
@@ -141,7 +141,7 @@ function ptLamps(col,sk){const pl=SV.planet,L=[];for(let i=0;i<12;i++)L.push({x:
   else{a('cyl6',PT_RK[pl][1],0,.3,0,1,.6,1);S(a,PT_RK[pl][0],[0,.5,0],[.25,4.2,0],.42,'cyl6');for(const y of[1.6,2.8])B(a,PT_RK[pl][1],.12,y,0,.7,.14,.5);a.G=1;a('oct',0xff2a2a,.3,4.7,0,.6,1.1,.6);a.G=0;for(const s of[-1,1])S(a,PT_RK[pl][1],[.25,4,0],[.3+s*.55,5.1,0],.13)}},L)}
 const PT_ZL=[0xff6ec7,0xff6ec7,0xff3cac,0xff3c8a,0xff7ae0];
 /* roccia chiara, scura, luce: colori presenti nella tavolozza del pianeta */
-const PT_RK=[[0x8a3a1a,0x3a1a10,0xffb000],[0x6a8ab0,0x1f4a8a,0x9ff3ff],[0x4a6a30,0x2a3a20,0xd8ff3c],[0x4a3a3a,0x200606,0xff6a00],[0x8a1420,0x1e0810,0x6ae0c0]];
+const PT_RK=[[0x8a3a1a,0x3a1a10,0xffb000],[0x6a8ab0,0x1f4a8a,0x9ff3ff],[0x4a6a30,0x2a3a20,0xd8ff3c],[0x4a3a3a,0x200606,0xff6a00],[0x4a35a0,0x140c30,0xb494ff]];
 /* ---------- ostacoli in fila: buche, sbarre, massi, lame, lastre, rovi, stelle ---------- */
 const PTO=[],PTOM={};
 const PTOB={
@@ -210,7 +210,7 @@ function ptIcon(k){if(PTIC[k])return PTIC[k];const c=document.createElement('can
  else{P([26,54],[30,12],[34,12],[38,54]);g.fillStyle='#000';for(const y of[20,32,44])g.fillRect(31,y,2,6)}
  const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return PTIC[k]=new THREE.MeshBasicMaterial({map:t,fog:false})}
 let PTF=null;
-const PT_MT=[[0x7a4a2a,0x4a2c1c,0xa8703c],[0x6a8ab0,0x3a5a8a,0xdff0ff],[0x3a5a2a,0x24361c,0x5a7a34],[0x4a3a3a,0x261a1a,0x6a5450],[0x5a4860,0x2e2038,0x8e889c]];
+const PT_MT=[[0x7a4a2a,0x4a2c1c,0xa8703c],[0x6a8ab0,0x3a5a8a,0xdff0ff],[0x3a5a2a,0x24361c,0x5a7a34],[0x4a3a3a,0x261a1a,0x6a5450],[0x3a2a78,0x1c1244,0x7a68b8]];
 /* cosa si legge sulle schede in alto: effetto reale della tappa */
 const PTW={strada:['Nemici e incontri','Enemies and encounters'],agguato:['Tanti nemici, tante essenze','Many enemies, lots of essence'],passo:['Ostacoli da schivare','Obstacles to dodge'],tempesta:['Vento e buio: se resisti, un oggetto','Wind and darkness: hold on for an item'],arena:['Ondate di nemici: dà un oggetto','Waves of enemies: gives an item']};
 /* PB = strada che si apre (uniform BND, vedi inizio di game.js). z = bivio, k = forza, u = oltre la curva il mondo si accosta al ramo scelto,
@@ -317,9 +317,9 @@ const PTAR={
  orlo(){ptFam('parete',a=>{const {B,S,rr}=fhTools(3);for(let k=0;k<7;k++){const h=9+rr()*5;B(a,k%2?0x2a1a17:0x4a3a3a,1.8+rr()*.8,h/2-.5,-7.4+k*2.5,3.2,h,2.9,0,rr()*.3,.06)}a.G=1;for(const z of[-5,1,6]){S(a,0xff6a00,[.1,.2,z],[.16,4+rr()*3,z+1],.13);S(a,0xffb000,[.12,3,z+.6],[.18,6.4,z-.6],.08)}a.G=0},ptTile(-1,5.6));
   ptFam('lagolava',a=>{const {B,rr}=fhTools(3);a.G=1;B(a,0xff6a00,16,.08,0,31,.05,17);for(let k=0;k<9;k++)B(a,k%2?0xffb000:0xfff07a,2+rr()*22,.13,-7+rr()*14,2+rr()*3,.04,.5);a.G=0;for(let k=0;k<11;k++)a('dode',k%2?0x2a1a1a:0x4a3a3a,1.5+rr()*20,.1,-8+rr()*16,1.6+rr()*2,.6+rr()*.8,1.4+rr()*1.4,rr(),rr()*3,0)},ptTile(1,5.4))},
  cenere(){ptFam('arsi',a=>{const {S,rr}=fhTools(3);S(a,0x2a1a1a,[0,-.4,0],[.5,5.2,.2],.62,'cyl6');S(a,0x2a1a1a,[.5,5,.2],[-.6,9.4,.6],.4,'cyl6');for(const [y,x,z,l] of[[3.4,1.6,.8,1.6],[5.2,-1.9,-.6,1.4],[6.6,1.8,-.9,1.8],[7.8,-2,.9,1.2]]){S(a,0x200606,[.2,y,.2],[x,y+l,z],.22,'cyl6');S(a,0x200606,[x,y+l,z],[x*1.6,y+l*1.7,z*1.4],.1,'cyl6')}a('dode',0x4a3a3a,0,0,0,2,.7,2);a.G=1;S(a,0xff6a00,[.32,1,.36],[.52,3.6,.5],.09);S(a,0xffb000,[-.12,5.8,.62],[-.3,7,.72],.07);a.G=0},ptSide(34,5.6,11,.8,1.35,3))},
- capov(){ptFam('cielomare',a=>{const {rr}=fhTools(3);a(fhField(44,17.2,16,6,(u,v)=>{const h=.7*Math.sin(u*19+v*4)*Math.sin(v*6.28+u*7);return[-h,h>.2?0xc03050:h<-.25?0x4a0a12:0x8a1420]}),0xffffff,-22,11.1,0,1,1,1,Math.PI,0,0)},Array.from({length:10},(_,i)=>({side:1,x:0,y:0,z:-146+i*17,sx:1,sy:1,sz:1,ry:0})));
-  ptFam('stalle',a=>{const {rr}=fhTools(3);for(let k=0;k<4;k++){const q=k%2?1:-1,x=q*(5.5+rr()*4),h=4+rr()*4;a('cone',k%2?0x8e889c:0x4e4860,x,11.8-h/2,-3+k*2,1.8,h,1.8,Math.PI,rr(),0);a.G=1;a('oct',0x39ff6a,x,11.6-h,-3+k*2,.4,1,.4);a.G=0}},ptOver(9))},
- stelle(){ptFam('cadute',a=>{const {S}=fhTools(3);a('dode',0x4e4860,.4,0,0,2.6,.8,2.4);a('dode',0x8e889c,-.8,0,.8,1.2,.7,1.2);a.G=1;const c=[.4,1.9,0];for(const [x,y] of[[0,4.4],[0,-2],[2.2,0],[-2.2,0]]){S(a,0x39ff6a,c,[c[0]+x*.96+y*.18,c[1]+y*.98-x*.18,0],.2,'oct');}a('oct',0xd6ffe0,c[0],c[1],0,.9,1.3,.9);a.G=0},ptSide(22,5.6,11,.8,1.4,.4))}};
+ capov(){ptFam('cielomare',a=>{const {rr}=fhTools(3);a(fhField(44,17.2,16,6,(u,v)=>{const h=.7*Math.sin(u*19+v*4)*Math.sin(v*6.28+u*7);return[-h,h>.2?0x7a58e0:h<-.25?0x1a0e3a:0x3c2490]}),0xffffff,-22,11.1,0,1,1,1,Math.PI,0,0)},Array.from({length:10},(_,i)=>({side:1,x:0,y:0,z:-146+i*17,sx:1,sy:1,sz:1,ry:0})));
+  ptFam('stalle',a=>{const {rr}=fhTools(3);for(let k=0;k<4;k++){const q=k%2?1:-1,x=q*(5.5+rr()*4),h=4+rr()*4;a('cone',k%2?0x8e889c:0x4e4860,x,11.8-h/2,-3+k*2,1.8,h,1.8,Math.PI,rr(),0);a.G=1;a('oct',0xb494ff,x,11.6-h,-3+k*2,.4,1,.4);a.G=0}},ptOver(9))},
+ stelle(){ptFam('cadute',a=>{const {S}=fhTools(3);a('dode',0x4e4860,.4,0,0,2.6,.8,2.4);a('dode',0x8e889c,-.8,0,.8,1.2,.7,1.2);a.G=1;const c=[.4,1.9,0];for(const [x,y] of[[0,4.4],[0,-2],[2.2,0],[-2.2,0]]){S(a,0xb494ff,c,[c[0]+x*.96+y*.18,c[1]+y*.98-x*.18,0],.2,'oct');}a('oct',0xffffff,c[0],c[1],0,.9,1.3,.9);a.G=0},ptSide(22,5.6,11,.8,1.4,.4))}};
 /* ---------- barra della corsa ---------- */
 /* tacche dei tre scontri sulla barra del percorso: mini boss, inseguimento (piene quando sono battuti) e boss del pianeta in fondo */
 let ptMk=null,ptMg=null;

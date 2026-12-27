@@ -9,7 +9,8 @@ PALS=dict(
  R=dict(rust=0x8a3a1a,rustL=0xa04a22,oxide=0x5a2a12,iron=0x3b302b,dark=0x1c1512,amber=0xe6a022,amberF=0xb8701e,conc=0x7a5640,concD=0x4e3424,brick=0x7a3424,sand=0x8e562e,sandL=0x9e6236,sandD=0x6c3e20,cloth=0xc8a070,glow=0xb49aff,glowA=0xffc83d),
  M=dict(sn=0xf2f8fc,snb=0xd2e4f0,sns=0xa9c4da,il=0xb6e2f6,ic=0x86bfe4,im=0x5a94c8,id=0x34679e,ik=0x1c3e6e,stl=0x7e7e86,st=0x66666e,stm=0x50505a,std=0x3a3a44,gr=0x1a1e2c,glow=0x9a86ff),
  P=dict(lfd=0x0e2a10,lf1=0x1f5a18,lf2=0x2f7a22,lf3=0x3c9a2a,mos=0x4a6a30,mosd=0x2a3a20,tr=0x5a3a1a,trd=0x3a2412,trl=0x7a5a3a,st=0x8a8a84,pk=0xff3cac,wh=0xe8dcb8,org=0xc8782a,orgd=0x8a4a1a,dark=0x140e08,glow=0xcfe6ff),
- F=dict(bs=0x2a1f1c,bsd=0x150d0b,bsl=0x4a3a3a,ash=0x5e4a44,cr=0x3a0c06,crl=0x7a2a10,bn=0x9a8a7a,bnd=0x5a4a40,glow=0xffb000,glow2=0xff6a00,glow3=0xfff07a),
+ # Favilla: citta' spenta e fredda (viola grigi di GHOSTPAL, marcatore alfa 0.25) contro il suolo che brucia
+ F=dict(bs=0x3a355c,bsd=0x15122a,bsl=0x5a5488,ash=0x5e4a44,cr=0x3a0c06,crl=0xa84a14,bn=0xc4bdf0,bnd=0x7d75b8,glow=0xffb000,glow2=0xff6a00,glow3=0xfff07a),
  N=dict(st=0xe6dce6,stm=0xb4a4ba,std=0x5a4a68,gold=0xe8a84a,goldd=0x8a4f28,ink=0x1a1020,glowS=0xfff0d8,glowI=0xff6a1a,glowD=0x7a2408,glowL=0xffc23a,glowK=0x0a0408,glowF1=0xc83a0a,glowF2=0xff6a14,glowF3=0xffb02a,glowF4=0xfff0c0),
  Z=dict(felt=0x3aa05c,feltD=0x1c4a32,wood=0x8a4f28,woodD=0x55301c,woodK=0x2e1810,brass=0xffc83d,cop=0xc07a3c,cream=0xfff6e6,sand=0xffe0a0,coral=0xff6a3d,wine=0x8a2e5a,pink=0xff7ac0,ink=0x140a07,teal=0x2a8a9a,glowP=0xff7ac0,glowA=0xffc83d),
  H=dict(rust=0x8a4424,rustD=0x4a2414,iron=0x4c5563,ironD=0x1b2029,gold=0xd99a1a,ice=0xd8dde3,iceD=0x8aa4c8,gree=0x4a8a1a,greeD=0x24480e,bas=0x4a566e,basD=0x252c3a,cream=0xe6dccf,glowO=0xff6a00,glowY=0xffc040,glowG=0x9ae62a,glowV=0x6a78ff),
@@ -138,6 +139,7 @@ class W(Org):
         return o
     def tri(s):return sum(len(v[3])//3 for v in s.out.values())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mondi_modelli.py')).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mondi_scene.py')).read())
 if __name__=='__main__':
     want=sys.argv[1:];D=os.path.dirname(os.path.abspath(__file__));cache=os.path.join(D,'mondi.json');old=json.load(open(cache)) if os.path.exists(cache) else {}
     for n,(pal,fn) in MODELS.items():
