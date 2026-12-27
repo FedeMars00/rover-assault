@@ -4,6 +4,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 
 ## Sospensioni, 7.1.0 (27 dicembre 2026, richiesta utente)
 - `rigPods` in game.js: ogni cingolo sterza, si alza e si schiaccia per conto suo (`SU`, `p.yw`, `p.sp`), con stelo e molla ambra a istanze (`R.sus`). La scocca rolla verso l'esterno quando ci si sposta.
+- **7.2.2 (richiesta ripetuta: si devono vedere di piu'):** cingoli davanti piu' larghi e avanti (`p.bx` .74 contro .61), cosi' da dietro se ne vedono quattro; ognuno prende buche per conto suo (`p.bt`); di lato la scocca parte prima e i cingoli la seguono, dietro in ritardo (`p.lx`/`p.lv`), poi dondolano; quello interno alla curva si stacca da terra. Solo grafica: lo scafo che prende i colpi (`RVX`) non cambia. Prova con la camera vera: `tools/rev/sterzo_gioco.py out.jpg rover pianeta`.
 
 ## I sei rover sono personaggi, 6.4.0 (27 dicembre 2026, richiesta utente: "come in Isaac"; PREVALE SU TUTTO CIO' CHE SEGUE)
 - Nessuno e' piu' forte: cambia il modo di giocare. Si scelgono nell'hangar o con le frecce della home (`rkHub`), si sbloccano con traguardi particolari, meta' bravura e meta' scoperta. MAI comprati, MAI potenziati (provato e scartato lo stesso giorno). Dati in `RV` (`src/src_base.js`).

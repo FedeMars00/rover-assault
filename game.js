@@ -847,7 +847,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='7.2.1';
+const VERSION='7.2.2';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -2043,7 +2043,7 @@ const RVB=16;/* maglie per cingolo */
  R.pad=new THREE.Group();R.pad.visible=false;
  R.shield=new THREE.Mesh(GEO.ico,new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending,wireframe:true}));R.shield.scale.setScalar(2.2);R.shield.position.y=.7;R.shield.visible=false;g.add(R.shield);
  /* quattro cingoli: gruppo che si alza e si piega (b), pezzi fissi (f, dietro girati di mezzo giro), ruote */
- for(const z of[-1,1])for(const s of[-1,1]){const b=new THREE.Group(),f=new THREE.Group();b.position.set(s*.6,.435,z*.42);if(z>0)f.rotation.y=Math.PI;b.add(f);g.add(b);const w=[-.2,.2].map(q=>{const h=new THREE.Group();h.position.set(0,-.29,q);b.add(h);return h}),t=new THREE.Group();b.add(t);R.pods.push({b,f,w,t,s,z,y:0,v:0,yw:0,wv:0,sp:0,ph:Math.random()*6});b.rotation.order='YZX'}
+ for(const z of[-1,1])for(const s of[-1,1]){const b=new THREE.Group(),f=new THREE.Group();b.position.set(s*(z<0?.74:.61),.435,z<0?-.52:.43);/* 7.2.2: davanti piu' larghi e piu' avanti, cosi' da dietro se ne vedono quattro */if(z>0)f.rotation.y=Math.PI;b.add(f);g.add(b);const w=[-.2,.2].map(q=>{const h=new THREE.Group();h.position.set(0,-.29,q);b.add(h);return h}),t=new THREE.Group();b.add(t);R.pods.push({b,f,w,t,s,z,bx:z<0?.74:.61,y:0,v:0,yw:0,wv:0,sp:0,lx:0,lv:0,bt:.4+Math.random(),ph:Math.random()*6});b.rotation.order='YZX'}
  /* quattro ammortizzatori: stelo e molla ambra (due mesh a istanze) */
  {const rs=[];for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.066,.026,4,8));t.rotation.x=Math.PI/2;t.position.y=-.42+i*.168;t.updateMatrix();rs.push(t)}const mk=(ge,m)=>{const q=new THREE.InstancedMesh(ge,m,4);q.frustumCulled=false;q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);const m4=new THREE.Matrix4();for(let i=0;i<4;i++)q.setMatrixAt(i,m4);g.add(q);return q};R.sus=[mk(new THREE.CylinderGeometry(.026,.036,1,6),MS(0x4c5563)),mk(mergeGeos(rs),MS(0xffb000))]}
  /* nastri: una sola InstancedMesh per tutti e quattro (maglia = piastra + dente), matrici scritte a mano */
@@ -2111,16 +2111,19 @@ const SU={a:new THREE.Vector3(),b:new THREE.Vector3(),d:new THREE.Vector3(),u:ne
 function rigPods(dt,k,dL,dR){const P0=R.path,N=P0.N,Q=P0.t,M=R.belt.instanceMatrix.array,rl=R.roll.x;R.off[0]=((R.off[0]+dL)%P0.L+P0.L)%P0.L;R.off[1]=((R.off[1]+dR)%P0.L+P0.L)%P0.L;let o=0;
  /* 7.1.0 (richiesta utente: si deve vedere che sono quattro cingoli separati, con le sospensioni). Davanti girano verso dove si sterza, dietro in controfase; quelli esterni
     alla curva prendono il peso e si allargano, quelli interni si alleggeriscono e si staccano appena; ognuno torna a posto con la sua molla, un attimo dopo l'altro */
- const st=clamp(R.vx*.055,-.62,.62);
- for(let i=0;i<4;i++){const p=R.pods[i],air=R.y>.05?-.06:0,ld=rl*-p.s*5.2/* >0 = lato esterno alla curva, caricato */,tg=air+k*(.016*Math.sin(T*(17+i*2.3)+p.ph)+.012*Math.sin(T*31+p.ph*2))-R.pitch.x*p.z*.25+(ld<0?-ld*.085:0)+R.rev*.01*Math.sin(T*60+i);p.v+=((tg-p.y)*300-p.v*15)*dt;p.y+=p.v*dt;
-  const yk=p.z<0?-1:.5;p.wv+=((st*yk-p.yw)*(p.z<0?260:150)-p.wv*(p.z<0?17:11))*dt;p.yw+=p.wv*dt;const la=clamp(ld*.13*p.s+p.wv*.012,-.26,.26);p.sp=damp(p.sp,Math.max(0,ld)*.075-Math.max(0,-ld)*.02,12,dt);
-  const rx=clamp(p.v*.14*p.z+R.pitch.x*.6,-.26,.26),b=p.b;b.position.x=p.s*(.6+p.sp);b.position.y=.435+p.y;b.rotation.set(rx,p.yw,la);const d=p.s<0?dL:dR;p.w[0].rotation.x-=d/.12;p.w[1].rotation.x-=d/.12;p.t.rotation.x-=d/.13;
+ const st=clamp(R.vx*.06,-.72,.72),mv=k>.2&&R.y<.05;
+ for(let i=0;i<4;i++){const p=R.pods[i],air=R.y>.05?-.06:0,ld=rl*-p.s*5.2/* >0 = lato esterno alla curva, caricato */,tg=air+k*(.016*Math.sin(T*(17+i*2.3)+p.ph)+.012*Math.sin(T*31+p.ph*2))-R.pitch.x*p.z*.25+(ld<0?-ld*.2:-ld*.03)+R.rev*.01*Math.sin(T*60+i);/* 7.2.2 (richiesta utente: animati meglio, si deve vedere che sono quattro): ogni tanto UN cingolo solo prende una buca; di lato la scocca parte prima e i cingoli la seguono, davanti subito e dietro in ritardo, poi dondolano */
+  p.bt-=dt;if(p.bt<=0){p.bt=.35+Math.random()*1.3;if(mv)p.v+=.75+Math.random()*.7}
+  p.v+=((tg-p.y)*260-p.v*11)*dt;p.y=Math.max(-.07,p.y+p.v*dt);
+  p.lv+=((clamp(-R.vx*(p.z<0?.006:.016),-.2,.2)-p.lx)*(p.z<0?300:150)-p.lv*(p.z<0?16:9))*dt;p.lx+=p.lv*dt;
+  const yk=p.z<0?-1:.62;p.wv+=((st*yk-p.yw)*(p.z<0?260:150)-p.wv*(p.z<0?17:11))*dt;p.yw+=p.wv*dt;const la=clamp(ld*.16*p.s+p.wv*.012+p.lx*.6,-.34,.34);p.sp=damp(p.sp,Math.max(0,ld)*.1-Math.max(0,-ld)*.02,12,dt);
+  const rx=clamp(p.v*.14*p.z+R.pitch.x*.6,-.26,.26),b=p.b;b.position.x=p.s*(p.bx+p.sp)+p.lx;b.position.y=.435+p.y;b.rotation.set(rx,p.yw,la);const d=p.s<0?dL:dR;p.w[0].rotation.x-=d/.12;p.w[1].rotation.x-=d/.12;p.t.rotation.x-=d/.13;
   const cr=Math.cos(rx),sr=Math.sin(rx),X=b.position.x,Y=b.position.y,Z=b.position.z,of=R.off[p.s<0?0:1]/P0.L*N+p.ph,cy=Math.cos(p.yw),sy=Math.sin(p.yw),cz=Math.cos(la),sz=Math.sin(la);/* Ry*Rz: colonne (cy*cz,sz,-sy*cz) (-cy*sz,cz,sy*sz) (sy,0,cy) */
   const ax=cy*cz,az=-sy*cz,bx=-cy*sz,bz=sy*sz;
   for(let j=0;j<RVB;j++){let u=(j*N/RVB+of)%N;const a=u|0,b1=(a+1)%N,f=u-a,y=Q[a*3]+(Q[b1*3]-Q[a*3])*f,z=Q[a*3+1]+(Q[b1*3+1]-Q[a*3+1])*f;let A=Q[a*3+2],e=Q[b1*3+2]-A;if(e>3)e-=6.2832;else if(e<-3)e+=6.2832;/* la maglia guarda in fuori: il giro va in senso antiorario visto con z a destra e y in alto */A=-(A+e*f)+rx;const c=Math.cos(A),s=Math.sin(A),py=y*cr-z*sr,pz=y*sr+z*cr;
    M[o]=ax;M[o+1]=sz;M[o+2]=az;M[o+3]=0;M[o+4]=bx*c+sy*s;M[o+5]=cz*c;M[o+6]=bz*c+cy*s;M[o+7]=0;M[o+8]=-bx*s+sy*c;M[o+9]=-cz*s;M[o+10]=-bz*s+cy*c;M[o+11]=0;M[o+12]=X+bx*py+sy*pz;M[o+13]=Y+cz*py;M[o+14]=Z+bz*py+cy*pz;M[o+15]=1;o+=16}
   /* ammortizzatore: dal fianco dello scafo alla spalla del cingolo; la molla si schiaccia e si allunga */
-  const S=R.sus,ca=Math.cos(rl),sa=Math.sin(rl),hx=p.s*.3,hy=.93;SU.a.set(hx*ca-hy*sa+R.ch.position.x,hx*sa+hy*ca+R.ch.position.y,p.z*.3);SU.b.set(X-p.s*.1,Y+.2,p.z*.44);SU.d.subVectors(SU.b,SU.a);const L=SU.d.length();SU.o.position.copy(SU.a).addScaledVector(SU.d,.5);SU.o.quaternion.setFromUnitVectors(SU.u,SU.d.multiplyScalar(1/L));SU.o.scale.set(1,L,1);SU.o.updateMatrix();S[0].setMatrixAt(i,SU.o.matrix);SU.o.scale.set(1,L*.72,1);SU.o.updateMatrix();S[1].setMatrixAt(i,SU.o.matrix)}
+  const S=R.sus,ca=Math.cos(rl),sa=Math.sin(rl),hx=p.s*.3,hy=.93;SU.a.set(hx*ca-hy*sa+R.ch.position.x,hx*sa+hy*ca+R.ch.position.y,p.z*.3);SU.b.set(X-p.s*.1,Y+.2,Z);SU.d.subVectors(SU.b,SU.a);const L=SU.d.length();SU.o.position.copy(SU.a).addScaledVector(SU.d,.5);SU.o.quaternion.setFromUnitVectors(SU.u,SU.d.multiplyScalar(1/L));SU.o.scale.set(1,L,1);SU.o.updateMatrix();S[0].setMatrixAt(i,SU.o.matrix);SU.o.scale.set(1,L*.72,1);SU.o.updateMatrix();S[1].setMatrixAt(i,SU.o.matrix)}
  R.sus[0].instanceMatrix.needsUpdate=R.sus[1].instanceMatrix.needsUpdate=true;
  R.belt.instanceMatrix.needsUpdate=true}
 /* occhi: seguono la sterzata, ogni tanto si guardano intorno, sbattono di rado, si stringono quando lo colpiscono */
@@ -2131,7 +2134,7 @@ function rigRobot(dt,drive){
  const dL=sp*dt+R.vx*dt*.35+R.rev*dt*7,dR=sp*dt-R.vx*dt*.35+R.rev*dt*7;
  const k=clamp(sp/8,0,1.2);
  R.ch.position.y=Math.sin(T*26)*.012*k+Math.abs(Math.sin(T*13))*.012*k+R.rev*.012*Math.sin(T*70);
- /* 7.1.0: la scocca pende verso l'esterno della curva e, raddrizzando, dondola appena */spr(R.roll,clamp(R.vx*.024,-.17,.17),105,8.5,dt);R.ch.rotation.z=R.roll.x;R.ch.position.x=-R.roll.x*.28;R.ch.position.y-=Math.abs(R.roll.x)*.2;
+ /* 7.1.0: la scocca pende verso l'esterno della curva e, raddrizzando, dondola appena */spr(R.roll,clamp(R.vx*.026,-.2,.2),105,7.5,dt);R.ch.rotation.z=R.roll.x;R.ch.position.x=-R.roll.x*.28;R.ch.position.y-=Math.abs(R.roll.x)*.2;
  const acc=(sp-R.lastS)/Math.max(dt,1e-4);R.lastS=sp;
  spr(R.pitch,clamp(-acc*.006,-.12,.12)+R.rc.x*.05,120,12,dt);R.ch.rotation.x=R.pitch.x;
  R.ry=damp(R.ry,clamp(-R.vx*.03,-.32,.32),10,dt);
