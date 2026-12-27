@@ -86,8 +86,9 @@ const RVA={
    op+=((used?0:inv>0?1.35:1)-op)*Math.min(1,dt*7);up.rotation.x=-1.2*op;lo.rotation.x=Math.PI+1.15*op;sp+=((used?.05:inv>0?5:.7)-sp)*Math.min(1,dt*3);an+=dt*sp;ra.rotation.set(.35,an,.2);rb.rotation.set(an*1.3,.5,1.2);
    orb.rotation.y=used?0:Math.sin(T*.7)*.5+(inv>0?Math.sin(T*9)*.2:0);orb.rotation.x=used?0:Math.sin(T*.43)*.25;up.rotation.y=orb.rotation.y;lo.rotation.y=-orb.rotation.y;if(!used&&Math.random()<dt*(inv>0?20:1.6))rvEmit(orb,inv>0?0xd8fff0:0xffd9a0,.6,1,.05)}}
 };
+let rvVw='';/* armatura solo guardata nell'hangar (rkView) */
 function applyLook(){
- const id=RVP[SV.worn]?SV.worn:'telaio',a=ARMORS[id];if(!R.lk||R.lk.id!==id)rvBuild(id);
+ const w=state==='menu'&&rvVw||SV.worn,id=RVP[w]?w:'telaio',a=ARMORS[id];if(!R.lk||R.lk.id!==id)rvBuild(id);
  R.mB.color.setHex(RVP[id][0]);R.mA.color.setHex(RVP[id][7]);R.m.color.setScalar(HNG.on?1:HERO.bodyK);if(HNG.on)hgEnv(true);
  turn.userData.ring.material.color.setHex(id==='telaio'?0x37e0ff:a.glow);
 }

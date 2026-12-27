@@ -30,7 +30,7 @@ Qui solo regole, flusso e indice. Il dettaglio sta in `docs/`: PRIMA di modifica
 | Zarko: bancone, trattativa, casino', battute, sfuriata | `docs/mercante.md` |
 | Storia: ogni testo narrativo, inizio e finale, chi e' chi | `docs/storia.md` |
 | **Inizio di una chat nuova: domande aperte, cose da verificare** | `docs/in-sospeso.md` |
-| Idee approvate ma rimandate (corsa unica, corsa del giorno) | `docs/idee.md` |
+| Idee rimandate | `docs/idee.md` |
 | Musica, volumi dei brani, suoni della home | `docs/audio.md` |
 | Anteprima dei link, cache su GitHub Pages | `docs/pubblicazione-web.md` |
 | App per iPhone (Capacitor), ponte nativo, contesto grafico perso, informativa privacy | `docs/ios.md` |
@@ -38,7 +38,7 @@ Qui solo regole, flusso e indice. Il dettaglio sta in `docs/`: PRIMA di modifica
 | Tutorial, scelte per il pubblico casual (codici A1..L6), storico | `docs/revisione-giudici.md` |
 
 ## Roguelite (dalla 2.0.0, leggere prima `docs/roguelite.md`)
-Il gioco e' un roguelite: corse in tre atti (5.0.0: mini boss, inseguimento, boss del pianeta), 9-10 tappe, oggetti, nuclei e sblocchi. `docs/roguelite.md` prevale su TUTTI gli altri file dove si contraddicono (munizioni, armi comprate da Zarko, armature, partenza avanzata, incasso delle monete, seconda possibilita', giri infiniti).
+Il gioco e' un roguelite: CORSA UNICA di pianeta in pianeta (7.0.0), ogni pianeta in tre atti (mini boss, inseguimento, boss), 9-10 tappe, oggetti, nuclei e sblocchi. `docs/roguelite.md` prevale su TUTTI gli altri file dove si contraddicono (munizioni, armi comprate da Zarko, armature, partenza avanzata, incasso delle monete, seconda possibilita', giri infiniti).
 
 Nomi (25 dicembre 2026): Ferrox=Robigo, Nivalis=Manes, Viridia=Persona, Pyros=Favilla, Umbra=Augura, Vespera=Numen (maschile), sistema Cardo, nave di Zarko Astringuito, boss Divoraferro=Fameterna, Serafino di Cristallo=Candore, Strangoliana=Dilago, Caldera=Deriva. File e docs vecchi usano ancora i nomi di prima.
 
@@ -93,10 +93,11 @@ Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `gam
 | `src/src_guns.js` | Armi rifatte, effetti di sparo, Gelo |
 | `src/src_read.js` | 5.6.0: leggibilita': segni a terra, chi spara, stati sul rover, coda dei messaggi |
 | `src/src_depart.js` | Razzi |
+| `src/src_full.js` | Corsa unica |
 | `src/src_models.js`, `src/src_worlds.js` | Da `tools/blender/armi.py` e `mondi.py` |
 | `src/src_lang.js` | Versione inglese di dati e battute di Zarko (`LGEN`), `applyLang`, `setLang` |
 
-`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `FL` (colpi e bivi), `GN` (armi rifatte), `RD` (leggibilita'), `RU` (ruggine), `ZR` (modello di Zarko), `WM` (paesaggi), `MD` (modelli), `DP` (decollo), `CD` (Deriva), `DL` (Dilago), `CN` (Candore), `NM` (Numen) `CS` (casino'), `CP` (completamento), `RB` `RM` (rover), `ED` (bordi). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
+`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `FL` (colpi e bivi), `GN` (armi rifatte), `RD` (leggibilita'), `RU` (ruggine), `ZR` (modello di Zarko), `WM` (paesaggi), `MD` (modelli), `DP` (decollo), `FR` (corsa unica), `CD` (Deriva), `DL` (Dilago), `CN` (Candore), `NM` (Numen) `CS` (casino'), `CP` (completamento), `RB` `RM` (rover), `ED` (bordi). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
 
 **Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
 
@@ -115,11 +116,12 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Musica SENZA melodia principale in tutto il gioco: partiture soliste e strumenti cancellati il 25 dicembre 2026, non riscriverli in nessuna forma (controllo: `python3 tools/rev/nolead.py`, prima di ogni rilascio); dalla 3.14.2, sui pianeti e nei boss (non base e Zarko), niente arpeggi o campanelle che cambiano nota: sopra al basso solo accordi interi o una nota ferma (`docs/audio.md`); arena di Umbra senza musica (`VS_MUSIC=false`).
 - Boss: ingresso unico e cinematografico, mosse animate e danno uguale a cio' che si vede; Deriva mai drago, demone o corna, Dilago mai animale.
 - Riferimenti (Evangelion, Dune, ecc.) solo come atmosfera, mai elementi riconoscibili.
-- Boss del pianeta solo in fondo; ascesa solo tornando su un pianeta completato (5.0.0). Battuto il boss la corsa finisce: solo pianeta successivo o hangar, mai continuare o rigiocare da li' (3.14.1).
+- Boss del pianeta solo in fondo; ascesa solo su un pianeta completato. Battuto il boss si vola al pianeta dopo con tutto addosso, senza tornare a casa; hangar solo per la pausa; nuclei spendibili solo a corsa finita (7.0.0).
+- Rover = personaggi: nessuno piu' forte, si sbloccano con traguardi particolari, mai comprati ne' potenziati (6.4.0).
 - Patto oscuro piu' probabile quanto meno ci si fa colpire, santuario celeste quante piu' tappe si ripuliscono senza far passare nemici (3.15.0). Oggetti nuovi: devono cambiare il modo di giocare, non i numeri, e partire da un gesto del giocatore invece che da un timer; possono cambiare i comandi; il prezzo si deve sentire (circa un quarto della vita massima).
 - La X non e' mai obbligatoria per uscire; l'ingresso del primo boss della corsa e dell'asceso non si salta; col boss battuto il rover non spara.
 - Nove armi: le dieci tolte nella 5.5.0 non tornano. Mai corsie disegnate.
-- Mai due armi insieme, mai tre oggetti gratuiti o tre armi in armeria tra cui scegliere (massimo due), dopo il bivio l'altra strada non si specchia e non si ricongiunge, nube tra i pianeti senza scritte e non saltabile (3.12.0).
+- Mai due armi insieme; oggetti e armi: sempre UNO, prendere o lasciare, scelta tra due solo nel patto oscuro, Zarko un solo pezzo forte (7.0.0); dopo il bivio l'altra strada non si specchia e non si ricongiunge.
 - Livelli scritti sempre `Lv.X`; pubblico casual, un solo pollice, sessioni da 3-5 minuti.
 
 ## Trappole tecniche comuni
@@ -135,7 +137,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Hook di debug in `window.__cg`. Tra i più utili:
   - `setPl(i)`, `giveAll(L)`, `sel`, `god`, `jump('arena'|'shop')`, `bossNow()`, `bossHp(f)`, `setCyc(n)`;
   - `spawn(t, x, z)`, `dps(id, L, n, sec)`, `freeze(v)`.
-- Per i ritocchi numerici basta `node --check`. Fare screenshot (Playwright con Chrome swiftshader) solo per i cambi visivi, e solo sul pianeta interessato.
+- Ritocchi numerici: basta `node --check`; screenshot solo per la vista.
 
 ## Nuova sessione
 - Script di prova: tutti in `tools/` del repo. All'inizio di una sessione nuova copiarli dove li cercano (`/home/claude/tools`) e installare le dipendenze:
@@ -148,6 +150,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `bash tools/artifact.sh`, poi `index.html`, `game.js`, `es.js`, `audio.js` (e `three.min.js`, `sw.js` se cambiati) da `/home/claude/art` (5 pianeti aperti SOLO li', scelta utente; repo senza `DEV_*`). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 27 DICEMBRE 2026: versione 6.3.0 (three.js 188, 64 colori) su `main` e nell'artifact; la corsa unica 4.0.0 sta nel ramo `corsa-unica`. Prossimi lavori e documento di design: `docs/in-sospeso.md`.
+- STATO AL 27 DICEMBRE 2026: versione 7.0.0 su `main` e nell'artifact. Prossimi lavori e design: `docs/in-sospeso.md`.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).

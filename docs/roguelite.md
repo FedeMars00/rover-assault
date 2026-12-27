@@ -2,6 +2,18 @@
 
 Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dicembre 2026): questo file prevale sugli altri di `docs/` quando si contraddicono.
 
+## CORSA UNICA, 7.0.0 (27 dicembre 2026, richieste utente a voce; PREVALE SU TUTTO CIO' CHE SEGUE)
+Codice in `src/src_full.js` (blocco `FR`).
+- **Regole confermate dall'utente:** si parte da un pianeta sbloccato qualunque e, battuto il boss, si vola al pianeta dopo SENZA tornare all'hangar, fino a Numen; arma col suo livello, oggetti, trasformazioni ed essenze restano; chi arriva da lontano trova nemici molto piu' forti; l'hangar serve solo per la pausa; i nuclei si spendono solo a corsa finita, e a quel punto l'hangar propone subito cosa comprare.
+- **Passaggio** (`rgWin` -> `frGo(nx)`): toglie da `run` cio' che descrive la strada fatta (`FROFF`), `run.leg`+1, vita piena (idea di Claude), tappe nuove (`ptNew`) e punto di ripresa `SV.rs` GIA' sul pianeta nuovo (si puo' chiudere il gioco durante il volo). Poi decollo (`depGo`) e volo; `gxWarpEnd` -> `startRun` riprende da `SV.rs`. `run.p0` = pianeta di partenza.
+- **La nube che toglieva tutto (3.12.0) non esce piu'**: `SV.kw` non si scrive piu', `gxNube` resta nel codice ma non parte.
+- **Difficolta'** (`frDiff`, da `calcDiff`): con `run.leg`>0 si parte gia' dal livello di fine pianeta, per `FRH` (vita) e `FRD` (danno), base per pianeta `FRP`. Il danno degli oggetti (`rgU`, `D.u`) segue solo in parte la vita dei nemici. Bot SK .8, tutto sbloccato, da Robigo: 8 corse intere su 30, 23-27 minuti. Partenze dirette (`RGH`, `RGDM`) un po' piu' morbide su Manes, Favilla e Augura perche' i premi sono la meta': col bot Manes 12/18, Augura 9/18 prima di un piccolo ritocco verso l'alto.
+- **Un oggetto solo** (come Isaac): premi, santuario, armeria, rover caduto: prendere o lasciare (`rgGift`, `rgWeapons`). Chi lascia un oggetto lo smonta: `rgScrap` essenze (idea di Claude, accettata). La scelta tra DUE resta solo nel patto oscuro. I bivi della strada e dell'arma restano.
+- **Zarko:** UN pezzo forte per sosta (l'arma se si ha solo il blaster, altrimenti un oggetto), il resto secondario: riparazione, chiave, scudo, overclock, pacco. Casino' sempre una sosta su cinque.
+- **Fine corsa:** un solo tasto, ALL'HANGAR. Nell'hangar (`frHome`, dentro `#arD`) rover nuovi con USA, fino a tre sblocchi alla portata, GIOCA. Il pianeta scelto torna quello di partenza.
+- **Oggetti addosso:** si vedono solo gli ultimi 7 (`RGV`) e le ultime 2 trasformazioni, senza ombra propria: a 35 oggetti i disegni passavano da 100 a 265, ora circa 180. I poteri valgono tutti.
+- Prove: `tools/rev/lunga.py N` (bot; `P0 RV UL GOD ONE SK`), `tools/rev/viaggio.py out.jpg` (volo vero, pausa e ripresa, bancone, fine corsa). Hook `__cg.frI`, `frSkip()`.
+
 ## Premi del Casino', 6.0.0
 Cinque oggetti con `cz:1` e peso 0 (`CZP` in `src/src_casino.js`): non escono mai in corsa, si vincono da Zarko croupier e se ne porta uno per corsa. `RG.cz` = la corsa ne ha almeno uno. `dado` e' ora un oggetto ATTIVO. Dettagli in `docs/mercante.md`.
 

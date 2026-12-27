@@ -55,7 +55,7 @@ function ptEnter(i,mode){const s=run.sg[i],first=mode==='first',pk=PT.k;if(first
  else if(s.k==='zarko'){runLen=0;phase='exit'}
  if(s.k==='strada'&&(first||mode==='cut'))ptSay(PL.name,wvName());
  if(run.md!=='normale'&&RGM[run.md]&&!TUT.on)setTimeout(()=>toast(run&&run.md==='duro'?$t('Tratto duro: nemici più forti, essenze +50%','Hard stretch: tougher enemies, essence +50%'):$t('Tratto calmo: nemici più deboli, essenze −15%','Calm stretch: weaker enemies, essence −15%'),run&&run.md==='duro'?'warn':'good'),1500);
- if(s.k==='boss'&&ptFinal())setTimeout(()=>toast(run&&run.asc?$t('È il finale: batti il boss asceso e la corsa è vinta','This is the finale: beat the ascended boss to win the run'):$t('È il finale: batti il boss e la corsa è vinta','This is the finale: beat the boss to win the run'),'warn'),700);
+ if(s.k==='boss'&&ptFinal()){const nx=frNext(),last=SV.planet===PLANETS.length-1,to=nx>=0?PLANETS[nx].name:PLANETS[SV.planet+1]&&PLANETS[SV.planet+1].name;setTimeout(()=>toast(last?$t('L’ultimo boss: battilo e la corsa è vinta','The last boss: beat it and the run is won','El último jefe: véncelo y ganas la partida'):$t(`Il boss del pianeta: battilo e si vola su ${to}`,`The planet boss: beat it and you fly to ${to}`,`El jefe del planeta: véncelo y volarás a ${to}`),'warn'),700)}
  if(first&&run.asc&&i===0)setTimeout(()=>toast($t('Corsa ascesa: i tre scontri sono più forti, e valgono di più','Ascended run: the three big fights are tougher, and worth more'),'warn'),2600);
  hud.sg=null;runCk()}
 function ptSay(a,b){if(state==='play')banner(a,b,1);else run.bnT=[a,b]}
@@ -291,11 +291,11 @@ function ptSecTick(dt){tS=7;PT.dimT=.55;if(SV.fx&&Math.random()<dt*16)SG.add({x:
  runLen=Math.max(runLen,PT.done?0:phaseT+1.3)}
 /* premio dopo mini-boss e zona segreta: nuclei e un oggetto (rgGift: uno o due proposti) */
 function ptNu(n){run.nu=(run.nu||0)+n;dmgNum(R.x,2.4,0,$t(`+${n} NUCLEI`,`+${n} CORES`,`+${n} NÚCLEOS`),0xff8ac8,'st');if(SND.ready)SND.unlock()}
-function ptPrize(kind,nu){if(nu)ptNu(run.asc&&kind!=='segreta'?Math.round(nu*1.5):nu);const ids=rgDraw(kind==='mini'||kind==='caccia'?2:rgFreeN());if(!ids.length)return;clearWorld();PT.dimT=1;rgGift({kind:'premio',k:kind==='segreta'?$t('TESORO DELLA ZONA SEGRETA','SECRET ZONE TREASURE'):kind==='tempesta'?$t('QUELLO CHE HA LASCIATO IL VENTO','WHAT THE WIND LEFT BEHIND'):kind==='caccia'?$t('TROFEO DI CACCIA','HUNTING TROPHY'):$t('BOTTINO DEL GUARDIANO','GUARDIAN LOOT'),ids,end:()=>{rgBack();runLen=phaseT+7;if(ptBig(kind)&&rsPlace())runLen=8.2}})}
+function ptPrize(kind,nu){if(nu)ptNu(run.asc&&kind!=='segreta'?Math.round(nu*1.5):nu);const ids=rgDraw(1);if(!ids.length)return;clearWorld();PT.dimT=1;rgGift({kind:'premio',k:kind==='segreta'?$t('TESORO DELLA ZONA SEGRETA','SECRET ZONE TREASURE'):kind==='tempesta'?$t('QUELLO CHE HA LASCIATO IL VENTO','WHAT THE WIND LEFT BEHIND'):kind==='caccia'?$t('TROFEO DI CACCIA','HUNTING TROPHY'):$t('BOTTINO DEL GUARDIANO','GUARDIAN LOOT'),ids,end:()=>{rgBack();runLen=phaseT+7;if(ptBig(kind)&&rsPlace())runLen=8.2}})}
 /* ---------- guardiano e inseguimento (5.0.0): finche' sono vivi non si passa. Dopo 45 s la preda si stanca e i colpi le fanno sempre piu' male, cosi' nessuno resta bloccato ---------- */
 function ptFoeTick(dt,s){if(GU.cr)guCorpseTick(dt);if(PT.foeOut>0){PT.foeOut-=dt;if(PT.foeOut<=0){if(s.k==='caccia')foChaseOn();else foMiniOn()}}
  if(s.k==='caccia')tS=PT.step>1?9:12.5+.3*cycle;else tS=PT.done?8:6.2;
- if(!PT.done){runLen=phaseT+20;if(PT.foe&&!foAlive()){PT.done=1;PT.pz=1.7;PT.dimT=1;AR.hz.length=0;for(const e of enemies)if(!e.dead&&!e.d.crate)killE(e,null);if(!RX.bh)rkFeat('nb',1)}}
+ if(!PT.done){runLen=phaseT+20;if(PT.foe&&!foAlive()){PT.done=1;PT.pz=1.7;PT.dimT=1;AR.hz.length=0;for(const e of enemies)if(!e.dead&&!e.d.crate)killE(e,null);}}
  if(PT.done&&PT.pz>0){PT.pz-=dt;runLen=phaseT+20;if(PT.pz<=0&&!evoQ.length){PT.pz=0;ptPrize(s.k,rint(8,11))}else if(PT.pz<=0)PT.pz=.2}}
 /* ---------- aree nuove: archi e oggetti propri, nello stesso sistema dei bordi ---------- */
 const ptLay=pl=>{const s=WV.src;return s?s.b!=null?s.b:WVAR[pl].indexOf(s):-1};

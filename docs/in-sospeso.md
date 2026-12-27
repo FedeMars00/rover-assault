@@ -1,4 +1,4 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 6.3.0)
+# Lavoro in sospeso (26 dicembre 2026, versione 7.0.0)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Boss rifatti (26 dicembre 2026)
@@ -20,6 +20,9 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 - L'utente vuole critiche oggettive e domande da studio spiegate in parole semplici.
 
 ## Domande aperte all'utente
+- Corsa unica 7.0.0 (`docs/roguelite.md`): i pianeti dopo sono abbastanza duri? 25 minuti di corsa intera vanno bene? Vita piena a ogni pianeta (idea di Claude)?
+- Rover 6.4.0 (`docs/rover-armature.md`): i traguardi di Rottamaia, Boreale, Simbionte e Meridiana sono idee di Claude. Lo scatto di Boreale col doppio tocco viene bene col pollice?
+- DA PENSARE INSIEME: cosa cambia in partita secondo il rover scelto.
 - Bordi 6.3.0 (`docs/mondi.md`): piacciono i luoghi nuovi (42 modelli, idee di Claude)? Da provare sul telefono: tempo di caricamento, qualche zona da rifare?
 - Zarko 5.7.0: la trattativa diverte o e' un perditempo? Pacco chiuso, e tolti sconto cliente, scanner e scorte: vanno bene?
 - Leggibilita' 5.6.0: colpi nemici tutti rossi, CORROSO tolto ed emblemi delle arene tolti sono scelte di Claude: vanno bene?

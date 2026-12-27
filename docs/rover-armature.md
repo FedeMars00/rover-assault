@@ -2,6 +2,24 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## I sei rover sono personaggi, 6.4.0 (27 dicembre 2026, richiesta utente: "come in Isaac"; PREVALE SU TUTTO CIO' CHE SEGUE)
+- Nessuno e' piu' forte: cambia il modo di giocare. Si scelgono nell'hangar o con le frecce della home (`rkHub`), si sbloccano con traguardi particolari, meta' bravura e meta' scoperta. MAI comprati, MAI potenziati (provato e scartato lo stesso giorno). Dati in `RV` (`src/src_base.js`).
+
+| Rover | Vita | Stile e potere | Traguardo |
+|---|---|---|---|
+| Di serie | 100 | Nessun potere, parte con un oggetto a caso (non nella prima corsa) | subito |
+| Rottamaia | 140 | Speronata (`rkRam`): va addosso, un terzo del danno, l'urto colpisce i vicini; spara il 15% piu' piano | boss di un pianeta con meno di 15 di vita |
+| Boreale | 85 | Doppio tocco = scatto, .55 s intoccabile, ricarica 2,6 s (`rsDash`, `R.ward` = lente e HUD). La parata automatica non c'e' piu' | tre tappe di fila senza colpi |
+| Simbionte | 80 | Ricresce, divora gli stati | tre oggetti Natura nella stessa corsa |
+| Meridiana | 75 | +4% danno per cella fino a 10, un colpo le spegne in un'esplosione | patto oscuro e poi il boss di quel pianeta |
+| Veglia | 70 | Sopravvive a un colpo mortale ogni due tappe | un pianeta intero senza colpi (idea dell'utente) |
+
+- Contatori: `run.hq` colpi sul pianeta, `run.nh` tappe pulite di fila, `run.pt` patto firmato (`rkStage`, `rkDown`). Le vecchie imprese `SV.ft` sono tolte. Chi aveva gia' sbloccato un rover lo tiene.
+- Completamento, voce `rv`: 5 rover da sbloccare + 6 corse intere da Robigo a Numen, una per rover (`SV.rw`) = 11.
+- Hangar: una schermata sola (`rkCards`): linguette, stile, traguardo, potere, vita, difetto, oggetto. Toccare un rover sbloccato lo mette in uso, uno chiuso si puo' solo guardare (`rvVw`). La storia sta dietro STORIA.
+- Bot su Robigo, 8 corse a testa: Simbionte 8, Rottamaia 7, Veglia 7, di serie 6, Meridiana 6, Boreale 5 (il bot non sa scattare).
+- RIMANDATO dall'utente: cose leggermente diverse in partita secondo il rover. Prove: `tools/rev/personaggi.py out.jpg`.
+
 ## Rover 11 e le cinque armature, 6.2.0 (27 dicembre 2026, richiesta utente: "obsoleti, rifacciamoli da zero"; prevale su tutto cio' che segue)
 - Modelli in Blender: `tools/blender/rover.py` (`python3 tools/blender/rover.py` -> `src/src_rover_m.js`, blocco `RM`). Montaggio e animazioni: `src/src_rover.js`, blocco `RB`. Colori per armatura in `RVP` (16 tinte), stessi pezzi di base per tutte.
 - Base: scafo a cuneo, testa col visore e due occhi, quattro cingoli triangolari indipendenti (`R.pods`, `rigPods`), nastri in una sola `InstancedMesh` (`R.belt`), sul retro due barre ciano accese = il numero 11, sempre visibili in corsa.

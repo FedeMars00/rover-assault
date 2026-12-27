@@ -47,4 +47,4 @@ function depCam(){const t=DP.t,{G,B,E:Z}=DPT,a=pbSm(.2,G,t),b=pbSm(B-.05,B+1.5,t
  camK=t<G?2.6:t<B?4:lerp(5,30,pbSm(0,1.4,t-B));return lerp(56,70,b)}
 const FXM=new V3();
 /* arrivo in quota: base del pianeta nuovo pronta sotto, poi si vola gia' in spinta */
-function depEnd(){for(const g of DP.j)R.g.remove(g);R.g.rotation.x=R.g.rotation.z=0;DP.on=DP.fl=DP.w=0;rim.intensity=DP.ri;const nx=DP.nx,t0=performance.now();runEnd();SV.planet=nx;save();toMenu();mNav('pl',true);gxFocus(nx,1);gxLaunch(1);PP.fade=0;DP.ms=performance.now()-t0}
+function depEnd(){for(const g of DP.j)R.g.remove(g);R.g.rotation.x=R.g.rotation.z=0;DP.on=DP.fl=DP.w=0;rim.intensity=DP.ri;const nx=DP.nx,t0=performance.now();/* 7.0.0: la corsa e' in SV.rs, gia' pronta sul pianeta nuovo */run=null;SV.planet=nx;save();toMenu();mNav('pl',true);gxFocus(nx,1);gxLaunch(1);PP.fade=0;DP.ms=performance.now()-t0}

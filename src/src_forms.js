@@ -26,7 +26,7 @@ function rfSync(){for(const f in RGF){RF.n[f]=0;RF.on[f]=0}if(!run){rfLook();ret
  for(const id of run.it||[])if(RGI[id])RF.n[RGI[id].g]++;if(run.ac&&RGI[run.ac.id])RF.n[RGI[run.ac.id].g]++;
  run.tf=(run.tf||[]).filter(f=>RGF[f]);for(const f in RGF)if(RF.n[f]>=3&&!run.tf.includes(f)){run.tf.push(f);rfNew(f)}
  for(const f of run.tf)RF.on[f]=1;rfLook()}
-function rfNew(f){const F=RGF[f];SV.tfd=SV.tfd||{};SV.tfd[f]=1;if(f==='ombra'&&run.mh){const r=hp/maxHP();run.mh*=.5;hp=Math.max(1,maxHP()*r)}
+function rfNew(f){const F=RGF[f];SV.tfd=SV.tfd||{};SV.tfd[f]=1;if(f==='natura')rkRover('corteccia');if(f==='ombra'&&run.mh){const r=hp/maxHP();run.mh*=.5;hp=Math.max(1,maxHP()*r)}
  setTimeout(()=>{if(!run||state==='menu'||state==='over')return;const c=ui('stCard');c.style.setProperty('--c',hex(F.c));c.innerHTML=rgIcon(F.ic)+`<div><small>${$t('TRASFORMAZIONE','TRANSFORMATION')} · ${rgT(F.n)}</small><b>${rgT(F.tn)}</b><p>${rgT(F.td)}</p></div>`;
   c.hidden=false;retrig(c,'in');clearTimeout(c._t);c._t=setTimeout(()=>{c.hidden=true},3600);R.hop=1;fx.ring(R.x,.06,0,F.c,5,.7);fx.ring(R.x,.06,0,0xffffff,3,.45);SG.flash(R.x,1,0,F.c,4,.5);flashScreen(hex(F.c),.4,.5);SND.unlock();HAPT.play([20,40,30],1)},650)}
 /* quanti oggetti della famiglia avresti prendendo questo: riga sulla scheda di scelta */
@@ -65,7 +65,7 @@ const RFD={
  ombra(g){const d=ZM(0x140a07,.8),v=ZG(0x6a7aff);for(let i=0;i<7;i++){const a=i*.8976,x=Math.sin(a)*1.45,z=Math.cos(a)*1.45;const s=P('oct',d,.24,.9+.24*(i%2),.24,x,1.1,z,g);s.rotation.set(Math.cos(a)*.35,0,-Math.sin(a)*.35);P('oct',v,.1,.44,.1,x*1.09,1.1,z*1.09,g)}}
 };
 const RFP={natura:'g',giochi:'g',tempesta:'g',astri:'g',macchine:'ch',luce:'ch',ombra:'g'};
-function rfLook(){const on=state!=='menu'&&state!=='warp'&&!!run;for(const f in RFD){const h=on&&RF.on[f]===1;let g=RF.look[f];if(!g){if(!h)continue;g=RF.look[f]=new THREE.Group();RFD[f](g);castAll(g);(R[RFP[f]]||R.g).add(g);btReg(g)}g.visible=h}}
+function rfLook(){const on=state!=='menu'&&state!=='warp'&&!!run,V=run&&run.tf?run.tf.slice(-2):[];/* al massimo due trasformazioni addosso: i poteri restano tutti */for(const f in RFD){const h=on&&RF.on[f]===1&&V.includes(f);let g=RF.look[f];if(!g){if(!h)continue;g=RF.look[f]=new THREE.Group();RFD[f](g);castAll(g);(R[RFP[f]]||R.g).add(g);btReg(g)}g.visible=h}}
 /* elenco nella Raccolta */
 function rfCatalog(){const f=SV.tfd||{},K=Object.keys(RGF);return `<p class="cth">${$t('TRASFORMAZIONI','TRANSFORMATIONS')} <em>${K.filter(k=>f[k]).length}/${K.length}</em></p><p class="mhint">${$t('Tre oggetti della stessa famiglia nella stessa corsa trasformano il rover','Three items of the same family in one run transform the rover')}</p>`+
  K.map(k=>{const F=RGF[k],ok=f[k];return `<div class="wr px${ok?'':' lk'}" style="--ic:${hex(F.c)}"><span class="ic">${rgIcon(F.ic)}</span><div><b>${ok?rgT(F.tn):'???'}</b><small>${ok?rgT(F.td):$t(`3 oggetti ${rgT(F.n)}`,`3 ${rgT(F.n)} items`,`3 objetos ${rgT(F.n)}`)}</small></div><span class="ctg">${rgT(F.n)}</span></div>`}).join('')}

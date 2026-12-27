@@ -11,7 +11,7 @@ const CPW=[
  {k:'w10',w:8,c:0xffd27a,go:'ar',n:['Armi portate al Lv.10','Weapons taken to Lv.10','Armas llevadas al Lv.10']},
  {k:'ul',w:8,c:0xff8ae0,go:'ar',n:['Sblocchi coi nuclei','Core unlocks','Desbloqueos con núcleos']},
  {k:'zk',w:6,c:0xff9a2a,go:'ar',n:['Oggetti diversi comprati da Zarko','Different items bought from Zarko','Objetos distintos comprados a Zarko']},
- {k:'rv',w:4,c:0x8ab8ff,go:'ha',n:['Rover nell’hangar','Rovers in the hangar','Rovers en el hangar']},
+ {k:'rv',w:4,c:0x8ab8ff,go:'ha',n:['Rover e corse intere','Rovers and full runs','Rovers y partidas completas']},
  {k:'cz',w:4,c:0xffc83d,go:'ar',n:['Premi del Casinò','Casino prizes','Premios del Casino']},
 ];
 const CPZK=30;/* comprare TUTTI gli oggetti da Zarko vorrebbe dire centinaia di corse: ne bastano trenta diversi */
@@ -26,18 +26,18 @@ let cpAll=null;const cpIds=()=>cpAll||(cpAll=CPL.flatMap(bxList));
 function cpCats(){let st=0,dn=0;const B=cpIds();for(const id of B){const s=cpBx(id);st+=s;if(s===3)dn++}
  const W=WORDER.filter(k=>k!=='drone'),R0=AORDER.filter(k=>k!=='telaio'),cb=SV.cbd||{},U=Object.keys(RKU),zb=Object.keys(SV.zb).filter(k=>RGI[k]).length;
  const v={pl:[cpN(SV.imp,CPL),5],asc:[cpN(SV.ascW,CPL),5],bx:[dn,B.length,st/(B.length*3)],it:[rgFound(0)+rgFound(1),rgFound(2)],cb:[RGC.filter(c=>cb[c.a+'+'+c.b]).length,RGC.length],tf:[cpN(SV.tfd,Object.keys(RGF)),Object.keys(RGF).length],
-  w10:[cpN(SV.w10,W),W.length],ul:[U.filter(rkOpen).length,U.length],zk:[Math.min(CPZK,zb),CPZK],rv:[R0.filter(k=>SV.armors[k]!=null).length,R0.length],cz:[cpN(SV.cp,Object.keys(CZP)),5]};
+  w10:[cpN(SV.w10,W),W.length],ul:[U.filter(rkOpen).length,U.length],zk:[Math.min(CPZK,zb),CPZK],/* undici: cinque rover da sbloccare e sei corse intere, una per rover */rv:[R0.filter(k=>SV.armors[k]!=null).length+AORDER.filter(k=>SV.rw[k]).length,11],cz:[cpN(SV.cp,Object.keys(CZP)),5]};
  return CPW.map(c=>({c,n:v[c.k][0],t:v[c.k][1],f:v[c.k][2]!=null?v[c.k][2]:v[c.k][0]/v[c.k][1]}))}
 const cpSkill=()=>Object.keys(SV.br).filter(k=>SV.br[k]).length;
 function cpPct(L){let s=0,all=true;for(const q of L||cpCats()){s+=q.c.w*q.f;if(q.f<1)all=false}return (all?100:Math.min(99,Math.floor(s+1e-6)))+cpSkill()}
 /* bravura: chiamata quando il boss del pianeta cade (rkBoss) e a corsa vinta (rgWin) */
 function cpBr(k,t){if(SV.br[k])return;SV.br[k]=1;save();setTimeout(()=>{toast(t+' · +1%','good');SND.unlock()},2600)}
 function cpBoss(){if(RX.bh||!run)return;const p=SV.planet,n=BOSS[p].name;if(run.asc)cpBr('a'+p,$t(`${n} asceso senza farti colpire`,`Ascended ${n} without getting hit`,`${n} ascendido sin que te toquen`));else cpBr('b'+p,$t(`${n} senza farti colpire`,`${n} without getting hit`,`${n} sin que te toquen`))}
-function cpWin(){if(run&&!run.ht)cpBr('all',$t('Un pianeta intero senza farti colpire','A whole planet without getting hit','Un planeta entero sin que te toquen'))}
+function cpWin(){if(run&&!run.hq)cpBr('all',$t('Un pianeta intero senza farti colpire','A whole planet without getting hit','Un planeta entero sin que te toquen'))}
 /* traguardo piu' vicino: quello con la frazione piu' alta tra cose che si possono fare subito */
 function cpNext(){let b=null;const put=(f,t,go)=>{if(f<1&&(!b||f>b.f))b={f,t,go}};
  for(const id of cpIds()){const r=SV.bx[id];if(!r)continue;const q=bxInfo(id);if(r.k<q.k)put(r.k/q.k,`${$t('Scheda di','Dossier:','Ficha de')} ${q.name} ${r.k}/${q.k}`,'bx')}
- for(const id of AORDER){const V=RV[id];if(!V||!V.ft||SV.armors[id]!=null)continue;const v=Math.min(V.n,SV.ft[V.ft]||0);put(v/V.n*.98,`${rgT(V.t)} ${v}/${V.n}`,'ha')}
+ {const id=AORDER.find(k=>SV.armors[k]==null);if(id)put(.32,rgT(RV[id].t),'ha');else{const w=AORDER.find(k=>!SV.rw[k]);if(w)put(.4,$t(`Corsa intera con ${ARMORS[w].name}`,`Full run with ${ARMORS[w].name}`,`Partida completa con ${ARMORS[w].name}`),'pl')}}
  if(rkCan())put(.6,$t('Hai nuclei da spendere','You have cores to spend','Tienes núcleos para gastar'),'ar');
  const p=CPL.find(i=>!(SV.imp&&SV.imp[i]));if(p!=null)put(.35+.5*ptBest(p)/100,$t(`Batti ${BOSS[p].name} su ${PLANETS[p].name}`,`Beat ${BOSS[p].name} on ${PLANETS[p].name}`,`Vence a ${BOSS[p].name} en ${PLANETS[p].name}`),'pl');
  else{const a=CPL.find(i=>!(SV.ascW&&SV.ascW[i]));if(a!=null)put(.5,$t(`Batti ${BOSS[a].name} asceso`,`Beat ascended ${BOSS[a].name}`,`Vence a ${BOSS[a].name} ascendido`),'pl')}

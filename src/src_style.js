@@ -52,13 +52,14 @@ function gsAhead(){let b=null,v=0;for(const e of enemies)if(rxOk(e)&&e.z<-3&&e.z
  Agganci: rsFire (al posto dello sparo con carica), rsDmg (hitE, solo armi), rsPlay (rxPlay), rsKill (rxKill), rsTap/rsUp (tocchi), rsStage/rsPass/rsPlace (luoghi).
  RG.st = 1 se la corsa ha almeno uno stile: senza, il costo e' un confronto. */
 const RS={dn:-1e9,up:-1e9,ds:0,cd:0,still:0,sx:0,sc:0,gz:0,c:0,q:0,qt:0,cm:1,iv:.25,full:0,an:0,ax:0,af:0,sg:0,kl:0,ps:0,hT:0};
-const rsFit=id=>!RSNO.some(([a,b])=>a===id&&rgHas(b)||b===id&&rgHas(a));
+const rsHas=k=>rgHas(k)||k==='scatto'&&passive('brina');/* Boreale scatta gia' di suo */
+const rsFit=id=>!(id==='scatto'&&rsHas(id))&&!RSNO.some(([a,b])=>a===id&&rsHas(b)||b===id&&rsHas(a));
 function rsReset(){RS.ds=RS.cd=RS.still=RS.sc=RS.gz=RS.c=RS.q=RS.full=RS.an=RS.af=RS.sg=0;RS.cm=1;RS.sx=RS.ax=R.x}
 /* ---------- scatto ---------- */
-function rsTap(e){if(!RG.st||!rgHas('scatto')||state!=='play')return;const n=performance.now(),dbl=n-RS.dn<380&&RS.up>RS.dn&&RS.up-RS.dn<210;RS.dn=n;if(!dbl)return;RS.dn=-1e9;const b=canvas.getBoundingClientRect();rsDash(e.clientX<b.left+b.width/2?-1:1)}
+function rsTap(e){if(state!=='play'||!rsHas('scatto'))return;const n=performance.now(),dbl=n-RS.dn<380&&RS.up>RS.dn&&RS.up-RS.dn<210;RS.dn=n;if(!dbl)return;RS.dn=-1e9;const b=canvas.getBoundingClientRect();rsDash(e.clientX<b.left+b.width/2?-1:1)}
 const rsUp=()=>{RS.up=performance.now()};
-function rsDash(d){if(RS.cd>0||dying||AR.cin)return false;const x0=R.x;let x1=clamp(R.tx+d*3.2,-XMAX,XMAX);if(Math.abs(x1-x0)<1)x1=clamp(R.tx-d*3.2,-XMAX,XMAX);R.tx=x1;if(dragId!=null)srx=x1;RS.ds=.2;RS.cd=1;R.inv=Math.max(R.inv||0,.4);
- const a=Math.min(x0,x1)-.7,b=Math.max(x0,x1)+.7,u=rgU();for(const e of enemies)if(rxOk(e)&&e.z>-10&&e.z<2&&e.x>a-e.d.r&&e.x<b+e.d.r){fx.spark(e.x,e.y+.4,e.z,0x37e0ff,7,7);hitE(e,58*u,'@scatto')}
+function rsDash(d){const bo=!rgHas('scatto');/* Boreale: niente taglio, piu' lento a ricaricarsi */if((bo?(R.ward??1)<1:RS.cd>0)||dying||AR.cin)return false;if(bo)wardBreak();const x0=R.x;let x1=clamp(R.tx+d*3.2,-XMAX,XMAX);if(Math.abs(x1-x0)<1)x1=clamp(R.tx-d*3.2,-XMAX,XMAX);R.tx=x1;if(dragId!=null)srx=x1;RS.ds=.2;RS.cd=1;R.inv=Math.max(R.inv||0,bo?.55:.4);
+ const a=Math.min(x0,x1)-.7,b=Math.max(x0,x1)+.7,u=rgU();if(!bo)for(const e of enemies)if(rxOk(e)&&e.z>-10&&e.z<2&&e.x>a-e.d.r&&e.x<b+e.d.r){fx.spark(e.x,e.y+.4,e.z,0x37e0ff,7,7);hitE(e,58*u,'@scatto')}
  for(let i=eshots.length-1;i>=0;i--){const q=eshots[i];if(!q.lob&&q.z>-7&&q.z<1.5&&q.x>a&&q.x<b){fx.spark(q.x,q.y,q.z,0x37e0ff,3,3);put(q.k,q.m);eshots.splice(i,1)}}
  for(let i=0;i<3;i++)SG.beam(x0,.45+i*.4,-1-i*2.6,x1,.45+i*.4,-1-i*2.6,i?0x37e0ff:0xffffff,.3-i*.07,.24,1.1);fx.ring(x0,.06,0,0x37e0ff,2,.3);shake(.12);fovKick=2;SND.rg('lance');HAPT.play([14],1);
  if(rgHas('sterzata'))for(let i=0;i<3;i++)addShot('w',0x00e5ff,clamp(lerp(x0,x1,i/2),-3.6,3.6),.7,-1,0,-26,15*u,'@onda',{fn:rgWave,hit:new Set(),w:1.7,kt:0,life:2});return true}
@@ -90,8 +91,8 @@ function rsKill(e){if(!rgHas('sangue')||dying)return;const m=maxHP(),v=m*(e.d.bo
  Il buio cerca chi non si fa colpire: run.ht = colpi presi dall'ultimo boss. La luce cerca chi non lascia passare nessuno: run.cs = tappe ripulite.
  Il patto compare dopo il guardiano o l'inseguimento (5.0.0), il santuario anche dopo un'arena; stessi conteggi per il peso degli archi sulla strada (rgPlan). */
 const RSH=10,rsDark=()=>{const k=1-Math.min(1,(run.ht||0)/RSH);return k<=0?0:Math.min(1,.05+.95*k*Math.sqrt(k))},rsLight=()=>Math.min(.9,.32*(run.cs||0));
-function rsHit(){if(!run||Math.abs(run.t-RS.hT)<.5)return;RS.hT=run.t;run.ht=(run.ht||0)+1}
-function rsStage(k){const n=RS.kl,p=RS.ps;RS.kl=RS.ps=0;if(!run||n<5||!(k==='strada'||k==='agguato'||k==='caccia'||k==='passo'))return;const r=n/(n+p);run.cs=(run.cs||0)+(p===0?1:r>=.9?.5:r>=.8?.2:0);
+function rsHit(){if(!run||Math.abs(run.t-RS.hT)<.5)return;RS.hT=run.t;run.ht=(run.ht||0)+1;run.hq=(run.hq||0)+1}
+function rsStage(k){if(k!=='zarko')rkStage();const n=RS.kl,p=RS.ps;RS.kl=RS.ps=0;if(!run||n<5||!(k==='strada'||k==='agguato'||k==='caccia'||k==='passo'))return;const r=n/(n+p);run.cs=(run.cs||0)+(p===0?1:r>=.9?.5:r>=.8?.2:0);
  if(p===0)setTimeout(()=>{if(run&&state==='play'){toast($t('Tappa ripulita: il santuario è più vicino','Stage cleared: the shrine draws closer'),'good')}},900)}
 /* uscita da un luogo aperto a fine arena o boss: si torna a guidare senza conto alla rovescia, come dopo un premio */
 function rsEnd(){rgStageOff();R.g.visible=true;R.x=R.tx=0;PP.fade=1;S=0;state='play';show(null);ui('hud').hidden=false;const z=ptNx()&&ptNx().k==='zarko';camMode=z?'shop':'game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);phaseT=1.2;rgLook();barDirty=true}
