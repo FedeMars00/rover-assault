@@ -18,11 +18,11 @@ const EDZ=[
  {r:'edge20 range8',f:'shards',pf:40,s:['28 m_boat>9 m_boat<19','30 m_boat<10 m_folk>18','32 m_beacon>14 m_boat<10 m_boat<23','26 head>12 m_boat<14']},
  {r:'edge28',f:'shards seracs',pf:12,s:['30 m_niche>13 m_niche<16','30 runewall>11 runewall<19','30 m_vault<13 m_niche>16','28 m_bell<14 runewall>14']}],
 [/* PERSONA, faceva crescere. Non si e' piu' fermata */
- {r:'edge30 fern22 canopy8',f:'tree wall palm roots',pf:10,s:['32 p_totem>9 p_totem<9 hokora>23','30 p_drum>13','32 p_masks<13 p_house>18','30 hokora<10 p_drum>17','20']},
- {r:'edge30 fern24 canopy10',f:'tree wall wall',pf:10,s:['36 p_bridge>17','36 p_bridge<17 p_house>18','30 p_house>13 p_house<17','22']},
+ {r:'edge30 fern12 canopy8',f:'tree wall palm roots',pf:10,s:['32 p_totem>9 p_totem<9 hokora>23','30 p_drum>13','32 p_masks<13 p_house>18','30 hokora<10 p_drum>17','20']},
+ {r:'edge30 fern12 canopy10',f:'tree wall wall',pf:10,s:['36 p_bridge>17','36 p_bridge<17 p_house>18','30 p_house>13 p_house<17','22']},
  {r:'edge28 fern12 canopy8',f:'palm pond wall',pf:9,s:['34 p_terrace>15 p_gourd<10','34 p_terrace<15 p_totem>20','28 p_gourd>9 p_glass<15','20 p_gourd<10']},
- {r:'edge30 fern22 canopy10',f:'bamboo bamboo wall',pf:9,s:['38 sanct>17','38 pagoda<17','32 hokora>8 hokora>19 hokora<14','20']},
- {r:'edge30 fern24 canopy8',f:'roots wall tree',pf:11,s:['32 p_bloom>14','32 p_facetree<14','34 p_bloom<13 p_facetree>20','24 p_masks>12']},
+ {r:'edge30 fern12 canopy10',f:'bamboo bamboo wall',pf:9,s:['38 sanct>17','38 pagoda<17','32 hokora>8 hokora>19 hokora<14','20']},
+ {r:'edge30 fern12 canopy8',f:'roots wall tree',pf:11,s:['32 p_bloom>14','32 p_facetree<14','34 p_bloom<13 p_facetree>20','24 p_masks>12']},
  {r:'edge28 fern14 canopy8',f:'palm pond pond',pf:10,s:['32 p_lotus>12 p_lotus<20','32 p_glass>14 p_lotus<16','28 p_drum<13 p_lotus>15','20']}],
 [/* FAVILLA, bruciava. Il fumo ha spento il sole */
  {r:'edge30 ridge6 range6',f:'rocks',pf:20,s:['38 f_lamps>10 f_lamps>27.6 f_ash<18','30 f_swing>14 f_ash<16','32 f_ash>14 f_lamps<16','26 f_swing<13 f_lamps>13']},
@@ -69,7 +69,7 @@ function edParts(n){const P=ED.P;if(WMD[n]){const g=wmGeo(n),m=g.userData.mov,mt
  const g=fhGeometry(P.pre+n,P.models[n]);return[[g,P.mat],[g.userData.alt,P.om],[g.userData.glow,P.gm]].filter(q=>q[0]&&q[1])}
 function edPut(n,side,z){const m=EDM[n];let L=ED.L.get(n);if(!L){const cap=m[4]===0&&m[5]>.3?56:22;L=edParts(n).map(([g,mt,mv])=>{const q=new THREE.InstancedMesh(g,mt,cap);q.count=0;q.frustumCulled=false;q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.userData.fh=1;scene.add(q);const l={m:q,it:[],st:1,cap,mv};BD.push(l);return l});ED.L.set(n,L)}
  if(L[0].it.length>=L[0].cap)return;const s=rnd(m[2],m[3]),x=rnd(m[0],m[1]),f=m[4]+rnd(-m[5],m[5]),y=m[7]||0,hid=ptHid(z)?1:0;
- const tw=m[9]&&side>0;for(const l of L){l.it.push({side,x:tw?x+m[9]*s:x,z,y,sx:s,sy:s,sz:s,ry:tw?Math.PI+f:side<0?Math.PI-f:f,bob:m[8]||0,hw:m[6],hid});l.m.count=l.it.length}}
+ const tw=m[9]&&side>0;for(const l of L){l.it.push({side,x:tw?x+m[9]*s:x,z,y,sx:s,sy:s,sz:s,ry:tw?Math.PI+f:side<0?Math.PI-f:f,bob:m[8]||0,hw:m[6],hid});const k=l.it.length;/* 7.2.3: il posto nuovo parte a scala zero: prima teneva la matrice vuota (o quella di un oggetto passato) e per un fotogramma il modello appariva sulla strada */l.m.instanceMatrix.array.fill(0,k*16-16,k*16);l.m.instanceMatrix.needsUpdate=true;l.m.count=k}}
 const EDT=[],EDV=8;/* metri liberi prima di un protagonista: da lontano si deve vedere intero */
 /* scena ospite: solo tra quelle con le geometrie gia' fatte (nessuno scatto), senza pareti continue */
 const edHas=n=>WMD[n]?WMB.has(n):FHB.geo.has(ED.P.pre+n);

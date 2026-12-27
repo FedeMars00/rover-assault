@@ -10,6 +10,10 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Numen (`SKYE`) si vede su tutti e cinque i pianeti, sempre piu' grande; su Augura sta nel punto dei filamenti (ora lilla, al massimo 9) e sparisce quando Numen scende.
 - Argini calmati: una tinta in luce e una in ombra, niente macchie ne' strisce. Neve di Manes piu' azzurra, cosi' la strada e i nemici chiari si staccano; mai verso il ciano (e' del giocatore).
 - Prove: `tools/rev/vedute.py` (30 zone), `cieli.py`, `cieli_boss.py`.
+- **7.2.3, sfondo piu' calmo della strada (richiesta utente, vale per ogni cosa nuova ai lati):**
+  - contorno nero solo per cio' che sta sulla strada (`rd` nello shader finale, entro 4,4 m); ai lati e' lo stesso colore piu' scuro e oltre i 34 m sparisce. Nelle arene dei boss resta nero ovunque;
+  - particelle d'ambiente meno della meta', luminose e senza bordo; niente linee di velocita' ai lati nel tratto normale; felci larghe e rade; mare di Augura senza creste accese; suolo ai lati di Favilla piu' chiaro della strada;
+  - CORRETTO: un oggetto appena nato in fondo (`edPut`) per un fotogramma compariva in mezzo alla strada (matrice ancora vuota). Prova: `tools/rev/bordo_strada.py`, deve dare tutti zeri.
 
 ## Luoghi e scene, 6.3.0 (27 dicembre 2026, richiesta utente: "ogni singolo pianeta", meno ripetizioni, piu' chiari, coerenti con la storia; prevale su tutte le sezioni sui bordi qui sotto)
 - Prima: gli stessi modelli sparsi a caso su un anello di 170 m, quattro zone su sei quasi uguali. Ora ogni zona e' UN luogo (`EDZ` in `src/src_edge.js`, blocco `ED`), fatto di scene che passano una volta, con aria tra l'una e l'altra.

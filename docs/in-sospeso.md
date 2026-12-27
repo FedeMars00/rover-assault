@@ -1,4 +1,4 @@
-# Lavoro in sospeso (26 dicembre 2026, versione 7.2.2)
+# Lavoro in sospeso (26 dicembre 2026, versione 7.2.3)
 Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere quelle nuove.
 
 ## Boss rifatti (26 dicembre 2026)
