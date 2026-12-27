@@ -150,6 +150,6 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `bash tools/artifact.sh`, poi `index.html`, `game.js`, `es.js`, `audio.js` (e `three.min.js`, `sw.js` se cambiati) da `/home/claude/art` (5 pianeti aperti SOLO li', scelta utente; repo senza `DEV_*`). `base_version` sempre da `get_artifact`.
   7. Breve resoconto in italiano.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 27 DICEMBRE 2026: versione 7.2.0 su `main` e nell'artifact. Prossimi lavori e design: `docs/in-sospeso.md`.
+- STATO AL 27 DICEMBRE 2026: versione 7.2.1 su `main` e nell'artifact. Prossimi lavori e design: `docs/in-sospeso.md`.
 - Regole dell'utente sempre valide: niente testi grandi al centro dello schermo; alzare `VERSION` a ogni rilascio; resoconto finale breve in italiano con uno screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).

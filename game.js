@@ -847,7 +847,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='7.2.0';
+const VERSION='7.2.1';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -4020,7 +4020,7 @@ function resize(){appFit();renderer.setSize(APP.w,APP.h,false);ppSize()}
 addEventListener('resize',resize);
 
 /* ================= GIOCO ================= */
-function clearWorld(){flClear();
+function clearWorld(){ndOff();flClear();
  R.ward=1;R.wardBrk=0;R.symN=0;R.symK=0;R.symCd=0;R.heat=0;R.heatBl=0;R.nyet=1;R.inv=R.hi=0;axClear(shots);bxClear();arClear();esClear();stReset();
  for(const e of enemies){put(e.pk,e.m);if(e.aim)e.aim.visible=false}for(const s of shots)put(s.k,s.m);for(const s of eshots)put(s.k,s.m);
  for(const d of DN){d.el.style.display='none';DNP.push(d.el)}DN.length=0;coinAcc=0;SOUL.clear();
@@ -4255,7 +4255,7 @@ function dimShot(g){g.traverse(o=>{const a=o.material;if(!a||!a.isMeshBasicMater
 /* scarto fra la bocca dell'arma e la corsia: si vede nei primi metri e poi sparisce */const SHO={on:0,x:0,y:0,t:1};
 function addShot(k,col,x,y,z,vx,vz,dmg,wid,o){
  const m=get(k+col,()=>dimShot(buildShot(k,col)));
- m.position.set(x,y,z);m.rotation.set(0,Math.atan2(vx,vz)+Math.PI,0);m.scale.setScalar(1);
+ m.position.set(x,y,z);m.rotation.set(0,Math.atan2(vx,vz)+Math.PI,0);m.scale.setScalar(1);if(NDK[k])m.visible=false;/* li disegna ndTick */
  const s={k:k+col,kk:k,col:col||0xffffff,m,x,y,z,vx,vz,dmg,wid,life:2.2,hit:null,tr:0,ox:0,oy:0};if(o)Object.assign(s,o);if(SHO.on&&wid===SV.sel&&z>-3){s.ox=SHO.x+(R.tw?(SHO.t=-SHO.t)*R.tw:0);s.oy=SHO.y;m.position.x+=s.ox;m.position.y+=s.oy}shots.push(s);return s;
 }
 function nearest(x,z,maxZ){let b=null,bd=1e9;for(const e of enemies){if(e.dead||e.inv||e.d.crate||e.z>maxZ||e.z<-40)continue;const d=Math.abs(e.x-x)*2+Math.abs(e.z-z)*.5;if(d<bd){bd=d;b=e}}return b}
@@ -9377,7 +9377,7 @@ const GNF={
   const s=tr?addShot('gt',c,x,o.y,o.z-.4,0,-52,d*2.2,id,{hit:new Set(),pierce:1,life:.7}):addShot('gt',c,x,o.y,o.z,Math.sin(a)*40,-Math.cos(a)*40,d,id,{life:.88,onHit:hot&&wfk(id,5,0)?gnBurn:null});if(tr)s.m.scale.set(1.8,1.8,1.6);else s.m.scale.set(1+.35*k,1+.35*k,1+.3*k);
   gnMuz(id,AX.alt?.08:-.08,c,.55+.5*k);if(hot){shake(.022);PP.ca=Math.max(PP.ca,.08)}SND.shot('gatling',x,o.L,k);return lerp(o.st.rate*1.35,o.st.rate*.38,k)},
  /* lancia: +50% a ogni nemico attraversato, e si vede crescere */
- perforante(o){const id=o.id;gnLance(o.x,o.y,o.z-.6,0,-58,o.st.dmg*o.cm,.62);gnMuz(id,0,o.W.col,2.1);gnRay(o.x,o.W.col);R.rc.v+=5;shake(.07);fovKick=2.2;PP.ca=Math.max(PP.ca,.22);SND.shot('perforante',o.x,o.L);
+ perforante(o){const id=o.id;gnLance(o.x,o.y,o.z-.6,0,-58,o.st.dmg*o.cm,.62);gnMuz(id,0,o.W.col,1);gnRay(o.x,o.W.col);R.rc.v+=5;shake(.07);fovKick=2.2;PP.ca=Math.max(PP.ca,.22);SND.shot('perforante',o.x,o.L);
   if(wfk(id,5,1)){const x=o.x,y=o.y,d=o.st.dmg*o.cm*.75;flAt(.6,()=>{SG.flash(x,y,-34,o.W.col,2,.2);SG.beam(x,y,-34,x,y,0,0xffffff,.05,.12,1);SG.beam(x,y,-34,x,y,0,o.W.col,.15,.2,.7);SND.shot('perfR',x,1);gnLance(x,y,-34,0,52,d,.63)})}return o.st.rate},
  ventaglio(o){gnBlast(o,1);return o.st.rate},
  aculei(o){AX.alt=!AX.alt;const two=o.L>=5,xs=two?[-.13,.13]:[AX.alt?.07:-.07];for(const q of xs){const a=rnd(-.03,.03);addShot('qn',0xfff2d0,o.x+q,o.y,o.z,Math.sin(a)*42,-Math.cos(a)*42,o.st.dmg*o.cm*(two?.62:1),o.id,{life:.84,onHit:gnStick})}
@@ -9434,10 +9434,32 @@ function gnVent(x0){const st=wst('gatling'),d=st.dmg*16;SND.shot('gatV',x0,1);sh
  for(let i=0;i<34;i++){const u=Math.random(),a=rnd(-.3,.3),v=rnd(16,34);FXG.add({x:x0+rnd(-.4,.4),y:rnd(.3,1.1),z:-1,vx:Math.sin(a)*v,vy:rnd(0,3),vz:-Math.cos(a)*v,drag:2.2,life:rnd(.3,.6),s0:rnd(.2,.45),s1:0,c:CC(u<.3?0xfff0c0:u<.7?0xff8a2a:0xff4a10),scroll:1})}
  for(const e of enemies){if(!axOk(e)||e.inv||e.z>0||e.z<-17)continue;if(Math.abs(e.x-x0)<1.1+(-e.z)*.12){e.kb=Math.max(e.kb||0,flRm(e)?0:7);if(!e.d.crate)axDot(e,st.dmg*4,2,0xff6a00,'gatling');hitE(e,d,'gatling')}}}
 /* ---- perforante ---- */
-function gnLance(x,y,z,vx,vz,d,life,nosp){const s=addShot('ln',WEAPONS.perforante.col,x,y,z,vx,vz,d,'perforante',{hit:new Set(),pierce:1,life,onHit:gnPierce,n:0,d0:d,ns:nosp});s.z0=z;s.m.scale.set(1.15,1.15,1.15);if(s.m.userData.bm)s.m.userData.bm.scale.z=.6;return s}
-/* il raggio: per un istante resta acceso dalla bocca fino in fondo alla strada, sottile e bianco dentro, col colore attorno */
-function gnRay(x,col){FLP.set(0,0,R.muzZ).applyMatrix4(R.bar.matrixWorld);const X=FLP.x,Y=FLP.y,Z=FLP.z;SG.beam(X,Y,Z,x,.72,-37,0xffffff,.05,.2,1);SG.beam(X,Y,Z,x,.72,-37,col,.16,.3,.9);SG.beam(x,.05,-2,x,.05,-37,col,.3,.2,.28);for(let i=0;i<5;i++)SG.add({x:x+rnd(-.1,.1),y:.72+rnd(-.1,.1),z:-3-i*5-rnd(0,3),vx:rnd(-.5,.5),vy:rnd(-.3,.8),vz:0,life:rnd(.2,.4),s0:.07,s1:0,c:CC(i%2?col:0xffffff),k:1,scroll:1})}
-function gnPierce(s,e){if(e.d.crate)return;const n=++s.n;s.dmg=s.d0*(1+.5*Math.min(n,6));const k=Math.min(2.2,1.15+n*.18);s.m.scale.set(k,k,1.15+n*.06);/* foro: la luce entra stretta e spruzza dall'altra parte */const b=(e.d.r||.5);SG.beam(e.x,s.y,e.z+b+.5,e.x,s.y,e.z-b-1.6,0xffffff,.07+n*.012,.14,1);SG.cross(e.x,s.y,e.z+b,n>1?0xffffff:s.col,.5+n*.14,.06,.1,1);SND.shot('perfH',e.x,n);
+function gnLance(x,y,z,vx,vz,d,life,nosp){const s=addShot('ln',WEAPONS.perforante.col,x,y,z,vx,vz,d,'perforante',{hit:new Set(),pierce:1,life,onHit:gnPierce,n:0,d0:d,ns:nosp});s.z0=z;s.m.visible=false;ndNew(s,!!s.ox||!!s.oy||z>-3);return s}
+/* 7.2.1, richiesta utente (niente missili: un raggio che perfora). Il colpo non e' piu' un oggetto: e' un ago di luce che parte dalla bocca, con la punta affusolata dove sta il danno. Passa SOPRA i nemici (depthTest spento),
+   cosi' si vede che li attraversa; a ogni nemico forato si allarga un poco. Una mesh e una draw call per tutti gli aghi, buffer riusati */
+const NDN=14,NDS=4,NDL=[],ND={m:null,f:0,c:new THREE.Color()};
+function ndInit(){const nq=NDMX*2*(NDS-1),I=[];for(let k=0;k<nq;k++){const a=k*4;I.push(a,a+1,a+2,a,a+2,a+3)}const g=new THREE.BufferGeometry();ND.p=new Float32Array(nq*12);ND.k=new Float32Array(nq*16);
+ g.setAttribute('position',new THREE.BufferAttribute(ND.p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('color',new THREE.BufferAttribute(ND.k,4).setUsage(THREE.DynamicDrawUsage));g.setIndex(I);
+ ND.m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthTest:false,depthWrite:false,fog:false,side:THREE.DoubleSide}));/* fusione normale: additivo spariva sulla neve di Manes */ND.m.frustumCulled=false;ND.m.renderOrder=6;ND.m.visible=false;scene.add(ND.m);
+ for(let i=0;i<NDN;i++)NDL.push({on:0,s:null,f:0,t:0,x0:0,y0:0,z0:0,x1:0,y1:0,z1:0,w:1,c:0})}
+function ndNew(s,mz){if(!ND.m)ndInit();let n=NDL[0];for(const q of NDL){if(!q.on){n=q;break}if(q.t>n.t)n=q}n.on=1;n.s=s;n.f=0;n.t=0;n.w=1;n.c=s.col;if(mz){FLP.set(0,0,R.muzZ).applyMatrix4(R.bar.matrixWorld);n.x0=FLP.x;n.y0=FLP.y;n.z0=FLP.z}else{n.x0=s.x;n.y0=s.y;n.z0=s.z}n.x1=s.x;n.y1=s.y;n.z1=s.z}
+const NDU=[0,.06,.8,1],NDW=[.25,1,.8,0];/* lungo l'ago: coda sottile, corpo, spalla, punta */
+/* gli altri colpi del rover (7.2.1, "piu' effetto laser, arma aliena"): lampi di luce, non piu' rombi col bordo nero. Per tipo: lunghezza, larghezza, punta (quota della lunghezza), anima; colore vuoto = quello del colpo */
+const NDK={b:[2.7,.2,.3,.085,0],gt:[3.2,.095,.5,.045,0],vp:[1.15,.17,.55,.07,0xff8a2a],qn:[1.7,.12,.75,.055,0xa8f03a],ms:[2.1,.26,.6,.11,0]},NDMX=NDN+90;
+function ndStrip(x0,y0,z0,x1,y1,z1,w,wc,tp,col,al){if(ND.q>=NDMX*6-6)return;const dx=x1-x0,dy=y1-y0,dz=z1-z0,L=Math.hypot(dx,dz)||.01,nx=-dz/L,nz=dx/L;
+ for(let h=0;h<2;h++){const W=h?wc:w,b=h?1.6:1.15,a=(h?1:.72)*al;if(h)ND.c.setRGB(1,1,1);else ND.c.setHex(col);
+  for(let j=0;j<NDS-1;j++){const o=ND.q++;for(let v=0;v<4;v++){const e=v===1||v===2?j+1:j,sd=v<2?-1:1,u=e===2?tp:NDU[e],W2=W*NDW[e]*sd,c=o*12+v*3,g=o*16+v*4;ND.p[c]=x0+dx*u+nx*W2;ND.p[c+1]=y0+dy*u;ND.p[c+2]=z0+dz*u+nz*W2;ND.k[g]=ND.c.r*b;ND.k[g+1]=ND.c.g*b;ND.k[g+2]=ND.c.b*b;ND.k[g+3]=e===0?a*.12:a}}}}
+function ndOff(){if(!ND.m)return;ND.m.visible=false;for(const n of NDL){n.on=0;n.s=null}}
+function ndTick(dt){if(!ND.m){if(!shots.length)return;ndInit()}ND.f++;ND.q=0;for(let i=0;i<shots.length;i++){const s=shots[i],K=NDK[s.kk];
+  if(K){const p=s.m.position,v=Math.hypot(s.vx,s.vz)||1,ux=s.vx/v,uz=s.vz/v,sc=s.m.scale.x;s.bl=Math.min(K[0]*(.6+.4*sc),(s.bl||.35)+v*dt);if(s.m.visible)s.m.visible=false;ndStrip(p.x-ux*(s.bl-.45),p.y-(s.vy||0)/v*(s.bl-.45),p.z-uz*(s.bl-.45),p.x+ux*.45,p.y,p.z+uz*.45,K[1]*sc,K[3]*sc,1-K[2],K[4]||s.col,1);continue}
+  if(s.kk!=='ln')continue;for(const n of NDL)if(n.on&&n.s===s){n.f=ND.f;n.x1=s.m.position.x;n.y1=s.m.position.y;n.z1=s.m.position.z;n.w=damp(n.w,1+.16*Math.min(6,s.n||0),18,dt);break}}
+ for(const n of NDL){if(!n.on)continue;n.t+=dt;let al=1;if(n.f!==ND.f){if(n.s){n.s=null;n.t=0}al=1-n.t/.13;if(al<=0){n.on=0;continue}}
+  const dx=n.x1-n.x0,dy=n.y1-n.y0,dz=n.z1-n.z0,L=Math.hypot(dx,dz)||.01,k=L>17?1-17/L:0,l=Math.min(L,17),w=n.w*(.55+.45*al);/* lungo al massimo 17 m: poi la coda insegue la punta */
+  ndStrip(n.x0+dx*k,n.y0+dy*k,n.z0+dz*k,n.x1,n.y1,n.z1,.13*w,.034*w,Math.max(.35,1-3.4/Math.max(l,3.5)),n.c,al)}
+ const any=ND.q>0;ND.m.visible=any;if(any){const g=ND.m.geometry,P=g.attributes.position,C=g.attributes.color;g.setDrawRange(0,ND.q*6);P.clearUpdateRanges();P.addUpdateRange(0,ND.q*12);C.clearUpdateRanges();C.addUpdateRange(0,ND.q*16);P.needsUpdate=true;C.needsUpdate=true}}
+/* scia di luce a terra e scintille lungo il raggio (l'ago lo disegna ndTick) */
+function gnRay(x,col){SG.beam(x,.05,-2,x,.05,-30,col,.42,.26,.4);for(let i=0;i<5;i++)SG.add({x:x+rnd(-.1,.1),y:.72+rnd(-.1,.1),z:-3-i*5-rnd(0,3),vx:rnd(-.5,.5),vy:rnd(-.3,.8),vz:0,life:rnd(.2,.4),s0:.07,s1:0,c:CC(i%2?col:0xffffff),k:1,scroll:1})}
+function gnPierce(s,e){if(e.d.crate)return;SG.flash(e.x,s.y,e.z-(e.d.r||.5)-.3,s.col,.6,.12);const n=++s.n;s.dmg=s.d0*(1+.5*Math.min(n,6));/* foro: la luce entra stretta e spruzza dall'altra parte */const b=(e.d.r||.5);SG.beam(e.x,s.y,e.z+b+.5,e.x,s.y,e.z-b-1.6,0xffffff,.07+n*.012,.14,1);SG.cross(e.x,s.y,e.z+b,n>1?0xffffff:s.col,.5+n*.14,.06,.1,1);SND.shot('perfH',e.x,n);
  if(n>=2){shake(.05+n*.02);hitstop=Math.max(hitstop,.014)}
  if(n===3&&s.vz<0&&wfk('perforante',5,0)){fireT=Math.min(fireT,.04);FLP.set(0,0,R.muzZ).applyMatrix4(R.bar.matrixWorld);fx.ring(R.x,.06,0,0xffffff,2,.25);SG.flash(FLP.x,FLP.y,FLP.z,0xffffff,1,.14);HAPT.play([8],1)}
  if(n===2&&!s.ns&&wfk('perforante',10,0))for(const q of[-1,1])gnLance(e.x,s.y,e.z,q*17,s.vz*.94,s.d0*.8,.5,1).hit.add(e);
@@ -9467,7 +9489,7 @@ function gnLane(x0){const id=SV.sel;GN.lt=0;SO.ca=1.2;if(state!=='play'||AR.cin|
 function gnKill(e,wid){if(e.sps&&!e.d.crate){const n=e.sps;e.sps=0;gnBurst(e,n)}if(wid==='ventaglio'&&e.z>-8.5&&!e.d.crate&&wfk('ventaglio',10,0)){fireT=0;fx.ring(R.x,.06,0,0xffc23d,1.8,.2)}
  if(e.bu>0&&!e.d.crate)gnFuse(e)}
 const GNO=new THREE.Object3D();
-function gnTick(dt){for(let i=0;i<shots.length;i++){const s=shots[i];if(s.kk==='ln'&&s.m.userData.bm)s.m.userData.bm.scale.z=Math.min(8.5,.6+Math.abs(s.z-s.z0)*.8)}if(GN.rc>0)GN.rc-=dt;GN.lt+=dt;if(SO.ca>0)SO.ca-=dt;gnLock(dt);gnFlame(dt);gnSo(dt);gnIce(dt);if(SV.sel==='gatling'){if(AX.spinT>0)AX.spin=Math.min(1,AX.spin+dt/1.5);const k=AX.spin;SND.spin(k);
+function gnTick(dt){ndTick(dt);if(GN.rc>0)GN.rc-=dt;GN.lt+=dt;if(SO.ca>0)SO.ca-=dt;gnLock(dt);gnFlame(dt);gnSo(dt);gnIce(dt);if(SV.sel==='gatling'){if(AX.spinT>0)AX.spin=Math.min(1,AX.spin+dt/1.5);const k=AX.spin;SND.spin(k);
   if(k>.6&&Math.random()<dt*26*k){FLP.set(rnd(-.12,.12),rnd(-.1,.14),R.muzZ+rnd(0,.5)).applyMatrix4(R.bar.matrixWorld);SG.add({x:FLP.x,y:FLP.y,z:FLP.z,vx:rnd(-.2,.2),vy:rnd(.4,1.2),vz:rnd(.5,1.5),life:rnd(.15,.3),s0:.1*k,s1:0,c:CC(Math.random()<.5?0xff6a00:0xffb347),k:.7,scroll:0})}}else SND.spin(0);
  for(const s of shots)if(s.fo)s.dmg=s.d0*gnFall(-s.z,s.fo===2);
  let n=0;for(const e of enemies)if(e.sps&&!e.dead&&e.m.visible&&e.z<4){n+=e.sps;if(n>150)break}if(!n){if(GN.im)GN.im.visible=false;return}
@@ -9504,7 +9526,7 @@ function gnLaunch(x,d,tg,i,big){const sd=RC.sd=-RC.sd,X=x+sd*(big?0:.6),Y=1.05,Z
 function gnMis(s,dt){s.u+=dt;if(!s.tg||s.tg.dead||s.tg.inv){s.rt-=dt;if(s.rt<=0){s.rt=.12;s.tg=nearest(s.x,s.z,s.z-1)}}
  const t=s.tg&&!s.tg.dead?s.tg:null,k=clamp((s.u-(s.sm?.05:.14))/.32,0,1),sp=lerp(9,s.sm?30:42,k),tx=t?t.x:s.x,ty=t?t.y+.4:.7,tz=t?t.z:s.z-20,dx=tx-s.x,dy=ty-s.y,dz=tz-s.z,l=Math.hypot(dx,dy,dz)||1,a=2+20*k;
  s.vx=damp(s.vx,dx/l*sp,a,dt);s.vy=damp(s.vy,dy/l*sp,a,dt);s.vz=damp(s.vz,dz/l*sp,a,dt);s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.m.position.set(s.x,s.y,s.z);s.m.lookAt(s.x-s.vx,s.y-s.vy,s.z-s.vz);
- s.tr-=dt;if(s.tr<=0){s.tr=s.bg?.018:.03;FXS.add({x:s.x-s.vx*.012,y:s.y,z:s.z-s.vz*.012,vx:rnd(-.3,.3),vy:rnd(.1,.5),vz:0,drag:2,life:s.sm?.3:.5,s0:.05,s1:s.bg?.5:s.sm?.14:.26,ease:E.bell,vr:3,c:CC(0xdfe3ea),scroll:1})}
+ s.tr-=dt;if(s.tr<=0){s.tr=s.bg?.018:.03;SG.add({x:s.x-s.vx*.03,y:s.y,z:s.z-s.vz*.03,vx:rnd(-.3,.3),vy:rnd(-.2,.3),vz:0,life:s.sm?.18:.3,s0:s.bg?.34:s.sm?.1:.18,s1:0,c:CC(s.col),k:.8,scroll:1})/* 7.2.1: scia di luce, niente fumo */}
  for(const e of enemies){if(e.dead||e.w<.5||e.inv||s.skip===e&&s.u<.2)continue;const r=(e.d.r||.5)+.3;if(Math.abs(e.x-s.x)<r&&Math.abs(e.z-s.z)<r+.15&&s.y<e.y+2.2){gnMisH(s,e);return true}}
  if(s.y<.08){gnMisH(s,null);return true}return s.z<-52}
 function gnMisH(s,e){const x=s.x,y=Math.max(.3,s.y),z=s.z,c=WEAPONS.ricerca.col;
