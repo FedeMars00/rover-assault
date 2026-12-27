@@ -2,6 +2,16 @@
 
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
+## Rover 11 e le cinque armature, 6.2.0 (27 dicembre 2026, richiesta utente: "obsoleti, rifacciamoli da zero"; prevale su tutto cio' che segue)
+- Modelli in Blender: `tools/blender/rover.py` (`python3 tools/blender/rover.py` -> `src/src_rover_m.js`, blocco `RM`). Montaggio e animazioni: `src/src_rover.js`, blocco `RB`. Colori per armatura in `RVP` (16 tinte), stessi pezzi di base per tutte.
+- Base: scafo a cuneo, testa col visore e due occhi, quattro cingoli triangolari indipendenti (`R.pods`, `rigPods`), nastri in una sola `InstancedMesh` (`R.belt`), sul retro due barre ciano accese = il numero 11, sempre visibili in corsa.
+- Occhi (`rigFace`): seguono la sterzata, battono, si stringono quando viene colpito. Nel FINALE il visore e' spento (`R.face.visible=false`): niente occhi azzurri li', scelta dell'utente.
+- Ogni armatura e' com'era il boss di quel pianeta prima di cadere: Rottamaia (pala coi denti, bobina: la fame di Fameterna), Boreale (vetro e lente: la luce di Candore), Simbionte (massa verde che cola, sacche, fiore: Dilago), Meridiana (vele di celle solari e lampada: Deriva), Veglia (pietra chiara, oro, anelli d'occhi: Numen).
+- `brace` si chiamava Fucina: fuoco e costole non c'entravano piu' con Deriva, che e' il buio. Nome Meridiana / Sundial / Reloj de sol e testi sono IDEA DI CLAUDE, da confermare. Poteri, vita, difetti e sblocchi INVARIATI.
+- Costruita solo l'armatura indossata (`rvBuild`), prima erano tutte e cinque nella scena: da 1217 a 669 parti registrate. Prova col bot su Robigo: 12/16 contro 13/16 di prima, difficolta' invariata.
+- `HERO.bodyK` per pianeta: abbassato perche' da dietro la scocca non sbianchi al sole; nell'hangar vale 1.
+- Prove: `tools/rev/rover.py out.jpg [id] [angoli]` (hangar), `tools/rev/rovergioco.py out.jpg [id] [pianeti]` (in corsa).
+
 ## Resa del protagonista (rover + arma montata)
 - `HERO`: mappa d'ambiente per pianeta/zona (`heroEnv`: PMREM di una cupola procedurale con cielo, orizzonte, suolo, riflesso del sole nella direzione reale del sole e striscia al neon delle corsie; lo shader della cupola deve finire con `linearToOutputTexel` perche' il bersaglio PMREM e' RGBE). Al primo avvio e' rimandata di 250 ms (`heroEnvSoon`) per non rallentare il caricamento.
 - `heroMat(m,ruolo)`: finiture per ruolo (`HERO_ROLE`: vernice satinata, accenti lucidi, metallo scuro riflettente), envMap e luce di contorno fresnel (`heroRim`, uniform condivise `HERO.U`). `heroize(root)` la applica a un modello clonando i materiali condivisi della cache `MC`.
@@ -9,7 +19,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - Batcher: i materiali `hero` hanno una classe propria (`|H`+intensita' base) e i secchi copiano envMap e contorno; `heroEnv` aggiorna anche i secchi.
 - Costo: solo pixel del rover, nessuna luce o passaggio in piu'; draw call invariate (~86 in corsa).
 
-## Armature (rifatte)
+## Armature: poteri (i modelli descritti qui sotto sono quelli vecchi, sostituiti nella 6.2.0)
 - Una per pianeta, con storia (`lore`), motto (`tag`) e potere al livello 3 (`pas`, il nome e' la parte prima dei due punti):
   - `rottame` Scocca Rottamaia (Ferrox, 500): elettrocalamita, attira le monete (`R.mag`, ex magnete).
   - `brina` Rifrattore Boreale (Nivalis, 1400): lente di guardia, annulla un colpo ogni 7 s (vedi sotto).

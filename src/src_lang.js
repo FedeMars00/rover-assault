@@ -27,9 +27,9 @@ const LGEN={
   corteccia:{name:'Symbiont',tag:'A plant that decided to protect you',
    lore:'It comes from the rover that fell on Persona. Every wound it took healed into something else: first moss, then bark, then roots. It feeds on anything poisonous and gives back what is left over. You can still see the metal underneath. This is the point where it could have stopped changing.',
    pas:'Regrowth: go 6 seconds without being hit and the bark grows back, repairing you; negative statuses last 60% less, and every new status you suffer is devoured and heals you for 3% of your maximum health'},
-  brace:{name:'Forge',tag:'Bone ribs and a forge burning in its chest',
-   lore:'It comes from the rover that fell on Favilla. Basalt, a forge on its back that never goes out, and ribs of bone: one for every pact it accepted. A little life for a little fire. The more it fought, the hotter it burned, and the darker it got all around. The forge is the only light it never gave away.',
-   pas:'Forge Heart: every enemy you kill adds heat (up to 10 notches, +3% damage each); when you get hit the heat bursts into a wave of fire that burns nearby enemies, and the forge starts over'},
+  brace:{name:'Sundial',tag:'Sails of dead solar cells, and one last light still on',
+   lore:'It comes from the rover that fell on Favilla. It had two sails to gather light and a lamp to keep it. Then it pushed on to where there was hardly any light left, and learned to make do: one pact at a time, one dead cell at a time. It didn’t take a wrong turn. It just stopped watching where it was going. The lamp stayed on until the end.',
+   pas:'Last Light: every enemy you kill lights a cell (up to 10, +3% damage each); when you get hit all the light bursts out in a scorching wave that burns nearby enemies, and the cells go dark'},
   velo:{name:'Vigil',tag:'Stone from the watching star. Its eyes are still open',
    lore:'It doesn’t come from a fallen rover: no one ever made it to Augura. These are splinters of Numen that sank into the ocean and rose again: warm stone, eyes that never close, a small star on its back. When the hit that should finish you arrives, the star decides it isn’t time yet. Out of mercy or curiosity, nobody knows.',
    pas:'Not Yet: once every two stages, a hit that would kill you leaves you at 1 HP; for 2.5 s nothing can touch you, and a cross of light bursts around you, striking nearby enemies'}

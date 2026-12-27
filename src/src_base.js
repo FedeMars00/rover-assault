@@ -7,7 +7,7 @@ const RV={
  rottame:{hp:125,def:0,it:'rampino',df:['Spara l’8% più piano.','Fires 8% slower.'],ft:'k',n:1000,t:['Distruggi 1000 nemici in tutto','Destroy 1000 enemies in total']},
  brina:{hp:85,def:0,it:'lacrima',df:['Scocca leggera: meno vita.','Light hull: less health.'],ft:'nb',n:1,t:['Batti un boss senza farti colpire','Beat a boss without getting hit']},
  corteccia:{hp:80,def:0,it:'cactus',df:['Corteccia tenera: poca vita.','Tender bark: low health.'],ft:'inc',n:15,t:['Entra in 15 archi lungo la strada','Drive under 15 arches on the road']},
- brace:{hp:90,def:0,it:'brace',df:['Se ti colpiscono, perde il calore.','Getting hit costs you all the heat.'],ft:'sf',n:3,t:['Vinci 3 sfide a tempo','Win 3 timed challenges']},
+ brace:{hp:90,def:0,it:'brace',df:['Se ti colpiscono, le celle si spengono.','Getting hit puts out every cell.'],ft:'sf',n:3,t:['Vinci 3 sfide a tempo','Win 3 timed challenges']},
  velo:{hp:70,def:0,it:'stella',df:['La vita più bassa di tutti.','The lowest health of all.'],ft:'win',n:1,t:['Vinci una corsa','Win a run']}
 };
 /* prezzo in nuclei di cio' che all'inizio non puo' capitare in corsa (w_ = arma); tutto il resto e' gia' aperto */

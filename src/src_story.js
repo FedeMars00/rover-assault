@@ -187,10 +187,10 @@ function finFrame(rdt){STO.t=window.__stT!=null?window.__stT:STO.t+rdt;const t=S
  c.layers.enable(31);FIN.sc.updateMatrixWorld();draw(FIN.sc,c);PP.tint.copy(HGT);PP.sat=s0;PP.low=l0}
 /* ---------- comandi ---------- */
 function stoPlay(k,end){if(STO.on)return;const el=ui('sto');STO.t=0;STO.i=-1;STO.zo=0;STO.rd=null;STO.ct=0;STO.end=end||null;ui('stoS').textContent=$t('SALTA','SKIP');ui('stoL').innerHTML='';el.className=k?'fin':'';el.hidden=false;ui('app').classList.add('stoh');
- if(k){if(!FIN.sc)finBuild();STO.gp=R.g.position.clone();STO.gr=R.g.rotation.clone();R.g.visible=true;FIN.sc.add(R.g);STO.on=2;SND.home('whoosh')}
+ if(k){if(!FIN.sc)finBuild();STO.gp=R.g.position.clone();STO.gr=R.g.rotation.clone();R.g.visible=true;R.face.visible=false;/* visore spento: niente occhi azzurri nel finale (scelta dell'utente) */FIN.sc.add(R.g);STO.on=2;SND.home('whoosh')}
  else{hgSync();if(!HNG.on){el.hidden=true;ui('app').classList.remove('stoh');STO.end=null;end&&end();return}HNG.r.pn&&(HNG.r.pn.m.visible=false);HNG.r.pn=null;HNG.r.pT=1.5;HNG.r.pI=0;STO.nx=null;STO.on=1;inFree();INS.sh=[];INS.cam=INS.cam||new THREE.PerspectiveCamera(58,9/16,.3,320);inGo(0)}}
 function stoEnd(){if(!STO.on)return;const k=STO.on-1;STO.on=0;SV.sto=(SV.sto|0)|(k?8:16);save();ui('sto').hidden=true;const a=ui('app');a.classList.remove('stoh');a.classList.add('stoi');setTimeout(()=>a.classList.remove('stoi'),700);
- if(k){SND.musFilter(20000);R.g.position.copy(STO.gp);R.g.rotation.copy(STO.gr);(HNG.on?HNG.sc:scene).add(R.g);PP.fade=1}else{const m=HNG.r.scr.material;m.map=HNG.r.scrT;m.color.setHex(0xa0ffff);m.needsUpdate=true;inFree();if(!STO.zo)PP.fade=1}
+ if(k){R.face.visible=true;SND.musFilter(20000);R.g.position.copy(STO.gp);R.g.rotation.copy(STO.gr);(HNG.on?HNG.sc:scene).add(R.g);PP.fade=1}else{const m=HNG.r.scr.material;m.map=HNG.r.scrT;m.color.setHex(0xa0ffff);m.needsUpdate=true;inFree();if(!STO.zo)PP.fade=1}
  const f=STO.end;STO.end=null;f&&f()}
 function stTap(){if(!STO.on||window.__stT!=null)return;if(STO.on===1){if(STO.zo){if(STO.t>.6)stoEnd()}else if(STO.nx!=null)return;else if(STO.t<STO.ty){ui('stoL').className='all';STO.ty=STO.t}else{SND.ui();if(STO.i<3){STO.nx=STO.i+1;PP.fade=.01}else{STO.mt=STO.t;stoBack()}}}else if(STO.i>0&&STO.t>STO.ty)stoEnd();else if(STO.i===0&&STO.t>STO.ty)STO.t=Math.max(STO.t,STL[1][1][0])}
 ui('sto').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();if(e.target.closest('#stoS')){SND.ui();stoEnd()}else stTap()});
