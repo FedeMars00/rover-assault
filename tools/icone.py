@@ -5,7 +5,7 @@ from h import *
 from PIL import Image,ImageFilter,ImageEnhance
 import numpy as np
 C=48
-V={'item:jukebox':(2.65,.25),'item:drone':(-.9,.35),'weapon:ricerca':(-2.2,.55),'item:buio':(-.35,.15),'b_mini':(-.25,.08),'b_agguato':(-.2,.1),'b_caccia':(-.3,.12)}  # vista per modello: (giro, inclinazione)
+V={'item:drone':(-.9,.35),'weapon:ricerca':(-2.2,.55),'b_mini':(-.25,.08),'b_agguato':(-.2,.1),'b_caccia':(-.3,.12)}  # vista per modello: (giro, inclinazione)
 def pix(im,pad=2,col=26):
     """384 px -> 48: contorno scuro, pochi colori scelti sul singolo disegno, niente sfumature sporche"""
     im=im.convert('RGBA');n=C-2*pad;a=np.asarray(im).astype(float)/255;k=a.shape[0]/n

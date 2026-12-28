@@ -365,10 +365,3 @@ function cxDie(){const u=rgU(),x=R.x,n=1+(Math.random()*7|0),all=n===7,on=k=>all
  if(on(2))rgDuck();if(on(3)){shield=Math.max(shield,22);SND.shieldUp()}if(on(4))rxHeal(.12);if(on(5))rxStars(5);
  if(on(6)){for(const e of enemies.slice())if(rxOk(e)&&e.z>-40){fx.flash(e.x,e.y+.4,e.z,0xffc83d,2,.22);hitE(e,(e.d.boss?90:46)*u,'@dado')}RG.clr=Math.max(RG.clr,8);shake(.25)}
  if(all){flashScreen('#ffe0a0',.4,.5);SND.rg('blast');HAPT.play([20,30,20,30,40],2)}}
-Object.assign(RGD,{
- settimo(g){const b=MS(0x8a4f28),c=GL(0xffc83d);P('cyl6',b,.3,.34,.3,0,0,0,g).rotation.x=Math.PI/2;for(let i=0;i<6;i++){const a=i*Math.PI/3;P('cyl',i?MS(0x2b2f36):c,.08,.36,.08,Math.cos(a)*.1,Math.sin(a)*.1,0,g).rotation.x=Math.PI/2}},
- ruota(g){const c=[0xff6a00,0x9fd8ff,0xd98a30,0xfff07a];P('cyl',MS(0x2b2f36),.5,.05,.5,0,0,.02,g).rotation.x=Math.PI/2;for(let i=0;i<8;i++){const a=i*Math.PI/4;P('box',GL(c[i%4]),.14,.1,.05,Math.cos(a)*.16,Math.sin(a)*.16,-.02,g).rotation.z=a}P('cone',M(0xfff6e6),.09,.14,.09,0,.3,0,g).rotation.x=Math.PI},
- dado(g){const o=P('dode',M(0xfff6e6),.36,.36,.36,0,0,0,g);o.rotation.set(.4,.3,0);for(const [x,y,z] of[[0,0,.19],[.1,.1,.15],[-.1,-.1,.15],[.19,0,0],[-.19,0,0],[0,.19,0],[0,.12,-.14]])P('sph',GL(0xff6a3d),.05,.05,.05,x,y,z,g)},
- doppio(g){for(const s of[-1,1]){const o=P('cyl',M(s>0?0x9ad86a:0xff6a3d),.4,.03,.4,0,0,s*.018,g);o.rotation.x=Math.PI/2;P('cyl',M(s>0?0x2f8a4a:0xb8321e),.32,.012,.32,0,0,s*.036,g).rotation.x=Math.PI/2}for(const s of[-1,1])P('sph',GL(0xffc83d),.09,.09,.04,s*.07,.05,.045,g)},
- asso(g){const a=P('box',M(0xfff6e6),.26,.38,.03,0,0,0,g);a.rotation.z=-.2;P('oct',GL(0xff7ac0),.14,.18,.05,0,0,.02,g).rotation.z=-.2;const b=P('box',M(0x8a2e5a),.26,.38,.03,.1,0,-.05,g);b.rotation.z=-.45},
-});

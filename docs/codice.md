@@ -37,6 +37,7 @@ La tabella segue l'elenco di `build.py`. I moduli separano `//@@DATA` e `//@@COD
 | [src/src_guns.js](../src/src_guns.js) | `GN` | Armi rifatte, effetti di sparo, Gelo |
 | [src/src_icons.js](../src/src_icons.js) | `IC` | Indici delle icone generati da tools/icone.py |
 | [src/src_items.js](../src/src_items.js) | `RX` | Oggetti passivi e attivi, sfida e patto |
+| [src/src_itemod.js](../src/src_itemod.js) | `IT` | Modelli 3D degli oggetti (attrezzi `itKit`, elenco `ITM`) |
 | [src/src_lang.js](../src/src_lang.js) | `LG` | Versione inglese di dati e battute di Zarko (`LGEN`), `applyLang`, `setLang` |
 | [src/src_merchant.js](../src/src_merchant.js) | `MK` | Bancone e trattativa |
 | [src/src_models.js](../src/src_models.js) | `MD` | Modelli delle armi |

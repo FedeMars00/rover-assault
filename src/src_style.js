@@ -103,10 +103,3 @@ function rsPlace(){if(run.rl===run.si)return false;run.rl=run.si;const b=ptBig(P
  if(!r&&(run.sa||0)<2&&Math.random()<rsLight())r='santuario';const h=run.ht||0;if(window.__rsL)__rsL.push([PT.k,h,+(run.cs||0).toFixed(1),r]);if(b)run.ht=0;if(!r)return false;
  if(r==='patto')rxPact({end:rsEnd,ht:h});else{run.sa=(run.sa||0)+1;run.cs=0;rgPlace('santuario',{end:rsEnd,cl:1})}return state==='pick'}
 /* ---------- modelli ---------- */
-Object.assign(RGD,{
- scatto(g){for(let i=0;i<3;i++){const c=i===2?GL(0x37e0ff):MS(i?0x8b93a1:0x3a4a5a);for(const s of[-1,1]){const p=P('box',c,.42,.14,.16,-.26+i*.26,s*.15,0,g);p.rotation.z=-s*.75}}},
- scia(g){P('cyl',MS(0x2b2f36),.5,.3,.5,0,-.28,0,g);for(let i=0;i<5;i++){const a=i*1.257;P('cone',GL(i%2?0xffd070:0xff6a00),.2,.5+(i%2)*.2,.2,Math.cos(a)*.16,.12+(i%2)*.08,Math.sin(a)*.16,g)}},
- sfioro(g){P('oct',GL(0xe8c8ff),.24,.7,.24,0,0,0,g);for(const s of[-1,1]){const t=P('tor',M(0x7a4ab8),.5,.9,1,s*.3,0,0,g);t.rotation.y=Math.PI/2;t.rotation.z=s*.2}},
- carica(g){P('cyl',MS(0x5a5f68),.5,.7,.5,0,0,0,g).rotation.x=Math.PI/2;P('sph',GL(0xffe23a),.46,.46,.46,0,0,-.36,g);for(const z of[-.1,.2])P('tor',M(0xffb000),.66,.66,1,0,0,z,g)},
- ancora(g){const m=MS(0x6a86b8);P('tor',m,.3,.3,1.4,0,.42,0,g);P('box',m,.12,.8,.12,0,-.02,0,g);P('box',m,.5,.1,.1,0,.2,0,g);for(const s of[-1,1]){const a=P('box',m,.42,.12,.12,s*.2,-.34,0,g);a.rotation.z=s*.6;P('cone',GL(0x8ab8ff),.18,.24,.14,s*.4,-.12,0,g)}},
- sangue(g){P('cyl',MS(0x3a2438),.4,.7,.4,0,.02,0,g);P('cone',GL(0xff6ec7),.36,.44,.36,0,.1,-.24,g);P('sph',GL(0xff6ec7),.36,.34,.36,0,-.14,-.24,g);for(const y of[-.3,.34])P('cyl',MS(0xc9a0ff),.46,.08,.46,0,y,0,g)}});

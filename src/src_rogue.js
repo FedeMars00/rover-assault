@@ -158,24 +158,8 @@ Object.assign(AXB,{
  rb(g,col){P('sph',GL(col),.34,.34,.34,0,0,0,g);P('tor',GL(0xffffff),.36,.36,.5,0,0,0,g);P('sph',ADDM(col),.6,.6,.6,0,0,0,g)},
  cs(g,col){P('oct',GL(col),.12,.12,.42,0,0,0,g);P('oct',ADDM(col),.26,.26,.66,0,0,0,g);SHOT.tail(g,col,.12,.6,.2)},
  dk(g){RGD.paperella(g,.8)}});
-const RGD={
- prisma(g){const a=P('cone',GL(0xdff6ff),.7,.9,.7,0,0,0,g);a.rotation.y=.4;P('box',MS(0x2b2f36),.8,.1,.8,0,-.5,0,g);P('box',GL(0x37e0ff),.05,.6,.05,.16,0,.2,g).rotation.z=.4},
- palla(g){P('sph',M(0xff6ec7),.8,.8,.8,0,0,0,g);P('tor',GL(0xffffff),.84,.84,.7,0,0,0,g).rotation.x=1.2;P('sph',GL(0xffd0ea),.16,.16,.16,-.2,.26,.24,g)},
- brace(g){for(const s of[-1,1])P('sph',M(0x4a1a10),.5,.5,.42,s*.19,.14,0,g);P('box',M(0x4a1a10),.48,.48,.36,0,-.06,0,g).rotation.z=Math.PI/4;P('oct',GL(0xff6a00),.42,.56,.54,0,.02,0,g);P('box',GL(0xffb000),.06,.5,.5,.18,.05,0,g).rotation.z=.6},
- tuono(g){const m=MS(0xb8c0c8);P('cyl',m,.1,.5,.1,0,-.35,0,g);P('box',m,.56,.1,.1,0,-.1,0,g);for(const s of[-1,1])P('box',m,.1,.66,.1,s*.23,.24,0,g);P('oct',GL(0xfff07a),.2,.4,.2,0,.3,0,g)},
- nocciolo(g){P('ico',MS(0x2b2f36),.72,.72,.72,0,0,0,g);P('tor',GL(0xff6a00),.86,.86,1,0,0,0,g).rotation.x=Math.PI/2;P('tor',GL(0xffb000),.8,.8,.8,0,0,0,g).rotation.y=.8;for(const s of[-1,1])P('cyl',M(0xffb000),.24,.1,.24,0,s*.38,0,g)},
- barattolo(g){const v=M(0xbfd8ff),t=MS(0x2b2f36);P('cyl',v,.74,.62,.74,0,-.06,0,g);P('cyl',GL(0xa98cff),.5,.36,.77,0,-.14,.02,g);P('cyl',t,.8,.1,.8,0,-.4,0,g);P('cyl',v,.56,.14,.56,0,.3,0,g);const l=P('cyl',M(0x7a5cff),.72,.12,.72,0,.46,.1,g);l.rotation.x=.5;
-  for(let i=0;i<7;i++){const a=(i-3)*.42;P('cone',GL(0xffffff),.11,.18,.11,Math.sin(a)*.3,.42,-Math.cos(a)*.3,g).rotation.x=i%2?Math.PI:0}for(const s of[-1,1]){P('sph',GL(0xffffff),.2,.2,.14,s*.17,.12,-.36,g);P('sph',MS(0x140808),.09,.09,.08,s*.17,.12,-.44,g)}P('oct',GL(0xffffff),.14,.24,.14,.1,-.16,-.3,g)},
- custodi(g){P('tor',MS(0xe8b060),.9,.9,.5,0,0,0,g).rotation.x=Math.PI/2.300;for(const s of[-1,1]){P('oct',GL(0xdff6ff),.28,.4,.28,s*.42,s*.1,0,g)}P('oct',GL(0x37e0ff),.22,.3,.22,0,0,0,g)},
- cuore(g){for(const s of[-1,1])P('sph',M(0xff5aa8),.5,.5,.4,s*.19,.14,0,g);P('box',M(0xff5aa8),.48,.48,.34,0,-.06,0,g).rotation.z=Math.PI/4;P('box',GL(0xffffff),.34,.1,.06,0,.08,.2,g);P('box',GL(0xffffff),.1,.34,.06,0,.08,.2,g);P('box',GL(0xffffff),.34,.1,.06,0,.08,-.2,g);P('box',GL(0xffffff),.1,.34,.06,0,.08,-.2,g)},
- sterzata(g){for(const s of[-1,1]){const f=P('box',MS(0x2b2f36),.08,.5,.9,s*.28,0,0,g);f.rotation.x=-.35;const c=P('box',GL(0x00e5ff),.05,.12,.92,s*.28,.28,.06,g);c.rotation.x=-.35}P('box',MS(0x8b93a1),.6,.08,.3,0,-.2,0,g)},
- drone(g){const d=buildDrone(1,3);d.scale.setScalar(1.15);g.add(d)},
- lacrima(g){P('cone',GL(0x9ff3ff),.5,.7,.5,0,.24,0,g);P('sph',GL(0x9ff3ff),.52,.52,.52,0,-.14,0,g);P('oct',GL(0xffffff),.2,.44,.2,-.08,-.06,.18,g);for(const s of[-1,1])P('cone',M(0xdff6ff),.12,.34,.12,s*.34,-.3,0,g).rotation.z=s*.5},
- cartello(g){P('cyl',MS(0x8b93a1),.07,.9,.07,0,-.2,0,g);const b=P('box',M(0xffb000),.6,.6,.06,0,.34,0,g);b.rotation.z=Math.PI/4;const k=P('box',MS(0x140808),.5,.5,.07,0,.34,0,g);k.rotation.z=Math.PI/4;const y=P('box',M(0xffb000),.42,.42,.08,0,.34,0,g);y.rotation.z=Math.PI/4;P('box',MS(0x140808),.08,.24,.1,0,.4,0,g);P('box',MS(0x140808),.08,.07,.1,0,.2,0,g)},
- silenzio(g){P('tor',MS(0xe8b060),.8,.8,.7,0,0,0,g);P('oct',GL(0xc6a8ff),.34,.62,.34,0,0,0,g);for(let i=0;i<4;i++){const a=i*Math.PI/2+.78;P('box',GL(0xc6a8ff),.05,.2,.05,Math.cos(a)*.42,Math.sin(a)*.42,0,g).rotation.z=a+Math.PI/2}},
- paperella(g,k){k=k||1;const w=M(0xffffff),o=M(0xff7a1a);P('sph',w,.8*k,.52*k,.92*k,0,-.12*k,.06*k,g);P('sph',w,.48*k,.48*k,.48*k,0,.28*k,-.22*k,g);P('cone',o,.2*k,.24*k,.2*k,0,.24*k,-.52*k,g).rotation.x=-Math.PI/2;for(const s of[-1,1]){P('sph',MS(0x140808),.08*k,.08*k,.08*k,s*.15*k,.36*k,-.4*k,g);P('sph',w,.16*k,.3*k,.5*k,s*.38*k,-.06*k,.12*k,g)}P('cone',w,.24*k,.3*k,.12*k,0,.06*k,.5*k,g).rotation.x=.7},
- rugiada(g){const l=M(0x3aa05c);for(const s of[-1,1]){const f=P('sph',l,.34,.07,.8,s*.18,-.1,0,g);f.rotation.set(.3,s*.5,s*.4)}P('cyl',l,.05,.5,.05,0,-.3,.1,g);P('sph',GL(0xbffff0),.34,.38,.34,0,.16,0,g);P('sph',GL(0xffffff),.1,.1,.1,-.08,.26,.12,g)},
-};
+/* gli altri modelli stanno in src_itemod.js */
+const RGD={drone(g){const d=buildDrone(1,3);d.scale.setScalar(1.15);g.add(d)}};
 /* posto di ogni oggetto sul rover: genitore, posizione, scala, giro */
 const RGA={prisma:['head',.2,.53,0,.2,0],palla:['ch',0,1.02,.34,.2,0],brace:['ch',0,.74,.64,.24,0],tuono:['ch',.36,1.06,.3,.34,0],nocciolo:['ch',-.36,1,.3,.2,0],barattolo:['head',0,.56,.04,.28,0],
  custodi:['ch',.45,.72,.1,.24,Math.PI/2],cuore:['ch',-.45,.72,.1,.24,Math.PI/2],lacrima:['g',.78,.66,-.4,.24,0],cartello:['ch',.38,1.12,.05,.46,0],silenzio:['head',-.34,.36,.02,.26,Math.PI/2],paperella:['ch',-.3,1.02,-.2,.26,0],rugiada:['g',-.78,.66,-.4,.26,0]};
@@ -213,18 +197,18 @@ function rgBase(kind){if(RGS.b[kind])return RGS.b[kind];const g=new THREE.Group(
 const RGVM={};
 function rgRouteModel(k,g){const q=wmGeo('v_'+k);if(!RGVM.a){RGVM.a=new THREE.MeshStandardMaterial({color:new THREE.Color(1.6,1.6,1.6),vertexColors:true,flatShading:true,roughness:.5,metalness:.12,opacity:ZMK});RGVM.b=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,opacity:ZMK})}
  g.add(new THREE.Mesh(q,RGVM.a));if(q.userData.glow)g.add(new THREE.Mesh(q.userData.glow,RGVM.b))}
-function rgModel(o,g){if(o.k==='item'){const m=new THREE.Group();RGD[o.id](m);m.rotation.y=o.id==='paperella'||o.id==='barattolo'?Math.PI:0;g.add(m)}
+function rgModel(o,g){if(o.k==='item'){const m=new THREE.Group();RGD[o.id](m);m.rotation.y=o.id==='paperella'?Math.PI:0;g.add(m)}
  else if(o.k==='weapon'){const m=weaponModel(o.id,o.lvl),b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3()),c=b.getCenter(new V3());m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(1.12/Math.max(s.x,s.y,s.z));g.add(w)}
  else rgRouteModel(o.id,g);zMark(castAll(g))}
 function rgStageOn(kind,list){rgStageOff();RGS.kind=kind;RGS.t=0;const b=rgBase(kind);b.visible=true;const n=list.length,dx=kind==='bivio'?(n>2?2.05:2.5):1.9;
  RGS.pools=RGS.pools||{};const pl=RGS.pools[kind]=RGS.pools[kind]||[];
  list.forEach((o,i)=>{const x=(i-(n-1)/2)*dx,z=kind==='bivio'?-8.200:-7.4+(n===3&&i===1?-.5:0);const key=kind==='bivio'?o.id:'';let p=pl.find(q=>!q.on&&q.key===key);if(!p){p=rgPed(x,z,kind,o.col);p.key=key;pl.push(p);scene.add(p.g);btReg(p.g)}
-  p.on=1;p.g.visible=true;p.g.position.set(x,kind==='premio'?-2.2:0,z);p.col=o.col;p.rm.color.setHex(o.col);p.li.material.color.setHex(o.col).multiplyScalar(.5);p.u=0;p.gone=0;rgModel(o,p.it);RGS.ped.push(p)})}
+  p.on=1;p.g.visible=true;p.g.position.set(x,kind==='premio'?-2.2:0,z);p.col=o.col;p.rm.color.setHex(o.col);p.li.material.color.setHex(o.col).multiplyScalar(.5);p.u=0;p.gone=0;p.sw=o.k==='item';p.it.rotation.y=0;rgModel(o,p.it);RGS.ped.push(p)})}
 function rgStageOff(){for(const k in RGS.b)RGS.b[k].visible=false;for(const p of RGS.ped){p.on=0;p.g.visible=false;p.li.visible=false;while(p.it.children.length)p.it.remove(p.it.children[0])}RGS.ped.length=0;RGS.kind=''}
 function rgTick(dt){if(state!=='pick'||!RGS.ped.length)return;RGS.t+=dt;const t=RGS.t,b=RGS.b[RGS.kind];if(b&&b.userData.halo)b.userData.halo.rotation.z+=dt*.12;
  R.tx=0;R.x=damp(R.x,0,5,dt);
  RGS.ped.forEach((p,i)=>{const on=RG.sel===i;p.u=damp(p.u,on?1:0,9,dt);if(RGS.kind==='premio'){const k=E.outC(sat((t-.1-i*.12)/.5));p.g.position.y=-2.2*(1-k)}
-  p.it.position.y=p.hy+Math.sin(t*1.8+i*1.3)*.07+p.u*.12;p.it.rotation.y+=dt*(.7+p.u*1.6);p.it.scale.setScalar(Math.max(.001,(RGS.kind==='bivio'?.95:.92)*(1+p.u*.28)*(p.gone?Math.max(.001,1-(p.gone+=dt*3)):1)));
+  p.it.position.y=p.hy+Math.sin(t*1.8+i*1.3)*.07+p.u*.12;/* gli oggetti guardano la camera e dondolano: di taglio non si riconoscono */if(p.sw)p.it.rotation.y=Math.sin(t*1.1+i*1.3)*(.55+p.u*.2);else p.it.rotation.y+=dt*(.7+p.u*1.6);p.it.scale.setScalar(Math.max(.001,(RGS.kind==='bivio'?.95:.92)*(1+p.u*.28)*(p.gone?Math.max(.001,1-(p.gone+=dt*3)):1)));
   p.rm.color.setHex(p.col).multiplyScalar(on?1.25+.25*Math.sin(t*7):.6);const lo=p.u*.2;p.li.visible=lo>.01;p.li.material.opacity=lo;
   if(on&&SV.fx&&Math.random()<dt*16){const a=rnd(0,6.28);SG.add({x:p.g.position.x+Math.cos(a)*.6,y:rnd(.9,1.4),z:p.g.position.z+Math.sin(a)*.6,vx:0,vy:rnd(.7,1.4),vz:0,life:.7,s0:.07,s1:0,c:CC(p.col),k:.7,scroll:0})}});
  if(RGS.kind==='santuario'&&SV.fx&&Math.random()<dt*9)SG.add({x:rnd(-5,5),y:rnd(3,6),z:rnd(-12,-5),vx:rnd(-.2,.2),vy:-.5,vz:0,life:2.6,s0:.09,s1:.02,c:CC(Math.random()<.5?0xffe0a0:0xfff6e6),k:.7,scroll:0})}
