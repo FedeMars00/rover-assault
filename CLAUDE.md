@@ -144,15 +144,15 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 ## Nuova sessione
 - Script di prova in `tools/`. All'inizio copiarli in `/home/claude/tools` e installare le dipendenze:
   `mkdir -p /home/claude/tools && cp -r tools/* /home/claude/tools/ && cd /home/claude/tools && npm i && pip install playwright --break-system-packages` (Chrome in `/usr/bin/google-chrome`). Le cartelle `/home/claude/dev` (copia dev) e `/home/claude/lab` (laboratorio) vanno ricreate con `mkdir -p`.
+- Aumentare `VERSION` una sola volta per gruppo coerente di modifiche al gioco, prima della build finale. I ritocchi intermedi e le sole modifiche alla documentazione mantengono la versione corrente.
 - Flusso dopo ogni modifica:
   1. `python3 build.py` (aggiorna gli hash in index.html), poi `node --check game.js && node --check audio.js` e `bash tools/undef.sh $PWD/game.js`.
   2. Aggiornare la documentazione: il dettaglio nel file giusto di `docs/`; `CLAUDE.md` solo se cambiano regole, flusso, indice o stato attuale. `CLAUDE.md` deve restare breve (sotto i 15 KB).
   3. Commit e push su `main` e `roguelite` (stesso commit) con le righe finali `Co-Authored-By: Claude ... <noreply@anthropic.com>` e `Claude-Session: <link della sessione>`.
-  4. Copia dev, solo per i test (pianeti e bestiario aperti): `bash tools/dev.sh` (fa anche il punto 1), cioe' `sed -e 's/^const DEV_PL=false;/const DEV_PL=true;/' -e 's/^const DEV_BX=false;/const DEV_BX=true;/' game.js > /home/claude/dev/game.js && cp index.html es.js audio.js fonts.css three.min.js manifest.json sw.js *.png /home/claude/dev/`
+  4. `bash tools/dev.sh` ripete il punto 1 e prepara `/home/claude/dev` per i test con pianeti e bestiario aperti (`DEV_PL` e `DEV_BX` attivi nella copia di prova).
   6. Pubblicare il gioco (`publish_files`, patch, slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`): `bash tools/artifact.sh`, poi `index.html`, `game.js`, `es.js`, `audio.js` (e `icone.png`, `three.min.js`, `sw.js` se cambiati) da `/home/claude/art` (5 pianeti aperti SOLO li', scelta utente; repo senza `DEV_*`). `base_version` sempre da `get_artifact`.
-  7. Breve resoconto in italiano.
+  7. Breve resoconto in italiano con screenshot dei cambi visivi.
 - Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
 - STATO AL 27 DICEMBRE 2026: versione 7.7.0 su `main` e nell'artifact. Prossimi lavori e design: `docs/in-sospeso.md`.
 - Testi grandi al centro solo per vittorie, transizioni e scene chiave fuori dal combattimento.
-- Ogni rilascio: alzare `VERSION`, sintesi in italiano e screenshot dei cambi visivi.
 - Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).
