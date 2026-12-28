@@ -4,7 +4,7 @@
 
 La nave di Zarko è l'Astringuito. Mantenere la trattativa e il gesto con cui Zarko disinfetta il bancone. La logica è in `src/src_merchant.js`, il modello in `src/src_zmod.js`.
 
-**Offerta nella 7.7.0.** `zItems` prepara un solo pezzo forte. Se si ha il Blaster e c'è un'arma disponibile, la propone. Altrimenti propone un oggetto. Gli altri vassoi possono offrire riparazione, chiave, scudo, overclock o pacco chiuso.
+**Offerta.** `zItems` prepara un solo pezzo forte. Se si ha il Blaster e c'è un'arma disponibile, la propone. Altrimenti propone un oggetto. Gli altri vassoi possono offrire riparazione, chiave, scudo, overclock o pacco chiuso.
 
 - **Pezzi veri, non un elenco.** Al massimo 4 vassoi sul piano (`ZS.sl`, `zInit`, `zFill`, `zSet`: ogni modello ridotto allo stesso ingombro). Si tocca l'oggetto o il suo cartellino (`.zcl`, posizione scritta da `zPos` ogni fotogramma solo se cambia il pixel); la camera e Zarko guardano quel pezzo (`ZS.px`, `ZS.fk`).
 - **Trattativa** (`zHaggle`; tasto TRATTA oppure tocco su Zarko con un pezzo scelto): ogni volta -10% su quel pezzo, massimo 4. `ZS.lim` (2-5 per sosta, segreto) è la sua pazienza; `ZS.nv` si legge dal corpo e dal colore del tasto: 0 calmo/verde, 1 seccato/giallo, 2 fuma/rosso. Quando fuma, un altro tentativo è un azzardo: 35% cede con doppio sconto, 65% sfuriata e tutti gli sconti annullati. Dopo non tratta più fino alla sosta dopo (`ZS.off`).

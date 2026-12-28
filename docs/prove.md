@@ -30,6 +30,8 @@ Gli script seguenti si trovano in `tools/rev/` salvo indicazione diversa. Verifi
 - Immagini: `ptshot.py` (tappe), `fkshot.py` (bivio), `enshot.py` (nemici standard), `chshot.py` (mosse delle creature), `zui.py` (Zarko); `grid.py` = collage.
 - 3.5.0/3.6.0: `cd.py` (Deriva, fotogramma per fotogramma), `relv.py` (relitti in azione), `misura.py`/`combos.py` (forza degli oggetti, combinazioni), `nolead.py` (controllo delle parti soliste rimosse e dei brani di pianeti e boss, obbligatorio prima del rilascio).
 - 3.7.0, guardiani: `gushot.py out.jpg pianeta mossa` (0-2 mosse, -1 entrata, 9 attesa, 8 crollo; `Z=2` da vicino), `gusim.py N pianeti` (danno e durata col bot, `FOM=k` una sola mossa), `guperf.py` (draw call).
+- Salvataggi e cache: `stile.py` (punti stile, ripresa, contatori), `ripresa.py` (acquisti da Zarko e al casinò, gioco chiuso al bancone), `offline.py` (service worker), `atterra.py` (primo atterraggio di Zarko in tempo reale: tutti i fotogrammi disegnati, 0 errori). Usare `REPO` = radice del repository, perché serve la progressione normale.
+- `impatti.py` = corsie dei primi quattro boss a passi fissi di 1/60 s, atteso `14 su 14`.
 - Misure: `ptperf.py` (draw call e picchi), `chsim.py` (danno negli inseguimenti), `chhit.py` (bordo della collisione), `bosst.py` (un boss).
 - `tools/ed.py` = modifiche sicure: il testo da cambiare deve comparire una volta sola.
 

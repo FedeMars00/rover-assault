@@ -42,7 +42,7 @@ function ptNew(){const pl=SV.planet,nov=!SV.tut||SV.tut<2&&!(SV.runs>2),q=nov?[2
 const PTPL=[['ponte','canyon'],['tunnel','ponte'],['tunnel','canyon'],['canyon','ponte'],['ponte','tunnel']];
 /* ---------- entrata in una tappa ---------- */
 function ptEnter(i,mode){const s=run.sg[i],first=mode==='first',pk=PT.k;if(first)RS.kl=RS.ps=0;else rsStage(pk);if(first){rgStageOff();ptWarm()}if(!first&&TUT.on){TUT.on=false;SV.tut=1;tutHint(-1)}dCyc=0;dAutoT=1.2;PT.om=null;PT.pz=0;PT.spT=.6;run.si=i;cycle=Math.min(4,Math.round(s.n/(run.sN-1)*4));PT.k=s.k;PT.step=0;PT.of=0;PT.t=0;PT.foe=0;PT.fork=null;PT.foeOut=0;PT.done=0;PT.lanes.length=0;
- if(i%2===0)R.nyet=1;if(ptBig(pk)&&!first){run.clean=!RX.bh;RX.bh=0}if(SV.weapons.drone)SV.weapons.drone.lvl=Math.min(9,3+cycle);if(first||s.k!=='zarko')rgPlan();calcDiff();rgSync();
+ if(i%2===0)R.nyet=1;if(first)RX.bh=0;/* ripresa: la tappa riparte da capo, il colpo preso prima non conta */else if(ptBig(pk)){run.clean=!RX.bh;RX.bh=0}if(SV.weapons.drone)SV.weapons.drone.lvl=Math.min(9,3+cycle);if(first||s.k!=='zarko')rgPlan();calcDiff();rgSync();
  phaseT=0;spawnT=first?.25:.8;earlyN=first?3:0;peakDone=true;gateDone=true;gateOn=false;gateWarn=false;branchT=0;arena=null;phase='run';groundTintGoal.setHex(0xffffff);if(first)walls.visible=false;
  const zn=WVAR[SV.planet][s.z];if(first||mode==='cut'){if(first||WV.src!==zn){ptWorld(s.z);worldApply(SV.planet);ptEnv(1)}}else if(WV.src!==zn)ptShift(s.z);
  if(s.k==='strada'){runLen=(run.pl.ev.length>1?28:23)+rnd(-2,2)+(run.pl.fs?5:0);gateDone=false;gateAt=run.pl.g;peakDone=Math.random()<.55;if(s.sec)PT.sec={t:rnd(.62,.76),sd:s.sec,on:0,z:0};else PT.sec=null}

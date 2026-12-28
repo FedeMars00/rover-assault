@@ -24,7 +24,7 @@ async def main():
     await ev("()=>document.querySelectorAll('#items .it')[1].click()");await pg.wait_for_timeout(2500);await shot()
     await ev("()=>document.querySelector('#shop .tabs [data-t=of]').click()");await pg.wait_for_timeout(1500);await shot()
     await ev("()=>document.getElementById('leaveB').click()");await pg.wait_for_timeout(500)
-    await ev("()=>__cg.evo('ventaglio')");await pg.mouse.click(200,560);await pg.wait_for_timeout(6000);await shot()
+    await ev("()=>__cg.evoUp('ventaglio')");await pg.mouse.click(200,560);await pg.wait_for_timeout(6000);await shot()
     await b.close()
   W=415;S=Image.new('RGB',(W*6,1440))
   for i,f in enumerate(ims[:12]):S.paste(Image.open(f),((i%6)*W,(i//6)*720))

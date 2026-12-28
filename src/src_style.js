@@ -91,6 +91,8 @@ function rsKill(e){if(!rgHas('sangue')||dying)return;const m=maxHP(),v=m*(e.d.bo
  Il buio cerca chi non si fa colpire: run.ht = colpi presi dall'ultimo boss. La luce cerca chi non lascia passare nessuno: run.cs = tappe ripulite.
  Il patto compare dopo il guardiano o l'inseguimento (5.0.0), il santuario anche dopo un'arena; stessi conteggi per il peso degli archi sulla strada (rgPlan). */
 const RSH=10,rsDark=()=>{const k=1-Math.min(1,(run.ht||0)/RSH);return k<=0?0:Math.min(1,.05+.95*k*Math.sqrt(k))},rsLight=()=>Math.min(.9,.32*(run.cs||0));
+/* vita persa per pozze, fuoco e veleno: annulla i punti stile e i traguardi senza colpi (run.hq), ma non tocca run.ht, che decide il patto oscuro. Durante l'ingresso del boss i danni sono solo residui di prima e non contano per lui */
+function rsDot(){if(!run)return;run.hq=(run.hq||0)+1;const e=AR.boss;if(arena&&arena.bd===1&&e&&e.bs.st!=='enter')RX.bh=1}
 function rsHit(){if(!run||Math.abs(run.t-RS.hT)<.5)return;RS.hT=run.t;run.ht=(run.ht||0)+1;run.hq=(run.hq||0)+1}
 function rsStage(k){if(k!=='zarko')rkStage();const n=RS.kl,p=RS.ps;RS.kl=RS.ps=0;if(!run||n<5||!(k==='strada'||k==='agguato'||k==='caccia'||k==='passo'))return;const r=n/(n+p);run.cs=(run.cs||0)+(p===0?1:r>=.9?.5:r>=.8?.2:0);
  if(p===0)setTimeout(()=>{if(run&&state==='play'){toast($t('Tappa ripulita: il santuario è più vicino','Stage cleared: the shrine draws closer'),'good')}},900)}

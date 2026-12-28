@@ -35,9 +35,10 @@ La barra del percorso e la percentuale sono gestite da `#route` e `ptPct`. La sa
 
 La chiave in `localStorage` è `cingolo_save_v1`. Mantenerla invariata e usare `svLoad` prima di `location.reload()` con un nuovo salvataggio. Dalla home RIPRENDI riporta alla corsa sospesa.
 
-- **Corsa sospesa nella 7.7.0.** Se si esce durante una tappa, si riparte dall'inizio della stessa tappa. `runCk` salva in `SV.rs` il percorso, il pianeta, il rover, vita e scudo, armi, oggetti, essenze, chiavi, scorte e obiettivi. `startRun` ripristina i valori salvati. I progressi successivi all'ultimo salvataggio possono andare persi. Durante il volo tra pianeti il punto di ripresa è già sul nuovo pianeta (`frGo`).
+- **Corsa sospesa.** Se si esce durante una tappa, si riparte dall'inizio della stessa tappa. `runCk` salva in `SV.rs` il percorso, il pianeta, il rover, vita e scudo, armi, oggetti, essenze, chiavi, scorte e obiettivi. `startRun` ripristina i valori salvati. I progressi successivi all'ultimo salvataggio possono andare persi. Durante il volo tra pianeti il punto di ripresa è già sul nuovo pianeta (`frGo`).
 - In caso di sconfitta `gameOver` segna `SV.rs.dead`, la seconda possibilità lo toglie, uscire dalla schermata di fine (`toMenu` da `over`, NUOVA PARTITA) o riaprire il gioco con una corsa morta chiama `runEnd`.
-- `runCk` salva anche alle soste. `startRun` ripristina lo stato di `SV.rs` e, se `rs.nx` è attivo presso Zarko, avanza alla tappa successiva. `runEnd` chiude la corsa e ripristina le risorse temporanee. Per la distinzione tra risorse vedere [Economia](roguelite.md#economia-e-completamento).
+- `runCk` salva anche alle soste: all'apertura, dopo ogni acquisto e dopo ogni cambio della merce. Alla sosta salva come se si ripartisse in quel momento, quindi scudo e overclock comprati (`ZB.pend`) sono già attivi. `startRun` ripristina lo stato di `SV.rs` e, se `rs.nx` è attivo presso Zarko, avanza alla tappa successiva. Prova: `tools/rev/ripresa.py`.
+- `rgReset` azzera i contatori degli oggetti, compresi Settimo colpo e Ruota dei colpi (`cxReset`), a ogni `startRun`: nuova corsa, ripresa e pianeta successivo. `runEnd` chiude la corsa e ripristina le risorse temporanee. Per la distinzione tra risorse vedere [Economia](roguelite.md#economia-e-completamento).
 
 ## Decollo
 

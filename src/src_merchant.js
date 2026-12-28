@@ -291,10 +291,11 @@ function zBuyIt(){const i=ZS.sel,it=shopItems[i],b=ui('zBuy');if(state!=='shop'|
   else{it.name=$t('Niente','Nothing','Nada');it.desc=$t('Solo carta da pacchi. Di ottima qualità.','Just wrapping paper. Top quality, though.','Solo papel de embalar. De gran calidad.');it.got={k:'no'};say=zPick(ZK.boxNo)}}
  shownCoins=SV.coins;if(SV.coins<pr*.15&&Math.random()<.4&&!keep)say=zPick(ZK.lastCoins);zSay(say,it.got&&it.got.k==='no'?'laugh':'happy');SND.mercHappy();
  zSold(i,it,keep);zBest();if(!keep)ZS.sel=-1;save();barDirty=true;renderShop(false);const nb=ui('items').querySelector(`.zcl[data-i="${i}"]`);if(nb)retrig(nb,'ok');retrig(ui('sCw'),'pop');
- /* arma: il blaster si trasforma davanti al giocatore, poi si torna al bancone */if(it.k==='weapon')wTake(it.id,()=>{state='shop';show('shop');renderShop(false)})}
+ /* arma: il blaster si trasforma davanti al giocatore, poi si torna al bancone */if(it.k==='weapon')wTake(it.id,()=>{state='shop';show('shop');renderShop(false)});
+ /* il punto di ripresa segue ogni acquisto: chi chiude il gioco al bancone tiene cio' che ha pagato */runCk(cycle,1)}
 function zReroll(){audio();zAct();if(ZS.rg>0)return;const c=zRerollCost(),btn=ui('rrB');if(SV.coins<c){retrig(btn,'no');SND.deny();zSay(zPick(ZK.poor),'sad',{manca:c-SV.coins});return}
  spendC(c);shownCoins=SV.coins;ZS.rr++;shopItems=zItems();ZS.sel=-1;zBest();zFill(.25);
- zSay(zPick(ZS.rr>=3?ZK.rerollMany:ZK.reroll),ZS.rr>=3?'laugh':'think');SND.mk('reroll');renderShop(true);retrig(ui('sCw'),'pop')}
+ zSay(zPick(ZS.rr>=3?ZK.rerollMany:ZK.reroll),ZS.rr>=3?'laugh':'think');SND.mk('reroll');renderShop(true);retrig(ui('sCw'),'pop');runCk(cycle,1)}
 function zOpen(){ZB.active={};shopM.userData.r.sgn.visible=false;/* i cartellini stanno al posto dell'insegna */zBst();Object.assign(ZS,{fk:0,px:0,sel:-1,rr:0,idle:0,nIdle:0,poke:0,rg:0,sulk:0,crook:0,hg:0,off:0,nv:0,heal:1,lim:2+Math.floor(Math.random()*4),tg:0});zInit();shopItems=zItems();zFill(.5);const g=zGreet();ZS.q=Array.isArray(g[2])?g[2].slice():[];zBest();if(ZS.why)ZS.q.push(zPick(ZK.best[ZS.why]));
  setTimeout(()=>{if(state==='shop')zSay(g[0],g[1])},350)}
 function zLeave(say){shopM.userData.r.sgn.visible=true;ZB.active=ZB.pend;ZB.pend={};if(ZB.active.scudo){shield=Math.max(shield,Math.round(maxHP()*.45));SND.shieldUp();fx.ring(R.x,.05,0,0xffd76a,2.5,.6)}zBst();
@@ -328,7 +329,7 @@ function zSold(i,it,keep){const s=ZS.sl[i];if(!s)return;const p=ZBV;s.pv.getWorl
 const zTmp=new THREE.Vector3();
 /* cartellini: seguono i vassoi sullo schermo, si scrive nel DOM solo se cambia il pixel */
 function zPos(){const L=ui('items').children;for(let i=0;i<L.length;i++){const s=ZS.sl[i];if(!s||!s.it)continue;s.p.getWorldPosition(zTmp);zTmp.z+=.34;zTmp.y+=.0;zTmp.project(camera);const x=Math.round((zTmp.x+1)/2*APP.w),y=Math.round((1-zTmp.y)/2*APP.h);if(x!==s.tx||y!==s.ty||s.el!==L[i]){s.tx=x;s.ty=y;s.el=L[i];L[i].style.transform=`translate(${x}px,${y}px)`}}}
-function zSlots(dt){const u0=ZS.sel;let px=0;ZS.sl.forEach((s,i)=>{if(!s.it||!s.p.visible)return;s.t+=dt;const on=u0===i;if(on)px=s.p.position.x;s.k=damp(s.k,on?1:0,9,dt);const k=s.k,t=s.t;s.gl.material.opacity=(.16+.05*Math.sin(T*3+i))*(1+k*1.6);s.rim.scale.setScalar(.5);
+function zSlots(dt){if(!ZS.sl)return;/* primo atterraggio: i vassoi nascono all'apertura (zInit). Senza questo controllo il fotogramma si interrompeva e l'immagine restava ferma */const u0=ZS.sel;let px=0;ZS.sl.forEach((s,i)=>{if(!s.it||!s.p.visible)return;s.t+=dt;const on=u0===i;if(on)px=s.p.position.x;s.k=damp(s.k,on?1:0,9,dt);const k=s.k,t=s.t;s.gl.material.opacity=(.16+.05*Math.sin(T*3+i))*(1+k*1.6);s.rim.scale.setScalar(.5);
   if(s.out){s.out+=dt;const u=Math.min(1,s.out/.5);s.pv.visible=u<1;s.pv.position.set(0,ZDISP.h+Math.sin(u*Math.PI*.8)*.9-u*1.1,u*u*4.2);s.pv.rotation.y+=dt*9;s.pv.scale.setScalar(1.3-u*.5);s.rim.visible=s.gl.visible=u<.2;return}
   s.rim.visible=s.gl.visible=true;s.pv.visible=t>0;if(t<=0)return;const u=Math.min(1,t/.5),ob=u<.36?7.56*u*u:u<.73?7.56*(u-.545)**2+.75:u<.91?7.56*(u-.82)**2+.94:7.56*(u-.955)**2+.985;
   if(!s.land&&u>.34){s.land=1;s.p.getWorldPosition(zTmp);fx.spark(zTmp.x,zTmp.y+.1,zTmp.z,s.it.col,5,1.8,{scroll:0});SND.mk('tap')}

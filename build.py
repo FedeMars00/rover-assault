@@ -28,4 +28,10 @@ data=open('es.js','rb').read()
 h,n=re.subn(r'RA_ESU="es\.js\?v=[^"]*"',lambda m:'RA_ESU="es.js?v='+hashlib.sha1(data).hexdigest()[:12]+'"',h)
 if n!=1:raise RuntimeError('RA_ESU')
 open('index.html','w',encoding='utf-8').write(h)
+# service worker: file per l'avvio senza rete (firme di index.html) e nome della cache, diverso a ogni versione. es.js si salva al primo uso
+core=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png']+['./'+re.search(re.escape(fn)+r'\?v=\w+',h)[0] for fn in ('three.min.js','audio.js','game.js','fonts.css')]+['./icone.png?v='+re.search(r"PXV='(\w+)'",g)[1]]
+v=hashlib.sha1(b''.join(open(fn,'rb').read() for fn in ('index.html','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png','icone.png'))).hexdigest()[:12]
+w,n=re.subn(r"const V='[^']*',CORE=\[[^\]]*\];",lambda m:"const V='"+v+"',CORE="+json.dumps(core)+';',open('sw.js',encoding='utf-8').read())
+if n!=1:raise RuntimeError('sw.js')
+open('sw.js','w',encoding='utf-8').write(w)
 print('asset versions updated')

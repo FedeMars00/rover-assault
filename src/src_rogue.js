@@ -76,7 +76,7 @@ function rgSync(){for(const k in RG.has)delete RG.has[k];const L=run&&run.it||[]
  RG.pl=L.some(id=>RLI[id])?1:0;RG.st=L.some(id=>RSI[id])?1:0;RG.cz=L.some(id=>CZP[id])?1:0;RG.cb=RGC.filter(c=>rgCombo(c.a,c.b));rfSync();rgLook();if(!rgHas('drone')&&SV.weapons.drone){delete SV.weapons.drone;droneStop()}
  if(!rgHas('custodi')&&RG.orb)for(const o of RG.orb)o.m.visible=false;
  ui('app').classList.toggle('w1',RG.n===0&&WORDER.filter(k=>k!=='drone'&&SV.weapons[k]).length<2);barDirty=true}
-function rgReset(){RG.ch=0;RG.sw=0;RG.lx=R.x;RG.kc=0;RG.cc=0;RG.oa=0;RG.clr=0;for(const k in RG.cd)RG.cd[k]=0;for(const q of RG.Q)q.on=0;RG.qn=0;if(RG.orb)for(const o of RG.orb){o.cd=0;o.m.visible=false}rxReset();gsReset();RX.kn=0}
+function rgReset(){RG.ch=0;RG.sw=0;RG.lx=R.x;RG.kc=0;RG.cc=0;RG.oa=0;RG.clr=0;for(const k in RG.cd)RG.cd[k]=0;for(const q of RG.Q)q.on=0;RG.qn=0;if(RG.orb)for(const o of RG.orb){o.cd=0;o.m.visible=false}rxReset();gsReset();cxReset();RX.kn=0}
 /* combinazioni appena nate: finiscono nella Raccolta (SV.cbd, chiave 'a+b'); torna la prima, da annunciare */
 function rgNewCb(old){let f=null;SV.cbd=SV.cbd||{};for(const c of RG.cb){SV.cbd[c.a+'+'+c.b]=1;if(!f&&!old.includes(c))f=c}return f}
 const rgCbSay=c=>$t(`Combo ${rgT(c.n)}: ${rgT(c.d)}`,`${rgT(c.n)} combo: ${rgT(c.d)}`,`Combo ${rgT(c.n)}: ${rgT(c.d)}`);

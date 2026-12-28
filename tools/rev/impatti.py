@@ -1,57 +1,26 @@
-# per ogni boss e mossa di corsia: rover fermo a .72 dal centro della corsia segnata (dentro) e a .88 (fuori, verso una corsia libera): il danno deve scattare solo nel primo caso
+# per ogni boss e mossa di corsia: rover fermo a .72 dal centro della corsia segnata (dentro) e a .88 (fuori, verso una corsia libera): il danno deve scattare solo nel primo caso.
+# Il tempo del gioco e' fermo e avanza a passi di 1/60 s: l'esito non dipende dalla velocita' del rendering
 import asyncio,sys
 sys.path.insert(0,'/home/claude/tools')
 from h import *
-from PIL import Image
 M={0:['lanes','burrow'],1:['beam','lanes'],2:['whip'],3:['lanes','gaze']}
-L=[-3.2,-1.6,0,1.6,3.2]
+GO="""p=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0;const c=__cg;window.__noev=1;window.__god=1;c.setPl(p);c.rgStart();c.rgPlayNow();c.freeze(0);c.jump('arena');
+ const st=()=>c.sim(1/60);/* niente bossNow(): a boss gia' entrato lo elimina */for(let i=0;i<3600;i++){const q=c.bsL();if(q&&!q.iq&&q.st!=='enter')return i;st()}return -1}"""
+ONE="""([a,off])=>{const c=__cg,st=()=>c.sim(1/60);for(let tr=0;tr<12;tr++){window.__god=1;c.bossAtk(a);let q,i=0;for(;i<300;i++){q=c.bsL();if(q&&q.atk===a&&q.st==='tele')break;st()}
+  let X=null;if(q&&q.atk===a&&q.st==='tele'){if(a==='gaze'){for(i=0;i<300;i++){q=c.bsL();if(q.st!=='tele'||q.c>=.8)break;c.hitX(0);st()}q=c.bsL();X=q.gz+off}
+   else for(const x of q.l)for(const s of[1,-1])if(Math.abs(x+s*off)<=3.5&&!q.l.some(y=>Math.abs(x+s*1.6-y)<.1))X=x+s*off}
+  if(X==null){for(i=0;i<120;i++)st();continue}
+  window.__god=0;c.hpSet(9999);let mn=9999;for(i=0;i<400;i++){c.hitX(X);st();mn=Math.min(mn,c.hp);q=c.bsL();if(!q||q.st==='idle')break}window.__god=1;c.hpSet(100);for(i=0;i<40;i++)st();return +(9999-mn).toFixed(1)}return null}"""
 async def main():
+  ok=n=0
   async with async_playwright() as p:
-    S=[]
     for pl in M:
-      b,pg=await page_ctx(p,390,693);ev=lambda s,a=None:pg.evaluate(s,a);W=pg.wait_for_timeout;er=[];pg.on('pageerror',lambda e:er.append(str(e)[:200]));await W(1000)
-      await ev("p=>{const b=document.querySelector('[data-lang=it]');b&&b.click();window.__noev=1;window.__god=1;__cg.setPl(p);__cg.rgStart();__cg.rgPlayNow()}",pl);await W(600);await ev("()=>__cg.jump('arena')");await W(2300);await ev("()=>__cg.bossNow()")
-      for i in range(200):
-        q=await ev("()=>__cg.bsL()")
-        if q and not q['iq'] and q['st']!='enter':break
-        await W(200)
+      b,pg=await page_ctx(p,200,356);er=[];pg.on('pageerror',lambda e:er.append(str(e)[:200]));await pg.wait_for_timeout(800)
+      if await pg.evaluate(GO,pl)<0:print('NO  boss',pl,'non parte')
       for a in M[pl]:
         for off in(.72,.88):
-          ok=0
-          for tr in range(6):
-            await ev("a=>{window.__god=1;__cg.bossAtk(a)}",a)
-            for i in range(100):
-              q=await ev("()=>__cg.bsL()")
-              if q and q['atk']==a and q['st']=='tele':break
-              await W(40)
-            c=None
-            if a=='gaze':
-              await ev("()=>{const f=()=>{const q=__cg.bsL();if(q&&q.st==='tele'&&q.c<.8){__cg.hitX(0);requestAnimationFrame(f)}};f()}");c=0
-            else:
-              for x in q['l']:
-                for s in(1,-1):
-                  n=x+s*1.6
-                  if abs(x+s*off)<=3.5 and not any(abs(n-y)<.1 for y in q['l']):c=x;sg=s
-            if c is not None:ok=1;break
-            await W(1500)
-          if not ok:print('H',pl,a,off,'nessuna corsia adatta');continue
-          if a=='gaze':
-            for i in range(100):
-              q=await ev("()=>__cg.bsL()")
-              if q['c']>.79 or q['st']!='tele':break
-              await W(16)
-            X=q['gz']+off
-          else:X=c+sg*off
-          await ev("x=>{window.__god=0;__cg.hpSet(9999);window.__hx=x;window.__hn=1;const f=()=>{if(window.__hn){__cg.hitX(window.__hx);requestAnimationFrame(f)}};f()}",X);await W(300)
-          if off==.72:
-            f=f'/tmp/h{pl}{a}.png';await pg.screenshot(path=f);S.append(f)
-          mn=9999
-          for i in range(45):
-            await W(80);mn=min(mn,await ev("()=>__cg.hp"));q=await ev("()=>__cg.bsL()")
-            if q['st']=='idle':break
-          await ev("()=>{window.__hn=0;window.__god=1}");print('H',pl,a,off,'danno' if mn<9998 else 'niente',9999-mn);await W(600)
-      print('H',pl,er[:2]);await b.close()
-    I=Image.new('RGB',(390*len(S),693))
-    for i,f in enumerate(S):I.paste(Image.open(f),(390*i,0))
-    I.resize((I.width*6//10,416)).save('/home/claude/work/hit.png')
+          d=await pg.evaluate(ONE,[a,off]);n+=1;g=d is not None and (d>0)==(off==.72);ok+=g;print('OK ' if g else 'NO ',pl,a,off,'nessuna corsia adatta' if d is None else 'danno %s'%d if d else 'niente',flush=True)
+      if er:print('errori',er[:2])
+      await b.close()
+  print(f'{ok} su {n}')
 asyncio.run(main())

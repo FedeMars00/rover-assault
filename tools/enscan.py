@@ -45,7 +45,7 @@ async def main():
         await ev("(i)=>document.querySelectorAll('#items .it')[i].click()",j);await pg.wait_for_timeout(300);await snap(pg,'rr')
     await ev("()=>document.querySelector('#items .buy:not([disabled])')&&document.querySelector('#items .buy:not([disabled])').click()");await pg.wait_for_timeout(600);await snap(pg,'buy')
     await ev("()=>document.getElementById('leaveB').click()");await pg.wait_for_timeout(800);await snap(pg,'leave')
-    await ev("()=>{__cg.evo('ventaglio')}");await pg.mouse.click(200,560);await pg.wait_for_timeout(5500);await snap(pg,'evo')
+    await ev("()=>{__cg.evoUp('ventaglio')}");await pg.mouse.click(200,560);await pg.wait_for_timeout(5500);await snap(pg,'evo')
     log=await ev("()=>window.__txtLog");open('/tmp/en_log.txt','w').write('\n'.join(log))
     allt=await ev(SNAP)
     print('ZK EN:',await ev("()=>__cg.zkAll().filter(t=>/\\b(il|che|per|non|sono|della|ti|mi)\\b/.test(t)).slice(0,5)"))
