@@ -4,7 +4,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 
 ## Revisione per i giudici (dicembre 2026)
 Piano completo nel doc "Rover Assault · Piano per i giudici" (https://claude.ai/artifact/GiSap9oLfsas7R5opB2qAm), codici A1..L6.
-- Pubblico: casual, un solo pollice, sessioni da 3-5 minuti. Ogni modifica nuova deve rispettarlo.
+- Pubblico: casual, un solo pollice, 3-5 minuti per pianeta (circa 25 per la corsa intera). Ogni modifica nuova deve rispettarlo.
 - A1 tutorial giocato: `TUT`, `tutStart` (in `startRun`), `tutTick` (sostituisce gli spawn in corsa, `phaseT` fermo), `tutHint`/`#tutH`; `SV.tut` 0 → 1 (fatto) → 2 (dopo la prima sosta). A4: al primissimo avvio il tocco sul titolo chiama `startRun` (`firstPlay`).
 - A2/A5: `tabsUnlock` (scheda CAPACITA' solo con una seconda arma), `#app.w1` nasconde il caricatore col solo blaster; prima sosta (`!SV.met`): Ventaglio primo a meta' prezzo, Zarko 2 battute.
 - A3/D5: scheda grande `#stCard` alla prima volta di ogni effetto (`stFirst`, `SV.stSeen`, testi `STDESC`) e di ogni potere d'armatura (`powFirst`, `SV.powSeen`); rallentatore `slowT`.

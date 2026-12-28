@@ -4,6 +4,7 @@ Dettaglio di `CLAUDE.md`. Il gioco e' un roguelite dalla versione 2.0.0 (24 dice
 
 ## CORSA UNICA, 7.0.0 (27 dicembre 2026, richieste utente a voce; PREVALE SU TUTTO CIO' CHE SEGUE)
 Codice in `src/src_full.js` (blocco `FR`).
+- **Durata e ripresa (28 dicembre 2026).** L'obiettivo e' di 3-5 minuti per pianeta e circa 25 minuti per una corsa completa da Robigo a Numen. Il giocatore deve poter interrompere la corsa e riprenderla conservando i progressi. Nella 7.7.0 la ripresa durante una tappa riporta al suo inizio. Le tappe completate restano acquisite.
 - **Regole confermate dall'utente:** si parte da un pianeta sbloccato qualunque e, battuto il boss, si vola al pianeta dopo SENZA tornare all'hangar, fino a Numen; arma col suo livello, oggetti, trasformazioni ed essenze restano; chi arriva da lontano trova nemici molto piu' forti; l'hangar serve solo per la pausa; i nuclei si spendono solo a corsa finita, e a quel punto l'hangar propone subito cosa comprare.
 - **Passaggio** (`rgWin` -> `frGo(nx)`): toglie da `run` cio' che descrive la strada fatta (`FROFF`), `run.leg`+1, vita piena (idea di Claude), tappe nuove (`ptNew`) e punto di ripresa `SV.rs` GIA' sul pianeta nuovo (si puo' chiudere il gioco durante il volo). Poi decollo (`depGo`) e volo; `gxWarpEnd` -> `startRun` riprende da `SV.rs`. `run.p0` = pianeta di partenza.
 - **La nube che toglieva tutto (3.12.0) non esce piu'**: `SV.kw` non si scrive piu', `gxNube` resta nel codice ma non parte.

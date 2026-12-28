@@ -22,7 +22,7 @@ Da leggere all'inizio di una chat nuova. Togliere le voci chiuse, aggiungere que
 ## Domande aperte all'utente
 - 7.1.0 e 7.2.0, scelte di Claude da confermare: testi del finale, punto d'attacco di ogni arma, forma dei colpi nemici, cosa si vede nei cieli.
 - Mai provato su un telefono vero: fluidita', calore, arena di Numen.
-- Corsa unica 7.0.0 (`docs/roguelite.md`): i pianeti dopo sono abbastanza duri? 25 minuti di corsa intera vanno bene? Vita piena a ogni pianeta (idea di Claude)?
+- Corsa unica 7.0.0 (`docs/roguelite.md`): i pianeti dopo sono abbastanza duri? Vita piena a ogni pianeta (idea di Claude)?
 - Rover 6.4.0 (`docs/rover-armature.md`): i traguardi di Rottamaia, Boreale, Simbionte e Meridiana sono idee di Claude. Lo scatto di Boreale col doppio tocco viene bene col pollice?
 - DA PENSARE INSIEME: cosa cambia in partita secondo il rover scelto.
 - Bordi 6.3.0 (`docs/mondi.md`): piacciono i luoghi nuovi (42 modelli, idee di Claude)? Da provare sul telefono: tempo di caricamento, qualche zona da rifare?

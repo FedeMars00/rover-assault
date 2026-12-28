@@ -124,7 +124,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - La X non e' mai obbligatoria per uscire; l'ingresso del primo boss della corsa e dell'asceso non si salta; col boss battuto il rover non spara.
 - Massimo 10 armi. Restano escluse le 10 tolte nella 5.5.0. Mai corsie disegnate.
 - Una sola arma. Armi e premi comuni: prendere o lasciare. Scelta tra due oggetti nel patto oscuro e per alcuni premi importanti. Zarko ha un solo pezzo forte. Dopo il bivio l'altra strada non si specchia e non si ricongiunge.
-- Livelli scritti sempre `Lv.X`; pubblico casual, un solo pollice, sessioni da 3-5 minuti.
+- Livelli `Lv.X`. Pubblico casual, un pollice. 3-5 min per pianeta, circa 25 in tutto.
 
 ## Trappole tecniche comuni
 - Opacita' riservate come marcatori alfa: 0.25 (palette extra del pianeta), 0.35 (carne di Dilago), 0.75 (chiosco). Mai su altri materiali opachi.
