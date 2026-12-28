@@ -28,7 +28,7 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Aggiornato il 25 dicembre
 
 ## Lavorare con l'utente
 - Usa il telefono e non e' uno sviluppatore: parole semplici, risposte brevi, tono neutro, immagini prima/dopo. Per i cambi grandi poche domande a scelta, poi si fa tutto fino al rilascio.
-- Rilascio abituale: `main`, `roguelite` (stesso commit) e artifact ufficiale. All'utente dire "aggiornato", non "pubblicato".
+- Dal 28 dicembre 2026 fare il push solo su `main`. Lasciare `roguelite` come riferimento storico al commit `2b3ac09`. Per il gioco aggiornare sempre lo stesso artifact ufficiale. All'utente dire "aggiornato", non "pubblicato".
 
 ## Idee rimaste aperte (da fare solo se richieste)
 - Nemici standard di Nivalis, Viridia, Pyros e Umbra da rifare come quelli di Ferrox (`src/src_ferrox.js` e' il modello).
