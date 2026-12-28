@@ -119,7 +119,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Boss: ingresso unico e cinematografico, mosse animate e danno uguale a cio' che si vede; Deriva mai drago, demone o corna, Dilago mai animale.
 - Riferimenti (Evangelion, Dune, ecc.) solo come atmosfera, mai elementi riconoscibili.
 - Boss del pianeta solo in fondo; ascesa solo su un pianeta completato. Battuto il boss si vola al pianeta dopo con tutto addosso, senza tornare a casa; hangar solo per la pausa; nuclei spendibili solo a corsa finita (7.0.0).
-- Rover = personaggi: nessuno piu' forte, si sbloccano con traguardi particolari, mai comprati ne' potenziati (6.4.0).
+- Rover bilanciati. Lieve vantaggio ammesso per i piu' difficili se ben usati. Solo traguardi, mai acquisti o potenziamenti.
 - Patto oscuro piu' probabile quanto meno ci si fa colpire, santuario celeste quante piu' tappe si ripuliscono senza far passare nemici (3.15.0). Preferire oggetti che cambiano il modo di giocare. Ammessi comandi diversi, effetti passivi, automatici o a tempo e, con moderazione, bonus solo numerici. Patto oscuro: 10-35% della vita massima in base alla potenza, massimo 60% in totale. Niente nuovi patti dal 50%.
 - La X non e' mai obbligatoria per uscire; l'ingresso del primo boss della corsa e dell'asceso non si salta; col boss battuto il rover non spara.
 - Massimo 10 armi. Restano escluse le 10 tolte nella 5.5.0. Mai corsie disegnate.

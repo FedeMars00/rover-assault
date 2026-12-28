@@ -9,7 +9,8 @@ Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nom
 - **7.4.0 (richiesta utente: "troppo sballonzolante, lo voglio un po' ma non cosi' tanto"):** escursioni circa dimezzate (`p.lx` ±.1, `la` ±.22, rollio della scocca ±.15, buche piu' rare e basse) e molle quasi senza rimbalzo. Non rialzarle.
 
 ## I sei rover sono personaggi, 6.4.0 (27 dicembre 2026, richiesta utente: "come in Isaac"; PREVALE SU TUTTO CIO' CHE SEGUE)
-- Nessuno e' piu' forte: cambia il modo di giocare. Si scelgono nell'hangar o con le frecce della home (`rkHub`), si sbloccano con traguardi particolari, meta' bravura e meta' scoperta. MAI comprati, MAI potenziati (provato e scartato lo stesso giorno). Dati in `RV` (`src/src_base.js`).
+- **Equilibrio dei rover (28 dicembre 2026).** I rover restano bilanciati nel complesso e offrono stili di gioco diversi. Quelli piu' difficili da usare possono dare un lieve vantaggio a chi ne padroneggia le meccaniche. Il vantaggio deve dipendere dall'abilita' del giocatore.
+- Si scelgono nell'hangar o con le frecce della home (`rkHub`), si sbloccano con traguardi particolari, meta' bravura e meta' scoperta. MAI comprati, MAI potenziati (provato e scartato lo stesso giorno). Dati in `RV` (`src/src_base.js`).
 
 | Rover | Vita | Stile e potere | Traguardo |
 |---|---|---|---|
