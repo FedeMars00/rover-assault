@@ -113,7 +113,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 
 ## Scelte da rispettare (`docs/`)
 - Niente: velocita' 1,5x (tolta nella 3.14.0), pausa o rallentatore al dito alzato, build per i giudici, laboratorio musicale pubblicato, evoluzione rapida (la schermata si vede sempre), collegamento tra versioni dello stesso ruolo nel bestiario.
-- Preavvisi chiari, coerenti col nemico e distinti dai colpi. Solo luci morbide (`SG` o texture), senza aumentare quelle dei colpi nemici. Cerchi sulle armi solo se informativi. Niente aureole verticali sui boss.
+- Preavvisi chiari, coerenti col nemico e distinti dai colpi. Solo luci morbide (`SG` o texture), senza aumentare quelle dei colpi nemici. Cerchi sulle armi solo se informativi. Aureole verticali solo se distintive del boss.
 - Dietro i boss solo sfondi discreti e leggeri.
 - Musica senza melodia principale, salvo un breve tema originale nella schermata iniziale e nel finale. Non ripristinare partiture soliste o strumenti rimossi il 25 dicembre 2026. Su pianeti e boss, sopra al basso solo accordi interi o una nota ferma. Arena di Augura senza musica (`VS_MUSIC=false`). Prima di ogni rilascio eseguire `python3 tools/rev/nolead.py` (`docs/audio.md`).
 - Boss: ingresso unico e cinematografico, mosse animate e danno uguale a cio' che si vede; Deriva mai drago, demone o corna, Dilago mai animale.
