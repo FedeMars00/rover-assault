@@ -3,6 +3,8 @@
 Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
 
 ## Prestazioni e batteria
+- **Quando misurare (28 dicembre 2026).** Confrontare le prestazioni prima e dopo ogni modifica a grafica, effetti, animazioni, audio o logica di gioco. Usare la stessa scena e le stesse impostazioni. Vale anche per i ritocchi numerici che incidono su questi aspetti.
+- Per modifiche puramente testuali o documentali si saltano solo le misure di prestazione. Restano sempre i controlli di correttezza pertinenti, comprese le verifiche delle traduzioni quando cambiano i testi del gioco.
 - `mergeLeaves/optModel`: unisce le mesh foglia sorelle con lo stesso materiale (o, con `vc`, stesso tipo di superficie tramite colori per vertice: solo decorazioni statiche come sfondo e chiosco). Restano separate le parti citate in qualunque `userData`/riferimento (rig), quelle con userData proprio, nascoste, specchiate o istanziate. Applicato a rover (`refSet(R)`), nemici/specie/boss (`buildEnemy` avvolto), sfondo, chiosco, arma montata (`ignLv`). `pruneShadows`: i pezzi piccoli non proiettano ombra. Verifica: `__cg.mergeTest()` (stessi triangoli e stesso ingombro).
 - REGOLA: una parte animata singolarmente deve essere salvata in un riferimento del rig (`r.*`, `userData.*`), altrimenti puo' venire fusa.
 - Cingoli: tacchetti in `InstancedMesh` (`makeTread`). Monete: segnaposto `Object3D` + `COINI` (2 mesh istanziate). Lampi/anelli senza genitore: `IFX` istanziati (additivi, opacita' nel colore).

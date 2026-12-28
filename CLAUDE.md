@@ -1,9 +1,9 @@
 # REGOLA PERMANENTE: OTTIMIZZAZIONE (batteria, fluidita', caricamenti)
-Ogni modifica o aggiunta, d'ora in poi, deve tenere conto del consumo di batteria, della velocita' di caricamento e della fluidita' sui telefoni:
+Su telefono ridurre consumi e tempi di caricamento e mantenere il gioco fluido.
 - niente mesh separate inutili: parti statiche fuse (`optModel`/`mergeLeaves`), elementi ripetuti in `InstancedMesh`; ogni parte animata salvata nei riferimenti del rig;
 - niente allocazioni nei cicli per fotogramma (riusare vettori/colori), niente scritture DOM se il valore non cambia (`hs()`), niente lavoro per oggetti invisibili o fuori scena;
 - ombre solo sulle parti che si vedono, luci e passaggi di post-effetto solo se servono, texture piccole e create una volta;
-- rispettare `FPSCAP`/`SV.eco`; misurare con `__cg.perf()`/`__cg.perfTop()` prima e dopo, verificare con `__cg.mergeTest()`;
+- rispettare `FPSCAP` e `SV.eco`. Misurare prima e dopo per grafica, effetti, animazioni, audio e logica di gioco (`docs/prestazioni.md`).
 - tempi di caricamento: niente risorse esterne pesanti, costruzione dei modelli pigra o in pool, shader compilati una volta.
 
 # Rover Assault: guida al progetto per Claude
@@ -139,7 +139,7 @@ Dopo ogni modifica: `node --check game.js && node --check audio.js`.
 - Hook di debug in `window.__cg`. Tra i più utili:
   - `setPl(i)`, `giveAll(L)`, `sel`, `god`, `jump('arena'|'shop')`, `bossNow()`, `bossHp(f)`, `setCyc(n)`;
   - `spawn(t, x, z)`, `dps(id, L, n, sec)`, `freeze(v)`.
-- Ritocchi numerici: basta `node --check`.
+- Verificare sempre la correttezza. Per soli testi o documentazione saltare le misure di prestazione.
 
 ## Nuova sessione
 - Script di prova in `tools/`. All'inizio copiarli in `/home/claude/tools` e installare le dipendenze:
