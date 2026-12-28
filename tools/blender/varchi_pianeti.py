@@ -193,25 +193,22 @@ def w_robigo(k):
     for v,s in(((-.52,.62,.55),1.1),((-.62,.5,.6),.75),((.72,-.5,.5),1),((.62,-.62,.46),.7),((-.2,.9,-.1),1),((.85,.1,-.5),1),((-.75,-.45,.4),.9)):
         m=mark(k);k.box('sandD',.12,.05,.12,0,.02,0,.02,sub=9);k.box('rust',.075,.13,.075,0,.1,0,.012,sub=9);k.box('sand',.06,.08,.06,0,.2,0,.01,sub=9);k.box('sandL',.12,.05,.12,0,.255,0,.014,sub=9);turn(k,m,on(v,1.0)@Matrix.Scale(s,4))
     return dict(dist=.35,ground=False,rays=40)
+def mont(k,m,mc,w,h,lx=0,lz=0,seg=6,cap=.55):
+    """picco a facce: base larga, spalla, cima storta; mc = cima di un altro colore"""
+    t=cap;f=lambda u:(u*h,lx*u*u,lz*u*u,w*(1-u)**.9*.5+.004,w*(1-u)**.9*.46+.004);k.loft(m,[(-.05,0,0,w*.56,w*.52),f(.0),f(.3),f(t)],seg,sub=9);k.loft(mc,[(t*h-.004,lx*t*t,lz*t*t,f(t)[3]*1.12,f(t)[4]*1.12),f((1+t)/2),f(1)],seg,sub=9)
 def w_manes(k):
-    """un volto addormentato che affiora dal ghiaccio, con la sua corona di guglie"""
-    fine(k);core(k);n=mark(k)
-    k.loft('st',[(-.6,0,-.02,.1,.12),(-.52,0,0,.2,.2),(-.36,0,.0,.29,.27),(-.1,0,0,.35,.3),(.14,0,0,.37,.31),(.34,0,-.02,.33,.28),(.5,0,-.05,.2,.2),(.56,0,-.07,.06,.08)],18,sub=9)
-    k.box('stl',.6,.075,.14,0,.17,.245,.03,sub=9)
-    k.prism('stl',[(.27,.16),(.33,.1),(.43,-.1),(.39,-.145),(.26,-.14)],.1,0,b=.02,sub=9)
-    for sd in(-1,1):
-        ell(k,'stl',.105,.055,.06,sd*.17,.06,.275,10,6);k.box('std',.2,.018,.05,sd*.17,.02,.305,.005,rz=sd*.08,sub=9);k.box('stl',.11,.15,.08,sd*.25,-.15,.21,.03,ry=sd*.5,sub=9)
-        k.box('id',.016,.2,.02,sd*.17,-.1,.32,0,ry=sd*.3,sub=9);k.box('glow',.014,.05,.02,sd*.17,-.19,.33,0,sub=9)
-    k.box('stl',.17,.035,.06,0,-.245,.3,.012,sub=9);k.box('std',.19,.014,.05,0,-.272,.3,.003,sub=9);k.box('stl',.15,.04,.06,0,-.3,.29,.014,sub=9);ell(k,'st',.1,.07,.06,0,-.44,.235,8,5)
-    k.box('sn',.5,.05,.2,0,.225,.2,.02,sub=9);k.box('sn',.08,.03,.1,0,-.09,.385,.01,sub=9)
-    for i in range(9):
-        a=(i-4)*.3;h=.42-.055*abs(i-4);k.shard(['il','ic','il','sn'][i%4],.065,h,S(a)*.34,.3+C(a)*.16,-.02,rz=-a*.8,seg=5)
-    turn(k,n,T(0,.02,.8)@Rm(-.12,'X'))
-    rr=random.Random(8)
-    for i in range(22):
-        v=Vector((rr.uniform(-1,1),rr.uniform(-1,1),rr.uniform(-1,1)))
-        if v.length<.2 or (v.normalized().z>.55 and abs(v.normalized().x)<.6):continue
-        m=mark(k);h=rr.uniform(.12,.3);k.shard(['ic','il','sn','id'][i%4],h*.24,h,0,0,0,seg=5);k.shard('il',h*.15,h*.6,h*.3,0,.02,rz=-.4,seg=4);turn(k,m,on(v,.97))
+    """ghiacciai: due catene di picchi, i crepacci li scava plSurf e iceberg alla deriva (7.11.0: niente volto)"""
+    fine(k);core(k);rr=random.Random(4)
+    def range_(a,b,n,h0,w0):
+        A,B=Vector(a).normalized(),Vector(b).normalized()
+        for i in range(n):
+            t=i/(n-1);e=S(pi*(t*.86+.07));v=A.slerp(B,t)+Vector((rr.uniform(-.05,.05),rr.uniform(-.05,.05),rr.uniform(-.05,.05)));m=mark(k);h=h0*(.45+.6*e)*(1 if i%2 else .72);mont(k,'il' if i%2 else 'ic','sn',w0*(.8+.5*e),h,rr.uniform(-.05,.05),rr.uniform(-.05,.05),6 if i%2 else 5,.42);turn(k,m,on(v,.99))
+    range_((-.95,.5,.25),(.35,1,.35),9,.4,.3);range_((.98,.1,.3),(.35,-.95,.25),8,.3,.26);range_((-.5,-.6,-.7),(.6,.3,-.8),7,.34,.3)
+    # iceberg staccati che gli galleggiano attorno
+    n=mark(k)
+    for i,(a,r,z) in enumerate(((.3,1.4,.05),(.95,1.34,-.04),(1.5,1.44,.02),(2.6,1.36,.04),(3.3,1.42,-.05),(4.1,1.35,.03),(5.0,1.43,0),(5.7,1.36,-.03))):
+        m=mark(k);q=.05+.035*((i*3)%4)/3;k.rock('il' if i%2 else 'sn',q,0,0,0,sy=.55);k.shard('ic',q*.9,q*2.2,0,-q*.2,0,rz=pi,seg=5);k.shard('sn',q*.6,q*1.3,q*.2,q*.2,0,rz=-.2,seg=5);turn(k,m,Rm(a,'Z')@T(0,r,z))
+    turn(k,n,Rm(-.38,'X')@Rm(pi/2,'X')@Rm(.2,'Z'))
     return dict(dist=.35,ground=False,rays=40)
 def w_persona(k):
     """il pianeta porta una maschera: penne, radici che lo abbracciano, chiome"""
@@ -233,23 +230,33 @@ def w_persona(k):
         turn(k,m,on(v,.98))
     return dict(dist=.35,ground=False,rays=40)
 def w_favilla(k):
-    """una brace incatenata: due giri di catena, il lucchetto con la fornace dentro, bocche di fuoco"""
-    fine(k);core(k)
-    def chain(R,n,r,M,skip=0):
-        for i in range(n):
-            if i<skip:continue
-            m=mark(k);k.torus('iron' if i%3 else 'bone',.1,.028,0,0,0,8,3);turn(k,m,Rm(i*2*pi/n,'Z')@T(0,R,0)@Rm(pi/2 if i%2 else .25,'X')@Matrix.Diagonal((1.35,1,1,1)));turn(k,m,M)
-    chain(1.095,32,0,Rm(pi/2-.35,'X')@Rm(.1,'Y'));chain(1.095,32,0,Rm(-.62,'Y')@Rm(pi/2,'X')@Rm(1.05,'Y'))
-    n=mark(k);k.box('ironD',.42,.4,.14,0,0,0,.04,sub=9);k.box('iron',.36,.34,.17,0,0,0,.03,sub=9);k.lathe('ironD',[(.115,.08),(.13,.1),(.115,.12),(.09,.12)],0,0,0,12,sub=9);k.disc('glow2',(0,0,.09),(0,0,1),.1,.02,12)
-    for q in(-.05,0,.05):k.box('ironD',.02,.2,.03,q,0,.115,.004,sub=9)
-    k.disc('glow',(0,0,.1),(0,0,1),.055,.02,8)
-    for x in(-.15,.15):
-        for y in(-.14,.14):k.lathe('bone',[(.022,.08),(.022,.1),(.01,.108)],x,y,0,6,sub=9)
-    k.torus('bone',.13,.035,0,.22,0,14,6);turn(k,n,on((.05,-.1,1),1.08)@Rm(pi/2,'X')@Rm(pi,'Z')) if 0 else turn(k,n,Rm(.1,'X')@T(.02,0,1.1))
-    for v,s in(((.62,.6,.5),1),((-.7,.45,.55),.9),((-.35,-.75,.55),1),((.75,-.45,.45),.8),((0,1,-.1),1.1),((.1,.1,-1),1.2),((-1,-.1,-.3),1)):
-        m=mark(k);k.lathe('bs',[(.2,0),(.13,.09),(.085,.17),(.06,.17),(.05,.12)],0,0,0,9,axis='y',sub=9,cap=False);k.lathe('bsd',[(.2,-.02),(.205,.01)],0,0,0,9,axis='y',sub=9,cap=False);k.disc('glow2',(0,.13,0),(0,1,0),.062,.015,9);k.disc('glow',(0,.145,0),(0,1,0),.034,.012,7)
-        for j in range(3):a=j*2.1+s;k.beam('glow2',(C(a)*.07,.155,S(a)*.07),(C(a)*.165,.03,S(a)*.165),.018,.02)
-        turn(k,m,on(v,.97)@Matrix.Scale(s,4))
+    """crosta spaccata: un vulcano con le colate, coni minori, zolle sollevate attorno allo squarcio (lo squarcio di magma lo fa plSurf) (7.11.0: niente catene)"""
+    fine(k);core(k);rr=random.Random(6)
+    def cone(v,s,riv,seed):
+        r2=random.Random(seed);m=mark(k);k.lathe('bs',[(.34,-.03),(.24,.08),(.16,.2),(.105,.31),(.085,.31),(.07,.25)],0,0,0,10,axis='y',sub=9,cap=False);k.lathe('bsd',[(.36,-.04),(.3,.03),(.245,.085)],0,0,0,10,axis='y',sub=9,cap=False);k.lathe('bsl',[(.108,.295),(.112,.318),(.084,.318)],0,0,0,10,axis='y',sub=9,cap=False)
+        k.disc('glow2',(0,.27,0),(0,1,0),.085,.015,10);k.disc('glow3',(0,.283,0),(0,1,0),.045,.012,8)
+        for j in range(riv):
+            a=j*2*pi/riv+seed;P=[(.09,.315),(.135,.255),(.185,.175),(.25,.095),(.34,.02)];Q=[]
+            for n,(r,y) in enumerate(P):b=a+.16*S(n*1.9+j);Q.append((C(b)*r,y+.008,S(b)*r))
+            for n,(A,B) in enumerate(zip(Q,Q[1:])):k.beam('glow3' if n==0 else 'glow' if n<3 else 'glow2',A,B,.05-.006*n,.03)
+        for j in range(5):a=r2.uniform(0,6.28);k.rock('bsd',.05,C(a)*.3,.03,S(a)*.3,sy=.7)
+        turn(k,m,on(v,.985)@Matrix.Scale(s,4))
+    cone((.44,.6,.68),1.1,5,1);cone((-.78,.5,.3),.62,3,2);cone((.88,-.3,.3),.6,3,3);cone((-.2,-.95,.1),.7,3,4);cone((.1,.3,-1),1.1,5,5);cone((-.85,-.3,-.5),.6,3,6)
+    # fontana del vulcano: spruzzi che salgono e ricadono
+    m=mark(k)
+    for j in range(5):
+        a=j*1.257+.4;R=.13+.05*(j%2);H=.3+.09*((j*2)%3)
+        for t in range(7):u=t/6;k.rock('glow3' if t<2 else 'glow' if t<5 else 'glow2',.03-.0025*t,C(a)*R*u*1.5,.32+H*4*u*(1-u)*.75,S(a)*R*u*1.5)
+    turn(k,m,on((.44,.6,.68),.985)@Matrix.Scale(1.1,4))
+    # zolle di crosta sollevate sull'orlo dello squarcio, inclinate verso l'esterno
+    c=Vector((-.17,-.2,.96)).normalized();u=Vector((.98,0,.17)).normalized();u=(u-c*u.dot(c)).normalized();w=c.cross(u)
+    for i in range(9):
+        a=i*2*pi/9+rr.uniform(-.12,.12);d=.6+rr.uniform(-.04,.05);v=(c+(u*C(a)+w*S(a))*d).normalized();ot=(u*C(a)+w*S(a));ot=(ot-v*ot.dot(v)).normalized();m=mark(k);W=rr.uniform(.2,.28);h=rr.uniform(.05,.075)
+        sg=(5,4,6,5,7,4,5,6,5)[i];W=(.3,.2,.26,.17,.31,.22,.27,.19,.24)[i];e=(.62,.9,.5,1,.55,.75,.6,.85,.7)[i];L=lambda y,q:(y,.012*q*S(i),0,W*.66*q,W*.66*e*q);n2=mark(k);k.loft('bsd',[L(-.05,.7),L(-.01,1)],sg,sub=9);k.loft('bs' if i%3 else 'bsl',[L(-.01,1.03),L(.035,1.0),L(.05,.84)],sg,sub=9);k.loft('glow2',[L(-.068,.5),L(-.05,.72)],sg,sub=9);turn(k,n2,Rm(-.35-.3*rr.random(),'X')@Rm(rr.uniform(-.6,.6),'Y'))
+        z=ot;y=v;x=y.cross(z);M=Matrix((( x.x,y.x,z.x,v.x*1.02),(x.y,y.y,z.y,v.y*1.02),(x.z,y.z,z.z,v.z*1.02),(0,0,0,1)));turn(k,m,M)
+    # schegge di crosta saltate via, ancora calde sotto
+    for i in range(12):
+        a=rr.uniform(0,6.28);d=rr.uniform(.05,.45);v=(c+(u*C(a)+w*S(a))*d).normalized();m=mark(k);q=rr.uniform(.03,.065);k.rock('bs' if i%2 else 'bsl',q,0,0,0,sy=.6);k.rock('glow2',q*.6,0,-q*.45,0,sy=.5);turn(k,m,on(v,1.12+rr.uniform(0,.26)))
     return dict(dist=.3,ground=False,rays=40)
 def w_augura(k):
     """un'onda che fa il giro del mondo e un astrolabio spezzato"""
