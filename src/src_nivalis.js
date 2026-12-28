@@ -3,7 +3,6 @@
 /* ---------- MANES: cristalli vivi (7.8.0, richiesta utente: niente umanoidi, famiglia del nuovo Candore) ----------
  Stessa tecnica di Robigo (fePart). Vetro blu tagliato a spigoli, punte chiare, una luce rosa dentro: e' il cuore, e dice dove guardare. Mai ottaedri. */
 const CRC={dk:0x12264e,dp:0x1c448e,md:0x2a5cb8,lt:0x8fc4f4,sn:0xf2faff,pk:0xff6ec7};
-const NVC={dk:0x2e3850,st:0x435070,sl:0x5a6e96,lt:0x7a90b8,sn:0xffffff,ic:0xc4efff,bl:0x3f7ae0,dp:0x1f3a78,vi:0x7a5cff,pk:0xff6ec7,bk:0x141a2c};
 /* penna o scheggia piatta: parte da (x,y,z) verso l'angolo an (0 = in fuori, PI/2 = indietro), lunga L, larga w */
 function nvFea(a,c,s,x,y,z,an,L,w,th,rz){a(fePlate([[-w*.42,0],[-w*.5,L*.7],[-w*.1,L],[w*.42,L*.82],[w*.45,0]],th||.05),c,x,y,z,1,1,1,0,Math.atan2(s*Math.cos(an),-Math.sin(an)),rz||0)}
 
@@ -32,7 +31,7 @@ spDef(1,'sciame','nevischio','Nube di schegge',{col:0x8fc4f4,acc:0xff6ec7,boom:0
 SPEC.nevischio.mv=(e,dt,vz)=>vz*(1+.35*Math.sin(e.t*5));
 
 spDef(1,'corazzato','zannagelo','Granchio dei ghiacciai',{sk:'zanna',col:0x2a5cb8,acc:0xff6ec7,boom:0x9fd0f0,ek:'ei',my:.98,wy:2.35},
- (g,r)=>{crGeo();const b=feMat(g),C=CRC,{B,CY,S}=fhTools(3),H=Math.PI/2;r.body=new THREE.Group();g.add(r.body);
+ (g,r)=>{crGeo();const b=feMat(g),C=CRC,{B,S}=fhTools(3),H=Math.PI/2;r.body=new THREE.Group();g.add(r.body);
   fePart(r,'c_kb',r.body,b,a=>{a('dode',C.dp,0,.62,-.1,1.5,.66,1.1);a('dode',C.md,0,.78,-.12,1.3,.52,.94,.2,.4,0);a('dode',C.dk,0,.48,.3,.9,.36,.5);for(const s of[-1,1]){S(a,C.dp,[s*.18,.86,.36],[s*.22,1.14,.46],.08);B(a,C.sn,s*.4,.98,.2,.34,.09,.26,.3,0,-s*.25)}a.G=1;for(const s of[-1,1])a('dode',C.pk,s*.22,1.2,.48,.17,.2,.17);a.G=0});
   /* corazza: tre ventagli di cristalli che si aprono a corona prima del colpo */
   r.cr=[-1,0,1].map(s=>fePart(r,'c_kc'+s,r.body,b,a=>{const L=s?[[0,.0,.36,.9],[.24,-.22,.3,.66],[-.2,-.3,.28,.6]]:[[0,0,.46,1.3],[.26,-.28,.34,.9],[-.26,-.28,.34,.95]];for(const [x,z,w,h] of L)crP(a,h>.85?C.md:C.lt,C.sn,x+(s?s*.06:0),0,z,w,h,-.25+z*.6,-x*.8)},s*.46,.92,-.18));
@@ -63,7 +62,7 @@ spDef(1,'torretta','guglia','Stalagmite viva',{sk:'fiocco',col:0x2a5cb8,acc:0xff
  {role:'Sentinella',k:12,short:'Cresce in una crepa, in un attimo. Poi mira.',lore:'Sotto il ghiaccio c’è una sola radice di luce, lunga quanto il pianeta. Quando qualcosa le passa sopra, lei alza un dito.',tip:'Quando i tronchi si staccano e girano, il colpo si divide in tre: non restare al centro.'});
 
 spDef(1,'bombarda','aurelia','Medusa di ghiaccio',{sk:'aurora',col:0x8fc4f4,acc:0xff6ec7,boom:0xdff2ff,ek:'ei',my:.6,wy:2.1},
- (g,r)=>{crGeo();const b=feMat(g),C=CRC,{B,CY,S}=fhTools(3);r.hull=new THREE.Group();g.add(r.hull);
+ (g,r)=>{crGeo();const b=feMat(g),C=CRC,{S}=fhTools(3);r.hull=new THREE.Group();g.add(r.hull);
   /* campana a spicchi, bordo di neve, cuore rosa visibile da sotto */
   r.bell=fePart(r,'c_mb',r.hull,b,a=>{a('dome6',C.md,0,0,0,1.5,1.25,1.5);a('dome6',C.dp,0,-.02,0,1.36,1.0,1.36);for(let i=0;i<8;i++){const n=i*.7854;S(a,C.lt,[Math.sin(n)*.74,.02,Math.cos(n)*.74],[Math.sin(n)*.42,.5,Math.cos(n)*.42],.07);S(a,C.lt,[Math.sin(n)*.42,.5,Math.cos(n)*.42],[0,.64,0],.06);a('dode',C.sn,Math.sin(n+.39)*.72,-.02,Math.cos(n+.39)*.72,.34,.2,.34)}crP(a,C.lt,C.sn,0,.56,0,.26,.5)});
   r.core=fePart(r,'c_mc',r.hull,b,a=>{a.G=1;a('ico',C.pk,0,0,0,.6,.5,.6);a('ico',0xffffff,0,.02,.1,.3,.3,.3);a.G=0},0,.1,0);

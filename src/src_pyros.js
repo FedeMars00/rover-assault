@@ -7,7 +7,6 @@ const PYC={as:0x9a8c86,al:0xc8bcb4,ad:0x6a5c58,ck:0x2c1e1e,br:0x8a3014,bo:0xf6ea
 /* corno curvo: punti dalla base alla punta, spessore che cala, punta rovente se gl */
 function pyHorn(a,P,t0,c,gl){const {S}=fhTools(3),n=P.length-1;for(let i=0;i<n;i++)S(a,i%2?(c||PYC.bo):(c===PYC.ck?PYC.ir:PYC.al),P[i],P[i+1],t0*(1-i/n*.75),'tb5');if(gl){a.G=1;a('oct',PYC.hot,P[n][0],P[n][1],P[n][2],t0*.5,t0*.9,t0*.5);a.G=0}}
 /* catena ferma tra due punti */
-function pyChain(a,A,B,n,sag,k){const {B:X}=fhTools(3);for(let i=0;i<n;i++){const u=(i+.5)/n,x=A[0]+(B[0]-A[0])*u,y=A[1]+(B[1]-A[1])*u-Math.sin(u*Math.PI)*(sag||0),z=A[2]+(B[2]-A[2])*u,q=k||.1;X(a,i%2?PYC.ir:PYC.ad,x,y,z,q,q*1.5,q*.45,0,i%2?1.57:0,(B[0]-A[0])>0?.5:-.5)}}
 /* occhio inclinato: incavo nero e brace dentro */
 function pyEye(a,s,x,y,z,w,h,t,c){const {B}=fhTools(3);B(a,PYC.bk,s*x,y,z,w*1.45,h*1.7,w*.4,0,0,s*t);a.G=1;B(a,c||PYC.am,s*x,y,z+w*.14,w,h,w*.25,0,0,s*t);a.G=0}
 
@@ -58,7 +57,7 @@ spDef(3,'torretta','fumarola','Conetto rabbioso',{sk:'lapillo',col:0x9a8c86,acc:
  {role:'Sentinella',k:12,short:'Un vulcano piccolo con un carattere da vulcano grande.',lore:'Spunta dove la crosta è sottile e si offende subito. Gli altri vulcani lo prendono in giro per l’altezza, e lui se la prende con chi passa.',tip:'Quando si gonfia e trema sta per sputare lapilli: spostati prima che si schiacci.'});
 
 spDef(3,'bombarda','cenerario','Bolla di magma',{sk:'cenere',col:0x9a8c86,acc:0xffb000,boom:0xff6a00,ek:'el',my:-.35,wy:2.15},
- (g,r)=>{const b=feMat(g),C=PYC,{B,CY,S}=fhTools(3);r.hull=guG(g);
+ (g,r)=>{const b=feMat(g),C=PYC;r.hull=guG(g);
   r.mag=fePart(r,'q_mb',r.hull,b,a=>{a.G=1;a(new THREE.IcosahedronGeometry(.5,1),C.hot,0,0,0,1.2,1.16,1.2);for(const [x,y,z,s] of[[.34,.3,.32,.34],[-.4,.1,.36,.28],[.1,-.34,.42,.3],[-.2,.44,.2,.26]])a('ico',C.am,x,y,z,s,s,s);a('ico',C.ye,.05,.05,.5,.3,.3,.18);a.G=0});
   /* croste che galleggiano sulla superficie e si scostano quando si gonfia */
   r.cr=[[.0,.62,.05,.8,.3,.74],[.5,.1,.3,.34,.6,.5],[-.52,.18,.1,.32,.62,.62],[.18,-.5,.2,.6,.28,.54],[-.3,-.36,-.3,.54,.36,.5],[.3,.2,-.46,.56,.6,.3]].map((q,i)=>{const o=fePart(r,'q_mc'+i,r.hull,b,a=>{a('dode',i%2?C.ad:C.as,0,0,0,q[3],q[4],q[5],0,i,0);a('dode',C.al,q[0]*.16,q[1]*.16,q[2]*.16,q[3]*.6,q[4]*.6,q[5]*.6,0,i*2,0)},q[0],q[1],q[2]);o.p0=o.position.clone();return o});

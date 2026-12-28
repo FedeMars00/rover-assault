@@ -17,7 +17,7 @@ PALS=dict(
  # varchi della corsa (7.5.0)
  V=dict(steel=0x93a2b8,steelD=0x46526a,ink=0x171a28,gold=0xf4b644,goldD=0x9c5c20,cream=0xfff0d8,stone=0xcfc0aa,stoneD=0x7c6a60,wine=0x7c2350,obs=0x6e4cc0,rust=0xa8552a,glowA=0xffb000,glowC=0x00e5ff,glowV=0x9a7cff,glowW=0xfff6e6,glowR=0xff4f8f),
  # pianeti (7.5.0)
- J1=dict(iron=0x5a4a42,ironD=0x33261f,rust=0xa8522a,rustL=0xd07a3a,steel=0x8a8f98,sand=0xe09a52,glow=0xffc83d),
+ J1=dict(sand=0xe09a52,sandL=0xf4bc7c,sandD=0x7c3a1c,rust=0xa8522a,rustL=0xd07a3a),
  J2=dict(stl=0xe2e4ee,st=0xc0c4d8,std=0x6a7096,sn=0xf4faff,il=0xaee4fa,ic=0x6fb4ea,id=0x3468b0,glow=0x9a86ff),
  J3=dict(wood=0xb0682c,woodD=0x6e3c1a,wh=0xf4e6c2,pk=0xff3cac,ye=0xffcf3a,dark=0x1a0f0a,lf1=0x2f7a2a,lf2=0x4fa838,lfd=0x1c4a1c,root=0x7a4a24,glow=0xfff07a),
  J4=dict(iron=0x9a8e94,ironD=0x5a4e58,bone=0xd8c8c0,bs=0x3a2c30,bsd=0x221719,glow=0xffb000,glow2=0xff6a00),
@@ -158,5 +158,8 @@ if __name__=='__main__':
         k=W(n,PALS[pal]);r=fn(k);k.done(**(r if isinstance(r,dict) else {}));old[n]=k.js();print(n,k.tri(),'tri',sum(len(v) for v in old[n].values())//1024,'KB')
     old={n:old[n] for n in MODELS};json.dump(old,open(cache,'w'))
     json.dump({n:old.pop(n) for n in[q for q in old if q.startswith('b_')]},open(os.path.join(D,'cartelli.json'),'w'));[MODELS.pop(n) for n in[q for q in MODELS if q.startswith('b_')]]# solo per le icone
+    # 7.8.1: scene non piu' usate (vedi EDZ in src/src_edge.js). Restano in mondi.json e nelle funzioni, ma non pesano nel gioco: per rimetterne una basta toglierla da qui e rilanciare
+    FUORI='r_bagger r_pump r_still r_homes r_cart r_pipe r_wheel r_cliff r_cliffb r_cliffc r_rope r_grave r_tram r_ladle r_train r_nest m_folk m_niche m_city m_vault m_queue m_beacon m_dinner m_bell m_shelf m_boat m_tower f_cooler f_turbine f_ash f_pylon f_lamps f_canal f_core f_mirror f_suntower f_swing f_stack f_line'.split()
+    for n in FUORI:old.pop(n,None);MODELS.pop(n,None)
     s=json.dumps(old,separators=(',',':'));print(len(s)//1024,'KB in tutto')
     open(os.path.join(D,'..','..','src','src_worlds.js'),'w').write('//@@DATA\n/* PAESAGGI DELLE CIVILTA\' CADUTE, fatti in Blender (tools/blender/mondi.py, mondi_modelli.py: non modificare a mano) */\nconst WMC='+json.dumps({k:list(v.values()) for k,v in PALS.items()},separators=(',',':'))+',WMP='+json.dumps({n:v[0] for n,v in MODELS.items()},separators=(',',':'))+',WMD='+s+';\n//@@CODE\n'+open(os.path.join(D,'mondi.js')).read())

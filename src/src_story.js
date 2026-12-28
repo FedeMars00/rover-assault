@@ -25,7 +25,7 @@ function stRng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
  si va avanti SOLO al tocco (richiesta utente). Tutte le scene hanno le stesse luci (1 emisfero + 1 direzionale): un solo programma da compilare.
  0 la citta' che spegne la sua essenza; 1 undici lanci dal pianeta; 2 la luce scoperta dietro un asteroide; 3 la navicella che la segue tra i cinque mondi. */
 const INS={sh:null,cam:null,rt:null,m:{},g:[]};
-const IV=new THREE.Vector3(),IV2=new THREE.Vector3(),IO=new THREE.Object3D(),IC=new THREE.Color(),IUP=new THREE.Vector3(0,0,1);
+const IV=new THREE.Vector3(),IV2=new THREE.Vector3(),IO=new THREE.Object3D(),IC=new THREE.Color();
 const inM=c=>INS.m['s'+c]||(INS.m['s'+c]=new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.92,metalness:0}));
 const inG=(c,k)=>INS.m['g'+c+'|'+(k||1)]||(INS.m['g'+c+'|'+(k||1)]=new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k||1),fog:false}));
 const inKeep=g=>(INS.g.push(g),g);
@@ -54,7 +54,7 @@ const inCam=(c,px,py,pz,lx,ly,lz,f,rl)=>{c.position.set(px,py,pz);c.up.set(Math.
 const inK=(a,b,t)=>E.ioC(sat((t-a)/(b-a)));
 const INB=[
 /* 0. IL MONDO: canyon di torri con un sole malato in fondo; al centro l'essenza che brucia. Un ultimo guizzo, si spegne, e il buio corre di finestra in finestra verso di noi */
-()=>{const sc=inScene(0x7a3a18,0x8a4420,10,175,0xe0a070,0x4a2a1c,.78,0xffa040,1.5,.35,.6,-1),r=stRng(41),T=[],tw=[];
+()=>{const sc=inScene(0x7a3a18,0x8a4420,10,175,0xe0a070,0x4a2a1c,.78,0xffa040,1.5,.35,.6,-1),r=stRng(41),tw=[];
  for(const s of[-1,1])for(let z=8,k=0;z>-120;k++){const w=6+r()*6,d=6+r()*8,h=(14+r()*26)*(1+(-z)*.006),x=s*(9.5+w/2+r()*3);tw.push([x,h,z-d/2,w,d,s]);if(r()<.75)tw.push([x+s*(w*.8+3),h*(1.2+r()*.6),z-d/2-2,w*1.1,d,s]);z-=d+1+r()*2}
  inI(sc,'box',inM(0xffffff),tw.length,(i,o)=>{const q=tw[i];o.position.set(q[0],q[1]/2-3,q[2]);o.scale.set(q[3],q[1],q[4]);return[0x4a2a1c,0x5c3622,0x3a2018,0x6a4028][i%4]});
  const cap=[];for(const q of tw)for(let k=0;k<3;k++){const u=r();cap.push([q[0]+(r()-.5)*q[3]*.6,q[1]-3+(u<.5?.6:1.6),q[2]+(r()-.5)*q[4]*.6,u<.5?1+r()*2:.5,u<.5?1.4:3.6,u<.5?1+r()*2:.5])}inI(sc,'box',inM(0x3a2018),cap.length,(i,o)=>{const q=cap[i];o.position.set(q[0],q[1],q[2]);o.scale.set(q[3],q[4],q[5])});

@@ -178,22 +178,20 @@ def core(k):
     bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=3,radius=.985);k.parts.append(('core',1,list(k.P)[0],bm))
 def on(v,h=1.0):v=Vector(v).normalized();return T(*(v*h))@v.to_track_quat('Y','X').to_matrix().to_4x4()
 def w_robigo(k):
-    """la corona dentata di un escavatore grande come il mondo, spezzata, e le torri di trivellazione"""
-    fine(k);core(k);n=mark(k);N=44;a0,a1=.55,5.75
+    """un anello di sassi e sabbia, un arco di roccia e i pinnacoli del deserto: solo natura (7.8.1)"""
+    fine(k);core(k);n=mark(k);N=78
     for i in range(N):
-        a=a0+(a1-a0)*(i+.5)/N;w=(a1-a0)/N*1.42*1.06;m=mark(k);broken=i in(0,1,N-1,N-2)
-        k.box('iron' if i%4 else 'ironD',w,.09 if not broken else .05,.2,0,1.36,0,0,sub=9);k.box('rust',w,.05,.24,0,1.42,0,0,sub=9)
-        if i%2==0 and not broken:k.box('rustL' if i%4 else 'rust',w*.62,.13,.17,0,1.49,0,.02,sub=9)
-        if i%6==3:k.box('glow',w*.4,.03,.05,0,1.38,.105,0,sub=9)
-        turn(k,m,Rm(a-pi/2,'Z'))
-    for a in(1.3,2.5,3.7,4.9):
-        d=Vector((C(a),S(a),0));k.truss('ironD',d*.96,d*1.33,.09,2,.022,'rust')
-    for a,s in((a0-.03,1),(a1+.03,-1)):
-        d=Vector((C(a),S(a),0));q=Vector((-d.y,d.x,0))*-s
-        for j in range(3):k.beam('iron',d*1.36+Vector((0,0,(j-1)*.07)),d*(1.36-.05*j)+q*(.14+.05*j)+Vector((0,0,(j-1)*.11)),.025,.025)
+        a=i*2*pi/N;q=1.36+.05*S(i*2.4);m=mark(k);r=(.075,.045,.06,.035,.09,.05)[i%6]*(1.25 if i%13==0 else 1);k.rock(('sand','rust','sandL','sandD')[i%4],r,0,q,.045*S(i*1.7),sy=.8);turn(k,m,Rm(a-pi/2,'Z'))
+    for i in range(110):
+        a=i*2.39996;q=1.24+.26*((i*7)%11)/11;m=mark(k);k.box('sandL' if i%3 else 'sand',.022,.016,.022,0,q,.02*S(i),0,sub=9);turn(k,m,Rm(a,'Z'))
     turn(k,n,Rm(.42,'X')@Rm(pi/2,'X')@Rm(.2,'Z'))
-    for v,s in(((.35,.55,.75),1),((-.55,.3,.75),.8),((.1,-.45,.9),.7),((-.2,.9,-.1),1),((.8,-.1,-.5),.9)):
-        m=mark(k);k.truss('ironD',(0,0,0),(0,.3,0),.1,2,.024,'rust');k.box('iron',.16,.05,.16,0,.02,0,.01,sub=9);k.box('rustL',.13,.06,.13,0,.31,0,.012,sub=9);k.beam('iron',(-.12,.34,0),(.2,.4,0),.022,.03);k.box('glow',.03,.03,.03,.19,.37,0,0,sub=9);turn(k,m,on(v,.98)@Matrix.Scale(s*.8,4))
+    # arco di roccia sulla cima
+    m=mark(k);P=[(C(pi*i/8)*.26,S(pi*i/8)*.32,0) for i in range(9)];W=[.1,.08,.065,.06,.058,.06,.07,.085,.11]
+    for i in range(8):k.beam(('rust','sand','sandL','sand')[i%4],P[i],P[i+1],W[i]*1.5,W[i]*1.3)
+    k.rock('sandD',.12,.27,.0,.05,sy=.6);k.rock('sandD',.1,-.27,.0,-.03,sy=.6);turn(k,m,on((.3,.86,.42),.99))
+    # pinnacoli con il cappello
+    for v,s in(((-.52,.62,.55),1.1),((-.62,.5,.6),.75),((.72,-.5,.5),1),((.62,-.62,.46),.7),((-.2,.9,-.1),1),((.85,.1,-.5),1),((-.75,-.45,.4),.9)):
+        m=mark(k);k.box('sandD',.12,.05,.12,0,.02,0,.02,sub=9);k.box('rust',.075,.13,.075,0,.1,0,.012,sub=9);k.box('sand',.06,.08,.06,0,.2,0,.01,sub=9);k.box('sandL',.12,.05,.12,0,.255,0,.014,sub=9);turn(k,m,on(v,1.0)@Matrix.Scale(s,4))
     return dict(dist=.35,ground=False,rays=40)
 def w_manes(k):
     """un volto addormentato che affiora dal ghiaccio, con la sua corona di guglie"""

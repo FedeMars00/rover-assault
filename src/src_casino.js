@@ -109,7 +109,6 @@ function czTw(dt){for(let i=CZM.length-1;i>=0;i--){const m=CZM[i],o=m.o;m.t+=dt;
 const CZH=[-1,1].map(sd=>({sd,x:sd*.7,y:.1,z:-.5,X:sd*.7,Y:.1,Z:-.5,v:9,k:0,K:0,hold:null,hx:0,hy:0,hz:0,wv:0}));
 function czHand(i,x,y,z,v){const h=CZH[i];h.X=x;h.Y=y;h.Z=z;h.v=v||11;h.K=1}
 const czRest=v=>{for(const h of CZH){h.X=CZ.gm==='sl'?(h.sd<0?.5:1.25):h.sd*.72;h.Y=.09;h.Z=-.47;h.v=v||7;h.K=CZ.v==='hall'?0:1;h.hold=null}};
-const czAt=i=>{const h=CZH[i];return Math.abs(h.x-h.X)+Math.abs(h.y-h.Y)+Math.abs(h.z-h.Z)<.07};
 function czIK(dt,r){const b=CZ.b;for(let i=0;i<2;i++){const h=CZH[i],A=r.arms[i],F=r.fore[i],H=r.hands[i],am=A.children[0],fm=F.children[0];h.k=damp(h.k,h.K,6,dt);h.x=damp(h.x,h.X,h.v,dt);h.y=damp(h.y,h.Y,h.v,dt);h.z=damp(h.z,h.Z,h.v,dt);
   if(h.hold){h.hold.position.set(h.x+h.hx,h.y+h.hy,h.z+h.hz)}
   if(h.k<.01){if(am.scale.y!==1){am.scale.y=fm.scale.y=1;F.position.y=-.36;H.position.y=-.27;H.rotation.set(0,0,0)}continue}
@@ -162,7 +161,7 @@ bj:{view:{w:2.75,py:4.1,pz:3.3,ly:1.38,lz:1.3},
  const swap=(L,O,c)=>{const o=O[O.length-1];L[L.length-1]=c;if(!CZ.sim)czFace(o,c)},find=(L,ok)=>{const q=L.slice(0,-1),a=[];for(let v=0;v<13;v++){const t=tot([...q,v]);if(ok(t))a.push(v)}return a.length?pick(a)+13*(Math.random()*4|0):-1};
  yield*give(1,me,mo,1);yield*give(0,he,ho,1);yield*give(1,me,mo,1);yield*give(0,he,ho,0);czRest();tg(1);yield .3;
  const nat=tot(me)===21,hn=tot(he)===21;if(nat){flip(ho[1],1);yield .5;tg(0);yield .5;return hn?1:2.5}
- let mult=1,dbl=0;while(tot(me)<21&&me.length<5){const o=[['stand',$t('STO','STAND','ME PLANTO'),'go'],['hit',$t('CARTA','HIT','CARTA'),'alt']];if(me.length===2&&CZ.bv&&SV.ds>=CZ.bv)o.push(['dbl',$t('RADDOPPIO','DOUBLE','DOBLO'),'alt']);
+ let dbl=0;while(tot(me)<21&&me.length<5){const o=[['stand',$t('STO','STAND','ME PLANTO'),'go'],['hit',$t('CARTA','HIT','CARTA'),'alt']];if(me.length===2&&CZ.bv&&SV.ds>=CZ.bv)o.push(['dbl',$t('RADDOPPIO','DOUBLE','DOBLO'),'alt']);
   const a=yield*czAsk(o,()=>{const t=tot(me),u=V(he[0]);if(me.length===2&&(t===11||t===10)&&u<10&&u>1)return'dbl';return t<=11||t<17&&(u>=7||u===1)||t===12&&u<4?'hit':'stand'});
   if(a==='stand')break;if(a==='dbl'){dbl=1;czPay(-CZ.bv);CZ.xb=CZ.bv;if(!CZ.sim)czStack(CZ.bv*2)}yield*give(1,me,mo,1);czRest();tg(1);yield .25;if(dbl)break}
  let m=tot(me);

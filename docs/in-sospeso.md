@@ -10,9 +10,7 @@
 
 ## Proposte da confermare
 
-- [Guardiani](nemici.md#guardiani) · il Vetraio di Manes e il Fucinatore di Favilla sono umanoidi, il Magnete e la Falciatrice di Robigo sono macchine. Contraddicono le regole nuove sui nemici: scegliere il disegno che li sostituisce, con mosse e danni invariati.
-- [Nemici](nemici.md) · creature speciali di Augura e Favilla, nome «Rosone», nomi delle zone di Robigo, testi del bestiario e dei pianeti (7.8.0).
-- [Interfaccia](interfaccia.md) · il modello di Robigo sulla mappa ha ancora le fasce di metallo.
+- [Nemici](nemici.md) · creature speciali di Augura e Favilla, nomi Rosone, Tessidune, Soffione e Chelamaglio, nomi delle zone di Robigo, testi del bestiario e dei pianeti (7.8.0-7.8.1).
 
 - [Storia](storia.md) · approvare le tre frasi del finale.
 - [Interfaccia](interfaccia.md) e [mondi](mondi.md) · soggetti di pianeti ed emblemi, cieli, scene ai bordi e arrivo del rover con i razzi. Decidere se usare il decollo anche per il ritorno all'hangar.

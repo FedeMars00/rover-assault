@@ -37,7 +37,6 @@ const GCH={blaster:.24,fulmine:.42,gatling:.11,perforante:.5,ventaglio:.13,acule
 Object.assign(WHT,{gatling:{k:.35,c:0},perforante:{k:3.2,c:2},ventaglio:{k:.8,c:0},aculei:{k:.15,c:0},ricerca:{k:1.4,c:1},fiamma:{k:0,c:0},sonico:{k:0,c:0}});
 //@@CODE
 const GN={lt:0,t:0,gn:0,vt:0,im:null,n:0,c0:new THREE.Color(0xfff2d0),rc:0};
-const gnHot=()=>SV.sel==='gatling'?AX.spin:0;
 const GNF={
  fulmine(o){flFulmine(o);return o.st.rate},
  /* 35 m; a freddo spara piano, dopo un secondo e mezzo nella stessa corsia e' una tempesta */

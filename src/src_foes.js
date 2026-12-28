@@ -3,7 +3,7 @@
 {const F=[[0x7a3416,0xff6a00],[0x6fa8e0,0x9ff3ff],[0x3c9a2a,0xd8ff3c],[0x2a1a17,0xff6a00],[0x7a3ac8,0xd8fff0]];
 F.forEach(([c,a],i)=>{if(i===1)c=0x7a5cff;if(i===2)c=0xff3cac;ENEMY['caccia'+i]={hp:430,spd:0,r:2.4,y:0,xp:10,coin:[9,13],dmg:16,col:c,acc:a,cus:1,boss:1,mid:1,fo:1,boom:a}});
 ENEMY.lume={hp:12,spd:2.4,r:.5,y:1.2,xp:1,coin:[5,8],dmg:0,col:0xffffff,acc:0x00e5ff,cus:1,fo:1,boom:0x00e5ff}}
-const FON={caccia:[['Falciatrice','Harvester','Rotola lungo la tua corsia, falcia mezza strada o lancia lame: colpisce solo dove è rosso.','It rolls down your lane, cuts half the road or throws blades: it only hits where it’s red.'],
+const FON={caccia:[['Armadillo','Armadillo','Rotola lungo la tua corsia, travolge mezza strada o lancia dischi di pietra: colpisce solo dove è rosso.','It rolls down your lane, flattens half the road or throws stone disks: it only hits where it’s red.'],
  ['Rosone','Rosette','Rotola in diagonale. Quando si apre a fiore lancia schegge su di te o sulle corsie: non fermarti mai.','It rolls diagonally. When it opens like a flower it fires shards at you or the lanes: never stand still.'],
  ['Scolopendra Madre','Mother Centipede','Quando si stende sulla strada passa sotto l’arco del corpo. Le uova si rompono a colpi.','When it stretches across the road, go under the arch of its body. Shoot the eggs to break them.'],
  ['Salamandra di Magma','Magma Salamander','La fiammata ti segue: spostati sempre dallo stesso lato. Evita le lingue di lava.','Its flame follows you: keep moving the same way. Avoid the tongues of lava.'],
@@ -17,11 +17,14 @@ function foBuild(t,g,b,dk,r,d){const acc=GL(d.acc),i=+(t.replace(/\D+/,'').charA
  if(t==='lume'){r.core=P('oct',GL(PT_RK[SV.planet][2]),.5,.8,.5,0,0,0,g);r.ring=P('tor',ADDM(0xffffff),1,1,1,0,0,0,g);r.ring.rotation.x=1.2;return}
  if(t.startsWith('mini'))return guBuild(t,g,r);const B=new THREE.Group();g.add(B);r.body=B;r.legs=[];r.seg=[];
  const bx=(m,sx,sy,sz,x,y,z,p,rx,ry,rz)=>{const o=P('box',m,sx,sy,sz,x,y,z,p||B);o.rotation.set(rx||0,ry||0,rz||0);return o},gp=(x,y,z,p)=>{const q=new THREE.Group();q.position.set(x,y,z);(p||B).add(q);return q};
- if(t==='caccia0'){/* Falciatrice: una ruota dentata alta quanto una casa con una cabina-teschio appesa al mozzo */const st=MS(0x3a1a10),lt=MS(0x8a8a8a);
-  r.wh=gp(0,2.5,-.2);const w=P('cyl',b,4.4,.7,4.4,0,0,0,r.wh);w.rotation.z=Math.PI/2;P('cyl',st,3,.9,3,0,0,0,r.wh).rotation.z=Math.PI/2;P('cyl',acc,1,1.05,1,0,0,0,r.wh).rotation.z=Math.PI/2;for(let k=0;k<12;k++){const a=k*.5236,o=P('cone',lt,.8,1.15,.34,0,Math.cos(a)*2.55,Math.sin(a)*2.55,r.wh);o.rotation.x=a}for(let k=0;k<4;k++)bx(st,.96,.4,3.4,0,0,0,r.wh,k*.785);
-  r.head=gp(0,2.3,2.3);bx(b,1.7,1.3,1.5,0,0,0,r.head);bx(st,1.9,.35,1.6,0,.75,-.1,r.head);for(const s of[-1,1]){bx(acc,.42,.3,.1,s*.42,.12,.78,r.head);bx(st,.3,.4,3.4,s*1.05,.1,-1.6,r.head)}for(let k=0;k<5;k++)P('cone',lt,.26,.6,.26,-.6+k*.3,-.82,.6,r.head).rotation.x=Math.PI;r.fl=flame(r.head,0,1.2,-1,.5,1.3,0xff6a00);r.fl.rotation.x=Math.PI}
+ if(t==='caccia0'){/* Armadillo di roccia (7.8.1, approvato dall'utente; prima era la Falciatrice, una ruota dentata). Nove anelli di pietra su un arco: r.cu = 0 cammina, 1 e' una palla (foArma) */
+  feGeo();const fb=feMat(g),C=FED,{S}=fhTools(3);r.wh=gp(0,2,0);r.bn=[];
+  for(let k=0;k<9;k++){const q=gp(0,0,0,r.wh),w=[1.5,1.8,2,2.1,2.15,2.1,1.95,1.7,1.3][k],o=k%2;fePart(r,'c0_b'+k,q,fb,a=>{a('dode',o?C.sd:C.sl,0,.12,0,w*.92,.95,1.3);a('dode',o?C.sl:C.sd,0,.42,0,w*.62,.6,1.05);for(const s of[-1,1]){a('dode',o?C.st:C.sk,s*w*.4,-.3,0,.62,1,1.1);a('cone',C.bn,s*w*.3,.68,0,.3,.6,.34,0,0,-s*.5)}a('dode',C.sk,0,-.35,0,w*.6,.5,1);if(o){a.G=1;for(const s of[-1,1])a('dode',C.am,s*w*.2,.66,.1,.16,.14,.34);a.G=0}});r.bn.push(q)}
+  r.head=gp(0,-.25,.75,r.bn[0]);fePart(r,'c0_hd',r.head,fb,a=>{a('dode',C.sl,0,0,.3,1,.85,1.2);a('dode',C.sd,0,.28,.2,.9,.5,1);a('dode',C.sk,0,-.12,.95,.55,.45,.6);for(const s of[-1,1]){a('cone',C.st,s*.42,.62,-.1,.3,.8,.2,-.3,0,-s*.35);a('dode',C.dk,s*.36,.16,.72,.28,.26,.22);a('cone',C.bn,s*.2,-.32,1.02,.14,.36,.14,Math.PI)}a.G=1;for(const s of[-1,1])a('sp6',C.red,s*.4,.17,.8,.18,.17,.14);a.G=0});
+  r.tl=gp(0,-.2,-.6,r.bn[8]);fePart(r,'c0_tl',r.tl,fb,a=>{for(let k=0;k<4;k++)a('dode',k%2?C.sd:C.st,0,-.06*k,-.35-k*.42,.62-k*.11,.55-k*.1,.56)});
+  for(const s of[-1,1])for(const z of[1.35,-1.35]){const l=gp(s*.8,1.35,z);fePart(r,'c0_l1',l,fb,a=>S(a,C.st,[0,.1,0],[0,-.65,.1],.5,'tb5'));const q=gp(0,-.62,.1,l);fePart(r,'c0_l2',q,fb,a=>{S(a,C.sk,[0,0,0],[0,-.6,-.06],.4,'tb5');a('dode',C.bn,0,-.66,.14,.5,.26,.62)});r.legs.push(l);l.userData.q=q}}
  else if(t==='caccia1'){/* Rosone (7.8.0, richiesta utente: solo geometria): ruota di schegge attorno a un nucleo acceso. Rotola in corsa; per attaccare si gira verso il rover e si apre come un fiore */
-  crGeo();const fb=feMat(g),C=CRC,{B:bq,S}=fhTools(3);r.fc=gp(0,2,0);r.wh=gp(0,0,0,r.fc);r.sh=[];
+  crGeo();const fb=feMat(g),C=CRC,{S}=fhTools(3);r.fc=gp(0,2,0);r.wh=gp(0,0,0,r.fc);r.sh=[];
   r.co=fePart(r,'c1_co',r.fc,fb,a=>{a.G=1;a('ico',C.pk,0,0,0,1.15,1.15,1.15);a('ico',0xffffff,0,0,0,.8,1.2,.8);a.G=0});
   /* anello che regge le schegge: dodici blocchetti di ghiaccio scuro */
   fePart(r,'c1_an',r.wh,fb,a=>{for(let k=0;k<12;k++){const q=(k+.5)*.5236;a('dode',k%2?C.dp:C.md,0,Math.cos(q)*.86,Math.sin(q)*.86,.62,.42,.5,q)}});
@@ -49,7 +52,7 @@ function foCin(e,dt){if(e.fc==null){e.fc=0;AR.fc=1;e.inv=true;cinOn(true);esClea
  if(t>=FOT&&AR.fc){AR.fc=0;CIN.k=CIN.lk=0;cinOn(false);foBar(e)}}
 function foChaseOn(){const pl=SV.planet,sd=Math.random()<.5?-1:1,e=spawnE('caccia'+pl,sd*6,17,{});e.Tn=26;foBoost(e,1.55);e.sd=sd;e.fs='in';e.ft=0;e.x=e.bx=sd*6;PT.foe=1;SND.ar('bossRoar',sd*4);shake(.4);bxSeenFo(e);HAPT.play([40,40,60],1);foCin(e,0)}
 function foPrize(e,won){const m=maxHP(),k=Math.min(m-hp,m*(won?.12:.06));if(k>0){hp+=k;dmgNum(R.x,1.6,0,'+'+Math.round(k)+' '+$t('PV','HP'),0x7dffb0,'st')}}
-function foMiniOn(){const pl=SV.planet,e=spawnE('mini'+pl,0,-62,{});e.Tn=24;foBoost(e,[1.6,1.3,1.15,1.6,1.6][pl]);/* Persona si divide in due (vita vera di piu'), il Vetraio di Manes era un muro */e.fs='in';e.ft=0;e.cd=1.4;if(pl===2||pl===4)e.gro=0;if(pl===2||pl===3||pl===4)e.z=-15;if(pl===3)e.jy=22;PT.foe=1;SND.ar('bossRise',0);bxSeenFo(e);foCin(e,0)}
+function foMiniOn(){const pl=SV.planet,e=spawnE('mini'+pl,0,-62,{});e.Tn=24;foBoost(e,[1.6,1.3,1.15,1.6,1.6][pl]);/* Persona si divide in due (vita vera di piu'), Manes era un muro */e.fs='in';e.ft=0;e.cd=1.4;if(pl===1||pl===2||pl===4)e.gro=0;if(pl)e.z=-15;if(pl===3)e.jy=22;PT.foe=1;SND.ar('bossRise',0);bxSeenFo(e);foCin(e,0)}
 function bxSeenFo(e){SV.fos=SV.fos||{};const k=e.type+(e.type.startsWith('mini')?'n':'');if(!SV.fos[k]){SV.fos[k]=1;const n=foName(e);setTimeout(()=>{if(state==='play')toast(n.tip,'warn')},1600)}}
 function foCopies(e){const L=[-2.9,2.9];for(let k=0;k<2;k++){const c=spawnE('mini4b',e.x,e.z,{});c.fs='copy';c.own=e;c.bx=L[k];c.fi=k+1;fx.portal(L[k],2.8,e.z,0xff7ae0,.5)}e.fi=0;SND.warp(e.x,e.z)}
 function foBeh(e,dt){const d=e.d,t=e.type;if(d.mid)sgCapTick(e,dt);if(e.fc!=null){if(e.fc<FOT)foCin(e,dt);else if(e.shd>0){e.shd-=dt;e.inv=e.shd>0;if(e.cd<.4)e.cd=.4}e.age=(e.age||0)+dt;if(run.asc){if(e.cd>.4&&!(e.shd>0))e.cd-=dt*.35;if(SV.fx&&Math.random()<dt*16)SG.add({x:e.x+rnd(-1.6,1.6),y:rnd(.3,3.4),z:e.z+rnd(-1,1),vx:0,vy:rnd(1,2.4),vz:0,life:.8,s0:.2,s1:.02,c:CC(0xd0102a),k:.9,scroll:0})}}
@@ -92,16 +95,16 @@ const foSlam=(e,x,z,s)=>{const pl=SV.planet;shake(s||.35);fovKick=2.2;HAPT.play(
 /* attraversa la strada dal fondo verso la camera lungo una retta; ritorna true quando e' passata */
 const foRun=(e,ax,az,bx,bz,T)=>{const u=sat(e.mt/T);e.x=e.bx=lerp(ax,bx,u);e.z=lerp(az,bz,u);return u>=1};
 const FOM=[
-[/* FALCIATRICE */
+[/* ARMADILLO DI ROCCIA */
  /* rullata: si mette davanti sulla tua corsia e ci rotola sopra */
  (e,dt)=>{const T=foTT();if(e.mp===0){const u=sat(e.mt/T);foAim(e,u,dt,3.2);foAt(e,e.tx,-16,7,dt);e.fv=0;e.tchg=u;fzBand(e.tx,-14,e.tx,4,.85,u);if(e.mt<=dt)SND.ar('bossCharge',e.x,T);if(u>=1){e.hd=0;SND.whoosh(e.x,'corazzato');foPh(e,1)}}
   else if(e.mp===1){fzBand(e.tx,-14,e.tx,4,.85,1);const d=foRun(e,e.tx,-16,e.tx,9,.62);foRect(e,e.x,e.z,.85,1.6);if(SV.fx&&Math.random()<dt*60)fx.spark(e.x,.1,e.z-1.5,0xffb000,2,6);if(!e.sk1&&e.z>-1){e.sk1=1;foSlam(e,e.x,-.5,.25)}if(d){e.sk1=0;if(e.rep-->0)foPh(e,2);else return 1}}
   else{const u=sat(e.mt/.7);e.x=e.bx=lerp(e.tx,e.sd*6.4,Math.min(1,u*3));e.z=lerp(9,-16,E.ioC(u));e.fv=Math.PI;if(u>=1)foPh(e,0)}},
- /* taglio: entra di lato e falcia meta' strada, lama in avanti */
+ /* travolge: entra di lato appallottolato e copre meta' strada */
  (e,dt)=>{const T=foTT()*1.05,s=e.sd,n=cycle>=3&&e.wide?4:3,xi=s*(4.4-1.6*n),x0=s*4.5;if(e.mt<=dt&&e.mp===0){e.wide=Math.random()<.4;SND.ar('bossCharge',e.x,T)}
   if(e.mp===0){const u=sat(e.mt/T);foAt(e,s*6.6,-1.4,4,dt);e.fv=-s*Math.PI/2;e.tchg=u;fzRect((x0+xi)/2,-.4,Math.abs(x0-xi)/2,1.1,u);if(u>=1){e.hd=0;SND.whoosh(e.x,'corazzato');foPh(e,1)}}
   else if(e.mp===1){fzRect((x0+xi)/2,-.4,Math.abs(x0-xi)/2,1.1,1);const u=sat(e.mt/.3);e.x=e.bx=lerp(s*6.6,xi+s*2.45,E.inC(u));e.z=-.4;foRect(e,e.x,-.4,2.45,1.1);if(u>=1){if(!e.sk1){e.sk1=1;foSlam(e,xi+s,-.4,.4)}if(e.mt>.48){e.sk1=0;return 1}}}},
- /* denti: file di lame che rotolano verso di te, con un varco che si sposta */
+ /* dischi: file di pietre piatte che rotolano verso di te, con un varco che si sposta */
  (e,dt)=>{e.fv=0;foAt(e,0,-17,5,dt);if(e.mp===0){e.tchg=sat(e.mt/.7);if(e.mt>.7){e.q0=0;e.q1=cycle<1?3:4;foPh(e,1)}}
   else if(e.q0<e.q1){e.tchg=.6;if(e.mt>.62){e.mt=0;e.q0++;ptRow('sega',e.z+1.5,ptSafe(e.st1||(e.st1={l:foNear()}),cycle<2?3:2,0,4),{v:4,d:e.d.dmg*.75,px:1,w:.14,hz:.85});e.pu=1;SND.whoosh(e.x,'corazzato');for(let k=0;k<5;k++)eFlash(LANES[k],.6,e.z+1.5,0xffb000,1.2,.15)}}
   else{e.tchg=0;if(e.mt>.5)return 1}}],
@@ -167,18 +170,22 @@ function foChase1(e,dt,X,pl){
  if(e.fs==='mv'){e.mt+=dt;if(FOM[pl][e.mvn](e,dt)){e.fs='back';e.ft=0;e.x0=e.x;e.z0=e.z;e.jy0=e.jy||0;e.tchg=0;e.bk=0;e.wv=0;e.arc=0}return 0}
  if(e.fs==='back'){const u=sat(e.ft/.85),b=e.z0>2;e.fv=Math.PI;e.x=e.bx=b?(u<.3?lerp(e.x0,e.sd*6.6,u/.3):lerp(e.sd*6.6,e.sd*X,(u-.3)/.7)):lerp(e.x0,e.sd*X,E.ioC(u));e.z=lerp(e.z0,-13,E.ioC(u));e.jy=lerp(e.jy0,0,E.ioC(u));if(u>=1){e.fs='run';e.cd=rnd(.35,.75)-.05*cycle}return 0}
  return 0}
-const d_=e=>e.d.dmg;
 /* ---------- guardiani ---------- */
 function foVolley(e,n,sp){const base=Math.atan2(R.x-e.x,-e.z);for(let k=0;k<n;k++){const a=base+(k-(n-1)/2)*sp;eShot(e.x+Math.sin(a),e.d.my||2,e.z+1.4,Math.sin(a)*9.5,Math.cos(a)*9.5,e.d.dmg*.5,0,ENEMY['boss'+SV.planet].ek)}eFlash(e.x,e.d.my||2,e.z+1.4,e.d.acc,2,.18);SND.ar('bossShot',e.x);e.pu=1}
+/* armadillo: gli anelli stanno su un arco di curvatura q; appallottolato il centro dell'arco diventa il perno e rotola in avanti */
+function foArma(e,dt,yy,c){const r=e.r,mv=e.fs==='mv',ball=mv&&(e.mvn===1||e.mvn===0&&(e.mp>0||e.tchg>.12))||e.fs==='back'&&e.z0>2&&e.ft<.7||e.fs==='in'&&e.ft<FOT*.45?1:0,q=r.cu=damp(r.cu==null?ball:r.cu,ball,ball?13:8,dt),L=.94,n=9,R0=n*L/6.283,k=lerp(.13,1/R0,q);
+ if(q>.5)r.sp=(r.sp||0)+dt*(mv&&e.mp===1?13:mv&&e.mvn===0&&e.mp===0?5+10*c:9)*sat((q-.5)*3);else{const f=6.283;r.sp=(r.sp||0)%f;r.sp=damp(r.sp,r.sp>f/2?f:0,12,dt)}
+ r.wh.rotation.x=r.sp;r.wh.position.y=lerp(1.75+Math.abs(Math.sin(e.t*9))*.12,1.62,q);r.bn.forEach((b,i)=>{const s=(i-4)*L,a=s*k;b.position.set(0,R0*q-(1-Math.cos(a))/k,-Math.sin(a)/k);b.rotation.set(-a,0,(1-q)*Math.sin(e.t*9-i*.7)*.05)});
+ r.head.scale.setScalar(Math.max(.02,1-q*.95));r.head.rotation.set(-.1+Math.sin(e.t*6)*.06-c*.35*(1-q)+q*1.2,Math.sin(e.t*3)*.12,0);r.tl.scale.setScalar(Math.max(.02,1-q*.95));r.tl.rotation.set(.35,Math.sin(e.t*8)*.3,0);for(const l of r.legs)l.scale.setScalar(Math.max(.02,1-q*1.05));return yy-.35*(1-q)}
 function foAnim(e,dt,yy){const r=e.r,t=e.type,m=e.m,B=r.body,c=e.tchg||0;
  if(t==='lume'){r.core.rotation.y+=dt*4;r.ring.rotation.z+=dt*3;return yy+Math.sin(e.t*3)*.25}
  if(t.startsWith('caccia')){const pl=+t.slice(6),w=e.t*(c>.05?8:12);yy+=(pl===4?1.3:.4)+(e.jy||0);/* corre in avanti (-z) di fianco alla strada, con la testa verso il rover; quando attacca si gira */
   const want=e.fv!=null?e.fv:Math.PI+e.sd*(.3+.7*c);let df=want-m.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));m.rotation.y+=df*Math.min(1,dt*10);if(!e.ry0){e.ry0=1;m.rotation.y=Math.PI}
   r.legs.forEach((l,k)=>{const a=Math.sin(w+[0,3.1,3.4,.4][k%4]);l.rotation.x=a*.7;if(l.userData.q)l.userData.q.rotation.x=Math.max(0,-a)*.9});
-  if(pl===0){r.wh.rotation.x-=dt*(9+8*c);yy+=Math.abs(Math.sin(e.t*9))*.12;r.head.rotation.x=Math.sin(e.t*6)*.06-c*.3;r.fl.scale.y=.9+Math.random()*.5}
+  if(pl===0)yy=foArma(e,dt,yy,c);
   else if(pl===1){/* op = quanto e' aperto il fiore; le schegge lanciate mancano finche' non ricrescono */const mv=e.fs==='mv',fl=mv&&e.mvn>0,op=e.op=damp(e.op||0,fl?1:0,fl?7:5,dt),q0=e.q0||0;
    if(e.q9!==q0){if(fl&&q0>(e.q9||0)){e.lk=1}e.q9=q0}e.lk=damp(e.lk||0,0,3.2,dt);
-   r.fc.rotation.y=op*HPI;r.fc.position.y=2+op*.75;r.wh.rotation.x-=dt*lerp(mv&&e.mvn===0&&e.mp===1?17:9+7*c,1.1,op);B.rotation.z=(1-op)*Math.sin(e.t*2.3)*.1;yy+=(1-op)*Math.abs(Math.sin(e.t*9))*.08;
+   r.fc.rotation.y=op*HPI;r.fc.position.y=2+op*.75;r.wh.rotation.x+=dt*lerp(mv&&e.mvn===0&&e.mp===1?17:9+7*c,1.1,op);B.rotation.z=(1-op)*Math.sin(e.t*2.3)*.1;yy+=(1-op)*Math.abs(Math.sin(e.t*9))*.08;
    r.sh.forEach((h,k)=>{const out=fl&&(e.mvn===1?e.mp===1&&k<q0*1.5:e.lk>.55);h.sc=damp(h.sc==null?1:h.sc,out?0:1,out?22:4,dt);h.rotation.z=(k%2?.17:-.17)*(1-op)-op*(.62+.16*Math.sin(e.t*3+k)-c*.3)-e.lk*.3;h.position.y=.84+op*.12+c*.1;h.scale.setScalar(Math.max(.01,h.sc))});
    const p=1+.08*Math.sin(e.t*7)+op*.35+c*.25+e.lk*.3;r.co.scale.setScalar(p);r.co.rotation.x=e.t*1.3;r.co.rotation.z=e.t*.9}
   else if(pl===2){r.seg.forEach((q,k)=>{const z=1.4-k*1.05;if(e.wv){q.position.x=foWave(e,e.z+z)-e.x;q.rotation.y=1.25*.34*Math.cos((e.z+z)*.34);q.position.y=1.1+Math.sin(e.t*12-k)*.08}else if(e.arc){const d=(e.x+z*Math.sin(m.rotation.y)-e.gx)/1.35;q.position.x=0;q.rotation.y=0;q.position.y=1.05+2.9*Math.exp(-d*d*d*d)+Math.sin(e.t*8-k)*.06}else{q.position.x=Math.sin(e.t*7-k*.6)*.45;q.position.y=1.1+Math.sin(e.t*9-k*.8)*.16+(k<4?c*1.2*(4-k)*.3:0);q.rotation.y=Math.cos(e.t*7-k*.6)*.3}for(const l of q.children)if(l.userData.s)l.rotation.z=-l.userData.s*(.5+.35*Math.sin(e.t*22+k))});r.head.position.y=1.25+c*1.5;r.head.position.x=e.wv?foWave(e,e.z+2.5)-e.x:e.arc?0:Math.sin(e.t*7+.6)*.4}

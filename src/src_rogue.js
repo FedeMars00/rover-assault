@@ -263,7 +263,7 @@ function rgDraw(n,not,ce){if(ce){const a=rgDrawF(n,not,'c');return a.length<n?a.
 function rgDrawF(n,not,ff){const have=(run.it||[]).concat(run.ac?run.ac.id:[]),pool=Object.keys(RGI).filter(id=>RGI[id].w>0&&(!ff||RGI[id].f===ff)&&plHere(id)&&rkOpen(id)&&rgFit(id)&&rsFit(id)&&!have.includes(id)&&!(not&&not.includes(id))&&!(id==='cuore'&&run.usH)),out=[];while(out.length<n&&pool.length){let s=0;for(const k of pool)s+=RGI[k].w*rgAff(k,have);let r=Math.random()*s,i=0;for(;i<pool.length-1;i++){const k=pool[i];r-=RGI[k].w*rgAff(k,have);if(r<0)break}out.push(pool.splice(i,1)[0])}return out}
 const rgItems=ids=>ids.map(id=>({k:'item',id,col:RGI[id].col}));
 /* prezzo di un'arma in armeria: cresce col valore dell'arma, col livello offerto e col giro */
-function rgPrice(id,l){const W=WEAPONS[id],r=WORDER.filter(k=>k!=='blaster'&&rkOpen('w_'+k)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
+function rgPrice(id,l){const r=WORDER.filter(k=>k!=='blaster'&&rkOpen('w_'+k)).sort((a,b)=>WEAPONS[a].price-WEAPONS[b].price).indexOf(id);return Math.round((150+16*Math.max(0,r)+34*(l-1))*PL.coin*(1+.3*cycle)/5)*5}
 function rgWeapons(ids){const cur=rgWeapon(),pool=(ids||[]).filter(k=>k!==cur&&WEAPONS[k]).slice(0,1);/* una sola arma: la compri o la lasci (7.0.0, richiesta utente) */
  const L=pool.map(id=>({k:'weapon',id,lvl:wLv(id),col:WEAPONS[id].col}));for(const o of L)o.pr=rgPrice(o.id,o.lvl);
  /* prima arma della corsa (3.12.1, richiesta utente: usciva quasi sempre il ventaglio, la meno cara): le armi proposte costano uguale e sono tutte alla portata,

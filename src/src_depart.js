@@ -41,7 +41,7 @@ function depTick(dt){const t=DP.t+=dt,{G,B,E:Z}=DPT,c=t-B;
 /* dopo rigRobot: quota e muso */
 function depPose(){R.g.position.y=R.y+DP.y+(DP.b?Math.sin(T*31)*.02:DP.jk*.03*Math.sin(T*67));R.g.rotation.x=DP.p;R.g.rotation.z=DP.b?Math.sin(T*2.1)*.05:0}
 /* camera: di tre quarti dietro mentre avanza, bassa sui razzi quando si accendono, poi incollata alle spalle nella salita, con la stessa inquadratura con cui comincia il volo */
-function depCam(){const t=DP.t,{G,B,E:Z}=DPT,a=pbSm(.2,G,t),b=pbSm(B-.05,B+1.5,t),x=R.x,y=DP.y,U=DP.u.set(0,Math.cos(DP.p),Math.sin(DP.p)),k=7.2;
+function depCam(){const t=DP.t,{G,B}=DPT,a=pbSm(.2,G,t),b=pbSm(B-.05,B+1.5,t),x=R.x,y=DP.y,U=DP.u.set(0,Math.cos(DP.p),Math.sin(DP.p)),k=7.2;
  gP.set(lerp(x*.2,x+2.7,a),lerp(5.6,1.55,a)+y*.55,lerp(6.6,5.3,a));gL.set(x,lerp(.2,.95,a)+y,lerp(-6,-1.6,a));
  if(b>0){FXM.set(x-DP.f.x*k,y+.4-DP.f.y*k+2.4*lerp(U.y,1,.6),-DP.f.z*k+1.2*U.z);FXM.y=Math.max(.7,FXM.y);gP.lerp(FXM,b);FXM.set(x,y+.4+DP.f.y*15,DP.f.z*15);gL.lerp(FXM,b)}
  camK=t<G?2.6:t<B?4:lerp(5,30,pbSm(0,1.4,t-B));return lerp(56,70,b)}

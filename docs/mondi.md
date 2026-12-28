@@ -15,7 +15,7 @@ Decisione dell'utente (dicembre 2026): mondi semplici, riconoscibili a colpo d'o
 - Zone di Robigo rinominate nella 7.8.0: Dune rosse, Canyon rosso, Valle delle lame, Tempesta di sabbia, Gola sepolta (ponti di roccia), Ossa del gigante (costole d'osso sopra la strada). Nomi proposti da Claude.
 - Anche ponti, sbarre delle gallerie, pilastri dell'arena di Robigo e oggetti che cadono sono di roccia, ghiaccio o basalto.
 - `r_muro` e `f_muro` usano il profilo `CLN`, che non sporge mai: una faccia rivolta in giù verso la strada diventa quasi nera.
-- I modelli con costruzioni e macchine (`r_pump`, `m_city`, `f_lamps` e simili) restano nei sorgenti ma nessuna scena li usa.
+- I modelli con costruzioni e macchine (`r_pump`, `m_city`, `f_lamps` e simili) restano in `mondi_scene.py` e `mondi.json` ma dalla 7.8.1 non vanno nel gioco (elenco `FUORI` in `mondi.py`): 490 KB in meno. Per rimetterne uno toglierlo da lì e rigenerare.
 
 ## Augura
 
@@ -50,11 +50,11 @@ Conservare la lingua di sabbia scura, il mare lilla ai lati e l'orizzonte libero
 - Scena = `'lunghezza modello>distanza modello<distanza'` (> lato principale, < altro lato, `lk` = lati fissi). Posa di ogni modello in `EDM` (x, scala, quanto si gira verso chi arriva, metà lunghezza, quota, ondeggio, mezzo giro).
 - Modelli a nastro, da ripetere al passo giusto: `r_muro` e `f_muro` 17.
 - Favilla: il basalto usa i viola freddi di `GHOSTPAL` (`PYB.om`, marcatore 0.25) contro il suolo caldo, altrimenti sparisce nel buio. Augura: tolti gli ultimi rossi e verdi (rilievo del bivio, mare capovolto, stelle cadute).
-- Costo: circa un quarto di triangoli in meno in scena, draw call 77-88 (prima 83-97). `game.js` +186 KB compressi. Geometrie delle zone della corsa pronte prima di partire (`edWarm`).
+- Costo: circa un quarto di triangoli in meno in scena, draw call 77-88 (prima 83-97). `game.js` +186 KB compressi. Geometrie delle zone della corsa pronte prima di partire (`edWarm`, chiamata da `ptWarm`: fino alla 7.8.0 il richiamo mancava e si costruivano al cambio di zona).
 - Prove: `PL=0..4 Z=0,1.. N=4 python3 tools/rev/luoghi.py out.jpg`; ritratti `python3 tools/rev/modelli.py out.jpg nome,nome`.
 - **Persona faceva crescere:** `p_house` case-albero, `p_glass` serra sfondata, `p_masks` volti di legno, `p_gourd` ultimo raccolto. Alberi, muro e radure ridotti; rispettano le radure dei santuari.
 - Fabbrica: `tools/blender/mondi.py` (attrezzi) + `mondi_modelli.py` (i modelli) -> `src/src_worlds.js` (blocco `WM`, 289 KB: valori a differenze in 1-2 byte). `python3 tools/blender/mondi.py r_pump` rifà solo quello (gli altri da `mondi.json`). Colori: gli stessi dei bordi vecchi, già tarati sulla tavolozza (massimo 16 per pianeta). Fogli aperti (`drift`) devono guardare in su.
-- Gioco: `wmLay(nome,wmIts(n,[x min,x max,scala min,max,rotazione]),materiale,materiale luminoso)`; pezzo mobile = gruppo `mov` + perno in `WMV`, una matrice per livello (`wmMove`, `L.mv` in `bdMat`).
+- Gioco: i modelli entrano in scena da `edPut`; pezzo mobile = gruppo `mov` + perno in `WMV`, una matrice per livello (`wmMove`, `L.mv` in `bdMat`).
 - Costo: 1-3 mila triangoli l'uno, scena +10%, draw call in corsa 154-188 (prima 127-177). Prove: `PL=0..4 python3 tools/rev/paesi.py out.jpg` (zone), con `M=r_pump,...` ritratti isolati.
 
 ## Strada e zone

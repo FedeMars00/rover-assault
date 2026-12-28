@@ -4,7 +4,6 @@
  Ogni parte mobile e' UNA geometria a colori per vertice (fhGeometry), uguale per tutti i nemici della stessa specie: il batcher le disegna
  in poche chiamate anche con lo sciame pieno. fePart(id, padre, materiale del nemico, costruzione, x, y, z); le parti add.G=1 sono luminose.
  Gli id delle specie restano quelli vecchi (bestiario). mv(e,dt,vz) = piccoli tocchi alla velocita', media invariata. */
-const FEC={dk:0x2a2522,bk:0x17100e,ru:0x5a3420,rl:0x8a5230,am:0xffb000,ye:0xffe23a,wh:0xf4f0ea,gy:0x524c48,ox:0x3a1a10,red:0xff2a2a,hot:0xff6a00};
 /* deserto: chitina dk, pietra st/sl/sk, sabbia sd, osso bn */
 const FED={dk:0x2c211b,st:0x5c4636,sl:0x8c7258,sk:0x443428,sd:0xb0763e,bn:0xf2e4c8,am:0xffb000,ye:0xffe23a,wh:0xf4f0ea,red:0xff2a2a,hot:0xff6a00};
 const FE={gm:null,g:0};
@@ -85,7 +84,7 @@ spDef(0,'torretta','sentinella','Scorpione sepolto',{sk:'tracciante',col:0x3a2c2
  {role:'Sentinella',k:12,short:'Si pianta nella sabbia e lascia fuori solo ciò che punge.',lore:'Può aspettare anni senza muoversi. Non ha fretta e non ha dubbi: qualcosa passa sempre. La coda se ne accorge prima degli occhi.',tip:'Se la coda si tende all’indietro sta mirando: aspetta il colpo, poi passa nella sua corsia.'});
 
 spDef(0,'bombarda','zavorra','Formicaleone',{sk:'colata',col:0x5a4030,acc:0xffb000,boom:0xc47a40,my:-.42},
- (g,r)=>{const b=feMat(g),C=FED,{B,CY,S}=fhTools(3),H=Math.PI/2;r.hull=new THREE.Group();g.add(r.hull);
+ (g,r)=>{const b=feMat(g),C=FED,{S}=fhTools(3),H=Math.PI/2;r.hull=new THREE.Group();g.add(r.hull);
   fePart(r,'n_bod',r.hull,b,a=>{a('sp6',C.st,0,0,0,.62,.56,.66);a('sp6',C.dk,0,.1,-.02,.5,.44,.56);for(const s of[-1,1]){a('cn4',C.bn,s*.2,.3,.06,.13,.3,.13,-.2,0,-s*.4);for(const z of[.16,-.14]){S(a,C.dk,[s*.22,-.14,z],[s*.44,-.34,z+.04],.07);S(a,C.dk,[s*.44,-.34,z+.04],[s*.2,-.62,z*.5],.05)}}});
   /* tenaglie enormi, seghettate: la firma del formicaleone */
   r.head=fePart(r,'n_hed',r.hull,b,a=>{a('sp6',C.dk,0,0,.12,.52,.34,.42);a('sp6',C.st,0,.09,.08,.44,.26,.36);a.G=1;for(const s of[-1,1])a('sp6',C.red,s*.22,.06,.2,.15,.15,.14);a.G=0},0,.05,.36);

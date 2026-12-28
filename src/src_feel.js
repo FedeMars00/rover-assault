@@ -35,7 +35,7 @@ function flMuz(x,col,k){FLP.set(x,0,R.muzZ).applyMatrix4(R.bar.matrixWorld);SG.c
 /* BLASTER. Portata 35 m (prima 61): i nemici muoiono dove si vedono */
 function flBlaster(o){const {x,y,z,bs,cm}=o,L=bs.L,W=WEAPONS.blaster,bars=R.wm&&R.wm.children[0]&&R.wm.children[0].userData.barrels;let sd=0;
  if(L>=5){sd=R.bside=(R.bside||1)*-1;if(bars&&bars.length>1)bars[sd<0?0:1].userData.k=1}else if(bars&&bars[0])bars[0].userData.k=1;
- const ox=x+sd*.13,dmg=bs.dmg*cm;wearW('blaster',W.wear*(sd?.7:1));
+ const ox=x+sd*.13,dmg=bs.dmg*cm;
  if(wfk('blaster',5,1)&&FL.ch>=1){/* colpo carico: lancia piena che trapassa */FL.ch=0;FL.lt=0;const s=addShot('p',W.col,x,y,z-.5,0,-40,dmg*6,'blaster',{hit:new Set(),pierce:1,life:.95});s.m.scale.set(1.5,1.5,1.25);
   fx.beam(x,y,z,-36,W.col,.4,.16);flMuz(0,W.col,2.6);fx.ring(x,.05,-1,W.col,1.6,.25);shake(.16);fovKick=3;hitstop=Math.max(hitstop,.03);PP.ca=Math.max(PP.ca,.25);SND.shot('blasterC',x,L);HAPT.play([18],2);return bs.rate*2.2}
  const cr=L>=10&&Math.random()<.15,hm=wfk('blaster',10,1)&&++FL.n%8===0,k=dmg*(cr?2:1);

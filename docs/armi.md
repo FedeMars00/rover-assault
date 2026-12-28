@@ -4,7 +4,7 @@
 
 Una sola arma equipaggiata. Si parte con il Blaster. `wTake` sostituisce l'arma e avvia l'evoluzione. Passando dal Blaster si applica `wLv` con `WLS` e livello minimo Lv.1. Fra due armi diverse dal Blaster si conservano livello ed esperienza. La progressione usa `need(L) = Math.round(RGXP * Math.pow(L, 1.3))`.
 
-- `wearW` è inattiva. La scorta di munizioni non limita il tiro. `renderBar` mostra l'arma in uso, il livello, l'esperienza, i bivi e gli oggetti. La vecchia rastrelliera di armi è nascosta.
+- Le armi non si consumano. La scorta di munizioni non limita il tiro. `renderBar` mostra l'arma in uso, il livello, l'esperienza, i bivi e gli oggetti. La vecchia rastrelliera di armi è nascosta.
 - La tendina si apre da `#armTab`, di norma a destra. `SV.armR` controlla il lato. L'apertura mette in pausa il gioco. I livelli si scrivono sempre `Lv.X`.
 - `rgArms` mescola uniformemente le armi sbloccate tramite `rgMix`. `rgWeapons` filtra l'arma attuale e conserva una sola proposta. L'uscita senza acquisto rimane disponibile.
 - **Limite deciso il 27 dicembre 2026.** L'arsenale può arrivare a 10 armi in totale, Blaster compreso. Le dieci eliminate nella 5.5.0 restano escluse.

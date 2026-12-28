@@ -141,7 +141,7 @@ function dlTick(dt){if(DL.fall)dlFall(dt);dlImTick(dt);let n=0;const FI=DL.f;
   if(out>=1)DLF.splice(i,1)}
  if(FI&&(n||FI.count)){FI.count=n;FI.instanceMatrix.needsUpdate=FI.userData.aF.needsUpdate=FI.userData.aH.needsUpdate=true}
  for(let i=DLS.length-1;i>=0;i--){const o=DLS[i];o.t+=dt;if(!o.w){o.w=get('vgring',()=>{const r=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false}));r.rotation.x=Math.PI/2;return r});o.w.position.set(o.x,.06,o.z);o.w.scale.set(2.2,2.2,.5);SND.es('lock',o.x,o.z);o.g=dlSac(o.fx,o.fz,1.15,0,o.pre*.5+.05,.8);o.g.s=1.7;o.tr=0}
-  const u=sat(o.t/o.pre),mv=E.ioC(sat(o.t/(o.pre*.46)));if(o.g){o.g.x=lerp(o.fx,o.x,mv)+Math.sin(o.t*20)*.12;o.g.z=lerp(o.fz,o.z,mv);o.tr-=dt;if(mv<1&&o.tr<=0){o.tr=.035;dlSac(o.g.x+rnd(-.2,.2),o.g.z,rnd(.8,1.25),0,.42,.45);if(Math.random()<.6)dlBub(o.g.x+rnd(-.5,.5),.06,o.g.z,rnd(.15,.34),.05,.4)}}
+  const mv=E.ioC(sat(o.t/(o.pre*.46)));if(o.g){o.g.x=lerp(o.fx,o.x,mv)+Math.sin(o.t*20)*.12;o.g.z=lerp(o.fz,o.z,mv);o.tr-=dt;if(mv<1&&o.tr<=0){o.tr=.035;dlSac(o.g.x+rnd(-.2,.2),o.g.z,rnd(.8,1.25),0,.42,.45);if(Math.random()<.6)dlBub(o.g.x+rnd(-.5,.5),.06,o.g.z,rnd(.15,.34),.05,.4)}}
   if(!o.p&&o.t>o.pre*.34){o.p=1;const L=o.pre-o.t;for(let k=0;k<8;k++){const a=k*.785+.2,bk=Math.sin(a)<0;dlSac(o.x+Math.cos(a)*1.02,o.z+Math.sin(a)*.86,bk?.92:.72,k*.018,L-k*.018,bk?1.6:.85,2);dlBub(o.x+Math.cos(a)*.98,bk?.62:.28,o.z+Math.sin(a)*.82,bk?.46:.34,.05+k*.018,L-.05-k*.018)}}
   o.w.visible=!o.hit;o.w.material.opacity=.35+.4*Math.abs(Math.sin(o.t*14));
   if(!o.hit&&o.t>=o.pre){o.hit=1;shake(.2);SND.es('h_goo',o.x,o.z);eFlash(o.x,.5,o.z,0xff3cac,2.2,.16);fx.ring(o.x,.06,o.z,0xd8ff3c,2.4,.35);dlGobs(o.x,.6,o.z,11,5.4,.3);

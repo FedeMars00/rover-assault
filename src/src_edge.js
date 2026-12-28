@@ -79,4 +79,5 @@ function edFill(){if(!ED.P)return;let g=0;while(ED.z>EDFAR&&g++<20)edNext()}
 /* in bdUpd: butta cio' che e' passato, poi riempie in fondo */
 function edDrop(L){for(let i=L.it.length-1;i>=0;i--)if(L.it[i].z>12+L.it[i].hw)ptDrop(L,i);L.m.visible=L.it.length>0}
 /* geometrie delle zone di questa corsa, pronte prima di partire */
-function edWarm(k){if(!ED.P||k==null||!EDZ[ED.pl][k])return;const Z=EDZ[ED.pl][k];for(const q of edRead(Z))for(const w of q.it)edParts(w[0]);for(const n of Z.F)edParts(n)}
+/* geometrie di una zona, senza metterla in scena: chiamata da ptWarm prima di partire */
+function edWarm(pl,k){const Z=EDZ[pl]&&EDZ[pl][k];if(!Z)return;for(const q of edRead(Z))for(const w of q.it)if(WMD[w[0]])wmGeo(w[0]);for(const n of Z.F)if(WMD[n])wmGeo(n)}

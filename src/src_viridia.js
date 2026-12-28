@@ -8,7 +8,7 @@ const VRC={wd:0x7a4a1a,wl:0xa8662a,wk:0x4a2c10,nk:0x16240f,dg:0x24401c,gr:0x3c9a
 const vrFace=(p,th,w,h)=>{const g=new THREE.ExtrudeGeometry(new THREE.Shape(p.map(q=>new THREE.Vector2(q[0]*w,q[1]*h))),{depth:th,bevelEnabled:false});g.translate(0,0,-th/2);return g};
 const VRSH={long:[[-.3,.5],[.3,.5],[.5,.24],[.47,-.1],[.27,-.42],[0,-.54],[-.27,-.42],[-.47,-.1],[-.5,.24]],round:[[-.2,.5],[.2,.5],[.45,.3],[.53,0],[.42,-.33],[.18,-.5],[-.18,-.5],[-.42,-.33],[-.53,0],[-.45,.3]],box:[[-.44,.48],[.44,.48],[.53,.2],[.47,-.2],[.4,-.5],[-.4,-.5],[-.47,-.2],[-.53,.2]],tri:[[-.5,.46],[-.18,.52],[.18,.52],[.5,.46],[.4,0],[.12,-.52],[-.12,-.52],[-.4,0]],up:[[-.2,.52],[.2,.52],[.4,.1],[.52,-.3],[.36,-.5],[-.36,-.5],[-.52,-.3],[-.4,.1]]};
 /* maschera rivolta a +z, centro nell'origine. o: k sagoma, w,h, c fondo, c2 e c3 disegni, br inclinazione sopracciglia, e misura occhi, m bocca ('grin','o','zig','tongue' o niente), cr foglie in testa, cc loro colori, 3 = terzo occhio */
-function vrMask(a,o){const {B,CY,S}=fhTools(3),C=VRC,w=o.w,h=o.h,c=o.c||C.wl,c2=o.c2||C.wh,c3=o.c3||C.mg,H=Math.PI/2,P=VRSH[o.k||'long'],t=Math.min(w,h),eq=o.e||.2,ey=o.ey==null?.1:o.ey;
+function vrMask(a,o){const {B,CY}=fhTools(3),C=VRC,w=o.w,h=o.h,c=o.c||C.wl,c2=o.c2||C.wh,c3=o.c3||C.mg,H=Math.PI/2,P=VRSH[o.k||'long'],t=Math.min(w,h),eq=o.e||.2,ey=o.ey==null?.1:o.ey;
  a(vrFace(P,t*.16,w*1.1,h*1.08),C.wk,0,0,-t*.07,1,1,1);a(vrFace(P,t*.16,w,h),c,0,0,0,1,1,1);
  const z=t*.08;for(const s of[-1,1]){B(a,c2,s*w*.23,h*(ey+.17),z+t*.05,w*.38,h*.075,t*.13,0,0,s*(o.br==null?.32:o.br));CY(a,c2,s*w*.23,h*ey,z,t*eq*1.75,t*.05,H,0,0,'cyl6');CY(a,C.nk,s*w*.23,h*ey,z+t*.015,t*eq*1.35,t*.06,H,0,0,'cyl6');for(let i=0;i<3;i++)B(a,i%2?c2:c3,s*w*(.36-i*.045),h*(-.1-i*.085),z+t*.01,w*.15,h*.045,t*.04,0,0,s*.35)}
  a('cn4',c3,0,h*(ey-.09),z+t*.05,w*.15,h*.34,t*.24);B(a,c3,0,h*.36,z+t*.01,w*.1,h*.17,t*.05,0,0,H/2);
@@ -84,7 +84,7 @@ spDef(2,'torretta','spinarola','Totem litigioso',{sk:'aculeo',col:0x7a4a1a,acc:0
  {role:'Sentinella',k:12,short:'Tre teste di legno impilate che non vanno d’accordo.',lore:'Quella in basso regge tutto e lo ripete spesso. Quella in mezzo fa le linguacce. Quella in cima ha la cerbottana, quindi ha ragione lei. Smettono di litigare solo quando vedono qualcuno da odiare insieme.',tip:'Se le tre teste si girano tutte verso di te, la cerbottana sta per soffiare un ventaglio di aculei.'});
 
 spDef(2,'bombarda','vescicola','Mongolfiera di zucca',{sk:'bolla',col:0xff8800,acc:0xff3cac,boom:0xff8800,ek:'ea',my:-.2,wy:2.2},
- (g,r)=>{const b=feMat(g),C=VRC,{B,CY,S,G}=fhTools(7),H=Math.PI/2;r.hull=guG(g);
+ (g,r)=>{const b=feMat(g),C=VRC,{B,CY,S,G}=fhTools(7);r.hull=guG(g);
   /* zucca gonfia a spicchi, con la faccia dipinta */
   r.bal=fePart(r,'v5_bal',r.hull,b,a=>{for(let i=0;i<8;i++){const n=i*.785;a('sp6',i%2?C.or:C.wl,Math.sin(n)*.32,0,Math.cos(n)*.32,.82,1.12,.82,0,n,0)}CY(a,C.wk,0,.6,0,.2,.22,0,0,.2,'cyl6');for(let i=0;i<4;i++){const n=i*1.571+.4;a('cn4',C.gr,Math.sin(n)*.25,.58,Math.cos(n)*.25,.3,.42,.07,Math.cos(n)*1.2,n,0)}for(const s of[-1,1]){a('cn4',C.nk,s*.24,.16,.68,.28,.24,.1,.1,s*.35,s*.25);B(a,C.wh,s*.26,.34,.66,.3,.07,.08,-.2,s*.35,s*.4)}a('cn4',C.mg,0,.04,.76,.14,.2,.12);B(a,C.nk,0,-.2,.68,.56,.17,.1,.25);for(let i=0;i<6;i++)a('cn4',C.wh,-.22+i*.088,-.15-(i%2)*.09,.74,.09,.12,.05,i%2?.25:Math.PI+.25);a.G=1;for(const s of[-1,1])a('oct',C.ye,s*.24,.13,.73,.13,.11,.06);a.G=0},0,.78,0);
   r.bsk=guG(r.hull,0,.2,0);fePart(r,'v5_bsk',r.bsk,b,a=>{for(const s of[-1,1])for(const z of[-1,1])S(a,C.bn,[s*.3,.12,z*.3],[s*.2,-.4,z*.2],.035);CY(a,C.wd,0,-.56,0,.62,.34,0,0,0,'cyl6');CY(a,C.wl,0,-.42,0,.7,.08,0,0,0,'cyl6');CY(a,C.mg,0,-.58,0,.65,.07,0,0,0,'cyl6');for(let i=0;i<6;i++){const n=i*1.047;a('cn4',i%2?C.li:C.wh,Math.sin(n)*.31,-.78,Math.cos(n)*.31,.12,.2,.05,Math.PI,n,0)}});
@@ -103,7 +103,7 @@ SPEC.vescicola.mv=(e,dt,vz)=>vz*(1+.22*Math.sin(e.t*2.4));
 
 /* ---- creature speciali di Persona ---- */
 SPB.mantide={/* Danzalama: salta da una corsia all'altra con due machete */
- build(g,r){const b=feMat(g),C=VRC,{B,CY,S}=fhTools(3),H=Math.PI/2;r.body=guG(g);r.tr=guG(r.body,0,.62,0);
+ build(g,r){const b=feMat(g),C=VRC,{CY,S}=fhTools(3),H=Math.PI/2;r.body=guG(g);r.tr=guG(r.body,0,.62,0);
   fePart(r,'v6_bod',r.tr,b,a=>{a('sp6',C.nk,0,.16,-.04,.4,.62,.34);CY(a,C.bn,0,.36,0,.36,.06,0,0,0,'cyl6');CY(a,C.mg,0,.29,0,.38,.05,0,0,0,'cyl6');vrSkirt(a,.17,.36,8,[C.li,C.gr,C.mg],-.02,.45);for(const s of[-1,1])a('cn4',C.or,s*.22,.42,-.04,.16,.3,.1,0,0,-s*1.1)});
   r.head=fePart(r,'v6_msk',r.tr,b,a=>vrMask(a,{k:'tri',w:.62,h:.74,c:C.or,c2:C.wh,c3:C.mg,m:'zig',br:.55,cr:5,cl:1.05,cc:[C.mg,C.wh,C.mg]}),0,.62,.16);
   r.lu=[];r.ll=[];for(let i=0;i<2;i++){r.lu.push(fePart(r,'v6_lu',r.body,b,a=>{S(a,C.nk,[0,0,0],[0,.46,0],.13,'tb5');CY(a,C.or,0,.32,0,.17,.06,0,0,0,'cyl6')}));r.ll.push(fePart(r,'v6_ll',r.body,b,a=>{S(a,C.nk,[0,0,0],[0,.46,0],.1,'tb5');CY(a,C.li,0,.2,0,.14,.05,0,0,0,'cyl6');a('dode',C.nk,0,.46,.08,.16,.1,.32)}))}
@@ -115,7 +115,7 @@ SPB.mantide={/* Danzalama: salta da una corsia all'altra con due machete */
   r.arms.forEach((a,i)=>{const s=i?1:-1;a.rotation.set(-.2+Math.sin(p+i*Math.PI)*.35*(1-av)-tl*.9,s*(.45+av*1.05),0)});r.bl.forEach((q,i)=>q.rotation.x=.5+Math.sin(t*5+i*2)*.15+tl*-.5+av*.9);
   r.head.rotation.y=Math.sin(t*2.4)*.3*(1-tl);r.head.rotation.z=Math.sin(p*.5)*.12;r.head.rotation.x=-tl*.25;m.rotation.x=air?-.12:0;m.rotation.z=damp(m.rotation.z,clamp(-e.vx*.05,-.3,.3),8,dt);return yy}};
 SPB.sporangio={/* Balia delle spore: galleggia seduta, con i piccoli nella cesta */
- build(g,r){const b=feMat(g),C=VRC,{B,CY,S,G}=fhTools(3),H=Math.PI/2;r.body=guG(g);
+ build(g,r){const b=feMat(g),C=VRC,{CY,S,G}=fhTools(3),H=Math.PI/2;r.body=guG(g);
   r.bel=fePart(r,'v7_bel',r.body,b,a=>{a('sp6',C.nk,0,-.1,0,1.12,1.02,1);for(let i=0;i<14;i++){const n=i*.62,q=.04+i*.021;CY(a,i%2?C.mg:C.wh,Math.cos(n)*q,-.12+Math.sin(n)*q,.485-q*q*.9,.075,.05,H,0,0,'cyl6')}vrSkirt(a,.44,.4,11,[C.gr,C.li,C.mg],-.22,.5);for(const s of[-1,1]){S(a,C.nk,[s*.28,-.5,.2],[s*.52,-.56,.36],.17,'tb5');S(a,C.nk,[s*.52,-.56,.36],[-s*.1,-.62,.52],.14,'tb5');CY(a,C.or,s*.2,-.6,.46,.18,.07,0,0,H,'cyl6')}});
   r.head=fePart(r,'v7_msk',r.body,b,a=>vrMask(a,{k:'round',w:.92,h:.72,c:C.mg,c2:C.wh,c3:C.li,m:'zig',br:-.22,e:.2,e3:1}),0,.42,.36);
   r.bsk=fePart(r,'v7_bsk',r.body,b,a=>{CY(a,C.wd,0,0,0,.86,.26,0,0,0,'cyl6');CY(a,C.wl,0,.13,0,.96,.08,0,0,0,'cyl6');CY(a,C.or,0,-.02,0,.9,.06,0,0,0,'cyl6');for(const s of[-1,1]){S(a,C.nk,[s*.44,-.6,.02],[s*.62,-.3,.08],.11,'tb5');S(a,C.nk,[s*.62,-.3,.08],[s*.46,.02,.02],.1,'tb5')}},0,.86,0);
@@ -126,11 +126,11 @@ SPB.sporangio={/* Balia delle spore: galleggia seduta, con i piccoli nella cesta
   r.kid.forEach((k,i)=>{const u=Math.max(0,Math.sin(t*4.4+i*2.1));k.position.y=.14+u*.16+h*.2;k.rotation.y=Math.sin(t*2+i*2)*.6;k.rotation.z=Math.sin(t*5+i)*.15});
   if(!e.pv&&Math.random()<dt*4)FXG.add({x:e.x+rnd(-.6,.6),y:yy-.3,z:e.z+rnd(-.5,.5),vx:rnd(-.3,.3),vy:rnd(-.6,-.2),vz:0,life:1,s0:.09,s1:0,c:CC(Math.random()<.5?0xff3cac:0xd8ff3c),scroll:0});if(e.z>-22&&e.z<-3&&Math.random()<dt*.5)SND.bx('sporePuff',e.x,e.z);return yy+p*.12}};
 SPB.sporina={/* Piccino: seme con la mascherina, corre rimbalzando */
- build(g,r){const b=feMat(g),C=VRC,{B,CY,S,G}=fhTools(3);r.body=fePart(r,'v8_bod',g,b,a=>{a('sp6',C.lg,0,0,-.02,.52,.54,.48);a('sp6',C.gr,0,-.1,-.05,.54,.4,.5);G(a,0,.03,.2,0,0,0,()=>vrMask(a,{k:'round',w:.44,h:.42,c:C.wh,c2:C.mg,c3:C.or,m:'o',e:.27,br:-.3}));for(const s of[-1,1])a('cn4',C.li,s*.07,.36,-.03,.13,.3,.05,0,0,-s*.5);S(a,C.gr,[0,.2,-.02],[0,.32,-.02],.05,'tb5')});
+ build(g,r){const b=feMat(g),C=VRC,{S,G}=fhTools(3);r.body=fePart(r,'v8_bod',g,b,a=>{a('sp6',C.lg,0,0,-.02,.52,.54,.48);a('sp6',C.gr,0,-.1,-.05,.54,.4,.5);G(a,0,.03,.2,0,0,0,()=>vrMask(a,{k:'round',w:.44,h:.42,c:C.wh,c2:C.mg,c3:C.or,m:'o',e:.27,br:-.3}));for(const s of[-1,1])a('cn4',C.li,s*.07,.36,-.03,.13,.3,.05,0,0,-s*.5);S(a,C.gr,[0,.2,-.02],[0,.32,-.02],.05,'tb5')});
   r.legs=[-1,1].map(s=>fePart(r,'v8_leg',g,b,a=>{S(a,C.nk,[0,0,0],[0,-.18,.02],.06,'tb5');a('dode',C.nk,0,-.2,.05,.1,.07,.18)},s*.12,-.2,0))},
  an(e,dt,yy){const r=e.r,t=e.t,h=feHit(e,dt),p=Math.sin(t*13);r.legs.forEach((l,i)=>l.rotation.x=(i?1:-1)*p*.95);r.body.rotation.z=p*.16;r.body.rotation.x=.12-h*.5;const q=1+.09*Math.sin(t*26);r.body.scale.set(2-q,q,2-q);e.m.rotation.z=damp(e.m.rotation.z,clamp(-e.vx*.08,-.4,.4),8,dt);return yy-.22+Math.abs(p)*.16}};
 SPB.carnivora={/* Maschera carnivora: due meta' di volto che si aprono di lato su una bocca */
- build(g,r){const b=feMat(g),C=VRC,{B,CY,S,G}=fhTools(3),H=Math.PI/2;
+ build(g,r){const b=feMat(g),C=VRC,{B,CY,G}=fhTools(3),H=Math.PI/2;
   fePart(r,'v9_bas',g,b,a=>{for(let i=0;i<7;i++){const n=i*.898;G(a,Math.sin(n)*.2,.1,Math.cos(n)*.2,-.28,n,0,()=>{a(fePlate([[-.08,0],[-.24,.3],[-.14,.62],[0,.82],[.14,.62],[.24,.3],[.08,0]],.04),i%2?C.gr:C.dg,0,0,0,1,1,1);a(fePlate([[-.03,.05],[0,.72],[.03,.05]],.055),C.li,0,.008,0,1,1,1)})}CY(a,C.wk,0,.1,0,.5,.2,0,0,0,'cyl6')});
   r.stm=[];for(let i=0;i<4;i++)r.stm.push(fePart(r,'v9_stm',g,b,a=>{CY(a,C.gr,0,.17,0,.2,.38,0,0,0,'cyl6');CY(a,C.lg,0,.02,0,.25,.07,0,0,0,'cyl6');a('cn4',C.wh,.12,.2,0,.07,.2,.07,0,0,-1.1);a('cn4',C.wh,-.12,.28,0,.07,.2,.07,0,0,1.1)}));
   r.tur=guG(g);r.th=fePart(r,'v9_thr',r.tur,b,a=>{a('sp6',C.dg,0,0,-.18,.86,.92,.6);CY(a,0x5a0a30,0,0,.02,.72,.1,H,0,0,'cyl6');for(let i=0;i<10;i++){const n=i*.628;a('cn4',C.wh,Math.cos(n)*.3,Math.sin(n)*.32,.14,.1,.26,.1,H-.3*Math.sin(n),0,.3*Math.cos(n))}for(let i=0;i<7;i++){const n=i*.52-.0+.0;a('cn4',i%2?C.mg:C.or,Math.cos(n)*.42,Math.sin(n)*.42+.06,-.2,.24,.5,.06,0,0,n-H)}a.G=1;a('sp6',C.mg,0,-.02,.08,.34,.36,.2);a('sp6',C.ye,0,-.02,.17,.14,.16,.1);a.G=0});

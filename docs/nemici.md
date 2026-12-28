@@ -33,12 +33,14 @@
 
 | Pianeta | Guardiano | Mosse (`GUM[pl]`) |
 |---|---|---|
-| Robigo | Magnete, granchio-gru | attrazione + rottame scagliato; morsa di rottami dai due lati con un varco; calpestio con le zampe davanti |
-| Manes | Il Vetraio, canna da soffio | bolle incandescenti che rimbalzano; vetrata che si alza e cade con una lastra mancante; prisma, due raggi a forbice col varco che si sposta |
+| Robigo | Tessidune, ragno del deserto | la tela ti tira verso il cerchio, poi arriva un masso; due pareti di roccia si chiudono e lasciano un varco; calpestio con le zampe davanti |
+| Manes | Soffione, fiore di ghiaccio | bolle che rimbalzano; fila di lastre che si alza e cade con una lastra mancante; prisma, due raggi a forbice col varco che si sposta |
 | Persona | Rovo Matrigno, fiore carnivoro | croce di spine (due fruste); radici cercatrici sottoterra; morso col collo che si allunga, tre volte. A metà vita due figlie (`mini2b`) che attaccano a turno (`e.dly`) |
-| Favilla | Il Fucinatore, gigante con la fornace nel petto | martellate, quattro corsie una dopo l'altra; incudine alla catena (percorso a U); fiato di fornace, centro e lati alternati |
+| Favilla | Chelamaglio, granchio di basalto | martellate con la chela, quattro corsie una dopo l'altra; masso legato a un filo di magma (percorso a U); fiato di fornace, centro e lati alternati |
 | Augura | Trino, tre maschere | trittico, tuffi in fila; pendolo, raggi paralleli che oscillano; costellazione, linee tra le stelle. Le copie (`mini4b`) si rimescolano ogni due mosse, il vero ha il cuore bianco |
 
+- Tessidune, Soffione e Chelamaglio (7.8.1) hanno il disegno approvato dall'utente e nomi proposti da Claude. Hanno sostituito Magnete, Vetraio e Fucinatore: mosse, tempi, danni e collisioni (`GUM`) sono gli stessi, sono cambiati `GUB`, `GUA` e `GUO`. Il Soffione sboccia da una crepa.
+- I nomi stanno sotto le 12 lettere circa: accanto, nella barra della vita, c'è «Guardiano della strada».
 - Collisione: SOLO `fz*` (rosso = colpisce), avvisi `guT(e)`; contatto continuo `guBurn`. Oggetti: `guThrow` (lancio con arco o rimbalzi), `guOwn`/`guFree` (pezzi della mossa), `GUO` (geometrie). Tutto si libera con `guEnd`/`guThClear`/`foClear`.
 - Animazioni `GUA[pl]`: arti a due ossa `guLeg`, collo e fruste `guRope`, `e.tchg` = carica, `e.dth` = crollo (1,25 s, `GU.cr`). Entrate in `guIntro`. `guWarm` crea i modelli prima della corsa: nessuno scatto.
 
@@ -53,7 +55,6 @@
 - `src/src_umbra.js` (marcatori `UM`, palette `ABC`), dalla 7.8.0. Approvate dall'utente: `scheggia`=Pesce lanterna, `lucciole`=Krill luminoso (uno più due compagni piccoli: si legge come nuvola), `monolite`=Nautilo (la spirale si vede di tre quarti, `r.sh` gira da sola), `prisma`=Anemone (si chiude a pugno in carica, si spalanca allo sparo), `ombra`=Manta notturna.
 - Speciali convertiti per coerenza (proposta di Claude, da confermare): `spettro`=Medusa fantasma (si stringe in un filo, `e.op`), `obelisco`=Corallo madre (polipo in cima a quota 3,05 come i fili di `bxPre`), `occhio`=Calamaro faro (apre le braccia quando mira; il gruppo rosso della corsia resta in `src_bestiary.js`).
 - Luci verde lime, rosa e ambra. Il menta diventa ciano sulla tavolozza, che è del giocatore: non usarlo.
-- `umEye`, `umLid`, `umRing`, `umWg`, `umHand` servono ancora al guardiano Trino.
 
 ### Favilla · creature del magma
 
@@ -80,13 +81,14 @@
 - Tecnica: ogni parte mobile è UNA geometria a colori per vertice (`fePart(r,id,...)`, creata una volta e condivisa) + un'eventuale figlia luminosa (`FE.gm`). Il materiale di `feMat` fa lampeggiare tutto il corpo quando è colpito. `FENS` = parti piccole che non proiettano ombra. Lastre ritagliate con `fePlate(punti, spessore)`.
 - Animazioni: `feHit` = sussulto quando è colpito, `feChg` = carica (il macigno si apre, la coda si tende, il formicaleone si inclina), `e.rc.x` = contraccolpo.
 - `SPEC[id].mv(e,dt,vz)` = velocità della specie con media INVARIATA (non cambia la difficoltà): lo scarabeo delle dune a 15 m si impenna 0,42 s e poi scatta, la locusta pulsa, il macigno va a passi, il formicaleone a battiti.
-- Colori (`FEC`): le ruggini devono essere poco sature (`0x5a3420`, `0x8a5230`): 0x6e2611 e 0x8a3a1a illuminate finiscono sul ROSSO della palette, 0x0a6f88 sul ciano del rover; grigi chiari o lucidi sul rosa. Rossi solo gli occhi.
+- Colori (`FED`): marroni poco saturi. I marroni rossicci illuminati finiscono sul rosso della tavolozza, i grigi chiari sul rosa. Rossi solo gli occhi.
 - Test: `python3 tools/rev/enshot.py out.jpg 0` = ritratti dei cinque ruoli in quattro pose; `__cg.enPose(o,n,dt)`, `__cg.lastE()`, `__cg.killAll()`, `window.__cam`; `window.__still=1;window.__nosp=1` = il rover non si muove e non arrivano ondate.
 
 ## Inseguimenti
 
 - Scelte dell'utente: solo le creature degli inseguimenti (guardiani e boss delle arene restano com'erano); mosse col corpo, che ti seguono e che trasformano la strada; NIENTE mossa speciale a metà vita; colpito solo lo SCAFO del rover (cingoli e armi laterali no); collisione precisa solo negli inseguimenti.
-- `FOM[pianeta][0..2]` in `src/src_foes.js`: Falciatrice = rullata, taglio, denti; Rosone = carica diagonale, pioggia di petali, fioritura; Scolopendra = trenata a serpentina, arco (varco sotto la pancia), uova (si rompono a colpi); Salamandra = balzo, fiammata che insegue, colata di lava; Manta = volo radente, marea con varco, ombra sotto la strada. Il vecchio attacco comune (colpo su mezza strada + ventaglio) non c'è più.
+- `FOM[pianeta][0..2]` in `src/src_foes.js`: Armadillo = rullata, travolge, dischi di pietra; Rosone = carica diagonale, pioggia di petali, fioritura; Scolopendra = trenata a serpentina, arco (varco sotto la pancia), uova (si rompono a colpi); Salamandra = balzo, fiammata che insegue, colata di lava; Manta = volo radente, marea con varco, ombra sotto la strada. Il vecchio attacco comune (colpo su mezza strada + ventaglio) non c'è più.
+- **Armadillo (Robigo, 7.8.1, approvato dall'utente).** Nove anelli di pietra su un arco (`r.bn`, `foArma`): `r.cu` 0 cammina, 1 è una palla che rotola in avanti. Mosse e collisioni della vecchia Falciatrice.
 - **Rosone (Manes, 7.8.0, disegno approvato dall'utente, nome proposto da Claude).** Ruota di dodici schegge attorno a un nucleo acceso. In corsa rotola (`r.wh`); per le mosse 1 e 2 si gira verso il rover e si apre a fiore (`e.op`, `r.fc`), le schegge lanciate spariscono e ricrescono (`h.sc`). Mosse, tempi, danni e collisioni sono quelli del vecchio Cervo di Vetro.
 - `foBag`: sacchetto mescolato, tutte e tre prima di ripetere. Una mossa è `(e,dt)=>true quando finisce`; `foPh(e,n)` cambia fase, `e.mt` tempo nella fase, `e.fv` verso, `e.jy` quota, `e.rep` ripetizioni (0/1/2 con `cycle`), `foAim` mira che segue solo nel primo 42% dell'avviso e poi si ferma.
 - COLLISIONE: `RVX` .42 x `RVZ` .46 = scafo misurato sul modello. Disegno e colpo usano la stessa forma: `fzRect`/`fzBand`/`fzDisc` (disegno a fotogramma, 4 InstancedMesh in tutto, spente da `fzHide`) e `fzOver`/`fzOverD`. Un colpo per passaggio (`e.hd`). Ostacoli con `px:1` (`w`,`hz` = mezze misure vere; `tick` = danno ripetuto della lava). Se si cambia la forma di una creatura, cambiare la stessa misura in entrambi.

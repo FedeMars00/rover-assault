@@ -4,22 +4,13 @@
  Corpi viola e lilla con parti chiare, che staccano dalla sabbia scura; puntini e organi luminosi verde lime, rosa e ambra. Mai ciano: e' del rover.
  Gli attrezzi um* (occhi, ali, mani) restano per il guardiano Trino. */
 const ABC={dk:0x1e1238,vd:0x3c2468,vi:0x7a5ac8,vl:0xa488e6,pl:0xd8c4f8,iv:0xf0ecff,pk:0xff7ae0,mi:0xb8f060,am:0xffc060,wh:0xffffff};
-const UMC={iv:0xb9c2ba,il:0xe4efe8,id:0x7e8088,vi:0x7a3ac8,vl:0xa06ae0,vd:0x3c2258,pk:0xff7ae0,go:0xe07a30,gl:0xffb060,wh:0xffffff,bk:0x07040a,mi:0x6ae0c0,rs:0x8a1420};
 /* bulbo che guarda +z: bianco, iride luminosa, pupilla (sl = fessura verticale), riflesso */
-function umEye(a,x,y,z,d,c,sl,ng){const {CY,B}=fhTools(3),H=Math.PI/2;a('sp6',UMC.il,x,y,z,d,d,d);a('sp6',UMC.pk,x,y,z-d*.1,d*1.01,d*.8,d*.86);if(!ng)a.G=1;CY(a,c||UMC.vi,x,y,z+d*.44,d*.6,d*.12,H,0,0,'cyl6');a.G=0;if(sl)a('oct',UMC.bk,x,y,z+d*.5,d*.2,d*.5,d*.1);else CY(a,UMC.bk,x,y,z+d*.47,d*.3,d*.12,H,0,0,'cyl6');if(!ng)a.G=1;B(a,UMC.wh,x+d*.13,y+d*.14,z+d*.53,d*.11,d*.11,d*.04);a.G=0}
 /* occhietto da anello: tre pezzi, senza luce propria */
-function umEy2(a,x,y,z,d,c){const {B}=fhTools(3);a('oct',UMC.wh,x,y,z,d*1.5,d,d*.6);a('oct',c||UMC.vi,x,y,z+d*.18,d*.62,d*.7,d*.35);B(a,UMC.bk,x,y,z+d*.33,d*.2,d*.32,d*.08)}
 /* palpebra: mezza sfera col bordo sull'equatore; up=1 sopra (con le ciglia), 0 sotto. Aperta = ruotata indietro */
-function umLid(a,d,c,up,lash){const R=d*.545;a(new THREE.SphereGeometry(R,9,3,0,6.2832,0,1.5708),c,0,0,0,1,1,1,up?0:Math.PI);const n=lash||0;for(let i=0;i<n;i++){const q=(i/(n-1)-.5)*2;a('cn4',UMC.vd,Math.sin(q)*R*1.12,up?.02:-.02,Math.cos(q)*R*1.12,d*.09,d*.24,d*.06,(up?1:2.1)*Math.cos(q)+(up?0:0),0,-Math.sin(q)*1.2)}}
-function umRing(a,R,t,n,c,x,y,z,rx,ry,rz){a(new THREE.TorusGeometry(R,t,4,n),c,x||0,y||0,z||0,1,1,1,rx||0,ry||0,rz||0)}
 /* ala di piume nel piano verticale (guarda il giocatore): n piume dal gomito, da a0 ad a1 */
-function umWg(a,s,n,L,a0,a1,K,w){const {S,G}=fhTools(3),ex=L*.42,ey=Math.sin(a0)*L*.3;S(a,UMC.iv,[0,0,0],[s*ex,ey,0],w*.55);for(let i=0;i<n;i++){const u=n>1?i/(n-1):0,q=a0+(a1-a0)*u,k=1-u*.75;G(a,s*ex*k,ey*k,.012*(i%2)-.02*i,0,0,s>0?q:Math.PI-q,()=>{a(vrFace([[-.5,-.4],[.2,-.5],[.5,0],[.2,.5],[-.5,.4]],.035,L*(1-u*.32),w),K[i%K.length],L*(1-u*.32)*.42,0,0,1,1,1);a(vrFace([[-.5,-.4],[.2,-.5],[.5,0],[.2,.5],[-.5,.4]],.035,L*.3,w*.45),UMC.vl,L*(1-u*.32)*.7,0,.012,1,1,1)})}}
 /* mano pallida: palmo in basso, dita verso +y */
-function umHand(a,s,k){const {S}=fhTools(3);a('dode',UMC.iv,0,0,0,k*.62,k*.6,k*.3);for(let i=0;i<4;i++){const x=(-.21+i*.14)*k,h=(i===1||i===2?.44:.34)*k;S(a,UMC.il,[x,k*.2,0],[x*1.15,k*.2+h*.55,k*.04],k*.12);S(a,UMC.iv,[x*1.15,k*.2+h*.55,k*.04],[x*1.2,k*.2+h,k*.13],k*.1);a('cn4',UMC.vi,x*1.2,k*.24+h,k*.16,k*.08,k*.14,k*.06,.5)}S(a,UMC.il,[-s*k*.22,-k*.05,0],[-s*k*.44,k*.16,k*.08],k*.12)}
 /* battito di ciglia: 0 aperto, 1 chiuso; ph sfasa gli individui */
-const umBl=(t,ph,f)=>{const u=(t*(f||.36)+ph)%1;return u<.055?Math.sin(u/.055*Math.PI):0};
 /* apre e chiude le due palpebre: o = 0 chiuse, 1 aperte, 1.4 spalancate */
-const umLd=(T,B,o)=>{T.rotation.x=.12-o*.82;B.rotation.x=-.12+o*.7};
 
 spDef(4,'scarabeo','scheggia','Pesce lanterna',{col:0x7a5ac8,acc:0xff7ae0,boom:0xff00d8,ek:'ev'},
  (g,r)=>{const b=feMat(g),C=ABC,{B,CY,S}=fhTools(3),H=Math.PI/2;r.body=guG(g);
@@ -43,7 +34,7 @@ spDef(4,'sciame','lucciole','Krill luminoso',{col:0xffb0e8,acc:0xffb060,boom:0xf
 SPEC.lucciole.mv=(e,dt,vz)=>vz*(1+.36*Math.sin(e.t*8));
 
 spDef(4,'corazzato','monolite','Nautilo',{sk:'gravita',col:0x7a5ac8,acc:0xff7ae0,boom:0xa020ff,ek:'ev',my:1.15,wy:2.75},
- (g,r)=>{const b=feMat(g),C=ABC,{B,CY,S}=fhTools(3),H=Math.PI/2;r.body=guG(g,0,1.18,0);
+ (g,r)=>{const b=feMat(g),C=ABC,{B,S}=fhTools(3),H=Math.PI/2;r.body=guG(g,0,1.18,0);
   /* conchiglia: spirale di sfere che crescono, a strisce; di fianco si riconosce subito */
   r.sh=fePart(r,'z_ns',r.body,b,a=>{for(let i=0;i<15;i++){const u=i/14,q=2.5+u*7.3,R=.06+u*.56,w=.34+u*.72;a('sp6',i%2?C.iv:C.vi,0,.1+Math.sin(q)*R,-.34-Math.cos(q)*R,w*1.05,w,w)}for(const s of[-1,1]){a('dode',C.pk,s*.36,.12,-.34,.2,.42,.42);a.G=1;a('ico',C.mi,s*.44,.12,-.34,.1,.2,.2);a.G=0}});
   r.tur=fePart(r,'z_nh',r.body,b,a=>{a('dode',C.pl,0,0,0,.86,.74,.56);a('dode',C.pk,0,.3,-.04,.92,.34,.62,.25);for(const s of[-1,1]){a('sp6',C.iv,s*.38,.06,.14,.28,.3,.28);a.G=1;a('sp6',C.am,s*.42,.06,.22,.17,.18,.17);a.G=0;B(a,C.dk,s*.44,.06,.31,.05,.16,.03)}a('cn4',C.dk,0,-.12,.3,.2,.26,.2,H)},0,-.3,.5);
@@ -56,7 +47,7 @@ spDef(4,'corazzato','monolite','Nautilo',{sk:'gravita',col:0x7a5ac8,acc:0xff7ae0
 SPEC.monolite.mv=(e,dt,vz)=>vz*(1+.22*Math.sin(e.t*3.2));
 
 spDef(4,'torretta','prisma','Anemone',{sk:'rifrazione',col:0xb48ae8,acc:0xff7ae0,boom:0xff00d8,ek:'ev',my:1.2,wy:2.45},
- (g,r)=>{const b=feMat(g),C=ABC,{B,CY,S}=fhTools(3),H=Math.PI/2;
+ (g,r)=>{const b=feMat(g),C=ABC,{S}=fhTools(3);
   fePart(r,'z_ab',g,b,a=>{for(let i=0;i<8;i++){const n=i*.7854;a('dode',i%2?C.dk:C.vd,Math.sin(n)*.7,.02,Math.cos(n)*.66,.5,.26,.44,0,n,0);if(i%2)a('cn4',C.pk,Math.sin(n)*.8,.2,Math.cos(n)*.74,.12,.34,.12)}});
   r.tur=guG(g);r.st=fePart(r,'z_as',r.tur,b,a=>{a('tp6',C.vi,0,.34,0,.96,.72,.96);a('tp6',C.vl,0,.82,0,.72,.42,.72,Math.PI);for(let i=0;i<6;i++){const n=i*1.047;S(a,C.pl,[Math.sin(n)*.46,.06,Math.cos(n)*.46],[Math.sin(n)*.34,.84,Math.cos(n)*.34],.09)}});
   r.mo=fePart(r,'z_am',r.tur,b,a=>{a('cyl6',C.pk,0,0,0,.76,.16,.76);a.G=1;a('cyl6',C.am,0,.06,0,.46,.12,.46);a('ico',C.wh,0,.12,0,.26,.18,.26);a.G=0},0,1.04,0);
@@ -68,7 +59,7 @@ spDef(4,'torretta','prisma','Anemone',{sk:'rifrazione',col:0xb48ae8,acc:0xff7ae0
  {role:'Sentinella',k:12,short:'Sembra un fiore. È uno stomaco con le frecce.',lore:'Sta ferma da così tanto che ci crescono sopra altri animali. Ogni tentacolo sa mirare da solo, e tutti insieme non sbagliano quasi mai.',tip:'Quando si chiude a pugno sta per sparare: il colpo rimbalza sul bordo, controlla dove torna.'});
 
 spDef(4,'bombarda','ombra','Manta notturna',{sk:'ombra',col:0x5a3ca8,acc:0xa020ff,boom:0xa020ff,ek:'ev',wy:1.75},
- (g,r)=>{const b=feMat(g),C=ABC,{B,CY,S}=fhTools(3),H=Math.PI/2;r.hull=guG(g);
+ (g,r)=>{const b=feMat(g),C=ABC,{B,S}=fhTools(3);r.hull=guG(g);
   fePart(r,'z_mb',r.hull,b,a=>{a('dode',C.vi,0,.02,0,.8,.34,1.3);a('dode',C.vd,0,.1,-.06,.56,.28,1.02);a('dode',C.iv,0,-.08,.04,.62,.22,1.06);for(const s of[-1,1]){S(a,C.vi,[s*.24,0,.5],[s*.2,-.06,.92],.12);a.G=1;a('sp6',C.mi,s*.38,.05,.42,.12,.12,.16);for(let i=0;i<4;i++)a('sp6',C.pk,s*(.16+.03*i),.23-.02*i,.24-i*.22,.09,.05,.12);a.G=0}B(a,C.dk,0,-.06,.58,.34,.1,.1)});
   r.wings=[-1,1].map(s=>{const w=fePart(r,'z_mw'+s,r.hull,b,a=>{const m=L=>L.map(p=>[p[0]*s,p[1]]);a(fePlate(m([[0,-.56],[0,.5],[.34,.42],[.62,.16],[.62,-.4],[.3,-.5]]),.07),C.vi,0,.03,0,1,1,1);a(fePlate(m([[0,-.5],[0,.44],[.32,.36],[.6,.12],[.6,-.36],[.3,-.44]]),.03),C.iv,0,-.045,0,1,1,1);a.G=1;S(a,C.mi,[s*.1,.05,.34],[s*.58,.05,.06],.035);a.G=0},s*.28,0,0);w.t=fePart(r,'z_mx'+s,w,b,a=>{const m=L=>L.map(p=>[p[0]*s,p[1]]);a(fePlate(m([[0,-.4],[0,.16],[.42,-.12],[.78,-.56],[.3,-.42]]),.05),C.vl,0,.025,0,1,1,1);a.G=1;S(a,C.mi,[0,.035,.06],[s*.68,.035,-.48],.035);a.G=0},s*.62,0,0);return w});
   r.tl=fePart(r,'z_mt',r.hull,b,a=>{S(a,C.vd,[0,0,0],[0,.02,-.7],.08,'tb5');S(a,C.vd,[0,.02,-.7],[0,.1,-1.25],.045,'tb5');a.G=1;a('ico',C.pk,0,.1,-1.3,.12,.12,.16);a.G=0},0,.02,-.6);
@@ -81,14 +72,14 @@ SPEC.ombra.mv=(e,dt,vz)=>vz*(1+.25*Math.cos(e.t*4.2));
 
 /* ---- creature speciali di Augura (7.8.0: dagli occhi volanti agli abissi; comportamento invariato in src_bestiary.js) ---- */
 SPB.spettro={/* Medusa fantasma: sparisce stringendosi in un filo di luce */
- build(g,r){const b=feMat(g),C=ABC,{B,CY,S}=fhTools(3);r.body=guG(g);
+ build(g,r){const b=feMat(g),C=ABC,{S}=fhTools(3);r.body=guG(g);
   r.bell=fePart(r,'z6_b',r.body,b,a=>{const d=new THREE.SphereGeometry(.5,9,4,0,Math.PI*2,0,Math.PI/2);a(d,C.vl,0,0,0,1.24,1.3,1.24);a(d,C.pk,0,-.02,0,1.08,1.05,1.08);for(let i=0;i<9;i++){const n=i*.698;a('sp6',i%2?C.iv:C.pl,Math.sin(n)*.58,-.02,Math.cos(n)*.58,.28,.18,.28)}a.G=1;for(let i=0;i<6;i++){const n=i*1.047+.3;S(a,C.mi,[Math.sin(n)*.57,.12,Math.cos(n)*.57],[Math.sin(n)*.36,.5,Math.cos(n)*.36],.05)}a('ico',C.pk,0,.02,0,.5,.4,.5);a.G=0},0,.18,0);
   r.ten=[];for(let i=0;i<7;i++){const n=i*.8976,k=i===6?0:1,o=fePart(r,'z6_t',r.body,b,a=>{S(a,C.pl,[0,0,0],[.04,-.4,0],.08,'tb5')},Math.sin(n)*.36*k,.14,Math.cos(n)*.36*k);o.t2=fePart(r,'z6_u',o,b,a=>{S(a,C.pk,[0,0,0],[-.05,-.44,0],.055,'tb5');a.G=1;a('ico',C.mi,-.05,-.48,0,.1,.12,.1);a.G=0},.04,-.4,0);r.ten.push(o)}},
  an(e,dt,yy){const r=e.r,t=e.t,h=feHit(e,dt),p=e.ph,q=e.op=p==='gone'?0:p==='out'?clamp(e.pt/.28,0,1):p==='in'?clamp(1-e.pt/.28,0,1):1,w=Math.sin(t*3),s=1+.1*w+(e.ck=damp(e.ck||0,e.chg||0,12,dt))*.25;
   r.body.scale.set(.05+.95*q,1+(1-q)*.5,.05+.95*q);r.bell.scale.set(s,1-.12*w-h*.1,s);r.body.rotation.z=Math.sin(t*1.2)*.12;r.body.rotation.x=.1;r.ten.forEach((o,i)=>{o.rotation.x=Math.sin(t*3-1+i)*.22;o.rotation.z=Math.cos(t*2.6-1+i)*.22;o.t2.rotation.x=Math.sin(t*3-1.9+i)*.35;o.t2.rotation.z=Math.cos(t*2.6-1.9+i)*.3});
   yy+=.1-Math.cos(t*3)*.12;e.m.rotation.z=damp(e.m.rotation.z,clamp(-e.vx*.1,-.5,.5),6,dt);if(!e.pv&&q<.9&&Math.random()<dt*24)FXG.add({x:e.x+rnd(-.2,.2),y:yy+rnd(-.8,.8),z:e.z,vx:rnd(-1.2,1.2),vy:rnd(-.2,.6),vz:0,life:.4,s0:.1,s1:0,c:CC(0xff7ae0),scroll:0});return yy}};
 SPB.obelisco={/* Corallo madre: i fili che proteggono i vicini partono dal polipo in cima (quota 3,05: vedi bxPre) */
- build(g,r){const b=feMat(g),C=ABC,{B,CY,S}=fhTools(3);
+ build(g,r){const b=feMat(g),C=ABC,{S}=fhTools(3);
   r.tr=fePart(r,'z7_t',g,b,a=>{for(let i=0;i<8;i++){const n=i*.7854;a('dode',i%2?C.vd:C.vi,Math.sin(n)*.52,.06,Math.cos(n)*.5,.56,.36,.5,0,n,0)}a('tp6',C.vi,0,.7,0,.78,1.3,.74);a('tp6',C.vl,0,1.7,0,.5,1,.48,0,.4,0);a('tp6',C.pl,0,2.42,0,.34,.6,.34);for(const [y,s,q,k] of[[.8,1,.3,1.1],[1.15,-1,-.2,1],[1.6,1,-.4,.8],[1.95,-1,.4,.7]]){const x=s*.62*k,z=q*.6;S(a,C.pk,[0,y,0],[x,y+.32*k,z],.19*k,'tb5');S(a,C.pk,[x,y+.32*k,z],[x*1.25,y+.9*k,z*1.2],.14*k,'tb5');S(a,C.pl,[x,y+.32*k,z],[x*1.7,y+.62*k,z*.6],.11*k,'tb5');a.G=1;a('ico',C.mi,x*1.25,y+.95*k,z*1.2,.17,.17,.17);a('ico',C.am,x*1.7,y+.66*k,z*.6,.14,.14,.14);a.G=0}});
   r.top=guG(g,0,3.05,0);r.eye=fePart(r,'z7_o',r.top,b,a=>{a('tp6',C.pl,0,-.3,0,.3,.62,.3);a.G=1;a('ico',C.pk,0,0,0,.42,.42,.42);a('ico',C.wh,0,0,.06,.22,.22,.22);a.G=0});r.pt=r.pt||[];
   r.pe=[];for(let i=0;i<8;i++){const o=guG(r.top,0,-.08,0);o.rotation.y=i*.7854;r.pe.push(fePart(r,'z7_p',o,b,a=>{S(a,C.pl,[0,0,.1],[0,.12,.4],.1,'tb5');S(a,C.pk,[0,.12,.4],[0,.34,.52],.07,'tb5')}))}},

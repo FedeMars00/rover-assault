@@ -271,7 +271,6 @@ function engine(speed,rev,on,lat){
  p(e.o.frequency,72+46*v+70*up+24*lt,.13);p(e.hl.frequency,240+160*v+420*up,.12);p(e.hg.gain,k*(.034+.006*mv+.03*up),.12);p(e.lg.gain,k*.015*(1-mv),.2);
  if(e.pn)p(e.pn.pan,Math.max(-.35,Math.min(.35,lat*.035)),.08);
 }
-let snowT=0;
 const AMB={
  dust:{n:['bandpass',480,.6],v:.014,lfo:[.09,300]},
  snow:{n:['bandpass',1300,.8],v:.012,lfo:[.13,500]},
@@ -346,11 +345,9 @@ const SCALES={dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],min:[0,2,3,5,7,8,10],phr
 let CMIX=null;/* CMIX: mixer del tema in corso ({strumento:guadagno}, 0 = muto): campi mix (menu/corsa) e bmix (boss) dei temi, mix del mercante *//* laboratorio musicale: battute da ripetere [da,a] */
 const M={sec:'none',pend:null,planet:0,pendPlanet:null,step:0,bar:0,loop:0,next:0,tempo:120,cycle:0,swing:0,song:null,prev:null};
 const hit=(pat,s)=>pat[s]==='x'||pat[s]==='X';
-const acc=(pat,s)=>pat[s]==='X'?1:pat[s]==='x'?.75:pat[s]==='o'?.35:0;
 /* scala/tonica: la canzone corrente se le definisce, altrimenti quella del mercante (le canzoni dei pianeti usano la notazione ad accordi) */
 function deg(d,oct){const so=M.song&&SCALES[M.song.scale]?M.song:SHOPK,sc=SCALES[so.scale],n=sc.length,o=Math.floor(d/n),i=((d%n)+n)%n;return so.root+sc[i]+12*(o+(oct||0))}
 const SHOPK={scale:'dor',root:62};
-function chord(c,o){return[deg(c,o),deg(c+2,o),deg(c+4,o)]}
 const MI={
  kick:(at,v)=>{T({at,type:'sine',f:150,f2:44,ft:.08,d:.32,v:.6*v,bus:'m'});N({at,d:.012,v:.12*v,q:['highpass',3000],bus:'m'})},
  bkick:(at,v)=>{T({at,type:'sine',f:120,f2:38,ft:.12,d:.45,v:.7*v,bus:'m',dst:true})},
@@ -381,7 +378,6 @@ const MI={
 };
 /* ---------- notazione per comporre: note per nome, accordi per sigla, melodie con durate in step ---------- */
 const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-function nm(s){const m=/^([A-G])([#b]?)(-?\d)$/.exec(s);if(!m)throw new Error('nota '+s);return NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1)}
 const CQ={'':[0,4,7],m:[0,3,7],'5':[0,7,12],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],sus2:[0,2,7],sus4:[0,5,7],'7sus4':[0,5,7,10],dim:[0,3,6],aug:[0,4,8],
  add9:[0,4,7,14],m9:[0,3,7,10,14],'9':[0,4,7,10,14],'6':[0,4,7,9],m6:[0,3,7,9],'7#9':[0,4,7,10,15],'7b9':[0,4,7,10,13],m7b5:[0,3,6,10],'maj7#11':[0,4,7,11,18]};
 /* "Dm7/16 Bb/8 C/8": ogni step sa in che accordo si trova */
@@ -413,7 +409,6 @@ Object.assign(MI,{
  croak:(at,v)=>{T({at,type:'square',f:rnd(140,190),f2:rnd(90,120),d:.12,v:.04*v,q:['bandpass',600,0,4],bus:'m',pan:rnd(-.8,.8)});T({at:at+.13,type:'square',f:rnd(140,190),f2:rnd(90,120),d:.1,v:.03*v,q:['bandpass',600,0,4],bus:'m',pan:rnd(-.8,.8)})},
  swell:(at,d,v)=>N({at,d,a:d*.9,v:.05*v,q:['bandpass',800,6000,1.2],qt:d,bus:'m',rev:.4}),
 });
-function drumFill(at,s,v){if(s>=12){MI.snare(at,(.35+(s-12)*.18)*v);if(s===14)MI.tom(at,50,.6*v);if(s===15)MI.tom(at,45,.7*v)}}
 
 /* Augura only: synthetic orchestral voices, limited layers and slow releases. */
 const UMI={
@@ -1175,7 +1170,7 @@ const S={
   for(let i=0;i<3+s*5;i++)N({t:o+.05+Math.random()*(.25+s*.35),d:.025,v:.05*v,q:['highpass',2800],pan:p+rnd(-.35,.35)});
  },
  crate(x,z,rare){const v=att(z),p=P(x),r=rp(.1);N({d:.12,v:.16*v,q:['bandpass',900*r,0,1.5],pan:p});T({type:'triangle',f:260*r,f2:110,d:.1,v:.1*v,pan:p});for(let i=0;i<6;i++)N({t:.04+i*.035+Math.random()*.03,d:.03,v:.05*v,q:['bandpass',rnd(1200,2800),0,3],pan:p+rnd(-.3,.3)});grains(5,.5,{t:.2,v:.02*v,pan:p,q:['bandpass',rnd(600,1200),0,4]});if(rare){MT({f:1800,d:.8,v:.025,rev:.5,rat:[1,2,3.01,4.2]});tinkle(8,.6,p,.012)}if(rare){[0,4,7,12].forEach((s,i)=>T({t:i*.06,type:'square',f:mf(84+s),d:.18,v:.025,rev:.4,q:['lowpass',5000]}))}},
- hurt(heavy){kPlay(heavy?'hurtH':'hurt',{v:1});return;N({d:.22,v:.22,q:['lowpass',2000,260],dst:true});T({type:'sawtooth',f:170,f2:55,d:.22,v:.1,dst:true});MT({f:rnd(400,600),d:.3,v:.03,rev:.15});if(heavy){T({type:'sine',f:70,f2:30,d:.4,v:.25});tinkle(4,.4,0,.01)}},
+ hurt(heavy){kPlay(heavy?'hurtH':'hurt',{v:1})},
  shield(){T({type:'sine',f:1400,f2:700,d:.3,v:.05,vib:[28,60],rev:.35});N({d:.12,v:.04,q:['highpass',4000]})},
  reflect(){T({type:'triangle',f:900,f2:2400,d:.12,v:.04,rev:.3})},
  /* Rifrattore Boreale: la lente para un colpo (cristallo che si spezza) e torna carica (tre note fredde); Manto Simbionte: le piante divorano uno stato */
@@ -1516,7 +1511,7 @@ const FLD={wfRumble:2,wfDrill:1.5,niCall:2.5,vrRise:1.4,vsCall:2.3,vsPlunge:1.1,
  for(const T0 of[BXS,AXS])for(const n of Object.keys(T0))if(FLM['x_'+n])T0[n]=(p,v)=>{if(ok('fx'+n,n==='step'?160:70))film('x_'+n,{x:X(p),v:v==null?1:v,p:FBP})}}
 /* evento del gioco -> partitura */
 const FMH={title:'close',dossier:'card',launch:'whoosh',good:'good',rotate:'rot',toggle:'tap',sort:'tab'},FMR={show:'show',door:'pass',take:'take',sel:'sel',go:'leave',switch:'sel',bless:'santuario',pact:'patto'},FMK={sold:'buy',tap:'tap',show:'sel'};
-{const has=(n,o)=>FLM[n]&&film(n,o);
+{
  Object.assign(S,{_voci(){return FON.length},film(n,o){return film(n,o)},filmStop(t,f){filmStop(t,f)},
   ui(){film('tap')},tab(){film('tab')},deny(){film('deny')},select(){film('sel')},pause(on){film(on?'pause1':'pause0')},buy(){film('buy')},toast(t){film(t==='good'?'good':t==='bad'||t==='warn'?'bad':'toast',{v:.8})},
   gate(){film('gate',{p:FBP})},branch(){film('branch',{p:FBP})},walls(on){film(on?'wall1':'wall0',{p:FBP,d:.6})},arenaClear(){film('clear',{p:FBP,d:.5})},lvup(){film('lvup',{d:.7})},unlock(){film('unlock',{d:.55})},over(){film('fine',{d:.4})},record(){film('record')},

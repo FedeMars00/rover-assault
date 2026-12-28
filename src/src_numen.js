@@ -79,7 +79,7 @@ function nmPose(e,r,dt,t){const p=NP,D=(k,v,sp)=>r[k]=damp(r[k]||0,v,sp,dt);D('a
 function nmLook(r,x,y,z){NMI.copy(r.cen.matrixWorld).invert();NV1.set(x,y,z).applyMatrix4(NMI);r.px=NV1.x;r.py=NV1.y;r.pz=NV1.z}
 function nmSquint(r){for(let i=0;i<5;i++)r.ey[Math.random()*r.ey.length|0].sq=1.4}
 function nmAnim(e,dt,yy,c){const r=e.r,b=e.bs,t=e.t;
- const tl=b.st==='tele',rc=b.st==='rec',at=b.atk,d=e.d,p2=b.ph>1,fm=b.st==='firma',ent=b.st==='enter',P0=NP;
+ const tl=b.st==='tele',rc=b.st==='rec',at=b.atk,p2=b.ph>1,fm=b.st==='firma',ent=b.st==='enter',P0=NP;
  if(ent){yy+=b.iy||0;r.skyK=b.isk==null?1:b.isk;const sc=b.isc||1,sq=Math.sqrt(sc);r.vg.scale.set(.86/sq,.86*sc,.86/sq)}else{r.skyK=damp(r.skyK==null?1:r.skyK,0,1.5,dt);if(r.vg.scale.y!==.86)r.vg.scale.setScalar(.86)}
  if(SKYE.visible)SKYE.visible=false;/* la stella nel cielo E' Numen: quando scende, in cielo non c'e' piu' */if(Math.abs(r.skyK-(r.skyL==null?-1:r.skyL))>.004){r.skyL=r.skyK;vsSky(r.skyK)}
  yy+=.35+Math.sin(t*.9)*.15;r.cen.rotation.z=Math.sin(t*.45)*.035;r.cen.rotation.x=Math.sin(t*.37)*.03;

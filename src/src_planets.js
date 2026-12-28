@@ -1,6 +1,6 @@
 //@@DATA
 /* I CINQUE PIANETI (7.5.0, richiesta utente: "aggiorniamo il design del modello 3D dei pianeti"; i soggetti sono idee di Claude). Un modello solo per tutto: mappa stellare, volo, striscia della home,
-   oblo' e cieli. Ognuno racconta chi ci abita: Robigo scavato a gradoni con la corona di un escavatore spezzata; Manes a lastre di ghiaccio con un volto addormentato; Persona che porta una maschera;
+   oblo' e cieli. Ognuno racconta chi ci abita: Robigo deserto con un canyon, altopiani e un anello di sassi e sabbia (7.8.1, prima era una miniera); Manes a lastre di ghiaccio con un volto addormentato; Persona che porta una maschera;
    Favilla di basalto crepato, incatenata col lucchetto; Augura mare con un gorgo, un'onda che gli gira attorno e l'astrolabio.
    La sfera si calcola qui (quote e colori per faccia), i pezzi sopra vengono da Blender (tools/blender/varchi_pianeti.py, w_*). Il davanti e' +z */
 const PLN=['w_robigo','w_manes','w_persona','w_favilla','w_augura'],PLM={};
@@ -11,10 +11,10 @@ function plCells(n,seed){const r=pvRng(seed),P=[];for(let k=0;k<n;k++){const y=1
 const plN=(x,y,z,f)=>Math.sin(x*f+Math.sin(y*f*.7+1.7)*1.6)*Math.sin(y*f*1.1+Math.sin(z*f*.8)*1.4)*Math.sin(z*f+x*f*.4);
 /* superficie: f(x,y,z,o) scrive o.h (quota) e o.c (colore); o.g = si illumina da sola */
 function plSurf(i){
- if(i===0){const pits=[[-.42,-.22,.88,.62],[.75,.45,-.3,.42],[-.6,.5,-.6,.5],[.1,-.85,-.4,.4]].map(q=>{const l=Math.hypot(q[0],q[1],q[2]);return[q[0]/l,q[1]/l,q[2]/l,q[3]]}),C=plCells(34,5);
-  return(x,y,z,o)=>{for(const[p,q,s,R]of pits){const d=Math.acos(clamp(x*p+y*q+z*s,-1,1));if(d<R){const u=(1-d/R)*5.2,k=Math.floor(u),f=u-k;o.h=-.045*k-.012;if(k>=5){o.c=0xffc83d;o.g=1}else o.c=f<.22?0x4a2414:[0xe8a45c,0xc8703a,0xa8522a,0x7c3a1c,0x5a2814][k];return}}
-   const c=C(x,y,z),e=c[1]-c[0];if(c[3]>.62){o.h=e<.05?.01:.045;o.c=e<.05?0x6a3218:e<.1?0xf0b878:c[3]>.82?0xb8602e:0xc97238;return}
-   const w=Math.sin((y+.12*plN(x,y,z,2.2))*17);o.h=.007*w;o.c=w>.55?0xf0b06a:w>-.35?0xdc8c48:0xbe6a34}}
+ if(i===0){/* 7.8.1 (richiesta utente: niente ferro ne' miniere): dune, altopiani a strati e un canyon enorme che attraversa il pianeta */const C=plCells(46,5),B=[0xe8a45c,0xc8703a,0xa8522a,0x7c3a1c,0x4a2414];
+  return(x,y,z,o)=>{const d=Math.abs(y*.86-x*.42+.1+.17*Math.sin(x*4.2+1)+.07*Math.sin(x*9.5+z*5)),R=.2+.05*Math.sin(x*3+2);if(d<R){const k=Math.min(4,Math.floor((1-d/R)*5));o.h=-.034*k-.01;o.c=B[k];return}
+   const c=C(x,y,z),e=c[1]-c[0];if(c[3]>.66){/* altopiano: pareti a fasce, cima piatta */const k=e<.045?0:e<.085?1:e<.12?2:3;o.h=[.015,.05,.085,.105][k];o.c=[0x6a3218,0xb8602e,0x8a4422,c[3]>.84?0xf0b878:0xdc8c48][k];return}
+   const w=Math.sin((y+.16*plN(x,y,z,2.2))*20);o.h=.012*w;o.c=w>.55?0xf4bc7c:w>-.35?0xe09a54:0xc27038}}
  if(i===1){const C=plCells(52,9);return(x,y,z,o)=>{const c=C(x,y,z),e=c[1]-c[0],n=plN(x+1,y,z,3);if(e<.045){o.h=-.045;o.c=e<.02&&n>.05?0x7fd8ff:0x2a5ab8;o.g=e<.02&&n>.05;return}
    o.h=.012+c[3]*.035;const cap=y>.62+.1*n;if(cap){o.h+=.02;o.c=0xffffff;return}o.c=e<.1?0xbfe4fa:c[3]>.7?0xffffff:c[3]>.42?0xe4f2fd:c[3]>.2?0xa9d2f2:0x86b8e8}}
  if(i===2){const C=plCells(150,3);return(x,y,z,o)=>{const r=plN(x+2,y,z,2.1),w=Math.abs(r);if(w<.045){o.h=-.03;o.c=w<.018?0x9ff0f0:0x2ab4c4;return}if(w<.075){o.h=-.005;o.c=0xd8a850;return}
