@@ -26,7 +26,7 @@ def r_wheel(k):
         k.bx('amberF' if i%4==0 else 'rustL',2.1,1.5,1.7,3.2,1.6+C(a)*7,S(a)*7,.12,rx=a)
         for q in(-.6,0,.6):k.prism('iron',[(-.18,0),(0,.7),(.18,0)],.3,3.2+q,y=1.6+C(a)*7.7,z=S(a)*7.7,b=0) if C(a)>.85 else None
     k.drift('sand',9,17,2.4,3.6,-1,n=9);k.drift('sandD',6,8,1.5,1.2,5);return dict(dist=2)
-def strati(k,ph,Y,M,buco=None):
+def strati(k,ph,Y,M,buco=None,cima='sandD',amp=1):
     """parete a strati lunga 17 m; buco = (z, mezza larghezza) dove si apre una galleria"""
     N=9
     for j in range(len(Y)-1):
@@ -34,12 +34,13 @@ def strati(k,ph,Y,M,buco=None):
         for i in range(N+1):
             z=-8.6+17.2*i/N;w=.55*S(i*2*pi/N*2+j+ph)+.35*S(i*2*pi/N+j*2+ph)
             if i in(0,N):w=.3*S(j*2)
+            w*=amp
             hole=buco and abs(z-buco[0])<buco[1] and j<2
             A.append(bm.verts.new((Y[j][1]+w+(1.8 if hole else 0),Y[j][0],z)));B.append(bm.verts.new((Y[j+1][1]+w+(1.8 if hole and j<1 else 0),Y[j+1][0],z)))
         for i in range(N):bm.faces.new((A[i],A[i+1],B[i+1],B[i]))
         k.add(bm,M[j],9);bm.normal_update()
         if sum(f.normal.x for f in bm.faces)>0:bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
-    bm=bmesh.new();v=[bm.verts.new(p) for p in((2.6,11.5,-8.6),(2.6,11.5,8.6),(9,12.2,8.6),(9,12.2,-8.6))];bm.faces.new(v);k.add(bm,'sandD',9)
+    bm=bmesh.new();v=[bm.verts.new(p) for p in((2.6,11.5,-8.6),(2.6,11.5,8.6),(9,12.2,8.6),(9,12.2,-8.6))];bm.faces.new(v);k.add(bm,cima,9)
 CLF=[(-.4,1.1),(2.2,.6),(2.5,1.3),(5.2,.9),(5.6,1.7),(8.2,1.4),(8.7,2.3),(11.5,2.8)];CLM=['sandD','sand','concD','sandD','sand','concD','sandD']
 # 7.2.4 (richiesta utente: canyon meno pieno): roccia del colore della terra in fasce calme, uguale nelle tre pareti; UNA cosa da guardare per parete, in ferro scuro o luce
 def r_cliff(k):
@@ -511,5 +512,136 @@ def a_coral(k):
     for i in range(8):k.ball('glow',.12,.2,.12,3+k.r(-1.6,1.6),k.r(7.4,11),k.r(-3,3),5,3)
     for i in range(5):a=i*1.25;k.rock('m4',k.r(.4,.8),3+C(a)*1.9,-.1,S(a)*2)
     return dict(dist=1)
-MODELS.update({n:(p,globals()[n]) for p,L in dict(R='r_pipe r_wheel r_cliff r_cliffb r_cliffc r_rope r_grave r_tram r_ladle r_train r_nest',M='m_queue m_beacon m_dinner m_bell m_shelf m_boat m_tower',
- P='p_totem p_facetree p_bridge p_terrace p_bloom p_lotus p_drum',F='f_lamps f_canal f_core f_mirror f_suntower f_swing f_stack f_line',A='a_basin a_mirror a_islr a_islm a_islp a_islf a_whale a_lid a_coral').items() for n in L.split()})
+# ================================================================ NATURA (7.8.0, richiesta utente: Robigo deserto e roccia, Manes ghiacciai; niente costruzioni)
+def colonna(k,L,M,x,z,ax=1,az=1,seg=9,nz=.16,tw=0,cap=None):
+    """roccia a strati: L = [(quota, raggio, dx, dz)], M = un materiale per fascia; contorno irregolare uguale su tutti gli strati, cosi' si legge come una massa sola"""
+    J=[1+k.r(-nz,nz) for _ in range(seg)];R=[]
+    for j in range(len(L)-1):
+        bm=bmesh.new();V=[]
+        for q in(j,j+1):
+            y,r,dx,dz=(L[q]+(0,0))[:4];V.append([bm.verts.new((x+dx+C(i*2*pi/seg+tw*y)*r*ax*J[i],y,z+dz+S(i*2*pi/seg+tw*y)*r*az*J[i])) for i in range(seg)])
+        for i in range(seg):e=(i+1)%seg;bm.faces.new((V[0][i],V[1][i],V[1][e],V[0][e]))
+        if j==len(L)-2:bm.faces.new(V[1][::-1])
+        k.add(bm,M[j%len(M)],9);bm.normal_update()
+        c=Vector((x,0,z))
+        if sum(f.normal.dot(Vector((f.calc_center_median().x-x,0,f.calc_center_median().z-z))) for f in bm.faces)<0:bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
+        if j==len(L)-2 and cap:
+            bm=bmesh.new();y,r,dx,dz=(L[-1]+(0,0))[:4];v=[bm.verts.new((x+dx+C(i*2*pi/seg+tw*y)*r*ax*J[i]*1.04,y+.02,z+dz+S(i*2*pi/seg+tw*y)*r*az*J[i]*1.04)) for i in range(seg)];t=bm.verts.new((x+dx,y+r*.12,z+dz))
+            for i in range(seg):bm.faces.new((v[i],t,v[(i+1)%seg]))
+            k.add(bm,cap,9);bm.normal_update()
+            if sum(f.normal.y for f in bm.faces)<0:bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
+RSM=['sandD','sand','concD','sand','sandL']
+def r_mesa(k):
+    """altopiano isolato: base di detriti, pareti a fasce, cima piatta"""
+    colonna(k,[(-.2,7.2),(1.6,5.6),(2,5),(5,4.7),(5.4,5.1),(8.4,4.6),(8.9,4.9),(10.2,4.6)],['sandD','sandD','sand','concD','sand','concD','sandL'],6,0,.9,1.35,11,.13,cap='sandL')
+    colonna(k,[(-.2,3),(1.2,2.1),(3.6,1.8),(4,2),(5,1.8)],RSM,3.2,8.6,1,1.1,8,.15,cap='sandL')
+    k.drift('sand',7,10,1.4,1.4,-5);k.drift('sandD',6,7,1,1,6);return dict(dist=2.4)
+def r_spire(k):
+    """tre pinnacoli con il cappello di roccia dura"""
+    for x,z,h,r in((2.6,-2.6,7.4,1),(4,1.2,9.6,1.25),(1.9,3.6,4.6,.8)):
+        colonna(k,[(-.2,r*1.9),(h*.12,r*1.25),(h*.34,r),(h*.5,r*.78),(h*.66,r*.92),(h*.8,r*.6),(h*.84,r*1.25),(h*.94,r*1.3),(h,r*.85)],['sandD','sand','concD','sand','sandL','concD','sandD','sandD'],x,z,1,1,8,.14,cap='sandL')
+    k.drift('sand',7,11,1.3,2.4,0);return dict(dist=1.8)
+def r_arco(k):
+    """arco di roccia scavato dal vento, di fianco alla strada"""
+    N=9;P=[(3+S(i*pi/N)*.4,-.3+S(i*pi/N)*7.2,-6+12*i/N) for i in range(N+1)];W=[2.1,1.6,1.35,1.2,1.15,1.1,1.15,1.3,1.7,2.3]
+    for i in range(N):
+        bm=bmesh.new();V=[]
+        for q in(i,i+1):
+            c=Vector(P[q]);t=(Vector(P[min(N,q+1)])-Vector(P[max(0,q-1)])).normalized();u=Vector((1,0,0));v=t.cross(u);V.append([bm.verts.new(c+u*C(a*2*pi/7)*W[q]*1.15*(1+.13*S(a*3+q))+v*S(a*2*pi/7)*W[q]*(1+.12*C(a*5+q*2))) for a in range(7)])
+        for a in range(7):e=(a+1)%7;bm.faces.new((V[0][a],V[1][a],V[1][e],V[0][e]))
+        k.add(bm,['sandD','sand','concD','sand','sandL','sand','concD','sand','sandD'][i],9);bm.normal_update();c=(Vector(P[i])+Vector(P[i+1]))/2
+        if sum(f.normal.dot(f.calc_center_median()-c) for f in bm.faces)<0:bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
+    for z in(-7,7):k.drift('sand',6,7,1.5,3,z)
+    for x,z,r in((1.2,-3,.7),(4.6,2,.9),(1.6,1.4,.45)):k.rock('sandD',r,x,.2,z)
+    return dict(dist=2)
+def r_lame(k):
+    """strati ribaltati: lame di roccia che escono inclinate dalla sabbia"""
+    for i,(z,h,w) in enumerate(((-5,3.4,3),(-2.6,5.2,3.6),(0,6.4,4),(2.7,4.6,3.4),(5,2.8,2.6))):
+        n=len(k.parts);k.prism('sand' if i%2 else 'concD',[(-w*.5,-1),(w*.5,-1),(w*.42,h*.6),(w*.05,h),(-w*.3,h*.72)],.85,3,b=.06);bm=k.parts[n][3];bm.transform(Matrix.Translation((0,0,z))@Matrix.Rotation(.42,4,'X'))
+    k.drift('sand',8,13,1.3,2.6,.5);k.rock('sandD',.8,.8,.1,-3.6);k.rock('concD',.55,.9,.1,3.4);return dict(dist=1.8)
+def r_massi(k):
+    """massi tondi e ciottoli"""
+    for m,r,x,z in(('sand',1.5,1.8,0),('concD',1,.6,1.9),('sandD',.75,2.8,-2),('sandL',.5,.3,-1.5),('sand',.35,1.2,3)):k.rock(m,r,x,r*.35,z,.75)
+    k.drift('sandD',4.5,6,.7,1.5,0);return dict(dist=1)
+def r_muro(k):
+    """parete del canyon, solo roccia (passo 17)"""
+    strati(k,.8,CLN,CLM,amp=.45);k.drift('sand',4,8,1.4,.5,-3);k.drift('sandD',4,5,1,.5,5);k.rock('sandD',.9,-.3,.2,1.5);return dict(dist=2.2)
+def m_monte(k):
+    """monte ghiacciato: spigoli blu, neve in cima"""
+    for x,z,h,r,sd in((7,0,13,6.4,0),(5,7.4,8.4,4.2,2),(6,-7.6,9.6,4.6,4)):
+        seg=7;J=[1+.2*S(i*2.4+sd) for i in range(seg)]
+        def an(y,q):return [(x+C(i*2*pi/seg+sd)*r*q*J[i],y,z+S(i*2*pi/seg+sd)*r*q*J[i]) for i in range(seg)]
+        for A,B,M in((an(-.3,1),an(h*.34,.68),('id','im')),(an(h*.34,.68),[(p[0],h*(.62+.07*(i%2)),p[2]) for i,p in enumerate(an(0,.36))],('im','ic')),([(p[0],h*(.62+.07*(i%2)),p[2]) for i,p in enumerate(an(0,.36))],None,('sn','snb'))):
+            for i in range(seg):
+                e=(i+1)%seg;bm=bmesh.new();f=[A[i],B[i],B[e],A[e]] if B else [A[i],(x+.3,h,z),A[e]];bm.faces.new([bm.verts.new(p) for p in f]);bm.normal_update()
+                g=bm.faces[:][0]
+                if g.normal.dot(Vector((g.calc_center_median().x-x,1,g.calc_center_median().z-z)))<0:bmesh.ops.reverse_faces(bm,faces=[g])
+                k.add(bm,M[i%2],9)
+    k.drift('sn',9,18,1.6,1.8,0,n=9);return dict(dist=2.4)
+def m_arco(k):
+    """arco di ghiaccio trasparente sul bordo"""
+    N=9;W=[1.9,1.4,1.1,.9,.8,.85,1,1.2,1.5,2]
+    P=[(3,-.3+S(i*pi/N)*7.6,-6.4+12.8*i/N) for i in range(N+1)]
+    for i in range(N):
+        bm=bmesh.new();V=[]
+        for q in(i,i+1):
+            c=Vector(P[q]);t=(Vector(P[min(N,q+1)])-Vector(P[max(0,q-1)])).normalized();u=Vector((1,0,0));v=t.cross(u);V.append([bm.verts.new(c+u*C(a*pi/3)*W[q]+v*S(a*pi/3)*W[q]*1.1) for a in range(6)])
+        for a in range(6):e=(a+1)%6;bm.faces.new((V[0][a],V[1][a],V[1][e],V[0][e]))
+        k.add(bm,['im','ic','il','ic','il','ic','il','ic','im'][i],9);bm.normal_update();c=(Vector(P[i])+Vector(P[i+1]))/2
+        if sum(f.normal.dot(f.calc_center_median()-c) for f in bm.faces)<0:bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
+    for i in range(3,8):k.shard('il',.16,k.r(.9,1.9),3+k.r(-.4,.4),P[i][1]-W[i]*.9,P[i][2],rx=pi,seg=5)
+    for z in(-6.4,6.4):k.drift('sn',6,6,1.5,3,z);k.shard('ic',.6,2.2,1.4,-.2,z*.75,rx=.2)
+    return dict(dist=1.8)
+def m_crepa(k):
+    """crepaccio: taglio blu profondo nel ghiaccio, labbri di neve rialzati"""
+    P=[(.6,-8),(2,-5.4),(1.1,-2.6),(2.6,0),(1.5,2.8),(2.9,5.4),(1.8,8)];W=[.1,.7,1.15,1.35,1.2,.75,.1]
+    for i in range(6):
+        for q,(m,y,f) in enumerate((('id',.05,1.35),('ik',.07,.8))):
+            (x0,z0),(x1,z1)=P[i],P[i+1];w0,w1=W[i]*f,W[i+1]*f;bm=bmesh.new();bm.faces.new([bm.verts.new(p) for p in((x0-w0,y,z0),(x1-w1,y,z1),(x1+w1,y,z1),(x0+w0,y,z0))]);bm.normal_update()
+            if bm.faces[:][0].normal.y<0:bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
+            k.add(bm,m,9)
+        for s in(-1,1):
+            a=Vector((P[i][0]+s*(W[i]*1.35+.25),.1,P[i][1]));b=Vector((P[i+1][0]+s*(W[i+1]*1.35+.25),.1,P[i+1][1]));k.beam('snb' if s>0 else 'sn',a,b,.8,.5)
+            if i%2==0:k.shard('ic' if s>0 else 'il',k.r(.3,.5),k.r(1,2.1),b.x+s*.3,-.1,b.z,rx=k.r(-.2,.2),rz=-s*.3)
+    return dict(dist=1.2)
+CLN=[(-.4,.1),(2.2,.7),(2.5,1.2),(5.2,1.6),(5.5,2.1),(8.2,2.5),(8.6,2.8),(11.5,3.2)]# profilo che non sporge mai: niente facce buie verso la strada
+def f_vulcano(k):
+    """vulcano acceso: cono di basalto, bocca di magma, colate verso la strada"""
+    L=[(-.3,7.6),(1.8,5.9),(4.6,4.3),(7.4,3),(9.4,2.3)];colonna(k,L,['ash','bs','bsl','bs'],7,0,.95,1.1,11,.1)
+    k.cy('glow2',1.9,.3,7,9.3,0,11);k.cy('glow',1.2,.3,7,9.42,0,9)
+    for z0,z1,z2,r in((-.5,-1.2,-2.4,.42),(.9,1.9,1.5,.34)):
+        P=[(5.1,9.5,z0),(4.5,7.5,z0),(3.1,4.7,z1),(1.7,1.95,z2),(.2,.1,z2*1.2)];k.tube('glow2',P,r,5);k.tube('glow',[(x-.18,y+.12,z) for x,y,z in P[:4]],r*.5,4)
+    k.cy('glow2',1.5,.1,-.1,.02,-2.8,9);k.cy('glow',.8,.12,-.1,.04,-2.8,7)
+    colonna(k,[(-.3,2.6),(1.4,1.7),(3,1)],['ash','bsl'],3.4,7.2,1,1,8,.14);k.cy('glow2',.75,.25,3.4,2.95,7.2,8);k.rock('bs',.9,.6,.1,3.8);k.rock('bsl',.6,.2,.1,5.4);return dict(dist=2.4)
+def f_faglia(k):
+    """faglia: la crosta si e' spaccata e sotto scorre il magma"""
+    P=[(.5,-8),(2.1,-5.4),(1.1,-2.6),(2.7,0),(1.4,2.8),(2.8,5.4),(1.7,8)];W=[.1,.8,1.2,1.45,1.25,.8,.1]
+    for i in range(6):
+        for m,y,f in(('cr',.05,1.4),('glow2',.08,.95),('glow',.11,.45)):
+            (x0,z0),(x1,z1)=P[i],P[i+1];w0,w1=W[i]*f,W[i+1]*f;bm=bmesh.new();bm.faces.new([bm.verts.new(p) for p in((x0-w0,y,z0),(x1-w1,y,z1),(x1+w1,y,z1),(x0+w0,y,z0))]);bm.normal_update()
+            if bm.faces[:][0].normal.y<0:bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
+            k.add(bm,m,9)
+        for s in(-1,1):
+            a=Vector((P[i][0]+s*(W[i]*1.4+.35),.12,P[i][1]));b=Vector((P[i+1][0]+s*(W[i+1]*1.4+.35),.12,P[i+1][1]));k.beam('bsl' if s>0 else 'bs',a,b,.9,.6)
+            if i%2==0:k.shard('bs' if s>0 else 'bsl',k.r(.4,.7),k.r(1,2.2),b.x+s*.5,-.1,b.z,rx=k.r(-.2,.2),rz=-s*.45,seg=5)
+    return dict(dist=1.2)
+def f_canne(k):
+    """canne di basalto a sei lati, con il magma che traspare alla base"""
+    for i in range(17):
+        a=i*2.4;q=.5+.62*i**.5;x,z=3.4+C(a)*q*1.05,S(a)*q*1.75;h=max(1.3,8.2-q*2.1+1.3*S(i*1.9));k.cy(('bs','bsl','bs','bsd')[i%4],.78,h+.3,x,-.3,z,6,b=.04)
+        if i%3==1:k.cy('bn',.5,.08,x,h,z,6,b=0)
+    for x,z in((.9,-1.6),(1.1,1.8),(2.6,-4.2)):k.cy('glow2',.8,.1,x,.02,z,8);k.cy('glow',.42,.12,x,.04,z,6)
+    k.rock('bs',.6,.3,.1,.2);k.rock('bsl',.8,1.2,.1,4.4);return dict(dist=1.8)
+def f_lapilli(k):
+    """bombe vulcaniche appena cadute: crosta scura, ancora accese dentro"""
+    for m,r,x,z in(('bs',1.5,1.9,0),('bsl',1,.6,2),('bs',.8,2.9,-2.2),('bsl',.5,.4,-1.6)):
+        k.rock(m,r,x,r*.4,z,.85);k.ball('glow2',r*.62,r*.62,r*.62,x-r*.34,r*.62,z+r*.3,6,4);k.cy('cr',r*1.5,.06,x,.01,z,8)
+    return dict(dist=1)
+def f_muro(k):
+    """parete di basalto a gradoni, il magma cola dalle fessure (passo 17)"""
+    strati(k,.8,CLN,['bs','ash','bsl','bs','ash','bsl','bs'],cima='bs',amp=.45)
+    for z,h in((-5.4,8.4),(.6,5.4),(5.6,8.4)):
+        t=2.4 if h>6 else 1.7;k.tube('glow2',[(t+.1,h,z),(t-.5,h-.5,z),(1,2.6,z+.2),(.2,.1,z+.1)],.34,5);k.cy('glow2',1.1,.08,-.1,.02,z,8);k.cy('glow',.6,.1,-.1,.04,z,7)
+    k.rock('bs',.8,-.2,.2,2.8);return dict(dist=2.2)
+MODELS.update({n:(p,globals()[n]) for p,L in dict(R='r_pipe r_wheel r_cliff r_cliffb r_cliffc r_rope r_grave r_tram r_ladle r_train r_nest r_mesa r_spire r_arco r_lame r_massi r_muro',M='m_queue m_beacon m_dinner m_bell m_shelf m_boat m_tower m_monte m_arco m_crepa',
+ P='p_totem p_facetree p_bridge p_terrace p_bloom p_lotus p_drum',F='f_lamps f_canal f_core f_mirror f_suntower f_swing f_stack f_line f_vulcano f_faglia f_canne f_lapilli f_muro',A='a_basin a_mirror a_islr a_islm a_islp a_islf a_whale a_lid a_coral').items() for n in L.split()})

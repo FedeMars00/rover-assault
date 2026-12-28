@@ -23,8 +23,8 @@
 
 ## Oggetti che cadono dall’alto
 
-- Una cosa sola per tutto il gioco, in `src_arena.js`: `HZB` (forme), `arObj`, `arFall` (caduta in diagonale con scia), `arLand` (impatto), `arStick` (resta piantato, poi affonda). La usano arene, canyon, tempesta di Favilla, `rain` dei boss, salto di Deriva, pioggia di schegge del Cervo di Vetro (`foShard`). Mai più colonne di luce.
-- Robigo dente di trivella, Manes lama di ghiaccio, Persona totem dipinto che gira come un seme d'acero, Favilla masso con la catena spezzata, Augura penna di serafino con l'occhio. Contorno rosso come gli altri colpi nemici (`rdHull`), cerchio rosso solo dove arriva il danno. Tempi, raggio e danno invariati.
+- Una cosa sola per tutto il gioco, in `src_arena.js`: `HZB` (forme), `arObj`, `arFall` (caduta in diagonale con scia), `arLand` (impatto), `arStick` (resta piantato, poi affonda). La usano arene, canyon, tempesta di Favilla, `rain` dei boss, salto di Deriva, pioggia di schegge del Rosone (`foShard`). Mai più colonne di luce.
+- Robigo scheggia di roccia, Manes lama di ghiaccio, Persona totem dipinto che gira come un seme d'acero, Favilla masso incandescente, Augura penna di serafino con l'occhio. Contorno rosso come gli altri colpi nemici (`rdHull`), cerchio rosso solo dove arriva il danno. Tempi, raggio e danno invariati.
 - I filamenti di Numen (`vfTick`) e i fulmini della tempesta di Augura erano già nuovi. Prova: `tools/rev/cadute.py out.jpg`, `__cg.cade(x,ritardo)`.
 
 ## Guardiani
@@ -44,20 +44,21 @@
 
 ## Specie per pianeta
 
+**Regole dell'utente (dicembre 2026).** Nessun nemico umanoide in tutto il gioco, tranne la tribù delle maschere di Persona. Su Robigo niente ferro né meccanica. Gli id restano quelli di sempre: servono ai salvataggi.
+
 - Specie per pianeta: `SPEC`, `SPX` (pianeta → ruolo → specie), `spDef`, `buildSpecies`, `spOf`. I ruoli di gioco restano `scarabeo`, `sciame`, `corazzato`, `torretta`, `bombarda`; `e.sp` è la specie, `e.pk` la chiave del pool, `e.bid` l'id del bestiario.
 
-### Augura · occhi e anelli
+### Augura · creature degli abissi
 
-- `src/src_umbra.js` (marcatori `UM`). Id invariati: `scheggia`=Sbircione, `lucciole`=Monocolo, `monolite`=Carro vegliante (ruote che rotolano alla velocità vera), `prisma`=Astrolabio inquieto (anelli che si allineano a bersaglio prima dello sparo), `ombra`=Serafino timido (scopre l'occhio per lanciare); speciali `spettro`=Occhiolino, `obelisco`=Burattinaia, `occhio`=L'Insonne (l'aureola scende e diventa mirino).
-- Un occhio protagonista per creatura: `umEye` (bulbo), `umLid` + `umLd(sopra, sotto, apertura)` (palpebre: mezze sfere che ruotano, 0 chiuse, 1 aperte), `umBl(t, fase, ritmo)` (battito), `umRing`, `umEy2` (occhietti senza luce), `umWg` (ala di piume verticale), `umHand`. Lo sguardo punta un po' verso l'alto (`rotation.x` negativo): la camera sta sopra.
-- Le parti fuse non possono sfumare: Occhiolino sparisce chiudendo le ante e stringendosi in una fessura (`e.op`), niente materiali trasparenti.
-- La Burattinaia tiene l'occhio a quota 3,05 come i fili di `bxPre`; il gruppo rosso della corsia dell'Insonne (`userData.warn`) resta in `src_bestiary.js`.
+- `src/src_umbra.js` (marcatori `UM`, palette `ABC`), dalla 7.8.0. Approvate dall'utente: `scheggia`=Pesce lanterna, `lucciole`=Krill luminoso (uno più due compagni piccoli: si legge come nuvola), `monolite`=Nautilo (la spirale si vede di tre quarti, `r.sh` gira da sola), `prisma`=Anemone (si chiude a pugno in carica, si spalanca allo sparo), `ombra`=Manta notturna.
+- Speciali convertiti per coerenza (proposta di Claude, da confermare): `spettro`=Medusa fantasma (si stringe in un filo, `e.op`), `obelisco`=Corallo madre (polipo in cima a quota 3,05 come i fili di `bxPre`), `occhio`=Calamaro faro (apre le braccia quando mira; il gruppo rosso della corsia resta in `src_bestiary.js`).
+- Luci verde lime, rosa e ambra. Il menta diventa ciano sulla tavolozza, che è del giocatore: non usarlo.
+- `umEye`, `umLid`, `umRing`, `umWg`, `umHand` servono ancora al guardiano Trino.
 
-### Favilla · demoni di cenere
+### Favilla · creature del magma
 
-- `src/src_pyros.js` (marcatori `PY`). Id invariati: `tizzone`=Ghignetto, `faville`=Teschietto ardente, `basaltoide`=Carceriere (gira la palla incatenata e la lancia), `fumarola`=Il Sepolto, `cenerario`=Sacrestano di cenere (turibolo a pendolo); speciali `magmite`=Scavafosse (sotto terra resta fuori solo la lama), `golem`=Colosso in catene, `fenice`=Arpia di brace.
-- Cenere CHIARA (`PYC.as/al`) su strada quasi nera; corna d'osso con la punta rovente (`pyHorn`), catene ferme `pyChain`, occhi `pyEye`. Le ali rosse sono membrane scure (`br`): non schiarirle, finirebbero sul rosso del pericolo.
-- Il Colosso conserva `r.plates` (4) e `r.cracks` (1): `bxCrack` li spegne e li accende a metà vita.
+- `src/src_pyros.js` (marcatori `PY`), dalla 7.8.0. Approvate dall'utente: `tizzone`=Salamandra di lava, `faville`=Falena di brace, `basaltoide`=Tartaruga di ossidiana, `fumarola`=Conetto rabbioso, `cenerario`=Bolla di magma. Speciali convertiti per la regola «zero umanoidi» (disegno di Claude, da confermare): `magmite`=Murena di lava (sotto terra resta fuori la pinna), `golem`=Bue vulcano, `fenice`=Fenice.
+- Corpi chiari o con crepe accese su strada quasi nera. Il Bue conserva `r.plates` (4) e `r.cracks` (1): `bxCrack` li spegne e li accende a metà vita.
 
 ### Persona · la tribù delle maschere di legno
 
@@ -66,28 +67,27 @@
 - CREATURE SPECIALI: `SPB[tipo]={build(g,r),an(e,dt,yy,vz),spawn(e)}` (dichiarato in `src_ferrox.js`) sostituisce modello e animazione; il comportamento resta in `src_bestiary.js` (`bxBeh`). Il bestiario usa lo stesso `an`: niente particelle se `e.pv`, e i campi del comportamento possono mancare.
 - Dalla 3.9.0 `buildEnemy` toglie l'ombra alle parti luminose e a quelle in `FENS` per tutti i nemici.
 
-### Manes · mostri non boss = statue risvegliate
+### Manes · cristalli
 
-- Scelte dell'utente (valgono per i quattro pianeti rifatti dopo Robigo): tono minaccioso, inquietante, maestoso, ma anche buffo e strano; solo piccoli tocchi al movimento; rifare anche le creature speciali.
-- `src/src_nivalis.js` (marcatori `NV`), stessa tecnica di Robigo. Id invariati: `brinalide`=Strige di pietra, `nevischio`=Sole spento, `zannagelo`=Leone della soglia, `guglia`=Regina assisa, `aurelia`=Vittoria senza volto.
-- Regola del disegno: statue rotte, i pezzi NON si toccano e li tiene insieme una luce viola nelle fessure; pietra scura (`NVC`, su strada chiara le tinte medie diventano bianche), neve in alto, occhi rosa.
-- `ENEMY.wy` = quota del segnale rosso di pericolo sopra i nemici alti (prima finiva sul volto). I colpi che partono da più di 1 m scendono da soli (`esStep`).
-- `fePart` con sole parti luminose fa un disegno solo. Test: `ense.py` (da vicino), `enrun.py` (in gioco, draw call), `bxp.py` (schede del bestiario).
+- `src/src_nivalis.js` (marcatori `NV`, palette `CRC`, cristallo `crP`), dalla 7.8.0. Approvate dall'utente: `brinalide`=Cristallo errante, `nevischio`=Nube di schegge, `zannagelo`=Granchio dei ghiacciai, `guglia`=Stalagmite viva, `aurelia`=Medusa di ghiaccio.
+- Blu pieno alla base, punta quasi bianca, nucleo rosa acceso. Mai ottaedri né bipiramidi, che restano fuori dalla famiglia di Candore.
+- `ENEMY.wy` = quota del segnale rosso di pericolo sopra i nemici alti. I colpi che partono da più di 1 m scendono da soli (`esStep`).
+- `fePart` con sole parti luminose fa un disegno solo. Test: `ense.py` (da vicino), `enrun.py` (in gioco, draw call), `bxp.py` (schede del bestiario, con `REPO=/home/claude/dev`).
 
-### Robigo · mostri non boss = insetti di rottami
+### Robigo · creature del deserto
 
-- Scelte dell'utente: tutti insetti, metà animale e metà macchina (sagoma animale, pezzi riconoscibili), minacciosi, solo piccoli tocchi al movimento. NIENTE droni a 4 eliche.
-- Sorgente `src/src_ferrox.js` (marcatori `FE`). Id invariati per i salvataggi: `ferrocola`=Ronzone (vespa, trapano come pungiglione), `limaglia`=Mosca Limaglia (ali = mezze lame di sega), `trivellone`=Scarabeo Frantoio (cofani che si aprono, corno-cannone, rullo in bocca, zampe in due tripodi), `sentinella`=Mantide Vedetta (tubi, falci seghettate, ali con occhi dipinti), `zavorra`=Falena Fornace (caldaia, collare di punte, uova di brace; `my:-.42` = il colpo parte dalla pancia).
-- Tecnica: ogni parte mobile è UNA geometria a colori per vertice (`fePart(r,id,...)`, creata una volta e condivisa) + un'eventuale figlia luminosa (`FE.gm`). Il materiale di `feMat` fa lampeggiare tutto il corpo quando è colpito. `FENS` = parti piccole che non proiettano ombra. Lamiere ritagliate con `fePlate(punti, spessore)`.
-- Animazioni: `feHit` = sussulto quando è colpito, `feChg` = carica (scarabeo apre i cofani, mantide spalanca le ali, falena mostra la pancia), `e.rc.x` = contraccolpo.
-- `SPEC[id].mv(e,dt,vz)` = velocità della specie con media INVARIATA (non cambia la difficoltà): la vespa a 15 m si impenna 0,42 s e poi scatta, la mosca pulsa, lo scarabeo va a passi, la falena a battiti.
+- `src/src_ferrox.js` (marcatori `FE`, palette `FED`), dalla 7.8.0. Approvate dall'utente: `ferrocola`=Scarabeo delle dune, `limaglia`=Locusta, `trivellone`=Scarabeo macigno (le due metà della roccia si alzano in carica), `sentinella`=Scorpione sepolto (spara con la coda), `zavorra`=Formicaleone (palla di sabbia rovente dall'alto).
+- Tecnica: ogni parte mobile è UNA geometria a colori per vertice (`fePart(r,id,...)`, creata una volta e condivisa) + un'eventuale figlia luminosa (`FE.gm`). Il materiale di `feMat` fa lampeggiare tutto il corpo quando è colpito. `FENS` = parti piccole che non proiettano ombra. Lastre ritagliate con `fePlate(punti, spessore)`.
+- Animazioni: `feHit` = sussulto quando è colpito, `feChg` = carica (il macigno si apre, la coda si tende, il formicaleone si inclina), `e.rc.x` = contraccolpo.
+- `SPEC[id].mv(e,dt,vz)` = velocità della specie con media INVARIATA (non cambia la difficoltà): lo scarabeo delle dune a 15 m si impenna 0,42 s e poi scatta, la locusta pulsa, il macigno va a passi, il formicaleone a battiti.
 - Colori (`FEC`): le ruggini devono essere poco sature (`0x5a3420`, `0x8a5230`): 0x6e2611 e 0x8a3a1a illuminate finiscono sul ROSSO della palette, 0x0a6f88 sul ciano del rover; grigi chiari o lucidi sul rosa. Rossi solo gli occhi.
 - Test: `python3 tools/rev/enshot.py out.jpg 0` = ritratti dei cinque ruoli in quattro pose; `__cg.enPose(o,n,dt)`, `__cg.lastE()`, `__cg.killAll()`, `window.__cam`; `window.__still=1;window.__nosp=1` = il rover non si muove e non arrivano ondate.
 
 ## Inseguimenti
 
 - Scelte dell'utente: solo le creature degli inseguimenti (guardiani e boss delle arene restano com'erano); mosse col corpo, che ti seguono e che trasformano la strada; NIENTE mossa speciale a metà vita; colpito solo lo SCAFO del rover (cingoli e armi laterali no); collisione precisa solo negli inseguimenti.
-- `FOM[pianeta][0..2]` in `src/src_foes.js`: Falciatrice = rullata, taglio, denti; Cervo = carica diagonale, pioggia di corna, galoppo di ghiaccio; Scolopendra = trenata a serpentina, arco (varco sotto la pancia), uova (si rompono a colpi); Salamandra = balzo, fiammata che insegue, colata di lava; Manta = volo radente, marea con varco, ombra sotto la strada. Il vecchio attacco comune (colpo su mezza strada + ventaglio) non c'è più.
+- `FOM[pianeta][0..2]` in `src/src_foes.js`: Falciatrice = rullata, taglio, denti; Rosone = carica diagonale, pioggia di petali, fioritura; Scolopendra = trenata a serpentina, arco (varco sotto la pancia), uova (si rompono a colpi); Salamandra = balzo, fiammata che insegue, colata di lava; Manta = volo radente, marea con varco, ombra sotto la strada. Il vecchio attacco comune (colpo su mezza strada + ventaglio) non c'è più.
+- **Rosone (Manes, 7.8.0, disegno approvato dall'utente, nome proposto da Claude).** Ruota di dodici schegge attorno a un nucleo acceso. In corsa rotola (`r.wh`); per le mosse 1 e 2 si gira verso il rover e si apre a fiore (`e.op`, `r.fc`), le schegge lanciate spariscono e ricrescono (`h.sc`). Mosse, tempi, danni e collisioni sono quelli del vecchio Cervo di Vetro.
 - `foBag`: sacchetto mescolato, tutte e tre prima di ripetere. Una mossa è `(e,dt)=>true quando finisce`; `foPh(e,n)` cambia fase, `e.mt` tempo nella fase, `e.fv` verso, `e.jy` quota, `e.rep` ripetizioni (0/1/2 con `cycle`), `foAim` mira che segue solo nel primo 42% dell'avviso e poi si ferma.
 - COLLISIONE: `RVX` .42 x `RVZ` .46 = scafo misurato sul modello. Disegno e colpo usano la stessa forma: `fzRect`/`fzBand`/`fzDisc` (disegno a fotogramma, 4 InstancedMesh in tutto, spente da `fzHide`) e `fzOver`/`fzOverD`. Un colpo per passaggio (`e.hd`). Ostacoli con `px:1` (`w`,`hz` = mezze misure vere; `tick` = danno ripetuto della lava). Se si cambia la forma di una creatura, cambiare la stessa misura in entrambi.
 - `e.z` può arrivare a 15: le creature passano dietro la camera e tornano (limite di eliminazione 40 solo per `fo`+`mid`). La Manta immersa ha `e.inv`.
@@ -96,6 +96,7 @@
 
 ## Proiettili e stati sul rover
 
+- I colpi comuni sono un pezzo di chi li lancia (`ESB` in `src_read.js`): sasso, pungiglione e palla di sabbia su Robigo; cristalli e ghiaccioli su Manes; scudo di ossidiana, lapillo, goccia e masso di magma su Favilla; perla d'inchiostro, aculeo, bolla d'inchiostro e piccola medusa su Augura. Traiettorie, danni ed effetti non sono cambiati nella 7.8.0.
 - Struttura di un proiettile: `mk` (modello con primitive GEO, parti luminose `GLE` più tenui di GL perché il bagliore non diventi una macchia, alone morbido `esHalo(...)` in `userData.h`, anello scuro `esRim` sui colpi tondi), `init`, `mv` (traiettoria), `an` (animazione), `tr` (scia, dimezzata senza effetti visivi), `fire`, `hit(s,ok)` o `land(s,hit)` per le parabole (`esLob`: punto d'arrivo nel riferimento del rover, `esLand()` un po' avanti in corsa così la pozza scorre verso il rover). `sc` scala, `hw`/`hy` area d'impatto, `ex` esplosivo, `rg` cerchi di pericolo propri. Il cerchio rosso a terra resta per tutti (sul punto d'arrivo per le parabole, sul bordo per le zone).
 - Zone a terra (`ZN`/`EZ`/`esZone`): lava, acido, cenere, vuoto; scorrono col terreno, rinnovano lo stato e fanno danno nel tempo finché il rover è dentro. Coda di azioni `EQ`/`esQ` (raffiche), laser `ELZ`. `esClear()` e `stReset()` in `clearWorld`.
 - `stApply` rinnova un effetto già presente. Possono coesistere due stati, il terzo sostituisce il più vecchio. `stTick` gestisce sterzo lento, danno nel tempo, rallentamento dell’arma e riduzione della vista. La vista è limitata per un massimo di 1,5 s. Sui primi due pianeti gli stati durano al massimo 3 s per applicazione.

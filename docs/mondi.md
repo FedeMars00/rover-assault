@@ -1,5 +1,22 @@
 # Pianeti, zone e strada
 
+## Temi dei mondi
+
+Decisione dell'utente (dicembre 2026): mondi semplici, riconoscibili a colpo d'occhio. Il dettaglio serve al centro, dove si gioca. Ha la precedenza sulle note più vecchie di questa scheda.
+
+| Pianeta | Tema | Modelli ai bordi (`tools/blender/mondi_scene.py`) |
+|---|---|---|
+| Robigo | deserto e roccia, solo natura | `r_mesa`, `r_spire`, `r_arco`, `r_lame`, `r_massi`, `r_muro` |
+| Manes | ghiacciai, monti di ghiaccio, crepacci | `m_monte`, `m_arco`, `m_crepa`, `glacier`, `seracs`, `shards` |
+| Persona | giungla, invariata | |
+| Favilla | mondo crepato, vulcani, magma, lapilli, più semplice | `f_vulcano`, `f_faglia`, `f_canne`, `f_lapilli`, `f_muro`, `falls` |
+| Augura | oceano, invariato | |
+
+- Zone di Robigo rinominate nella 7.8.0: Dune rosse, Canyon rosso, Valle delle lame, Tempesta di sabbia, Gola sepolta (ponti di roccia), Ossa del gigante (costole d'osso sopra la strada). Nomi proposti da Claude.
+- Anche ponti, sbarre delle gallerie, pilastri dell'arena di Robigo e oggetti che cadono sono di roccia, ghiaccio o basalto.
+- `r_muro` e `f_muro` usano il profilo `CLN`, che non sporge mai: una faccia rivolta in giù verso la strada diventa quasi nera.
+- I modelli con costruzioni e macchine (`r_pump`, `m_city`, `f_lamps` e simili) restano nei sorgenti ma nessuna scena li usa.
+
 ## Augura
 
 Conservare la lingua di sabbia scura, il mare lilla ai lati e l'orizzonte libero. Escludere isole, scogli, guglie, archi in pietra, fontane di luce, barca e pilastri d'arena. Le vecchie scene `a_*` non sono attive.
@@ -16,7 +33,7 @@ Conservare la lingua di sabbia scura, il mare lilla ai lati e l'orizzonte libero
 
 - `src/src_sky.js` (blocco `SK`): `SKD` (per pianeta: aria all'orizzonte `h` = colore della nebbia, sfumatura `g`, sagome `a`/`b`, luci `e`, pianeta `n`), `skyBuild(i)`. UNA mesh ferma (sfumatura, sagome, stelle a quattro punte) più un pianeta vero (`stPlanet`): 3 draw call, le stesse di prima (tolti `skyOrb` e l'anello, che restano in memoria per la tempesta).
 - Il pianeta in cielo è SEMPRE il prossimo della corsa: Manes da Robigo, Persona da Manes, Favilla da Persona, Augura da Favilla; da Augura si vede Favilla, da dove si arriva.
-- All'orizzonte ciò che il pianeta faceva: Robigo cava a gradoni, ruota d'escavatore e ciminiere; Manes creste di ghiaccio, cupola, due figure a capo chino; Persona chiome e un albero-volto; Favilla vulcano spaccato e torri di raffreddamento; Augura mare di essenza, una schiena ad archi, isole sospese (nessuna civiltà).
+- All'orizzonte ciò che il pianeta faceva: Robigo mesa e pinnacoli; Manes solo creste di ghiaccio; Persona chiome e un albero-volto; Favilla due vulcani con le colate e coni bassi; Augura mare di essenza, una schiena ad archi, isole sospese (nessuna civiltà).
 - In mezzo, dove nascono i nemici, l'orizzonte resta basso (`vl`). Il cielo non è mai più chiaro né più mosso della strada.
 - Numen (`SKYE`) si vede su tutti e cinque i pianeti, sempre più grande; su Augura sta nel punto dei filamenti (ora lilla, al massimo 9) e sparisce quando Numen scende.
 - Argini calmati: una tinta in luce e una in ombra, niente macchie né strisce. Neve di Manes più azzurra, così la strada e i nemici chiari si staccano; mai verso il ciano (è del giocatore).
@@ -26,27 +43,16 @@ Conservare la lingua di sabbia scura, il mare lilla ai lati e l'orizzonte libero
   - particelle d'ambiente meno della metà, luminose e senza bordo; niente linee di velocità ai lati nel tratto normale; felci larghe e rade; mare di Augura senza creste accese; suolo ai lati di Favilla più chiaro della strada;
   - CORRETTO: un oggetto appena nato in fondo (`edPut`) per un fotogramma compariva in mezzo alla strada (matrice ancora vuota). Prova: `tools/rev/bordo_strada.py`, deve dare tutti zeri.
 
-- **7.2.4, canyon di Robigo sfoltito (richiesta utente):** pareti `r_cliff*` in roccia color terra a fasce uguali e UNA cosa ciascuna (galleria con lampada, vena d'essenza, ascensore), strutture in ferro scuro; scene da un lato solo con pause aperte. `python3 tools/blender/mondi.py r_cliff r_cliffb r_cliffc`.
-
 ## Luoghi e bordi
 
 - Prima: gli stessi modelli sparsi a caso su un anello di 170 m, quattro zone su sei quasi uguali. Ora ogni zona è UN luogo (`EDZ` in `src/src_edge.js`, blocco `ED`), fatto di scene che passano una volta, con aria tra l'una e l'altra.
 - **Regista** (`ED`): `edNext` pesca la scena da un mazzo mescolato, scambia i lati, aggiunge il riempitivo solo dove non copre un protagonista (`EDV` 8 m liberi davanti). Ogni due mazzi una scena ospite di un'altra zona del pianeta, solo se le geometrie sono già pronte. Livelli con `L.st=1`: dietro la camera l'oggetto si butta (`edDrop`). Sull'anello restano solo terreno e orizzonte (`r`).
 - Scena = `'lunghezza modello>distanza modello<distanza'` (> lato principale, < altro lato, `lk` = lati fissi). Posa di ogni modello in `EDM` (x, scala, quanto si gira verso chi arriva, metà lunghezza, quota, ondeggio, mezzo giro).
-- Modelli a nastro, da ripetere al passo giusto: `r_cliff/b/c` 17, `r_pipe` 18, `r_rope` e `f_line` 24, `f_canal` 16, `f_lamps` 17,6.
-- **Modelli nuovi** (42, idee di Claude, `tools/blender/mondi_scene.py`):
-  - Robigo: condotta che perde, ruota sepolta, tre pareti del canyon (galleria, vena, ascensore), teleferica, campo dei caschi, fermata con l'orologio, siviera, locomotiva, nido dei batteri coi fari.
-  - Manes: processione con le lanterne, faro, cena congelata, albero sotto la campana di vetro, scaffali dei ricordi, pescatore nella barca, campanile.
-  - Persona: palo dei volti, albero che fa le maschere, villaggio sospeso, campi a gradoni, fiore-casa, case sulle ninfee, tamburi.
-  - Favilla: viale dei lampioni (uno acceso), acquedotto di lava, reattore, campo degli specchi, torre del sole, altalena, ciminiere col fumo di pietra, linea elettrica.
-
-- Favilla: le costruzioni usano i viola freddi di `GHOSTPAL` (`PYB.om`, marcatore 0.25) contro il suolo caldo, altrimenti sparivano nel buio. Augura: tolti gli ultimi rossi e verdi (rilievo del bivio, mare capovolto, stelle cadute).
+- Modelli a nastro, da ripetere al passo giusto: `r_muro` e `f_muro` 17.
+- Favilla: il basalto usa i viola freddi di `GHOSTPAL` (`PYB.om`, marcatore 0.25) contro il suolo caldo, altrimenti sparisce nel buio. Augura: tolti gli ultimi rossi e verdi (rilievo del bivio, mare capovolto, stelle cadute).
 - Costo: circa un quarto di triangoli in meno in scena, draw call 77-88 (prima 83-97). `game.js` +186 KB compressi. Geometrie delle zone della corsa pronte prima di partire (`edWarm`).
 - Prove: `PL=0..4 Z=0,1.. N=4 python3 tools/rev/luoghi.py out.jpg`; ritratti `python3 tools/rev/modelli.py out.jpg nome,nome`.
-- **Robigo estraeva:** `r_bagger` escavatore (la ruota gira), `r_pump` pompa (il bilanciere dondola), `r_still` distilleria con la fiaccola accesa, `r_homes` case dei minatori (una finestra accesa), `r_cart` vagoncini di cristalli. Sostituiscono `pipe`, `crane`, `shed`, `tanks`.
-- **Manes conservava:** `m_folk` abitanti gelati a metà gesto, `m_niche` parete delle nicchie, `m_city` quartiere nel ghiaccio, `m_vault` archivio dei ricordi (anello di tavolette che gira). Sostituiscono `cols`, `henge`.
 - **Persona faceva crescere:** `p_house` case-albero, `p_glass` serra sfondata, `p_masks` volti di legno, `p_gourd` ultimo raccolto. Alberi, muro e radure ridotti; rispettano le radure dei santuari.
-- **Favilla bruciava:** `f_cooler` torri di raffreddamento, `f_turbine` turbina che gira ancora, `f_ash` paese sepolto, `f_pylon` tralicci. Tolte le costole di drago (`bones`: Deriva non è più un drago).
 - Fabbrica: `tools/blender/mondi.py` (attrezzi) + `mondi_modelli.py` (i modelli) -> `src/src_worlds.js` (blocco `WM`, 289 KB: valori a differenze in 1-2 byte). `python3 tools/blender/mondi.py r_pump` rifà solo quello (gli altri da `mondi.json`). Colori: gli stessi dei bordi vecchi, già tarati sulla tavolozza (massimo 16 per pianeta). Fogli aperti (`drift`) devono guardare in su.
 - Gioco: `wmLay(nome,wmIts(n,[x min,x max,scala min,max,rotazione]),materiale,materiale luminoso)`; pezzo mobile = gruppo `mov` + perno in `WMV`, una matrice per livello (`wmMove`, `L.mv` in `bdMat`).
 - Costo: 1-3 mila triangoli l'uno, scena +10%, draw call in corsa 154-188 (prima 127-177). Prove: `PL=0..4 python3 tools/rev/paesi.py out.jpg` (zone), con `M=r_pump,...` ritratti isolati.

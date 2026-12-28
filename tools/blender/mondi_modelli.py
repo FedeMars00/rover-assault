@@ -1,3 +1,4 @@
+import math
 # ---------------------------------------------------------------- ROBIGO: estraeva l'essenza, le fabbriche girano ancora senza nessuno
 def r_bagger(k):
     """escavatore a ruota: la ruota gira ancora a vuoto (gruppo 'mov', perno in PIV)"""
@@ -511,11 +512,17 @@ def h_trofei(k):
     lean(n0,'X',0,(0,cy,0))
     for i in range(10):a=i*2*pi/10;d=Vector((C(a),S(a),0));o=Vector((0,cy,.3));k.beam('ice',o+d*.86,o+d*.5+Vector((0,0,.08)),.17,.1);k.beam('ice',o+d*.52+Vector((0,0,.08)),o+d*.34+Vector((0,0,.1)),.09,.06)
     for a in(.5,2.64):k.box('iron',.3,.3,.5,C(a)*1.1,cy+S(a)*1.1,-.05,.03)
-    # Candore: lastre di vetro chiaro
-    k.on('t1');base()
-    for x,z,h,w,a,b in((0,0,2.3,.34,.04,0),(-.42,.12,1.7,.27,.24,.1),(.45,.08,1.85,.28,-.22,.05),(-.75,-.05,1.15,.2,.45,0),(.78,.05,1.2,.21,-.45,0),(.2,.32,1.1,.2,-.08,.3),(-.2,-.3,1.9,.24,.1,-.15)):
-        n0=len(k.parts);k.loft('ice',[(0,0,0,w*.8,w*.45),(h*.72,0,0,w,w*.55),(h,.05,0,.02,.02)],5,sub=1);k.loft('iceD',[(h*.1,0,.03,w*.4,w*.45),(h*.66,0,.03,w*.45,w*.56)],4,sub=1);lean(n0,'Z',a,(x,.15,z))
-    k.ball('glowY',.16,.16,.16,0,.55,.42,7,5)
+    # Candore (7.8.0): dodecaedro di luce indurita, con la corona di cinque punte d'oro
+    k.on('t1');base();p=(1+5**.5)/2;n0=len(k.parts);bm=bmesh.new();N=[Vector((0,s*p,t)).normalized() for s in(-1,1) for t in(-1,1)]+[Vector((s,0,t*p)).normalized() for s in(-1,1) for t in(-1,1)]+[Vector((s*p,t,0)).normalized() for s in(-1,1) for t in(-1,1)]
+    V=[Vector((a,b,c)) for a in(-1,1) for b in(-1,1) for c in(-1,1)]+[Vector(v) for s in(-1,1) for t in(-1,1) for v in((0,s/p,t*p),(s/p,t*p,0),(s*p,0,t/p))];V=[v.normalized() for v in V]
+    for q,(R,sc,m) in enumerate(((.9,1,'iceD'),(.96,.8,'ice'))):
+        for d in N:
+            d=Vector((d.x,d.z,d.y)) if 0 else d;F=sorted(V,key=lambda v:-v.dot(d))[:5];c=sum(F,Vector())/5;u=(F[0]-c).normalized();w=d.cross(u);F.sort(key=lambda v:math.atan2((v-c).dot(w),(v-c).dot(u)))
+            bm=bmesh.new();bm.faces.new([bm.verts.new((c+(v-c)*sc)*R) for v in F]);bm.normal_update()
+            if bm.faces[:][0].normal.dot(d)<0:bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
+            k.add(bm,m,9)
+    lean(n0,'X',.2,(0,1.1,0));k.ball('glowY',.2,.2,.2,0,1.1,0,7,5)
+    for i in range(5):a=i*2*pi/5+pi/2;k.beam('gold',Vector((C(a)*.34,1.98,S(a)*.34)),Vector((C(a)*.5,2.5,S(a)*.5)),.12,.03)
     # Dilago: massa verde che ha inghiottito una ruota
     k.on('t2');base()
     for x,y,z,r in((0,.8,0,.82),(-.6,.55,.1,.5),(.62,.6,.05,.52),(.15,1.45,-.05,.5),(-.3,1.25,.15,.42)):k.ball('gree' if r>.45 else 'greeD',r,r*.85,r*.75,x,y,z,9,6)

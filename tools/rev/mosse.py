@@ -1,5 +1,5 @@
 # mosse di un boss fotogramma per fotogramma, con le particelle vere: l'orologio della pagina e' comandato da qui (requestAnimationFrame e performance.now finti).
-# python3 mosse.py out.jpg mossa tempi [colonne]   PL=pianeta; mossa = chiave di bsPick, firma (colpo unico), idle, morte, furia; PH=2 seconda meta', X=corsia del rover, ZN=zona, CROP=x0,y0,x1,y1
+# python3 mosse.py out.jpg mossa tempi [colonne]   PL=pianeta; mossa = chiave di bsPick, firma (colpo unico), idle, entrata, morte, furia; PH=2 seconda meta', X=corsia del rover, ZN=zona, CROP=x0,y0,x1,y1
 import asyncio,sys,os
 os.environ['INIT']="{let T=0,q=[];window.__man=0;const rR=window.requestAnimationFrame.bind(window),rN=performance.now.bind(performance);window.requestAnimationFrame=f=>window.__man?(q.push(f),1):rR(t=>{if(window.__man){q.push(f)}else f(t)});performance.now=()=>window.__man?T:rN();window.__tick=(n,ms)=>{if(!T)T=rN();for(let i=0;i<n;i++){T+=ms;const a=q;q=[];for(const f of a)f(T)}};window.__hold=()=>{T=rN();window.__man=1}}"
 sys.path.insert(0,'/home/claude/tools')
@@ -9,12 +9,15 @@ out,mv=sys.argv[1],sys.argv[2];TS=[float(x) for x in sys.argv[3].split(',')];C=i
 async def main():
   async with async_playwright() as p:
     b,pg=await page_ctx(p,390,693);er=[];pg.on('pageerror',lambda e:er.append(str(e)[:400]));pg.on('console',lambda m:'ERROR' in m.text and er.append(m.text[:400]));ev=lambda s,a=None:pg.evaluate(s,a);await pg.wait_for_timeout(700);S=[]
-    await ev("()=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0;__cg.lang('it');window.__noev=1;window.__god=1;__cg.setPl(PLN);__cg.rgStart();__cg.rgPlayNow();__cg.jump('arena')}".replace('PLN',str(PL)));await pg.wait_for_timeout(1500)
-    await ev("()=>__cg.bossNow()");await ev("()=>{let n=0;while(n++<4000){__cg.sim(1/60);__cg.vsSkip();const q=__cg.bsL();if(q&&!q.iq&&q.st!=='enter')break}}");await pg.wait_for_timeout(500);await ev("()=>window.__hold()");await pg.wait_for_timeout(300)
+    await ev("()=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0;__cg.lang('it');window.__noev=1;window.__god=1;__cg.setPl(PLN);__cg.rgStart();__cg.rgPlayNow();__cg.jump('arena');document.getElementById('toasts').style.display='none'}".replace('PLN',str(PL)));await pg.wait_for_timeout(1500)
+    if mv=='entrata':
+      await ev("()=>window.__hold()");await ev("()=>{let n=0;while(n++<900){__tick(1,17);const q=__cg.bsL();if(q&&q.iq)break}}")
+    else:
+      await ev("()=>__cg.bossNow()");await ev("()=>{let n=0;while(n++<4000){__cg.sim(1/60);__cg.vsSkip();const q=__cg.bsL();if(q&&!q.iq&&q.st!=='enter')break}}");await pg.wait_for_timeout(500);await ev("()=>window.__hold()");await pg.wait_for_timeout(300)
     if PH==2 and mv not in('firma','furia'):await ev("()=>{__cg.bossHp(.45);for(let i=0;i<30;i++)__tick(1,33);let n=0;while(__cg.bsL().st==='firma'&&n++<900)__cg.sim(1/60)}")
     if mv=='firma':await ev("()=>{__cg.bossHp(.49);let n=0;while(n++<900){__tick(1,17);const q=__cg.bsL();if(q&&q.st==='firma')break}}")
     elif mv=='furia':await ev("()=>__cg.bossHp(.49)")
-    elif mv=='idle':pass
+    elif mv in('idle','entrata'):pass
     elif mv=='morte':await ev("()=>__cg.bossKill()")
     else:await ev("a=>{let n=0;__cg.bossAtk(a);while(n++<900){__tick(1,17);const q=__cg.bsL();if(q&&q.atk===a&&q.st==='tele')break}}",mv)
     t=0

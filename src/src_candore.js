@@ -1,10 +1,10 @@
 //@@DATA
 //@@CODE
 /* ================= CANDORE, boss di Manes: le dodici lastre recitano (4.10.0, richiesta utente: animazioni del boss e degli attacchi molto migliori) =================
- Il modello e' quello della 4.2.0 (src_arena). Qui le lastre sono dodici attori con una molla ciascuno: ogni stato da' a ogni lastra un bersaglio (T posizione, R giro, spazio di r.body)
- e la molla ce la porta, quindi non ci sono mai scatti e ogni posa ha il suo rimbalzo. Il rover dentro (r.rvG) guarda sempre il giocatore.
+ Il modello e' il dodecaedro della 7.8.0 (src_arena). Qui le facce sono dodici attori con una molla ciascuno: ogni stato da' a ogni lastra un bersaglio (T posizione, R giro, spazio di r.body)
+ e la molla ce la porta, quindi non ci sono mai scatti e ogni posa ha il suo rimbalzo. Il cuore di luce (r.rvG) guarda sempre il giocatore.
  attesa = scrigno che respira; beam = due ante si aprono e una lastra specchio si mette sopra ogni corsia segnata, il raggio rimbalza li'; spin = giostra; summon = si piantano a terra;
- rain = le alte volano via dallo schermo e sono LORO a cadere; file = parete che si abbatte e fa salire le lastre in fila; firma = galleria di specchi; morte = scoppiano e resta il rover, che si spegne.
+ rain = le alte volano via dallo schermo e sono LORO a cadere; file = parete che si abbatte e fa salire le lastre in fila; firma = galleria di specchi; morte = scoppiano e resta il cuore di luce, che si spegne.
  MAI ottaedri, bipiramidi o aperture a stella (docs/boss.md). Tempi, danni e larghezze dei colpi non sono cambiati. */
 const CNP=new THREE.Vector3(),CNQ=new THREE.Quaternion(),CNQ2=new THREE.Quaternion(),CNE=new THREE.Euler(0,0,0,'YXZ'),CNM=new THREE.Matrix4(),CN1=new THREE.Vector3(1,1,1),CNSC=new THREE.Vector3(),CNY=new THREE.Vector3(0,1,0),CNF=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/2),CN={fall:null};
 const cnX=(e,x)=>(x-e.x)/1.45,cnYl=y=>y/1.45-2.6;
@@ -47,7 +47,7 @@ function cnAnim(e,dt){const b=e.bs,r=e.r,c=e.chg||0,ph2=b.ph>1,t=e.t;cnInit(r);
  else if(fm){r.pet.forEach(q=>cnShell(r,q,.5+.12*Math.sin(t*3+q.k),0));sp=1.6;li=.35;lamp=.8;oy=2.8;os=1.3}
  else{r.pl=0;r.pet.forEach(q=>{cnShell(r,q,.02,br(q));q.up=0;q.mi=null});/* ogni tanto una lastra scivola fuori e torna al suo posto con un colpo secco */r.ev-=dt;if(r.ev<=0){r.ev=rnd(.9,2.2)*(ph2?.5:1);const q=pick(r.pet),l=Math.hypot(q.P.x,q.P.z)||1;q.V.x+=q.P.x/l*5.5;q.V.z+=q.P.z/l*5.5;q.V.y+=rnd(-1,2)}}
  r.spin=damp(r.spin,sp,b.spin>0?5:3,dt);r.phi+=dt*r.spin;cnStep(r,dt);
- /* il rover dentro guarda il giocatore e si affaccia quando le ante si aprono */
+ /* il cuore guarda il giocatore e si affaccia quando le ante si aprono */
  const ya=-Math.PI/2+clamp(Math.atan2(R.x-e.x,-e.z),-.5,.5);let dy=(ya-r.rvG.rotation.y)%6.2832;if(dy>3.1416)dy-=6.2832;if(dy<-3.1416)dy+=6.2832;r.rvG.rotation.y+=dy*(1-Math.exp(-3*dt));r.rvG.position.z=damp(r.rvG.position.z,fz,5,dt);r.rvG.position.x=ph2?.03*Math.sin(t*31):0;
  const fl=ph2&&Math.sin(t*17)+Math.sin(t*41)>1.5?.5:1;r.core.scale.setScalar(Math.max(.05,lamp*fl*(1+.12*Math.sin(t*8))));r.coreH.userData.i=damp(r.coreH.userData.i,li*fl,9,dt);
  r.body.position.y=2.6+Math.sin(t*1.3)*.1;r.body.rotation.y=0;r.body.rotation.z=Math.sin(t*.7)*.03;r.orb.position.y=damp(r.orb.position.y,oy,5,dt);r.orb.scale.setScalar(damp(r.orb.scale.x,os,5,dt));r.orb.rotation.y-=dt*osp;r.base.rotation.y+=dt*(.35+r.spin*.12);
@@ -74,13 +74,13 @@ function cnFire(e,b,d){const r=e.r;let hit=false;const mir=r.pet.filter(q=>q.s<0
  b.lanes.forEach((x,i)=>b.q.push({t:i*.07,f:()=>{if(e.dead)return;const q=mir[i];cnW(e,q,WFA);const mx=x,my=WFA.y,mz=WFA.z;cnBeam(cx,cy,cz,mx,my,mz,.3,.5);cnBeam(mx,my,mz,x,.12,4.5,.95,.62,.02);SG.flash(mx,my,mz,0xdff6ff,1.7,.18);q.V.y+=5;q.V.z-=6;
   for(let k=0;k<11;k++){const z=lerp(mz+1.6,3.4,k/10);cnSpike(x+rnd(-.42,.42),z,rnd(.75,1.25)*(Math.abs(z)<1.3?.5:1),.1+k*.026,.75+rnd(0,.35));if(k%2)fx.smoke(x+rnd(-.5,.5),.15,z,0xdff6ff,1,.5,{vy:rnd(.6,1.6),life:.5,scroll:0})}
   SND.ax('shatter',x,-2);if(!dying&&!hit&&Math.abs(R.x-x)<BHW){hit=true;if(hurt(d.dmg,false)>0)stApply('gelo',1.4)}}}))}
-/* ---------- morte: le lastre si fermano, si crepano e saltano; il rover cade, il faro sfarfalla e si spegne ---------- */
+/* ---------- morte: le lastre si fermano, si crepano e saltano; il cuore resta sospeso, sfarfalla e si spegne ---------- */
 function cnDie(e){const r=e.r;cnInit(r);CN.fall={m:e.m,r,t:0,x:e.x,z:e.z,s:0,vy:0,b:0};for(const q of r.pet){q.w=[rnd(-9,9),rnd(-9,9),rnd(-9,9)];q.sh=rnd(.85,1.5);q.dn=0}}
 function cnFall(dt){const F=CN.fall,r=F.r,m=F.m;F.t+=dt;const t=F.t,T0=.32;if(t>3.4){cnFallEnd();return}
  if(m.parent!==scene)scene.add(m);m.visible=true;m.scale.setScalar(1);m.position.set(F.x,0,F.z);r.body.rotation.set(0,0,0);r.body.position.y=2.6;r.orb.visible=r.base.visible=t<T0;r.g.visible=true;
  if(t<T0){for(const q of r.pet){q.T.copy(q.P);q.P.x+=rnd(-.02,.02);q.P.y+=rnd(-.02,.02);cnPut(q)}r.core.scale.setScalar(1.6+rnd(-.3,.3));r.coreH.userData.i=1.2}
  else{if(!F.s){F.s=1;shake(.5);fovKick=4;fx.ring(F.x,.08,F.z,0xffffff,9,.7);fx.ring(F.x,3.6,F.z,0x9ff3ff,6,.5);SND.bx('crystalBreak',F.x,F.z);for(let k=0;k<14;k++)cnSpike(F.x+rnd(-4,4),F.z+rnd(-1,5),rnd(.6,1.5),rnd(0,.25),1.1);for(const q of r.pet){const l=Math.hypot(q.P.x,q.P.z)||1;q.V.set(q.P.x/l*rnd(3.5,7)+rnd(-1,1),rnd(2.5,7),q.P.z/l*rnd(2,5)+rnd(.5,3))}}
   for(const q of r.pet){if(q.dn)continue;q.V.y-=13*dt;q.P.addScaledVector(q.V,dt);CNQ.setFromEuler(CNE.set(q.w[0]*dt,q.w[1]*dt,q.w[2]*dt));q.Q.premultiply(CNQ);if(q.P.y<-2.35&&q.V.y<0){if(t<T0+q.sh){q.P.y=-2.35;q.V.y*=-.32;q.V.x*=.6;q.V.z*=.6;for(let j=0;j<3;j++)q.w[j]*=.45}else{q.dn=1;q.p.visible=false;const x=F.x+q.P.x*1.45,z=F.z+q.P.z*1.45;fx.debris(x,.4,z,BOSS[1].deb,9,5,.17,{scroll:0});SND.ax('shatter',x,z)}}cnPut(q)}
-  F.vy-=9*dt;let y=r.rvG.position.y+F.vy*dt;if(y<-1.62){y=-1.62;if(F.vy<-1){F.b++;shake(.16);SND.boom(F.x,F.z,.5,false);fx.smoke(F.x,.3,F.z,0xdff6ff,5,.9,{scroll:0})}F.vy*=-.3}r.rvG.position.y=y;r.rvG.rotation.z=damp(r.rvG.rotation.z,.3,3,dt);r.rvG.rotation.x=damp(r.rvG.rotation.x,.12,3,dt);
+  r.rvG.position.y=damp(r.rvG.position.y,-.55,1.2,dt)+.02*Math.sin(t*31);r.rvG.rotation.z=damp(r.rvG.rotation.z,.5,1.5,dt);
   const k=1-sat((t-1.1)/1.2),f=t>1&&Math.sin(t*23)+Math.sin(t*57)>.3?.15:1;r.core.scale.setScalar(Math.max(.02,.8*k*f));r.coreH.userData.i=.5*k*f;if(t>2.9)r.rvG.scale.setScalar(Math.max(.001,1-(t-2.9)/.45))}}
 function cnFallEnd(){const F=CN.fall;if(!F)return;CN.fall=null;if(F.m.parent===scene)scene.remove(F.m);F.m.visible=false;F.r.coreH.userData.i=0;cnReset(F.r);F.r.wasIq=null}

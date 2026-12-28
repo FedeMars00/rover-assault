@@ -39,8 +39,7 @@ Talpa meccanica della miniera. Evitare bocche a petali. Conservare anche le moss
 - Tutto in `src/src_arena.js` (`wfIms`...`wfgClear`), un InstancedMesh di rottami (`WG`) e una mesh per il vortice (`WFX.v`, strisce con `discard`).
 - `grind`: vortice dalla bocca verso il rover, rottami dai bordi che spiraleggiano dentro (`wfSuck`), ogni boccone è un rigonfiamento che scende negli anelli (`wfGulp`, `wfBulge`: gli anelli sono in catena, la scala si divide per quella del padre) e la bocca mastica (`r.chw`). Trazione, colpi e durata invariati: la testa si sporge, ma i colpi partono dal punto di prima (`bosst.py` 34 prove: media 42,6 prima, 40,1 dopo).
 - `summon`: i bocconi risalgono, si gonfia, vomita palle di rottami (`wfSpit`) che atterrano nel momento in cui nasce il rinforzo. Niente portali.
-- Morte (`wfFall`, 3,7 s): si strozza, si drizza, gli anelli saltano dal basso, crolla, sputa il rover divorato, i fari si spengono, la sabbia lo inghiotte. `killE` e `AR.chain` non coprono più il corpo con l'esplosione.
-- Colore del rover divorato: mai grigio chiaro, su Robigo diventa rosa.
+- Morte (`wfFall`, 3,7 s): si strozza, si drizza, gli anelli saltano dal basso, crolla, sputa sabbia e rottami, i fari si spengono, la sabbia lo inghiotte. `killE` e `AR.chain` non coprono più il corpo con l'esplosione.
 - TRE MOSSE RIFATTE, 4.9.0 (26 dicembre 2026, richiesta utente: concetto giusto, animazioni brutte; tempi, danni e colpi identici, prevale su ciò che precede):
   - `burrow`: si impenna, si piega ad arco e si tuffa di testa (`wfDive`, posa in `WFD`); il dorso ad anelli corre lungo la corsia come un serpente di mare (`wmMk`/`wmPose`, usato anche nell'ingresso) e alza le lastre di strada (`wtMk`/`wormTrk`); la testa esplode verso l'alto dal cratere, i denti si chiudono di scatto, si piega dalla parte opposta al rover e ricade (`wjMk`); il boss riemerge girando su sé stesso (`r.em`).
   - `file` (lame): ostacolo `lama`, disco dentato di fronte e largo quanto la corsia (prima `sega` arrivava di taglio e non si vedeva; `sega` resta nei passaggi e al guardiano). Sbuca, gira sul posto .3 s e scatta: arrivo a 1,4 s come prima (`obTick`). `lamaS` = solco rovente.
@@ -51,16 +50,18 @@ L'ingresso Il risveglio usa `WFQ`, `wfIntroStart`, `wfIntro` e `wfIntroEnd`. Par
 
 - Test: `__cg.bossAtk('grind'|'burrow'|...)`, `__cg.wm` (invulnerabile, immersione, risucchio, x del rover e del boss); script `tools/wtest.py [giro]` e `tools/wser.py out.png`.
 
+**Sottoterra (approvato dall'utente, 7.8.0).** Si vede solo un grande cumulo di sabbia che corre (`wmMk`). Dove emerge si apre un imbuto di sabbia che crolla, largo quanto il corpo vero (`wfuMk`, `wfuPose`), e il verme esplode fuori. I colpi da sotto sono getti di sabbia (`wfGey`). Larghezze e danni non sono cambiati. Nella gola non c'è più il rover.
+
 ## Candore · Manes
 
-Conservare il corpo di lastre e il faro. Evitare ottaedri, bipiramidi e aperture a stella.
+**Aspetto approvato dall'utente (7.8.0).** Geometrico, di luce, vetro e ghiaccio, sacro. Nessun rover visibile all'interno. Il corpo è un dodecaedro: dodici facce pentagonali (`cnpGeo`, `r.pet`), corona di cinque punte d'oro (`r.orb`), cuore di luce (`r.rvG`, `r.core`). Evitare ottaedri, bipiramidi e aperture a stella.
 
-- Ora: dodici lastre di vetro spesse, storte e scheggiate (`UP` alte, `LO` basse; tre forme condivise `GEO.cndO` faccia, `GEO.cndI` dentro e bordi) strette attorno a un rover col faro acceso (`r.core`), corona spezzata di schegge. Vetro blu scuro e bordi azzurri senza bagliore (`MC.cndE`): con tinte chiare spariva sulla neve. Aprendosi le lastre si scostano (`r.op`), non ruotano. Nell'ingresso si vede prima il rover, poi il vetro che gli cresce attorno.
+- Vetro blu scuro e bordi azzurri senza bagliore (`MC.cndE`): con tinte chiare spariva sulla neve. Aprendosi le facce si scostano (`r.op`), non ruotano. Nell'ingresso si vede prima la luce, poi le facce che le crescono attorno.
 - Le lastre di Candore (`cndGeo`) servono anche a pericoli e ostacoli di Manes: si costruiscono alla prima richiesta (prima il gioco si bloccava se uscivano prima del boss).
-- Tutto in `src/src_candore.js` (marcatori `CN`), modello invariato in src_arena. Idea di Claude: le dodici lastre sono attori. Ogni lastra ha una molla (`T` bersaglio, `R` giro, `P/Q/V` stato, `cnStep`) e ogni stato assegna i bersagli in `cnAnim`: `cnTo` posa diretta (0 = faccia al giocatore), `cnShell` scrigno. Per una posa nuova basta aggiungere un ramo: niente scatti. Il rover dentro è `r.rvG` e guarda sempre il giocatore; `r.body` in gioco non gira più (gira `r.phi`), nell'ingresso sì (`r.wasIq`).
-- `beam`: due ante si aprono, una lastra specchio si mette sopra ogni corsia segnata, faro -> specchio -> corsia (`cnFire`, segmenti veri `cseg`/`cnBeam`, non `SG.beam`: sulla neve l'additivo spariva), poi il ghiaccio spunta lungo la corsia (`cnSpike`, un solo InstancedMesh). `spin`: giostra di lastre in piedi. `summon`: le basse si piantano a terra, i rinforzi escono da blocchi di ghiaccio. `rain`: quattro lastre partono verso il cielo e sono quelle che cadono. `file`: parete di lastre che si abbatte, ostacolo `vetro`. Furia: scoppiano in fuori e si richiudono. Colpito forte: una lastra rincula.
+- Tutto in `src/src_candore.js` (marcatori `CN`), modello invariato in src_arena. Idea di Claude: le dodici lastre sono attori. Ogni lastra ha una molla (`T` bersaglio, `R` giro, `P/Q/V` stato, `cnStep`) e ogni stato assegna i bersagli in `cnAnim`: `cnTo` posa diretta (0 = faccia al giocatore), `cnShell` scrigno. Per una posa nuova basta aggiungere un ramo: niente scatti. Il cuore di luce è `r.rvG`; `r.body` in gioco non gira più (gira `r.phi`), nell'ingresso sì (`r.wasIq`).
+- `beam`: due ante si aprono, una lastra specchio si mette sopra ogni corsia segnata, cuore -> specchio -> corsia (`cnFire`, segmenti veri `cseg`/`cnBeam`, non `SG.beam`: sulla neve l'additivo spariva), poi il ghiaccio spunta lungo la corsia (`cnSpike`, un solo InstancedMesh). `spin`: giostra di lastre in piedi. `summon`: le basse si piantano a terra, i rinforzi escono da blocchi di ghiaccio. `rain`: quattro lastre partono verso il cielo e sono quelle che cadono. `file`: parete di lastre che si abbatte, ostacolo `vetro`. Furia: scoppiano in fuori e si richiudono. Colpito forte: una lastra rincula.
 - Cielo di vetro: la linea sottile fa il percorso un tratto alla volta, poi si accende; gli specchi ai lati stanno dove il raggio rimbalza davvero (`userData.p`).
-- Morte (`cnFall`): le lastre si crepano e saltano, il rover cade, il faro sfarfalla e si spegne. Niente fuoco nella catena di esplosioni.
+- Morte (`cnFall`): le facce si crepano e saltano, il cuore resta sospeso e si spegne piano. Niente fuoco nella catena di esplosioni.
 - Tempi, danni e larghezze invariati (`impatti.py`: .72 colpito, .88 libero). Prova: `PL=1 tools/rev/mosse.py out.jpg beam|spin|summon|rain|file|firma|furia|morte tempi`.
 
 L'ingresso Il canto del ghiaccio usa `NIQ`, `niIntroStart`, `niIntro` e `niIntroEnd`. Le dodici lastre sono animate separatamente.
@@ -112,4 +113,4 @@ Tutto in `src/src_numen.js` (blocco `NM`); i pezzi sono `n_numen` in `tools/blen
 
 ## Tracce dei rover caduti
 
-- Fameterna: si vede in fondo alla bocca quando si apre (`wfMaw`, `r.wrk`, `r.mo`). Candore: dentro il vetro, col faro acceso. Dilago: sagome scure che si travedono appena nella melma (`r.wr`), mai evidenti. Deriva: si deve appena indovinare. Numen non è un rover: c'era già.
+- Fameterna e Candore: nessuna traccia visibile (richiesta dell'utente, 7.8.0). Che fossero rover lo dice soltanto il bestiario. Dilago: sagome scure che si travedono appena nella melma (`r.wr`), mai evidenti. Deriva: si deve appena indovinare. Numen non è un rover: c'era già.

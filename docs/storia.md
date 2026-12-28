@@ -24,7 +24,7 @@ Numen è maschile in italiano. In inglese si usa «it». Cardo è il cardine del
 - I boss tornano perché l'essenza rigenera echi, ogni volta un po' diversi.
 - Le corse perse sono rover caduti: la corsa dopo si ritrova il proprio per strada (`rkMine`).
 - **Essenza**: energia neutra. Luce (santuario), buio (patto) e neutro sono modi di usarla.
-- **Numen**: una stella, non governa l'essenza: la tiene in equilibrio per istinto. Ha attirato i rover senza volerlo. Si vede in cielo su ogni pianeta, ogni volta più vicina (`SKYE`); da Persona si vede l'occhio. Le creature di Augura sono i suoi sguardi. Non parla mai: quello che si legge è narrazione. Scende per curiosita', non per odio; non decide, il conflitto parte.
+- **Numen**: una stella, non governa l'essenza: la tiene in equilibrio per istinto. Ha attirato i rover senza volerlo. Si vede in cielo su ogni pianeta, ogni volta più vicina (`SKYE`); da Persona si vede l'occhio. Le creature degli abissi di Augura risalgono attirate da chi arriva, e Numen guarda attraverso di loro. Non parla mai: quello che si legge è narrazione. Scende per curiosita', non per odio; non decide, il conflitto parte.
 - **Augura** è l'oceano lilla in cui scende l'essenza della galassia. Per la costa e il fondale vedere [Mondi](mondi.md#augura).
 - **Zarko**: viene da un altro universo e non c'entra nulla con questa storia. La sua nave, l'Astringuito, sente dove c'è un affare. Porta lui gli oggetti buffi (paperelle, ombrellini, cactus). Neutrale, caotico, istinto = vendere. Non si sa da dove venga né cosa faccia con le essenze.
 

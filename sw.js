@@ -1,7 +1,7 @@
 /* Cache per giocare offline. La riga V/CORE la riscrive build.py: V cambia a ogni versione, CORE sono i file che servono per avviare il gioco, con la stessa firma ?v= di index.html.
    La cache si riempie tutta insieme all'installazione (se manca un file l'installazione fallisce e si riprova alla visita dopo), cosi' pagina e script sono sempre della stessa versione.
    Pagina: prima la rete, senza rete la copia. Script e immagini: prima la copia. Si cancellano solo le cache di questo gioco: l'origine e' condivisa con altri siti. */
-const V='30e7ec75da04',CORE=["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./three.min.js?v=f488a0a7bd3f", "./audio.js?v=323cbd671bff", "./game.js?v=269e21c09b18", "./fonts.css?v=2c0c632936a9", "./icone.png?v=09722eb3ef"];
+const V='886c9f9314ed',CORE=["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./three.min.js?v=f488a0a7bd3f", "./audio.js?v=323cbd671bff", "./game.js?v=619a195734ec", "./fonts.css?v=2c0c632936a9", "./icone.png?v=09722eb3ef"];
 const P='rover-assault-',C=P+V,own=u=>caches.open(C).then(c=>c.match(u));
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>/\?v=/.test(u)?u:new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
