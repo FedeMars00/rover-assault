@@ -506,12 +506,13 @@ def h_trofei(k):
     def base():k.prism('ironD',[(-1.05,0),(1.05,0),(.9,.22),(-.9,.22)],1.1,0,b=.02,sub=1) if 0 else k.box('ironD',2.1,.2,1.1,0,.1,0,.04);k.box('gold',1.1,.12,.05,0,.1,.56,.01)
     def lean(n0,ax,a,p):
         for q in k.parts[n0:]:q[3].transform(Matrix.Translation(p)@Matrix.Rotation(a,4,ax))
-    # Fameterna: la bocca tritatutto
+    # Fameterna (7.10.0): la bocca di roccia con le zanne di calcare
     k.on('t0');base();cy=1.3
-    n0=len(k.parts);k.lathe('rust',[(1.0,-.45),(1.12,-.1),(1.05,.3),(.8,.38),(.68,.2),(.62,-.3)],0,0,0,12,axis='z',cap=False);k.lathe('rustD',[(1.16,-.12),(1.2,0),(1.14,.1)],0,0,0,12,axis='z',cap=False);k.disc('glowO',(0,0,-.2),(0,0,1),.68,.05,12);k.disc('glowY',(0,0,-.14),(0,0,1),.36,.05,8)
+    n0=len(k.parts);k.lathe('rock',[(.95,-.45),(1.14,-.12),(1.08,.26),(.84,.4),(.7,.2),(.62,-.3)],0,0,0,9,axis='z',cap=False);k.lathe('rockD',[(1.12,-.2),(1.2,-.08),(1.14,.06)],0,0,0,9,axis='z',cap=False);k.disc('ironD',(0,0,-.2),(0,0,1),.68,.05,9);k.disc('glowY',(0,0,-.14),(0,0,1),.3,.05,7)
     lean(n0,'X',0,(0,cy,0))
-    for i in range(10):a=i*2*pi/10;d=Vector((C(a),S(a),0));o=Vector((0,cy,.3));k.beam('ice',o+d*.86,o+d*.5+Vector((0,0,.08)),.17,.1);k.beam('ice',o+d*.52+Vector((0,0,.08)),o+d*.34+Vector((0,0,.1)),.09,.06)
-    for a in(.5,2.64):k.box('iron',.3,.3,.5,C(a)*1.1,cy+S(a)*1.1,-.05,.03)
+    for i in range(7):a=i*2*pi/7+pi/2;d=Vector((C(a),S(a),0));o=Vector((0,cy,.34));k.beam('cream',o+d*.84,o+d*.42+Vector((0,0,.12)),.3,.04)
+    for a in(.45,1.57,2.69):d=Vector((C(a),S(a),0));o=Vector((0,cy,-.05));k.beam('cream',o+d*1.08,o+d*1.46,.22,.04)
+    for a in(1.0,2.14):k.ball('glowO',.13,.12,.1,C(a)*1.0,cy+S(a)*1.0,.36,6,4)
     # Candore (7.8.0): dodecaedro di luce indurita, con la corona di cinque punte d'oro
     k.on('t1');base();p=(1+5**.5)/2;n0=len(k.parts);bm=bmesh.new();N=[Vector((0,s*p,t)).normalized() for s in(-1,1) for t in(-1,1)]+[Vector((s,0,t*p)).normalized() for s in(-1,1) for t in(-1,1)]+[Vector((s*p,t,0)).normalized() for s in(-1,1) for t in(-1,1)]
     V=[Vector((a,b,c)) for a in(-1,1) for b in(-1,1) for c in(-1,1)]+[Vector(v) for s in(-1,1) for t in(-1,1) for v in((0,s/p,t*p),(s/p,t*p,0),(s*p,0,t/p))];V=[v.normalized() for v in V]

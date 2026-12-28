@@ -1,7 +1,7 @@
 //@@DATA
 /* attacco unico di ogni boss (3.0.0): nome e consiglio mostrati la prima volta */
 const SGN=[
- {n:['Marea di ferro','Iron Tide'],t:['Un’onda di rottami copre la strada: passa dal varco.','A wave of scrap covers the road: take the gap.']},
+ {n:['Marea di pietra','Stone Tide'],t:['Un’onda di sabbia e massi copre la strada: passa dal varco.','A wave of sand and boulders covers the road: take the gap.']},
  {n:['Cielo di vetro','Glass Sky'],t:['I raggi rimbalzano tra i prismi: guarda dove la linea sottile taglia la strada.','The beams bounce between prisms: watch where the thin line cuts the road.']},
  {n:['Notte in fiore','Night in Bloom'],t:['Al buio il polline indica la via sicura: seguilo.','In the dark, the pollen marks the safe path: follow it.']},
  {n:['Sotto la strada','Beneath the Road'],t:['Le crepe si accendono prima dell’eruzione: lascia le corsie che brillano.','The cracks light up before the eruption: leave the glowing lanes.']},
@@ -11,21 +11,7 @@ const SGN=[
  b.st==='firma': il boss lascia i soliti attacchi e per 8-10 s mette in scena il suo (sgTick). Parte a meta' vita e, piu' avanti nella corsa, una seconda volta
  verso il 22%. Durante la firma il boss prende un terzo dei danni. Ogni passaggio lascia almeno una corsia libera, raggiungibile da quella di prima. */
 const SGS={sky:null,crk:[],cur:-1};
-/* marea di ferro (4.9.0, richiesta utente: era una fila di scatole): ogni corsia e' un pezzo di cavallone fatto di tre strati, disegnati insieme da obX.
-   onda = piede (cumulo che spinge, con la riga rossa), ondaR = rullo di rottami che rotola in avanti, ondaC = cresta di lamiere che si piega sopra */
-PTOB.onda=a=>{const {B,S,rr}=fhTools(41),C=[0x5a3420,0x3a1f14,0x70402a,0x2b2f36];for(let k=0;k<7;k++)B(a,C[k%4],(rr()-.5)*.9,.25+rr()*1.1,-.2+rr()*.7,.6+rr()*.7,.35+rr()*.5,.5+rr()*.6,(rr()-.5)*1.4,(rr()-.5)*1.2,(rr()-.5)*1.1);B(a,0x3a1f14,0,.55,-.45,1.66,1.5,.7,-.25,0,0);S(a,0x4a4e58,[-.7,.2,.6],[.1,1.3,.75],.13);S(a,0x4a4e58,[.75,.1,.7],[.35,1.1,.8],.11);a('cyl',0x2b2f36,-.42,.32,.78,.6,.22,.6,1.3,0,.3);a.G=1;B(a,0xff2a2a,0,.05,1.05,1.64,.06,.14);B(a,0xff6a00,.3,.72,.62,.34,.05,.05,0,0,.4);a.G=0};
-PTOB.ondaR=a=>{const {B,S,rr}=fhTools(97),C=[0x8a5230,0x70402a,0x9a6238,0x4a4e58];a('cyl6',0x3a1f14,0,0,0,1.3,1.62,1.3,0,0,Math.PI/2);for(let k=0;k<10;k++){const n=k/10*6.283,q=.72+rr()*.16;B(a,C[k%4],(rr()-.5)*.5,Math.cos(n)*q,Math.sin(n)*q,.8+rr()*.7,.14,.62+rr()*.2,n+.35,0,(rr()-.5)*.3)}
- /* pezzi che si riconoscono: ruota, ingranaggio, muso di camion, fusto, travi */a('cyl',0x2b2f36,-.4,1.05,.1,.95,.3,.95,0,0,Math.PI/2);a('cyl',0x9a6238,-.4,1.05,.1,.45,.34,.45,0,0,Math.PI/2);for(let k=0;k<8;k++){const n=k*.785;B(a,0x4a4e58,.42,-.2+Math.cos(n)*.5,1.05+Math.sin(n)*.5,.16,.2,.2,n,0,0)}a('cyl',0x4a4e58,.42,-.2,1.05,.95,.14,.95,0,0,Math.PI/2);B(a,0xb07030,.05,-1.05,-.1,1.2,.55,.75,.2,.2,.1);B(a,0x2b2f36,.05,-1.3,.1,.8,.2,.4,.2,.2,.1);a('cyl',0x8a5230,-.3,.1,-1.15,.55,.85,.55,.3,0,1.2);S(a,0x4a4e58,[-.6,.7,-.7],[.7,1.25,-.35],.13);S(a,0x4a4e58,[-.6,-.9,.7],[.55,-.6,1.1],.12);
- a.G=1;for(let k=0;k<5;k++){const n=k*1.257+.5;B(a,k%2?0xff6a00:0xffb000,(k%3-1)*.4,Math.cos(n)*.86,Math.sin(n)*.86,.36,.05,.12,n+1.57,0,0)}a.G=0};
-/* cresta: lastre che salgono e si arricciano in avanti, chiare in punta come schiuma */
-PTOB.ondaC=a=>{const {B,S,rr}=fhTools(23),C=[0x70402a,0x8a5230,0xa8703c,0xc98a4a];for(let k=0;k<4;k++){const x=(k-1.5)*.41,h=.95+((k*7)%4)*.12;let y=-.2,z=-.35;for(let j=0;j<4;j++){const an=.1+j*.52,l=[h,.6,.5,.34][j];y+=Math.cos(an)*l*.5;z+=Math.sin(an)*l*.5;B(a,C[j],x,y,z,.44-j*.05,l*1.12,.1,an,0,(rr()-.5)*.16);y+=Math.cos(an)*l*.5;z+=Math.sin(an)*l*.5}}S(a,0x4a4e58,[-.7,.2,-.1],[-.8,1.9,.6],.1);S(a,0x2b2f36,[.6,.2,-.2],[.72,1.7,.75],.11);
- a.G=1;for(let k=0;k<4;k++)B(a,k%2?0xffe23a:0xffb000,(k-1.5)*.41,1.38+((k*7)%4)*.12,.98,.3,.06,.07,0,0,.1);a.G=0};
-/* lama (4.9.0, richiesta utente: prima arrivavano di taglio e non si vedevano): disco dentato largo quanto la corsia, di fronte, mezzo affondato, gira e taglia la strada.
-   lama = disco (gira su z), lamaS = solco rovente dietro e pattino, fermi */
-PTOB.lama=a=>{const D=[Math.PI/2,0,0];a('cyl',0x2b2f36,0,0,0,1.56,.12,1.56,...D);a('cyl',0x4a4e58,0,0,.03,1.22,.12,1.22,...D);a('cyl',0x2b2f36,0,0,.06,.98,.12,.98,...D);for(let i=0;i<5;i++){const n=i*1.2566;a('box',0x6a5a50,Math.cos(n)*.33,Math.sin(n)*.33,.11,.5,.13,.06,0,0,n);a('cyl6',0xd99a1a,Math.cos(n+.63)*.36,Math.sin(n+.63)*.36,.11,.13,.08,.13,...D)}
- for(let i=0;i<14;i++){const n=i*.4488;a('tri3',i%2?0x4a4e58:0x70747e,Math.cos(n)*.83,Math.sin(n)*.83,0,.3,.36,.12,0,0,n-1.05)}a('cyl',0x5a3420,0,0,.1,.42,.16,.42,...D);
- a.G=1;for(let i=0;i<14;i++){const n=i*.4488+.13;a('box',0xffb000,Math.cos(n)*.77,Math.sin(n)*.77,.07,.05,.17,.03,0,0,n)}a('tor',0xff2a2a,0,0,.08,1.16,1.16,.9);a('cyl6',0xff2a2a,0,0,.17,.2,.06,.2,...D);a.G=0};
-PTOB.lamaS=a=>{const {B}=fhTools(5);for(const s of[-1,1]){B(a,0x6e3a1e,s*.34,.05,-.5,.3,.14,.9,0,s*.12,s*.5);B(a,0x8a4a24,s*.3,.03,-1.5,.22,.1,.8,0,-s*.1,s*.4)}a.G=1;B(a,0xffe23a,0,.03,-.35,.16,.03,.9);B(a,0xff6a00,0,.028,-1.3,.12,.03,1.1);B(a,0xff2a2a,0,.026,-2.3,.07,.03,1);B(a,0xff2a2a,0,.04,.35,1.5,.04,.08);a.G=0};
+/* i pezzi della marea (onda, ondaR, ondaC) e della macina (lama, lamaS) stanno in src_fame.js */
 /* strati extra degli ostacoli composti: chiamata da ptObUpd con dummy gia' in posa sul pezzo principale */
 const obPut=(k,n)=>{ptObMesh(k);const M=PTOM[k];if(M.n==null)M.n=0;if(M.n>=40)return;dummy.updateMatrix();for(const m of M)m.setMatrixAt(M.n,dummy.matrix);M.n++};
 function obX(o){if(o.k==='onda'){const s=o.s||1,y=dummy.position.y,w=Math.sin(o.t*3.4+o.x*.8),w2=Math.sin(o.t*6.1+o.x*1.7);/* il gonfiore corre di lato lungo l'onda */dummy.position.set(o.x,y+(1.5+.3*w)*s,o.z+.1);dummy.rotation.set(o.t*4.6+o.x*1.3,0,.08*w2);dummy.scale.set(s,s*1.12,s*1.12);obPut('ondaR');dummy.position.set(o.x,y+(2.3+.55*w)*s,o.z+.05);dummy.rotation.set(.12+.2*w,0,.05*w2);dummy.scale.set(s,s*(1.1+.12*w),s*1.15);obPut('ondaC')}
@@ -34,7 +20,7 @@ function obX(o){if(o.k==='onda'){const s=o.s||1,y=dummy.position.y,w=Math.sin(o.
 function obTick(o,dt){if(o.k==='vetro'){if(o.z<4&&Math.random()<dt*20){const s=Math.random()<.5?-1:1;FXD.add({x:o.x+s*.6,y:.12,z:o.z+.3,vx:s*rnd(1.5,4),vy:rnd(1.5,3.5),vz:rnd(1,5),g:15,life:rnd(.3,.6),s0:rnd(.06,.14),s1:0,ease:E.late,vr:9,c:CC(pick(BOSS[1].deb)),scroll:0,bounce:0,floor:.02})}o.tr=(o.tr||0)-dt;if(o.tr<=0&&o.t>.3&&o.z<1){o.tr=.13;cnSpike(o.x+rnd(-.5,.5),o.z-1.1,rnd(.25,.45),0,.35)}return}
  if(o.k==='relitto'){if(o.z<4&&Math.random()<dt*16)SG.add({x:o.x+rnd(-.7,.7),y:rnd(.2,1.6),z:o.z-.4,vx:rnd(-.4,.4),vy:rnd(0,.8),vz:-1.5,life:.5,s0:.09,s1:0,c:CC(0xb8b0ff),k:1,scroll:0});if(Math.random()<dt*7)fx.smoke(o.x+rnd(-.5,.5),.3,o.z-.6,0x0a0814,1,.6,{vy:.6,life:.6,scroll:0});return}
  if(o.k==='rovo'){if(o.z<4&&Math.random()<dt*14)dlGobs(o.x+rnd(-.6,.6),.3,o.z-.4,1,2.6,.22);if(o.z<2&&Math.random()<dt*9)dlBub(o.x+rnd(-.6,.6),.03,o.z-1,rnd(.18,.36),0,.5);return}
- if(o.k==='lama'){o.v=o.t<.3?1.2:Math.min(13.5,1.2+(o.t-.3)*42);if(o.z<3){if(Math.random()<dt*34){const s=Math.random()<.5?-1:1;FXG.add({x:o.x+rnd(-.1,.1),y:.1,z:o.z,vx:s*rnd(2,6),vy:rnd(1.5,5),vz:rnd(-7,-2),g:15,life:rnd(.2,.45),s0:.06,s1:0,str:2.4,c:CC(Math.random()<.5?0xffe23a:0xff6a00),scroll:0})}if(Math.random()<dt*9)fx.smoke(o.x,.1,o.z-.6,PL.dust,1,.5,{life:.5,scroll:0})}}}
+ if(o.k==='lama'){o.v=o.t<.3?1.2:Math.min(13.5,1.2+(o.t-.3)*42);if(o.z<3){if(Math.random()<dt*34){const s=Math.random()<.5?-1:1;FXG.add({x:o.x+rnd(-.1,.1),y:.1,z:o.z,vx:s*rnd(2,6),vy:rnd(1.5,5),vz:rnd(-7,-2),g:15,life:rnd(.2,.45),s0:.06,s1:0,str:2.4,c:CC(Math.random()<.5?0xffe0a8:0xc47a40),scroll:0})}if(Math.random()<dt*9)fx.smoke(o.x,.1,o.z-.6,PL.dust,1,.5,{life:.5,scroll:0})}}}
 /* vetro (4.10.0): le lastre di Candore che scivolano in fila; prima erano parallelepipedi bianchi */
 PTOB.vetro=a=>{cndGeo();const Y=-Math.PI/2,O=GEO.cndO,I=GEO.cndI;a(O[0],0x2a5cb8,0,1.25,0,.3,2.6,1.5,0,Y,.05);a(O[1],0x14305e,-.2,.95,-.32,.26,1.9,1.35,0,Y+.12,-.12);a(O[2],0x3f7ae0,.42,.6,.24,.22,1.25,.75,0,Y-.2,.16);for(const [x,z,s] of[[-.62,.2,.5],[.55,.3,.56],[0,.42,.44],[-.3,-.4,.6]])a('dode',0xdff6ff,x,.1,z,s,.36,s,s,s*3,0);
  a.G=1;a(I[0],0x9ff3ff,0,1.25,0,.3,2.6,1.5,0,Y,.05);a(I[1],0x6ab8f0,-.2,.95,-.32,.26,1.9,1.35,0,Y+.12,-.12);a(I[2],0xdff6ff,.42,.6,.24,.22,1.25,.75,0,Y-.2,.16);a('box',0xff2a2a,0,.05,.66,1.5,.05,.1);a.G=0};
@@ -53,13 +39,13 @@ function sgCap(e,dmg){const b=e.bs||(e.d.mid?e:null);if(!b)return dmg;const n=e.
 function sgCapTick(b,dt){b.rt=b.raw=(b.raw||0)*Math.exp(-dt/2.5);b.rt/=2.5}
 function sgTick(e,dt){const b=e.bs,pl=b.pl,d=e.d;b.ft+=dt;const t=b.ft;SGF[pl](e,b,d,t,dt);return 0}
 const SGF=[sgFerro,sgVetro,sgFiore,sgDrago,sgBuio],sgN=(b,a,c)=>b.short?a:a+c;
-/* ---------- Fameterna: marea di ferro. Muri di rottami alti tre metri da un lato all'altro del mondo, un solo varco che si sposta ---------- */
+/* ---------- Fameterna: marea di pietra. Muri di sabbia e massi alti tre metri da un lato all'altro del mondo, un solo varco che si sposta ---------- */
 function sgFerro(e,b,d,t,dt){const N=sgN(b,3,2),gap=cycle<2?1.75:1.5,fr=(t-1.1)/gap,k0=Math.floor(fr),f=fr-k0;
  /* il boss chiama ogni onda: si impenna e sbatte la testa quando nasce, si abbassa quando gli passa sopra */
  b.slm=k0>=N?damp(b.slm||0,0,5,dt):fr<0?-.3*sat((t-.5)/.5):f<.22?lerp(-.3,.3,E.inC(f/.22)):f<.62?.3*(1-(f-.22)/.4):k0<N-1?-.3*E.ioC((f-.62)/.38):0;
  b.dip=0;for(const o of PTO)if(o.k==='onda'&&o.z>e.z-6&&o.z<e.z+1.5){b.dip=1;break}
  if(t>1.1&&b.fk<N&&t>1.1+b.fk*gap){b.fk++;const s=ptSafe(b.sf,1,0,4),x0=LANES[s[0]];b.gx=x0;for(let i=0;i<5;i++)if(i!==s[0])ptOb('onda',LANES[i],-44,{v:12.5,d:d.dmg*.85,bob:i,gx:x0});for(const q of[4.9,6.5,8.1])for(const sd of[-1,1])ptOb('onda',sd*q,-44-Math.abs(q-4)*.6,{v:12.5,w:0,bob:q,s:1.15+(q-4.9)*.08,gx:x0});SND.ar('wfSurge',0);SND.ar('wfThud',0,.8);shake(.3)}
- for(const o of PTO)if(o.k==='onda'){if(Math.random()<dt*6)FXG.add({x:o.x+rnd(-.8,.8),y:rnd(2,3.2),z:o.z+.6,vx:rnd(-1,1),vy:rnd(1,4),vz:rnd(8,15),g:12,life:.6,s0:.07,s1:0,str:2,c:CC(Math.random()<.5?0xffb000:0xff6a00),scroll:0});
+ for(const o of PTO)if(o.k==='onda'){if(Math.random()<dt*6)FXG.add({x:o.x+rnd(-.8,.8),y:rnd(2,3.2),z:o.z+.6,vx:rnd(-1,1),vy:rnd(1,4),vz:rnd(8,15),g:12,life:.6,s0:.07,s1:0,str:2,c:CC(Math.random()<.5?0xffe0a8:0xe0a866),scroll:0});
   if(Math.random()<dt*5)FXD.add({x:o.x+rnd(-.7,.7),y:rnd(1.4,2.8),z:o.z+.9,vx:rnd(-1,1),vy:rnd(1,5),vz:rnd(13,17),g:18,life:.8,s0:rnd(.1,.24),s1:0,ease:E.late,vr:rnd(-14,14),c:CC(pick(WFM)),scroll:0,bounce:1,floor:.05,sq:[1,rnd(.4,1),rnd(.8,1.5)]});
   if(Math.random()<dt*7)fx.smoke(o.x+rnd(-.6,.6),.12,o.z+rnd(1,1.6),PL.dust,1,.5,{vz:13,vy:rnd(.3,1),life:.45,scroll:0});if(Math.random()<dt*4)fx.smoke(o.x,rnd(.6,2),o.z-1.8,0x5a3420,1,1.6,{vz:7,vy:1.4,life:.9,scroll:0});
   /* aria che soffia dal varco: segna la corsia libera */if(o.bob===(o.gx===LANES[0]?1:0)&&o.z<-1&&Math.random()<dt*46)FXG.add({x:o.gx+rnd(-.5,.5),y:rnd(.08,.7),z:o.z+rnd(0,3),vx:0,vy:0,vz:rnd(19,27),life:.5,s0:.045,s1:.02,str:4,c:CC(0xffe23a),scroll:0})}

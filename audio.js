@@ -767,7 +767,7 @@ const ESX={
  lacrima(p,v){if(!ok('ela',80))return;/* Numen: goccia di luce */T({type:'sine',f:1500,f2:620,d:.09,v:.035*v,pan:p,rev:.4});T({t:.05,type:'sine',f:2300,f2:1800,d:.12,v:.012*v,pan:p,rev:.5})},
  baccello(p,v){if(!ok('eba',80))return;/* Dilago: baccello che scoppia, semi che sferragliano */T({type:'sine',f:420,f2:160,d:.08,v:.07*v,pan:p});N({d:.04,v:.06*v,q:['bandpass',1400,0,4],pan:p});grains(4,.12,{t:.03,v:.015*v,pan:p,q:['bandpass',2600,0,5]})},
  inchiostro(p,v){if(!ok('ein',90))return;/* Dilago: grumo d'inchiostro sputato dal sifone, gorgoglio */T({type:'sine',f:150,f2:80,d:.2,v:.1*v,pan:p});N({d:.25,v:.06*v,q:['bandpass',500,1400,4],pan:p});T({t:.06,type:'sine',f:300,f2:700,d:.08,v:.025*v,pan:p})},
- ferraglia(p,v){if(!ok('efe',70))return;/* Fameterna: ferraglia sputata dalla trivella */MT({f:rnd(380,520),d:.22,v:.03*v,pan:p,rat:[1,2.31,3.87]});grains(5,.12,{v:.02*v,pan:p,q:['bandpass',2800,0,4]});T({type:'sine',f:130,f2:60,d:.12,v:.08*v,pan:p})},
+ ferraglia(p,v){if(!ok('efe',70))return;/* Fameterna: pietra masticata e sputata */N({d:.08,v:.06*v,q:['bandpass',560,300,3],pan:p});grains(5,.12,{v:.02*v,pan:p,q:['bandpass',2800,0,4]});T({type:'sine',f:130,f2:60,d:.12,v:.08*v,pan:p})},
  gemma(p,v){if(!ok('egm',60))return;/* Candore: gemme a spirale, campanella di cristallo */MT({f:rnd(2100,2700),d:.35,v:.014*v,pan:p,rat:[1,2.76,5.4],rev:.4})},
  knock(p,v){T({type:'sine',f:110,f2:55,d:.18,v:.14});N({d:.18,v:.06,q:['bandpass',600,0,1.5],pan:p})},
  zone(p,v){if(!ok('ezn',500))return;N({d:.25,v:.06,q:['bandpass',1500,500,2],pan:p});T({type:'sine',f:240,f2:120,d:.15,v:.04,pan:p})},
@@ -837,12 +837,12 @@ const IDLEX={
 let BP=0;
 /* strato timbrico per ogni boss: k = evento (shot, call, charge, roar, rise, phase, die), p = pan, t = durata */
 function bossVoice(k,p,t){t=t||1;
- if(BP===0){/* Fameterna: macchina, lamiera, idraulica, trivella */
-  if(k==='shot'){MT({f:rnd(330,420),d:.3,v:.03,pan:p,rat:[1,2.31,3.87,5.12]});N({t:.04,d:.12,v:.05,q:['highpass',5000],pan:p})}
-  else if(k==='call'){T({type:'sawtooth',f:mf(50),f2:mf(57),d:.5,v:.03,q:['lowpass',1500],dst:true});T({t:.45,type:'sawtooth',f:mf(57),f2:mf(50),d:.5,v:.03,q:['lowpass',1500],dst:true})}
-  else if(k==='charge'){T({type:'sawtooth',f:60,f2:420,d:t,v:.03,a:t*.6,q:['bandpass',600,2400,4],pan:p});grains(Math.round(12*t),t,{v:.012,pan:p,q:['bandpass',3000,0,4]})}
-  else if(k==='roar'||k==='rise'){N({d:1.4,v:.12,a:.1,q:['bandpass',260,700,3],pan:p,dst:true});[0,.25,.5].forEach(o=>MT({t:o,f:rnd(200,320),d:.6,v:.03,pan:p,rat:[1,2.31,3.87]}))}
-  else if(k==='die'){[0,.3,.7,1.1].forEach(o=>MT({t:o,f:rnd(180,420),d:.9,v:.04,rat:[1,2.31,3.87,5.12],rev:.4}))}}
+ if(BP===0){/* Fameterna (7.10.0): pietra che macina e sabbia, niente lamiera */
+  if(k==='shot'){N({d:.09,v:.08,q:['bandpass',520,240,2],pan:p,dst:true});grains(5,.14,{v:.022,pan:p,q:['bandpass',2200,0,3]})}
+  else if(k==='call'){[0,.45].forEach((o,i)=>{T({t:o,type:'sine',f:i?64:52,f2:i?48:66,d:.5,v:.1});N({t:o,d:.45,v:.05,a:.1,q:['lowpass',420,220],dst:true})})}
+  else if(k==='charge'){N({d:t,v:.07,a:t*.6,q:['bandpass',180,620,2],pan:p,dst:true});grains(Math.round(16*t),t,{v:.016,pan:p,q:['bandpass',1500,0,3]})}
+  else if(k==='roar'||k==='rise'){N({d:1.4,v:.14,a:.1,q:['bandpass',240,520,2.4],pan:p,dst:true});T({type:'sine',f:58,f2:34,d:1.2,v:.14,a:.08});grains(18,1.2,{v:.02,pan:p,q:['lowpass',2400]})}
+  else if(k==='die'){[0,.3,.7,1.1].forEach(o=>{T({t:o,type:'sine',f:rnd(70,96),f2:30,d:.6,v:.16});N({t:o,d:.5,v:.09,q:['lowpass',900,160],dst:true,rev:.3})});grains(40,2.2,{v:.018,q:['bandpass',1800,0,2]})}}
  else if(BP===1){/* Candore: cristallo, campane, coro freddo */
   if(k==='shot'){MT({f:rnd(1700,2300),d:.5,v:.02,pan:p,rat:[1,2.76,5.4],rev:.5})}
   else if(k==='call'){[0,7,12,16].forEach((s,i)=>T({t:i*.06,type:'sine',f:mf(72+s),d:1.2,v:.018,a:.1,rev:.7}))}
@@ -922,18 +922,18 @@ const ARS={
  vsImpact(p){/* impatto: il mare cremisi esplode */N({d:2.6,v:.55,a:.004,q:['lowpass',2200,60],dst:true,rev:.8});T({type:'sine',f:64,f2:18,d:1.8,v:.6});T({type:'sawtooth',f:110,f2:28,d:1.2,v:.12,dst:true,q:['lowpass',900]});N({t:.02,d:.9,v:.18,q:['highpass',5000],rev:.7});tinkle(28,2.2,p,.02);[0,1,6,7].forEach(s=>T({t:.05,type:'triangle',f:mf(43+s),d:2.4,v:.035,a:.02,rev:.9}))},
  /* IL RISVEGLIO (ingresso di Fameterna, src_arena wfIntro): rombo, colpi sotto la sabbia, scavo che passa, silenzio con rintocchi, eruzione, trivella, ruggito di metallo */
  wfRumble(p,d){d=d||2;T({type:'sine',f:31,f2:40,d,v:.26,a:d*.55});N({d,v:.12,a:d*.45,q:['lowpass',110,180],dst:true});T({type:'triangle',f:46,f2:52,d,v:.05,a:d*.6,vib:[7,2]})},
- wfThud(p,k){k=k||.5;T({type:'sine',f:74,f2:26,d:.55,v:.26+.26*k});N({d:.4,v:.1+.14*k,q:['lowpass',300,70],dst:true,rev:.25});T({type:'sawtooth',f:44,f2:30,d:.3,v:.04*k,q:['lowpass',200]});if(k>.6)MT({t:.06,f:rnd(120,160),d:.7,v:.008*k,rev:.6,rat:[1,2.32,4.25]});grains(Math.round(4+k*10),.3,{v:.012+.012*k,q:['highpass',4200]})},
+ wfThud(p,k){k=k||.5;T({type:'sine',f:74,f2:26,d:.55,v:.26+.26*k});N({d:.4,v:.1+.14*k,q:['lowpass',300,70],dst:true,rev:.25});T({type:'sawtooth',f:44,f2:30,d:.3,v:.04*k,q:['lowpass',200]});grains(Math.round(4+k*10),.3,{v:.012+.012*k,q:['highpass',4200]})},
  wfSurge(p){/* la gobba parte: sabbia che si apre */N({d:1.1,v:.12,a:.25,q:['bandpass',260,900,1.2],dst:true});T({type:'sine',f:40,f2:64,d:1,v:.16,a:.3})},
- wfGrind(p,k){k=k||.4;N({d:.16,v:.06*k,a:.03,q:['bandpass',rnd(170,380),0,1.4],pan:p,dst:true});if(Math.random()<.6)N({d:.05,v:.016*k,q:['bandpass',rnd(2000,3800),0,6],pan:p});T({type:'sawtooth',f:rnd(38,52),d:.13,v:.028*k,a:.03,q:['lowpass',280],pan:p});if(Math.random()<.18*k)MT({f:rnd(300,700),d:.25,v:.006*k,pan:p,rat:[1,2.4,4.1]})},
- wfPass(p){/* passa a un soffio: risucchio, sabbia addosso, lamiera */N({d:1,v:.24,a:.3,q:['bandpass',280,1900,1.1],pan:p,dst:true});N({t:.25,d:.8,v:.14,q:['bandpass',1800,350,1.2],pan:-p});T({type:'sine',f:70,f2:28,d:.9,v:.3,a:.15});grains(22,.7,{v:.024,pan:p,q:['highpass',5000]});MT({t:.3,f:210,d:.8,v:.016,pan:p,rev:.4,rat:[1,2.32,4.25,6.63]})},
+ wfGrind(p,k){k=k||.4;N({d:.16,v:.06*k,a:.03,q:['bandpass',rnd(170,380),0,1.4],pan:p,dst:true});if(Math.random()<.6)N({d:.05,v:.016*k,q:['bandpass',rnd(2000,3800),0,6],pan:p});T({type:'sawtooth',f:rnd(38,52),d:.13,v:.028*k,a:.03,q:['lowpass',280],pan:p});if(Math.random()<.3*k)grains(3,.12,{v:.014*k,pan:p,q:['bandpass',1600,0,3]})},
+ wfPass(p){/* passa a un soffio: risucchio, sabbia addosso */N({d:1,v:.24,a:.3,q:['bandpass',280,1900,1.1],pan:p,dst:true});N({t:.25,d:.8,v:.14,q:['bandpass',1800,350,1.2],pan:-p});T({type:'sine',f:70,f2:28,d:.9,v:.3,a:.15});grains(22,.7,{v:.024,pan:p,q:['highpass',5000]})},
  wfSettle(p){/* si ferma: la sabbia scivola, poi niente */N({d:1.4,v:.035,a:.05,q:['highpass',3200]});N({d:.6,v:.1,q:['lowpass',180,60]});T({type:'sine',f:52,f2:30,d:.7,v:.12})},
- wfClank(p,i){i=i|0;/* rintocco di metallo sotto la sabbia, nel silenzio */MT({f:i?168:126,d:1.8,v:.03,rev:.95,rat:[1,2.32,4.25,6.63,8.9]});N({d:.035,v:.07,q:['bandpass',1500,0,3]});T({type:'sine',f:i?60:48,f2:32,d:.5,v:.12})},
- wfErupt(p){/* la duna esplode */N({d:2.4,v:.6,a:.004,q:['lowpass',3200,70],dst:true,rev:.6});T({type:'sine',f:60,f2:19,d:1.7,v:.62});T({type:'sawtooth',f:96,f2:28,d:1.1,v:.14,dst:true,q:['lowpass',900]});N({t:.02,d:1.6,v:.12,a:.05,q:['highpass',4500],rev:.5});tinkle(24,1.9,p,.022);for(let i=0;i<6;i++)MT({t:.25+i*.2+rnd(0,.08),f:rnd(90,230),d:.7,v:.022,pan:rnd(-.7,.7),rev:.4,rat:[1,2.32,4.25]})},
- /* le lame sbucano e prendono giri */wfSaw(p){T({type:'sawtooth',f:140,f2:760,ft:.4,d:1.1,v:.03,a:.05,q:['bandpass',900,2600,2],rev:.2});N({d:.9,v:.05,a:.1,q:['bandpass',2600,4200,3]});N({d:.14,v:.09,q:['lowpass',700,150]})},
- wfDrill(p,d){d=d||1.5;/* la trivella accelera fino a urlare */T({type:'sawtooth',f:55,f2:640,ft:d*.95,d,v:.05,a:.15,q:['lowpass',380,4200],dst:true});T({type:'sawtooth',f:83,f2:960,ft:d*.95,d,v:.022,a:.2,det:12,q:['lowpass',500,5000]});T({type:'square',f:28,f2:210,ft:d,d,v:.03,a:.1,q:['lowpass',600]});N({d,v:.07,a:d*.6,q:['bandpass',400,3200,2],dst:true})},
- wfEye(p,i){i=i|0;/* sensore che si accende: servo, clic, bip */N({d:.05,v:.035,q:['bandpass',1300,0,3]});T({type:'sine',f:320,f2:140,d:.07,v:.03});T({t:.05,type:'square',f:mf(74+i*2),d:.09,v:.016,q:['lowpass',3200]})},
- wfVent(p){/* sfiati idraulici */N({d:.7,v:.07,a:.02,q:['highpass',3800]});N({t:.12,d:.5,v:.05,q:['highpass',4500]});T({type:'sine',f:90,f2:50,d:.3,v:.08})},
- wfRoar(p){/* urlo di metallo sopra il ruggito */T({type:'sawtooth',f:190,f2:72,d:1.3,v:.07,vib:[13,22],dst:true,q:['lowpass',2600]});T({type:'sawtooth',f:283,f2:105,d:1.1,v:.035,vib:[11,18],det:-14,q:['lowpass',3200]});N({d:1.3,v:.2,a:.04,q:['bandpass',900,260,1],dst:true,rev:.5});N({t:.2,d:.9,v:.05,q:['highpass',4200]})},
+ wfClank(p,i){i=i|0;/* pietra contro pietra sotto la sabbia, nel silenzio; anche le zanne che si chiudono */N({d:.06,v:.12,q:['bandpass',620,0,4],rev:.8});N({t:.05,d:.05,v:.07,q:['bandpass',980,0,5],rev:.8});T({type:'sine',f:i?60:48,f2:32,d:.5,v:.12})},
+ wfErupt(p){/* la duna esplode */N({d:2.4,v:.6,a:.004,q:['lowpass',3200,70],dst:true,rev:.6});T({type:'sine',f:60,f2:19,d:1.7,v:.62});T({type:'sawtooth',f:96,f2:28,d:1.1,v:.14,dst:true,q:['lowpass',900]});N({t:.02,d:1.6,v:.12,a:.05,q:['highpass',4500],rev:.5});tinkle(24,1.9,p,.022);for(let i=0;i<6;i++)N({t:.25+i*.2+rnd(0,.08),d:.12,v:.07,pan:rnd(-.7,.7),rev:.4,q:['bandpass',rnd(260,620),0,3]})},
+ /* le ammoniti sbucano e prendono giri */wfSaw(p){N({d:1.1,v:.08,a:.2,q:['bandpass',240,760,2],dst:true,rev:.2});grains(22,1,{v:.02,q:['bandpass',1700,0,3]});N({d:.14,v:.09,q:['lowpass',700,150]})},
+ wfDrill(p,d){d=d||1.5;/* le zanne macinano sempre piu' in fretta */N({d,v:.12,a:d*.7,q:['bandpass',160,900,2],dst:true});T({type:'sine',f:36,f2:92,d,v:.12,a:d*.5,vib:[9,6]});let t=0,g=.2;while(t<d){N({t,d:.06,v:.05+.05*t/d,q:['bandpass',rnd(420,760),0,3],pan:p});t+=g;g=Math.max(.05,g*.86)}},
+ wfEye(p,i){i=i|0;/* occhio che si apre: scatto umido e un battito */N({d:.05,v:.05,q:['bandpass',700+i*90,0,4]});T({type:'sine',f:120+i*14,f2:62,d:.16,v:.09})},
+ wfVent(p){/* la sabbia sfiata dagli anelli */N({d:.8,v:.08,a:.05,q:['bandpass',1900,900,1]});grains(16,.7,{v:.016,q:['highpass',3600]});T({type:'sine',f:90,f2:50,d:.3,v:.08})},
+ wfRoar(p){/* urlo di gola e pietra sopra il ruggito */T({type:'sawtooth',f:120,f2:52,d:1.3,v:.06,vib:[13,16],dst:true,q:['lowpass',900]});N({d:1.3,v:.24,a:.04,q:['bandpass',620,220,1],dst:true,rev:.5});grains(26,1.1,{v:.024,q:['bandpass',1500,0,2]});N({t:.2,d:.9,v:.05,q:['highpass',4200]})},
  /* IL CANTO DEL GHIACCIO (ingresso del Serafino, src_arena niIntro): vento che cade, campanelle che salgono, coro, schegge che si incastrano in scala, corona, battito, apertura, inno */
  niFreeze(p){N({d:1,v:.09,a:.01,q:['bandpass',700,180,1.2]});T({type:'sine',f:mf(100),d:2.8,v:.006,a:.4,rev:.9});T({type:'sine',f:mf(107),d:2.6,v:.004,a:.7,rev:.9,pan:.4});MT({t:.15,f:mf(88),d:1.8,v:.013,rev:.95})},
  niCall(p,d){d=d||2.5;[76,79,81,83,86,88,91,93,95,98].forEach((m,i)=>MT({t:i*d/11,f:mf(m),d:1.3,v:.008+i*.0012,rev:.9,pan:i%2?.45:-.45,rat:[1,2.76,5.4]}));
@@ -1278,7 +1278,7 @@ function film(name,o){const F=FLM[name];if(!F||!ready||!prefs.sv||ctx.state!=='r
 function filmStop(tag,f){if(!ctx)return;const t=ctx.currentTime;f=f||.12;for(const o of FON)if(o.tag===tag){o.g.gain.cancelScheduledValues(t);if(o.at>t+.02){try{o.s.stop(t)}catch(e){}}else{o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+f);try{o.s.stop(t+f+.02)}catch(e){}}}}
 function duckM(k,d){const g=mDuck.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(k,t+.08);g.linearRampToValueAtTime(1,t+d+.5)}
 /* ritocco di volume per scena, misurato con tools/rev/film.py (forza = quanto pesa rispetto a un colpo di blaster) */
-const FVL={b0_charge:1.5,b1_charge:1.7,b1_shot:2.3,b1_call:2.1,b3_charge:1.5,b3_shot:1.1,b3_call:1.5,b4_charge:1.6,b4_shot:1.5,b4_call:1.4,a_warn:2.4,a_wfThud:0.85,a_wfGrind:1.8,a_wfSettle:1.2,a_wfDrill:1.1,a_wfEye:1.4,a_wfVent:1.3,a_wfSaw:1.4,a_niCall:1.4,a_niForm:1.9,a_niShard:1.6,a_cdClaw:1.4,a_dsSlam:0.85,a_dsPull:1.3,a_dsEye:1.2,a_vrHush:1.4,a_vrRattle:2.2,a_vrBow:1.1,a_vsLull:1.7,a_vsFall:1.1,a_vsClap:0.85,a_vsStars:1.2,a_vsCall:1.2,a_vsNext:1.8,a_vsEye:1.1,x_mantisJump:1.9,x_burrow:1.9,x_phoenixCry:1.5,x_ghostOut:1.2,x_ghostIn:1.6,x_crystalBreak:1.4,x_shatter:1.7,d_scarabeo:1.4,d_sciame:1.6,d_mantide:1.3,d_piccolo:1.4,scudo1:1.1,a_vsImpact:0.9,muore:0.9,tap:1.9,tab:1.6,sel:1.6,tick:1.6,slider:1.6,toast:1.6,bad:1.5,good:1.4,hub:1.4,ar:1.6,bx:1.8,op:1.6,card:1.7,close:1.5,pan0:1.5,pan1:1.4,bivio:1.4,fly1:1.7,santuario:1.9,pass:1.5,gate:1.5,cade:1.5,shipU:1.3,evB:.8,patto:.7,evO:1.4,evG:1.6,evH:1.6};
+const FVL={b0_charge:1.5,b1_charge:1.7,b1_shot:2.3,b1_call:2.1,b3_charge:1.5,b3_shot:1.1,b3_call:1.5,b4_charge:1.6,b4_shot:1.5,b4_call:1.4,a_warn:2.4,a_wfThud:0.85,a_wfGrind:1.8,a_wfSettle:1.2,a_wfDrill:1.1,a_wfEye:.7,a_wfVent:.9,a_wfSaw:1.4,a_niCall:1.4,a_niForm:1.9,a_niShard:1.6,a_cdClaw:1.4,a_dsSlam:0.85,a_dsPull:1.3,a_dsEye:1.2,a_vrHush:1.4,a_vrRattle:2.2,a_vrBow:1.1,a_vsLull:1.7,a_vsFall:1.1,a_vsClap:0.85,a_vsStars:1.2,a_vsCall:1.2,a_vsNext:1.8,a_vsEye:1.1,x_mantisJump:1.9,x_burrow:1.9,x_phoenixCry:1.5,x_ghostOut:1.2,x_ghostIn:1.6,x_crystalBreak:1.4,x_shatter:1.7,d_scarabeo:1.4,d_sciame:1.6,d_mantide:1.3,d_piccolo:1.4,scudo1:1.1,a_vsImpact:0.9,muore:0.9,tap:1.9,tab:1.6,sel:1.6,tick:1.6,slider:1.6,toast:1.6,bad:1.5,good:1.4,hub:1.4,ar:1.6,bx:1.8,op:1.6,card:1.7,close:1.5,pan0:1.5,pan1:1.4,bivio:1.4,fly1:1.7,santuario:1.9,pass:1.5,gate:1.5,cade:1.5,shipU:1.3,evB:.8,patto:.7,evO:1.4,evG:1.6,evH:1.6};
 const FLM={
  /* ---- interfaccia: un tocco e' uno scatto piu' un soffio, mai un bip ---- */
  tap:[[0,'tk',.5,1.1],[.012,'pf',.16,1.7]],
@@ -1364,16 +1364,16 @@ const FLM={
  e_gravita:[[0,'wR',.4,.7],[0,'sub',.4,1]],e_rifrazione:[[0,'zp',.32,1.6],[.01,'sh',.22,1.3]],e_ricochet:[[0,'zp',.32,1.9],[0,'tk',.28,1.3]],e_ombra:[[0,'br',.36,.9],[.03,'cl',.26,1]],e_lamento:[[0,'br',.44,1.4]],
  e_scheggia:[[0,'cr',.28,1.8]],e_linfa:[[0,'bb',.42,1.1],[.02,'pf',.24,1.2]],e_pungiglione:[[0,'wS',.32,1.8],[0,'tk',.22,1.5]],e_grandine:[[0,'cr',.28,1.6]],e_sporamadre:[[0,'pf',.44,.9],[.02,'cl',.18,1.3]],
  e_fuocodrago:[[0,'pf',.46,.7],[.01,'em',.4,.9]],e_frammento:[[0,'wR',.28,1.7],[.3,'tk2',.24,1.3]],e_abisso:[[0,'sub',.5,.9],[.02,'wM',.28,.7]],e_grido:[[0,'br',.44,1.6],[.02,'em',.26,1.2]],e_nota:[[0,'tk2',.38,1.4]],
- e_lacrima:[[0,'bb',.36,1.5],[.02,'sh',.2,1.3]],e_baccello:[[0,'tk2',.46,1.1],[.02,'wd',.26,1.2]],e_inchiostro:[[0,'bb',.4,.6],[.01,'pf',.38,.8]],e_ferraglia:[[0,'th',.36,1.4],[.01,'ru',.28,1.6]],e_gemma:[[0,'cr',.28,1.4],[.01,'air',.18,1.3]],e_knock:[[0,'th',.46,1]],e_zone:[[0,'wM',.32,1]],
+ e_lacrima:[[0,'bb',.36,1.5],[.02,'sh',.2,1.3]],e_baccello:[[0,'tk2',.46,1.1],[.02,'wd',.26,1.2]],e_inchiostro:[[0,'bb',.4,.6],[.01,'pf',.38,.8]],e_ferraglia:[[0,'th',.4,1.4],[.01,'gr',.3,1.6]],e_gemma:[[0,'cr',.28,1.4],[.01,'air',.18,1.3]],e_knock:[[0,'th',.46,1]],e_zone:[[0,'wM',.32,1]],
  /* ---- volo corto: stesso pianeta di un attimo prima (7.7.0) ---- */
  corto:[[0,'lk',.4,1],[.02,'hs',.28,1.1,-2],[.04,'hs',.26,1.2,2],[.06,'wR',.46,1.4],[.42,'thB',.56,1.1],[.43,'wL',.56,1.7,0,3,1],[.5,'wS',.24,1.1,-5,-2],[.58,'wS',.24,1.2,5,2],[.66,'wM',.36,1.2,4,-4],[.74,'wS',.22,1.3,-5,-1],[.84,'wS',.22,1.4,5,1],[1.03,'wR',.42,1.1],[1.2,'@',.28,.9,-2],[1.53,'thB',.42,1.2],[1.53,'wRL',.5,1.5],[1.56,'em',.4,1.1,-3],[1.6,'em',.36,1,3],[1.68,'grL',.26,1.3],[1.76,'cl',.28,1,-2,2],[1.9,'gr',.26,1.2,3]],
- /* ================= BOSS (7.7.0): ognuno una gola sua. 0 Fameterna macchina, 1 Candore vetro, 2 Dilago melma (mai animale), 3 Deriva relitto nel vento (mai drago), 4 Numen aria e coro ================= */
- b0_rise:[[0,'sub',.6,.8],[0,'wRL',.5,.8],[.1,'mc',.5,.7,-2,2],[.3,'gw',.6,.6],[.5,'ru',.4,.6,-3],[.7,'ru',.4,.65,3],[1.4,'thB',.7,.9],[1.42,'grL',.5,.8],[1.5,'hs',.36,.8,-3],[1.6,'hs',.34,.9,3]],
- b0_roar:[[0,'wR',.3,2.2],[.1,'gw',.95,.62],[.12,'sc',.5,.5],[.14,'thB',.5,1],[.16,'mc',.46,1],[.35,'ru',.42,.6,-3],[.55,'ru',.4,.7,3],[.8,'gr',.3,.9],[1,'hs',.3,.7]],
- b0_charge:[[0,'mc',.6,1.1],[0,'wRL',.46,1.3],[.2,'ru',.3,1,-2],[.5,'ru',.36,1.3,2],[.65,'gr',.3,1.2]],
- b0_shot:[[0,'th',.5,1.1],[.01,'ru',.32,1.5],[.02,'wM',.36,1]],
- b0_call:[[0,'gw',.6,.75],[.08,'ru',.34,.8,-2],[.45,'gw',.5,.95],[.5,'mc',.3,1.2]],
- b0_die:[[0,'thB',.95,.9],[.02,'gw',.9,.55,0,0,.3],[.05,'sc',.5,.55,0,0,.25],[.1,'mc',.5,1.2,0,0,.4],[.2,'grL',.5,.9,-3],[.45,'ru',.44,.6,3],[.7,'thB',.6,1,-2],[.9,'ru',.4,.5,-3],[1.15,'thB',.55,.85,2],[1.2,'grL',.5,.8],[1.5,'hs',.34,.7],[1.9,'ru',.3,.45],[2.3,'th',.5,.7],[2.34,'gr',.34,.8],[2.6,'hs',.26,.55],[2.9,'gr',.2,.8]],
+ /* ================= BOSS (7.7.0): ognuno una gola sua. 0 Fameterna pietra e sabbia (7.10.0, niente macchina), 1 Candore vetro, 2 Dilago melma (mai animale), 3 Deriva relitto nel vento (mai drago), 4 Numen aria e coro ================= */
+ b0_rise:[[0,'sub',.6,.8],[0,'wRL',.5,.8],[.1,'grL',.5,.6,-2,2],[.3,'gw',.6,.6],[.5,'gr',.44,.55,-3],[.7,'gr',.44,.6,3],[1.4,'thB',.7,.9],[1.42,'grL',.5,.8],[1.5,'pf',.4,.6,-3],[1.6,'pf',.38,.7,3]],
+ b0_roar:[[0,'wR',.3,2.2],[.1,'gw',.95,.55],[.12,'br',.5,.6],[.14,'thB',.5,1],[.16,'grL',.5,.7],[.35,'gr',.46,.55,-3],[.55,'gr',.44,.65,3],[.8,'gr',.3,.9],[1,'pf',.3,.6]],
+ b0_charge:[[0,'grL',.56,.8],[0,'wRL',.46,1.3],[.2,'gr',.36,.7,-2],[.5,'gr',.4,.95,2],[.65,'gr',.34,1.2]],
+ b0_shot:[[0,'th',.5,1.1],[.01,'gr',.36,1.4],[.02,'wM',.36,1]],
+ b0_call:[[0,'gw',.6,.7],[.08,'gr',.4,.7,-2],[.45,'gw',.5,.88],[.5,'grL',.32,1.1]],
+ b0_die:[[0,'thB',.95,.9],[.02,'gw',.9,.55,0,0,.3],[.05,'br',.5,.5,0,0,.25],[.1,'grL',.5,1.1,0,0,.4],[.2,'grL',.5,.9,-3],[.45,'gr',.46,.6,3],[.7,'thB',.6,1,-2],[.9,'gr',.42,.55,-3],[1.15,'thB',.55,.85,2],[1.2,'grL',.5,.8],[1.5,'pf',.38,.55],[1.9,'gr',.3,.5],[2.3,'th',.5,.7],[2.34,'gr',.34,.8],[2.6,'pf',.3,.5],[2.9,'gr',.2,.8]],
  b1_rise:[[0,'ch',.46,1.1],[0,'wRL',.4,.8],[.2,'gl',.5,.8,-3,3],[.6,'cr',.34,1.2,-3],[.9,'cr',.34,1.3,3],[1.4,'thB',.5,1.2],[1.42,'cr',.5,.8],[1.45,'sh',.6,1],[1.5,'air',.44,1]],
  b1_roar:[[0,'wR',.3,2],[.1,'gl',.9,.7],[.12,'ch',.6,1],[.14,'cr',.5,.7,-3],[.2,'cr',.46,.8,3],[.2,'thB',.36,1.2],[.4,'sh',.5,1],[.6,'gl',.4,1]],
  b1_charge:[[0,'wRL',.4,1.4],[0,'gl',.44,1.3],[.2,'cr',.26,1.4,-2],[.4,'cr',.28,1.6,2],[.6,'sh',.44,1.2],[.7,'cr',.3,1.8]],
@@ -1410,16 +1410,16 @@ const FLM={
  /* ---- ingresso di Fameterna ---- */
  a_wfRumble:[[0,'sub',.6,.7],[0,'wL',.44,.5],[.1,'grL',.4,.7,-3],[.6,'gw',.32,.42],[.9,'sub',.5,.75],[1,'grL',.44,.8,3],[1.4,'gr',.3,.8]],
  a_wfThud:[[0,'th',.8,.8],[0,'thB',.6,.9],[.03,'gr',.36,.8],[.15,'grL',.24,.9]],
- a_wfSurge:[[0,'wL',.56,.7,-2,2],[0,'grL',.5,.8],[.05,'sub',.44,1],[.3,'ru',.26,.6]],
- a_wfGrind:[[0,'ru',.44,.8],[.03,'gr',.24,.9]],
- a_wfPass:[[0,'wL',.76,1.1,-5,5],[.05,'mc',.4,1.2,-4,4],[.2,'gr',.44,1],[.3,'wM',.44,.8,-3,4],[.4,'grL',.36,1,3]],
+ a_wfSurge:[[0,'wL',.56,.7,-2,2],[0,'grL',.5,.8],[.05,'sub',.44,1],[.3,'gr',.3,.6]],
+ a_wfGrind:[[0,'gr',.5,.7],[.03,'gr',.24,1.1]],
+ a_wfPass:[[0,'wL',.76,1.1,-5,5],[.05,'grL',.44,1.2,-4,4],[.2,'gr',.44,1],[.3,'wM',.44,.8,-3,4],[.4,'grL',.36,1,3]],
  a_wfSettle:[[0,'grL',.4,1.2],[.1,'pf',.3,.6],[.5,'gr',.16,1.1]],
- a_wfClank:[[0,'th',.5,.66],[.01,'lk',.36,.6],[.03,'kn',.3,.6],[.3,'gr',.16,.8]],
+ a_wfClank:[[0,'th',.56,.66],[.01,'wd',.3,.5],[.05,'th',.3,1.3],[.3,'gr',.2,.8]],
  a_wfErupt:[[0,'thB',1,.8],[0,'th',.7,.8],[.02,'wL',.8,.9,0,0,.5],[.03,'grL',.76,.8,-3],[.05,'grL',.7,.9,3],[.05,'sub',.7,.8],[.5,'gr',.44,.8,-2],[.8,'gr',.34,.9,2],[1,'grL',.36,.9]],
- a_wfDrill:[[0,'mc',.7,.9,0,0,1.9],[0,'wRL',.5,.87],[.3,'ru',.3,1,-2],[.6,'sc',.3,.6,0,0,1.3],[.8,'ru',.34,1.5,2],[1,'gr',.3,1.2]],
- a_wfEye:[[0,'tk2',.42,1.1],[.03,'lk',.28,1.3],[.06,'hm',.2,1.5]],
- a_wfVent:[[0,'hs',.5,.9,-3],[.12,'hs',.44,1,3],[.2,'pf',.2,.8]],
- a_wfSaw:[[0,'mc',.5,1.6],[0,'ru',.36,1.4],[.05,'wM',.3,1.1]],
+ a_wfDrill:[[0,'grL',.7,.8,0,0,1.5],[0,'wRL',.5,.87],[.3,'gr',.4,.7,-2],[.6,'gw',.34,.8],[.8,'gr',.44,1,2],[1,'gr',.42,1.25,-1],[1.2,'gr',.42,1.4,1]],
+ a_wfEye:[[0,'bb',.42,.8],[.03,'th',.3,1.5]],
+ a_wfVent:[[0,'pf',.5,.7,-3],[.12,'pf',.46,.8,3],[.1,'grL',.3,1.5]],
+ a_wfSaw:[[0,'grL',.5,1.4],[0,'gr',.42,1.2],[.3,'gr',.36,1.4],[.05,'wM',.3,1.1]],
  /* ---- ingresso di Candore ---- */
  a_niFreeze:[[0,'cr',.56,.6],[.02,'gl',.44,.8],[.05,'air',.5,.7],[.05,'sub',.34,1]],
  a_niCall:[[0,'ch',.44,1],[0,'wRL',.4,.52],[.3,'cr',.2,.9,-3],[.7,'cr',.22,1,3],[.9,'ch',.4,1.2],[1.1,'cr',.24,1.15,-2],[1.4,'cr',.26,1.3,2],[1.7,'cr',.28,1.5,-1],[1.9,'sh',.5,1],[2,'cr',.3,1.7,1]],

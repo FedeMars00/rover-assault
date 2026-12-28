@@ -28,7 +28,7 @@ Sopra al basso usare soltanto accordi interi o una nota fissa per brano. Evitare
 
 ## Boss, ingressi e morti
 
-- **Boss** `b<pianeta>_<rise|roar|charge|shot|call|die>`: Fameterna macchina, Candore vetro, Dilago melma (mai animale), Deriva relitto nel vento (mai drago), Numen aria e coro. Colpi a terra `slam` col materiale del boss, seconda metà `fase`. `bossCharge` si allunga e si accorcia con la durata vera della mossa.
+- **Boss** `b<pianeta>_<rise|roar|charge|shot|call|die>`: Fameterna pietra e sabbia (7.10.0, niente macchina né lamiera), Candore vetro, Dilago melma (mai animale), Deriva relitto nel vento (mai drago), Numen aria e coro. Colpi a terra `slam` col materiale del boss, seconda metà `fase`. `bossCharge` si allunga e si accorcia con la durata vera della mossa.
 - **Ingressi** `a_*`: una partitura per ogni evento delle cinque cinematiche; `FLD` = durata su cui è scritta, il gioco la adatta (`k`, `q`). Test `vsType`: uno scatto per lettera e un respiro sotto.
 - **Morti** `d_<ruolo>` (più `d_grande`, `d_piccolo`): il ruolo dà la forma, il pianeta dà materiale `'@'` (`FMT`) e voce `'&'` (`FMW`: macchina, vetro, respiro, ringhio, coro), quindi lo stesso ruolo suona diverso su ogni pianeta. Con molti mostri insieme restano i due strati principali, le mosse dei boss non saltano mai.
 - Strati nuovi: `gw` ringhio, `sc` urlo, `ch` coro d'aria, `mc` macchina, `gl` vetro, `gu` gorgoglio, `fl` carne, `bn` ossa, `ht` battito. Morte del rover `muore`, seconda possibilità `scampo`, scudi `scudo1`/`scudo0`.

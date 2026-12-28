@@ -59,7 +59,7 @@ const ZK={
   'Bonaccia':'Un oceano intero di essenza, e neanche un’onda. Non mi fido.','Onda lunga':'Senti come ti culla? Al terzo cliente ho dovuto chiudere per nausea.',
   'Creste bianche':'Quando le onde fanno la schiuma, io lego tutto. Anche i clienti.','Mare aperto':'Mare aperto: niente a destra, niente a sinistra. Affitto basso, però.'},
  /* boss appena battuto */
- boss:[['Fameterna in pezzi! Quella punta di trivella la rivendo come cavatappi. Molto grande.','Hai battuto Fameterna? Ho sentito tremare le dune fin qui e ho rovesciato il cocktail.','Niente più verme sotto la sabbia. Le dune di Robigo ringraziano. Io pure: tonnellate di rottame di prima scelta.'],
+ boss:[['Fameterna in pezzi! Quei denti li rivendo come coltelli da bistecca. Molto grandi.','Hai battuto Fameterna? Ho sentito tremare le dune fin qui e ho rovesciato il cocktail.','Niente più verme sotto la sabbia. Le dune di Robigo ringraziano. Io pure: tonnellate di ghiaia di prima scelta.'],
   ['Candore è andato in frantumi davanti a te! Ho i brividi, e non per il freddo.','Hai abbattuto Candore? Raccogli pure le schegge: le uso come ghiaccio nei cocktail.','Candore si è chiuso per sempre. Manes stanotte dormirà più tranquillo. Io no: troppo entusiasmo.'],
   ['Dilago si è asciugato. Tu no: hai qualcosa di rosa sui cingoli.','Hai battuto Dilago? Dimmi solo che non ne hai portato un pezzo a bordo. Guarda bene.','Persona respira di nuovo. Io ho comunque disinfettato il bancone. Due volte.'],
   ['Deriva si è fermato. Direi ‘riposa in pace’, ma ci ha già provato una volta.','Hai battuto Deriva? Quelle ali... una volta erano pannelli solari, sai? Un drink? A me serve.','Il vento nero si è calmato. Favilla sembra quasi silenziosa. Quasi: sento ancora un battito. Sarà il mio.'],

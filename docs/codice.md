@@ -27,6 +27,7 @@ La tabella segue l'elenco di `build.py`. I moduli separano `//@@DATA` e `//@@COD
 | [src/src_depart.js](../src/src_depart.js) | `DP` | Razzi |
 | [src/src_dilago.js](../src/src_dilago.js) | `DL` | Dilago, boss di Persona |
 | [src/src_edge.js](../src/src_edge.js) | `ED` | Luoghi e scene ai bordi |
+| [src/src_fame.js](../src/src_fame.js) | `FM` | Modelli di Fameterna, della Marea di pietra e delle ammoniti |
 | [src/src_feel.js](../src/src_feel.js) | `FL` | Impatto dei colpi e bivi di evoluzione |
 | [src/src_ferrox.js](../src/src_ferrox.js) | `FE` | Nemici di Robigo |
 | [src/src_foes.js](../src/src_foes.js) | `FO` | Creature degli inseguimenti, collisione esatta `fz*` |
