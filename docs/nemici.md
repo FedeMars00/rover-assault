@@ -1,99 +1,104 @@
-# Nemici non boss, colpi nemici e stati
+# Nemici, proiettili ed effetti di stato
 
-Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
+## Leggibilità
 
-## Leggibilita' (5.6.0, 26 dicembre 2026, richiesta utente: "massimo focus su leggibilita'"): vale per ogni cosa nuova
-Tutto in `src/src_read.js` (`RD`). Le soluzioni sono idee di Claude; l'utente deve ancora provarle.
-1. **Rosso a terra = qui arriva il danno.** Nemici: un anello solo se in corsia e a z > -16 (tolti i triangoli sopra la testa e l'anello sotto i boss). Colpi: niente anello sotto il colpo; `rdShot` calcola dove attraversa z=0 (rimbalzo di `rifrazione`, `gravita`), ci mette l'anello nell'ultimo 1,2 s e una riga tratteggiata. Righe e anelli sullo stesso punto si fondono (`RD.xs`); con piu' di 8 colpi solo anelli. Parabole: anello fisso con uno interno che si riempie.
-2. **Chi spara:** mentre carica (`e.chg`) diventa rosso (`rdTint`) e una riga scura cresce verso il rover (massimo 5). La vecchia linea in aria `e.aim` non si vede piu'.
-3. **Colpi nemici, ognuno di chi lo lancia** (7.2.0, richiesta utente; prevale sul "corpo rosso" che segue): `ESB` in `src/src_read.js` da' a ogni colpo la forma del suo nemico (trapano, falcetto, zanna, corona, maschera, teschio, turibolo, ruota con l'occhio, astrolabio...). Di famiglia restano contorno rosso e un velo rosso leggero. Prova: `tools/rev/colpi_nemici.py`.
-   Prima: **Colpi nemici, una famiglia:** corpo rosso, cuore chiaro, contorno nero (`rdHull`, guscio BackSide) su tutti i pianeti; l'anellino colorato (`ESART`) dice l'effetto. Colpi propri dei boss: aspetto loro, contorno rosso.
+1. **Rosso a terra = qui arriva il danno.** Nemici: un anello solo se in corsia e a z > -16 (tolti i triangoli sopra la testa e l'anello sotto i boss). Colpi: niente anello sotto il colpo; `rdShot` calcola dove attraversa z=0 (rimbalzo di `rifrazione`, `gravita`), ci mette l'anello nell'ultimo 1,2 s e una riga tratteggiata. Righe e anelli sullo stesso punto si fondono (`RD.xs`); con più di 8 colpi solo anelli. Parabole: anello fisso con uno interno che si riempie.
+
+2. **Chi spara:** mentre carica (`e.chg`) diventa rosso (`rdTint`) e una riga scura cresce verso il rover (massimo 5). La vecchia linea in aria `e.aim` non si vede più.
+
+3. **Colpi nemici, ognuno di chi lo lancia**: `ESB` in `src/src_read.js` dà a ogni colpo la forma del suo nemico (trapano, falcetto, zanna, corona, maschera, teschio, turibolo, ruota con l'occhio, astrolabio...). Di famiglia restano contorno rosso e un velo rosso leggero. Prova: `tools/rev/colpi_nemici.py`.
+
 4. **Chi ti ha colpito:** `rdSrc` salva il nemico nel colpo, `rdHurt` disegna per mezzo secondo una riga chiara da lui al rover e lo fa lampeggiare. Non contro i boss.
 5. **Stati sul rover, senza scritte:** brucia = fiamme e vita a scatti ogni 0,5 s (`dotHit`), lento = blocchi sui cingoli, inceppato = scintille o ghiaccio sulla canna, accecato = nube sulla torretta e velo lontano. **CORROSO tolto** (+25% di danno, non si vedeva): `STAL` manda `acido` su `veleno` e `risucchio` su `torpore`.
 6. **Messaggi uno alla volta:** in corsa `toast` va in coda (`rdPush`/`rdMsg`): pericolo, avviso, buona notizia, resto; niente doppioni, massimo 4, scadono dopo 5 s; fermi durante titoli di zona, schede e ingressi. Le etichette nello stesso posto si sostituiscono.
-7. **Meno rumore:** esplosioni dimezzate addosso al rover (`full` le lascia intere), anelli degli effetti color polvere per strada (`ifxAdd`), meno detriti e fumo, macchie delle strade piu' tenui (`OPE`), strada di Manes piu' scura, emblemi delle arene tolti.
+
 - Costo: una InstancedMesh per le righe e una per i blocchi; draw call in corsa uguali a prima (140-175). Bot: Robigo 6/7, Manes 4/7, Persona 3/7, Augura 2/7.
-- Prove: `tools/rev/folla.py` (stessi momenti affollati prima e dopo), `tools/rev/stati.py` (un riquadro per stato e coda), hook `__cg.stato(k,sec)`, `__cg.msg`, `__cg.coda()`. Con `__hold` le transizioni CSS restano ferme: il velo di ACCECATO non si vede nelle foto.
 
-## Colpi che cadono dall'alto, 7.4.0 (27 dicembre 2026, richiesta utente: "devono essere ripensati con la grafica e gli effetti speciali nuovi"; le forme sono idee di Claude)
-- Una cosa sola per tutto il gioco, in `src_arena.js`: `HZB` (forme), `arObj`, `arFall` (caduta in diagonale con scia), `arLand` (impatto), `arStick` (resta piantato, poi affonda). La usano arene, canyon, tempesta di Favilla, `rain` dei boss, salto di Deriva, pioggia di schegge del Cervo di Vetro (`foShard`). Mai piu' colonne di luce.
+## Preavvisi e luci
+
+- **Preavvisi degli attacchi (28 dicembre 2026).** Ogni segnale deve essere leggibile dalla camera di gioco, coerente con il nemico e distinguibile dal proiettile in volo. Una sfera di carica è ammessa se rispetta queste condizioni.
+- **Stato nella 7.7.0.** La vecchia sfera pulsante davanti alla bocca appariva bianca nella palette ed è stata rimossa. `charge()` in `game.js` restituisce un oggetto staccato dalla scena (`r.ch`). Restano le animazioni di carica di ogni specie (`e.chg`, canne che rinculano, anelli e antenne che accelerano, baccelli che si gonfiano) e i cerchi rossi a terra.
+- Luce dei colpi nemici volutamente contenuta (richiesta dell'utente, due volte): `GLE` = colore x.95 (sotto la soglia del bloom), aloni a k*0.75*HDR (gaussiana: picco solo al centro), lampi di sparo/impatto con `eFlash` (= `SG.flash` al 55%, `EFL`), anche per le raffiche dei boss (src_arena). Non alzarli.
+- Forma delle luci (richiesta dell'utente): MAI aloni a spigolo (box/oct/ico additivi). Tutte le luci dei colpi nemici passano da `SG` (un solo InstancedMesh di quad additivi con ShaderMaterial, una draw call, pool fisso di 480): `esHalo(g,c,k,sx,sy,sz,x,y,z,tl)` aggiunge al modello un `Object3D` (non una mesh, in `userData.sgl`) che `SG.sync()` disegna come cometa: testa tonda sfumata sulla punta + coda che si assottiglia all'indietro lungo la velocità proiettata sulla vista (lunghezza = parte allungata dell'alone + velocità x0,1 s, max 2,2 larghezze; `tl` 0 = solo tondo, masso .35, lamento 1.4). `userData.vis` = parte che ne comanda la visibilità. Scie, lampi e particelle degli stati sul rover: punti tondi `SG.add({...})` (stessa forma di FXG, `k` = intensità, `fade`), `sgGlow(...)` come `fx.glow`, `SG.flash`, scintille `sgSpark` (come `fx.spark`). Il materiale è `DoubleSide`: la base della cometa (X = Y x vista) ha la normale che punta via dalla camera, senza DoubleSide non si vede nulla. Il quad è spostato verso la camera di 0,2 larghezze perché il corpo del colpo non copra la testa. `SG.update` accanto a FXG, `SG.sync(vdt)` dopo `scene.updateMatrixWorld()`, `SG.clear()` con FXG. Test: `__cg.sg` (istanze), `__cg.sgR` (rapporti lunghezza/larghezza delle comete).
+
+## Oggetti che cadono dall’alto
+
+- Una cosa sola per tutto il gioco, in `src_arena.js`: `HZB` (forme), `arObj`, `arFall` (caduta in diagonale con scia), `arLand` (impatto), `arStick` (resta piantato, poi affonda). La usano arene, canyon, tempesta di Favilla, `rain` dei boss, salto di Deriva, pioggia di schegge del Cervo di Vetro (`foShard`). Mai più colonne di luce.
 - Robigo dente di trivella, Manes lama di ghiaccio, Persona totem dipinto che gira come un seme d'acero, Favilla masso con la catena spezzata, Augura penna di serafino con l'occhio. Contorno rosso come gli altri colpi nemici (`rdHull`), cerchio rosso solo dove arriva il danno. Tempi, raggio e danno invariati.
-- I filamenti di Numen (`vfTick`) e i fulmini della tempesta di Augura erano gia' nuovi. Prova: `tools/rev/cadute.py out.jpg`, `__cg.cade(x,ritardo)`.
+- I filamenti di Numen (`vfTick`) e i fulmini della tempesta di Augura erano già nuovi. Prova: `tools/rev/cadute.py out.jpg`, `__cg.cade(x,ritardo)`.
 
-## Guardiani della strada (3.7.0, 25 dicembre 2026, richiesta utente: 3 mosse uniche, disegno piu' interessante, animazioni dedicate, un po' piu' di vita)
-`src/src_guard.js` (marcatori `GU`). Tappa `mini`. Vita 700 (era 560), `Tn` 20 (era 16); meta' vita: 1,15 s di furia, poi avvisi del 10% piu' corti e pause piu' brevi. Tra una mossa e l'altra, ogni due attese, una raffica leggera (`foVolley`).
+## Guardiani
+
+`src/src_guard.js` (marcatori `GU`). Tappa `mini`. Vita 700 (era 560), `Tn` 20 (era 16); metà vita: 1,15 s di furia, poi avvisi del 10% più corti e pause più brevi. Tra una mossa e l'altra, ogni due attese, una raffica leggera (`foVolley`).
+
 | Pianeta | Guardiano | Mosse (`GUM[pl]`) |
 |---|---|---|
-| Ferrox | Magnete, granchio-gru | attrazione + rottame scagliato; morsa di rottami dai due lati con un varco; calpestio con le zampe davanti |
-| Nivalis | Il Vetraio, canna da soffio | bolle incandescenti che rimbalzano; vetrata che si alza e cade con una lastra mancante; prisma, due raggi a forbice col varco che si sposta |
-| Viridia | Rovo Matrigno, fiore carnivoro | croce di spine (due fruste); radici cercatrici sottoterra; morso col collo che si allunga, tre volte. A meta' vita due figlie (`mini2b`) che attaccano a turno (`e.dly`) |
-| Pyros | Il Fucinatore, gigante con la fornace nel petto | martellate, quattro corsie una dopo l'altra; incudine alla catena (percorso a U); fiato di fornace, centro e lati alternati |
-| Umbra | Trino, tre maschere | trittico, tuffi in fila; pendolo, raggi paralleli che oscillano; costellazione, linee tra le stelle. Le copie (`mini4b`) si rimescolano ogni due mosse, il vero ha il cuore bianco |
+| Robigo | Magnete, granchio-gru | attrazione + rottame scagliato; morsa di rottami dai due lati con un varco; calpestio con le zampe davanti |
+| Manes | Il Vetraio, canna da soffio | bolle incandescenti che rimbalzano; vetrata che si alza e cade con una lastra mancante; prisma, due raggi a forbice col varco che si sposta |
+| Persona | Rovo Matrigno, fiore carnivoro | croce di spine (due fruste); radici cercatrici sottoterra; morso col collo che si allunga, tre volte. A metà vita due figlie (`mini2b`) che attaccano a turno (`e.dly`) |
+| Favilla | Il Fucinatore, gigante con la fornace nel petto | martellate, quattro corsie una dopo l'altra; incudine alla catena (percorso a U); fiato di fornace, centro e lati alternati |
+| Augura | Trino, tre maschere | trittico, tuffi in fila; pendolo, raggi paralleli che oscillano; costellazione, linee tra le stelle. Le copie (`mini4b`) si rimescolano ogni due mosse, il vero ha il cuore bianco |
+
 - Collisione: SOLO `fz*` (rosso = colpisce), avvisi `guT(e)`; contatto continuo `guBurn`. Oggetti: `guThrow` (lancio con arco o rimbalzi), `guOwn`/`guFree` (pezzi della mossa), `GUO` (geometrie). Tutto si libera con `guEnd`/`guThClear`/`foClear`.
 - Animazioni `GUA[pl]`: arti a due ossa `guLeg`, collo e fruste `guRope`, `e.tchg` = carica, `e.dth` = crollo (1,25 s, `GU.cr`). Entrate in `guIntro`. `guWarm` crea i modelli prima della corsa: nessuno scatto.
-- Misure: 103-130 draw call durante il guardiano (prima 90-106), aggiornamento .04-.07 ms. Bot: danno medio 13-27 alla tappa 2, 25-57 alla tappa 4; durata 21-25 s e 25-40 s (prima 17-22 e 21-40). Corse complete: Ferrox 15/24, Nivalis 10/24, Viridia 8/24, Pyros 8/24, Umbra 6/24.
 
-## Umbra: occhi e anelli (3.11.0, 25 dicembre 2026)
-- `src/src_umbra.js` (marcatori `UM`). Id invariati: `scheggia`=Sbircione, `lucciole`=Monocolo, `monolite`=Carro vegliante (ruote che rotolano alla velocita' vera), `prisma`=Astrolabio inquieto (anelli che si allineano a bersaglio prima dello sparo), `ombra`=Serafino timido (scopre l'occhio per lanciare); speciali `spettro`=Occhiolino, `obelisco`=Burattinaia, `occhio`=L'Insonne (l'aureola scende e diventa mirino).
+## Specie per pianeta
+
+- Specie per pianeta: `SPEC`, `SPX` (pianeta → ruolo → specie), `spDef`, `buildSpecies`, `spOf`. I ruoli di gioco restano `scarabeo`, `sciame`, `corazzato`, `torretta`, `bombarda`; `e.sp` è la specie, `e.pk` la chiave del pool, `e.bid` l'id del bestiario.
+
+### Augura · occhi e anelli
+
+- `src/src_umbra.js` (marcatori `UM`). Id invariati: `scheggia`=Sbircione, `lucciole`=Monocolo, `monolite`=Carro vegliante (ruote che rotolano alla velocità vera), `prisma`=Astrolabio inquieto (anelli che si allineano a bersaglio prima dello sparo), `ombra`=Serafino timido (scopre l'occhio per lanciare); speciali `spettro`=Occhiolino, `obelisco`=Burattinaia, `occhio`=L'Insonne (l'aureola scende e diventa mirino).
 - Un occhio protagonista per creatura: `umEye` (bulbo), `umLid` + `umLd(sopra, sotto, apertura)` (palpebre: mezze sfere che ruotano, 0 chiuse, 1 aperte), `umBl(t, fase, ritmo)` (battito), `umRing`, `umEy2` (occhietti senza luce), `umWg` (ala di piume verticale), `umHand`. Lo sguardo punta un po' verso l'alto (`rotation.x` negativo): la camera sta sopra.
 - Le parti fuse non possono sfumare: Occhiolino sparisce chiudendo le ante e stringendosi in una fessura (`e.op`), niente materiali trasparenti.
 - La Burattinaia tiene l'occhio a quota 3,05 come i fili di `bxPre`; il gruppo rosso della corsia dell'Insonne (`userData.warn`) resta in `src_bestiary.js`.
 
-## Pyros: demoni di cenere (3.10.0, 25 dicembre 2026)
+### Favilla · demoni di cenere
+
 - `src/src_pyros.js` (marcatori `PY`). Id invariati: `tizzone`=Ghignetto, `faville`=Teschietto ardente, `basaltoide`=Carceriere (gira la palla incatenata e la lancia), `fumarola`=Il Sepolto, `cenerario`=Sacrestano di cenere (turibolo a pendolo); speciali `magmite`=Scavafosse (sotto terra resta fuori solo la lama), `golem`=Colosso in catene, `fenice`=Arpia di brace.
 - Cenere CHIARA (`PYC.as/al`) su strada quasi nera; corna d'osso con la punta rovente (`pyHorn`), catene ferme `pyChain`, occhi `pyEye`. Le ali rosse sono membrane scure (`br`): non schiarirle, finirebbero sul rosso del pericolo.
-- Il Colosso conserva `r.plates` (4) e `r.cracks` (1): `bxCrack` li spegne e li accende a meta' vita.
+- Il Colosso conserva `r.plates` (4) e `r.cracks` (1): `bxCrack` li spegne e li accende a metà vita.
 
-## Viridia: la tribu' delle maschere di legno (3.9.0, 25 dicembre 2026)
+### Persona · la tribù delle maschere di legno
+
 - `src/src_viridia.js` (marcatori `VR`). Id invariati: `smeraldina`=Samaro (appeso a un seme che gira), `moscerini`=Mascherina urlante, `testuggine`=Mascherone, `spinarola`=Totem litigioso, `vescicola`=Mongolfiera di zucca; speciali `mantide`=Danzalama, `sporangio`=Balia delle spore, `sporina`=Piccino, `carnivora`=Maschera carnivora.
-- `vrMask(a,{k,w,h,c,c2,c3,br,e,m,cr...})` disegna qualunque maschera: sagoma, sopracciglia, bocca, foglie in testa. Il carattere sta li': cambiare quei parametri, non aggiungere pezzi.
+- `vrMask(a,{k,w,h,c,c2,c3,br,e,m,cr...})` disegna qualunque maschera: sagoma, sopracciglia, bocca, foglie in testa. Il carattere sta lì: cambiare quei parametri, non aggiungere pezzi.
 - CREATURE SPECIALI: `SPB[tipo]={build(g,r),an(e,dt,yy,vz),spawn(e)}` (dichiarato in `src_ferrox.js`) sostituisce modello e animazione; il comportamento resta in `src_bestiary.js` (`bxBeh`). Il bestiario usa lo stesso `an`: niente particelle se `e.pv`, e i campi del comportamento possono mancare.
 - Dalla 3.9.0 `buildEnemy` toglie l'ombra alle parti luminose e a quelle in `FENS` per tutti i nemici.
 
-## Nivalis: mostri non boss = statue risvegliate (3.8.0, 25 dicembre 2026)
-- Scelte dell'utente (valgono per i quattro pianeti rifatti dopo Ferrox): tono minaccioso, inquietante, maestoso, ma anche buffo e strano; solo piccoli tocchi al movimento; rifare anche le creature speciali.
-- `src/src_nivalis.js` (marcatori `NV`), stessa tecnica di Ferrox. Id invariati: `brinalide`=Strige di pietra, `nevischio`=Sole spento, `zannagelo`=Leone della soglia, `guglia`=Regina assisa, `aurelia`=Vittoria senza volto.
+### Manes · mostri non boss = statue risvegliate
+
+- Scelte dell'utente (valgono per i quattro pianeti rifatti dopo Robigo): tono minaccioso, inquietante, maestoso, ma anche buffo e strano; solo piccoli tocchi al movimento; rifare anche le creature speciali.
+- `src/src_nivalis.js` (marcatori `NV`), stessa tecnica di Robigo. Id invariati: `brinalide`=Strige di pietra, `nevischio`=Sole spento, `zannagelo`=Leone della soglia, `guglia`=Regina assisa, `aurelia`=Vittoria senza volto.
 - Regola del disegno: statue rotte, i pezzi NON si toccano e li tiene insieme una luce viola nelle fessure; pietra scura (`NVC`, su strada chiara le tinte medie diventano bianche), neve in alto, occhi rosa.
-- `ENEMY.wy` = quota del segnale rosso di pericolo sopra i nemici alti (prima finiva sul volto). I colpi che partono da piu' di 1 m scendono da soli (`esStep`).
+- `ENEMY.wy` = quota del segnale rosso di pericolo sopra i nemici alti (prima finiva sul volto). I colpi che partono da più di 1 m scendono da soli (`esStep`).
 - `fePart` con sole parti luminose fa un disegno solo. Test: `ense.py` (da vicino), `enrun.py` (in gioco, draw call), `bxp.py` (schede del bestiario).
 
-## Ferrox: mostri non boss = insetti di rottami (3.2.0, 24 dicembre 2026)
-- Scelte dell'utente: tutti insetti, meta' animale e meta' macchina (sagoma animale, pezzi riconoscibili), minacciosi, solo piccoli tocchi al movimento. NIENTE droni a 4 eliche.
+### Robigo · mostri non boss = insetti di rottami
+
+- Scelte dell'utente: tutti insetti, metà animale e metà macchina (sagoma animale, pezzi riconoscibili), minacciosi, solo piccoli tocchi al movimento. NIENTE droni a 4 eliche.
 - Sorgente `src/src_ferrox.js` (marcatori `FE`). Id invariati per i salvataggi: `ferrocola`=Ronzone (vespa, trapano come pungiglione), `limaglia`=Mosca Limaglia (ali = mezze lame di sega), `trivellone`=Scarabeo Frantoio (cofani che si aprono, corno-cannone, rullo in bocca, zampe in due tripodi), `sentinella`=Mantide Vedetta (tubi, falci seghettate, ali con occhi dipinti), `zavorra`=Falena Fornace (caldaia, collare di punte, uova di brace; `my:-.42` = il colpo parte dalla pancia).
-- Tecnica: ogni parte mobile e' UNA geometria a colori per vertice (`fePart(r,id,...)`, creata una volta e condivisa) + un'eventuale figlia luminosa (`FE.gm`). Il materiale di `feMat` fa lampeggiare tutto il corpo quando e' colpito. `FENS` = parti piccole che non proiettano ombra. Lamiere ritagliate con `fePlate(punti, spessore)`.
-- Animazioni: `feHit` = sussulto quando e' colpito, `feChg` = carica (scarabeo apre i cofani, mantide spalanca le ali, falena mostra la pancia), `e.rc.x` = contraccolpo.
-- `SPEC[id].mv(e,dt,vz)` = velocita' della specie con media INVARIATA (non cambia la difficolta'): la vespa a 15 m si impenna 0,42 s e poi scatta, la mosca pulsa, lo scarabeo va a passi, la falena a battiti.
+- Tecnica: ogni parte mobile è UNA geometria a colori per vertice (`fePart(r,id,...)`, creata una volta e condivisa) + un'eventuale figlia luminosa (`FE.gm`). Il materiale di `feMat` fa lampeggiare tutto il corpo quando è colpito. `FENS` = parti piccole che non proiettano ombra. Lamiere ritagliate con `fePlate(punti, spessore)`.
+- Animazioni: `feHit` = sussulto quando è colpito, `feChg` = carica (scarabeo apre i cofani, mantide spalanca le ali, falena mostra la pancia), `e.rc.x` = contraccolpo.
+- `SPEC[id].mv(e,dt,vz)` = velocità della specie con media INVARIATA (non cambia la difficoltà): la vespa a 15 m si impenna 0,42 s e poi scatta, la mosca pulsa, lo scarabeo va a passi, la falena a battiti.
 - Colori (`FEC`): le ruggini devono essere poco sature (`0x5a3420`, `0x8a5230`): 0x6e2611 e 0x8a3a1a illuminate finiscono sul ROSSO della palette, 0x0a6f88 sul ciano del rover; grigi chiari o lucidi sul rosa. Rossi solo gli occhi.
 - Test: `python3 tools/rev/enshot.py out.jpg 0` = ritratti dei cinque ruoli in quattro pose; `__cg.enPose(o,n,dt)`, `__cg.lastE()`, `__cg.killAll()`, `window.__cam`; `window.__still=1;window.__nosp=1` = il rover non si muove e non arrivano ondate.
 
-## Creature che inseguono: tre mosse uniche a testa e collisione esatta, 3.4.0 (25 dicembre 2026, richiesta utente)
-- Scelte dell'utente: solo le creature degli inseguimenti (guardiani e boss delle arene restano com'erano); mosse col corpo, che ti seguono e che trasformano la strada; NIENTE mossa speciale a meta' vita; colpito solo lo SCAFO del rover (cingoli e armi laterali no); collisione precisa solo negli inseguimenti.
-- `FOM[pianeta][0..2]` in `src/src_foes.js`: Falciatrice = rullata, taglio, denti; Cervo = carica diagonale, pioggia di corna, galoppo di ghiaccio; Scolopendra = trenata a serpentina, arco (varco sotto la pancia), uova (si rompono a colpi); Salamandra = balzo, fiammata che insegue, colata di lava; Manta = volo radente, marea con varco, ombra sotto la strada. Il vecchio attacco comune (colpo su mezza strada + ventaglio) non c'e' piu'.
-- `foBag`: sacchetto mescolato, tutte e tre prima di ripetere. Una mossa e' `(e,dt)=>true quando finisce`; `foPh(e,n)` cambia fase, `e.mt` tempo nella fase, `e.fv` verso, `e.jy` quota, `e.rep` ripetizioni (0/1/2 con `cycle`), `foAim` mira che segue solo nel primo 42% dell'avviso e poi si ferma.
+## Inseguimenti
+
+- Scelte dell'utente: solo le creature degli inseguimenti (guardiani e boss delle arene restano com'erano); mosse col corpo, che ti seguono e che trasformano la strada; NIENTE mossa speciale a metà vita; colpito solo lo SCAFO del rover (cingoli e armi laterali no); collisione precisa solo negli inseguimenti.
+- `FOM[pianeta][0..2]` in `src/src_foes.js`: Falciatrice = rullata, taglio, denti; Cervo = carica diagonale, pioggia di corna, galoppo di ghiaccio; Scolopendra = trenata a serpentina, arco (varco sotto la pancia), uova (si rompono a colpi); Salamandra = balzo, fiammata che insegue, colata di lava; Manta = volo radente, marea con varco, ombra sotto la strada. Il vecchio attacco comune (colpo su mezza strada + ventaglio) non c'è più.
+- `foBag`: sacchetto mescolato, tutte e tre prima di ripetere. Una mossa è `(e,dt)=>true quando finisce`; `foPh(e,n)` cambia fase, `e.mt` tempo nella fase, `e.fv` verso, `e.jy` quota, `e.rep` ripetizioni (0/1/2 con `cycle`), `foAim` mira che segue solo nel primo 42% dell'avviso e poi si ferma.
 - COLLISIONE: `RVX` .42 x `RVZ` .46 = scafo misurato sul modello. Disegno e colpo usano la stessa forma: `fzRect`/`fzBand`/`fzDisc` (disegno a fotogramma, 4 InstancedMesh in tutto, spente da `fzHide`) e `fzOver`/`fzOverD`. Un colpo per passaggio (`e.hd`). Ostacoli con `px:1` (`w`,`hz` = mezze misure vere; `tick` = danno ripetuto della lava). Se si cambia la forma di una creatura, cambiare la stessa misura in entrambi.
-- `e.z` puo' arrivare a 15: le creature passano dietro la camera e tornano (limite di eliminazione 40 solo per `fo`+`mid`). La Manta immersa ha `e.inv`.
-- L'avviso e' piu' coprente degli altri (`FZ.fm.opacity` .5-.88): su Nivalis e Viridia un rosso tenue diventava rosa o marrone. `PTOB.onda` e' gia' dell'attacco del boss di Ferrox: l'onda della Manta si chiama `marea`.
+- `e.z` può arrivare a 15: le creature passano dietro la camera e tornano (limite di eliminazione 40 solo per `fo`+`mid`). La Manta immersa ha `e.inv`.
+- L'avviso è più coprente degli altri (`FZ.fm.opacity` .5-.88): su Manes e Persona un rosso tenue diventava rosa o marrone. `PTOB.onda` è già dell'attacco del boss di Robigo: l'onda della Manta si chiama `marea`.
 - Test: `chshot.py out.jpg pianeta mossa [passo]` (fotogrammi), `chhit.py` (bordo esatto del colpo), `chsim.py N pianeti` (danno medio col bot; `FOM=0..2` una sola mossa). `window.__fom` forza la mossa. Misure bot (tappa 1 / tappa 3): da 3-14 a 10-21 danni per inseguimento, come la 3.3.0.
 
-## Colpi nemici dedicati (ES) ed effetti sul rover (STX)
-- Ogni nemico che spara ha un proiettile proprio: campo `sk` nei dati (`spDef` per le 15 specie che sparano, `ENEMY` di carnivora/golem/spettro in src_bestiary, boss in src_arena). `fireEnemy` passa a `ES[sk].fire(e,mx,my,mz,d)`; le raffiche dei boss usano `bsShot` (src_arena). Senza `sk` resta il vecchio `eShot`.
-  - Ferrox: Frantumatore `bullone` (spinta), Vedetta `tracciante` (laser di puntamento rosso 0,5 s `esLaser`, poi 3 traccianti; EMP), Benna `colata` (parabola, pozza di lava).
-  - Nivalis: Zannagelo `zanna` (GELO), Guglia `fiocco` (si spezza in 3 `scheggia` a z>-12,5; ARMA GELATA), Aurelia `aurora` (tenda larga due corsie, centrata tra la corsia del rover e una vicina; ABBAGLIO).
-  - Viridia: Testuggine `seme` (rimbalza; VELENO), Spinarola `aculeo` (5 spine a ventaglio stretto; SPINE), Vescicola `bolla` (parabola, pozza acida), Carnivora `linfa` (3 spruzzi; INVISCHIATO).
-  - Pyros: Basaltoide `masso` (rotola; spinta forte), Fumarola `lapillo` (parabola alta sulla corsia del rover; FUOCO), Cenerario `cenere` (parabola, nube: CENERE), Golem `meteora` (parabola, onda d'urto larga `hw` 1,35, lava).
-  - Umbra: Monolite `gravita` (lenta, segue e ATTIRA il rover entro z>-8,5; BUIO), Prisma `rifrazione` (mira al riflesso del rover nel bordo: rimbalza e torna sulla sua corsia; ABBAGLIO), Ombra `ombra` (parabola, crepa: RISUCCHIO), Spettro `lamento` (serpeggia e sfarfalla; TORPORE).
-  - Boss: `pungiglione` (VELENO), `grandine` (GELO), `sporamadre` (ACIDO), `fuocodrago` (esplosiva, FUOCO), `frammento` (insegue, BUIO).
-- **Preavvisi degli attacchi (28 dicembre 2026).** Ogni segnale deve essere leggibile dalla camera di gioco, coerente con il nemico e distinguibile dal proiettile in volo. Una sfera di carica e' ammessa se rispetta queste condizioni.
-- **Stato nella 7.7.0.** La vecchia sfera pulsante davanti alla bocca appariva bianca nella palette ed e' stata rimossa. `charge()` in `game.js` restituisce un oggetto staccato dalla scena (`r.ch`). Restano le animazioni di carica di ogni specie (`e.chg`, canne che rinculano, anelli e antenne che accelerano, baccelli che si gonfiano) e i cerchi rossi a terra.
-- Luce dei colpi nemici volutamente contenuta (richiesta dell'utente, due volte): `GLE` = colore x.95 (sotto la soglia del bloom), aloni a k*0.75*HDR (gaussiana: picco solo al centro), lampi di sparo/impatto con `eFlash` (= `SG.flash` al 55%, `EFL`), anche per le raffiche dei boss (src_arena). Non alzarli.
-- Forma delle luci (richiesta dell'utente): MAI aloni a spigolo (box/oct/ico additivi). Tutte le luci dei colpi nemici passano da `SG` (un solo InstancedMesh di quad additivi con ShaderMaterial, una draw call, pool fisso di 480): `esHalo(g,c,k,sx,sy,sz,x,y,z,tl)` aggiunge al modello un `Object3D` (non una mesh, in `userData.sgl`) che `SG.sync()` disegna come cometa: testa tonda sfumata sulla punta + coda che si assottiglia all'indietro lungo la velocita' proiettata sulla vista (lunghezza = parte allungata dell'alone + velocita' x0,1 s, max 2,2 larghezze; `tl` 0 = solo tondo, masso .35, lamento 1.4). `userData.vis` = parte che ne comanda la visibilita'. Scie, lampi e particelle degli stati sul rover: punti tondi `SG.add({...})` (stessa forma di FXG, `k` = intensita', `fade`), `sgGlow(...)` come `fx.glow`, `SG.flash`, scintille `sgSpark` (come `fx.spark`). Il materiale e' `DoubleSide`: la base della cometa (X = Y x vista) ha la normale che punta via dalla camera, senza DoubleSide non si vede nulla. Il quad e' spostato verso la camera di 0,2 larghezze perche' il corpo del colpo non copra la testa. `SG.update` accanto a FXG, `SG.sync(vdt)` dopo `scene.updateMatrixWorld()`, `SG.clear()` con FXG. Test: `__cg.sg` (istanze), `__cg.sgR` (rapporti lunghezza/larghezza delle comete).
-- Struttura di un proiettile: `mk` (modello con primitive GEO, parti luminose `GLE` piu' tenui di GL perche' il bagliore non diventi una macchia, alone morbido `esHalo(...)` in `userData.h`, anello scuro `esRim` sui colpi tondi), `init`, `mv` (traiettoria), `an` (animazione), `tr` (scia, dimezzata senza effetti visivi), `fire`, `hit(s,ok)` o `land(s,hit)` per le parabole (`esLob`: punto d'arrivo nel riferimento del rover, `esLand()` un po' avanti in corsa cosi' la pozza scorre verso il rover). `sc` scala, `hw`/`hy` area d'impatto, `ex` esplosivo, `rg` cerchi di pericolo propri. Il cerchio rosso a terra resta per tutti (sul punto d'arrivo per le parabole, sul bordo per le zone).
-- Zone a terra (`ZN`/`EZ`/`esZone`): lava, acido, cenere, vuoto; scorrono col terreno, rinnovano lo stato e fanno danno nel tempo finche' il rover e' dentro. Coda di azioni `EQ`/`esQ` (raffiche), laser `ELZ`. `esClear()` e `stReset()` in `clearWorld`.
-- Stati (`STX`, `ST`, `stApply(k,durata,{dps,amm,ammo})`, `stTick`): 5 meccaniche — sterzo lento (`STM.steer` al posto di 14 in `R.x=damp`), danno nel tempo (`hurtDot`: niente scossa/pausa/vibrazione, numero ogni 0,5 s), munizioni corrose (`ammoHit`/`ammoDrain`, lampeggio verde del caricatore `.drain`), arma inceppata (`STM.jam` moltiplica l'intervallo di fuoco), vista ridotta (velo `#stV` .void/.ash/.glare sotto l'HUD). Piu' spinta (`esKnock`, sposta anche il riferimento del dito) e attrazione (sfera gravitazionale). `hurt()` ora restituisce il danno inflitto (0 se assorbito dallo scudo, 1 in god mode): gli stati partono solo se il colpo e' andato a segno; (il vecchio rimbalzo del Velo `esReflect` non e' piu' usato).
-- HUD: riquadri `#sts` in basso a sinistra (icona `STIC`, nome, barretta che si consuma con animazione CSS `sxT`, classe `sxr`; si riscrivono solo se la scadenza si allunga di 0,3 s; riallineati quando l'HUD torna visibile; in pausa con la tendina aperta la barretta si ferma). Scritta sul rover all'inizio di uno stato (`dmgNum(...,'st')` classe `.dn.stl`, impilate se arrivano insieme). Resa sul rover per stato in `stFx` (aculei veri `R.spines`).
+## Proiettili e stati sul rover
+
+- Struttura di un proiettile: `mk` (modello con primitive GEO, parti luminose `GLE` più tenui di GL perché il bagliore non diventi una macchia, alone morbido `esHalo(...)` in `userData.h`, anello scuro `esRim` sui colpi tondi), `init`, `mv` (traiettoria), `an` (animazione), `tr` (scia, dimezzata senza effetti visivi), `fire`, `hit(s,ok)` o `land(s,hit)` per le parabole (`esLob`: punto d'arrivo nel riferimento del rover, `esLand()` un po' avanti in corsa così la pozza scorre verso il rover). `sc` scala, `hw`/`hy` area d'impatto, `ex` esplosivo, `rg` cerchi di pericolo propri. Il cerchio rosso a terra resta per tutti (sul punto d'arrivo per le parabole, sul bordo per le zone).
+- Zone a terra (`ZN`/`EZ`/`esZone`): lava, acido, cenere, vuoto; scorrono col terreno, rinnovano lo stato e fanno danno nel tempo finché il rover è dentro. Coda di azioni `EQ`/`esQ` (raffiche), laser `ELZ`. `esClear()` e `stReset()` in `clearWorld`.
+- `stApply` rinnova un effetto già presente. Possono coesistere due stati, il terzo sostituisce il più vecchio. `stTick` gestisce sterzo lento, danno nel tempo, rallentamento dell’arma e riduzione della vista. La vista è limitata per un massimo di 1,5 s. Sui primi due pianeti gli stati durano al massimo 3 s per applicazione.
+- `stFirst` presenta l’effetto alla prima comparsa. I riquadri `#sts` sotto la vita mostrano icona, nome e durata. `stChip` aggiorna la barra se la scadenza si allunga di oltre 0,3 s. Per gli effetti sul modello vedere [Leggibilità](#leggibilità).
 - Bestiario: sezione ATTACCO nel dossier completo (`bxAtk`, nome e descrizione del colpo + effetto `ESEF`).
-- Suoni (audio.js `ESX`, `SND.es(nome,x,z)`): partenza per colpo, impatti `h_*`, stati `st_*`, `knock`, `zone`, `lock`, `split`, `bounce`, `ricochet`.
-- Suoni dei colpi rifatti: ogni partenza ha corpo, coda e carattere del suo mondo (niente piu' modello unico sine+FM). I colpi dei boss e quelli aggiunti senza un suono proprio (`ESAUTO` in game.js: pungiglione, grandine, sporamadre, fuocodrago, frammento, abisso, grido, nota, lacrima, baccello, inchiostro, ferraglia, gemma) suonano da `esFire`, ognuno limitato nel tempo con `ok()` (le raffiche non si sommano).
-- Voce dei boss: `SND.bossPl(pl)` (da `bsSpawn`) imposta `BP`; `bossVoice(k,p,t)` aggiunge sopra i suoni base (`bossShot/Call/Charge/Roar/Rise/Phase/Die`) uno strato per mondo: Divoraferro lamiera e idraulica, Serafino campane e coro freddo, Strangoliana legno e gorgoglio, Drago ossa e fiato di fuoco, Vespera coro e campane. Test: `tools/sfxt.py` (chiama tutti i suoni, controlla errori e stato del contesto).
-- Attenzione ai nomi di classe CSS gia' usati globalmente (`.go`, `.st`): hanno rotto i riquadri durante lo sviluppo.
 - Test: `__cg.efire(tipo|specie)` fa sparare subito, `__cg.es` (colpi, stati, zone, laser, sterzo, inceppo), `__cg.stA(k,t)`, `__cg.bsT('bossN')` (raffica del boss), `__cg.esGal(lista,z,y)`/`esGalClear()` (modelli in fila per i ritratti con `window.__cam`), `window.__stLog`.

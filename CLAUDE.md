@@ -1,159 +1,66 @@
-# REGOLA PERMANENTE: OTTIMIZZAZIONE (batteria, fluidita', caricamenti)
-Su telefono ridurre consumi e tempi di caricamento e mantenere il gioco fluido.
-- niente mesh separate inutili: parti statiche fuse (`optModel`/`mergeLeaves`), elementi ripetuti in `InstancedMesh`; ogni parte animata salvata nei riferimenti del rig;
-- niente allocazioni nei cicli per fotogramma (riusare vettori/colori), niente scritture DOM se il valore non cambia (`hs()`), niente lavoro per oggetti invisibili o fuori scena;
-- ombre solo sulle parti che si vedono, luci e passaggi di post-effetto solo se servono, texture piccole e create una volta;
-- rispettare `FPSCAP` e `SV.eco`. Misurare prima e dopo per grafica, effetti, animazioni, audio e logica di gioco (`docs/prestazioni.md`).
-- tempi di caricamento: niente risorse esterne pesanti, costruzione dei modelli pigra o in pool, shader compilati una volta.
+# Rover Assault · guida di sviluppo
 
-# Rover Assault: guida al progetto per Claude
-
-Gioco web mobile in three.js r188 (`three.min.js` costruito da `tools/three/build.sh`, solo le classi usate), stile low-poly con retinatura e 64 colori. Interfaccia e testi in inglese (sempre la lingua di partenza), italiano e spagnolo (opzione LINGUA).
-Valute: "essenze"/"essence" (piu' nuclei e polvere di stelle, che restano): mai monete, oro o denaro, ne' nei testi ne' nella grafica. Dettagli in `docs/roguelite.md`.
-Rispondere all'utente in italiano, in modo conciso.
-
-## Come usare questa guida
-Qui solo regole, flusso e indice. Il dettaglio sta in `docs/`: PRIMA di modificare una parte del gioco leggere la sezione interessata (`grep -n '^## ' docs/<file>.md`), non tutto. Se si contraddicono vale la piu' recente (data nel titolo; senza data, la piu' in basso).
-
-| Se si lavora su | Leggere |
-|---|---|
-| Dove sta una funzione o un dato, flag `DEV_*`, munizioni, drone, canne | `docs/codice.md` |
-| Fluidita', draw call, fusione delle mesh, batcher | `docs/prestazioni.md` |
-| Libreria three.js, tavolozza, risoluzione | `docs/grafica.md` |
-| Titolo, base, hangar, arsenale della home, mappa stellare e volo, bestiario 3D, opzioni, lingue, 9:16, giro della base | `docs/interfaccia.md` |
-| Essenze (nei docs vecchi: monete), chiavi, scanner, vibrazione, HUD, fine corsa, corsa sospesa, chiusura della corsa | `docs/corsa.md` |
-| Armi: danni, livelli, tendina, colpi del rover, bivi, Gelo, schermata d'evoluzione | `docs/armi.md` |
-| Aspetto del rover, armature e loro poteri | `docs/rover-armature.md` |
-| Mostri non boss, colpi nemici (`ES`), stati sul rover (`STX`) | `docs/nemici.md` |
-| Boss e ingressi, Ascesa e sblocco dei pianeti, Blindato, arene | `docs/boss.md` |
-| Zone, cambio di zona, meteo, bordi dei 5 pianeti | `docs/mondi.md` |
-| Zarko: bancone, trattativa, casino', battute, sfuriata | `docs/mercante.md` |
-| Storia: ogni testo narrativo, inizio e finale, chi e' chi | `docs/storia.md` |
-| **Inizio di una chat nuova: domande aperte, cose da verificare** | `docs/in-sospeso.md` |
-| Idee rimandate | `docs/idee.md` |
-| Musica, regia del suono (`FLM`) | `docs/audio.md` |
-| Anteprima dei link, cache su GitHub Pages | `docs/pubblicazione-web.md` |
-| App per iPhone (Capacitor), ponte nativo, contesto grafico perso, informativa privacy | `docs/ios.md` |
-| Script di prova, regole imparate, idee rimaste aperte | `docs/prove.md` |
-| Tutorial, scelte per il pubblico casual (codici A1..L6), storico | `docs/revisione-giudici.md` |
-
-## Roguelite (dalla 2.0.0, leggere prima `docs/roguelite.md`)
-Il gioco e' un roguelite: CORSA UNICA di pianeta in pianeta (7.0.0), ogni pianeta in tre atti (mini boss, inseguimento, boss), 9-10 tappe, oggetti, nuclei e sblocchi. `docs/roguelite.md` prevale su TUTTI gli altri file dove si contraddicono (munizioni, armi comprate da Zarko, armature, partenza avanzata, incasso delle monete, seconda possibilita', giri infiniti).
-
-Nomi (25 dicembre 2026): Ferrox=Robigo, Nivalis=Manes, Viridia=Persona, Pyros=Favilla, Umbra=Augura, Vespera=Numen (maschile), sistema Cardo, nave di Zarko Astringuito, boss Divoraferro=Fameterna, Serafino di Cristallo=Candore, Strangoliana=Dilago, Caldera=Deriva. File e docs vecchi usano ancora i nomi di prima.
-
-## Pubblicazione
-
-Il gioco è pubblicato come artifact "Rover Assault":
-- slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`
-- link https://claude.ai/artifact/3fC4cCctfLUyYaTEaJioZ7
-
-Per aggiornarlo, usa `publish_files` in modalità `patch` con `index.html`, `game.js`, `es.js`, `audio.js` e (se cambiano) `fonts.css`, `three.min.js`, `manifest.json`, `sw.js`, icone. Prendi la `base_version` corrente da `get_artifact`. Non creare un artifact nuovo.
-
-## File
-
-| File | Contenuto |
-|---|---|
-| `index.html` | Markup e tutto il CSS (HUD, menu, negozio, pausa) |
-| `game.js` | Motore completo, racchiuso in un unico blocco `{ 'use strict'; ... }` |
-| `fonts.css` | Font inclusi (generato da `tools/fonts/mkfonts.py`): mai richieste a Google Fonts o ad altri siti |
-| `es.js` | Spagnolo, generato da `build.py` da `src/es.json` e `src/es_zarko.js`: non modificare a mano |
-| `ios-app/` | Progetto iOS, usa i file del gioco dalla radice (`docs/ios.md`) |
-| `audio.js` | Espone `window.SND`: Web Audio, musica procedurale ed effetti |
-| `src/src_arsenal.js` | Armi aggiunte: dati, stati, fulmine |
-| `src/src_bestiary.js` | Mostri di Viridia, Pyros e Umbra |
-| `src/src_arena.js` | Scenografie delle arene, pericoli, boss e varianti dei boss |
-| `src/src_merchant.js`, `src/src_zmod.js` | Zarko: bancone e trattativa; modello (da `tools/blender/zarko.py`) |
-| `src/src_rogue.js` | Roguelite: oggetti, combinazioni, luoghi, scelte, flusso della corsa |
-| `src/src_items.js` | Altri 40 oggetti, oggetti attivi, sfida, patto |
-| `src/src_base.js` | Roguelite, tappa 3: nuclei, sblocchi, rover e imprese |
-| `src/src_forms.js` | Roguelite, tappa 4: famiglie di oggetti e trasformazioni |
-| `src/src_path.js` | Percorso a tappe, cambio di zona, passaggi, bivi, zone segrete |
-| `src/src_foes.js` | Creature degli inseguimenti, collisione esatta `fz*` |
-| `src/src_storm.js` | Tempesta |
-| `src/src_guard.js` | Guardiani della strada (mini boss) |
-| `src/src_sign.js` | 3.0.0: attacchi unici dei boss, tetto morbido al danno |
-| `src/src_ferrox.js` | I cinque di Ferrox (nemici) |
-| `src/src_nivalis.js` | I cinque di Nivalis |
-| `src/src_viridia.js` | I nove di Viridia |
-| `src/src_pyros.js` | Gli otto di Pyros |
-| `src/src_umbra.js` | Gli otto di Umbra |
-| `src/src_candore.js` | Candore, boss di Manes |
-| `src/src_dilago.js` | Dilago, boss di Persona |
-| `src/src_caldera.js` | Deriva, boss di Favilla |
-| `src/src_numen.js` | Numen, boss finale |
-| `src/src_casino.js` | Casino' di Zarko, polvere di stelle, premi |
-| `src/src_goal.js` | Completamento 111%, base, trofei |
-| `src/src_rover.js`, `src/src_rover_m.js` | Rover e armature (`tools/blender/rover.py`) |
-| `src/src_edge.js` | Luoghi e scene ai bordi |
-| `src/src_relics.js` | Relitti: 5 oggetti per pianeta e combinazioni |
-| `src/src_style.js` | Sei oggetti che cambiano il modo di giocare, regole di patto e santuario |
-| `src/src_story.js` | 4.5.0: animazione d'inizio nell'hangar, finale, chi passa fuori dall'oblo' |
-| `src/src_feel.js` | Colpi, bivi |
-| `src/src_guns.js` | Armi rifatte, effetti di sparo, Gelo |
-| `src/src_read.js` | 5.6.0: leggibilita': segni a terra, chi spara, stati sul rover, coda dei messaggi |
-| `src/src_depart.js` | Razzi |
-| `src/src_full.js`, `src/src_sky.js` | Corsa unica; cieli |
-| `src/src_planets.js`, `src/src_icons.js` | Pianeti; icone (`tools/icone.py`) |
-| `src/src_models.js`, `src/src_worlds.js` | Da `tools/blender/armi.py` e `mondi.py` |
-| `src/src_lang.js` | Versione inglese di dati e battute di Zarko (`LGEN`), `applyLang`, `setLang` |
-
-`build.py` copia il contenuto dei file in `src/` dentro `game.js`, tra i marcatori `/*AX_DATA*/ /*AX_CODE*/` (arsenale), `BX` (bestiario), `AR` (arena), `MK` (mercante) `LG` (lingua, vicino alla fine del file) `RG` (roguelite), `RX` (oggetti della tappa 2), `BK` (base, tappa 3) `TF` (trasformazioni, tappa 4), `PI` (relitti), `SY` (stili), `ST` (storia), `PT` (percorso), `FO` (creature) `TM` (tempesta), `GU` (guardiani) `SB` (attacchi unici) `FE` (nemici di Ferrox), `NV` `VR` `PY` `UM` (nemici di Nivalis, Viridia, Pyros e Umbra), `FL` (colpi e bivi), `GN` (armi rifatte), `RD` (leggibilita'), `RU` (ruggine), `ZR` (modello di Zarko), `WM` (paesaggi), `MD` (modelli), `DP` (decollo), `FR` (corsa unica), `SK` (cieli), `PN` `IC`, `CD` (Deriva), `DL` (Dilago), `CN` (Candore), `NM` (Numen) `CS` (casino'), `CP` (completamento), `RB` `RM` (rover), `ED` (bordi). Ogni file sorgente ha una parte `//@@DATA` e una parte `//@@CODE`.
-
-**Regola:** per modificare una di queste parti si lavora sul file in `src/` e poi si lancia `python3 build.py`. Non modificare `game.js` tra i marcatori, perché verrebbe sovrascritto.
-
-Dopo ogni modifica: `node --check game.js && node --check audio.js`.
-
-## Convenzioni
-
-- **Colori fissi:** ciano giocatore, rosso pericolo (a terra SOLO dove arriva il danno, `docs/nemici.md` "Leggibilita'"), lilla essenze.
-- Materiali: `M`, `MS`, `GL` (luminoso) e `ADDM` (additivo). Primitive: `P(geo, mat, sx, sy, sz, x, y, z, parent)`.
-- Il davanti dei nemici è `+z`; il giocatore sta a `z = 0`; i nemici arrivano da `z` negativo.
-- Salvataggio in `localStorage`, chiave `cingolo_save_v1`, da non cambiare. Prima di un `location.reload()` con un salvataggio nuovo usare `svLoad`.
-
-## Scelte da rispettare (`docs/`)
-- Niente: velocita' 1,5x (tolta nella 3.14.0), pausa o rallentatore al dito alzato, build per i giudici, laboratorio musicale pubblicato, evoluzione rapida (la schermata si vede sempre), collegamento tra versioni dello stesso ruolo nel bestiario.
-- Preavvisi chiari, coerenti col nemico e distinti dai colpi. Solo luci morbide (`SG` o texture), senza aumentare quelle dei colpi nemici. Cerchi sulle armi solo se informativi. Aureole verticali solo se distintive del boss.
-- Dietro i boss solo sfondi discreti e leggeri.
-- Musica senza melodia principale, salvo un breve tema originale nella schermata iniziale e nel finale. Non ripristinare partiture soliste o strumenti rimossi il 25 dicembre 2026. Su pianeti e boss, sopra al basso solo accordi interi o una nota ferma. Arena di Augura senza musica (`VS_MUSIC=false`). Prima di ogni rilascio eseguire `python3 tools/rev/nolead.py` (`docs/audio.md`).
-- Boss: ingresso unico e cinematografico, mosse animate e danno uguale a cio' che si vede; Deriva mai drago, demone o corna, Dilago mai animale.
-- Riferimenti (Evangelion, Dune, ecc.) solo come atmosfera, mai elementi riconoscibili.
-- Boss del pianeta solo in fondo; ascesa solo su un pianeta completato. Battuto il boss si vola al pianeta dopo con tutto addosso, senza tornare a casa; hangar solo per la pausa; nuclei spendibili solo a corsa finita (7.0.0).
-- Rover bilanciati. Lieve vantaggio ammesso per i piu' difficili se ben usati. Solo traguardi, mai acquisti o potenziamenti.
-- Patto oscuro piu' probabile quanto meno ci si fa colpire, santuario celeste quante piu' tappe si ripuliscono senza far passare nemici (3.15.0). Preferire oggetti che cambiano il modo di giocare. Ammessi comandi diversi, effetti passivi, automatici o a tempo e, con moderazione, bonus solo numerici. Patto oscuro: 10-35% della vita massima in base alla potenza, massimo 60% in totale. Niente nuovi patti dal 50%.
-- La X non e' mai obbligatoria per uscire; l'ingresso del primo boss della corsa e dell'asceso non si salta; col boss battuto il rover non spara.
-- Massimo 10 armi. Restano escluse le 10 tolte nella 5.5.0. Mai corsie disegnate.
-- Una sola arma. Armi e premi comuni: prendere o lasciare. Scelta tra due oggetti nel patto oscuro e per alcuni premi importanti. Zarko ha un solo pezzo forte. Dopo il bivio l'altra strada non si specchia e non si ricongiunge.
-- Livelli `Lv.X`. Pubblico casual, un pollice. 3-5 min per pianeta, circa 25 in tutto.
-
-## Trappole tecniche comuni
-- Opacita' riservate come marcatori alfa: 0.25 (palette extra del pianeta), 0.35 (carne di Dilago), 0.75 (chiosco). Mai su altri materiali opachi.
-- La strada puo' curvare nello shader (`bendW`, `docs/mondi.md`): non toccare `project_vertex`; la logica resta dritta.
-- Nomi CSS globali gia' usati: `.go`, `.st`, `.bc`, `.dn`, `.sg`. In JS `HG` e' gia' preso; nello shader finale usare `exp2`, non `exp`.
-- Usare `APP.w/APP.h` e `--vh`, mai `innerWidth/innerHeight` e `vh`.
-- Ogni testo nuovo in italiano, inglese e spagnolo (`$t`, `LGEN`, `src/es.json`, `src/es_zarko.js`; verifica `node tools/lang/mancano.js` e `__cg.langCheck()`; `docs/interfaccia.md`, Lingue).
-- Parti animate salvate nei riferimenti del rig, altrimenti vengono fuse; non usare `mergeLeaves` sui modelli registrati nel batcher.
-
-## Test
-
-- Hook di debug in `window.__cg`. Tra i più utili:
-  - `setPl(i)`, `giveAll(L)`, `sel`, `god`, `jump('arena'|'shop')`, `bossNow()`, `bossHp(f)`, `setCyc(n)`;
-  - `spawn(t, x, z)`, `dps(id, L, n, sec)`, `freeze(v)`.
-- Verificare sempre la correttezza. Per soli testi o documentazione saltare le misure di prestazione.
+Roguelite web mobile in three.js, low-poly con retinatura. Progettare per un pubblico casual e per l'uso con un pollice. Il gioco, il progetto iOS e l'artifact condividono la stessa base di codice.
 
 ## Nuova sessione
-- Script di prova in `tools/`. All'inizio copiarli in `/home/claude/tools` e installare le dipendenze:
-  `mkdir -p /home/claude/tools && cp -r tools/* /home/claude/tools/ && cd /home/claude/tools && npm i && pip install playwright --break-system-packages` (Chrome in `/usr/bin/google-chrome`). Le cartelle `/home/claude/dev` (copia dev) e `/home/claude/lab` (laboratorio) vanno ricreate con `mkdir -p`.
-- Durante i ritocchi fare prove locali con `bash tools/dev.sh` (copia in `/home/claude/dev` con pianeti e bestiario aperti). Niente aumenti di versione, aggiornamenti dell'artifact o push intermedi.
-- Per ogni gruppo coerente di modifiche al gioco
-  1. Aggiornare `docs/`. Tenere `CLAUDE.md` sotto 15 KB e modificarlo solo per regole, flusso, indice o stato.
-  2. Aumentare `VERSION` una volta prima della build finale. Eseguire `python3 build.py`, `node --check game.js && node --check audio.js` e `bash tools/undef.sh $PWD/game.js`.
-  3. Verificare la build finale in locale con le prove pertinenti e `python3 tools/rev/nolead.py`. Solo a lavoro completato e verificato, aggiornare una sola volta sia l'artifact sia GitHub.
-  4. Aggiornare lo stesso artifact con `bash tools/artifact.sh` e una patch da `/home/claude/art` come indicato sopra. Prendere `base_version` da `get_artifact`. Cinque pianeti aperti nell'artifact, flag `DEV_*` disattivati nel repo.
-  5. Commit e push solo su `main`. Per le sessioni Claude, righe finali `Co-Authored-By: Claude ... <noreply@anthropic.com>` e `Claude-Session: <link della sessione>`.
-  6. Breve resoconto in italiano con screenshot dei cambi visivi.
-- Per la sola documentazione verificare le modifiche e fare il push solo su `main` a lavoro concluso. Versione e artifact restano invariati.
-- Gli script citati come `/home/claude/rev/...` stanno in `tools/rev/`: `mkdir -p /home/claude/rev && cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/`. Lanciarli con `REPO=/home/claude/dev` (copia dev).
-- STATO AL 27 DICEMBRE 2026: versione 7.7.0 su `main` e nell'artifact. Prossimi lavori e design: `docs/in-sospeso.md`.
-- Testi grandi al centro solo per vittorie, transizioni e scene chiave fuori dal combattimento.
-- Dalla 3.0.0: nessuna scelta dopo Zarko; indizi al posto degli avvisi sulla tappa dopo; niente x2 tenendo premuto nell'evoluzione (doppio tocco).
+
+1. Partire da `FedeMars00/rover-assault`, ramo `main`. Leggere questa guida per intero e poi [le questioni aperte](docs/in-sospeso.md). Controllare `git status -sb`, `git log -1 --oneline` e la costante `VERSION` in `game.js`.
+2. Prima di intervenire, leggere soltanto la sezione pertinente nell'indice qui sotto. Per trovare le sezioni usare `grep -n '^## ' docs/<file>.md`.
+3. Preparare [gli strumenti di prova](docs/prove.md#preparazione). Per una sessione di sola documentazione bastano i controlli indicati in fondo a questa guida.
+
+## Come prendere e registrare le decisioni
+
+- Rispettare le scelte approvate. Distinguere le proprie proposte e attendere la scelta dell'utente prima di applicarle. Non cambiare la difficoltà e non avviare attività per l'App Store senza richiesta esplicita.
+- Rispondere in italiano, in modo breve e concreto. Fare una domanda alla volta. I messaggi vocali possono essere ripetuti o trascritti male. Avvisare alla fine di un compito e all'inizio del successivo. Usare «aggiornato».
+- Qui risiedono regole generali, indice e flusso di lavoro. Ogni specifica ha una sola sede in `docs/`. Negli altri file inserire un rimando. Separare le decisioni approvate dal comportamento già presente nel codice. Una regola di design può precedere la sua implementazione.
+- In [in-sospeso.md](docs/in-sospeso.md) tenere solo decisioni da prendere e verifiche da fare. Quando si chiude un punto, aggiornare la specifica pertinente e togliere la voce aperta. Per i casi superati usare lo [storico](docs/storico/README.md), escluso dalle istruzioni correnti.
+- Prima di proporre modifiche consultare anche il [documento di design su Claude](https://claude.ai/artifact/EMTnM1J1fPsrNh4FeAAkJC) se accessibile (ID `6c222ecf-a6b0-477e-bb1a-323c9208ef09`). Solo le voci «Deciso» sono approvate. Aggiornarlo a ogni nuova decisione con un rimando alla specifica del repository. Se manca l’accesso, segnalarlo. Segnalare le divergenze senza ripristinare istruzioni superate.
+
+## Indice delle specifiche
+
+| Ambito | Documento |
+|---|---|
+| Percorso, durata, ricompense, oggetti, patto, nuclei e completamento | [Roguelite](docs/roguelite.md) |
+| Comandi, HUD, chiavi, vibrazione, pausa e salvataggi | [Corsa](docs/corsa.md) |
+| Arsenale, danni, bivi di evoluzione, Gelo e Ruggine | [Armi](docs/armi.md) |
+| Personaggi, sblocchi, poteri e sospensioni | [Rover](docs/rover-armature.md) |
+| Nemici, preavvisi, proiettili ed effetti di stato | [Nemici](docs/nemici.md) |
+| Ingressi, Ascesa, sblocco dei pianeti, attacchi e arene | [Boss](docs/boss.md) |
+| Zone, meteo, cieli, bordi, strada e geometria dei bivi | [Mondi](docs/mondi.md) |
+| Zarko, trattativa, banco dei premi e casinò | [Mercante](docs/mercante.md) |
+| Nomi attuali e storici, personaggi, inizio e finale | [Storia](docs/storia.md) |
+| Titolo, home, hangar, mappa, volo, bestiario, icone e lingue | [Interfaccia](docs/interfaccia.md) |
+| Musica, strumenti, suoni a strati e controlli audio | [Audio](docs/audio.md) |
+| Tavolozza, risoluzione e libreria three.js | [Grafica](docs/grafica.md) |
+| File, marcatori di build, flag di sviluppo e convenzioni | [Codice](docs/codice.md) |
+| Fluidità, batteria, caricamenti, fusione delle mesh e misure | [Prestazioni](docs/prestazioni.md) |
+| Installazione, script, simulazioni e diagnosi | [Prove](docs/prove.md) |
+| Cache e anteprime dei link | [GitHub Pages](docs/pubblicazione-web.md) |
+| Capacitor, ponte nativo, ripristino grafico e distribuzione | [iPhone](docs/ios.md) |
+| Proposte rimandate | [Idee](docs/idee.md) |
+
+## Regole comuni
+
+- Curare consumi, caricamenti e fluidità sul telefono. Giudicare la grafica dalla camera di gioco. Usare riferimenti esterni solo per l'atmosfera, evitando elementi riconoscibili.
+- Per le parti generate modificare il sorgente in `src/`. Le modifiche tra i marcatori di `game.js` o direttamente in `es.js` si perdono alla build. Tenere disattivati i flag `DEV_*` nel repository.
+- Proteggere i salvataggi. Per i testi visibili seguire [Lingue](docs/interfaccia.md#lingue). Nessuna build separata per i giudici e nessun laboratorio musicale nella versione distribuita.
+
+## Modifiche e verifiche
+
+Durante le iterazioni fare prove locali. Usare `python3 build.py` per rigenerare il gioco e gli hash. Dopo ogni modifica eseguire `node --check game.js && node --check audio.js`. Per la copia di prova usare `bash tools/dev.sh`. Verificare sempre la correttezza e seguire [quando misurare le prestazioni](docs/prestazioni.md#prestazioni-e-batteria).
+
+Per ogni gruppo coerente di modifiche al gioco seguire questa sequenza.
+
+1. Aggiornare la specifica pertinente. Se cambiano armi, oggetti o classi di three.js, verificare rispettivamente [icone](docs/interfaccia.md#pianeti-e-icone) e [libreria](docs/grafica.md). Mantenere questa guida sotto 15 KB.
+2. Aumentare `VERSION` una sola volta prima della build finale. Ripetere build e controlli, poi eseguire `node --check es.js`, `bash tools/undef.sh "$PWD/game.js"`, `SRC="$PWD" python3 tools/rev/nolead.py` e le prove pertinenti.
+3. Solo a lavoro ultimato e verificato, aggiornare una volta l'artifact e inviare un solo aggiornamento su GitHub. Evitare push e aggiornamenti intermedi.
+4. Commit e push solo su `main`. Lasciare `roguelite` come riferimento storico. Per le sessioni Claude mantenere le righe finali `Co-Authored-By: Claude ... <noreply@anthropic.com>` e `Claude-Session: <link della sessione>`.
+5. Verificare il risultato e riassumere cambiamenti, prove e limiti. Per ogni modifica visiva allegare uno screenshot dalla camera di gioco.
+
+**Sola documentazione.** Controllare i riferimenti, la coerenza con le decisioni e il codice, `git diff --check` e i file modificati. Fare il push sul ramo di lavoro indicato sopra senza cambiare versione o artifact.
+
+## Artifact del gioco
+
+Aggiornare sempre [Rover Assault](https://claude.ai/artifact/3fC4cCctfLUyYaTEaJioZ7), slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`. Non crearne un altro.
+
+Preparare `/home/claude/art` con `bash tools/artifact.sh`. Usare `get_artifact` per ottenere la `base_version` corrente, poi `publish_files` in modalità `patch` con `index.html`, `game.js`, `es.js`, `audio.js` e gli altri file cambiati, inclusi font, libreria, manifest, service worker e icone. Controllare il risultato. I cinque pianeti restano aperti nell'artifact, mentre su GitHub Pages vale la progressione normale.

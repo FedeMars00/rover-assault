@@ -1,36 +1,69 @@
-# Mappa del codice: nomi, funzioni e dati da cercare con grep
+# Mappa del codice
 
-Dettaglio di `CLAUDE.md` (regole e indice stanno li'). Le sezioni citate per nome possono stare in un altro file di `docs/`.
+## File principali
 
-## Dove trovare le cose
+| File | Responsabilità |
+|---|---|
+| [index.html](../index.html) | Interfaccia, CSS, HUD e menu |
+| [game.js](../game.js) | Motore, ciclo, rendering, input e sezioni generate |
+| [build.py](../build.py) | Inserimento dei moduli, generazione dello spagnolo e aggiornamento della cache |
+| [audio.js](../audio.js) | Web Audio e API `window.SND` |
+| [fonts.css](../fonts.css) | Font locali generati da `tools/fonts/mkfonts.py` |
+| [src/es.json](../src/es.json) e [src/es_zarko.js](../src/es_zarko.js) | Sorgenti di `es.js` |
 
-Per orientarsi basta cercare questi nomi con grep.
+## Moduli di game.js
 
-**In `game.js`:**
-- Dati: `PLANETS` (hp, dmg, coin, cost e pal per pianeta), `WEAPONS`, `ARMORS`, `GADGETS`, `ENEMY`, `EVOTXT`, `ICON`.
-- Flusso di gioco: `update()` con le fasi `run`, `toArena`, `arena`, `exit`. Le funzioni principali sono `pattern()` (ondate della corsa), `arenaWave()`, `spawnE`, `updEntities`, `fire()`, `hitE`, `killE`, `hurt`, `openShop`, `renderShop`, `renderMenu`, `hud()`.
-- Grafica: `buildEnemy`, `weaponModel`, `mountWeapon`, `buildShop`, `rigLizard`, `walls`, `wallP`, `rigWalls`, `camGoal`. La pipeline di post-processing è `PP` (retinatura Bayer e palette a 16 colori).
-- Scelta del pianeta = MAPPA STELLARE (vedi sezione "Mappa stellare"). `PVW` resta solo come renderer delle anteprime del bestiario (`BXV`); `pvBuild(i,gx)` costruisce i pianeti per la mappa. ATTENZIONE: le tacche delle barre munizioni sono `:is(.cb,.mb).sg::after`; un tempo la regola era su ogni `.sg` e copriva di righe nere i testi che usano `.sg` (titolo del brano). Rotazione del rover in home: `ROT`, `menuRot`.
+La tabella segue l'elenco di `build.py`. I moduli separano `//@@DATA` e `//@@CODE`. Per esempio `AX` corrisponde a `/*AX_DATA*/` e `/*AX_CODE*/`. Cercare il marcatore nel motore prima di scegliere dove intervenire. Per i nomi precedenti dei pianeti consultare [Storia](storia.md#sistema-cardo).
 
-- Specie per pianeta: `SPEC`, `SPX` (pianeta → ruolo → specie), `spDef`, `buildSpecies`, `spOf`. I ruoli di gioco restano `scarabeo`, `sciame`, `corazzato`, `torretta`, `bombarda`; `e.sp` è la specie, `e.pk` la chiave del pool, `e.bid` l'id del bestiario.
-- Navigazione del bestiario (richiesta utente): pianeti con le schede in alto (barretta = specie avvistate, quadratino ambra = pianeta completo) o SCORRENDO col dito sulla lista (`bxGoPl`, scivolata nel verso del gesto, urto ai bordi, `bxSwiped` blocca il tocco che segue); dossier sfogliabile (`bxCur`, `bxStep`, `bxNav` = creature avvistate del pianeta): frecce `#bxPrev/#bxNext` sul riquadro 3D, scorrimento orizzontale sul testo `#bxT`, frecce da tastiera, contatore nella riga del ruolo. Boss: sezione VARIANTI (`bxVars`, testi `BXVD`, ordine `BXVO` + Ascesa) con le varianti incontrate (`SV.bxv[boss][mod]`, registrate in `bsSpawn`); toccandone una si vede sul modello (`bxVarLook`: pezzi `xPl/xOrb/xHorn/xSpk/xSh/xImp` di `bsExtras`, scala, colori dell'Ascesa) con etichetta `#bxVt`. `DEV_BX` sblocca anche le varianti (`SV.devBxv`). NON aggiungere il collegamento tra le versioni dello stesso ruolo (l'utente non lo vuole). Test: `/home/claude/rev/bxn.py out.jpg`.
-- Bestiario in home: `BXI` (schede di creature speciali e boss), `PLORE` (lore dei pianeti), `bxList`, `bxInfo`, `bxSeen`, `bxKill`, `renderBX`, `bxOpen`, anteprima 3D `BXV`/`bxvShow`/`bxvDraw`. Progressi in `SV.bx` (`{id:{k}}`), soglie in `info.k`.
-- Munizioni (D1): `cond` = scorta in % per arma. Il blaster e' infinito (`broken`/`wearW` lo saltano, cond sempre 100). `wearW` consuma (diviso per `capMul`), a zero l'arma non spara e `breakWeapon` passa a `wBackup()` (il blaster). A ogni sosta `openShop` ricarica gratis tutte le armi; le casse normali danno +15% all'arma in uso, le rare +40% alla piu' scarica. Al mercante la scheda CAPACITA' (`renderRep`, `capLv`, `capMul`, `capCost`, `SV.cap[id]` 0..3, +25% di colpi a livello).
-- Drone (richiesta utente, dicembre 2026): decolla da solo UNA volta per giro, all'inizio del giro (`droneAuto`: 1,2 s di corsa dopo `startCycle`, che azzera `dCyc` e ferma i droni ancora in volo), niente costo di munizioni (cond sempre 100) e niente opzione AUTOMATICO/A COMANDO; un drone, due al Lv.10 (`droneCount`, `weaponModel`, evoluzione col 'split' solo al 10). Volano per `droneDur(L)` secondi (14 s al livello 1, +2 s a livello, 32 s al 10), poi rientrano (`droneTick`, indicatore `#drT`). Nella rastrelliera: PRONTO / secondi di volo / USATO; il tocco non lo rilancia. Esclusa dalla scheda CAPACITA'. Non sostituisce l'arma; guadagna esperienza a ogni colpo a segno (`hitE`). Blaster: due canne alternate dal 5 (`R.bside`, `userData.barrels`), critici al 15% con danno doppio al 10.
-- Rover: antennina di serie sulla testa `R.ant2` nascosta quando l'armatura indossata e' almeno Lv.2 (i kit mettono i loro pezzi sulla testa; `applyLook`); `__cg.probeHead(dy)` elenca le mesh visibili sopra la testa. Dettagli di carattere e segni distintivi per armatura in `R.sig` (visibili solo con l'armatura indossata, gestiti in `applyLook`); battito del visore in `rigRobot`.
-- Canne forate (`BORE`, `boreG(q,tb)`, `wBore(par,x,y,z,r,len,mat,lv,hr,dep,tb)` vicino a `wGroup`): il pezzo di TESTA di ogni canna ha un foro vero. Guscio = parete esterna + fondello + corona col foro (geometria condivisa per rapporto foro/raggio arrotondato a `BORE.Q`, e per rastremazione `tb` delle bocche a campana); anima = parete interna grigio scuro + fondo nero, MeshBasic (niente riflessi `heroize`, secchi opachi del batcher), figli del guscio. Regola: si fora solo il pezzo piu' avanti (il fondello dei pezzi dietro chiuderebbe la vista); il foro dei pezzi concentrici usa il raggio interno della canna (`hr` assoluto). Applicato a blaster, ventaglio (le punte coniche sono diventate bocche forate), mortaio, ricerca (tubi con l'ogiva del missile dentro), criogeno e fiamma Lv.10 (bocche a campana), acido, boomerang, aculei, mine, fiamma, doppietta, gatling (Lv.10: anelli incandescenti forati al posto dei cubetti) e al freno di bocca del Lv.9 di `wKit` (ora in metallo, foro `br*bh`; il mortaio salta il 9 e prende il pezzo di riserva). Test: `__cg.wpv(ids,livelli,yaw,pitch,px)` restituisce un PNG (griglia di modelli, renderer a parte, senza palette); script `/home/claude/rev/wpv.py out.png` (`IDS`, `LV`, `YAW=.55` per vederle di fronte).
-- Modelli delle armi: `WDES` (base di ogni arma + trasformazioni ai livelli dei poteri), `wKit` (dettagli comuni per livello posizionati sui punti di aggancio restituiti da ogni arma: `B` gruppo canna verso -z, `bz`, `br`, `top`, `w`, `h`, `z0`/`z1`, `cy`, `ox`, `skip`), `wFill`/`WFB` (pezzo di riserva se un livello non aggiunge nulla). Ogni pezzo nuovo va marcato con il suo livello in `P(...,lv)`.
-- Musica (`audio.js`): ogni tema è una partitura di 32 battute (intro, A, B, ripresa, ponte; `SECB`) scritta con `CH` (accordi per sigla, es. `Dm7/16`), `MEL` (melodie per nome di nota con durata in step, es. `A4/2 D5/3`) e `cn`/`chT` (note dell'accordo). `play(a,b,s,at,sp,X,soft)`: `X` = arena, `soft` = menu. Tutti i temi ora sono in 4/4 (`spb:16`); il motore supporta ancora `div`/`spb` diversi.
-- Sviluppo: `DEV_GOLD` (50.000 monete) e `DEV_KIT` (200.000 monete + tutte le armi al livello 5), in cima a game.js, una sola volta per dispositivo; `DEV_MAX` (tutte le armature Lv.3 e tutte le armi Lv.10 con munizioni piene, flag `SV.devMax`); `DEV_CYC` (su ogni pianeta la corsa parte dal giro `DEV_CYC+1`; 4 = giro 5, boss dell'Ascesa); `DEV_PL` (tutti i pianeti sbloccati); `DEV_AMMO` (munizioni piene per tutte le armi possedute a ogni `startRun`); `DEV_BX` (bestiario tutto sbloccato, una volta, flag `SV.devBx`, attivo nell'artifact); vanno disattivati (`DEV_GOLD=0`, `DEV_KIT=false`, `DEV_MAX=false`, `DEV_CYC=0`, `DEV_PL=false`, `DEV_AMMO=false`) prima del rilascio. Nell'artifact (versione dev) sono attivi `DEV_GOLD`, `DEV_KIT`, `DEV_MAX`, `DEV_PL`, `DEV_AMMO` e `DEV_BX`; `DEV_CYC` resta 0 (si parte dal giro 1, richiesta dell'utente). Copia dev: `sed` che porta `DEV_PL=false` a `DEV_PL=true` e `DEV_AMMO=false` a `DEV_AMMO=true`.
-- Altro: varco `gate`/`rigGate`/`gateAt` (corsia casuale, si attraversa), tendina armi `armSet`/`armOpen` (mette in pausa), bordi pista `buildBorder`/`bdUpd`, impronte cingoli `tkUpd`/`TKS`, monete a rarità `COINT`/`rollCoin`, sfondo evoluzioni `EB`/`evoBgUpd` con palette `PALE`, testi evoluzione `evoText`, notifiche una alla volta in `toast`.
+| Sorgente | Blocco | Funzione |
+|---|---|---|
+| [src/src_arena.js](../src/src_arena.js) | `AR` | Scenografie delle arene, pericoli, boss e varianti dei boss |
+| [src/src_arsenal.js](../src/src_arsenal.js) | `AX` | Arsenale, proiettili ed effetti di stato |
+| [src/src_base.js](../src/src_base.js) | `BK` | Nuclei, sblocchi, traguardi e rover caduto |
+| [src/src_bestiary.js](../src/src_bestiary.js) | `BX` | Comportamenti del bestiario |
+| [src/src_caldera.js](../src/src_caldera.js) | `CD` | Deriva, boss di Favilla |
+| [src/src_candore.js](../src/src_candore.js) | `CN` | Candore, boss di Manes |
+| [src/src_casino.js](../src/src_casino.js) | `CS` | Casinò di Zarko, polvere di stelle, premi |
+| [src/src_depart.js](../src/src_depart.js) | `DP` | Razzi |
+| [src/src_dilago.js](../src/src_dilago.js) | `DL` | Dilago, boss di Persona |
+| [src/src_edge.js](../src/src_edge.js) | `ED` | Luoghi e scene ai bordi |
+| [src/src_feel.js](../src/src_feel.js) | `FL` | Impatto dei colpi e bivi di evoluzione |
+| [src/src_ferrox.js](../src/src_ferrox.js) | `FE` | Nemici di Robigo |
+| [src/src_foes.js](../src/src_foes.js) | `FO` | Creature degli inseguimenti, collisione esatta `fz*` |
+| [src/src_forms.js](../src/src_forms.js) | `TF` | Famiglie e trasformazioni |
+| [src/src_full.js](../src/src_full.js) | `FR` | Passaggi fra pianeti, difficoltà e fine corsa |
+| [src/src_goal.js](../src/src_goal.js) | `CP` | Base, trofei e completamento |
+| [src/src_guard.js](../src/src_guard.js) | `GU` | Guardiani della strada (mini boss) |
+| [src/src_guns.js](../src/src_guns.js) | `GN` | Armi rifatte, effetti di sparo, Gelo |
+| [src/src_icons.js](../src/src_icons.js) | `IC` | Indici delle icone generati da tools/icone.py |
+| [src/src_items.js](../src/src_items.js) | `RX` | Oggetti passivi e attivi, sfida e patto |
+| [src/src_lang.js](../src/src_lang.js) | `LG` | Versione inglese di dati e battute di Zarko (`LGEN`), `applyLang`, `setLang` |
+| [src/src_merchant.js](../src/src_merchant.js) | `MK` | Bancone e trattativa |
+| [src/src_models.js](../src/src_models.js) | `MD` | Modelli delle armi |
+| [src/src_nivalis.js](../src/src_nivalis.js) | `NV` | Nemici di Manes |
+| [src/src_numen.js](../src/src_numen.js) | `NM` | Numen, boss finale |
+| [src/src_path.js](../src/src_path.js) | `PT` | Percorso a tappe, cambio di zona, passaggi, bivi, zone segrete |
+| [src/src_planets.js](../src/src_planets.js) | `PN` | Modelli e superfici dei pianeti |
+| [src/src_pyros.js](../src/src_pyros.js) | `PY` | Nemici di Favilla |
+| [src/src_read.js](../src/src_read.js) | `RD` | Segnali a terra, stati e messaggi |
+| [src/src_relics.js](../src/src_relics.js) | `PI` | Relitti: 5 oggetti per pianeta e combinazioni |
+| [src/src_rogue.js](../src/src_rogue.js) | `RG` | Roguelite: oggetti, combinazioni, luoghi, scelte, flusso della corsa |
+| [src/src_rover.js](../src/src_rover.js) | `RB` | Montaggio e animazioni del rover |
+| [src/src_rover_m.js](../src/src_rover_m.js) | `RM` | Geometrie dei rover generate da Blender |
+| [src/src_rust.js](../src/src_rust.js) | `RU` | Ruggine, piastre di scudo ed evoluzione |
+| [src/src_sign.js](../src/src_sign.js) | `SB` | Attacchi unici e limite al danno dei boss |
+| [src/src_sky.js](../src/src_sky.js) | `SK` | Cieli e corpi celesti |
+| [src/src_storm.js](../src/src_storm.js) | `TM` | Tempesta |
+| [src/src_story.js](../src/src_story.js) | `ST` | Inizio, oblò e finale |
+| [src/src_style.js](../src/src_style.js) | `SY` | Stili, gesti, patto e santuario |
+| [src/src_umbra.js](../src/src_umbra.js) | `UM` | Nemici di Augura |
+| [src/src_viridia.js](../src/src_viridia.js) | `VR` | Nemici di Persona |
+| [src/src_worlds.js](../src/src_worlds.js) | `WM` | Modelli dei paesaggi |
+| [src/src_zmod.js](../src/src_zmod.js) | `ZR` | Modello 3D di Zarko |
 
-**Nei sorgenti:**
-- Arsenale: `AXF` (fuoco), `AXB` (proiettili), `AXM` (modelli), `axZone`, `axStatus` (rallentamento, bruciatura, spinta).
-- Bestiario: `BXRUN` e `BXAR` (tabelle di comparsa per pianeta), `bxBuild`, `bxBeh`, `bxAnim`, `bxDie`.
-- Arena: `BOSS` (nomi, minion, colori), `bsBuild`, `bsBeh`, `bsPick`, `bsExec`, `BSMOD` (varianti dal ciclo 1), `arHazard`, `arPillar`.
-- Mercante: `ZK` (tutte le battute, ~300), `ZTIER` (fedeltà), `ZBD` (scorte), `zItems`, `zClick`, `zkRig` (animazioni).
+## Orientamento
 
-**In `audio.js`:**
-- Musica: `SONGS` (un brano per pianeta), `SHOP`.
-- Effetti: `SHX` (spari), `AXS`, `BXS`, `ARS`, `MKS`, `DIEX`, `IDLEX`.
-- Volumi: `GSHOT`, `GDIE`, `GAIN`.
+- Il motore è racchiuso in un blocco con `'use strict'`. Seguire `startRun`, `update` e le fasi `run`, `toArena`, `arena`, `exit`. Per distinguere la logica di gioco dalle vecchie funzioni inattive vedere [Roguelite](roguelite.md).
+- Il giocatore sta a z = 0. I nemici avanzano da z negativo con il davanti rivolto verso +z. Tenere separata la curvatura visiva della [strada](mondi.md#bivi).
+- Le classi globali CSS `.go`, `.st`, `.bc`, `.dn`, `.sg` e il nome JavaScript `HG` sono già occupati.
+- Flag di prova presenti in `game.js`: `DEV_GOLD`, `DEV_KIT`, `DEV_MAX`, `DEV_AMMO`, `DEV_CYC`, `DEV_PL`, `DEV_BX`. I primi nomi risalgono a meccaniche precedenti. Per distinguere copie di prova, repository e artifact seguire [la guida](../CLAUDE.md#modifiche-e-verifiche).
