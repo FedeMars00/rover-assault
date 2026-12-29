@@ -3,7 +3,7 @@
 ## Prove con il giocatore
 
 - **Ascolto.** Giudicare i brani senza melodia (8.1.1), in cuffia e dall'altoparlante, e in partita gli spari continui e i suoni che stancano. Le misure coprono solo livelli, tempi e chiarezza dei segnali.
-- **Telefono reale.** Provare l'audio su iPhone: primo tocco, telefonata e Siri, blocco schermo, scatti, batteria con e senza suono. Misurare fluidità, calore e caricamento dei bordi. Provare ingresso, arena e morte di Numen. Verificare la leggibilità del Fulmine sulla neve di Manes e il doppio tocco di Boreale con un pollice. Mancano dati confermati per la versione attuale.
+- **Telefono reale.** Provare l'audio su iPhone: primo tocco, telefonata e Siri, blocco schermo, scatti, batteria con e senza suono. Misurare fluidità, calore e caricamento dei bordi. Provare ingresso, arena e morte di Numen. Verificare i colpi a retino della 8.2.0 (leggibilità, dimensione del dardo, fluidità) e il doppio tocco di Boreale con un pollice. Mancano dati confermati per la versione attuale.
 - **Corsa.** Valutare la difficoltà dei pianeti successivi al primo, la protezione di mezzo secondo e la cura completa a ogni cambio di pianeta. I risultati del bot vanno tenuti separati dall'esperienza su telefono.
 - **Base.** Verificare accesso da GIOCA, pesi del completamento e mensole dei trofei.
 - **Zarko.** Valutare la trattativa, il pacco chiuso, la rimozione di sconto cliente, scanner e scorte, il ritmo delle mani, la leggibilità dei trucchi, i prezzi e la durata del casinò.
@@ -23,7 +23,7 @@
 
 ## Dettagli da definire per le regole approvate
 
-- [Colpi del rover](armi.md#modelli-e-colpi-del-rover) · confermare la prova Energia a retino su Blaster, Fulmine e Lanciafiamme, morte dei nemici compresa. Poi estenderla a due armi alla volta con i bivi, quindi a Gelo e Ruggine, e controllare tutte le 116 combinazioni. Restano da definire l'aspetto con RIDUCI LAMPI e la misura su telefono.
+- [Colpi del rover](armi.md#modelli-e-colpi-del-rover) · dopo la 8.2.0 (Blaster, Fulmine, Lanciafiamme) rifare le altre sei armi, due alla volta con i bivi, poi l'aspetto di Gelo e Ruggine sui colpi, quindi controllare le 116 combinazioni. Boss, casse e guardiani muoiono ancora come prima: decidere se estendere il retino.
 - [Ricompense](roguelite.md#ricompense) · quali premi importanti offriranno due oggetti.
 - [Patto oscuro](roguelite.md#patto-oscuro-e-santuario) · costo di ciascun oggetto nella fascia approvata.
 

@@ -54,6 +54,7 @@ La tabella segue l'elenco di `build.py`. I moduli separano `//@@DATA` e `//@@COD
 | [src/src_rover.js](../src/src_rover.js) | `RB` | Montaggio e animazioni del rover |
 | [src/src_rover_m.js](../src/src_rover_m.js) | `RM` | Geometrie dei rover generate da Blender |
 | [src/src_rust.js](../src/src_rust.js) | `RU` | Ruggine, piastre di scudo ed evoluzione |
+| [src/src_shots.js](../src/src_shots.js) | `VX` | Colpi a retino, morte dei nemici a retino |
 | [src/src_sign.js](../src/src_sign.js) | `SB` | Attacchi unici e limite al danno dei boss |
 | [src/src_sky.js](../src/src_sky.js) | `SK` | Cieli e corpi celesti |
 | [src/src_storm.js](../src/src_storm.js) | `TM` | Tempesta |

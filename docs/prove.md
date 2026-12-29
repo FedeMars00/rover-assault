@@ -33,6 +33,7 @@ Gli script seguenti si trovano in `tools/rev/` salvo indicazione diversa. Verifi
 - Salvataggi e cache: `stile.py` (punti stile, ripresa, contatori), `ripresa.py` (acquisti da Zarko e al casinò, gioco chiuso al bancone), `offline.py` (service worker), `atterra.py` (primo atterraggio di Zarko in tempo reale: tutti i fotogrammi disegnati, 0 errori). Usare `REPO` = radice del repository, perché serve la progressione normale.
 - `impatti.py` = corsie dei primi quattro boss a passi fissi di 1/60 s, atteso `14 su 14`.
 - Misure: `ptperf.py` (draw call e picchi), `chsim.py` (danno negli inseguimenti), `chhit.py` (bordo della collisione), `bosst.py` (un boss).
+- 8.2.0, colpi a retino: `bivi_colpi.py out.jpg arma pianeta livello bivi passi vita [passo del cambio corsia]` (foto di un bivio; `WM`, `COL`, `CR`, `INIT`), `dissolvenza.py` (quota di ogni specie che si dissolve, atteso 1 ovunque), `residui.py` (stati rimasti sulla scheda grafica, atteso `bad 0`), `costo_colpi.py arma pianeta livello secondi` (tempo e chiamate di disegno).
 - `tools/ed.py` = modifiche sicure: il testo da cambiare deve comparire una volta sola.
 
 ## Controlli pratici
@@ -43,7 +44,7 @@ Gli script seguenti si trovano in `tools/rev/` salvo indicazione diversa. Verifi
 - Il gioco salva all'uscita e sovrascrive `localStorage`: per provare un salvataggio usare `add_init_script` di Playwright (con `rgl:1`).
 - `__cg.freeze(0)` ferma il tempo; poi avanzare con `__cg.sim(1/60)`. `window.__god`, `__nosp` (niente ondate), `__still` (rover fermo).
 - `SG.beam` è un piano rivolto alla camera: lungo la strada si accorcia. Per un raggio che arriva fino al rover usare `guRay` (quattro tratti).
-- Alla morte di un nemico il suo modello torna nel pool nello stesso fotogramma: per un'animazione di crollo riprenderlo dopo (`guCorpseTick`).
+- Alla morte di un nemico il suo modello torna nel pool nello stesso fotogramma: per un'animazione di crollo riprenderlo dopo (`guCorpseTick`). Con le armi rifatte lo trattiene `vxGhost` finché si disfa.
 - `0*undefined` è NaN e fa sparire il modello: nelle animazioni usare `(e.mt||0)` per i campi che nascono con la prima mossa.
 - Due script di immagini in parallelo devono scrivere file temporanei diversi.
 

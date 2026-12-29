@@ -71,8 +71,8 @@ Object.assign(AXB,{
  /* onda: tre archi verticali in fila, pieni (si leggono anche sulla neve) */
  so(g,col){if(!GEO.arcV){GEO.arcV=new THREE.TorusGeometry(1,.05,4,30,Math.PI*.66);GEO.arcV.rotateZ(Math.PI/2-Math.PI*.33);GEO.arcV.rotateX(-Math.PI/2);GEO.arcV.translate(0,0,1);GEO.arcV.scale(1,5,1)}
   const d=new THREE.Color(col);[[1,1,1],[.86,.5,.7],[.7,.95,.45]].forEach(([k,z,f],i)=>{const a=new THREE.Mesh(GEO.arcV,SOL(d.clone().multiplyScalar(f).getHex()));a.scale.set(k,k*k,k);a.position.z=i*.42;g.add(a)});const h=new THREE.Mesh(GEO.arcV,ADDM(col));h.scale.set(1.03,1.7,1.03);h.position.z=-.05;g.add(h);const w=new THREE.Mesh(GEO.arcV,SOL(0xeafff9));w.scale.set(.985,.35,.985);w.position.z=-.03;g.add(w)},
- /* muro di fuoco: lingue di fuoco affiancate */
- fw(g){const o=new THREE.Group();g.add(o);[[0,1.5,0],[-.42,1.15,.1],[.42,1.2,.12],[-.75,.8,.2],[.75,.75,.2]].forEach(([x,h,z],i)=>{P('cone',SOL(i%2?0xff4a10:0xff6a10),.62,h,.4,x,h*.42,z,o);P('cone',SOL(0xffc040),.34,h*.62,.24,x,h*.26,z-.12,o)});g.userData.fw=o}});
+ /* muro di fuoco: lo disegna vxWall */
+ fw(){}});
 /* anello in piedi che si allarga verso chi guarda */
 function gnVr(x,y,z,col,r,life){const m=efxNew('vring',col);m.position.set(x,y,z);efxAdd(m,life,(m,u)=>{m.scale.setScalar(.1+r*E.outC(u));m.material.opacity=Math.pow(1-u,1.3)},true)}
 function gnMuz(id,x,col,k){if(R.tw)x+=SHO.t*R.tw;FLP.set(x,0,R.muzZ).applyMatrix4(R.bar.matrixWorld);const X=FLP.x,Y=FLP.y,Z=FLP.z;R.rc.v+=3.5*k;fovKick=Math.max(fovKick,.35*k);
@@ -90,7 +90,9 @@ const GIM={
  ventaglio(e,x,y,z){const nr=e.z>-8;if(nr)SG.flash(x,y,z,0xff8a2a,.8,.1);for(let i=0;i<(nr?3:1);i++)FXG.add({x,y,z,vx:rnd(-4,4),vy:rnd(1,5),vz:rnd(1,5),g:12,life:rnd(.2,.45),s0:.07,s1:0,c:CC(i%2?0xff7a1e:0xffc040),scroll:1})},
  aculei(e,x,y,z){FXD.add({x,y,z,vx:rnd(-3,3),vy:rnd(2,4),vz:rnd(1,4),g:15,life:.4,s0:.05,s1:0,ease:E.late,vr:rnd(-20,20),c:CC(0xf6ead0),scroll:1,sq:[.5,.5,2.4]})},
  ricerca(){},
- fiamma(e,x,y,z){if(Math.random()<.3)gnPuff(x+rnd(-.3,.3),y,z,rnd(-.5,.5),rnd(1.5,3),0,.32,rnd(.3,.5),1)},
+ blaster(){},/* lo disegna flBlHit */
+ fulmine(){},/* vxStrike */
+ fiamma(e,x,y,z){vxHitF(x,y,z)},
  sonico(e,x,y,z){gnVr(x,y,z,0xbffff0,.8,.18);for(let i=0;i<3;i++)FXS.add({x:x+rnd(-.4,.4),y:.15,z:e.z,vx:rnd(-2,2),vy:rnd(1,2.5),vz:-rnd(2,5),drag:3,life:rnd(.3,.5),s0:.05,s1:.35,ease:E.bell,vr:3,c:CC(PL.dust),scroll:1})}};
 /* fiamma piena, a facce (si vede su ogni suolo): q 0 giallo chiaro .. 3 rosso scuro, 4-6 azzurra */
 const FLC=[0xfff0a0,0xffb52a,0xff6a10,0xd8300a,0xeaf8ff,0x5ab4ff,0x2a62ff].map((c,i)=>new THREE.Color(c).multiplyScalar(i===1?1.25:1.6));
@@ -117,7 +119,7 @@ function ndStrip(x0,y0,z0,x1,y1,z1,w,wc,tp,col,al){if(ND.q>=NDMX*6-6)return;cons
  for(let h=0;h<2;h++){const W=h?wc:w,b=h?1.6:1.15,a=(h?1:.72)*al;if(h)ND.c.setRGB(1,1,1);else ND.c.setHex(col);
   for(let j=0;j<NDS-1;j++){const o=ND.q++;for(let v=0;v<4;v++){const e=v===1||v===2?j+1:j,sd=v<2?-1:1,u=e===2?tp:NDU[e],W2=W*NDW[e]*sd,c=o*12+v*3,g=o*16+v*4;ND.p[c]=x0+dx*u+nx*W2;ND.p[c+1]=y0+dy*u;ND.p[c+2]=z0+dz*u+nz*W2;ND.k[g]=ND.c.r*b;ND.k[g+1]=ND.c.g*b;ND.k[g+2]=ND.c.b*b;ND.k[g+3]=e===0?a*.12:a}}}}
 function ndOff(){if(!ND.m)return;ND.m.visible=false;for(const n of NDL){n.on=0;n.s=null}}
-function ndTick(dt){if(!ND.m){if(!shots.length)return;ndInit()}ND.f++;ND.q=0;for(let i=0;i<shots.length;i++){const s=shots[i],K=NDK[s.kk];
+function ndTick(dt){if(!ND.m){if(!shots.length)return;ndInit()}ND.f++;ND.q=0;for(let i=0;i<shots.length;i++){const s=shots[i],K=NDK[s.kk];if(vxIs(s)){vxShotTick(s,dt);continue}
   if(K){const p=s.m.position,v=Math.hypot(s.vx,s.vz)||1,ux=s.vx/v,uz=s.vz/v,sc=s.m.scale.x;s.bl=Math.min(K[0]*(.6+.4*sc),(s.bl||.35)+v*dt);if(s.m.visible)s.m.visible=false;ndStrip(p.x-ux*(s.bl-.45),p.y-(s.vy||0)/v*(s.bl-.45),p.z-uz*(s.bl-.45),p.x+ux*.45,p.y,p.z+uz*.45,K[1]*sc,K[3]*sc,1-K[2],K[4]||s.col,1);continue}
   if(s.kk!=='ln')continue;for(const n of NDL)if(n.on&&n.s===s){n.f=ND.f;n.x1=s.m.position.x;n.y1=s.m.position.y;n.z1=s.m.position.z;n.w=damp(n.w,1+.16*Math.min(6,s.n||0),18,dt);break}}
  for(const n of NDL){if(!n.on)continue;n.t+=dt;let al=1;if(n.f!==ND.f){if(n.s){n.s=null;n.t=0}al=1-n.t/.13;if(al<=0){n.on=0;continue}}
@@ -163,7 +165,7 @@ function gnTick(dt){ndTick(dt);if(GN.rc>0)GN.rc-=dt;GN.lt+=dt;if(SO.ca>0)SO.ca-=
  if(!GN.im){const g=new THREE.ConeGeometry(.07,.95,5);g.rotateX(Math.PI/2);g.translate(0,0,.34);GN.im=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:0xffe9b8}),160);GN.im.frustumCulled=false;scene.add(GN.im)}
  let i=0;for(const e of enemies){if(!e.sps||e.dead||!e.m.visible||e.z>=4)continue;for(let q=0;q<e.sps&&i<160;q++){const o=((e.spi-q+10)%10)*4,a=e.spa;GNO.position.set(e.x+(e.zx||0)+a[o],e.m.position.y+a[o+1]-.1,e.z+a[o+2]);GNO.rotation.set(-.35+a[o+3]*.5,a[o+3],0);GNO.updateMatrix();GN.im.setMatrixAt(i++,GNO.matrix)}}
  GN.im.count=i;GN.im.visible=i>0;GN.im.instanceMatrix.needsUpdate=true}
-function gnClear(){GN.rc=0;GN.gn=0;RC.n=0;SO.c=0;FI.on=0;FI.bl=0;SND.flame(0);if(RC.im)RC.im.visible=false;if(GI.im)GI.im.visible=false;if(FI.m)FI.m.visible=false;if(GN.im)GN.im.visible=false}
+function gnClear(){GN.rc=0;GN.gn=0;RC.n=0;SO.c=0;FI.on=0;FI.bl=0;SND.flame(0);if(RC.im)RC.im.visible=false;if(GI.im)GI.im.visible=false;if(GN.im)GN.im.visible=false}
 
 /* ================= RICERCA: mirino, salva, missili ================= */
 const RC={n:0,e:[],k:[],t:[],h:[],im:null,sd:1};
@@ -207,25 +209,18 @@ const FI={on:0,bl:0,ct:0,gt:0,n:0};
 function gnFire(e,k){if(e.dead||e.d.crate)return;if(!(e.bu>0))e.bn=0;e.bu=2.6;axDot(e,wst('fiamma').dmg*3.4*k,2.6,0xff6a00,'fiamma')}
 function gnJet(o){const id=o.id,bl=FI.bl>=1,bd=axBD(),rg=Math.max(bl?32:o.L>=10?15:o.L>=5?13.5:12,Math.min(33,bd+1.5)),z0=o.z-.3,x=o.x,d0=o.st.dmg*o.cm;FI.on=.16;FI.rg=rg;
  for(const e of enemies){if(!axOk(e)||e.inv)continue;const d=z0-e.z;if(d<-.6||d>rg+(e.d.r||.5))continue;if(Math.abs(e.x-x)>(bl?.5:.42+d*.07)+(e.d.r||.5)*.85)continue;hitE(e,d0*(bl?1.7:d<6?1.2:.9),id);if(!e.dead)gnFire(e,bl?1.5:1)}
- /* il getto: palle di fuoco piene che si allargano, chiare alla bocca e scure in fondo */
- FLP.set(0,0,R.muzZ).applyMatrix4(R.bar.matrixWorld);const X=FLP.x,Y=FLP.y,Z=FLP.z,n=SV.fx?8:5;if(bl){FI.x=X;FI.y=Y;FI.z=Z}
- if(bl)/* lancia azzurra: palle in fila gia' distese lungo la corsia, anima bianca dentro */for(let i=0;i<9;i++){const u=(i+Math.random())/9,z=lerp(Z,-rg,u*u*.6+u*.4);gnPuff(lerp(X,x,u)+rnd(-.08,.08),lerp(Y,.75,u)+rnd(-.08,.08),z,rnd(-.3,.3),rnd(0,.8),-14,rnd(.1,.17),(i%3?.8:.5)*(.75+u*.7),i%3===0?4:i%3===1?5:6)}
- else for(let i=0;i<n;i++){const u=(i+Math.random())/n,q=Math.min(3,u*3.6|0),lf=.22+u*.3,v=(rg/.42)*(.55+u*.55),a=rnd(-1,1)*(.07+.03*u);gnPuff(X+rnd(-.04,.04),Y+rnd(-.04,.04),Z,Math.sin(a)*v,rnd(-.6,.5)+u*.8,-Math.cos(a)*v,lf,.3+u*rnd(.8,1.35),q)}
- if(Math.random()<.35)FXS.add({x:x+rnd(-.5,.5),y:1,z:-rg*.7,vx:0,vy:rnd(1.5,2.6),vz:-3,drag:1,life:.7,s0:.05,s1:.5,ease:E.bell,vr:2,c:CC(0x2e2a2c),scroll:1});
- R.rc.v+=.8;LM.intensity=1.5;LM.color.setHex(bl?0x5ab4ff:0xff7a1e);if(bl)shake(.02);
+ /* il getto lo disegna vxJet, ogni fotogramma */R.rc.v+=.8;LM.intensity=1.5;LM.color.setHex(bl?0x5ab4ff:0xff9a1e);if(bl)shake(.02);
  if(wfk(id,5,1)&&FI.gt<=0){FI.gt=.3;axZone('lava',x+rnd(-.15,.15),-rnd(5,Math.min(rg,15)),1,2.6,o.st.dmg*5,0xff5a10,id)}}
-function gnFlame(dt){if(FI.gt>0)FI.gt-=dt;if(FI.on>0){FI.on-=dt;const b0=FI.bl;FI.bl=wfk('fiamma',10,0)&&GN.lt>1.1?Math.min(1,FI.bl+dt*4):0;if(b0<1&&FI.bl>=1){SND.shot('fiaB',R.x,1);gnVr(R.x,.8,-1.6,0x5ab4ff,1.4,.25);HAPT.play([12],1)}SND.flame(1,FI.bl);if(SV.sel!=='fiamma')FI.on=0}else if(SND.flame)SND.flame(0,0);
- /* fiamma azzurra: lancia piena (una mesh a tre gusci, dodici segmenti: segue la curva della strada) */const lz=FI.on>0&&FI.bl>=1;if(lz&&!FI.m){const g=new THREE.CylinderGeometry(1.5,.55,1,7,12,true);g.rotateX(-Math.PI/2);g.translate(0,0,-.5);FI.m=new THREE.Group();FI.m.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x2f86ff,side:THREE.BackSide})),new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xe6f6ff})),new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x8fd0ff,side:THREE.BackSide})));FI.m.traverse(o=>{o.frustumCulled=false});scene.add(FI.m)}
- if(FI.m){FI.m.visible=lz;if(lz){FI.m.position.set(lerp(FI.x,R.x,.5),.74,FI.z||-1.5);const L=FI.rg-1.4,c=FI.m.children;for(let i=0;i<3;i++){const w=[.27,.1,.185][i]*(1+.22*Math.sin(T*(47+i*13)+i))*(.9+Math.random()*.2);c[i].scale.set(w,w,L*(i===1?.86:i===2?.95:1));c[i].rotation.z=Math.random()*6}}}
+function gnFlame(dt){if(FI.gt>0)FI.gt-=dt;if(FI.on>0){FI.on-=dt;const b0=FI.bl;FI.bl=wfk('fiamma',10,0)&&GN.lt>1.1?Math.min(1,FI.bl+dt*4):0;if(b0<1&&FI.bl>=1){SND.shot('fiaB',R.x,1);vxM();VX.add({k:2,r:6,x:FLP.x,y:FLP.y,z:FLP.z-.2,w0:.8,w1:2.4,e:1,life:.18,p1:9,sc:0});vxPix(6,FLP.x,FLP.y,FLP.z,8,5,{sc:0});HAPT.play([12],1)}SND.flame(1,FI.bl);if(SV.sel!=='fiamma')FI.on=0}else if(SND.flame)SND.flame(0,0);
+ vxJet(dt);
  /* contagio: chi brucia da' fuoco a chi gli sta vicino */
- FI.ct-=dt;const go=FI.ct<=0;if(go)FI.ct=.16;FI.n=0;for(const e of enemies){if(!(e.bu>0)||e.dead)continue;e.bu-=dt;FI.n++;if(e.m.visible&&Math.random()<dt*9)gnPuff(e.x+rnd(-.3,.3),e.y+rnd(.2,.9),e.z+.2,rnd(-.4,.4),rnd(1.4,2.6),0,rnd(.25,.4),rnd(.25,.5),1+rint(0,2));
+ FI.ct-=dt;const go=FI.ct<=0;if(go)FI.ct=.16;FI.n=0;for(const e of enemies){if(!(e.bu>0)||e.dead)continue;e.bu-=dt;FI.n++;if(e.m.visible&&Math.random()<dt*9)vxPuff(e.x+rnd(-.3,.3),e.y+rnd(.2,.9),e.z+.2,rnd(-.4,.4),rnd(1.4,2.6),0,rnd(.25,.4),rnd(.25,.5),1+rint(0,2));
   if(!go||e.bn>2||e.z>-.5)continue;let b=null,bd=3.1;for(const q of enemies){if(q===e||q.bu>0||!axOk(q)||q.inv||q.d.crate)continue;const d=Math.hypot(q.x-e.x,q.z-e.z);if(d<bd){bd=d;b=q}}if(b){e.bn++;gnLeap(e.x,e.y+.5,e.z,b);gnFire(b,.8)}}}
-function gnLeap(x,y,z,b){const t=.2;for(let i=0;i<5;i++){const k=i/5;gnPuff(x+(b.x-x)*k*.3,y,z+(b.z-z)*k*.3,(b.x-x)/t*(.6+k*.5),2.6-k,(b.z-z)/t*(.6+k*.5),t+.08,.42-.05*i,1+(i&1))}SND.shot('fiaC',b.x,1)}
+function gnLeap(x,y,z,b){const t=.2;for(let i=0;i<5;i++){const k=i/5;vxPuff(x+(b.x-x)*k*.3,y,z+(b.z-z)*k*.3,(b.x-x)/t*(.6+k*.5),2.6-k,(b.z-z)/t*(.6+k*.5),t+.08,.42-.05*i,1+(i&1))}SND.shot('fiaC',b.x,1)}
 /* chi muore bruciando: le fiamme passano ai vicini; con Miccia esplode */
-function gnFuse(e){e.bu=0;const bm=wfk('fiamma',5,0),x=e.x,z=e.z,R2=bm?3.8:2.8,d=wst('fiamma').dmg*16;if(bm){fx.fire(x,.6,z,1.7);for(let i=0;i<8;i++){const a=i*.785;gnPuff(x,.5,z,Math.cos(a)*7,rnd(1,3),Math.sin(a)*7,.36,.7,1+(i%3))}fx.ring(x,.06,z,0xff7a1e,R2,.3);shake(.08);SND.shot('fiaX',x,1)}
+function gnFuse(e){e.bu=0;const bm=wfk('fiamma',5,0),x=e.x,z=e.z,R2=bm?3.8:2.8,d=wst('fiamma').dmg*16;if(bm){vxFuse(x,z,R2);shake(.08);SND.shot('fiaX',x,1)}
  let n=0;for(const q of enemies){if(q===e||!axOk(q)||q.inv||q.d.crate||Math.hypot(q.x-x,q.z-z)>R2)continue;if(n++>5)break;if(!(q.bu>0))gnLeap(x,.7,z,q);gnFire(q,1);if(bm){const k=q;flAt(.05*n,()=>{if(!k.dead)hitE(k,d,'fiamma')})}}}
-function gnWall(s,dt){s.kt+=dt;s.z+=s.vz*dt;const o=s.m.userData.fw,g=Math.min(1,s.kt*6)*Math.min(1,s.life*3);if(o)for(let i=0;i<o.children.length;i++){const c=o.children[i];c.scale.y=(c.userData.h||(c.userData.h=c.scale.y))*g*(.8+.3*Math.sin(s.kt*21+i*1.7))}
- if(Math.random()<dt*40)gnPuff(s.x+rnd(-.8,.8),rnd(.3,1.2),s.z+.3,rnd(-.5,.5),rnd(2,4),4,.36,rnd(.35,.6),1+rint(0,2));
+function gnWall(s,dt){s.kt+=dt;s.z+=s.vz*dt;s.m.visible=false;vxWall(s,dt,Math.min(1,s.kt*6)*Math.min(1,s.life*3));
  for(const e of enemies){if(!axOk(e)||e.inv||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<.95+(e.d.r||.5)*.6&&Math.abs(e.z-s.z)<.6+(e.d.r||.5)){s.hit.add(e);hitE(e,s.dmg,'fiamma');gnFire(e,1.2);if(!flRm(e))e.kb=Math.max(e.kb||0,4)}}return s.z<-36}
 /* ================= ONDA SONICA ================= */
 const SO={c:0,ca:0,t:0};

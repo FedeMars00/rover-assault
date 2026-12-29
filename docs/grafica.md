@@ -6,18 +6,28 @@ Ciano per il giocatore, rosso per il pericolo e lilla per le essenze. Il rosso a
 
 | Marcatore alfa | Uso riservato |
 |---|---|
+| 0,15 | Nemico che si disfa a retino: niente contorno nero attorno ai fori |
 | 0,25 | Tavolozza extra del pianeta |
 | 0,35 | Carne di Dilago |
 | 0,75 | Chiosco di Zarko |
 
 Evitare questi valori sugli altri materiali opachi. Usare `M`, `MS`, `GL` e `ADDM`. La primitiva è `P(geo, mat, sx, sy, sz, x, y, z, parent)`. Nello shader finale usare `exp2` perché `exp` è già un nome di variabile.
 
+## Colpi e dissolvenza (VX)
+
+- `VX` (`src/src_shots.js`) disegna i colpi delle armi rifatte **dopo la tavolozza**, sull'immagine finita: colori puliti e nessun contorno nero dei nemici che li taglia. La profondità della scena (`PP.rt.depthTexture`) li copre dove serve. Due draw call: quadri istanziati (`VX.add`, forme 1-12) e nastri (`VX.rib`). Se non c'è niente da disegnare non costa nulla.
+- Alfa premoltiplicata: la stessa mesh fa corpi pieni e luce. Il retino è un Bayer 4x4 agganciato allo schermo, celle `dc` di 2 pixel (1 a bassa risoluzione). `dk` regola quanto pesa sulla sfumatura: 0 liscio, 1 solo pixel pieni.
+- Colori in `RAMP`: anima, chiaro, corpo, bordo. Il rosso resta ai pericoli.
+- Dissolvenza dei nemici: stato in `userData.ds` della radice, letto da `btSync`, passato con l'attributo `iDa` e disegnato da `RTE`/`RTO` nei materiali del raggruppatore. `iDa` si manda solo quando cambia, anche per azzerare il posto di un nemico appena dissolto: senza, un nemico vivo resta senza corpo.
+- `put` trattiene il modello del nemico ucciso finché si disfa (`vxGhost`). Se serve un modello e il magazzino è vuoto, `get` chiude prima la dissolvenza più vecchia (`vxSteal`), senza costruirne altri. Pulizia in `vxClear`.
+- RIDUCI LAMPI toglie il lampo bianco della morte e attenua i bagliori. EFFETTI RIDOTTI dimezza pixel e scintille. Gli shader si compilano al caricamento (`VX.warm`).
+
 ## Libreria e tavolozza
 
 La versione del gioco usa three.js r188, retinatura e 64 colori.
 
 - `three.min.js` si costruisce con `bash tools/three/build.sh` (esbuild): dentro ci sono SOLO le classi `THREE.X` nominate in `game.js` e `src/`. Usando una classe nuova va rilanciato, altrimenti `THREE.X is not a constructor`. 195 KB compressi (la 128 ne pesava 149). Serve WebGL2 (iOS 15 o successivo).
-- `tools/three/entry.js` tiene la resa delle luci della 128: `ColorManagement` spento, luci moltiplicate per PI, attenuazione che arriva a zero alla portata, decadimento predefinito 1 per `PointLight` e `SpotLight`, niente riflesso della luce ambiente, opacità dei materiali opachi conservata (marcatori 0.25, 0.35, 0.75). Nomi cambiati negli shader: `opaque_fragment`, `geometryNormal`, `geometryViewDir`, `vColor` è un vec4 (usare `vColor.rgb`), chiave `distance` in `ShaderLib`.
+- `tools/three/entry.js` tiene la resa delle luci della 128: `ColorManagement` spento, luci moltiplicate per PI, attenuazione che arriva a zero alla portata, decadimento predefinito 1 per `PointLight` e `SpotLight`, niente riflesso della luce ambiente, opacità dei materiali opachi conservata (marcatori 0.25, 0.35, 0.75; lo 0.15 lo scrive lo shader). Nomi cambiati negli shader: `opaque_fragment`, `geometryNormal`, `geometryViewDir`, `vColor` è un vec4 (usare `vColor.rgb`), chiave `distance` in `ShaderLib`.
 - TAVOLOZZA: i 16 colori di ogni pianeta (`PLANETS[i].pal`) restano; `pal64` ne aggiunge 48: `PALF` (giallo fulmine, ciano, lilla, rossi: uguali su tutti i pianeti) più gradini, ombre e luci delle tinte vicine, in OKLab. `palLut` prepara una tabella 32x32x32 (texture 3D, tenuta in memoria): un accesso per pixel invece di 16 confronti. Un colore da garantire ovunque va in `PALF`.
 - RISOLUZIONE: larghezza disegnata circa 590 pixel (prima 300), 400 con l'opzione 30 FPS (`VIEW.nitida.w`, `wE`). `ppAuto`: sotto i 48 fotogrammi per circa 4,5 s i pixel salgono di un gradino (`PP.kx`, al massimo due); se non serve a niente torna indietro. Bagliore sempre largo circa 160 punti: stesso alone e stesso costo. Punti a grandezza fissa (stelle) scalati da `uBd[2].x`. Bestiario 400x300.
 - Retinatura `spread` .032 invariata: con gradini di colore più vicini si vede molto meno.
