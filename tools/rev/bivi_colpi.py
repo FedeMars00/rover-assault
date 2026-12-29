@@ -4,7 +4,7 @@ A=sys.argv;os.environ.setdefault('REPO','/home/claude/dev');os.environ['INIT']="
 from h import *
 from PIL import Image
 PREP="""([pl,w,l,fk,hp,wm])=>{for(const q of Object.keys(SND))if(typeof SND[q]==='function')SND[q]=()=>0;const c=__cg;window.__god=1;window.__noev=1;c.setPl(pl);c.rgStart();c.rgPlayNow();c.ptSet([{k:'strada',z:0,n:0},{k:'boss',z:3,n:8}],0);c.rgPlayNow();window.__nosp=1;c.setLvl(w,l);if(fk)c.fk(w,+fk[0],+fk[1]);window.__hold=1;c.passo(150);c.killAll();c.passo(wm);
- for(const [t,x,z] of [['corazzato',0,-11.5],['sciame',1.6,-10],['sciame',-1.6,-13],['corazzato',1.6,-17],['sciame',-3.2,-16],['sciame',0,-19],['corazzato',-1.6,-21],['corazzato',0,-26]])c.spawn(t,x,z);c.enHp(hp)}"""
+ for(const [t,x,z] of window.__solo?[['corazzato',0,-9],['corazzato',2.2,-12],['sciame',-2,-9]]:[['corazzato',0,-11.5],['sciame',1.6,-10],['sciame',-1.6,-13],['corazzato',1.6,-17],['sciame',-3.2,-16],['sciame',0,-19],['corazzato',-1.6,-21],['corazzato',0,-26]])c.spawn(t,x,z);c.enHp(hp)}"""
 async def main():
   async with async_playwright() as p:
     b,pg=await page_ctx(p,390,693);ev=pg.evaluate;er=[];pg.on('pageerror',lambda e:er.append((e.stack or str(e))[:600]));pg.on('console',lambda m:er.append(m.text[:500]) if m.type=='error' and 'accounts' not in m.text and 'net::' not in m.text else None);await pg.wait_for_timeout(700)

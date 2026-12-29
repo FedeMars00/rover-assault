@@ -24,7 +24,7 @@
 
 ## Dettagli da definire per le regole approvate
 
-- [Colpi del rover](armi.md#modelli-e-colpi-del-rover) · tutte le armi sono rifatte (8.8.0). Restano l'aspetto di Gelo e Ruggine sui colpi, i colpi degli oggetti e il controllo delle 116 combinazioni. Provare su iPhone il tempo di incandescenza della Gatling. Boss, casse e guardiani muoiono ancora come prima: decidere se estendere il retino.
+- [Colpi del rover](armi.md#modelli-e-colpi-del-rover) · armi, Gelo e Ruggine sono rifatti (8.9.0). Restano i colpi degli oggetti e il controllo delle 116 combinazioni. Provare su iPhone il tempo di incandescenza della Gatling. Boss, casse e guardiani muoiono ancora come prima: decidere se estendere il retino.
 - [Ricompense](roguelite.md#ricompense) · quali premi importanti offriranno due oggetti.
 - [Patto oscuro](roguelite.md#patto-oscuro-e-santuario) · costo di ciascun oggetto nella fascia approvata.
 

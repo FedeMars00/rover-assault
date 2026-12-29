@@ -231,3 +231,24 @@ def _(i):# colpo nemico inghiottito: scivola in su e si chiude
     return las(420,1250,.055,.7,1.6,w=.5)
 @d('sonR')
 def _(i):return tut((vum(.42,300+30*i,120,26,.9,2.2,(3600,400),.75),0,1),(colpo(200,60,.12,.8),0,1))
+# ---- Gelo e Ruggine (8.9.0)
+def grana(du,a,b,passo,g=1.):
+    """scricchiolio: scatti di rumore a filtro mobile, sempre piu' radi"""
+    n=L(du);x=np.zeros(n,np.float32);t=0.;p=passo
+    while t<du-.02:
+        q=t/du;m=nb(.018,a*(1-q)+b*q,min(15000,(a*(1-q)+b*q)*3.2),.012,g*(1-.6*q)*R(.6,1));i=L(t);k=min(len(m),n-i);x[i:i+k]+=mono(m)[:k];t+=p*R(.7,1.3);p*=1.13
+    return x
+@d('gelF')
+def _(i):# si congela: il suono sale e si blocca di colpo, sopra lo scricchiolio
+    return tut((las(700,3400+200*i,.16,.6,1.7),0,1),(grana(.3,5200,2600,.012,.9),.1,1),(colpo(320,150,.07,.6),.16,1),(aria_(.3,2600,7000,1.2,[(0,0),(.16,1),(.17,.25),(.3,0)]),0,.5))
+@d('gelS')
+def _(i):# in frantumi: colpo secco e pioggia di schegge digitali
+    k=V8[i];return tut((colpo(260*k,70,.1,.9),0,1),(nb(.05,2200,12000,.03,.9),0,1),(grana(.34,6500,3000,.009,1.),.015,1.1),*[(las(R(3600,5200),R(1500,2400),.045,.3,.5),.03+j*.035,1) for j in range(5)])
+@d('gelC')
+def _(i):return tut((grana(.16,4200,2400,.016,.8),0,1),(las(2600+300*i,1500,.05,.35,.6),.02,1))
+@d('rugF')
+def _(i):# la corazza cade: strappo ruvido e tonfo
+    k=V8[i];return tut((las(330*k,70,.24,.8,.5,w=.12),0,1),(colpo(170*k,55,.16,1.),.03,1),(grana(.3,1500,700,.014,1.),.02,1.2),(nb(.12,500,4200,.08,.6),0,1))
+@d('rugP')
+def _(i):# piastra: si aggancia al rover
+    k=V8[i];return tut((las(300*k,560*k,.05,.7,1.2,w=.14),0,1),(colpo(240*k,120,.05,.7),.045,1),(nb(.03,1200,6000,.02,.4),.045,1))

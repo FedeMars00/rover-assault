@@ -63,14 +63,11 @@ Object.assign(AXB,{
  vp(){},ln(){},gt(){},qn(){},ms(){},so(){},
  /* muro di fuoco: lo disegna vxWall */
  fw(){}});
-/* anello in piedi che si allarga verso chi guarda */
-function gnVr(x,y,z,col,r,life){const m=efxNew('vring',col);m.position.set(x,y,z);efxAdd(m,life,(m,u)=>{m.scale.setScalar(.1+r*E.outC(u));m.material.opacity=Math.pow(1-u,1.3)},true)}
 function gnMuz(id,x,col,k){if(R.tw)x+=SHO.t*R.tw;FLP.set(x,0,R.muzZ).applyMatrix4(R.bar.matrixWorld);const X=FLP.x,Y=FLP.y,Z=FLP.z;R.rc.v+=3.5*k;fovKick=Math.max(fovKick,.35*k);
  if(id==='gatling')vxMuzG(X,Y,Z,k,col);
  else if(id==='perforante')vxMuzP(X,Y,Z,k);else if(id==='ventaglio')vxMuzV(X,Y,Z,k*.62);
  else if(id==='aculei')vxMuzQ(X,Y,Z);
- if(wfkG(id)&&Math.random()<k)FXG.add({x:X+rnd(-.1,.1),y:Y,z:Z-.2,vx:rnd(-1.5,1.5),vy:rnd(-.2,.8),vz:-rnd(3,8),drag:4,life:.3,s0:.09,s1:0,c:CC(0xbfeaff),scroll:0});
- if(wfkR(id)&&Math.random()<k)FXG.add({x:X+rnd(-.1,.1),y:Y,z:Z-.2,vx:rnd(-1.5,1.5),vy:rnd(-.2,1),vz:-rnd(3,8),g:5,drag:4,life:.34,s0:.09,s1:0,c:CC(Math.random()<.5?0xc8642a:0xffa030),scroll:0})}
+ vxFxMuz(id,X,Y,Z,k*.7)}
 /* segno sul bersaglio (da flHit, col tetto di 7 per fotogramma): x,y,z = punto colpito */
 const GIM={
  gatling(e,x,y,z){vxHitG(e,x,y,z)},
@@ -135,12 +132,11 @@ function gnLane(x0){const id=SV.sel;GN.lt=0;SO.ca=1.2;if(state!=='play'||AR.cin|
  else if(id==='fiamma'&&wfk(id,10,1)&&FI.on>0&&T-GN.vt>.55){GN.vt=T;const st=wst(id);addShot('fw',0xff6a10,clamp(x0,-XMAX,XMAX),0,-2,0,-15,st.dmg*13,id,{fn:gnWall,hit:new Set(),life:2.1,kt:0});SND.shot('fiaW',x0,1);HAPT.play([12],1)}}
 function gnKill(e,wid){if(e.sps&&!e.d.crate){const n=e.sps;e.sps=0;gnBurst(e,n)}if(wid==='ventaglio'&&e.z>-8.5&&!e.d.crate&&wfk('ventaglio',10,0)){fireT=0;vxReady(8)}
  if(e.bu>0&&!e.d.crate)gnFuse(e)}
-const GNO=new THREE.Object3D();
 function gnTick(dt){ndTick(dt);if(GN.rc>0)GN.rc-=dt;GN.lt+=dt;if(SO.ca>0)SO.ca-=dt;gnLock(dt);gnFlame(dt);gnSo(dt);gnIce(dt);if(SV.sel==='gatling'){if(AX.spinT>0){AX.spin=Math.min(1,AX.spin+dt/1.5);AX.heat=Math.min(1,AX.heat+dt/4.7)}else AX.heat=Math.max(0,AX.heat-dt*.6);const k=AX.heat;SND.spin(AX.spin);
   if(k>.6&&Math.random()<dt*26*k)vxHeat(k)}else{SND.spin(0);AX.heat=0}
  for(const s of shots)if(s.fo)s.dmg=s.d0*gnFall(-s.z,s.fo===2);
  let n=0;for(const e of enemies)if(e.sps&&!e.dead&&e.m.visible&&e.z<4){n+=e.sps;if(n>150)break}vxQn=n}
-function gnClear(){GN.rc=0;GN.gn=0;RC.n=0;SO.c=0;FI.on=0;FI.bl=0;SND.flame(0);if(GI.im)GI.im.visible=false;vxQn=0}
+function gnClear(){GN.rc=0;GN.gn=0;RC.n=0;SO.c=0;FI.on=0;FI.bl=0;SND.flame(0);GI.n=0;vxQn=0}
 
 /* ================= RICERCA: mirino, salva, missili ================= */
 const RC={n:0,e:[],k:[],t:[],h:[],sd:1};
@@ -208,17 +204,14 @@ function gnReso(e,d){const x=e.x,y=e.y+.5,z=e.z;vxReso(x,y,z);shake(.09);SND.sho
 /* carica visibile: anelli che battono sulla tromba, tanti piu' colpi hai mangiato */
 function gnSo(dt){if(!SO.c||SV.sel!=='sonico')return;SO.t-=dt;if(SO.t<=0){SO.t=.34-.035*SO.c;vxLoad(SO.c)}}
 /* ================= GELO: effetto che puo' capitare quando un'arma evolve ================= */
-const GI={im:null};
+const GI={n:0};/* quanti sono congelati */
 const wfkG=id=>{const b=(SV.weapons[id]||{}).b;return !!b&&(b[5]===2||b[10]===2)};
 const wfkO=(id,l,i)=>i===2?WGEL:i===3?WRUS:WFK[id][l][i];
-function gnChill(e,wid){if(e.dead||e.d.crate||e.frT>0||e.d.nuc)return;const m=Math.max(.6,(e.d.r||.5)*1.5);e.frz=(e.frz||0)+GCH[wid]/m*(flRm(e)?.35:1);e.frD=1;e.slow=Math.max(e.slow||0,.5);
- if(e.frz>=1){e.frz=0;if(flRm(e)){/* boss e creature grosse non si bloccano: lo strato di ghiaccio scoppia */SG.flash(e.x,e.y+.8,e.z,0xbfeaff,2.4,.2);fx.debris(e.x,e.y+1,e.z+.4,[0xdff6ff,0x9fdcff,0xffffff],SV.fx?12:6,6,.18);SND.shot('gelS',e.x,1);const st=wst(wid);hitE(e,st.dmg/Math.max(.2,st.rate)*1.3,'@gelo')}
-  else{e.frT=2.4;e.kb=0;e.stn=0;gnVr(e.x,e.y+.5,e.z,0xdff6ff,1.2,.2);fx.smoke(e.x,.3,e.z,0xe8f6ff,3,.4);SND.shot('gelF',e.x,1)}}}
+function gnChill(e,wid){if(e.dead||e.d.crate||e.frT>0||e.d.nuc)return;const m=Math.max(.6,(e.d.r||.5)*1.5);e.frz=(e.frz||0)+GCH[wid]/m*(flRm(e)?.35:1);e.frD=1;e.slow=Math.max(e.slow||0,.5);vxCold(e);
+ if(e.frz>=1){e.frz=0;if(flRm(e)){/* boss e creature grosse non si bloccano: lo strato di ghiaccio scoppia */vxShat(e.x,e.y+.8,e.z+(e.d.r||.5)*.6,0,1.3);SND.shot('gelS',e.x,1);const st=wst(wid);hitE(e,st.dmg/Math.max(.2,st.rate)*1.3,'@gelo')}
+  else{e.frT=2.4;e.kb=0;e.stn=0;vxFreeze(e);SND.shot('gelF',e.x,1)}}}
 /* in frantumi: urtato dal rover (ram) o distrutto mentre e' congelato; le schegge raffreddano i vicini */
-function gnShat(e,ram){e.frT=0;const x=e.x,y=e.y+.5,z=e.z,st=wst(SV.sel),d=st.dmg/Math.max(.2,st.rate)*.5;fx.debris(x,y,z,[0xdff6ff,0x9fdcff,0xffffff],SV.fx?14:7,ram?9:6,.2);SG.flash(x,y,z,0xbfeaff,2,.16);fx.ring(x,.06,z,0xbfeaff,2.8,.3);SND.shot('gelS',x,1);if(ram){shake(.12);hitstop=Math.max(hitstop,.03);HAPT.play([16],2);fovKick=1.5}
+function gnShat(e,ram){e.frT=0;e.ish=1;const x=e.x,y=e.y+.5,z=e.z,st=wst(SV.sel),d=st.dmg/Math.max(.2,st.rate)*.5;vxShat(x,y,z,ram?5:3.2,clamp((e.d.r||.5)*1.3,.7,1.5)*(ram?.8:1));SND.shot('gelS',x,1);if(ram){shake(.12);hitstop=Math.max(hitstop,.03);HAPT.play([16],2);fovKick=1.5}
  let n=0;for(const q of enemies)if(q!==e&&axOk(q)&&!q.inv&&!q.d.crate&&n<6&&Math.hypot(q.x-x,q.z-z)<(ram?5:3.2)){n++;q.frz=(q.frz||0)+.4;q.slow=Math.max(q.slow||0,.8);const k=q;flAt(.04*n,()=>{if(!k.dead)hitE(k,d,'@gelo')})}}
-function gnIce(dt){let n=0;for(const e of enemies){if(e.dead)continue;if(e.frD>0)e.frD-=dt;else if(e.frz>0)e.frz=Math.max(0,e.frz-dt*.5);if(e.frT>0){e.frT-=dt;n++;if(e.frT<=0){SND.shot('gelC',e.x,1);fx.debris(e.x,e.y+.4,e.z,[0xdff6ff,0x9fdcff],4,3,.1)}else if(e.frT<.5)e.zx=rnd(-.04,.04)}}
- if(!n){if(GI.im)GI.im.visible=false;return}
- if(!GI.im){const g=new THREE.ConeGeometry(.5,1,5);g.translate(0,.5,0);GI.im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0x4a9ad6,emissive:0x1668b0,emissiveIntensity:.6,roughness:.25,metalness:0,flatShading:true}),96);GI.im.frustumCulled=false;scene.add(GI.im)}
- let i=0;for(const e of enemies){if(e.dead||!(e.frT>0)||!e.m.visible)continue;const r=e.d.r||.5,g=Math.min(1,(2.4-e.frT)*9),h=Math.max(.7,r*1.9);for(let k=0;k<7&&i<96;k++){const a=k*.9+e.bx*3,q=k<5?1:.35;GNO.position.set(e.x+(e.zx||0)+Math.cos(a)*r*.85*q,k<5?0:e.m.position.y+r*.5,e.z+Math.sin(a)*r*.85*q);GNO.rotation.set(Math.sin(a)*.38,a,-Math.cos(a)*.38);const s=(.7+.5*((k*37%10)/10))*g;GNO.scale.set(r*.8*s,(k<5?h+e.m.position.y*.7:h*.6)*s,r*.8*s);GNO.updateMatrix();GI.im.setMatrixAt(i++,GNO.matrix)}}GNO.scale.setScalar(1);
- GI.im.count=i;GI.im.visible=i>0;GI.im.instanceMatrix.needsUpdate=true}
+function gnIce(dt){let n=0;for(const e of enemies){if(e.dead)continue;if(e.frD>0)e.frD-=dt;else if(e.frz>0)e.frz=Math.max(0,e.frz-dt*.5);if(e.frT>0){e.frT-=dt;n++;if(e.frT<=0){SND.shot('gelC',e.x,1);vxThaw(e)}else if(e.frT<.5)e.zx=rnd(-.04,.04)}}
+ GI.n=n}/* i cristalli li disegna vxIce, il ghiaccio addosso RTO */

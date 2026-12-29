@@ -1,9 +1,9 @@
 """tempo e chiamate di disegno per fotogramma con un'arma: python3 costo_colpi.py arma pianeta livello secondi (REPO per confrontare due versioni)"""
 import asyncio,sys,os,json
-os.environ.setdefault('REPO','/home/claude/dev');os.environ['INIT']="let _s=4242;Math.random=()=>{_s=(_s*16807)%2147483647;return _s/2147483647};";os.environ.setdefault('DPR','1.5');sys.path.insert(0,'/home/claude/tools')
+os.environ.setdefault('REPO','/home/claude/dev');os.environ['INIT']=('window.__fk="'+os.environ['FK']+'";' if os.environ.get('FK') else '')+"let _s=4242;Math.random=()=>{_s=(_s*16807)%2147483647;return _s/2147483647};";os.environ.setdefault('DPR','1.5');sys.path.insert(0,'/home/claude/tools')
 from h import *
 A=sys.argv[1:]+['blaster','0','10','8'][len(sys.argv)-1:];W,PL,LV,F=A[0],int(A[1]),int(A[2]),int(float(A[3])*60)
-PREP="""([pl,w,l])=>{const c=__cg;window.__god=1;window.__noev=1;c.setPl(pl);c.rgStart();c.rgPlayNow();c.ptSet([{k:'strada',z:0,n:0},{k:'boss',z:3,n:8}],0);c.rgPlayNow();window.__nosp=1;c.setLvl(w,l);window.__hold=1;c.passo(170);c.killAll();c.passo(1);c.passo(60)}"""
+PREP="""([pl,w,l])=>{const c=__cg;window.__god=1;window.__noev=1;c.setPl(pl);c.rgStart();c.rgPlayNow();c.ptSet([{k:'strada',z:0,n:0},{k:'boss',z:3,n:8}],0);c.rgPlayNow();window.__nosp=1;c.setLvl(w,l);if(window.__fk)c.fk(w,+window.__fk[0],+window.__fk[1]);window.__hold=1;c.passo(170);c.killAll();c.passo(1);c.passo(60)}"""
 X=[-3.2,-1.6,0,1.6,3.2]
 def onde():
     o=[]
