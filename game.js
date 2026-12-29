@@ -21,7 +21,7 @@ const V3=THREE.Vector3;
 
 /* ================= DATI ================= */
 const PLANETS=[
- {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x5a0a0a,0xb01010,0xff6a00,0xffb000,0xff6ec7,0xffb3c6,0x0a6f88,0x8a3a1a,0xc45a1a,0x3a1a10],name:'Robigo',sub:'Deserto di ruggine',ground:0xd08a4e,edge:0xa9612f,lane:0x7a3a18,sky:0xf4b98a,fog:0xeaa673,props:'rock',pc:0x8f4d26,orb:0xd9773a,dust:0xe9b98a,amb:'dust',hp:1,dmg:1,coin:1,cost:0},
+ {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x5a0a0a,0xb01010,0xff6a00,0xffb000,0xff6ec7,0xffb3c6,0x0a6f88,0x8a3a1a,0xc45a1a,0x3a1a10],name:'Robigo',sub:'Deserto di roccia',ground:0xd08a4e,edge:0xa9612f,lane:0x7a3a18,sky:0xf4b98a,fog:0xeaa673,props:'rock',pc:0x8f4d26,orb:0xd9773a,dust:0xe9b98a,amb:'dust',hp:1,dmg:1,coin:1,cost:0},
  {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x0a1a3a,0x1f4a8a,0x3f7ae0,0x9ff3ff,0xdff6ff,0x7a5cff,0xff6ec7,0x3a4a6a,0x6a8ab0,0x0a3a5a],name:'Manes',sub:'Distese di ghiaccio',ground:0xcfe2f0,edge:0xa7c6de,lane:0x4f7fa8,sky:0xe3f2fb,fog:0xcbe3f3,props:'ice',pc:0x9fd0f0,orb:0x8fc7ef,dust:0xffffff,amb:'snow',hp:1.9,dmg:1.3,coin:1.7,cost:1500},
  {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x0e2a10,0x1f5a18,0x3c9a2a,0x8ad62a,0xd8ff3c,0xff3cac,0x7a4a1a,0xff8800,0x2a3a20,0x4a6a30],name:'Persona',sub:'Giungla tossica',ground:0x5f9a45,edge:0x3f7a30,lane:0xc6ff3d,sky:0xb6e08a,fog:0x9fcf72,props:'tree',pc:0x2f6b2a,orb:0x7ccf4a,dust:0x8fbf62,amb:'spore',hp:3.2,dmg:1.7,coin:2.6,cost:4000},
  {pal:[0x000000,0xffffff,0x00e5ff,0xff2a2a,0xffe23a,0x8a8a8a,0x200606,0x5a0a0a,0xa01408,0xff6a00,0xffb000,0xfff07a,0x4a3a3a,0xff3c8a,0x2a1a1a,0x7a2a10],name:'Favilla',sub:'Campi di lava',ground:0x4a3530,edge:0x2e1f1b,lane:0xff5a1f,sky:0x3a1812,fog:0x4a1e14,props:'lava',pc:0x2a1a17,orb:0xff6a2a,dust:0x5e4a44,amb:'ember',hp:5.2,dmg:2.2,coin:3.8,cost:9000},
@@ -868,7 +868,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='7.11.0';
+const VERSION='7.11.1';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -11000,7 +11000,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(b&&!b.
    Stessa struttura degli oggetti italiani: applyLang() sostituisce i campi (e rimette gli originali tornando all'italiano).
    Nomi propri dei pianeti invariati. Le battute di Zarko sono adattate, non tradotte parola per parola. */
 const LGEN={
- PLANETS:[{sub:'Rust Desert'},{sub:'Ice Plains'},{sub:'Toxic Jungle'},{sub:'Lava Fields'},{sub:'Sea of Essence'}],
+ PLANETS:[{sub:'Rock Desert'},{sub:'Ice Plains'},{sub:'Toxic Jungle'},{sub:'Lava Fields'},{sub:'Sea of Essence'}],
  WEAPONS:{
   blaster:{name:'Blaster',desc:'Single straight shot, the toughest of the lot'},
   ventaglio:{name:'Spread',desc:'Devastating up close, a tickle from afar'},

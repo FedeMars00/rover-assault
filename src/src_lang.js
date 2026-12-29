@@ -3,7 +3,7 @@
    Stessa struttura degli oggetti italiani: applyLang() sostituisce i campi (e rimette gli originali tornando all'italiano).
    Nomi propri dei pianeti invariati. Le battute di Zarko sono adattate, non tradotte parola per parola. */
 const LGEN={
- PLANETS:[{sub:'Rust Desert'},{sub:'Ice Plains'},{sub:'Toxic Jungle'},{sub:'Lava Fields'},{sub:'Sea of Essence'}],
+ PLANETS:[{sub:'Rock Desert'},{sub:'Ice Plains'},{sub:'Toxic Jungle'},{sub:'Lava Fields'},{sub:'Sea of Essence'}],
  WEAPONS:{
   blaster:{name:'Blaster',desc:'Single straight shot, the toughest of the lot'},
   ventaglio:{name:'Spread',desc:'Devastating up close, a tickle from afar'},
