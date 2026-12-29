@@ -43,9 +43,11 @@ def _(i):k=V8[i];return tut((las(1250*k,300*k,.042,.9,w=.5),0,1),(nb(.02,2000,90
 @d('gatlingH')
 def _(i):return tut((las(1700*V8[i],330,.05,.9),0,1),(nb(.03,1500,9000,.02,.7),0,1))
 @d('perforante')
-def _(i):return tut((las(3800+150*i,900,.22,.8,.25),0,1),(las(1900,450,.22,.6,.25,w=.5),0,.8),(nb(.05,2500,12000,.03,.6),0,1))
+def _(i):# scarica di rotaia: schiocco e coda che scappa via
+    return tut((nb(.02,3000,13000,.014,.8),0,1),(las(4600+150*i,1500,.09,.9,.3),0,1),(las(1500,260,.2,.6,.3),0,.8),(aria_(.24,5200,1300,1.6,[(0,0),(.01,1),(.24,0)]),.01,.6))
 @d('ventaglio')
-def _(i):return tut(*[(las((1500+260*j)*V8[i],260+40*j,.09,.5),j*.006,1) for j in range(5)],(nb(.12,700,8000,.08,.9),0,1),(colpo(260,80,.16,.8),0,1))
+def _(i):# colpo d'aria pieno, una sola botta larga: niente raffica di laser
+    k=V8[i];return tut((colpo(230*k,52,.2,1.1),0,1),(botto(.24,190*k,60,1.5,.8,.6),0,.8),(aria_(.26,3200,500,.9,[(0,0),(.004,1),(.26,0)]),0,1.1),(las(900*k,140,.12,.45,.35),0,1))
 @d('aculei')
 def _(i):return tut((las(2900*V8[i],1500,.03,.7,w=.12),0,1),(nb(.022,4000,14000,.014,.5),0,1))
 @d('ricerca')
@@ -159,3 +161,6 @@ def _(i):return arpe((86,81,74),.06,.09,.8,.11)
 def _(i):return arpe((74,81,86),.05,.09,.8,.11)
 @d('arma')
 def _(i):return tut((las(300,900,.06,.8,1.),0,1),(tono(81,.07,.7,.5,dec=.08),.06,1))
+@d('drone')
+def _(i):# piccolo, tondo, a due voci
+    k=V8[i];return tut((las(1500*k,820*k,.06,.8,.6),0,1),(las(2250*k,1230*k,.05,.4,.6),.012,1))
