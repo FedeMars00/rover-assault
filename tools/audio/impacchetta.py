@@ -39,6 +39,7 @@ print('subito in memoria (s mono)',{p:round(sum(sf.info(f'fxout/{n}~{i}.wav').du
 for id_,m in MC.items():
     J=json.load(open(f'out/{m["f"]}.json'));S=[]
     for n,beats,d in J['sez']:
+        if n in m.get('salta',()):continue# segmento scritto ma non usato nel gioco
         r=[];
         for q in'AB':
             f=f'out/{m["f"]}__{n}__{q}.wav'

@@ -15,7 +15,7 @@ Riferimenti scelti dall'utente: *The Binding of Isaac* e *Hollow Knight*, per at
 - Restano gli ostinati che danno il carattere: il morso di Fameterna, l'organo di Candore, la marimba di Persona, il riff di Deriva, l'arpa di Augura.
 - La vecchia melodia, «Il Richiamo», era un tema di undici note. Resta scritta nelle partiture ma non entra nel gioco: `Track.m` e `mel=1` segnano le parti escluse. Se ne sentono ancora le note in pochi effetti rimasti invariati, come le undici navicelle dell'inizio.
 - Le note che accompagnano le morti dei nemici e le anime raccolte stanno nella scala del brano in corso.
-- Senza melodia due passaggi sono quasi vuoti: i primi 17 secondi della base e i primi 6 secondi della musica del finale.
+- La base e il finale partono subito dal pianoforte (deciso, 8.1.1). Le due aperture, quasi vuote senza melodia, restano nelle partiture ma non entrano nel gioco: `salta` in `musica.json`.
 
 | Brano (`id`) | Dove | Tonalità e passo |
 |---|---|---|
@@ -51,7 +51,7 @@ Nulla viene calcolato durante la corsa. Musica ed effetti si preparano prima in 
 | Pacchetto | MB | Quando si scarica |
 |---|---|---|
 | `comune` | 2,75 | primo tocco |
-| `base` | 1,13 | primo tocco |
+| `base` | 0,97 | primo tocco |
 | `robigo` | 3,62 | strada di Robigo |
 | `manes` | 3,77 | boss di Robigo |
 | `persona` | 3,28 | boss di Manes |
@@ -59,8 +59,8 @@ Nulla viene calcolato durante la corsa. Musica ed effetti si preparano prima in 
 | `augura` | 3,81 | boss di Favilla |
 | `luoghi` | 1,19 | sei secondi di strada |
 | `zarko` | 1,20 | sei secondi di strada |
-| `storia` | 1,33 | inizio e finale |
-| **totale** | **26,3** | |
+| `storia` | 1,21 | inizio e finale |
+| **totale** | **26,1** | |
 
 La prima partita scarica circa 7,5 MB (comune, base, Robigo), più 2,3 MB di luoghi e Zarko dopo sei secondi di strada. Ogni altro pianeta si scarica durante il boss precedente. Prima della 8.0.0 l'audio non pesava nulla. Sul sito il service worker tiene i suoni in una cache separata ([GitHub Pages](pubblicazione-web.md#cache)): senza rete suona ciò che è già stato scaricato, un pianeta mai visitato resta muto. Nell'app iPhone è tutto a bordo.
 
