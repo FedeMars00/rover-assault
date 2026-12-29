@@ -204,3 +204,30 @@ def _(i):return tut((botto(.5,150,42,1.7,.9,.8),0,1),(aria_(.75,3600,300,.9,[(0,
 def _(i):return tut((nb(.09,1800,11000,.06,.8),0,1),*[(las(R(1700,3200),R(700,1200),.05,.4,.6),j*.018,1) for j in range(6)],(colpo(210,80,.1,.7),0,1))
 @d('acuR')
 def _(i):return tut((rov(aria_(.28,500,3400,1.6)),0,.8),*[(las(900+260*j,1500+300*j,.045,.4,1.),.035*j,1) for j in range(6)],(colpo(260,90,.09,.7),.25,1))
+# ---- Ricerca e Onda sonica (8.8.0)
+def vum(du,a,b,hz_=17,g=1.,q=1.8,fm=(1900,170),dep=.55):
+    """colpo d'onda: seghe gravi con il filtro che si chiude e il volume che increspa"""
+    n=L(du);t=T(n);f=sweep(a,b,n,.5);x=(saw(f)+saw(f*1.008))*.35+np.sin(2*np.pi*np.cumsum(f)/SR)*.6;cu=fm[1]+(fm[0]-fm[1])*np.exp(-t/du*3.4);w=1-dep*(.5+.5*np.cos(2*np.pi*hz_*t+np.pi));return fade((svf(x.astype(np.float32),cu*(.7+.3*w),q)*w*expd(n,du*.85)*g).astype(np.float32),.002,.02)
+def razzo(du,a,b,g=1.):return aria_(du,a,b,1.3,[(0,0),(.012,1),(du*.4,.6),(du,0)])*g
+@d('ricerca')
+def _(i):# parte il missile: spinta tonda e scia d'aria che sale
+    k=V8[i];return tut((colpo(170*k,62,.09,.8),0,1),(razzo(.3,700*k,3600*k),0,1.),(las(260*k,760*k,.2,.45,1.4,w=.5),.012,1))
+@d('ricB')
+def _(i):return tut((botto(.45,150,42,1.8,.95,.6),0,1),(razzo(.55,400,3000),0,1.1),(las(130,520,.42,.6,1.5,w=.5),.02,1))
+@d('ricL')
+def _(i):return tut((las(1500,2100,.028,.6,1.),0,1),(las(2100,2100,.03,.45,1.),.036,1))
+@d('ricF')
+def _(i):return grad([74,81,86],[.045,.045,.1],.75)
+@d('ricH')
+def _(i):k=V8[i];return tut((botto(.26,210*k,58,1.9,.8,.6),0,1),(las(1100*k,140,.13,.5,.35,w=.5),0,1),(nb(.05,1500,8000,.03,.5),0,1))
+@d('ricX')
+def _(i):return tut((botto(.8,165,36,2.4,1,.7),0,1),(las(1600,60,.42,.6,.3,w=.5),0,1),(aria_(.7,3800,260,.9,[(0,0),(.01,1),(.7,0)]),0,.9))
+@d('sonico')
+def _(i):k=V8[i];return tut((vum(.4,150*k,58*k,16+1.5*i),0,1.2),(colpo(150*k,50,.12,.7),0,1),(aria_(.3,500,2400,1.2,[(0,0),(.05,1),(.3,0)]),0,.35))
+@d('sonB')
+def _(i):return tut((vum(.95,110,36,12,1.2,2.,(2600,120)),0,1.2),(botto(.8,150,36,2.2,1,.5),0,.9),(aria_(.8,400,3000,1.1,[(0,0),(.12,1),(.8,0)]),0,.5))
+@d('sonC')
+def _(i):# colpo nemico inghiottito: scivola in su e si chiude
+    return las(420,1250,.055,.7,1.6,w=.5)
+@d('sonR')
+def _(i):return tut((vum(.42,300+30*i,120,26,.9,2.2,(3600,400),.75),0,1),(colpo(200,60,.12,.8),0,1))

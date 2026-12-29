@@ -8,7 +8,7 @@ Object.assign(WEAPONS,{
  });
 //@@CODE
 /* ================= ARSENALE ESTESO ================= */
-const AX={spin:0,spinT:0,alt:false,gn:0,pc:0,zones:[],zpool:[]};
+const AX={spin:0,heat:0,spinT:0,alt:false,gn:0,pc:0,zones:[],zpool:[]};
 Object.assign(ICON,{
  fulmine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 5 13h6l-1 9 8-11h-6z"/></svg>',
  aculei:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20 17 7M9 21 20 10M3 15 14 4"/><path d="m17 7 3-3M20 10l2-2M14 4l2-2"/></svg>',
@@ -45,7 +45,7 @@ function axTick(dt){
  if(R.wm&&R.wm.children[0]&&R.wm.children[0].userData.spin)R.wm.children[0].userData.spin.rotation.z+=dt*(2+AX.spin*46);
  axZonesUpd(dt);
 }
-function axClear(sh){if(sh)for(const s of sh)if(s.mk){s.mk.parent&&s.mk.parent.remove(s.mk);(efxPool.ring||(efxPool.ring=[])).push(s.mk);s.mk=null}for(const q of AX.zones){q.m.visible=false;AX.zpool.push(q.m)}AX.zones.length=0;AX.spin=0;AX.spinT=0}
+function axClear(sh){if(sh)for(const s of sh)if(s.mk){s.mk.parent&&s.mk.parent.remove(s.mk);(efxPool.ring||(efxPool.ring=[])).push(s.mk);s.mk=null}for(const q of AX.zones){q.m.visible=false;AX.zpool.push(q.m)}AX.zones.length=0;AX.spin=0;AX.heat=0;AX.spinT=0}
 /* proiettili: forme */
 const AXB={
  /* aculeo: stelo e punta conica, guaina sottile, scia */

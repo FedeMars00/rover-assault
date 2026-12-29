@@ -60,7 +60,7 @@ Nulla viene calcolato durante la corsa. Musica ed effetti si preparano prima in 
 
 | Pacchetto | MB | Quando si scarica |
 |---|---|---|
-| `comune` | 2,21 | primo tocco |
+| `comune` | 2,22 | primo tocco |
 | `base` | 0,98 | primo tocco |
 | `robigo` | 3,63 | strada di Robigo |
 | `manes` | 3,81 | boss di Robigo |
