@@ -30,7 +30,7 @@ Roguelite web mobile in three.js, low-poly con retinatura. Progettare per un pub
 | Zarko, trattativa, banco dei premi e casinò | [Mercante](docs/mercante.md) |
 | Nomi attuali e storici, personaggi, inizio e finale | [Storia](docs/storia.md) |
 | Titolo, home, hangar, mappa, volo, bestiario, icone e lingue | [Interfaccia](docs/interfaccia.md) |
-| Musica ed effetti: gioco muto, incarico per rifarli da zero | [Audio](docs/audio.md) |
+| Musica ed effetti: direzione, motore, licenze, come rifarli e controlli | [Audio](docs/audio.md) |
 | Tavolozza, risoluzione e libreria three.js | [Grafica](docs/grafica.md) |
 | File, marcatori di build, flag di sviluppo e convenzioni | [Codice](docs/codice.md) |
 | Fluidità, batteria, caricamenti, fusione delle mesh e misure | [Prestazioni](docs/prestazioni.md) |
@@ -42,7 +42,7 @@ Roguelite web mobile in three.js, low-poly con retinatura. Progettare per un pub
 ## Regole comuni
 
 - Curare consumi, caricamenti e fluidità sul telefono. Giudicare la grafica dalla camera di gioco. Usare riferimenti esterni solo per l'atmosfera, evitando elementi riconoscibili.
-- Per le parti generate modificare il sorgente in `src/`. Le modifiche tra i marcatori di `game.js` o direttamente in `es.js` si perdono alla build. Tenere disattivati i flag `DEV_*` nel repository.
+- Per le parti generate modificare il sorgente in `src/`. Le modifiche tra i marcatori di `game.js` o direttamente in `es.js` si perdono alla build. `audio.js` e `suoni/` nascono da `tools/audio/`. Tenere disattivati i flag `DEV_*` nel repository.
 - Proteggere i salvataggi. Per i testi visibili seguire [Lingue](docs/interfaccia.md#lingue). Nessuna build separata per i giudici.
 
 ## Modifiche e verifiche
@@ -63,4 +63,4 @@ Per ogni gruppo coerente di modifiche al gioco seguire questa sequenza.
 
 Aggiornare sempre [Rover Assault](https://claude.ai/artifact/3fC4cCctfLUyYaTEaJioZ7), slug `15875b9f-0a9e-493f-bc0e-cf74a3d8ed16`. Non crearne un altro.
 
-Preparare `/home/claude/art` con `bash tools/artifact.sh`. Usare `get_artifact` per ottenere la `base_version` corrente, poi `publish_files` in modalità `patch` con `index.html`, `game.js`, `es.js`, `audio.js` e gli altri file cambiati, inclusi font, libreria, manifest, service worker e icone. Controllare il risultato. I cinque pianeti restano aperti nell'artifact, mentre su GitHub Pages vale la progressione normale.
+Preparare `/home/claude/art` con `bash tools/artifact.sh`. Usare `get_artifact` per ottenere la `base_version` corrente, poi `publish_files` in modalità `patch` con `index.html`, `game.js`, `es.js`, `audio.js` e gli altri file cambiati, inclusi font, libreria, manifest, service worker, icone e `suoni/*.mp3`. Controllare il risultato. I cinque pianeti restano aperti nell'artifact, mentre su GitHub Pages vale la progressione normale.

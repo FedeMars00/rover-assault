@@ -62,7 +62,7 @@ La mappa `GX` mostra Cardo. `gxFrame` disegna la scena della mappa durante la se
 
 La retinatura resta attiva. Per la risoluzione adattiva vedere [Grafica](grafica.md).
 
-- Volumi: cursori `.vol[data-vol=mus|sfx]` (0-100 a passi di 5) nella home e in pausa, `SV.mvol`/`SV.svol` (migrati dai vecchi interruttori; `SV.mus`/`SV.sfx` ora derivati: volume > 0), `volSync()` -> `SND.setPrefs(m,s)` con valori 0..1. Dalla 7.12.0 i cursori si muovono e si salvano, ma il gioco è muto ([audio](audio.md)). Pulsante audio rapido della base: tutto muto / ripristina `SV.lastVol`.
+- Volumi: cursori `.vol[data-vol=mus|sfx]` (0-100 a passi di 5) nella home e in pausa, `SV.mvol`/`SV.svol` (migrati dai vecchi interruttori; `SV.mus`/`SV.sfx` ora derivati: volume > 0), `volSync()` -> `SND.setPrefs(m,s)` con valori 0..1. A zero il gruppo tace, code comprese; con entrambi a zero l'audio si sospende ([audio](audio.md)). Pulsante audio rapido della base: tutto muto / ripristina `SV.lastVol`.
 - FPS 60/30 (SV.eco), EFFETTI VISIVI (SV.fx). Con SV.fx=false: niente shake, aberrazione cromatica, fovKick, meteo e particelle ambientali; scintille/detriti dimezzati; flash schermo al 45%. Il feedback di gioco resta.
 
 ## Lingue

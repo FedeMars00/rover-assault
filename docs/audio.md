@@ -1,58 +1,112 @@
-# Musica ed effetti sonori: da creare da zero
+# Musica ed effetti sonori
 
 ## Stato
 
-Dalla 7.12.0 il gioco è **muto**. `audio.js` contiene solo l'interfaccia: riceve gli eventi e non suona. Musica ed effetti vanno creati da capo.
+Rifatti da zero nella 8.0.0 (29 dicembre 2026) su incarico di Federico, con carta bianca. La direzione è di Claude. **Il giudizio di gusto è aperto**: Claude non sente, ha soltanto misurato. Decidono Federico e gli amici ascoltando ([questioni aperte](in-sospeso.md)).
 
-## Richiesta dell'utente (29 dicembre 2026)
+Riferimenti scelti dall'utente: *The Binding of Isaac* e *Hollow Knight*, per atmosfera, cura e identità. Non copiare temi, melodie o campioni. Il vecchio audio (prima della 7.12.0) è stato bocciato: non recuperarlo.
 
-- Il comparto audio precedente è stato bocciato da Federico e dagli amici che provano il gioco. Musica e suoni vanno rifatti **come se non fossero mai esistiti**, con **carta bianca**.
-- Basarsi su tipo di gioco, atmosfera, grafica, mostri, boss, storia, oggetti e su ciò che si fa in partita.
-- Lavorare in **piena autonomia** e puntare al risultato migliore possibile: esplorare strade diverse, provarle, controllarsi da soli, scartare e rifare.
-- **Riferimenti scelti dall'utente:** le colonne sonore di *The Binding of Isaac* e *Hollow Knight*. Valgono per atmosfera, cura e identità. Non copiare temi, melodie, campioni o passaggi riconoscibili.
-- Agli amici è piaciuto: aspetto grafico, crescita delle armi, oggetti da comprare, scelte, immediatezza. L'audio deve rafforzare queste cose.
+## Direzione
 
-Nessuna regola musicale o sonora precedente resta in vigore: melodia, strumenti, stile e tecnica sono liberi.
+**Un giocattolo rotto davanti a un'orchestra da camera, con batteria e chitarre quando si combatte.** Strumenti veri registrati: carillon, kalimba, pianoforte verticale, clavicembalo, organo, archi, ottoni, armonica, marimba, tamburi arrugginiti, chitarre distorte e un coro di voci sintetiche.
 
-### Cosa non guardare
+**Il Richiamo.** Un solo tema di undici note lega tutto il gioco, in re minore: La Si♭ La Re · Do♯ La Mi · Fa Sol Do♯ · Re. Undici come i rover. I primi dieci sono caduti, quindi ovunque il tema si ferma alla **decima nota** e resta in sospeso. L'undicesima si sente soltanto con le undici navicelle dell'inizio, nella vittoria, nella morte di Numen e nel finale.
 
-Per non farsi influenzare, non aprire e non ascoltare il vecchio audio:
+- Ogni boss deforma il Richiamo secondo la sua natura. Fameterna lo mastica in un riff che riparte mezzo tono più su. Candore lo suona all'organo, in tre tempi. Dilago lo fa scivolare fuori tono. Deriva lo rovescia. Numen lo canta come una ninna nanna dentro la tempesta, sempre senza l'ultima nota.
+- Zarko e il casinò **non** lo contengono mai: lui viene da un altro universo. Hanno uno swing tutto loro.
+- Le note che accompagnano le morti dei nemici e le anime raccolte stanno nella scala del brano in corso.
 
-- la storia Git di `audio.js`, `docs/audio.md`, `docs/storico/audio.md` e dei vecchi strumenti sonori, il ramo `roguelite`, le versioni prima della 7.12.0;
-- l'`audio.js` dell'artifact, che resta quello vecchio finché il nuovo non è pronto;
-- i documenti in `docs/storico/`: non servono per questo lavoro.
+| Brano (`id`) | Dove | Tonalità e passo |
+|---|---|---|
+| `base` | titolo e hangar | re minore, 72 |
+| `m0` / `b0` | Robigo / Fameterna | re frigio di dominante, 104 / re minore, 138 |
+| `m1` / `b1` | Manes / Candore | mi minore, 116 / mi minore in 3, 176 |
+| `m2` / `b2` | Persona / Dilago | sol minore, 120 / 132 |
+| `m3` / `b3` | Favilla / Deriva | do minore, 88 / fa minore, 100 |
+| `m4` / `b4` | Augura / Numen | si minore in 6/8 / re minore, 150 |
+| `zarko`, `casino` | mercante e casinò | do maggiore swing, 126 e 176 |
+| `l_sant`, `l_patto`, `l_arm` | santuario, patto, armeria | re lidio 60, re minore 60, re minore 92 |
+| `volo`, `vinta`, `persa`, `finale` | viaggio, fine corsa, storia | 104, 72, 58, 76 |
 
-I nomi degli eventi sono solo etichette del codice. Non descrivono il suono da fare.
+### Musica ed effetti insieme
 
-## Da dove partire
+- Ogni brano ha due gruppi suonati insieme: A sempre, B (batteria, chitarre, contrappunti) che entra quando si combatte.
+- I segnali che salvano la vita (`danger`, `hurt`, preavvisi, mirino, cuore, parata) hanno un canale proprio. Abbassano musica e armi per una frazione di secondo.
+- In pausa, al bivio, durante l'evoluzione e con poca vita la musica si ovatta. Alla morte rallenta come un nastro che si ferma.
+- Ogni pianeta ha materia propria: pietra, ghiaccio, legno, basalto e carne per colpi, versi e morti. Ogni arma, bivio, boss e oggetto ha il suo suono.
 
-1. Capire il gioco: [roguelite](roguelite.md), [storia](storia.md), [mondi](mondi.md), [nemici](nemici.md), [boss](boss.md), [armi](armi.md), [mercante](mercante.md). Guardarlo dalla camera di gioco con gli strumenti in [prove](prove.md).
-2. Scegliere una direzione: identità sonora, tavolozza, palette per pianeta, rapporto tra musica ed effetti. Scriverla qui.
-3. Scegliere la tecnica: sintesi nel codice, file audio originali o un misto. La scelta è libera, nei limiti qui sotto.
-4. Costruire prima una fetta completa e giocabile (base, Robigo, arma iniziale, Fameterna, Zarko), controllarla e solo dopo estenderla.
+## Come funziona
 
-Suggerimento di Claude, non vincolante: la grafica low-poly con retinatura ricorda le console degli anni Novanta. Può ispirare il suono, ma non obbliga al chiptune.
+Nulla viene calcolato durante la corsa. Musica ed effetti si preparano prima in Python e finiscono in `suoni/*.mp3`. Ogni file è una fila di piccoli mp3 (32 kHz). `audio.js` contiene l'indice `SU` e la regia.
 
-## Limiti da rispettare
+- Gli effetti brevi si decodificano in anticipo. Quelli lunghi e rari quando servono: in memoria restano gli ultimi 26.
+- La musica si decodifica un segmento per volta, code comprese, quindi la memoria resta costante. L'ordine dei segmenti varia un po' dopo il primo giro.
+- Il ritardo iniziale che alcuni browser aggiungono agli mp3 si misura all'avvio su un segnale di prova.
+- Al massimo 34 voci (46 per i segnali importanti). Con il risparmio batteria 20, senza ambiente.
+- Da disco (`file:`) il gioco resta muto senza errori: il browser non lascia leggere i file.
 
-- **Diritti.** Tutto originale o con licenza che permetta la vendita su App Store. Conservare la prova della licenza. Nessun servizio a pagamento, credito o acquisto senza il sì dell'utente.
-- **Telefono.** Il gioco si usa soprattutto con l'altoparlante del telefono, che rende poco i bassi. Deve funzionare lì e in cuffia.
-- **Prestazioni.** Nessuno scatto durante la corsa, memoria e batteria sotto controllo. Seguire [quando misurare](prestazioni.md#prestazioni-e-batteria). Indicare quanto pesa in più il gioco: oggi `audio.js` è quasi vuoto.
-- **Avvio.** I browser fanno partire l'audio solo dopo un tocco: `SND.init()` arriva a ogni tocco. Su iPhone una telefonata o Siri mettono l'audio in `interrupted`: va ripreso al tocco successivo.
-- **Volumi.** `SND.setPrefs(musica, effetti)` riceve due valori 0..1 dai cursori. A zero quel gruppo deve tacere del tutto, code comprese. Con entrambi a zero l'audio si sospende.
-- **Pagina nascosta.** `SND.suspend()` ferma tutto. **Risparmio batteria:** `SND.setEco(true)` chiede una versione più leggera.
-- **Errori.** Un errore audio non deve fermare il gioco. Un evento sconosciuto va ignorato.
-- **Senza rete.** Il gioco funziona offline. Eventuali file nuovi vanno aggiunti a `build.py` (hash e lista `CORE` di `sw.js`), `tools/dev.sh`, `tools/artifact.sh` e `ios-app/prepara.mjs`.
-- **Gioco invariato.** Non toccare difficoltà, tempi e meccaniche. I punti di aggancio si possono aggiungere o spostare se serve al suono.
+### Pesi
+
+| Pacchetto | MB | Quando si scarica |
+|---|---|---|
+| `comune` | 2,75 | primo tocco |
+| `base` | 1,15 | primo tocco |
+| `robigo` | 3,60 | strada di Robigo |
+| `manes` | 3,76 | boss di Robigo |
+| `persona` | 3,27 | boss di Manes |
+| `favilla` | 4,25 | boss di Persona |
+| `augura` | 3,79 | boss di Favilla |
+| `luoghi` | 1,19 | sei secondi di strada |
+| `zarko` | 1,20 | sei secondi di strada |
+| `storia` | 1,37 | inizio e finale |
+| **totale** | **26,3** | |
+
+La prima partita scarica circa 7,5 MB (comune, base, Robigo), più 2,3 MB di luoghi e Zarko dopo sei secondi di strada. Ogni altro pianeta si scarica durante il boss precedente. Prima della 8.0.0 l'audio non pesava nulla. Sul sito il service worker tiene i suoni in una cache separata ([GitHub Pages](pubblicazione-web.md#cache)): senza rete suona ciò che è già stato scaricato, un pianeta mai visitato resta muto. Nell'app iPhone è tutto a bordo.
+
+## Licenze
+
+Composizioni, voci sintetiche ed effetti sono originali. I campioni degli strumenti sono tutti **CC0 1.0** (pubblico dominio, vendita permessa, nessuna citazione dovuta). Prove, indirizzi e versioni esatte in [suoni/LICENZE.txt](../suoni/LICENZE.txt). Non aggiungere campioni senza scriverne lì la licenza.
+
+## Rifare o modificare
+
+I sorgenti sono in `tools/audio/`. **Non modificare a mano `audio.js` né i file in `suoni/`:** la regia sta in `audio.src.js`.
+
+1. `bash tools/audio/prepara.sh` prepara `/home/claude/aud` e scarica i campioni (circa 3 GB) da GitHub alle versioni fissate.
+2. Brani: `m_*.py` (strade e luoghi) e `b_*.py` (boss). Effetti: `sfx_a.py` armi, rover, corsa e menu; `sfx_b.py` nemici e ambienti; `sfx_c.py` oggetti, luoghi, Zarko e storia; `sfx_d.py` boss. Strumenti: `orch.py`. Livelli: `rendi.py` (`corr`) e `volumi.json`.
+3. `python3 rendi.py nome` rifà un effetto, `python3 b_numen.py` un brano. `bash rifai.sh` riscrive pacchetti, indice e copia di prova. `bash rifai.sh tutto` ricalcola tutto.
+4. Riportare in `tools/audio/` i file cambiati nel laboratorio.
+
+## Controlli
+
+Eseguire dal laboratorio, dopo `rifai.sh`. Claude può misurare, non giudicare se un suono è bello: dirlo sempre.
+
+| Comando | Cosa controlla |
+|---|---|
+| `node tools/eventi_audio.js` | ogni evento del gioco ha un suono |
+| `stati.py` | gioco vero: primo tocco, volumi a zero, pausa, pagina nascosta, telefonata, risparmio, eventi sconosciuti |
+| `giro.py` | gioco vero con audio vero su cinque pianeti e boss: errori, voci, memoria |
+| `perf_audio.py cartella` | costo nel filo principale; confrontare con una copia muta |
+| `registra.py scena pianeta secondi`, poi `riproduci.py log.json out.wav` | gioca il bot e registra l'uscita vera del motore: volume, picchi, bande |
+| `udibile.py log.json` | i segnali importanti bucano la mischia |
+| `giunture.py` | giunture fra segmenti e resa sull'altoparlante del telefono |
+| `tools/rev/offline.py` | avvio e musica senza rete, aggiornamento |
+
+Misure della 8.0.0, in Chrome su server:
+
+- Volume: base −20 LUFS, Zarko −19, strade tra −18 e −15, boss tra −14 e −13. Picchi sotto il fondo scala.
+- Segnali importanti almeno 5 dB sopra la mischia nelle bande in cui spiccano di più, provati con Fulmine e Gatling su Manes e Favilla.
+- Sull'altoparlante simulato (sotto 450 Hz tagliato) i brani perdono 3–7 dB e restano presenti.
+- Costo nel filo principale: circa 3 ms per secondo di gioco, contro 0,3 da muto. Memoria audio tra 70 e 90 MB.
+- **Mai provato su un iPhone vero.** Calore, batteria e interruzioni reali sono da verificare.
 
 ## Interfaccia
 
-`game.js` chiama `window.SND`. Elenco completo degli eventi e dei valori: `node tools/eventi_audio.js -v`. Lo stesso comando fallisce se in `audio.js` ne manca uno.
+`game.js` chiama `window.SND`. Elenco completo degli eventi e dei valori: `node tools/eventi_audio.js -v`. Lo stesso comando fallisce se manca un evento o se uno dei nomi usati da `mk`, `ar`, `rg`, `film`, `es`, `bx`, `home` e dal casinò non fa suonare nulla.
 
 ### Ogni fotogramma
 
 - `scene(nome, info)`: dove siamo. Nomi: `base` (titolo e hangar), `volo`, `decollo`, `strada`, `arena`, `boss`, `mercante`, `casino`, `santuario`, `armeria`, `patto`, `premio`, `fine`, `niente`.
-- `info`, oggetto riusato, da non conservare: `planet` 0-4 (Robigo, Manes, Persona, Favilla, Augura), `cycle` giro di Ascesa, `clima`, `view` schermata della base, `state` stato interno, `pause`, `fork` bivio, `dying`, `cine` ingresso del boss, `bossPhase` 1-2, `bossHp` e `hp` 0..1. `rientro` 0..1 va da 0 a 1 quando un ingresso finisce e si torna a giocare. `angoscia` 0..1 cresce nell'ingresso di Numen.
+- `info`, oggetto riusato, da non conservare: `planet` 0-4 (Robigo, Manes, Persona, Favilla, Augura), `cycle` giro di Ascesa, `clima`, `view` schermata della base, `state` stato interno, `pause`, `fork` bivio, `dying`, `cine` ingresso del boss, `bossPhase` 1-2, `bossHp` e `hp` 0..1. `rientro` 0..1 va da 0 a 1 quando un ingresso finisce e si torna a giocare. `angoscia` 0..1 cresce nell'ingresso di Numen. `sto` 1 storia iniziale, 2 finale, 0 altrimenti. `cine` resta acceso anche mentre `angoscia` è attiva.
 - `engine(velocità, su, acceso, laterale)`, `rocket(livello, aria)`, `thruster(livello)` nave di Zarko, `charge(0..1)`, `tick(dt)`.
 - Continui, accesi e spenti dal gioco: `spin(k)` canne della Gatling, `flame(1/0)` lanciafiamme, `forge(k)` calore dell'armatura.
 
@@ -105,16 +159,3 @@ Una corsa intera del bot, 24 minuti di gioco con gli Aculei: volte al minuto. Se
 | `es`, tutti i colpi nemici | circa 15 |
 
 Misura con altre armi e oggetti: `python3 tools/rev/eventi.py`. Per registrare gli eventi a mano: `window.__sndLog=[]`, poi giocare.
-
-## Controlli da fare
-
-Claude non sente: può misurare, non giudicare se un suono è bello. Dirlo sempre, senza dichiarare «bello» ciò che è solo misurato.
-
-- Registrare l'uscita vera del gioco (strada, mischia, boss, base, Zarko, volo) e misurare volume medio, picchi, distorsione, bande, silenzi.
-- Verificare che pericolo, danno e preavvisi dei boss restino udibili nella mischia.
-- Ascolto ripetuto simulato: varietà degli spari, punti di giunzione dei loop, brani che non si ripetono troppo presto.
-- Volumi a zero, pausa, pagina nascosta, telefonata, risparmio batteria, avvio senza rete, corsa ripresa.
-- Prestazioni prima e dopo sulle stesse scene, muto contro sonoro.
-- Consegnare all'utente registrazioni brevi e ordinate da ascoltare in cuffia e dal telefono. Il giudizio finale è suo e dei suoi amici.
-
-Finito il lavoro, sostituire questo documento con la specifica del nuovo audio e aggiornare [le questioni aperte](in-sospeso.md).

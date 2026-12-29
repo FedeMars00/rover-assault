@@ -1,0 +1,17 @@
+Rover Assault - provenienza e licenze dei suoni (8.0.0, 29 dicembre 2026)
+
+Musiche, arrangiamenti, effetti e voci sintetiche: originali, creati per questo gioco. Sorgenti in tools/audio/.
+
+Campioni degli strumenti: tutti CC0 1.0 Universal (dedica al pubblico dominio, https://creativecommons.org/publicdomain/zero/1.0/).
+Uso commerciale permesso, nessuna attribuzione richiesta. Licenza letta nel deposito alla versione indicata.
+
+Raccolta                              Deposito                                                          Versione                                   File
+VSCO 2 Community Edition (Versilian)  https://github.com/sgossner/VSCO-2-CE                             52ceb8232052f43e60090dbdccc6eff7d0252ac2   LICENSE
+Versilian Community Sample Library    https://github.com/sgossner/VCSL                                  7f9e4b50cf48d03092cbcb8091c77bc67cd81409   LICENSE
+Big Rusty Drums (Karoryfer)           https://github.com/sfzinstruments/karoryfer.big-rusty-drums       f07ce00df34a46b6b08375be56fe116cf15782bc   LICENSE
+Black And Green Guitars (Karoryfer)   https://github.com/sfzinstruments/karoryfer.black-and-green-guitars  b3b3249d37dc977a1a297bd2dc053e6d9b6b805c  LICENSE
+Black And Blue Basses (Karoryfer)     https://github.com/sfzinstruments/karoryfer.black-and-blue-basses 6e7d674cdb41be7a54dbccb15472401ad01099b9   license
+Meatbass (Karoryfer)                  https://github.com/sfzinstruments/karoryfer.meatbass              ac9e859564bda286ab5ec672d00ff1aa2fef2895   LICENSE
+War Tuba (Karoryfer)                  https://github.com/sfzinstruments/karoryfer.war-tuba              5b62dd6ef6b00281bb734769e44a63f5e013018a   LICENSE
+
+Il gioco contiene brani ed effetti gia' montati, non i campioni originali. Nessun servizio a pagamento e nessun generatore automatico di musica e' stato usato.

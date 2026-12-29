@@ -868,7 +868,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='7.12.0';
+const VERSION='8.0.0';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -10923,7 +10923,7 @@ function sceneState(){
  let n='niente';const boss=AR.boss&&!AR.boss.dead?AR.boss:null;
  if(state==='menu')n='base';else if(state==='warp')n='volo';else if(state==='dep')n='decollo';else if(state==='shop')n=CZ.on?'casino':'mercante';else if(state==='pick')n=RG.kind||'premio';else if(state==='over')n='fine';
  else if(['play','count','wait','pause','evo','intro','fork'].includes(state))n=boss?'boss':phase==='arena'||phase==='toArena'&&S<2||PT.foe&&!PT.done?'arena':phase==='exit'&&PT.k==='zarko'?'mercante':'strada';
- const c=SCI;c.state=state;c.view=MV.v;c.planet=SV.planet;c.cycle=cycle;c.clima=PL.amb;c.pause=state==='pause'||!!armOpen;c.fork=state==='fork'||state==='play'&&!!PB.sl;c.dying=!!dying;c.cine=!!AR.cin;
+ const c=SCI;c.state=state;c.view=MV.v;c.planet=SV.planet;c.cycle=cycle;c.clima=PL.amb;c.pause=state==='pause'||!!armOpen;c.fork=state==='fork'||state==='play'&&!!PB.sl;c.dying=!!dying;c.cine=!!AR.cin||AR.dk!=null;c.sto=STO.on;/* storia: 1 inizio, 2 finale */
  c.bossPhase=boss&&boss.bs?boss.bs.ph:0;c.bossHp=boss&&boss.hp0?boss.hp/boss.hp0:0;c.hp=maxHP()?hp/maxHP():0;c.rientro=AR.mk!=null?AR.mk:1;c.angoscia=AR.dk!=null?AR.dk:0;
  SND.scene(n,c);
 }

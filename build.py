@@ -33,5 +33,13 @@ core=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','.
 v=hashlib.sha1(b''.join(open(fn,'rb').read() for fn in ('index.html','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png','icone.png'))).hexdigest()[:12]
 w,n=re.subn(r"const V='[^']*',CORE=\[[^\]]*\];",lambda m:"const V='"+v+"',CORE="+json.dumps(core)+';',open('sw.js',encoding='utf-8').read())
 if n!=1:raise RuntimeError('sw.js')
+# suoni: gli indirizzi con la firma stanno in audio.js (li scrive tools/audio/impacchetta.py). Qui si controlla che i file siano quelli e si aggiorna l'elenco di sw.js
+aud=json.loads(re.search(r'"p":(\{"[^{}]*\.mp3[^{}]*\})',open('audio.js',encoding='utf-8').read())[1])
+for u in aud.values():
+    fn,v=u.split('?v=')
+    if hashlib.sha1(open(fn,'rb').read()).hexdigest()[:12]!=v:raise RuntimeError('suoni diversi dall\'indice: rifare tools/audio/impacchetta.py '+fn)
+sub=[k for k in ('c','base','l','z') if k in aud];aud=['./'+aud[k] for k in sub+[k for k in aud if k not in sub]]
+w,n=re.subn(r"const AUD=\[[^\]]*\],SUB=\d+;",lambda m:'const AUD='+json.dumps(aud)+',SUB='+str(len(sub))+';',w)
+if n!=1:raise RuntimeError('sw.js AUD')
 open('sw.js','w',encoding='utf-8').write(w)
 print('asset versions updated')

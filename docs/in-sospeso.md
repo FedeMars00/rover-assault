@@ -2,8 +2,8 @@
 
 ## Prove con il giocatore
 
-- **Cuffie.** Ascoltare laser, impatti, voci dei boss, ingresso di Numen e morti simultanee nelle scene affollate. Valutare anche motore e razzi. Le misure automatiche coprono livelli e tempi.
-- **Telefono reale.** Misurare fluidità, calore e caricamento dei bordi. Provare ingresso, arena e morte di Numen. Verificare la leggibilità del Fulmine sulla neve di Manes e il doppio tocco di Boreale con un pollice. Mancano dati confermati per la versione attuale.
+- **Ascolto.** Federico e gli amici giudicano musica ed effetti in cuffia e dall'altoparlante: temi, varietà, suoni che stancano, spari continui, voci dei boss, ingresso di Numen. Le misure coprono solo livelli, tempi e chiarezza dei segnali.
+- **Telefono reale.** Provare l'audio su iPhone: primo tocco, telefonata e Siri, blocco schermo, scatti, batteria con e senza suono. Misurare fluidità, calore e caricamento dei bordi. Provare ingresso, arena e morte di Numen. Verificare la leggibilità del Fulmine sulla neve di Manes e il doppio tocco di Boreale con un pollice. Mancano dati confermati per la versione attuale.
 - **Corsa.** Valutare la difficoltà dei pianeti successivi al primo, la protezione di mezzo secondo e la cura completa a ogni cambio di pianeta. I risultati del bot vanno tenuti separati dall'esperienza su telefono.
 - **Base.** Verificare accesso da GIOCA, pesi del completamento e mensole dei trofei.
 - **Zarko.** Valutare la trattativa, il pacco chiuso, la rimozione di sconto cliente, scanner e scorte, il ritmo delle mani, la leggibilità dei trucchi, i prezzi e la durata del casinò.
@@ -20,7 +20,7 @@
 - [Armi](armi.md) · punti di attacco al rover, bivi, Gelo e Ruggine. L'eventuale decima arma è da scegliere.
 - [Rover](rover-armature.md) · traguardi proposti per Rottamaia, Boreale, Simbionte e Meridiana.
 - [Mercante](mercante.md) · battute di Zarko al casinò. Tre battute su Robigo parlano ancora di ruggine e trivelle: proposte pronte, in attesa di risposta.
-- [Audio](audio.md) · musica ed effetti da creare da zero in una chat nuova. Il gioco è muto dalla 7.12.0.
+- [Audio](audio.md) · musica ed effetti nuovi (8.0.0): direzione, brani ed effetti da giudicare. Le regole musicali restano proposte finché l'utente non le approva.
 
 ## Dettagli da definire per le regole approvate
 

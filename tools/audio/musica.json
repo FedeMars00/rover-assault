@@ -1,0 +1,10 @@
+{"base":{"f":"base","p":"base","da":1,"sc":[2,5,9]},
+"m0":{"f":"robigo","p":"p0","sc":[2,6,9]},"b0":{"f":"fameterna","p":"p0","sc":[2,5,9]},
+"m1":{"f":"manes","p":"p1","sc":[4,7,11]},"b1":{"f":"candore","p":"p1","sc":[4,7,11]},
+"m2":{"f":"persona","p":"p2","sc":[2,7,10]},"b2":{"f":"dilago","p":"p2","sc":[2,7,10]},
+"m3":{"f":"favilla","p":"p3","sc":[0,3,7]},"b3":{"f":"deriva","p":"p3","sc":[0,5,8]},
+"m4":{"f":"augura","p":"p4","sc":[2,6,11]},"b4":{"f":"numen","p":"p4","sc":[2,5,9]},
+"zarko":{"f":"zarko","p":"z","sc":[0,4,7]},"casino":{"f":"casino","p":"z","sc":[0,4,7]},
+"l_sant":{"f":"l_sant","p":"l","capo":1,"sc":[2,6,9]},"l_patto":{"f":"l_patto","p":"l","capo":1,"sc":[2,9]},"l_arm":{"f":"l_arm","p":"l","capo":1,"sc":[2,5,9]},
+"volo":{"f":"volo","p":"l","una":1,"sc":[2,6,9]},"persa":{"f":"persa","p":"l","capo":1,"sc":[2,5,9]},
+"vinta":{"f":"vinta","p":"s","capo":1,"sc":[2,6,9]},"finale":{"f":"finale","p":"s","una":1,"sc":[2,6,9]}}
