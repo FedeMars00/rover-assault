@@ -129,6 +129,12 @@ class Track:
         for a,d,ms,vv in o:
             for m in ms:s.n(b+a*k,d*k*s.leg,m+tr,v*(vv if vv else 1),**kw)
         return b+t*k
+    def m(s,*a,**k):
+        """come s, ma e' melodia principale: resta scritta in partitura e non entra nel gioco"""
+        return s.s(*a,mel=1,**k)
+    def canta(s,f):
+        for e in s.ev.get(s.S.cur,[]):
+            if f(e[0]):e[4]['mel']=1
     def d(s,b,step=.25,v=.8,**lanes):
         """griglia: nome='x..X..o.' X accento, x normale, o piano, g fantasma"""
         for nm,p in lanes.items():
@@ -150,16 +156,17 @@ class Song:
         if s.sw:
             f=b%1;b=b-f+(f*(1+s.sw) if f<=.5 else .5*(1+s.sw)+(f-.5)*(1-s.sw))
         return b*60/s.bpm
-    def render(s,tail=3.,only=None,solo=None,bus=None):
-        out={}
+    def render(s,tail=3.,only=None,solo=None,bus=None,due=False):
+        """due=True: ritorna (tutto, senza melodia)"""
+        out={};ou2={}
         for nm,beats in s.secs:
             if only and nm not in only:continue
-            L=int((beats*60/s.bpm+tail)*SR);stem={}
-            snd={}
+            L=int((beats*60/s.bpm+tail)*SR);stem={};ste2={}
+            snd={};sn2={}
             for t in s.T.values():
                 ev=t.ev.get(nm)
                 if not ev or(solo and t.name not in solo):continue
-                r=np.random.default_rng(abs(hash_(s.name+nm+t.name)));y=np.zeros((L,2),np.float32)
+                r=np.random.default_rng(abs(hash_(s.name+nm+t.name)));y=np.zeros((L,2),np.float32);mel=due and any('mel' in e[4] for e in ev);yn=y.copy() if mel else None
                 for b,d,m,v,k in ev:
                     t0=max(0,s.tm(b)+r.normal(0,t.hum)*min(1,abs(b)*50)+t.delay+k.get('dt',0));du=max(.02,s.tm(b+d)-s.tm(b));v=float(np.clip(v*(1+r.normal(0,t.hv)),.05,1));kk={q:w for q,w in k.items() if q in('a','r','det','glide','cut')}
                     if isinstance(m,str):
@@ -172,21 +179,29 @@ class Song:
                             n=len(x);u=np.linspace(0,1,n)*(du+x.shape[0]*0+.0001)/du;u=np.arange(n)/SR/du;z={'<':.35+.65*np.clip(u,0,1),'>':1-.6*np.clip(u,0,1),'<>':.4+.6*np.sin(np.pi*np.clip(u,0,1))}[sw];x=x*z[:,None].astype(np.float32)
                     if 'pn' in k:x=pan(x,k['pn'])
                     i=int(t0*SR);j=min(L,i+len(x))
-                    if j>i:y[i:j]+=x[:j-i]
-                if t.fx:y=t.fx(y)[:L]
-                if t.w!=1:y=width(y,t.w)
-                if t.pan:y=pan(y,t.pan)
-                y=y*db(t.g)
-                if len(y)<L:y=np.concatenate([y,np.zeros((L-len(y),2),np.float32)])
-                stem.setdefault(t.stem,np.zeros((L,2),np.float32));stem[t.stem]+=y
-                for kind,g in t.send.items():snd.setdefault((t.stem,kind),np.zeros((L,2),np.float32));snd[(t.stem,kind)]+=y*db(g)
-            for (q,kind),x in snd.items():stem[q]+=verb(x,kind,tail=False)
+                    if j>i:
+                        y[i:j]+=x[:j-i]
+                        if mel and 'mel' not in k:yn[i:j]+=x[:j-i]
+                def catena(y):
+                    if t.fx:y=t.fx(y)[:L]
+                    if t.w!=1:y=width(y,t.w)
+                    if t.pan:y=pan(y,t.pan)
+                    y=y*db(t.g)
+                    if len(y)<L:y=np.concatenate([y,np.zeros((L-len(y),2),np.float32)])
+                    return y
+                y=catena(y)
+                for ST,SN,z in((stem,snd,y),)+(((ste2,sn2,catena(yn) if mel else y),) if due else()):
+                    ST.setdefault(t.stem,np.zeros((L,2),np.float32));ST[t.stem]+=z
+                    for kind,g in t.send.items():SN.setdefault((t.stem,kind),np.zeros((L,2),np.float32));SN[(t.stem,kind)]+=z*db(g)
+            for ST,SN in((stem,snd),(ste2,sn2)):
+                for (q,kind),x in SN.items():ST[q]+=verb(x,kind,tail=False)
             for q in stem:
-                x=hp(stem[q],38,2)
-                if bus and q in bus:x=bus[q](x)
+                x=hp(stem[q],38,2);x2=hp(ste2[q],38,2) if due else None
+                if bus and q in bus:x2=bus[q](x2,x) if due else None;x=bus[q](x,x)
                 stem[q]=fade(x,.0,min(1.6,tail*.6))
-            out[nm]=stem
-        return out
+                if due:ste2[q]=fade(x2,.0,min(1.6,tail*.6))
+            out[nm]=stem;ou2[nm]=ste2
+        return (out,ou2) if due else out
 def hash_(s):
     import zlib;return zlib.crc32(s.encode())
 def join(out,S,stems=('A','B'),order=None,gain={}):

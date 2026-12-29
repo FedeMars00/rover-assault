@@ -2,7 +2,7 @@
 
 ## Stato
 
-Rifatti da zero nella 8.0.0 (29 dicembre 2026) su incarico di Federico, con carta bianca. La direzione è di Claude. **Il giudizio di gusto è aperto**: Claude non sente, ha soltanto misurato. Decidono Federico e gli amici ascoltando ([questioni aperte](in-sospeso.md)).
+Rifatti da zero nella 8.0.0 (29 dicembre 2026) e **approvati da Federico** all'ascolto. Nella 8.1.0, su sua richiesta, tutti i brani tranne quelli di Zarko hanno perso la melodia principale. Il resto è rimasto com'era. Claude non sente, ha soltanto misurato ([questioni aperte](in-sospeso.md)).
 
 Riferimenti scelti dall'utente: *The Binding of Isaac* e *Hollow Knight*, per atmosfera, cura e identità. Non copiare temi, melodie o campioni. Il vecchio audio (prima della 7.12.0) è stato bocciato: non recuperarlo.
 
@@ -10,11 +10,12 @@ Riferimenti scelti dall'utente: *The Binding of Isaac* e *Hollow Knight*, per at
 
 **Un giocattolo rotto davanti a un'orchestra da camera, con batteria e chitarre quando si combatte.** Strumenti veri registrati: carillon, kalimba, pianoforte verticale, clavicembalo, organo, archi, ottoni, armonica, marimba, tamburi arrugginiti, chitarre distorte e un coro di voci sintetiche.
 
-**Il Richiamo.** Un solo tema di undici note lega tutto il gioco, in re minore: La Si♭ La Re · Do♯ La Mi · Fa Sol Do♯ · Re. Undici come i rover. I primi dieci sono caduti, quindi ovunque il tema si ferma alla **decima nota** e resta in sospeso. L'undicesima si sente soltanto con le undici navicelle dell'inizio, nella vittoria, nella morte di Numen e nel finale.
+**Niente melodia in primo piano (deciso).** I brani vivono di ritmo, basso, disegni ripetuti, armonie e controcanti lenti. Nessuno strumento canta un tema, né da solo né raddoppiato, in canone o a frammenti. Fanno eccezione `zarko` e `casino`, che tengono le loro melodie. Non aggiungere melodie agli altri brani.
 
-- Ogni boss deforma il Richiamo secondo la sua natura. Fameterna lo mastica in un riff che riparte mezzo tono più su. Candore lo suona all'organo, in tre tempi. Dilago lo fa scivolare fuori tono. Deriva lo rovescia. Numen lo canta come una ninna nanna dentro la tempesta, sempre senza l'ultima nota.
-- Zarko e il casinò **non** lo contengono mai: lui viene da un altro universo. Hanno uno swing tutto loro.
+- Restano gli ostinati che danno il carattere: il morso di Fameterna, l'organo di Candore, la marimba di Persona, il riff di Deriva, l'arpa di Augura.
+- La vecchia melodia, «Il Richiamo», era un tema di undici note. Resta scritta nelle partiture ma non entra nel gioco: `Track.m` e `mel=1` segnano le parti escluse. Se ne sentono ancora le note in pochi effetti rimasti invariati, come le undici navicelle dell'inizio.
 - Le note che accompagnano le morti dei nemici e le anime raccolte stanno nella scala del brano in corso.
+- Senza melodia due passaggi sono quasi vuoti: i primi 17 secondi della base e i primi 6 secondi della musica del finale.
 
 | Brano (`id`) | Dove | Tonalità e passo |
 |---|---|---|
@@ -30,7 +31,7 @@ Riferimenti scelti dall'utente: *The Binding of Isaac* e *Hollow Knight*, per at
 
 ### Musica ed effetti insieme
 
-- Ogni brano ha due gruppi suonati insieme: A sempre, B (batteria, chitarre, contrappunti) che entra quando si combatte.
+- Ogni brano ha due gruppi suonati insieme: A sempre, B (batteria, chitarre, controcanti) che entra quando si combatte.
 - I segnali che salvano la vita (`danger`, `hurt`, preavvisi, mirino, cuore, parata) hanno un canale proprio. Abbassano musica e armi per una frazione di secondo.
 - In pausa, al bivio, durante l'evoluzione e con poca vita la musica si ovatta. Alla morte rallenta come un nastro che si ferma.
 - Ogni pianeta ha materia propria: pietra, ghiaccio, legno, basalto e carne per colpi, versi e morti. Ogni arma, bivio, boss e oggetto ha il suo suono.
@@ -50,15 +51,15 @@ Nulla viene calcolato durante la corsa. Musica ed effetti si preparano prima in 
 | Pacchetto | MB | Quando si scarica |
 |---|---|---|
 | `comune` | 2,75 | primo tocco |
-| `base` | 1,15 | primo tocco |
-| `robigo` | 3,60 | strada di Robigo |
-| `manes` | 3,76 | boss di Robigo |
-| `persona` | 3,27 | boss di Manes |
-| `favilla` | 4,25 | boss di Persona |
-| `augura` | 3,79 | boss di Favilla |
+| `base` | 1,13 | primo tocco |
+| `robigo` | 3,62 | strada di Robigo |
+| `manes` | 3,77 | boss di Robigo |
+| `persona` | 3,28 | boss di Manes |
+| `favilla` | 4,26 | boss di Persona |
+| `augura` | 3,81 | boss di Favilla |
 | `luoghi` | 1,19 | sei secondi di strada |
 | `zarko` | 1,20 | sei secondi di strada |
-| `storia` | 1,37 | inizio e finale |
+| `storia` | 1,33 | inizio e finale |
 | **totale** | **26,3** | |
 
 La prima partita scarica circa 7,5 MB (comune, base, Robigo), più 2,3 MB di luoghi e Zarko dopo sei secondi di strada. Ogni altro pianeta si scarica durante il boss precedente. Prima della 8.0.0 l'audio non pesava nulla. Sul sito il service worker tiene i suoni in una cache separata ([GitHub Pages](pubblicazione-web.md#cache)): senza rete suona ciò che è già stato scaricato, un pianeta mai visitato resta muto. Nell'app iPhone è tutto a bordo.
@@ -88,12 +89,13 @@ Eseguire dal laboratorio, dopo `rifai.sh`. Claude può misurare, non giudicare s
 | `perf_audio.py cartella` | costo nel filo principale; confrontare con una copia muta |
 | `registra.py scena pianeta secondi`, poi `riproduci.py log.json out.wav` | gioca il bot e registra l'uscita vera del motore: volume, picchi, bande |
 | `udibile.py log.json` | i segnali importanti bucano la mischia |
+| `invariato.py cartella_v1 brano` | dopo un ricalcolo con `INTERO=cartella`, confronta le parti rimaste con una versione precedente |
 | `giunture.py` | giunture fra segmenti e resa sull'altoparlante del telefono |
 | `tools/rev/offline.py` | avvio e musica senza rete, aggiornamento |
 
-Misure della 8.0.0, in Chrome su server:
+Misure in Chrome su server. Volumi della 8.1.0, il resto della 8.0.0 (effetti, motore e durate non sono cambiati):
 
-- Volume: base −20 LUFS, Zarko −19, strade tra −18 e −15, boss tra −14 e −13. Picchi sotto il fondo scala.
+- Volume: base −23 LUFS, Zarko −19, strade tra −19 e −15, boss tra −15 e −13. Picchi sotto il fondo scala.
 - Segnali importanti almeno 5 dB sopra la mischia nelle bande in cui spiccano di più, provati con Fulmine e Gatling su Manes e Favilla.
 - Sull'altoparlante simulato (sotto 450 Hz tagliato) i brani perdono 3–7 dB e restano presenti.
 - Costo nel filo principale: circa 3 ms per secondo di gioco, contro 0,3 da muto. Memoria audio tra 70 e 90 MB.

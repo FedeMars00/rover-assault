@@ -1,4 +1,4 @@
-/* Rover Assault · audio (8.0.0). Specifica e direzione: docs/audio.md. Musica ed effetti stanno in suoni/*.mp3, generati da tools/audio.
+/* Rover Assault · audio (8.1.0). Specifica e direzione: docs/audio.md. Musica ed effetti stanno in suoni/*.mp3, generati da tools/audio.
    Qui c'e' solo la regia: chi suona, quando, quanto forte. Nessun suono viene calcolato durante la corsa.
    - ogni file e' una fila di piccoli mp3; SU dice dove comincia ognuno. Gli effetti si decodificano in anticipo, la musica un segmento alla volta (la memoria resta costante).
    - la musica ha due gruppi suonati insieme: A sempre, B quando si combatte.

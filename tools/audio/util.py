@@ -72,16 +72,22 @@ def aria(x):return shelf(x,6000,3)
 def esci(S,tail=3.,A=None,B=None,lv=-17.,out='/home/claude/aud/out',eq=True):
     """rende, uniforma il volume, salva i segmenti e un ascolto continuo"""
     os.makedirs(out,exist_ok=True)
-    def fin(x):
-        x=comp(x,-16,1.8,.02,.2,1);x=peak(x,300,-1.2,.8);x=shelf(x,5200,1.2) if eq else x;return x
-    R=S.render(tail,bus={'A':(lambda x:fin(A(x) if A else x)),'B':(lambda x:fin(B(x) if B else x))})
+    def fin(x,k):
+        x=comp(x,-16,1.8,.02,.2,1,key=k);x=peak(x,300,-1.2,.8);x=shelf(x,5200,1.2) if eq else x;return x
+    R=S.render(tail,bus={'A':(lambda x,k:fin(*((A(x),A(k)) if A else (x,k)))),'B':(lambda x,k:fin(*((B(x),B(k)) if B else (x,k))))},due=True);R,N=R
     full=join(R,S);g=db(lv-lufs(full))
     for n in R:
         z=sum(R[n].values())*g;lim=limit(z,.89)
         # stesso guadagno per i due gruppi: insieme non distorcono mai
         r=np.abs(z).max(1);gg=np.where(r>1e-5,np.abs(lim).max(1)/np.maximum(r,1e-5),1.);from scipy.ndimage import minimum_filter1d,uniform_filter1d
         gg=uniform_filter1d(minimum_filter1d(np.minimum(gg,1),130),130)[:,None].astype(np.float32)
-        for q in R[n]:R[n][q]=R[n][q]*g*gg
+        for q in R[n]:R[n][q]=R[n][q]*g*gg;N[n][q]=N[n][q]*g*gg
+    # confronto con la versione cantata: fuori dalle melodie deve essere identica
+    if os.environ.get('INTERO'):
+        os.makedirs(os.environ['INTERO'],exist_ok=True)
+        for n in R:
+            for q in R[n]:sf.write(f"{os.environ['INTERO']}/{S.name}__{n}__{q}.wav",R[n][q],SR,subtype='FLOAT')
+    R=N
     json.dump({'nome':S.name,'bpm':S.bpm,'sez':[(n,b,b*60/S.bpm) for n,b in S.secs],'meta':S.meta,'coda':tail},open(f'{out}/{S.name}.json','w'))
     for n in R:
         for q in R[n]:sf.write(f'{out}/{S.name}__{n}__{q}.wav',R[n][q],SR,subtype='FLOAT')

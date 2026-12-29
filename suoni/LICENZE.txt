@@ -1,4 +1,4 @@
-Rover Assault - provenienza e licenze dei suoni (8.0.0, 29 dicembre 2026)
+Rover Assault - provenienza e licenze dei suoni (8.0.0-8.1.0, 29 dicembre 2026)
 
 Musiche, arrangiamenti, effetti e voci sintetiche: originali, creati per questo gioco. Sorgenti in tools/audio/.
 

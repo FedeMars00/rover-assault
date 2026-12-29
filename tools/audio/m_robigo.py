@@ -56,20 +56,20 @@ TH="A4:1.5 Bb4:.5 A4:1 D5:1 | C5:1.5 A4:.5 F#4:2 | G4:1.5 F#4:.25 G4:.25 Eb4:2"
 KEY='D5'
 # 1. sabbia: il passo, la corda pizzicata, richiami lontani
 S.sec('sabbia',8,acc='D');groove(0,8,.92);linea(0,8,.75,6);ostin(0,8,.62,6)
-bor.s(0,"D2:16 D2:8 Eb2:4 D2:4",.45);arm.s(6,"A4:.5 Bb4:.5 A4:1.5",.45);arm.s(14,"D5:.75 C5:.75 A4:2.5",.5,sw='>');stk.s(16,"D4+A4:.5 r:1 D4+A4:.5 r:2 | r:4 | Eb4+Bb4:.5 r:1 Eb4+Bb4:.5 r:2 | D4+A4:.5",.5)
-vl.s(22,"A4:1 Bb4:.5 C5:.5 D5:3 r:1 Eb5:1 D5:2",.42);gon.d(0,.25,.5,gongP='x')
+bor.s(0,"D2:16 D2:8 Eb2:4 D2:4",.45);arm.m(6,"A4:.5 Bb4:.5 A4:1.5",.45);arm.m(14,"D5:.75 C5:.75 A4:2.5",.5,sw='>');stk.s(16,"D4+A4:.5 r:1 D4+A4:.5 r:2 | r:4 | Eb4+Bb4:.5 r:1 Eb4+Bb4:.5 r:2 | D4+A4:.5",.5)
+vl.m(22,"A4:1 Bb4:.5 C5:.5 D5:3 r:1 Eb5:1 D5:2",.42);gon.d(0,.25,.5,gongP='x')
 rock(0,8);mute(0,8);spicc(4*4,4);ott.s(0,"D3+A3:3:.8 r:13 D3+A3:3 r:5 Eb3+Bb3:3 r:1 D3+A3:3",.7,sw='>')
 for i in range(8):bd.s(i*4,"Eb2:.7 r:.05 Eb2:.7 r:.05 Eb2:.45 r:.05 Eb2:.7 r:.05 Eb2:.7 r:.05 D2:.45" if i==6 and S.cur!="fame" else "D2:.7 r:.05 D2:.7 r:.05 D2:.45 r:.05 D2:.7 r:.05 D2:.7 r:.05 Eb2:.45" if i%2==0 else "D2:.7 r:.05 D2:.7 r:.05 D2:.45 r:.05 D2:.7 r:.05 C2:.7 r:.05 A1:.45",.8)
 # 2. fame: il richiamo nell'armonica. dieci note, l'ultima non arriva
 S.sec('fame',8,acc='D');groove(0,8);linea(0,8);ostin(0,8,.45)
-arm.s(0,TH,.82);arm.s(16,"A4:1.5 Bb4:.5 A4:1 D5:1 | Eb5:1.5 D5:.5 C5:1 A4:1 | Bb4:1 A4:.5 G4:.5 F#4:1 Eb4:1",.85);vl.s(12,"D4:1 F#4:.5 G4:.5 A4:1 Bb4:.5 A4:.5",.6);vl.s(28,"D5:1 C5:.5 Bb4:.5 A4:.5 G4:.5 F#4:.5 Eb4:.5",.62)
+arm.m(0,TH,.82);arm.m(16,"A4:1.5 Bb4:.5 A4:1 D5:1 | Eb5:1.5 D5:.5 C5:1 A4:1 | Bb4:1 A4:.5 G4:.5 F#4:1 Eb4:1",.85);vl.m(12,"D4:1 F#4:.5 G4:.5 A4:1 Bb4:.5 A4:.5",.6);vl.m(28,"D5:1 C5:.5 Bb4:.5 A4:.5 G4:.5 F#4:.5 Eb4:.5",.62)
 vc.s(0,"D3:4 C3:4 Bb2:4 A2:4 D3:4 C3:4 G2:4 A2:4",.5);va.s(0,"F#3+A3:4 F#3+A3:4 G3+Bb3:4 F#3+A3:4 F#3+A3:4 Eb3+G3:4 G3+Bb3:4 F#3+C4:4",.45)
 rock(0,8);mute(0,8);spicc(0,8,.6);ott.s(0,"D3+A3:1.5 r:14.5 D3+A3:1.5 r:6.5 G3+D3:3 r:1 A2+Eb3:3",.65,sw='>');spv.s(16,("D5:.25 D5:.25:.7 Eb5:.25:.8 D5:.25:.7 "*4+"C5:.25 C5:.25:.7 D5:.25:.8 C5:.25:.7 "*4+"Bb4:.25 Bb4:.25:.7 C5:.25:.8 Bb4:.25:.7 "*4+"A4:.25 A4:.25:.7 Bb4:.25:.8 A4:.25:.7 "*4),.55)
 for i in range(8):bd.s(i*4,"Eb2:.7 r:.05 Eb2:.7 r:.05 Eb2:.45 r:.05 Eb2:.7 r:.05 Eb2:.7 r:.05 D2:.45" if i==6 and S.cur!="fame" else "D2:.7 r:.05 D2:.7 r:.05 D2:.45 r:.05 D2:.7 r:.05 C2:.7 r:.05 Eb2:.45",.8)
 # 3. miraggio: si apre su altri accordi, canta il violino
 HM="Gm Eb/G Cm D7 Gm Eb Cm D7b9"
 S.sec('miraggio',8,acc=HM);groove(0,8,.9)
-vl.s(0,"D5:1.5 C5:.5 Bb4:1 G4:1 | Bb4:1.5 C5:.5 Eb5:2 | D5:1 C5:.5 Bb4:.5 A4:.5 G4:1.5 | F#4:2 A4:1 C5:1 | D5:1.5 Eb5:.5 D5:1 G5:1 | F5:1 Eb5:.5 D5:.5 Bb4:2 | C5:1 D5:.5 Eb5:.5 C5:1 G4:1 | F#4:3 r:1",.75,sw='<>')
+vl.m(0,"D5:1.5 C5:.5 Bb4:1 G4:1 | Bb4:1.5 C5:.5 Eb5:2 | D5:1 C5:.5 Bb4:.5 A4:.5 G4:1.5 | F#4:2 A4:1 C5:1 | D5:1.5 Eb5:.5 D5:1 G5:1 | F5:1 Eb5:.5 D5:.5 Bb4:2 | C5:1 D5:.5 Eb5:.5 C5:1 G4:1 | F#4:3 r:1",.75,sw='<>')
 basso(bas,0,HM,'R:.75 R:.75:.8 5:.5 R:.75 5:.75 8:.5:.8',.78,33);arp(dan,0,HM,'0 . 2 . 3 2 . 4 . 3 2 . 1 . 2 .',.25,60,82,.5);pads(vc,0,HM,.45,52,2);pads(va,0,HM,.42,62,2)
 arp(stk,0,HM,'. . . . 2 . . . . . . . 3 . 1 .',.25,58,80,.5)
 rock(0,8);basso(bd,0,HM,'R:.75 R:.75 R:.5 R:.75 R:.75 5:.5',.8,33)
@@ -81,15 +81,15 @@ arp(spi,0,HM,'0 2 1 2 3 2 1 2',.25,48,68,.6);pads(ott,16,"Gm Eb Cm D7",.5,55,3)
 S.sec('ossa',8,acc='D');riga(tel,0,8,.25,.8,telB='X.............g. ......x.....x...');riga(dar,0,8,.25,.55,dar2='......x..g..x... ..g...x..g..x.gg',dar3='............... . .............x..')
 riga(cla,0,8,.25,.6,clav='x..x..x...x.x...');riga(sha,0,8,.25,.45,shL='....x.......x...')
 cor.s(0,"D3+A3:16 Eb3+Bb3:8 D3+A3:8",.6);bor.s(0,"D2:16 Eb2:8 D2:8",.6)
-oca.s(2,"D5:.5 Eb5:.5 F#5:1.5 r:.5 A5:.5 Bb5:.25 A5:.25 F#5:3",.6);oca.s(16,"r:2 A5:.75 G5:.25 F#5:1 G5:.5 F#5:.5 Eb5:3 r:2 D5:3",.6,sw='<>')
+oca.m(2,"D5:.5 Eb5:.5 F#5:1.5 r:.5 A5:.5 Bb5:.25 A5:.25 F#5:3",.6);oca.m(16,"r:2 A5:.75 G5:.25 F#5:1 G5:.5 F#5:.5 Eb5:3 r:2 D5:3",.6,sw='<>')
 oss.s(8,"D5:.25 r:.5 D5:.25 r:.5 A4:.25 r:.75 Bb4:.25 A4:.25 r:1 "*2,.55);oss.s(24,"D5:.25 r:.5 C5:.25 r:.5 A4:.25 r:.75 Bb4:.25 A4:.25 F#4:.25 r:.75",.5)
 bas.s(0,"D2:3 r:5 D2:1.5 Eb2:1.5 D2:5 D2:3 r:1 Eb2:3 r:1 D2:1.5 C2:1.5 A1:1 D2:3",.7)
 riga(bat,0,6,.25,.8,cassa='X.......x.......',tomB='......x.....x.x. ......x...x.x...');bat.d(24,.25,.85,rull='g.g.g.g.x.x.x.x. x.x.xxxxXxXxXxXx',cassa='X...X...X...X... X...X...X...X...');pia.d(0,.25,.7,china='X');pia.d(24,.25,.7,piaS='x')
 spi.s(0,"D3:.25 r:.25 "*32,.5);spi.s(16,"Eb3:.25 r:.25 "*16+"D3:.25:1.1 D3:.25:.8 "*16,.6);ott.s(0,"D2+D3:4 r:4 D2+D3:4 r:4 Eb2+Eb3:4 r:4 D2+D3:4 F#3+D3:4",.6,sw='>')
 # 5. giro: il richiamo rincorre se' stesso in canone, perso nel suo giro
 S.sec('giro',8,acc='D');groove(0,8,1.05);linea(0,8,.85,6);ostin(0,8,.5,6)
-arm.s(0,TH,.85);vl.s(4,TH,.62,tr=12);vc.s(8,TH,.72,tr=-12);arm.s(16,TH,.8,tr=0);vl.s(20,TH,.66,tr=12);vc.s(24,"A3:1.5 Bb3:.5 A3:1 D4:1 | C4:1 A3:1 F#3:1 Eb3:1",.75)
-arm.s(28,"D5:1 C5:.5 Bb4:.5 A4:.5 G4:.5 F#4:.5 Eb4:.5",.8);va.s(0,"D4+F#4:24 Eb4+G4:4 D4+F#4:4",.4)
+arm.m(0,TH,.85);vl.m(4,TH,.62,tr=12);vc.m(8,TH,.72,tr=-12);arm.m(16,TH,.8,tr=0);vl.m(20,TH,.66,tr=12);vc.m(24,"A3:1.5 Bb3:.5 A3:1 D4:1 | C4:1 A3:1 F#3:1 Eb3:1",.75)
+arm.m(28,"D5:1 C5:.5 Bb4:.5 A4:.5 G4:.5 F#4:.5 Eb4:.5",.8);va.s(0,"D4+F#4:24 Eb4+G4:4 D4+F#4:4",.4)
 rock(0,8,k=1.05);mute(0,8,.9);spicc(0,8,.75);ott.s(0,"D3+A3+D4:3 r:13 D3+A3+D4:3 r:5 Eb3+Bb3:3 r:1 D3+A3:3",.75,sw='>');chl.s(0,"D2:3.8 D2:3.8 Eb2:3.8 D2:3.8 "*2,.55)
 for i in range(8):bd.s(i*4,"Eb2:.7 r:.05 Eb2:.7 r:.05 Eb2:.45 r:.05 Eb2:.7 r:.05 Eb2:.7 r:.05 D2:.45" if i==6 and S.cur!="fame" else "D2:.7 r:.05 D2:.7 r:.05 D2:.45 r:.05 D2:.7 r:.05 C2:.7 r:.05 Eb2:.45",.85)
 if __name__=='__main__':

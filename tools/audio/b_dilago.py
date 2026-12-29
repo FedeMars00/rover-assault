@@ -21,7 +21,7 @@ T1="D4:1.5 Eb4:.5 D4:1 G4:1 | F#4:1.5 D4:.5 A3:2 | Bb3:1.5 C4:.5 F#3:2"
 def scivola(tr,b,txt,v,t=0,k=1):
     o,_=parse(txt)
     for i,(a,d,ms,vv) in enumerate(o):
-        for m in ms:tr.n(b+a*k,d*k*1.05,m+t,v,det=[0,-.35,.25,-.2,.4,-.3,.2,0,-.45,.3][i%10],sw='<>')
+        for m in ms:tr.n(b+a*k,d*k*1.05,m+t,v,det=[0,-.35,.25,-.2,.4,-.3,.2,0,-.45,.3][i%10],sw='<>',mel=1)
 def furia2(b,n,h):
     riga(dop,b,n,.25,.6,cassa='x.xxx.xxx.xxx.xx')
     for t,d,a in cyc(h):
