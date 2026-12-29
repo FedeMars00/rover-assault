@@ -1,5 +1,5 @@
 //@@DATA
-/* ARMI RIFATTE (5.4.0 e 5.5.0, scelte a voce con l'utente: ogni arma ha un gesto suo). Colpi in GNF, bivi in WFK (src_feel.js), modelli da Blender, suoni in KR (audio.js).
+/* ARMI RIFATTE (5.4.0 e 5.5.0, scelte a voce con l'utente: ogni arma ha un gesto suo). Colpi in GNF, bivi in WFK (src_feel.js), modelli da Blender.
    Gatling: si scalda restando nella stessa corsia. Perforante: ogni nemico in fila la rende piu' forte. Ventaglio: devastante da vicino. Aculei: restano piantati e contagiano.
    5.5.0: Ricerca: aggancia chi ti passa davanti. Lanciafiamme: il fuoco salta da un nemico all'altro. Onda sonica: cancella i colpi e se ne carica. GELO: puo' prendere il posto di una delle due schede (WGEL) */
 Object.assign(WFK,{

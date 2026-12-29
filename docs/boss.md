@@ -15,7 +15,7 @@ Al nuovo ingresso su un pianeta completato `ptNew` imposta `run.asc`. `impCyc()`
 
 Ogni boss ha un ingresso cinematografico proprio. Gli ingressi del primo boss della corsa e dei boss ascesi non si possono saltare (`bsNoSkip()`). Nei gestori `wfTap`, `niTap`, `vrTap` e `dsTap` il tocco può abbreviare solo una sequenza breve se `run.boss > 0` e il pianeta non è asceso. `frGo` azzera il contatore al cambio pianeta. Per Numen `vsTap` gestisce le frasi.
 
-Le mosse devono essere animate e il danno deve corrispondere a ciò che si vede. `src/src_sign.js` contiene le firme e il tetto morbido al danno. Consultare [Audio](audio.md) per le partiture di ingresso, attacco e morte.
+Le mosse devono essere animate e il danno deve corrispondere a ciò che si vede. `src/src_sign.js` contiene le firme e il tetto morbido al danno. Per gli eventi sonori di ingresso, attacco e morte vedere [Audio](audio.md).
 
 - Vita x1,6 (x1,45 asceso, che ha già il suo moltiplicatore), `Tn` 52, seconda firma sempre al 22%; dopo 45 s il tetto al danno si allenta (`sgCap`). Varianti e forma ascesa solo nelle corse ascese.
 - Seconda metà: attacco `file` ogni tre (`sgRows`: seghe, lastre, rovi, massi, stelle).

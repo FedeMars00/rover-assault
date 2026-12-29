@@ -7,7 +7,7 @@
 | [index.html](../index.html) | Interfaccia, CSS, HUD e menu |
 | [game.js](../game.js) | Motore, ciclo, rendering, input e sezioni generate |
 | [build.py](../build.py) | Inserimento dei moduli, generazione dello spagnolo e aggiornamento della cache |
-| [audio.js](../audio.js) | Web Audio e API `window.SND` |
+| [audio.js](../audio.js) | Interfaccia `window.SND`, muta dalla 7.12.0 ([incarico](audio.md)) |
 | [fonts.css](../fonts.css) | Font locali generati da `tools/fonts/mkfonts.py` |
 | [src/es.json](../src/es.json) e [src/es_zarko.js](../src/es_zarko.js) | Sorgenti di `es.js` |
 

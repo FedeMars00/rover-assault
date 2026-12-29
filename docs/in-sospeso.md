@@ -13,13 +13,14 @@
 - [Nemici](nemici.md) · creature speciali di Augura e Favilla, nomi Rosone, Tessidune, Soffione e Chelamaglio, nomi delle zone di Robigo, testi del bestiario e dei pianeti (7.8.0-7.8.1).
 
 - [Oggetti](roguelite.md#oggetti-e-attivazioni) · nuovi disegni dei 90 oggetti (7.9.0).
-- [Boss](boss.md#fameterna--robigo) · disegno e suoni di pietra di Fameterna, nome «Marea di pietra» (7.10.0).
+- [Boss](boss.md#fameterna--robigo) · disegno di Fameterna, nome «Marea di pietra» (7.10.0).
 - [Storia](storia.md) · approvare le tre frasi del finale.
 - [Interfaccia](interfaccia.md) e [mondi](mondi.md) · soggetti di pianeti ed emblemi, cieli, scene ai bordi e arrivo del rover con i razzi. Decidere se usare il decollo anche per il ritorno all'hangar.
 - [Nemici](nemici.md) · forme dei colpi e degli oggetti che cadono dall'alto. Valutare la leggibilità senza CORROSO e senza emblemi a terra.
 - [Armi](armi.md) · punti di attacco al rover, bivi, Gelo e Ruggine. L'eventuale decima arma è da scegliere.
 - [Rover](rover-armature.md) · traguardi proposti per Rottamaia, Boreale, Simbionte e Meridiana.
-- [Audio](audio.md) e [mercante](mercante.md) · voci dei boss e battute di Zarko al casinò.
+- [Mercante](mercante.md) · battute di Zarko al casinò. Tre battute su Robigo parlano ancora di ruggine e trivelle: proposte pronte, in attesa di risposta.
+- [Audio](audio.md) · musica ed effetti da creare da zero in una chat nuova. Il gioco è muto dalla 7.12.0.
 
 ## Dettagli da definire per le regole approvate
 

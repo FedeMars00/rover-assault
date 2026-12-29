@@ -19,7 +19,7 @@
 ## Contesto grafico perso
 
 - Sezione `GLX` prima del CICLO: alla perdita pausa + salvataggio e niente disegno; al ritorno three.js ricarica da solo geometrie, texture e shader, il gioco rifà le mappe d'ambiente (`heroEnv`, `hgEnvMake`: sono disegnate una volta sola). Altre texture disegnate UNA volta su un render target vanno rifatte lì. Dopo 4 s senza ritorno compare `#glO` con RICARICA (la corsa riprende dall'inizio della tappa).
-- `audio.js`: lo stato `interrupted` di iOS (telefonata, Siri) si riprende al tocco come `suspended`.
+- Audio: il nuovo motore dovrà riprendere al tocco dallo stato `interrupted` di iOS (telefonata, Siri), come da `suspended`.
 
 ## Prove
 

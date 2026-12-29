@@ -13,7 +13,6 @@
 [Fonte alla riga 37](https://github.com/FedeMars00/rover-assault/blob/320af479dffc95aad4368515f6e64f1051c198d9/docs/armi.md#L37)
 
 > - Colpi del rover: `SOL` (colore pieno) e `HALO` (alone solo dietro) al posto di luce sommata: il colore resta leggibile su neve e sabbia. Le armi a raffica fanno lampeggiare il nemico al massimo ogni 0,26 s (prima restava una sagoma bianca).
-> - Suoni: `gatling`, `gatV`, `perforante`, `perfH`, `perfR`, `ventaglio`, `aculei`, `acuH`, `acuB`, `acuR`, piu' il soffio delle canne che girano (`spin`).
 > - Danno al secondo su un bersaglio, Lv.1/5/10: Gatling 266/426/775, Perforante 159/275/782, Ventaglio a 12 m 86/158/326 (da vicino x3), Aculei 242/409/832. Prova di resistenza: `tools/rev/armiforza.py`.
 
 ## Criteri di scelta delle armi nella 5.5.0

@@ -555,7 +555,7 @@ const WFK={
 const WHT={blaster:{k:1.5,c:1},fulmine:{k:2.4,s:.17,c:2}};
 /*FL_DATA_END*/
 /*GN_DATA*/
-/* ARMI RIFATTE (5.4.0 e 5.5.0, scelte a voce con l'utente: ogni arma ha un gesto suo). Colpi in GNF, bivi in WFK (src_feel.js), modelli da Blender, suoni in KR (audio.js).
+/* ARMI RIFATTE (5.4.0 e 5.5.0, scelte a voce con l'utente: ogni arma ha un gesto suo). Colpi in GNF, bivi in WFK (src_feel.js), modelli da Blender.
    Gatling: si scalda restando nella stessa corsia. Perforante: ogni nemico in fila la rende piu' forte. Ventaglio: devastante da vicino. Aculei: restano piantati e contagiano.
    5.5.0: Ricerca: aggancia chi ti passa davanti. Lanciafiamme: il fuoco salta da un nemico all'altro. Onda sonica: cancella i colpi e se ne carica. GELO: puo' prendere il posto di una delle due schede (WGEL) */
 Object.assign(WFK,{
@@ -868,7 +868,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='7.11.1';
+const VERSION='7.12.0';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -4583,7 +4583,7 @@ function stView(ov,a){const v=ui('stV'),q=ov?Math.round(a*20)/20:0;if(ov&&v.data
 /* --------- proiettili --------- */
 const esAim=(mx,mz,tx,spd)=>{const dx=tx-mx,dz=-mz,l=Math.hypot(dx,dz)||1;return[dx/l*spd,dz/l*spd]};
 const esRate=r=>r*(SV.fx?1:.5);
-/* colpi dei boss e colpi aggiunti senza un suono di partenza proprio: il suono parte qui (audio.js ESX, ognuno limitato nel tempo) */
+/* colpi dei boss e colpi aggiunti senza un suono di partenza proprio: il suono parte qui */
 const ESAUTO=new Set(['pungiglione','grandine','sporamadre','fuocodrago','frammento','abisso','grido','nota','lacrima','baccello','inchiostro','ferraglia','gemma']);
 function esFire(k,x,y,z,o){if(ESAUTO.has(k)&&SND.es)SND.es(k,x,z);const def=ES[k],m=get('x'+k,()=>rdMk(k,def));m.position.set(x,y,z);m.rotation.set(0,0,0);m.scale.setScalar(def.sc||1);
  const s=Object.assign({k:'x'+k,type:k,def,m,x,y,z,vx:0,vy:0,vz:10,dmg:10,t:0,ex:def.ex?1:0,col:def.c},o);if(def.init)def.init(s);rdSrc(s);eshots.push(s);return s}
@@ -5479,7 +5479,8 @@ ui('leaveB').addEventListener('click',()=>{audio();if(state!=='shop'||ZS.sel>=0|
 /* ================= MENU / FINE ================= */
 /* ---------- anteprime pianeti 3D (card del menu) ---------- */
 const PVW={ok:false,cv:[],acc:0,t:0,W:180,H:120};
-const PV_SONG=['Sabbie di Halvar','Il silenzio dei ghiacci','Respiro della palude','Cenere e zolfo','La stella che ascolta'],PV_SONG_EN=['Sands of Halvar','Silence of the Ice','Breath of the Swamp','Ash and Brimstone','The Listening Star'];
+/* titolo del brano di ogni pianeta nella scheda della mappa: vuoto = riga nascosta */
+const PV_SONG=[],PV_SONG_EN=[];
 function pvRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const PVC=[/* 7.5.0: solo cio' che sta attorno al pianeta; la superficie e' in src_planets.js */
  {seed:7,atm:0xff9a4a,ai:.95,amb:0x4a2410,tilt:.12,moons:[{r:.09,d:2,sp:.5,c:0x8a8f98,ph:0,inc:-.5}]},
@@ -5621,7 +5622,7 @@ function gxInfo(){if(!GX.ok)return;const i=GX.f,p=PLANETS[i],un=i<SV.planets,nx=
  const chip=!un?`<span class="gxk off">${$t('BLOCCATO','LOCKED')}</span>`:here?`<span class="gxk here">${$t('SEI QUI','YOU ARE HERE')}</span>`:best?`<span class="gxk rec">${$t('RECORD · ','BEST · ')+ptBest(i)}%</span>`:`<span class="gxk">${$t('MAI ESPLORATO','UNEXPLORED')}</span>`+(SV.imp&&SV.imp[i]?`<span class="gxk off">${$t('CORSA ASCESA','ASCENDED RUN')}</span>`:'');
  const pips=[0,1,2,3,4].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('');
  const lockT=nx?`<p class="gxlk">${$t(`Batti il boss in fondo alla corsa su ${PLANETS[i-1].name} (record: ${ptBest(i-1)}%)`,`Beat the boss at the end of the run on ${PLANETS[i-1].name} (best: ${ptBest(i-1)}%)`,`Vence al jefe al final de la partida en ${PLANETS[i-1].name} (récord: ${ptBest(i-1)}%)`)}</p>`:!un?`<p class="gxlk off">${$t('Segnale assente: sblocca prima i pianeti precedenti','No signal: unlock the previous planets first')}</p>`:'';
- ui('gxD').innerHTML=`<div class="gxr">${chip}<span class="dz"><em>${$t('PERICOLO','DANGER')}</em>${pips}</span>${un||nx?`<span class="cm"><i class="cn"></i>×${EN&&!ESD?String(p.coin):String(p.coin).replace('.',',')}</span>`:''}</div>${un?`<span class="sg"><i class="nt"></i>${EN?tr(PV_SONG_EN[i]):PV_SONG[i]}</span>`:''}${lockT}`;
+ ui('gxD').innerHTML=`<div class="gxr">${chip}<span class="dz"><em>${$t('PERICOLO','DANGER')}</em>${pips}</span>${un||nx?`<span class="cm"><i class="cn"></i>×${EN&&!ESD?String(p.coin):String(p.coin).replace('.',',')}</span>`:''}</div>${un&&PV_SONG[i]?`<span class="sg"><i class="nt"></i>${EN?tr(PV_SONG_EN[i]):PV_SONG[i]}</span>`:''}${lockT}`;
  const g=ui('goB'),rs=SV.rs&&!SV.rs.dead?SV.rs:null;g.disabled=!un||!!rs&&rs.pl!==i;
  if(rs){g.dataset.it=rs.pl===i?`RIPRENDI · ${rs.pc||0}% ▶`:`CORSA IN SOSPESO SU ${PLANETS[rs.pl].name.toUpperCase()}`;g.dataset.en=rs.pl===i?`${tr('RESUME')} · ${rs.pc||0}% ▶`:(ESD?'PARTIDA EN PAUSA EN ':'RUN PAUSED ON ')+PLANETS[rs.pl].name.toUpperCase()}
  else{g.dataset.it=un?`ATTERRA SU ${p.name.toUpperCase()} ▶`:'BLOCCATO';g.dataset.en=un?`${ESD?'IR A':'LAND ON'} ${p.name.toUpperCase()} ▶`:'LOCKED'}g.textContent=EN?tr(g.dataset.en):g.dataset.it;
@@ -5723,7 +5724,7 @@ function gxBez(W,s,o){const a=(1-s)*(1-s),b=2*(1-s)*s,c=s*s;return o.set(W.A.x*a
 /* volo corto (7.7.0, richiesta utente): se si riparte subito per lo stesso pianeta dell'ultimo volo si vede tutto, ma in 2,3 s invece di 4,6: accensione svelta, crociera quasi saltata, ingresso piu' rapido.
    GX.lf = ultimo pianeta raggiunto in volo da quando il gioco e' aperto. Partitura sua (corto) */
 const gxPace=t=>t<GXW.P1?1.8:t<GXW.P2?1.4:t<GXW.P3?3:t<GXW.P4?2:1.55;
-function gxWarp(rdt){const W=GX.warp,rv=GX.rv,X=GX.wr;W.r=window.__gxT!=null?window.__gxT:W.r+rdt*(W.co?gxPace(W.r):1);/* nella nube il viaggio quasi si ferma: GXN.len secondi in piu' */{const n=W.nb,r=W.r;W.t=Math.min(W.T,!n||r<GXN.at?r:r<GXN.at+GXN.len?GXN.at+(r-GXN.at)*GXN.sl:r-GXN.len*(1-GXN.sl));if(n)n.c=r-GXN.at}const t=W.t,{P1,P2,P3,P4}=GXW;{/* regia del suono: una partitura per fase (docs/audio.md); saltando il volo parte solo l'ultima */const f=t>=P4?3:t>=P3?2:t>=P2&&!(W.nb&&t<GXN.at+.3)?1:0;if(!W.co&&f>(W.fq||0)){W.fq=f;SND.film('fly'+f,{tag:'fly',p:W.i,v:f===1&&W.nb?.7:1})}}
+function gxWarp(rdt){const W=GX.warp,rv=GX.rv,X=GX.wr;W.r=window.__gxT!=null?window.__gxT:W.r+rdt*(W.co?gxPace(W.r):1);/* nella nube il viaggio quasi si ferma: GXN.len secondi in piu' */{const n=W.nb,r=W.r;W.t=Math.min(W.T,!n||r<GXN.at?r:r<GXN.at+GXN.len?GXN.at+(r-GXN.at)*GXN.sl:r-GXN.len*(1-GXN.sl));if(n)n.c=r-GXN.at}const t=W.t,{P1,P2,P3,P4}=GXW;{/* un evento sonoro per fase del volo; saltando il volo parte solo l'ultimo */const f=t>=P4?3:t>=P3?2:t>=P2&&!(W.nb&&t<GXN.at+.3)?1:0;if(!W.co&&f>(W.fq||0)){W.fq=f;SND.film('fly'+f,{tag:'fly',p:W.i,v:f===1&&W.nb?.7:1})}}
  /* avanzamento sulla curva: fermo nell'accensione, scatto nella spinta, crociera, frenata d'avvicinamento */
  let s;if(t<P1)s=0;else if(t<P3)s=.96*E.ioC((t-P1)/(P3-P1));else s=.96+.04*E.outC(Math.min(1,(t-P3)/(P4-P3)));
  const pos=gxBez(W,s,GX.v);if(t>=P4){/* tuffo: dal bordo dell'atmosfera verso la superficie */const k=E.inC(Math.min(1,(t-P4)/(W.T-P4)));pos.lerp(W.P,k*.46)}
@@ -6303,7 +6304,7 @@ function tPips(){const p=ui('tPips');if(!p)return;p.classList.toggle('fin',!!SV.
  const t=ui('tTag');t.classList.toggle('fin',!!SV.fin);if(SV.fin){const b=t.querySelector('b'),e=t.querySelector('em');b.dataset.it='IL CIELO';b.dataset.en='THE SKY';b.textContent=$t(b.dataset.it,b.dataset.en);e.dataset.it='TACE';e.dataset.en='FALLS SILENT';e.textContent=$t(e.dataset.it,e.dataset.en)}}
 /* Raccolta: disegnata solo quando si apre (piu' di 100 righe) */
 function arRender(){ui('mArs').innerHTML=rgCatalog();ui('mUl').innerHTML=rkShop()}
-function mNav(v,silent){const prev=MV.v;MV.v=v;if(v==='hub')tourMaybe();else if(TOUR.on)tourEnd();SND.homeMix(v==='cp'?'ar':v);if(v==='pl')gxOpen();else if(prev==='pl')gxClose();const mn=ui('menu');mn.dataset.v=v;
+function mNav(v,silent){const prev=MV.v;MV.v=v;if(v==='hub')tourMaybe();else if(TOUR.on)tourEnd();if(v==='pl')gxOpen();else if(prev==='pl')gxClose();const mn=ui('menu');mn.dataset.v=v;
  mn.querySelectorAll('.mv').forEach(e=>{const on=e.dataset.v===v;e.hidden=!on;if(on&&!silent){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}});
  ui('mBar').hidden=v==='title';ui('mBack').hidden=false;ui('mBack').setAttribute('aria-label',v==='hub'?$t('Schermata del titolo','Title screen'):$t('Indietro','Back'));{const t=ui('mTitle');t.classList.toggle('lg',v==='hub');if(v==='hub'){if(!t.querySelector('.lgs'))t.replaceChildren(ui('lgSm').content.cloneNode(true))}else t.textContent=(EN?tr(MVT_EN[v]):MVT[v])||'';if(MVN[v])t.dataset.n=MVN[v]+' //';else delete t.dataset.n}
  if(v==='bx'){bxPl=SV.planet;if(SV.bxNew){SV.bxNew=0;save()}renderBX();renderHub()}
@@ -6377,7 +6378,7 @@ function countUp(el,to,pre){const t0=performance.now();const f=now=>{const u=Mat
 /* fine corsa: how = undefined (distrutto), 'quit' (abbandonata dalla pausa), 'win' (boss dell'Ascesa battuto). La corsa finisce sempre: niente si conserva */
 function gameOver(how){const win=how==='win',quit=how==='quit',R0=run,pl=SV.planet;ui('stCard').hidden=true;tutHint(-1);TUT.on=false;ui('ask').hidden=true;
  ui('oT').textContent=win?$t('CORSA VINTA','RUN WON'):quit?$t('CORSA ABBANDONATA','RUN ABANDONED'):$t('CORSA FINITA','RUN OVER');
- state='over';if(!win)SND.overTheme();timeScale=1;PP.fadeG=.55;const c=ptPct(R0,win),rec=c>ptBest(pl);SV.bp=SV.bp||{};SV.bp[pl]=Math.max(SV.bp[pl]||0,c);SV.best[pl]=Math.max(SV.best[pl]||0,cycle+1);
+ state='over';timeScale=1;PP.fadeG=.55;const c=ptPct(R0,win),rec=c>ptBest(pl);SV.bp=SV.bp||{};SV.bp[pl]=Math.max(SV.bp[pl]||0,c);SV.best[pl]=Math.max(SV.best[pl]||0,cycle+1);
  ui('oSub').textContent=win?$t(`${PL.name} · ${BOSS[pl].name} sconfitto`,`${PL.name} · ${BOSS[pl].name} defeated`,`${PL.name} · ${BOSS[pl].name} derrotado`):$t(`${PL.name} · arrivato al ${c}% della corsa${rec?' · NUOVO RECORD':''}`,`${PL.name} · reached ${c}% of the run${rec?' · NEW RECORD':''}`,`${PL.name} · llegaste al ${c}% de la partida${rec?' · NUEVO RÉCORD':''}`);
  /* F4: sconfitte di fila allo stesso giro (aiuto nascosto) */
  SV.fl=SV.fl||{};const f=SV.fl[pl];if(win)delete SV.fl[pl];else if(!quit){if(f&&f.c===cycle)f.n++;else SV.fl[pl]={c:cycle,n:1}}
@@ -6617,7 +6618,7 @@ function cinLine(it,en,snd){const el=ui('cinL');el.classList.remove('out','all')
 function cinCard(e,on){const c=ui('cin');if(!on){c.classList.remove('card');return}const b=e.bs,f=b.imp?VSI.FI:VSI.F[Math.min(SV.vsN||0,VSI.F.length-1)];
  ui('cinK').textContent=b.imp?$t('ASCESA · BOSS FINALE','ASCENSION · FINAL BOSS'):$t('BOSS FINALE · AUGURA','FINAL BOSS · AUGURA');ui('cinN').textContent=BOSS[4].name;ui('cinS').textContent=b.vt||BOSS[4].sub;ui('cinF').textContent=$t(f[0],f[1]);c.classList.add('card')}
 /* LA DISCESA — sceneggiatura dell'ingresso di Numen (tempi di fine di ogni scena; orologio proprio b.ct in tempo reale, il mondo intanto va al rallentatore).
-   0 SILENZIO: la musica e' gia' muta (arena di Augura), il mondo rallenta, le bande si chiudono, calo di pressione; camera bassa dietro il rover.
+   0 SILENZIO: il mondo rallenta, le bande si chiudono, calo di pressione; camera bassa dietro il rover.
    1 LO SGUARDO: la camera alza lentamente gli occhi dalla strada al cielo, fino alla stella. Prima frase.
    2 IL RICHIAMO: zoom lento sulla stella; batte come un cuore, sempre piu' in fretta, e i filamenti del cielo si accendono a ogni battito. Seconda frase. Coro che si gonfia.
    3 IL CIELO TACE: stacco netto su un campo lungo, rover minuscolo sotto il cielo spento. Silenzio totale: si sentono solo le lettere della terza frase.
@@ -6625,7 +6626,7 @@ function cinCard(e,on){const c=ui('cin');if(!on){c.classList.remove('card');retu
    5 L'IMPATTO: lampo, onde, scossa; un attimo sospeso con le orecchie che fischiano.
    6 SI RIALZA: inquadratura dal basso, come davanti a un idolo; gli occhi si aprono uno alla volta, ognuno col suo schiocco.
    7 LO SGUARDO DI LEI: carrello sul grande occhio, che si apre e ti fissa; respiro enorme.
-   8 IL NOME: la camera arretra, scheda col nome; poi si combatte (senza musica).
+   8 IL NOME: la camera arretra, scheda col nome; poi si combatte.
    Completa la prima volta e nelle Ascese (dalla seconda volta si puo' saltare con un tocco), breve e senza testi negli altri giri. */
 const VSQ={full:{L0:1.1,LK:4.6,CL:8.2,HU:9.7,FA:11.8,FZ:.4,RI:14.3,GZ:16.2,CD:19.2},short:{L0:.3,LK:1.1,CL:1.7,HU:1.95,FA:2.95,FZ:.18,RI:4,GZ:4.6,CD:6.2}};
 const VSV=new THREE.Vector3(),VSP=new THREE.Vector3(),VSL=new THREE.Vector3();
@@ -6657,7 +6658,7 @@ function vsIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),Z0=-72,
   b.hbk=Math.max(0,b.hbk-rd*4.5);b.istar=.8+ue*.55+b.hbk*1;b.isk=1.2+ue*.75+b.hbk*.35;
   const sw=.06*ue;CIN.p.set(R.x*.3,1.05,4.7);CIN.l.set(e.x+Math.sin(t*1.7)*sw*6,SY+Math.sin(t*2.3)*sw*4,Z0);CIN.f=lerp(55,q.full?27:36,ue)}
  else if(t<q.HU){/* 3 IL CIELO TACE: stacco su un campo lungo, silenzio */const u=(t-q.CL)/(q.HU-q.CL);
-  if(once('snap')){b.isk=0;b.istar=.12;SND.ar('vsSnap',0);AR.dk=0;SND.dread(0,1);flashScreen('#d8fff0',.22,.2);CIN.cut=1;ui('cinL').classList.add('out')}
+  if(once('snap')){b.isk=0;b.istar=.12;SND.ar('vsSnap',0);AR.dk=0;flashScreen('#d8fff0',.22,.2);CIN.cut=1;ui('cinL').classList.add('out')}
   if(q.full&&t>q.CL+.55&&once('l3'))cinLine(VSI.L[2][0],VSI.L[2][1]);
   b.istar=.12+Math.max(0,u-.7)*1.2;/* la stella si riaccende appena prima di cadere */
   CIN.p.set(R.x*.15,2.4+u*.5,10.8);CIN.l.set(0,13+u*1.5,-40);CIN.f=63}
@@ -6690,12 +6691,12 @@ function vsIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),Z0=-72,
 function vsIntroEnd(e){const b=e.bs;b.st='idle';e.inv=false;b.cd=1.2;b.iy=0;b.isc=1;b.ilift=0;b.ceO=0;b.istar=0;CIN.k=0;CIN.lk=0;AR.dk=null;if(!dying)timeScale=1;window.removeEventListener('pointerdown',vsTap);cinOn(false);bhArm(.3);b.cd=Math.max(b.cd,bhDur(b.imp)+.3);SV.vsN=(SV.vsN||0)+1;save();
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>bsModName(m)+': '+bsModText(m)).join(' · '),'warn')},600)}
 /* IL RISVEGLIO — ingresso di Fameterna (Robigo), senza testo. Orologio proprio b.ct in tempo reale; il mondo non rallenta, ma il rover non spara (AR.cin) ed e' invulnerabile.
-   0 TREMORE: bande che si chiudono, musica che si spegne; camera bassa dietro il rover. Tre colpi sotto la sabbia, sempre piu' vicini: il suolo sobbalza, i sassi saltano.
+   0 TREMORE: bande che si chiudono; camera bassa dietro il rover. Tre colpi sotto la sabbia, sempre piu' vicini: il suolo sobbalza, i sassi saltano.
    1 LA SCIA: stacco su una gru alta. Una gobba di sabbia arriva da lontano, gira attorno al rover come uno squalo (passa a un soffio, sabbia addosso) e va al centro dell'arena.
    2 SILENZIO: stacco a filo di sabbia. La gobba si ferma e si gonfia in una duna; silenzio totale, solo sabbia che scivola e due tonfi di pietra con un bagliore rosso sotto la sabbia.
    3 ERUZIONE: la duna esplode, il verme sale di colpo e la camera alza gli occhi e arretra per contenerlo; piovono massi.
    4 LA BOCCA: la testa si abbassa verso il rover, i quattro occhi si aprono uno alla volta, le zanne macinano sempre piu' in fretta; la camera stringe sulla bocca.
-   5 RUGGITO: la testa scatta in avanti, onda di sabbia, la musica rientra, la camera torna in gioco e si accende la barra della vita.
+   5 RUGGITO: la testa scatta in avanti, onda di sabbia, la camera torna in gioco e si accende la barra della vita.
    Completo la prima volta e nelle Ascese; breve (senza il giro attorno al rover) negli altri giri, e lo si puo' saltare con un tocco (salta alla duna che esplode). */
 const WFQ={full:{TR:1.65,SC:4.1,SI:5.35,ER:6.4,DR:7.95,RO:9.3},short:{TR:.55,SC:1.85,SI:2.3,ER:3.1,DR:3.8,RO:4.95}};
 const WFV=new THREE.Vector3(),WFA=new THREE.Vector3(),WFS=[0xc47a40,0xa8622f,0x8a5a3a,0x6b4428],WFM=[0x54402f,0x33241b,0x806246,0xc8ac84];
@@ -6771,12 +6772,12 @@ function wfIntroEnd(e){const b=e.bs;b.st='idle';e.inv=false;b.idv=0;b.irear=0;b.
  CIN.k=0;CIN.lk=0;AR.cin=0;AR.mk=null;window.removeEventListener('pointerdown',wfTap);cinOn(false);bhArm(.1);b.cd=bhDur(b.imp)+.3;SV.wfN=(SV.wfN||0)+1;save();b.iq=null;
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>bsModName(m)+': '+bsModText(m)).join(' · '),'warn')},900)}
 /* IL CANTO DEL GHIACCIO — ingresso di Candore (Manes), senza testo. Tono sacro e solenne; orologio proprio b.ct in tempo reale.
-   0 QUIETE: bande, la musica si spegne, il vento cade; la neve rallenta e resta sospesa nell'aria (il freddo ferma tutto). Camera bassa dietro il rover.
+   0 QUIETE: bande, il vento cade; la neve rallenta e resta sospesa nell'aria (il freddo ferma tutto). Camera bassa dietro il rover.
    1 IL RICHIAMO: la neve si avvita in un vortice che converge sopra il centro dell'arena, campanelle che salgono e un coro che si gonfia; gru lenta che sale e scopre l'arena.
    2 CRISTALLIZZAZIONE: stacco su un'orbita di tre quarti. Le schegge della base salgono dal ghiaccio, i 12 petali arrivano in volo uno alla volta (prima la corona di sotto, poi quella di sopra) e si incastrano, ognuno con la sua nota; per ultima scende l'aureola come una corona.
    3 SILENZIO: il cristallo chiuso e spento sospeso nel vuoto, inquadratura frontale; un solo battito di luce dentro.
    4 L'APERTURA: il loto si apre, il nucleo si accende, lampo freddo, anelli di brina, la base gira; inquadratura dal basso come davanti a un altare.
-   5 IL CANTO: il cristallo si richiude mentre un'onda di gelo corre verso il rover; la musica rientra, la camera torna in gioco, barra della vita.
+   5 IL CANTO: il cristallo si richiude mentre un'onda di gelo corre verso il rover, la camera torna in gioco, barra della vita.
    Completo la prima volta (SV.niN) e nelle Ascese; breve negli altri giri (un tocco salta al silenzio). */
 const NIQ={full:{QU:1.6,RI:3.9,CR:6.5,SI:7.3,AP:8.9,CA:10.2},short:{QU:.5,RI:1.5,CR:2.85,SI:3.2,AP:4.1,CA:5.2}};
 const NIO=[1,3,5,7,9,11,0,2,4,6,8,10];
@@ -6827,12 +6828,12 @@ function niIntroEnd(e){const b=e.bs,r=e.r;b.st='idle';e.inv=false;b.ivis=1;e.m.v
  CIN.k=0;CIN.lk=0;AR.cin=0;AR.mk=null;window.removeEventListener('pointerdown',niTap);cinOn(false);bhArm(.1);b.cd=bhDur(b.imp)+.3;SV.niN=(SV.niN||0)+1;save();b.iq=null;
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>bsModName(m)+': '+bsModText(m)).join(' · '),'warn')},900)}
 /* IL RITO DELLA PALUDE — ingresso della Dilago (Persona), senza testo. Tono rituale, tribale; orologio proprio b.ct in tempo reale.
-   0 LA GIUNGLA TACE: bande, la musica si spegne; dagli alberi si alzano in volo gli uccelli, gridano e spariscono, poi silenzio. Camera bassa dietro il rover.
+   0 LA GIUNGLA TACE: bande; dagli alberi si alzano in volo gli uccelli, gridano e spariscono, poi silenzio. Camera bassa dietro il rover.
    1 I TAMBURI: stacco su un campo alto. Tamburi rituali sempre piu' in fretta: a ogni colpo una frusta di liana sfonda la palude e si drizza verso il cielo.
    2 LA DANZA: stacco basso tra le liane, che ondeggiano tutte insieme come in una danza; la palude ribolle, un sonaglio di semi.
    3 L'EMERSIONE: il mantello di foglie sale dall'acqua grondando, con un richiamo di conchiglia; la camera alza lo sguardo.
    4 L'OCCHIO: carrello sull'occhio chiuso, le palpebre di foglia si aprono sulla fessura gialla, fischio della morte.
-   5 IL GRIDO: il mantello si gonfia, il sifone sputa spore, le liane si abbattono sulla palude una dopo l'altra, onda d'acqua; la musica rientra, si torna a giocare.
+   5 IL GRIDO: il mantello si gonfia, il sifone sputa spore, le liane si abbattono sulla palude una dopo l'altra, onda d'acqua, si torna a giocare.
    Completo la prima volta (SV.vrN) e nelle Ascese; breve negli altri giri (un tocco salta all'emersione). */
 const VRQ={full:{GT:1.6,TA:4.3,AT:5.3,EM:6.7,OC:7.9,GR:9.3},short:{GT:.45,TA:1.75,AT:2.05,EM:3.0,OC:3.55,GR:4.85}};
 const VRV=new THREE.Vector3(),VRO=[0,4,2,6,1,5,3,7];
@@ -6886,12 +6887,12 @@ function vrIntroEnd(e){const b=e.bs,r=e.r;b.st='idle';e.inv=false;b.ivis=1;e.m.v
  CIN.k=0;CIN.lk=0;AR.cin=0;AR.mk=null;window.removeEventListener('pointerdown',vrTap);cinOn(false);bhArm(.1);b.cd=bhDur(b.imp)+.3;SV.vrN=(SV.vrN||0)+1;save();b.iq=null;
  if(b.vt)setTimeout(()=>{if(AR.boss===e)toast(b.mods.map(m=>bsModName(m)+': '+bsModText(m)).join(' · '),'warn')},900)}
 /* IL RISVEGLIO DI CALDERA — ingresso del drago di Favilla, senza testo. Horror: attese lunghe, scatti improvvisi, movimenti a strappi; niente voci ne' cori.
-   0 IL POZZO: bande, la musica si spegne; davanti al rover si apre il pozzo di lava che ribolle. Camera bassa dietro il rover.
+   0 IL POZZO: bande; davanti al rover si apre il pozzo di lava che ribolle. Camera bassa dietro il rover.
    1 IL BATTITO: stacco a filo della lava. Un cuore batte sotto la superficie (lub-dub), ogni battito accende il pozzo e fa sobbalzare il suolo.
    2 GLI ARTIGLI: dopo il terzo battito, una pausa... e una mano sfonda la lava; poco dopo la seconda; si abbattono sul bordo e gli artigli tamburellano.
    3 LA RISALITA: il drago si tira fuori a strappi, ali chiuse addosso, cranio che penzola con la lingua, magma che gocciola.
    4 LE ORBITE: immobile. Un'orbita sfarfalla e si accende, poi l'altra; il cranio scatta verso la camera e si piega di lato.
-   5 IL GRIDO: le ali esplodono aperte, le costole si spalancano sul cuore, il cranio senza mascella urla; onda di braci, la musica rientra.
+   5 IL GRIDO: le ali esplodono aperte, le costole si spalancano sul cuore, il cranio senza mascella urla; onda di braci.
    Completo la prima volta (SV.dsN) e nelle Ascese; breve negli altri giri (un tocco salta alla risalita). Pose in cdIntroPose (src_caldera). */
 const DSQ={full:{PO:1.5,BT:3.75,MA:5.15,RS:6.95,VO:8.45,UR:10},short:{PO:.45,BT:1.25,MA:1.85,RS:3.05,VO:3.75,UR:5.3}};
 const DSV=new THREE.Vector3(),DSD=5.4;let DSL=null;/* lava del pozzo durante l'ingresso: un disco luminoso, costruito una volta */
@@ -7110,7 +7111,7 @@ function nuBuild(g,r,d){P('oct',GL(0x00e5ff),.5,.8,.5,0,0,0,g);P('oct',MS(0x2b2f
 function nuBeh(e,dt){const B=e.boss;if(!B||B.dead){killE(e,null);return 0}e.ang+=dt*(.55+(B.bs.ph>1?.25:0));const R2=BSAN[B.bs.pl].w*1.45+2.2;e.x=e.bx=B.x+Math.cos(e.ang)*R2;e.z=B.z+1.2+Math.sin(e.ang)*1.4;return 0}
 function nuAnim(e,dt,yy){const r=e.r,B=e.boss;r.ring.rotation.z+=dt*4;e.m.rotation.y+=dt*2;yy+=Math.sin(e.t*3)*.2;
  if(B&&!B.dead){const dx=B.x-e.x,dz=B.z-e.z,dy=(B.y+2.5)-yy,l=Math.hypot(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2);r.beam.scale.set(.08,.08,l);r.beam.lookAt(dx,dy,dz);r.beam.position.set(dx/2,dy/2,dz/2)}return yy}
-function bsSpawn(e){const pl=+e.type.slice(4);if(SND.bossPl)SND.bossPl(pl);/* voce del boss: timbro del suo mondo (audio.js bossVoice) */e.bs={pl,st:'enter',t:0,cd:1.4,ph:1,seq:0,q:[],lanes:[],tt:0,t0:1};e.inv=true;e.z=-46;e.x=e.bx=0;AR.boss=e;const vt0=bsVariant(e);if(e.r.cdm)cdLook(e.r,e.bs);{/* bestiario: varianti viste di questo boss (SV.bxv) */const o=(SV.bxv||(SV.bxv={}))['boss'+pl]||(SV.bxv['boss'+pl]={});for(const m of e.bs.mods)o[m]=1;if(e.bs.imp)o.imp=1}const vt=e.bs.imp?$t('Asceso','Ascended')+(vt0?' · '+vt0:''):vt0;e.bs.vt=vt;{e.hp*=1.6*(e.bs.imp?1.45:1);e.hp0=e.hp;e.bs.Tn=52}bsArmorInit(e);
+function bsSpawn(e){const pl=+e.type.slice(4);if(SND.bossPl)SND.bossPl(pl);/* il boss e' nato: l'audio sa quale pianeta */e.bs={pl,st:'enter',t:0,cd:1.4,ph:1,seq:0,q:[],lanes:[],tt:0,t0:1};e.inv=true;e.z=-46;e.x=e.bx=0;AR.boss=e;const vt0=bsVariant(e);if(e.r.cdm)cdLook(e.r,e.bs);{/* bestiario: varianti viste di questo boss (SV.bxv) */const o=(SV.bxv||(SV.bxv={}))['boss'+pl]||(SV.bxv['boss'+pl]={});for(const m of e.bs.mods)o[m]=1;if(e.bs.imp)o.imp=1}const vt=e.bs.imp?$t('Asceso','Ascended')+(vt0?' · '+vt0:''):vt0;e.bs.vt=vt;{e.hp*=1.6*(e.bs.imp?1.45:1);e.hp0=e.hp;e.bs.Tn=52}bsArmorInit(e);
  ui('bossN').textContent=BOSS[pl].name;ui('bossS').textContent=vt||BOSS[pl].sub;ui('bossH').classList.toggle('var',!!vt);ui('bossH').classList.toggle('imp',!!e.bs.imp);ui('bossH').classList.remove('p2');AR.bhp=1;AR.btr=1;bhArm(-1);
  shake(.2);if(pl===4){/* Numen: cinematica d'ingresso (vsIntro) */const r=e.r;r.skyK=1;r.skyL=-1;r.eo=0;r.eoL=0;r.part=0;r.lift=0;r.hwC=0;r.hcC=0;e.bs.cs=null;e.bs.hgX=null;vsIntroStart(e)}else if(pl===0)wfIntroStart(e);else if(pl===1)niIntroStart(e);else if(pl===2)vrIntroStart(e);else if(pl===3)dsIntroStart(e);/* Caldera: cinematica d'ingresso (dsIntro) *//* Dilago: cinematica d'ingresso (vrIntro) *//* Candore: cinematica d'ingresso (niIntro) *//* Fameterna: cinematica d'ingresso (wfIntro) */else{SND.ar('bossRise',0);fx.portal(0,2,-40,ARACC[pl],1.2)}}
 function bsBeh(e,dt,vz){const b=e.bs,d=e.d,B=BOSS[b.pl];b.t+=dt;
@@ -7406,7 +7407,7 @@ function arTick(dt){
    if(c.n<=0){AR.chain=null;fx.ring(c.x,.06,c.z,0xffffff,9,.7);if(c.pl!==3&&c.pl!==0)fx.flash(c.x,2,c.z,0xffffff,8,.4);shake(.5);fovKick=4;HAPT.bossFinal();
     banner($t('Boss sconfitto','Boss defeated'),BOSS[c.pl].name);SND.ar('bossClear',c.x);if(arena)arena.bd=2;/* Numen: la stella ciano la accende nmTick */impUnlock(c.imp);if(c.imp){/* fine dell'Ascesa: croce di luce rosso scuro e anelli cinetici che si allargano */{const V=c.pl===4;if(!V){SG.cross(c.x,2.4,c.z,0xd0102a,17,1.1,1.9,2.2);SG.cross(c.x,2.4,c.z,0xffe0e0,8,.4,.85,1.4)}flashScreen(V?'#c8f6ff':'#3a0004',.55,1)}for(let k=0;k<3;k++)setTimeout(()=>fx.ring(c.x,1.2+k*.9,c.z,0x8a0010,9+k*3,1.1),k*160)}}}}
 }
-function arClear(){sgClear();wfgClear();cdFallEnd();nmFallEnd();cdClear();cnClear();wormClear();dlFallEnd();dlClear();vfClear();vsSky(1);SKYE.visible=true;if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);SND.musFilter(20000);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;for(const q of AR.stk){q.g.visible=false;AR.objPool[q.k].push(q.g)}AR.stk.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
+function arClear(){sgClear();wfgClear();cdFallEnd();nmFallEnd();cdClear();cnClear();wormClear();dlFallEnd();dlClear();vfClear();vsSky(1);SKYE.visible=true;if(!ui('cin').hidden){CIN.k=0;CIN.lk=0;cinOn(false);window.removeEventListener('pointerdown',vsTap);if(!dying)timeScale=1}window.removeEventListener('pointerdown',wfTap);window.removeEventListener('pointerdown',niTap);window.removeEventListener('pointerdown',vrTap);window.removeEventListener('pointerdown',dsTap);if(DSL)DSL.visible=false;if(AR.cin){AR.cin=0;CIN.k=0;CIN.lk=0;cinOn(false)}AR.mk=null;AR.dk=null;for(const h of AR.hz){if(h.obj){h.obj.visible=false;AR.objPool[h.k].push(h.obj)}}AR.hz.length=0;for(const q of AR.stk){q.g.visible=false;AR.objPool[q.k].push(q.g)}AR.stk.length=0;arWarnHide();AR.boss=null;AR.chain=null;baHUD(null);ui('bossH').hidden=true;if(AR.slowT){AR.slowT=0}AR.hzT=4}
 function arRings(){vsRings();{/* Deriva: il punto preso di mira, dello stesso raggio del danno */const e=AR.boss,b=e&&e.bs;if(b&&b.pl===3&&b.atk==='gaze'&&b.gzX!=null&&(b.st==='tele'||b.st==='rec'&&b.tt>.55)){const c=e.chg,lk=b.st==='rec'||c>.75;ring(b.gzX,.2,BHW*(lk?1:1.25-.25*c),0xff2a2a);if(lk)ring(b.gzX,.2,BHW*.5,0xff2a2a)}}for(const h of AR.hz){if(h.t<0)continue;const u=h.u||0,bl=Math.abs(Math.sin(u*u*Math.PI*7))>.35;ring(h.x,h.z,1.1*(1.25-.25*u),0xff2a2a);if(bl||u>.8)ring(h.x,h.z,1.32*(1.25-.25*u),0xff2a2a);ring(h.x,h.z,Math.max(.08,1.05*u),0xff2a2a);warnAt(h.x,1.35+Math.sin(T*9)*.1,h.z)}}
 /*AR_CODE_END*/
 /*MK_CODE*/
@@ -10916,23 +10917,19 @@ function weather(dt){const a=PL.amb;if(a==='dust')return;/* Robigo: niente mulin
  else if(a==='snow'){wxT=rnd(4,8);for(let i=0;i<26;i++)FXG.add({x:rnd(-14,-6),y:rnd(1,6),z:rnd(-40,0),vx:rnd(6,10),vy:-rnd(.5,1.5),vz:0,life:2.5,s0:.07,s1:.0001,ease:E.late,vr:5,c:CC(0xffffff),scroll:1})}
  else if(a==='spore'){wxT=rnd(.12,.35);FXG.add({x:rnd(-10,10),y:rnd(.5,3),z:rnd(-30,0),vx:rnd(-.3,.3),vy:rnd(-.2,.2),vz:0,life:1.4,s0:.0001,s1:.13,ease:E.bell,c:CC(0xe8ff6a),scroll:1})}
 }
-/* richiesta utente (prova): il boss finale si combatte senza musica. true = torna il tema della Numen */
-const VS_MUSIC=false;
-function musicState(){
- let sec='none';
- if(state==='menu'||state==='warp')sec='menu';else if(state==='dep')sec='none';/* nel volo il tema della home sfuma (filtro sotto) */
- else if(state==='shop')sec='shop';else if(state==='pick')sec=RG.kind==='santuario'?'menu':'shop';/* il santuario ha il tema sommerso della base */
- else if(['play','count','wait','pause','evo','intro','fork'].includes(state))sec=phase==='arena'||phase==='toArena'&&S<2||PT.foe&&!PT.done&&SV.planet!==4?'arena':phase==='exit'&&PT.k==='zarko'?'shop':'run';
- if(dying||state==='over')sec='none';
- /* Augura: nell'arena della Numen niente musica, solo il tappeto d'angoscia (AR.dk lo comanda la cinematica d'ingresso) */
- const umb=sec==='arena'&&SV.planet===4&&!VS_MUSIC;if(umb)sec='none';
- SND.dread(umb?(AR.dk!=null?AR.dk:AR.boss&&!AR.boss.dead&&AR.boss.bs&&AR.boss.bs.ph>1?1.3:1):0);
- SND.music(sec,{planet:SV.planet,cycle});
- if(state==='pause'||armOpen)SND.musFilter(700,.2);else if(state==='fork'||state==='play'&&PB.sl)SND.musFilter(1100,.22);else if(state==='evo')SND.musFilter(900,.14);else if(dying&&state!=='over')SND.musFilter(380,.3);else if(state==='warp')SND.musFilter(500,0);else if(AR.mk!=null)SND.musFilter(240+19760*AR.mk*AR.mk,.34*AR.mk);else SND.musFilter(20000);
+/* il gioco racconta dove siamo e come va, l'audio decide cosa farne (docs/audio.md). SCI si riusa a ogni fotogramma */
+const SCI={};
+function sceneState(){
+ let n='niente';const boss=AR.boss&&!AR.boss.dead?AR.boss:null;
+ if(state==='menu')n='base';else if(state==='warp')n='volo';else if(state==='dep')n='decollo';else if(state==='shop')n=CZ.on?'casino':'mercante';else if(state==='pick')n=RG.kind||'premio';else if(state==='over')n='fine';
+ else if(['play','count','wait','pause','evo','intro','fork'].includes(state))n=boss?'boss':phase==='arena'||phase==='toArena'&&S<2||PT.foe&&!PT.done?'arena':phase==='exit'&&PT.k==='zarko'?'mercante':'strada';
+ const c=SCI;c.state=state;c.view=MV.v;c.planet=SV.planet;c.cycle=cycle;c.clima=PL.amb;c.pause=state==='pause'||!!armOpen;c.fork=state==='fork'||state==='play'&&!!PB.sl;c.dying=!!dying;c.cine=!!AR.cin;
+ c.bossPhase=boss&&boss.bs?boss.bs.ph:0;c.bossHp=boss&&boss.hp0?boss.hp/boss.hp0:0;c.hp=maxHP()?hp/maxHP():0;c.rientro=AR.mk!=null?AR.mk:1;c.angoscia=AR.dk!=null?AR.dk:0;
+ SND.scene(n,c);
 }
 function audioTick(rdt){
  if(!SND.ready)return;
- SND.musTick();SND.ambTick();musicState();
+ SND.tick(rdt);sceneState();
  const play=state==='play',on=(play||state==='count'||state==='wait'||state==='shop')&&R.g.visible&&!dying;
  {const dep=state==='dep';SND.engine((play||dep)&&!armOpen?DP.y>.05&&dep?0:S:0,R.rev,(on||dep&&!DP.b)&&!armOpen,R.vx);if(state!=='dep'&&state!=='warp')SND.rocket(0)}
  SND.thruster(shopM.visible&&ship.st!=='off'?(ship.st==='idle'?.08:ship.st==='land'?1-sat(ship.t/2.4)*.75:1):0);

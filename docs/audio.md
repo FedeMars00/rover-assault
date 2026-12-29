@@ -1,63 +1,120 @@
-# Musica ed effetti sonori
+# Musica ed effetti sonori: da creare da zero
 
-## Tema e musica di sottofondo
+## Stato
 
-- **Decisione approvata.** Un breve tema originale può comparire solo nella schermata iniziale e nel finale della storia. Il tema resta da comporre. La musica della base e di Zarko resta invariata.
-- Durante la corsa e gli scontri resta il sottofondo senza melodia principale. L'arena di Augura resta senza musica, anche durante lo scontro con Numen (`VS_MUSIC=false`). Il finale della storia è una scena separata.
-- Le partiture e gli strumenti solisti rimossi nella 3.6.0 restano esclusi. Quando si aggiunge il tema, verificare che si interrompa uscendo dalle due scene e che non si sovrapponga alla musica della base o del combattimento.
+Dalla 7.12.0 il gioco è **muto**. `audio.js` contiene solo l'interfaccia: riceve gli eventi e non suona. Musica ed effetti vanno creati da capo.
 
-### Parti escluse
+## Richiesta dell'utente (29 dicembre 2026)
 
-Restano rimossi i vecchi assoli di pianeti, boss, base, Zarko e sconfitta, i loro strumenti dedicati, gli esecutori `MEL` e `PM`, i richiami d'ocarina di Persona, il motivo di Augura e il laboratorio musicale. Prima di ogni rilascio usare il controllo indicato nella [guida](../CLAUDE.md#modifiche-e-verifiche).
+- Il comparto audio precedente è stato bocciato da Federico e dagli amici che provano il gioco. Musica e suoni vanno rifatti **come se non fossero mai esistiti**, con **carta bianca**.
+- Basarsi su tipo di gioco, atmosfera, grafica, mostri, boss, storia, oggetti e su ciò che si fa in partita.
+- Lavorare in **piena autonomia** e puntare al risultato migliore possibile: esplorare strade diverse, provarle, controllarsi da soli, scartare e rifare.
+- **Riferimenti scelti dall'utente:** le colonne sonore di *The Binding of Isaac* e *Hollow Knight*. Valgono per atmosfera, cura e identità. Non copiare temi, melodie, campioni o passaggi riconoscibili.
+- Agli amici è piaciuto: aspetto grafico, crescita delle armi, oggetti da comprare, scelte, immediatezza. L'audio deve rafforzare queste cose.
 
-### Pianeti e boss
+Nessuna regola musicale o sonora precedente resta in vigore: melodia, strumenti, stile e tecnica sono liberi.
 
-Sopra al basso usare soltanto accordi interi o una nota fissa per brano. Evitare arpeggi e campanelle che cambiano nota. Questa restrizione riguarda i cinque pianeti e i boss. La base e Zarko mantengono gli arrangiamenti propri.
+### Cosa non guardare
 
-- Note ferme: Robigo oud mi (64); Manes campanelle si (83, 95) e campana del boss mi (64), arpa ad accordi interi; Persona coro sol+re (67, 74); Favilla violoncelli al galoppo sulla fondamentale, colpi in cluster su do (48); Augura campane di vetro re (86, parte del boss disattivata).
-- `chH(c,o)`: accordo a voci ferme (note raccolte sempre nella stessa ottava) per cori, archi e arpa; `chT` resta per i pad.
-- `tools/rev/nolead.js` (chiamato da `nolead.py`) suona a secco i brani dei pianeti e dei boss e fallisce se uno strumento sopra al basso cambia nota.
+Per non farsi influenzare, non aprire e non ascoltare il vecchio audio:
 
-## Regia a strati
+- la storia Git di `audio.js`, `docs/audio.md`, `docs/storico/audio.md` e dei vecchi strumenti sonori, il ramo `roguelite`, le versioni prima della 7.12.0;
+- l'`audio.js` dell'artifact, che resta quello vecchio finché il nuovo non è pronto;
+- i documenti in `docs/storico/`: non servono per questo lavoro.
 
-- **Idea:** ogni movimento importante ha una partitura, non un suono. Ordine di ogni gesto: risucchio che lo annuncia, scatto, corpo, dettaglio del materiale, coda; gli strati si spostano a destra e a sinistra con ciò che si vede. Niente note, motivetti, campane: la soddisfazione viene dagli scatti che si infittiscono e salgono, non da un arpeggio.
-- **Strati** `l_*` in `KR`: 29 mattoni corti calcolati una volta (due varianti), senza file audio. **Partiture** `FLM`: `[secondi, strato, volume, velocita', x da, x a, velocita' finale]`; `'@'` = materiale del pianeta (ruggine, ghiaccio, legno, brace, acqua). **Volumi per scena** `FVL`.
-- `SND.film(nome,{v,x,p,k,tag,d})` (d = quanto si abbassa la musica), `SND.filmStop(tag)`. Tetto 34 voci (16 con risparmio batteria, che salta i dettagli sotto .2). `ui`, `tab`, `deny`, `unlock`, `lvup`, `walls`, `es`, `evo`, `home(...)` ecc. passano da qui (`FMH`, `FMR`, `FMK`): gli arpeggi e i metalli di prima restano nel codice ma non suonano più.
-- **Agganci ai tempi veri:** volo `fly0-3` sulle fasi di `GXW` (in `gxWarp`), arrivo `land` su `introLand`, `cade` alla nascita dell'oggetto che cade, luoghi in `rgPick`, bivio `bivio`/`ramo`, tendina `pan1`/`pan0`. Se si cambia la durata di un'animazione va ritoccata la partitura.
-- **Prove:** `suoni.py` (cuoce gli strati), `film.py out.png [scene]` (mescola, misura la forza rispetto a un colpo, disegna il montaggio), `regia.py` (dentro il gioco: tutte partono, voci che si liberano). Boss e morti: vedi sotto.
+I nomi degli eventi sono solo etichette del codice. Non descrivono il suono da fare.
 
-## Boss, ingressi e morti
+## Da dove partire
 
-- **Boss** `b<pianeta>_<rise|roar|charge|shot|call|die>`: Fameterna pietra e sabbia (7.10.0, niente macchina né lamiera), Candore vetro, Dilago melma (mai animale), Deriva relitto nel vento (mai drago), Numen aria e coro. Colpi a terra `slam` col materiale del boss, seconda metà `fase`. `bossCharge` si allunga e si accorcia con la durata vera della mossa.
-- **Ingressi** `a_*`: una partitura per ogni evento delle cinque cinematiche; `FLD` = durata su cui è scritta, il gioco la adatta (`k`, `q`). Test `vsType`: uno scatto per lettera e un respiro sotto.
-- **Morti** `d_<ruolo>` (più `d_grande`, `d_piccolo`): il ruolo dà la forma, il pianeta dà materiale `'@'` (`FMT`) e voce `'&'` (`FMW`: macchina, vetro, respiro, ringhio, coro), quindi lo stesso ruolo suona diverso su ogni pianeta. Con molti mostri insieme restano i due strati principali, le mosse dei boss non saltano mai.
-- Strati nuovi: `gw` ringhio, `sc` urlo, `ch` coro d'aria, `mc` macchina, `gl` vetro, `gu` gorgoglio, `fl` carne, `bn` ossa, `ht` battito. Morte del rover `muore`, seconda possibilità `scampo`, scudi `scudo1`/`scudo0`.
-- Volumi bilanciati in automatico dalla misura di `film.py`; `regia.py` prova 77 eventi per 5 boss.
+1. Capire il gioco: [roguelite](roguelite.md), [storia](storia.md), [mondi](mondi.md), [nemici](nemici.md), [boss](boss.md), [armi](armi.md), [mercante](mercante.md). Guardarlo dalla camera di gioco con gli strumenti in [prove](prove.md).
+2. Scegliere una direzione: identità sonora, tavolozza, palette per pianeta, rapporto tra musica ed effetti. Scriverla qui.
+3. Scegliere la tecnica: sintesi nel codice, file audio originali o un misto. La scelta è libera, nei limiti qui sotto.
+4. Costruire prima una fetta completa e giocabile (base, Robigo, arma iniziale, Fameterna, Zarko), controllarla e solo dopo estenderla.
 
-## Laser e oggetti in caduta
+Suggerimento di Claude, non vincolante: la grafica low-poly con retinatura ricorda le console degli anni Novanta. Può ispirare il suono, ma non obbliga al chiptune.
 
-- `kL` in audio.js: due onde piene quasi uguali che precipitano insieme da `f` a `f2`, corpo basso leggero, filo d'aria. Lo usano Blaster, Gatling, Perforante (il più lungo e il più alto), Ventaglio, Aculei, Ricerca coi loro bivi, e il drone. Fulmine, Lanciafiamme, Onda sonica e Gelo restano com'erano.
-- Regole: rapporti fm solo interi (gli altri danno il timbro di lamiera), nessuno scatto secco, caduta non troppo svelta, corpo basso piano: altrimenti si sente un tonfo e non un laser. Misura: `suoni.py` poi `laser.py` (la nota scende, sopra 280 Hz almeno l'85% per i colpi).
-- `cad2/3/4`: oggetti che cadono dall'alto su Persona, Favilla, Augura.
+## Limiti da rispettare
 
-## Motore e razzi
+- **Diritti.** Tutto originale o con licenza che permetta la vendita su App Store. Conservare la prova della licenza. Nessun servizio a pagamento, credito o acquisto senza il sì dell'utente.
+- **Telefono.** Il gioco si usa soprattutto con l'altoparlante del telefono, che rende poco i bassi. Deve funzionare lì e in cuffia.
+- **Prestazioni.** Nessuno scatto durante la corsa, memoria e batteria sotto controllo. Seguire [quando misurare](prestazioni.md#prestazioni-e-batteria). Indicare quanto pesa in più il gioco: oggi `audio.js` è quasi vuoto.
+- **Avvio.** I browser fanno partire l'audio solo dopo un tocco: `SND.init()` arriva a ogni tocco. Su iPhone una telefonata o Siri mettono l'audio in `interrupted`: va ripreso al tocco successivo.
+- **Volumi.** `SND.setPrefs(musica, effetti)` riceve due valori 0..1 dai cursori. A zero quel gruppo deve tacere del tutto, code comprese. Con entrambi a zero l'audio si sospende.
+- **Pagina nascosta.** `SND.suspend()` ferma tutto. **Risparmio batteria:** `SND.setEco(true)` chiede una versione più leggera.
+- **Errori.** Un errore audio non deve fermare il gioco. Un evento sconosciuto va ignorato.
+- **Senza rete.** Il gioco funziona offline. Eventuali file nuovi vanno aggiunti a `build.py` (hash e lista `CORE` di `sw.js`), `tools/dev.sh`, `tools/artifact.sh` e `ios-app/prepara.mjs`.
+- **Gioco invariato.** Non toccare difficoltà, tempi e meccaniche. I punti di aggancio si possono aggiungere o spostare se serve al suono.
 
-- `engine(speed,rev,on,lat)` (lat ora ha il segno): respiro (soffio, dipende dal suolo), cingoli (giro di maglie composto una volta, `trackBuf`, più svelto con la velocità), ronzio sordo sotto i 400 Hz che al minimo pulsa piano, sforzo (aria che si apre in accelerata e di lato). Cambio di corsia deciso: ghiaia (`skid`) dal lato giusto. Parametri scritti ogni 3 fotogrammi, un oscillatore di suono invece di tre.
-- `rocket(level,air)`: suono continuo dei razzi dal decollo all'arrivo. `air` 1 = nell'aria, 0 = nello spazio (solo lo scafo). `rocketAt('ign'|'boost'|'entry')` per i momenti, `land` all'arrivo. Tolte le note della vecchia partenza (`gxGo`, `home('launch')`).
-- Prova: `tools/rev/motore.py [audio.js]` (fasi del motore; `R=1` razzi), `VOLO=1 SEC=22 tools/rev/registra.py` (viaggio intero).
+## Interfaccia
 
-## Impatti e furia
+`game.js` chiama `window.SND`. Elenco completo degli eventi e dei valori: `node tools/eventi_audio.js -v`. Lo stesso comando fallisce se in `audio.js` ne manca uno.
 
-- Negli impatti MAI toni puri che restano a vibrare né modulazione stonata: `kM` tolto, al suo posto `kP` (rumore stretto che si spegne subito) più un corpo che cade tra 600 e 100 Hz.
-- `MT` (vecchi suoni di lamiera) sotto i 2 kHz e senza grande eco diventa da solo una botta sorda; restano intonati musica, menu, vetro e ghiaccio acuti, rintocchi lontani dei boss. `tinkle` è ghiaia, tranne su Manes e Augura. Tolto il tintinnio dei bossoli, `anvil` della musica è un colpo di legno.
-- Eco di Robigo più corta e quasi senza rimbalzi separati (rimbombavano come dentro un barattolo).
-- Controllo: `python3 tools/rev/suoni.py [audio.js]`, colonna `campana` sotto 0,12 per armi, impatti e danni (prima: Blaster 0,64, colpo a segno 0,49, rover colpito 0,30).
-- `KSH`: quanto si alzano le frequenze sopra i 600 Hz. Serve perché gli altoparlanti dei telefoni non rendono i bassi: ogni ricetta nuova va misurata (`tools/rev/suoni.py`), con almeno un quarto dell'energia sopra i 500 Hz.
-- `kPlay`: priorità (0 riempitivo, 1 armi, 2 pericolo), tetto alle voci, distanza che toglie gli acuti. Quando il rover viene colpito armi e musica si abbassano un istante (`duck`).
-- **Riverbero del pianeta** (`SPACE`, `space(i)`): canyon con echi separati, sala ghiacciata, giungla secca, cratere, cattedrale.
-- **Furia** (`rage(1|2)`, `rageStep`): nello scontro tamburi in più; a metà vita del boss mezzo giro di silenzio, schianto, cassa raddoppiata, basso fermo sulla nota dell'accordo, tempo +7. Nessuna melodia (`nolead.py`). Augura resta senza musica.
-- Prova: `tools/rev/registra.py` registra l'audio vero di una corsa e misura picco e volume.
+### Ogni fotogramma
 
-## Mixer
+- `scene(nome, info)`: dove siamo. Nomi: `base` (titolo e hangar), `volo`, `decollo`, `strada`, `arena`, `boss`, `mercante`, `casino`, `santuario`, `armeria`, `patto`, `premio`, `fine`, `niente`.
+- `info`, oggetto riusato, da non conservare: `planet` 0-4 (Robigo, Manes, Persona, Favilla, Augura), `cycle` giro di Ascesa, `clima`, `view` schermata della base, `state` stato interno, `pause`, `fork` bivio, `dying`, `cine` ingresso del boss, `bossPhase` 1-2, `bossHp` e `hp` 0..1. `rientro` 0..1 va da 0 a 1 quando un ingresso finisce e si torna a giocare. `angoscia` 0..1 cresce nell'ingresso di Numen.
+- `engine(velocità, su, acceso, laterale)`, `rocket(livello, aria)`, `thruster(livello)` nave di Zarko, `charge(0..1)`, `tick(dt)`.
+- Continui, accesi e spenti dal gioco: `spin(k)` canne della Gatling, `flame(1/0)` lanciafiamme, `forge(k)` calore dell'armatura.
 
-- Mixer per tema nel gioco: ogni strumento di `MI`/`UMI` passa da un involucro (in fondo ad audio.js, `MIXO` = originali) che legge `CMIX`, impostato in `playStep` dal campo `mix` del tema (menu e corsa), `bmix` (boss) o `SHOP.mix` (mercante): `{nomeStrumento:guadagno}`, 0 = muto, nomi `UMI` come `'u.strings'`. Anche le voci dirette di `DRK` sono riagganciate. Costo: due controlli per nota.
+### Eventi
+
+| Gruppo | Chiamate |
+|---|---|
+| Armi | `shot(id,…)` sparo, colpo speciale o bivio. `charge` tiro caricato, `drone`, `droneBack` |
+| Colpi e morti | `hit(x,z,grosso,arma)`, `edie(tipo,x,z)` nemico distrutto, `boom(x,z,forza,grande)`, `crate` cassa, `bossPlate` piastra rotta |
+| Nemici | `idle(tipo,x,z)` verso da vicino, `warp` comparsa, `eshot`, `es(id,x,z)` colpo nemico (`h_*` = impatto), `bx(id,x,z)` mosse, `danger` pericolo vicino, `fall` qualcosa cade |
+| Rover | `hurt(forte)`, `heartbeat` e `alarm` con poca vita, `shield` parato, `shieldUp`, `wardUp`, `feed` vita recuperata, `lastStand` salvato dalla morte, `die`, `hop`, `land`, `tread` cingoli, `servo`, `st(id)` stato subito |
+| Corsa | `intro`, `rev` ripartenza, `count(3..0)`, `wave` ondata, `arena`, `arenaClear`, `walls(su)`, `gate`, `branch`, `lvup`, `thunder`, `ambience(clima)`, `firework` |
+| Boss | `bossPl(pianeta)` nasce, `ar(id,x,…)` tutto ciò che fa, `rage(2)` furia a metà vita |
+| Oggetti | `rg(id)`: `take` preso, `sel` scelta, `pact` patto, `bless` santuario, `door`; gli altri sono gli effetti dei singoli oggetti |
+| Evoluzione dell'arma | `evo.start scan lock clank charge beat boom part ghost pop glint milestone done` |
+| Volo | `film('fly0'…'fly3')` fasi del viaggio, `film('land')`, `film('corto')`, `filmStop('fly')`, `rocketAt('ign')`, `rocketAt('boost')` |
+| Luoghi | `film(id)` con `santuario`, `armeria`, `patto`, `premio`, `bivio`, `ramo` scelto, `cade` oggetto che cade, `pan1` e `pan0` pannello aperto e chiuso |
+| Zarko | `shipLand`, `shipLift`, `shopBell`, `buy`, `mercHappy`, `mk(id)` gesti, banco e carte |
+| Menu | `home(id)`, `ui`, `tab`, `deny`, `blip`, `toast(tipo)`, `unlock`, `select`, `armor`, `pause(on)`, `over`, `record` |
+
+`x` va da circa -5 a 5 (sinistra e destra), `z` da -60 (lontano) a 0 (il rover).
+
+### Ingressi dei boss
+
+Durata in secondi della versione lunga e di quella breve. Le tappe esatte sono in `src/src_arena.js` (`WFQ`, `NIQ`, `VRQ`, `DSQ`, `VSQ`), descritte scena per scena nei commenti.
+
+| Boss | Lunga | Breve | Eventi |
+|---|---|---|---|
+| Fameterna, Robigo | 9,3 | 5,0 | `ar('wf…')` |
+| Candore, Manes | 10,2 | 5,2 | `ar('ni…')` |
+| Dilago, Persona | 9,3 | 4,9 | `ar('vr…')` |
+| Deriva, Favilla | 10,0 | 5,3 | `ar('ds…')` |
+| Numen, Augura | 19,2 | 6,2 | `ar('vs…')` |
+
+Il volo tra pianeti dura 4,6 s (`GXW`): fasi a 0,75, 1,05, 2,85 e 3,45.
+
+## Quanto spesso suona cosa
+
+Una corsa intera del bot, 24 minuti di gioco con gli Aculei: volte al minuto. Serve a capire cosa si sente di continuo e può stancare.
+
+| Evento | Al minuto |
+|---|---|
+| `shot` con un'arma rapida | circa 750 |
+| `hit` | 546 |
+| `tread` | 91 |
+| effetti di oggetti (`rg`), tutti insieme | circa 160, secondo gli oggetti |
+| `edie`, tutti i nemici | circa 65 |
+| `boom` | 14 |
+| `warp` | 11 |
+| `es`, tutti i colpi nemici | circa 15 |
+
+Misura con altre armi e oggetti: `python3 tools/rev/eventi.py`. Per registrare gli eventi a mano: `window.__sndLog=[]`, poi giocare.
+
+## Controlli da fare
+
+Claude non sente: può misurare, non giudicare se un suono è bello. Dirlo sempre, senza dichiarare «bello» ciò che è solo misurato.
+
+- Registrare l'uscita vera del gioco (strada, mischia, boss, base, Zarko, volo) e misurare volume medio, picchi, distorsione, bande, silenzi.
+- Verificare che pericolo, danno e preavvisi dei boss restino udibili nella mischia.
+- Ascolto ripetuto simulato: varietà degli spari, punti di giunzione dei loop, brani che non si ripetono troppo presto.
+- Volumi a zero, pausa, pagina nascosta, telefonata, risparmio batteria, avvio senza rete, corsa ripresa.
+- Prestazioni prima e dopo sulle stesse scene, muto contro sonoro.
+- Consegnare all'utente registrazioni brevi e ordinate da ascoltare in cuffia e dal telefono. Il giudizio finale è suo e dei suoi amici.
+
+Finito il lavoro, sostituire questo documento con la specifica del nuovo audio e aggiornare [le questioni aperte](in-sospeso.md).

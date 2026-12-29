@@ -16,7 +16,6 @@ I numeri di riga rimandano alla [documentazione prima del riordino](https://gith
 | [Offerte e trattative precedenti](mercante.md) | [Zarko e il casinò](../mercante.md) |
 | [Schermate, menu e transizioni precedenti](interfaccia.md) | [Interfaccia, navigazione e lingue](../interfaccia.md) |
 | [Varianti narrative](storia.md) | [Storia e nomi](../storia.md) |
-| [Vecchia regia e strumenti rimossi](audio.md) | [Musica ed effetti sonori](../audio.md) |
 | [Organizzazione precedente del codice](codice.md) | [Mappa del codice](../codice.md) |
 | [Misure e interventi precedenti](prestazioni.md) | [Prestazioni, batteria e rendering](../prestazioni.md) |
 | [Scenari e strumenti precedenti](prove.md) | [Strumenti e prove](../prove.md) |

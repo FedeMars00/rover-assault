@@ -30,7 +30,7 @@ Roguelite web mobile in three.js, low-poly con retinatura. Progettare per un pub
 | Zarko, trattativa, banco dei premi e casinò | [Mercante](docs/mercante.md) |
 | Nomi attuali e storici, personaggi, inizio e finale | [Storia](docs/storia.md) |
 | Titolo, home, hangar, mappa, volo, bestiario, icone e lingue | [Interfaccia](docs/interfaccia.md) |
-| Musica, strumenti, suoni a strati e controlli audio | [Audio](docs/audio.md) |
+| Musica ed effetti: gioco muto, incarico per rifarli da zero | [Audio](docs/audio.md) |
 | Tavolozza, risoluzione e libreria three.js | [Grafica](docs/grafica.md) |
 | File, marcatori di build, flag di sviluppo e convenzioni | [Codice](docs/codice.md) |
 | Fluidità, batteria, caricamenti, fusione delle mesh e misure | [Prestazioni](docs/prestazioni.md) |
@@ -43,7 +43,7 @@ Roguelite web mobile in three.js, low-poly con retinatura. Progettare per un pub
 
 - Curare consumi, caricamenti e fluidità sul telefono. Giudicare la grafica dalla camera di gioco. Usare riferimenti esterni solo per l'atmosfera, evitando elementi riconoscibili.
 - Per le parti generate modificare il sorgente in `src/`. Le modifiche tra i marcatori di `game.js` o direttamente in `es.js` si perdono alla build. Tenere disattivati i flag `DEV_*` nel repository.
-- Proteggere i salvataggi. Per i testi visibili seguire [Lingue](docs/interfaccia.md#lingue). Nessuna build separata per i giudici e nessun laboratorio musicale nella versione distribuita.
+- Proteggere i salvataggi. Per i testi visibili seguire [Lingue](docs/interfaccia.md#lingue). Nessuna build separata per i giudici.
 
 ## Modifiche e verifiche
 
@@ -52,7 +52,7 @@ Durante le iterazioni fare prove locali. Usare `python3 build.py` per rigenerare
 Per ogni gruppo coerente di modifiche al gioco seguire questa sequenza.
 
 1. Aggiornare la specifica pertinente. Se cambiano armi, oggetti o classi di three.js, verificare rispettivamente [icone](docs/interfaccia.md#pianeti-e-icone) e [libreria](docs/grafica.md). Mantenere questa guida sotto 15 KB.
-2. Aumentare `VERSION` una sola volta prima della build finale. Ripetere build e controlli, poi eseguire `node --check es.js`, `bash tools/undef.sh "$PWD/game.js"`, `SRC="$PWD" python3 tools/rev/nolead.py` e le prove pertinenti.
+2. Aumentare `VERSION` una sola volta prima della build finale. Ripetere build e controlli, poi eseguire `node --check es.js`, `bash tools/undef.sh "$PWD/game.js"`, `node tools/eventi_audio.js` e le prove pertinenti.
 3. Solo a lavoro ultimato e verificato, aggiornare una volta l'artifact e inviare un solo aggiornamento su GitHub. Evitare push e aggiornamenti intermedi.
 4. Commit e push solo su `main`. Lasciare `roguelite` come riferimento storico. Per le sessioni Claude mantenere le righe finali `Co-Authored-By: Claude ... <noreply@anthropic.com>` e `Claude-Session: <link della sessione>`.
 5. Verificare il risultato e riassumere cambiamenti, prove e limiti. Per ogni modifica visiva allegare uno screenshot dalla camera di gioco.
