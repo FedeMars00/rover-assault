@@ -2,7 +2,7 @@ from util import *
 S=Song('dilago',132)
 bat=S.t('batteria',None,g=3,fx=drumbus,send={'stanza':-11},hum=.004);tam=S.t('tamburi',None,g=1,fx=drumbus,send={'sala':-15});log=S.t('tronchi',None,g=-2,pan=.3,send={'stanza':-10});pia=S.t('piatti',None,g=5,send={'stanza':-12})
 def wah(x):
-    n=len(x);t=np.arange(n)/SR;return svf(drive(x,5),420+900*(.5+.5*np.sin(2*np.pi*132/60/2*t-1.2)),2.2,'lp')*.9+.35*lp(x,260)
+    n=len(x);t=np.arange(n)/SR;return svf(sat(x,1.2),420+900*(.5+.5*np.sin(2*np.pi*132/60/2*t-1.2)),2.2,'lp')*.9+.35*lp(x,260)
 bd=S.t('basso','bas',g=-9,fx=wah,w=.3,hum=.003);mar=S.t('marimba','mar',g=-7,pan=-.3,send={'sala':-13});fg=S.t('fagotto','fg',g=-1,pan=.2,send={'sala':-11},legato=1.05);tu=S.t('tuba','tba',g=-5,send={'sala':-12},legato=1.02)
 tb=S.t('tromboni','tbn',g=0,pan=.1,send={'sala':-10},legato=1.05);cht=S.t('chitarre','pwrM',g=-1,hum=.003);cl=S.t('clarinetto','cl',g=-2,pan=-.2,send={'sala':-9},legato=1.04);voc=S.t('voci','voce',g=-6,send={'sala':-6},fx=lambda x:peak(x,900,4))
 vb=S.t('vibArco','vibB',g=-10,pan=.35,send={'chiesa':-6});vcS=S.t('celli','vlcS',g=-6,pan=.35,send={'stanza':-10})

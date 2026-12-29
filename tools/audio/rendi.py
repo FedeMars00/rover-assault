@@ -12,7 +12,7 @@ def rendi(nm):
     return o
 def corr(nm,g):
     """i momenti grandi stanno 6-7 dB sopra la musica, non 10"""
-    S={'b_avviso':-2,'male':0,'maleF':-5,'cuore':5,'para':0,'es_mira':-1,'allarme':4,'b_carica':4.5,'fulmine':-3,'fulmineS':-2.5,'ventaglio':-2,'perforante':-1.5,'sonico':-1,'gelS':-1,'f_fly1':-6,'f_fly2':-4,'f_fly3':-5,'r_ign':-4,'r_boost':-5}
+    S={'male':0,'maleF':-5,'cuore':5,'para':0,'allarme':4,'fulmine':-3,'fulmineS':-2.5,'ventaglio':-2,'perforante':-1.5,'sonico':-1,'gelS':-1,'f_fly1':-6,'f_fly2':-4,'f_fly3':-5,'r_ign':-4,'r_boost':-5}
     if nm in S:return S[nm]
     if nm[:3]=='amb' or re.match(r'[ve]\d_',nm):return 0
     if nm[:7]=='b_morte':return -6.5

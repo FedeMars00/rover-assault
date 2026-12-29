@@ -107,13 +107,12 @@ def _(i):
 def _(i):
     n=L(2.3);x=bp(noise(n,1.2),130,1500)*2.4*(1+.35*lp(noise(n)*4,9))+bp(noise(n,.2),1500,5200)*.55*(1+.5*lp(noise(n)*4,14));return cicla(x+granelli(2.3,60,900,6000,.004)*.5,.3)
 @s('L_motore',1,lv=-26)
-def _(i):# motore da giocattolo a molla: ronzio basso e valvole di legno, morbido
-    d=1.;n=L(1.2);t=T(n);y=np.zeros(n)
-    for h,g in((1,1),(2,.75),(3,.5),(4,.4),(5,.18),(6,.2),(8,.1)):y+=g*np.sin(2*np.pi*44*h*t+h)
-    y=lp((np.tanh(y*.8)).astype(np.float32),900)
-    y*=(.72+.28*np.sin(2*np.pi*11*t))
-    for j in range(24):y=put(y.astype(np.float32),pc('cajB',.4,-5+(j%2)*2,.03),j/22,.10 if j%2 else .16)
-    return cicla(y[:n],.2)
+def _(i):# motore elettrico: ronzio basso e pulito che pulsa
+    n=L(1.2);t=T(n);y=lp((saw(np.full(n,55.))*.5+saw(np.full(n,55.6))*.35+np.sin(2*np.pi*55*t)*.8).astype(np.float32),420,1);return cicla((y*(.8+.2*np.sin(2*np.pi*10*t))).astype(np.float32),.2)
+@s('L_gas',1,lv=-22)
+def _(i):# spinta: lo stesso motore sotto sforzo. l'altezza la muove audio.js con la velocita'
+    n=L(2.3);t=T(n);f=np.full(n,82.5);x=svf((saw(f)*.5+saw(f*1.008)*.5+saw(f*.5)*.35).astype(np.float32),900+260*np.sin(2*np.pi*2*t),1.1);w=pulse(f*4,.5)*.07+np.sin(2*np.pi*330*t)*.16+np.sin(2*np.pi*332*t)*.12
+    return cicla(((x+w)*(.82+.18*np.sin(2*np.pi*22*t))+bp(noise(n),500,2200)*.22).astype(np.float32),.3)
 @s('L_razzo',1,lv=-18)
 def _(i):n=L(2.3);x=bp(noise(n,1.6),60,900)*3+bp(noise(n,.6),900,4000)*.5;return cicla(np.tanh(x*(1+.25*lp(noise(n)*4,12))*1.3)*.6,.3)
 @s('L_nave',1,lv=-24)
@@ -222,8 +221,9 @@ def _(i):return tut((pc('tomB',.9,2+i,.35),0,.9),(aria_(.3,500,1500,1.5,[(0,0),(
 # ================= CORSA
 @s('intro',1,lv=-15)
 def _(i):return tut((pc('tomBm',.9,0,.7),0,.8),(ferro(.4,.4),0,.25),(granelli(.6,150,500,3500),.02,.6),(nota('basS',38,.4,.9),0,.5),(sw(70,130,.6,1,'saw')*env(L(.6),[(0,0),(.2,1),(.6,0)]),.1,.25))
-@s('riparte',1,lv=-17)
-def _(i):return tut((sw(55,150,.7,.9,'saw')*env(L(.7),[(0,0),(.1,1),(.5,.8),(.7,0)]),0,.35),(aria_(.7,350,1300,1.4),0,.6),(pc('cajB',.8,0,.1),0,.5),(nota('kal',62,.2,.7),.05,.35),(nota('kal',69,.3,.8),.15,.4))
+@s('riparte',1,lv=-21)
+def _(i):# innesto del motore: solo un colpetto morbido e l'aria, la salita la fa L_gas
+    return tut((colpo(150,58,.16,.8),0,.8),(aria_(.6,300,1100,1.2,[(0,0),(.15,1),(.6,0)]),.02,.7),(sw(70,190,.6,1.1,'tri')*env(L(.6),[(0,0),(.12,1),(.6,0)]),0,.35))
 @s('conta',1,lv=-17)
 def _(i):return tut((pc('legn',.9,-7,.1),0,.6),(nota('mar',62,.2,.9),0,.8),(pc('telM',.8,0,.1),0,.4))
 @s('via',1,lv=-14)

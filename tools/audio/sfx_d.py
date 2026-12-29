@@ -5,8 +5,6 @@ def coro(k,ms,d,v=.8,g=1.4,**kw):return sum(mono(ins(k).note(m,d,v,**kw))*g for 
 def B(p,nome,n,lv,f,st_=False):s(nome,n,p,lv,st_)(f)
 C=lambda *a,**k:B('c',*a,**k)
 # ================= COMUNI
-C('b_carica',2,-15,lambda i:(lambda d:tut((rit(nota('vlcT',38+i,d,.8)[:L(d)],[(0,.15),(d,1)]),0,.7),(rit(nota('timpR',38,d,.7)[:L(d)],[(0,.1),(d,1)]),0,.5),(aria_(d,250,1700,1.5,[(0,0),(d*.95,1),(d,0)]),0,.6)))(1.))
-C('b_avviso',2,-15,lambda i:tut((nota('vlnS',74+i,.09,.9),0,.6),(nota('vlnS',75+i,.09,.9),0,.6),(pc('dar4',.9,-3,.1),0,.6)))
 C('b_sparo',3,-16,lambda i:tut((pc('tomB',.95,3+i,.3),0,.9),(sw(500,150,.16,.5,'tri',.16),0,.5),(aria_(.2,1500,500,1.3),0,.4)))
 C('b_allarme',1,-12,lambda i:ecoS(tut((nota('tba',38,.8,.95),0,.6),(nota('tba',39,.8,.95),0,.5),(nota('tbn',50,.8,.95),0,.5),(pc('tomBm',1,-3,.9),0,.8),(nota('tba',38,1.1,.95),1.,.6),(nota('tba',39,1.1,.95),1.,.5),(nota('tbn',50,1.1,.95),1.,.5),(pc('tomBm',1,-3,.9),1.,.8)),'grotta',.35,3.6),True)
 C('b_furia',1,-9,lambda i:ecoS(tut((botto(1.2,140,34,2.8,1.1,.9),0,1),(pc('china',1,-4,1.4),0,.35),(nota('tbn',50,1.1,1),0,.4),(nota('tbn',51,1.1,1),0,.4),(nota('tba',38,1.1,1),0,.5),(coro('coroA',(62,63,69),1.1,.95),.05,.7)),'sala',.3,2.8),True)
@@ -21,7 +19,7 @@ for p,f in enumerate([lambda i:tut((schegge(pietra,14,.4,.35,1.1),0,1),(botto(.5
     C(f'cade{p}',2,-13,f)
 # ================= FAMETERNA: roccia che mastica
 def ruggito0(d,k=0):
-    x=tuba('a0',2+k,d);t2=tuba('bb0',-3+k,d);g_=gola([60,95,130,85,48],0,d,'o',.62,1.,(7,.05),[(0,0),(.12,1),(d*.6,.9),(d,0)]);n=min(map(len,(x,t2,g_)));y=drive((x[:n]*.6+t2[:n]*.5+g_[:n]*.9).astype(np.float32),2.2)
+    x=tuba('a0',2+k,d);t2=tuba('bb0',-3+k,d);g_=gola([60,95,130,85,48],0,d,'o',.62,1.,(7,.05),[(0,0),(.12,1),(d*.6,.9),(d,0)]);n=min(map(len,(x,t2,g_)));y=sat((x[:n]*.6+t2[:n]*.5+g_[:n]*.9).astype(np.float32),1.2)
     return tut((y*env(n,[(0,0),(.08,1),(d*.65,.9),(d,0)]),0,.8),(granelli(d,150,250,2600,.009,([0,.3,1],[.3,1,.1])),0,.7),(schegge(pietra,int(16*d),d*.8,.3,.7,.6,1),0,.5))
 B('p0','b_ruggito0',2,-8,lambda i:ecoS(tut((ruggito0(1.7,-i),0,1),(botto(.9,110,34,2.4,1,.6),.05,.7),(coro('coroO',(38,39),1.4,.9),.1,.6)),'grotta',.35,3.),True)
 B('p0','b_urlo0',2,-11,lambda i:ruggito0(.8,3+i))
@@ -74,7 +72,7 @@ B('p2','vrScream',1,-9,lambda i:ecoS(tut((gola([420,900,1100,700],0,1.2,'a',1.15
 # ================= DERIVA: lamiera, vuoto, un grido lontano
 def ruggito3(d,k=0):
     x=stride(150*2**(k/12),118*2**(k/12),d);fl=sw(260*2**(k/12),420*2**(k/12),d,1.,'tri');g_=gola([170,250,210,120],0,d,'u',.75,.35,(4,.05),breath=.6);n=min(len(x),len(g_));x=x[:n]
-    y=tut((x*env(n,[(0,0),(.1,1),(d*.7,.8),(n/SR,0)]),0,.8),(rit(fl,[(0,0),(.2,1),(d*.7,.7),(d,0)]),0,.45),(g_,0,.9));return drive(y,1.5)
+    y=tut((x*env(n,[(0,0),(.1,1),(d*.7,.8),(n/SR,0)]),0,.8),(rit(fl,[(0,0),(.2,1),(d*.7,.7),(d,0)]),0,.45),(g_,0,.9));return sat(y,1.2)
 B('p3','b_ruggito3',2,-9,lambda i:ecoS(tut((ruggito3(1.8,-2*i),0,1),(botto(1.,100,34,2,.9,.6),0,.6),(coro('voce',(53,54),1.5,.9),.1,.8)),'metallo',.5,3.4),True)
 B('p3','b_urlo3',2,-12,lambda i:eco(ruggito3(.9,4+i),'metallo',.35,1.6))
 B('p3','b_nasce3',1,-12,lambda i:ruggito3(1.4,0))

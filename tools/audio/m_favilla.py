@@ -3,8 +3,8 @@ S=Song('favilla',88)
 def tremo(x):
     n=len(x);t=np.arange(n)/SR;return x*(.72+.28*np.sin(2*np.pi*88/60*3*t))[:,None].astype(np.float32)
 bat=S.t('batteria',None,g=2,fx=drumbus,send={'stanza':-9,'grotta':-19},hum=.006);pia=S.t('piatti',None,g=7,send={'stanza':-11});fer=S.t('ferri',None,g=-3,pan=.4,send={'grotta':-9})
-bs=S.t('basso','bas',g=-5,fx=lambda x:hp(.6*x+.4*drive(x,5),48),w=.2,legato=.95);pn=S.t('piano','pno',g=-3,pan=-.2,send={'grotta':-9},fx=lambda x:peak(x,2600,3),hum=.01)
-ch_=S.t('chitarra','chG',g=-5,pan=.25,send={'grotta':-9},fx=lambda x:tremo(peak(sat(x*1.2,1.5),2200,3)));tr=S.t('tromba','trbM',g=0,pan=-.1,send={'grotta':-6},legato=1.0);org=S.t('organo','orgQ',g=-9,send={'grotta':-8});sub=S.t('sub','sub',g=-13)
+bs=S.t('basso','bas',g=-5,fx=lambda x:hp(.6*x+.4*sat(x,1.2),48),w=.2,legato=.95);pn=S.t('piano','pno',g=-3,pan=-.2,send={'grotta':-9},fx=lambda x:peak(x,2600,3),hum=.01)
+ch_=S.t('chitarra','chG',g=-5,pan=.25,send={'grotta':-9},fx=lambda x:peak(sat(x*1.2,1.5),2200,3));tr=S.t('tromba','trbM',g=0,pan=-.1,send={'grotta':-6},legato=1.0);org=S.t('organo','orgQ',g=-9,send={'grotta':-8});sub=S.t('sub','sub',g=-13)
 vc=S.t('celli','vlc',g=-7,pan=.2,send={'grotta':-8},legato=1.05);cor=S.t('coro','coroM',g=-13,send={'chiesa':-7});vb=S.t('vibArco','vibB',g=-11,pan=.35,send={'chiesa':-6});arp_=S.t('chitArp','chG',g=-7,pan=-.4,send={'grotta':-9})
 cht=S.t('chitarre','pwr5',stem='B',g=0,hum=.005);chl=S.t('chitarreA','pwrM',stem='B',g=0,hum=.004);bdt=S.t('doppia',None,stem='B',g=2,fx=drumbus,send={'stanza':-11},hum=.004);piB=S.t('piattiB',None,stem='B',g=4,send={'stanza':-11});tb=S.t('tromboni','tbn',stem='B',g=-3,pan=.15,send={'grotta':-9});tim=S.t('timpani','timp',stem='B',g=-5,send={'grotta':-10});vS=S.t('celliS','vlcS',stem='B',g=-6,pan=.3,send={'stanza':-9});inc=S.t('incudine',None,stem='B',g=-9,pan=-.35,send={'grotta':-9});led=S.t('solista','lead',stem='B',g=-5,send={'grotta':-9})
 T1="G4:1.5 Ab4:.5 G4:1 C5:1 | B4:1.5 G4:.5 D4:2 | Eb4:1.5 F4:.5 B3:2"

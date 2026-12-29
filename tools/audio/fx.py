@@ -80,7 +80,7 @@ def stride(f0,f1,d,ruv=1.,taglio=1400):
     n=L(d);t=T(n);f=sweep(f0,f1,n,1.)*(1+.02*ruv*np.sin(2*np.pi*(9+4*t)*t));x=saw(f)+saw(f*1.414)*.6+saw(f*2.03)*.4;return (svf(x.astype(np.float32)*.5,np.clip(taglio*(1+.6*np.sin(2*np.pi*13*t)),150,9000),3.)*env(n,[(0,0),(d*.12,1),(d*.7,.8),(d,0)])).astype(np.float32)
 def ringhio(m,d,ap=3.):
     """basso che ringhia: sega e sotto-ottava, filtro che si apre e si chiude"""
-    n=L(d);t=T(n);f=hz(m)*(1+.012*np.sin(2*np.pi*5*t));x=saw(f)+saw(f*1.007)+pulse(f*.5,.5)*.8;w=svf(x.astype(np.float32)*.5,np.clip(260+900*(.5+.5*np.sin(2*np.pi*ap*t))*env(n,[(0,.2),(d*.2,1),(d,.15)]),90,6000),2.6);return (np.tanh(w*1.8)*env(n,[(0,0),(.02,1),(d*.7,.8),(d,0)])).astype(np.float32)
+    n=L(d);t=T(n);f=hz(m)*(1+.012*np.sin(2*np.pi*5*t));x=saw(f)+saw(f*1.007)+pulse(f*.5,.5)*.8;w=svf(x.astype(np.float32)*.5,np.clip(260+900*(.5+.5*np.sin(2*np.pi*ap*t))*env(n,[(0,.2),(d*.2,1),(d,.15)]),90,6000),2.6);return (np.tanh(w)*env(n,[(0,0),(.04,1),(d*.7,.8),(d,0)])).astype(np.float32)
 def nota(k,m,d=.4,v=.8,**kw):return mono(ins(k).note(m,d,v,**kw))*3
 def pc(name,v=.9,semi=0,d=None):
     x=mono(perc(name,v))

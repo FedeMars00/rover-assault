@@ -10,13 +10,13 @@ vi=S.t('violini','vni',g=-9,pan=-.35,send={'sala':-6},legato=1.05)
 va=S.t('viole','vle',g=-11,pan=.3,send={'sala':-7},legato=1.05)
 vc=S.t('celli','vlc',g=-8,pan=.2,send={'sala':-8},legato=1.05)
 piz=S.t('pizzicati','vlcP',g=-3,pan=.1,send={'sala':-12})
-cb=S.t('basso','cbP',g=-5,send={'stanza':-12},fx=lambda x:peak(shelf(x,70,-3,False)+.3*drive(bp(x,150,1800),4),110,1))
+cb=S.t('basso','cbP',g=-5,send={'stanza':-12},fx=lambda x:peak(shelf(x,70,-3,False)+.3*sat(bp(x,150,1800),1.2),110,1))
 fl=S.t('flauto','fldA',g=-1,pan=-.25,send={'chiesa':-8})
 cor=S.t('coro','coroU',g=-13,send={'chiesa':-5})
 spz=S.t('spazzole',None,g=5,send={'stanza':-9});tri=S.t('triangoli',None,g=-7,pan=.4,send={'sala':-10});oro=S.t('orologio',None,g=-3,pan=-.4,send={'sala':-9});gc=S.t('cassaG',None,g=-7,send={'sala':-10})
 bat=S.t('batteria',None,stem='B',g=3,fx=drumbus,send={'stanza':-12},hum=.003);pia=S.t('piatti',None,stem='B',g=4,send={'stanza':-12})
 spV=S.t('arcateV','vniS',stem='B',g=-2,pan=-.35,send={'sala':-11});spC=S.t('arcateC','vlcS',stem='B',g=-7,pan=.3,send={'sala':-12});cbs=S.t('arcateB','cbS',stem='B',g=-4,send={'stanza':-12})
-org=S.t('organo','org',stem='B',g=-9,send={'chiesa':-10});bd=S.t('bassoD','bas',stem='B',g=-8,fx=lambda x:hp(.6*x+.35*drive(x,5),55),w=.2);tim=S.t('timpani','timp',stem='B',g=-6,send={'sala':-9});hrn=S.t('corni','corno',stem='B',g=-5,pan=-.2,send={'sala':-7})
+org=S.t('organo','org',stem='B',g=-9,send={'chiesa':-10});bd=S.t('bassoD','bas',stem='B',g=-8,fx=lambda x:hp(.6*x+.35*sat(x,1.2),55),w=.2);tim=S.t('timpani','timp',stem='B',g=-6,send={'sala':-9});hrn=S.t('corni','corno',stem='B',g=-5,pan=-.2,send={'sala':-7})
 H1="Em Em/D C Am6 Em Em/D F#m7b5 B7";HT="Em B7/D# Em/G:2 Am:2 B7 C G/B Am6 B7";HL="CL D/C Bm Em CL D/C G/B B7"
 T1="B4:1.5 C5:.5 B4:1 E5:1 | D#5:1.5 B4:.5 F#4:2 | G4:1.5 A4:.5 D#4:2"
 T1i="E5:1.5 D#5:.5 E5:1 B4:1 | C5:1.5 E5:.5 G5:2 | F#5:1.5 E5:.5 B5:2"

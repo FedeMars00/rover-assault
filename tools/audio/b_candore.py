@@ -5,7 +5,7 @@ cla=S.t('clavicembalo','clavF',g=-4,pan=-.25,send={'sala':-10},hum=.003)
 vi=S.t('violini','vniS',g=-3,pan=-.3,send={'sala':-9},hum=.004);vt=S.t('tremoli','vniT',g=-9,pan=-.2,send={'sala':-7});vc=S.t('celli','vlcS',g=-5,pan=.3,send={'sala':-10},hum=.004)
 cor=S.t('coro','coroA',g=-4,send={'chiesa':-6});cam=S.t('campane','camp',g=-6,pan=.2,send={'chiesa':-9});glk=S.t('campanelli','glk',g=-10,pan=.35,send={'chiesa':-8})
 bat=S.t('batteria',None,g=3,fx=drumbus,send={'stanza':-11},hum=.003);pia=S.t('piatti',None,g=4,send={'stanza':-12});tim=S.t('timpani','timp',g=-4,send={'sala':-9})
-bd=S.t('basso','bas',g=-6,fx=lambda x:hp(.5*x+.45*drive(x,7),50),w=.2,hum=.003);hrn=S.t('corni','corno',g=-3,pan=-.15,send={'sala':-7},legato=1.02)
+bd=S.t('basso','bas',g=-6,fx=lambda x:hp(.5*x+.45*sat(x,1.2),50),w=.2,hum=.003);hrn=S.t('corni','corno',g=-3,pan=-.15,send={'sala':-7},legato=1.02)
 # accecato (B): tutto sale, raddoppia, brucia
 ca=S.t('coroB','coroA',stem='B',g=-10,send={'chiesa':-6});tb=S.t('trombe','trb',stem='B',g=-4,pan=.15,send={'sala':-9});cht=S.t('chitarre','pwrM',stem='B',g=0,hum=.003);chl=S.t('chitarreL','pwr',stem='B',g=-4,hum=.003)
 vt2=S.t('tremB','vniT',stem='B',g=-9,pan=-.35,send={'sala':-7});cl2=S.t('claviB','clav',stem='B',g=-7,pan=.3,send={'sala':-10});dop=S.t('doppia',None,stem='B',g=2,fx=drumbus,hum=.002);inc=S.t('incudine',None,stem='B',g=-8,pan=-.3,send={'chiesa':-9})

@@ -1,7 +1,9 @@
-"""BANCO DI SINTETIZZATORI (8.3.0, scelta utente: "tutti i suoni piu' digitali", niente violini, campane, pianoforte). Nessun campione registrato: tutto e' calcolato qui.
+"""BANCO DI SINTETIZZATORI (8.3.0, scelta utente: "tutti i suoni piu' digitali", niente violini, campane, pianoforte; 8.4.0: "togliamo la chitarra da qualsiasi parte del gioco"). Nessun campione registrato: tutto e' calcolato qui.
 Le partiture chiamano ancora gli strumenti col vecchio nome (vni, pno, car...): FAM dice quale sintetizzatore li suona."""
 import os,re,json,glob,numpy as np,soundfile as sf
 from dsp import *
+# CHITARRA VIETATA: niente accordi distorti, niente quinte sature, niente bassi in saturazione, niente note che si spengono come una corda (attacco secco + filtro che si chiude + coda esponenziale).
+# Le note brevi sono impulsi a filtro fermo, con un tetto piatto e una chiusura netta.
 NN={'c':0,'d':2,'e':4,'f':5,'g':7,'a':9,'b':11}
 def midi(s):
     m=re.fullmatch(r'([A-Ga-g])([#sb]*)(-?\d)',s);n=NN[m[1].lower()]
@@ -21,7 +23,7 @@ def adsr(n,a,d,su,dur,r):
     t=np.arange(n)/SR;e=np.minimum(1,t/max(a,1e-4))*(su+(1-su)*np.exp(-np.maximum(0,t-a)/max(d,1e-3)));k=t>dur;e=np.where(k,e*np.clip(1-(t-dur)/max(r,1e-3),0,1)**1.6,e);return e.astype(np.float32)
 # famiglia -> strumenti
 FAM={}
-for fam,l in {'pad':'vni vle vlc cb vln saltA arco vibB cali corno','trem':'vniT vleT vlcT','plk':'vniS vleS vlcS cbS vniP vlcP cbP vlnS dan arpa arpaF salt strum danT danV','brs':'tbn tba trb trbM tbnS tbaS','ld':'fg fgS cl clS fl ob fldA fldB oca arm armN','org':'org orgQ orgP orgR','key':'pno gran clav clavF','dst':'chS ch chG','bas':'bas basS basB bpz','blp':'mar xil bal kal kalT mbi','png':'glk vib chime camp'}.items():
+for fam,l in {'pad':'vni vle vlc cb vln saltA arco vibB cali corno','trem':'vniT vleT vlcT','plk':'vniS vleS vlcS cbS vniP vlcP cbP vlnS dan arpa arpaF salt strum danT danV chS chG','brs':'tbn tba trb trbM tbnS tbaS','ld':'fg fgS cl clS fl ob fldA fldB oca arm armN','org':'org orgQ orgP orgR','key':'pno gran clav clavF','muro':'ch','bas':'bas basS basB bpz','blp':'mar xil bal kal kalT mbi','png':'glk vib chime camp'}.items():
     for k in l.split():FAM[k]=fam
 CORTI={'vniS','vleS','vlcS','cbS','tbnS','tbaS','fgS','clS','chS','basS'}
 # timbro di ogni luogo: taglio del filtro, risonanza, onda (0 sega, altrimenti larghezza dell'impulso), apertura del coro, tremolo d'altezza (Hz, semitoni), altezza della batteria
@@ -36,8 +38,8 @@ _m=['']
 def mondo(n):_m[0]=n if n in MONDI else ''
 def voce(fam,m,dur,vel,cut=None,glide=None,det=0.):
     """una nota mono o stereo"""
-    REL={'pad':.35,'trem':.25,'plk':.12,'brs':.12,'ld':.12,'org':.08,'key':.25,'dst':.07,'bas':.06,'blp':.12,'png':.5,'cor':.6,'sub':.08}[fam]
-    if fam in('plk','blp'):dur=min(dur,.5)
+    REL={'pad':.35,'trem':.25,'plk':.07,'brs':.12,'ld':.12,'org':.08,'key':.15,'muro':.14,'bas':.06,'blp':.06,'png':.24,'cor':.6,'sub':.08}[fam]
+    dur=min(dur,{'plk':.14,'blp':.07,'png':.13}.get(fam,99.))
     n=int((dur+REL)*SR);t=np.arange(n)/SR;TG,RI,ON,CO,VB,_=MONDI[_m[0]];g=(glide or 0)*np.exp(-t/.06)+VB[1]*np.sin(2*np.pi*VB[0]*t)*np.minimum(1,t/.25);f=hz(m+det+g);br=.35+.65*vel
     if 1:
         def ss(k,sp,w=None):
@@ -49,17 +51,17 @@ def voce(fam,m,dur,vel,cut=None,glide=None,det=0.):
             fc=np.clip(b*TG*(1+env_),60,15000);return svf(x,fc,q*RI)
         ex=np.exp(-t/.16)
         if fam=='sub':y=np.tanh(1.6*np.sin(2*np.pi*np.cumsum(f)/SR));e=adsr(n,.004,.5,.9,dur,.06)
-        elif fam=='bas':y=flt((_saw(f)*.6+pulse(f*.5,.5)*.6).astype(np.float32),260+500*vel,2.6*np.exp(-t/.12),1.6);y=np.tanh(y*1.6);e=adsr(n,.002,.4,.75,dur,.05)
-        elif fam=='dst':y=flt(ss(5,.22),900+2200*vel,2.*ex,1.4);y=np.tanh(y*2.2)*.8;e=adsr(n,.002,.25,.7,dur,.06)
+        elif fam=='bas':y=flt((_saw(f)*.35+np.sin(2*np.pi*np.cumsum(f)/SR)*.9+pulse(f*2,.5)*.12).astype(np.float32),420+300*vel,0.,.8);e=adsr(n,.006,.3,.85,dur,.05)
+        elif fam=='muro':y=flt(ss(5,.3),700+900*vel,.4*np.sin(np.pi*np.clip(t/max(dur,.1),0,1)),.8);e=adsr(n,.03,.5,.8,dur,.13)
         elif fam=='brs':y=flt(ss(5,.16),500+1700*vel,2.4*np.minimum(1,t/.05)*np.exp(-t/.35),1.2);e=adsr(n,.015,.4,.7,dur,.12)
         elif fam in('pad','cor'):y=flt(ss(7,.26),(cut or 700+1100*vel),.5*np.sin(np.pi*np.clip(t/max(dur,.1),0,1)),.9);e=adsr(n,min(.16,dur*.3),1.,.85,dur,REL)
         elif fam=='trem':y=flt(ss(5,.2),1500,.6,1.2);e=adsr(n,.01,.5,.8,dur,.1)*(.3+.7*(np.sin(2*np.pi*12*t)>0))
         elif fam=='org':y=flt(ss(3,.08,.5),1900,.3,1.);e=adsr(n,.006,.5,.85,dur,.07)
         elif fam=='ld':y=flt(ss(3,.1,.35),1300+1500*vel,.8*ex,1.3);e=adsr(n,.012,.4,.8,dur,.1)
-        elif fam=='key':y=flt(ss(3,.1,.4),700+1600*vel,2.*np.exp(-t/.12),1.4);e=adsr(n,.002,.4,.18,dur,.2)
-        elif fam=='plk':y=flt(ss(3,.14),500+900*vel,5*np.exp(-t/.05),2.2);e=adsr(n,.001,.13,.05,dur,.09)
-        elif fam=='blp':y=flt(ss(2,.06,.5),600+900*vel,4*np.exp(-t/.035),1.8);e=adsr(n,.001,.1,.02,dur,.09)
-        else:y=flt(ss(3,.1,.3),1100,2.2*np.exp(-t/.1),1.5);e=adsr(n,.002,.28,.06,dur,.4)
+        elif fam=='key':y=flt(ss(3,.1,.4),600+700*vel,.3*ex,.9);e=adsr(n,.014,.6,.5,dur,.14)
+        elif fam=='plk':y=flt(ss(3,.1,.5),900+900*vel,0.,.9);e=adsr(n,.007,.5,.85,dur,.06)
+        elif fam=='blp':y=flt(ss(1,0,.5),float(np.mean(f))*2.6,0.,.8);e=adsr(n,.003,.5,.9,dur,.05)
+        else:y=flt(ss(2,.05,.5),float(np.mean(f))*2.4,0.,.8);e=adsr(n,.004,.5,.9,dur,.22)
         y=st(y);return (y*e[:,None]*br*.42).astype(np.float32)
 _g={}
 class Dig:
@@ -74,11 +76,12 @@ class Dig:
         if a and a>.02:y=y*env(len(y),[(0,0),(a,1),(len(y)/SR+1,1)])[:,None]
         return fade(y,.0008,.004)
 class Pow:
+    """il vecchio posto delle chitarre: ora impulsi di basso (brevi) o un muro morbido di seghe (lunghi). mai quinte, mai distorsione"""
     gain=1.
-    def __init__(s,mute,q):s.m=mute;s.q=q;s.d=Dig('ch')
+    def __init__(s,mute,q=None):s.m=mute;s.a=Dig('bas');s.b=Dig('ch')
     def note(s,n,dur,vel=.7,a=None,r=None,det=0.,glide=None,cut=None):
-        d=min(dur,.13) if s.m else dur;L=[s.d.note(n+q,d,vel,det=det)*(1 if q==0 else .6) for q in s.q];k=min(map(len,L));y=sum(x[:k] for x in L)*1.35
-        return width(y,1.4)
+        if s.m:return s.a.note(n+12,min(dur,.12),vel,det=det)
+        x=s.b.note(n+12,dur,vel,det=det);y=s.a.note(n,dur,vel*.8,det=det);k=min(len(x),len(y));return width(x[:k]+.6*y[:k],1.3)
 class TimD:
     gain=1.
     def note(s,n,dur,vel=.7,a=None,r=None,det=0.,glide=None,cut=None):

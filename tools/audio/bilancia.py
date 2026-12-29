@@ -9,7 +9,7 @@ for f in sorted(os.listdir(b)):
     for t in B:
         x,y=med(A.get(t,{})),med(B[t])
         if x is None or y is None:continue
-        d=float(np.clip(x-y,-18,5))
+        d=float(np.clip(x-y,-18,5))-(4 if t.startswith('chit') else 0)# le parti che erano chitarre stanno indietro (scelta utente, 8.4.0)
         if abs(d)>=.7:o[t]=round(d,1)
     O[f[:-5]]=o
 json.dump(O,open('bilancio.json','w'),indent=0,ensure_ascii=False)

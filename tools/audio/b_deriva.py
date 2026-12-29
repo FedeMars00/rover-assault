@@ -3,9 +3,9 @@ S=Song('deriva',100)
 def tremo(x):
     n=len(x);t=np.arange(n)/SR;return x*(.75+.25*np.sin(2*np.pi*100/60*4*t))[:,None].astype(np.float32)
 bat=S.t('batteria',None,g=3,fx=drumbus,send={'stanza':-9,'metallo':-20},hum=.004);pia=S.t('piatti',None,g=5,send={'stanza':-11});tam=S.t('tamburi',None,g=1,fx=drumbus,send={'grotta':-13});fer=S.t('ferri',None,g=-6,pan=.4,send={'metallo':-6})
-bs=S.t('basso','bas',g=-6,fx=lambda x:hp(.45*x+.55*drive(x,9),46),w=.2);cht=S.t('chitarre','pwr5',g=-1,hum=.004);chm=S.t('chitarreM','pwrM',g=0,hum=.003)
+bs=S.t('basso','bas',g=-6,fx=lambda x:hp(.45*x+.55*sat(x,1.2),46),w=.2);cht=S.t('chitarre','pwr5',g=-1,hum=.004);chm=S.t('chitarreM','pwrM',g=0,hum=.003)
 led=S.t('solista','lead',g=-2,pan=-.05,send={'metallo':-7,'grotta':-11},legato=1.05,fx=lambda x:peak(x,1600,2));pn=S.t('piano','pno',g=-3,pan=-.2,send={'grotta':-8},fx=lambda x:peak(x,2600,3));vc=S.t('celli','vlc',g=-5,pan=.25,send={'grotta':-8},legato=1.05);voc=S.t('voce','coroO',g=-7,send={'chiesa':-5});tr=S.t('tromba','trbM',g=-3,pan=.2,send={'grotta':-6})
-arp_=S.t('chitArp','chG',g=-7,pan=-.4,send={'grotta':-9},fx=tremo);org=S.t('organo','org',g=-9,send={'grotta':-9})
+arp_=S.t('chitArp','chG',g=-7,pan=-.4,send={'grotta':-9},fx=lambda x:lp(x,2600,1));org=S.t('organo','org',g=-9,send={'grotta':-9})
 ca=S.t('coroB','coroA',stem='B',g=-8,send={'chiesa':-6});dop=S.t('doppia',None,stem='B',g=2,fx=drumbus,hum=.002);piB=S.t('piattiB',None,stem='B',g=6,send={'stanza':-12});vt=S.t('tremoli','vniT',stem='B',g=-7,pan=-.3,send={'sala':-7});tb=S.t('tromboni','tbn',stem='B',g=-2,pan=.15,send={'grotta':-9});tim=S.t('timpani','timp',stem='B',g=-5,send={'grotta':-10});vS=S.t('violiniS','vniS',stem='B',g=-4,pan=-.35,send={'sala':-11});inc=S.t('incudine',None,stem='B',g=-8,pan=.35,send={'metallo':-9})
 # ha perso la via: il richiamo e' capovolto (dove saliva scende), la batteria va a meta' tempo e poi al doppio
 T1="C5:1.5 B4:.5 C5:1 G4:1 | Ab4:1.5 C5:.5 F5:2 | E5:1.5 Db5:.5 Bb4:2"

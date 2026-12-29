@@ -14,9 +14,9 @@ def las(a,b,du,g=1.,cu=.45,dec=None,w=.25):
     x=.6*svf(saw(f).astype(np.float32),np.clip(f*3.2,300,14000),2.6)+.5*np.sin(2*np.pi*np.cumsum(f)/SR)
     return fade((x*e*g*.8).astype(np.float32),.0006,.008)
 def tono(m,du,g=1.,w=.25,dec=None):
-    """nota digitale secca"""
-    n=L(du);f=np.full(n,float(hz(m)));e=expd(n,dec) if dec else env(n,[(0,1),(du*.8,.9),(du,0)])
-    x=svf((saw(f)+saw(f*1.006)).astype(np.float32)*.6,np.clip(hz(m)*(2+5*np.exp(-T(n)/.04)),200,12000),1.6)
+    """impulso a filtro fermo, tetto piatto: niente corda pizzicata"""
+    n=L(du);f=np.full(n,float(hz(m)));p=min(dec or du,du);e=env(n,[(0,0),(.003,1),(p*.55,.9),(p,0)])
+    x=svf((pulse(f,.5)+.5*saw(f*1.004)).astype(np.float32)*.6,np.clip(hz(m)*2.6,200,9000)*np.ones(n),.8)
     return fade((x*e*g*.7).astype(np.float32),.001,.008)
 def arpe(ms,st_,du,g=1.,dec=.12):return tut(*[(tono(m,du,g,dec=dec),j*st_,1) for j,m in enumerate(ms)])
 V8=[1,1.04,.97,1.07,.94,1.02,1.1,.98]

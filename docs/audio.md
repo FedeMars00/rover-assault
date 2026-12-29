@@ -10,7 +10,11 @@ Riferimenti scelti dall'utente per atmosfera, cura e identità: *The Binding of 
 
 **Nessuno strumento vero (deciso).** Niente violini, campane, pianoforte, coro, chitarre o altre registrazioni. Tutto è calcolato: laser pieni, bassi rotondi, impulsi, rumore filtrato, batteria elettronica.
 
-**Nessun avviso di pericolo (deciso).** Il suono che partiva quando un nemico stava per colpire il rover è stato tolto. Resta l'anello rosso a terra. Danni, cuore a poca vita, parata, mirino e attacchi dei boss conservano il loro suono.
+**Nessuna chitarra (deciso, 8.4.0).** Vale per musica, armi, oggetti, boss e menu. In `banco.py` sono vietati accordi distorti, quinte sature, bassi in saturazione e note che si spengono come una corda (attacco secco, filtro che si chiude, coda esponenziale). Le note brevi sono impulsi a filtro fermo. Le parti che erano chitarre sono impulsi di basso o un muro morbido, 4 dB più indietro.
+
+**Nessun preavviso sonoro dei colpi (deciso, 8.3.0 e 8.4.0).** Muti nemico in rotta di collisione, mirino, avviso e carica dei boss, occhio che punta, fischio di ciò che cade sul campo. Lo dicono solo i segni a terra. In `audio.src.js` gli eventi muti valgono 0. Lancio, impatto, danno, parata e cuore a poca vita conservano il loro suono.
+
+**Motore (deciso, 8.4.0).** Ronzio elettrico leggero sempre presente (`L_motore`) e spinta (`L_gas`) che segue l'accelerazione vera: partenza, ripresa, corsa verso il bivio e dopo la scelta. Non servono eventi a parte.
 
 **Niente melodia in primo piano (deciso).** I brani vivono di ritmo, basso, disegni ripetuti, armonie e controcanti lenti. Nessuna parte canta un tema, né da sola né raddoppiata, in canone o a frammenti. Fanno eccezione `zarko` e `casino`, che tengono le loro melodie. Non aggiungere melodie agli altri brani.
 
@@ -35,8 +39,8 @@ Riferimenti scelti dall'utente per atmosfera, cura e identità: *The Binding of 
 
 ### Musica ed effetti insieme
 
-- Ogni brano ha due gruppi suonati insieme: A sempre, B (batteria, bassi distorti, controcanti) che entra quando si combatte.
-- I segnali che salvano la vita (`hurt`, preavvisi dei boss, mirino, cuore, parata) hanno un canale proprio. Abbassano musica e armi per una frazione di secondo.
+- Ogni brano ha due gruppi suonati insieme: A sempre, B (batteria, bassi, controcanti) che entra quando si combatte.
+- I segnali che salvano la vita (`hurt`, cuore, parata) hanno un canale proprio. Abbassano musica e armi per una frazione di secondo.
 - In pausa, al bivio, durante l'evoluzione e con poca vita la musica si ovatta. Alla morte rallenta come un nastro che si ferma.
 - Ogni pianeta ha impulsi propri per colpi, versi e morti, diversi per pietra, ghiaccio, legno, basalto e carne. Ogni arma, bivio, boss e oggetto ha il suo suono.
 
@@ -54,19 +58,19 @@ Nulla viene calcolato durante la corsa. Musica ed effetti si preparano prima in 
 
 | Pacchetto | MB | Quando si scarica |
 |---|---|---|
-| `comune` | 2,36 | primo tocco |
-| `base` | 1,02 | primo tocco |
-| `robigo` | 4,02 | strada di Robigo |
-| `manes` | 3,94 | boss di Robigo |
-| `persona` | 3,49 | boss di Manes |
-| `favilla` | 4,65 | boss di Persona |
-| `augura` | 3,78 | boss di Favilla |
-| `luoghi` | 1,25 | sei secondi di strada |
-| `zarko` | 1,20 | sei secondi di strada |
-| `storia` | 1,24 | inizio e finale |
-| **totale** | **26,9** | |
+| `comune` | 2,26 | primo tocco |
+| `base` | 0,98 | primo tocco |
+| `robigo` | 3,63 | strada di Robigo |
+| `manes` | 3,81 | boss di Robigo |
+| `persona` | 3,34 | boss di Manes |
+| `favilla` | 4,29 | boss di Persona |
+| `augura` | 3,68 | boss di Favilla |
+| `luoghi` | 1,20 | sei secondi di strada |
+| `zarko` | 1,19 | sei secondi di strada |
+| `storia` | 1,21 | inizio e finale |
+| **totale** | **25,6** | |
 
-La prima partita scarica circa 7,5 MB (comune, base, Robigo), più 2,5 MB di luoghi e Zarko dopo sei secondi di strada. Ogni altro pianeta si scarica durante il boss precedente. Prima della 8.0.0 l'audio non pesava nulla. Sul sito il service worker tiene i suoni in una cache separata ([GitHub Pages](pubblicazione-web.md#cache)): senza rete suona ciò che è già stato scaricato, un pianeta mai visitato resta muto. Nell'app iPhone è tutto a bordo.
+La prima partita scarica circa 6,9 MB (comune, base, Robigo), più 2,4 MB di luoghi e Zarko dopo sei secondi di strada. Ogni altro pianeta si scarica durante il boss precedente. Prima della 8.0.0 l'audio non pesava nulla. Sul sito il service worker tiene i suoni in una cache separata ([GitHub Pages](pubblicazione-web.md#cache)): senza rete suona ciò che è già stato scaricato, un pianeta mai visitato resta muto. Nell'app iPhone è tutto a bordo.
 
 ## Licenze
 
@@ -98,12 +102,13 @@ Eseguire dal laboratorio, dopo `rifai.sh`. Claude può misurare, non giudicare s
 | `giunture.py` | giunture fra segmenti e resa sull'altoparlante del telefono |
 | `tools/rev/offline.py` | avvio e musica senza rete, aggiornamento |
 
-Misure della 8.3.0 in Chrome su server:
+Misure della 8.4.0 in Chrome su server:
 
 - Volume: base −20 LUFS, Zarko −18, strade tra −17 e −16, boss tra −14,5 e −14. Ogni parte tiene il peso che aveva nella versione approvata con strumenti veri, entro 5 dB in salita. Partita vera tra −18 e −15 LUFS, picchi sotto il fondo scala.
-- Segnali importanti provati con Fulmine e Gatling su Manes e Favilla. Danni, parata, mirino e avviso dei boss sono stati poi abbassati di 2–5 dB: con Gatling restano almeno 6,8 dB sopra la mischia.
+- Danni, parata e cuore a poca vita stanno almeno 6 dB sopra la mischia (Gatling su Favilla).
+- Motore: nelle accelerazioni sale di circa 10 dB sul ronzio di fondo e resta sotto la musica.
 - Sull'altoparlante simulato (sotto 450 Hz tagliato) i brani perdono 3–7 dB e restano presenti.
-- Costo nel filo principale: come nella 8.1.1 (4,5 ms per secondo di gioco contro 4,6, stessa macchina). Memoria audio tra 68 e 83 MB.
+- Costo nel filo principale: come nella 8.1.1 (4,4 ms per secondo di gioco contro 4,1, stessa macchina). Memoria audio tra 68 e 83 MB.
 - **Mai provato su un iPhone vero.** Calore, batteria e interruzioni reali sono da verificare.
 
 ## Interfaccia

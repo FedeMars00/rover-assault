@@ -1,4 +1,4 @@
-/* Rover Assault · audio (8.3.0). Specifica e direzione: docs/audio.md. Musica ed effetti stanno in suoni/*.mp3, generati da tools/audio.
+/* Rover Assault · audio (8.4.0). Specifica e direzione: docs/audio.md. Musica ed effetti stanno in suoni/*.mp3, generati da tools/audio.
    Qui c'e' solo la regia: chi suona, quando, quanto forte. Nessun suono viene calcolato durante la corsa.
    - ogni file e' una fila di piccoli mp3; SU dice dove comincia ognuno. Gli effetti si decodificano in anticipo, la musica un segmento alla volta (la memoria resta costante).
    - la musica ha due gruppi suonati insieme: A sempre, B quando si combatte.
@@ -116,14 +116,15 @@ const pp=()=>cl(SC.pl,0,4);
 /* armi: [effetto, volume, attesa minima] */
 const SH={drone:['drone',1,.05],dmissile:['dmissile',1,.1],blasterC:['blasterC',1,.05],blasterH:['blasterH',1,.05],blasterR:['blasterR',1,.2],fulmine:['fulmine',1,.06],fulmineS:['fulmineS',1,.045],gatV:['gatV',1,.2],perforante:['perforante',1,.06],perfR:['perfR',1,.1],perfH:['perfH',1,.05],ventaglio:['ventaglio',1,.08],aculei:['aculei',1,.045],acuB:['acuB',1,.08],acuR:['acuR',1,.2],
  ricerca:['ricerca',1,.05],ricB:['ricB',1,.1],ricL:['ricL',1,.05],ricF:['ricF',1,.15],ricH:['ricH',1,.05],ricX:['ricX',1,.1],fiaB:['fiaB',1,.3],fiaC:['fiaC',1,.07],fiaX:['fiaX',1,.07],fiaW:['fiaW',1,.3],sonico:['sonico',1,.1],sonB:['sonB',1,.2],sonC:['sonC',1,.04],sonR:['sonR',1,.05],gelS:['gelS',1,.05],gelF:['gelF',1,.06],gelC:['gelC',1,.08],rugF:['rugF',1,.06],rugP:['rugP',1,.06]};
-const ES={bullone:'es_sasso',tracciante:'es_spine',lock:'es_mira',colata:'es_lob',zanna:'es_cristallo',split:'es_spezza',fiocco:'es_spezza',aurora:'es_aurora',bounce:'es_rimb',ricochet:'es_rimb',seme:'es_seme',aculeo:'es_spine',bolla:'es_bolla',masso:'es_sasso',lapillo:'es_magma',cenere:'es_lob',meteora:'es_magma',gravita:'es_vuoto',rifrazione:'es_riflesso',ombra:'es_vuoto',lamento:'es_lamento',ferraglia:'es_sasso',gemma:'es_cristallo',grandine:'es_cristallo',baccello:'es_seme',inchiostro:'es_bolla',sporamadre:'es_bolla',linfa:'es_bolla',grido:'es_lamento',frammento:'es_vuoto',fuocodrago:'es_lamento',nota:'es_riflesso',lacrima:'es_vuoto',abisso:'es_vuoto',pungiglione:'es_spine',
+/* 0 = muto per scelta dell'utente (8.4.0): nessun suono avvisa di un colpo in arrivo, lo dicono i segni a terra */
+const ES={bullone:'es_sasso',tracciante:'es_spine',lock:0,colata:'es_lob',zanna:'es_cristallo',split:'es_spezza',fiocco:'es_spezza',aurora:'es_aurora',bounce:'es_rimb',ricochet:'es_rimb',seme:'es_seme',aculeo:'es_spine',bolla:'es_bolla',masso:'es_sasso',lapillo:'es_magma',cenere:'es_lob',meteora:'es_magma',gravita:'es_vuoto',rifrazione:'es_riflesso',ombra:'es_vuoto',lamento:'es_lamento',ferraglia:'es_sasso',gemma:'es_cristallo',grandine:'es_cristallo',baccello:'es_seme',inchiostro:'es_bolla',sporamadre:'es_bolla',linfa:'es_bolla',grido:'es_lamento',frammento:'es_vuoto',fuocodrago:'es_lamento',nota:'es_riflesso',lacrima:'es_vuoto',abisso:'es_vuoto',pungiglione:'es_spine',
  h_metal:'h_pietra',h_zap:'h_zap',h_splash:'h_lava',h_ice:'h_ghiaccio',h_glare:'h_luce',h_spore:'h_spora',h_prick:'h_punta',h_acid:'h_acido',h_goo:'h_molle',h_lava:'h_lava',h_ash:'h_cenere',h_quake:'h_scossa',h_void:'h_vuoto',h_crystal:'h_ghiaccio',h_ghost:'h_fantasma',knock:'spinta',zone:'zona'};
-const BX={crystalBreak:'bx_vetro',sporePuff:'bx_spora',spit:'bx_sputo',crack:'bx_crepa',mantisLand:'bx_tonfo',mantisJump:'bx_salto',erupt:'bx_emerge',burrow:'bx_scava',step:'bx_passo',phoenixCry:'bx_fenice',phoenixDive:'bx_picchiata',ghostOut:'bx_via',ghostIn:'bx_qui',eyeCharge:'bx_mira',eyeBeam:'bx_raggio',eruption:'bx_eruz'};
+const BX={crystalBreak:'bx_vetro',sporePuff:'bx_spora',spit:'bx_sputo',crack:'bx_crepa',mantisLand:'bx_tonfo',mantisJump:'bx_salto',erupt:'bx_emerge',burrow:'bx_scava',step:'bx_passo',phoenixCry:'bx_fenice',phoenixDive:'bx_picchiata',ghostOut:'bx_via',ghostIn:'bx_qui',eyeCharge:0,eyeBeam:'bx_raggio',eruption:'bx_eruz'};
 const HOME={good:'h_buono',tick:'h_tac',close:'h_chiudi',armor:'corazza',toggle:'h_su',planet:'h_pianeta',deny:'no',whoosh:'titolo',weapon:'arma',dossier:'h_scheda',title:'h_soffio',hub:'h_soffio',boot:'h_boot',cp:'h_soffio',ar:'h_soffio',rotate:'h_tac',slider:'h_tac'};
 const MK={huff:'z_sbuffo',show:'z_mostra',cash:'z_cassa',reroll:'z_merce',sold:'z_venduto',tap:'z_tocco',rage:'z_furia',slam:'z_pugno',hiss:'z_soffio',hop:'c_salto',tik:'c_tik',chip:'c_fiche',toss:'c_lancio',win:'c_vinto',lost:'c_perso',jack:'c_jack',card:'c_carta',cup:'c_tazza',dice:'c_dado',rat:'c_scuote',lever:'c_leva',stop:'c_ferma',spin:'c_gira',roll:'c_rulla',whis:'c_fischia'};
 const ST={dot:'st_brucia',steer:'st_colla',jam:'st_scossa',eye:'st_buio'};
 /* boss: [effetto, volume, quanto si abbassa la musica, per quanto] */
-const AR={column:0,warn:['b_avviso',1,.2,.25],bossAlarm:['b_allarme',1,.7,2.2],gxEntry:['gxEntry',1,.4,1],bossPhase:['b_furia',1,.75,1.4],bossCharge:['b_carica',1,.3,.9],bossShot:['b_sparo',1,0,0],bossClear:['b_vinto',1,.6,2],vsDie:['vsDie',1,.9,5],vsLull:['vsLull',1,.5,1.4],vsStars:['vsStars',1,.3,.8],vsClap:['vsClap',1,.3,.5],wfSurge:['surge',1,.3,.8],wfRoar:['b_ruggito0',1,.6,1.2],wfErupt:['erutta',1,.6,1],bhOpen:['bh_apre',1,0,0],bhCharge:['bh_carica',1,0,0],bhLock:['bh_chiude',1,.4,.5]};
+const AR={column:0,warn:0,bossAlarm:['b_allarme',1,.7,2.2],gxEntry:['gxEntry',1,.4,1],bossPhase:['b_furia',1,.75,1.4],bossCharge:0,bossShot:['b_sparo',1,0,0],bossClear:['b_vinto',1,.6,2],vsDie:['vsDie',1,.9,5],vsLull:['vsLull',1,.5,1.4],vsStars:['vsStars',1,.3,.8],vsClap:['vsClap',1,.3,.5],wfSurge:['surge',1,.3,.8],wfRoar:['b_ruggito0',1,.6,1.2],wfErupt:['erutta',1,.6,1],bhOpen:['bh_apre',1,0,0],bhCharge:['bh_carica',1,0,0],bhLock:['bh_chiude',1,.4,.5]};
 const EVO={start:'ev_start',scan:'ev_scan',lock:'ev_lock',clank:'ev_clank',charge:'ev_charge',boom:'ev_boom',part:'ev_part',ghost:'ev_ghost',pop:'ev_pop',glint:'ev_glint',milestone:'ev_mile',done:'ev_done'};
 const E={
  shot(id,x,L,k){if(id==='blaster'){A('blaster',1+.02*Math.min(L||1,10),x,0,0,.05);if(L>=5&&Math.random()<.12)A('blasterK',.45,x);return}if(id==='gatling'){A(k>.85?'gatlingH':'gatling',.8+.3*(k||0),x,0,rnd(.96,1.02)*(1+.12*(k||0)),.04);return}
@@ -134,9 +135,9 @@ const E={
  boom(x,z,f,g){if(g)Z('boomG',cl(.7+.3*(f||1),.5,1.2),x,z*.5,0,.09);else Z('boom',cl(.55+.5*(f||.6),.5,1.1),x,z*.5,0,.05);if(g)duck(.25,.25)},
  crate(x,z,r){Z(r?'cassaR':'cassa',1,x,z*.5)},bossPlate(p,x,u){U('piastra',u?1.15:1,x);duck(.3,.3)},
  idle(t,x,z){if(String(t).lastIndexOf('boss',0)===0||String(t).lastIndexOf('mini',0)===0)return;if(Math.random()<.55)Z('v'+pp()+(GR[t]?'_g':'_p'),.9,x,z*.7,0,.35)},warp(x,z){Z('comparsa',1,x,(z||-20)*.5,0,.09)},eshot(x,z){Z('sparoN',1,x,z*.6,0,.07)},shell(x,z){Z('mortaio',1,x,z*.6,0,.07)},
- es(id,x,z){const n=ES[id];if(!n)return;const h=id.charCodeAt(0)===104&&id[1]==='_';(h?U:Z)(n,h?.9:1,x,(z||0)*.55,0,id==='lock'?.3:.06);if(id==='lock')duck(.15,.3,.4)},
+ es(id,x,z){const n=ES[id];if(!n)return;const h=id.charCodeAt(0)===104&&id[1]==='_';(h?U:Z)(n,h?.9:1,x,(z||0)*.55,0,.06);},
  bx(id,x,z){const n=BX[id];if(n)Z(n,1,x,(z||0)*.5,0,.08)},
- fall(x){Z('cade',.8,x,-6,0,.12)},whizz(x,b){Z(b?'sibiloG':'sibilo',1,x,0,0,.08)},whoosh(x,t){Z(t==='sciame'?'passaggio':'passaggioG',t==='sciame'?1:.85,x,0,0,.12)},
+ fall(){},whizz(x,b){Z(b?'sibiloG':'sibilo',1,x,0,0,.08)},whoosh(x,t){Z(t==='sciame'?'passaggio':'passaggioG',t==='sciame'?1:.85,x,0,0,.12)},
  hurt(f){U(f?'maleF':'male',1);duck(f?.6:.4,f?.6:.35,.6)},heartbeat(){U('cuore',1);duck(.15,.3,.35)},alarm(){U('allarme',.8)},shield(){U('para',1,0,0,0,.06);duck(.25,.2,.4)},shieldUp(){Z('scudoSu',1,0,0,0,.2)},wardUp(){Z('veloSu',1,0,0,0,.2)},feed(){Z('vita',1,0,0,0,.25)},
  lastStand(){U('nonAncora',1);duck(.9,1.6,.8)},die(){U('muori',1);if(ready)nastro()},hop(){Z('salta',1,0,0,0,.1)},land(x,z){Z('atterra',x==null?1:.8,x,(z||0)*.5,0,.08)},tread(){Z('cingoli',.8,0,0,0,.1)},servo(){Z('servo',1,0,0,0,.09)},
  st(m){U(ST[m]||'blocco',1,0,0,0,.3);duck(.3,.35,.3)},
@@ -149,7 +150,7 @@ const E={
   if(id==='bossClear'){SC.hold=1;U('b_vinto',1);return}if(id.lastIndexOf('column',0)===0){Z('cade'+id[6],1,x,0,0,.08);return}
   if(id==='wfGrind'){Z('wfGrind',.25+.9*(v||.5),(x||0)*4,0,.85+.3*(v||.5),.07);return}if(id==='wfThud'){U('wfThud',.5+.6*(v||1),(x||0)*4,0,0,.08);return}
   if(id==='niShard'||id==='vrDrum'||id==='vsEye'){I(id,1,1,v);return}if(id==='vsBeat'){U('vsBeat',.4+.7*(v||.5),0,0,1+.12*(v||0));return}if(id==='dsBeat'){U('dsBeat',.7+.1*(v||0));return}
-  const m=AR[id];if(m){U(m[0],m[1],(x||0)*.6,0,0,.08);if(m[2])duck(m[2],m[3],id==='warn'||id==='bossCharge'?.45:0)}else if(FX[id])U(id,1,cl(x||0,-1.3,1.3)*3,0,0,FX[id].z?.6:.05)},
+  const m=AR[id];if(m){U(m[0],m[1],(x||0)*.6,0,0,.08);if(m[2])duck(m[2],m[3])}else if(FX[id])U(id,1,cl(x||0,-1.3,1.3)*3,0,0,FX[id].z?.6:.05)},
  rg(id,x,z){if(id==='soul'){Z('anima',1,x||0,0,tono(74,true),.045);return}if(id==='note'){Z('rg_note',1,0,0,Math.pow(2,[0,2,4,7,9,12][cl((x||1)-1,0,5)]/12));return}const n='rg_'+id;if(!FX[n])return;const b=id==='take'||id==='bless'||id==='pact'||id==='bell';(b?U:Z)(n,1,typeof x==='number'&&id!=='note'?x:0,(z||0)*.5,0,.07);if(b)duck(.4,.9)},
  film(id,o){const n=id==='cade'?'cade':id==='ramo'?'ramo':'f_'+id;const s=FX[n]&&(id==='cade'?Z(n,(o&&o.v||.8)*.8,o&&o.x,-4,0,.12):U(n,o&&o.v||1,o&&o.x||0,0,0,.1));if(o&&o.tag)(TG[o.tag]=TG[o.tag]||[]).push(s);if(id==='fly1'){if(SU.m.volo&&prefs.mv>0){MU.want='volo';suona('volo',.2,.05)}}},
  filmStop(t,f){const L=TG[t];if(!L||!cx)return;for(const s of L)if(s&&s._g)try{s._g.gain.setTargetAtTime(0,cx.currentTime,f||.1)}catch(e){}TG[t]=null;if(MU.want==='volo'){MU.want=null;suona(null,.4)}},
@@ -158,7 +159,7 @@ const E={
  home(id,v){const n=HOME[id];if(n)I(n,1,1,id==='planet'?v|0:null)},ui(){I('ui',1)},tab(){I('tab',1)},deny(){play('no',1,0,0,1,N.pSu,0,.15)},blip(){play('blip',1,0,0,0,N.pSu,0,.05)},toast(t){play(t==='good'?'avv_buono':t==='bad'||t==='warn'?'avv_male':'avv',1,0,0,1,N.pSu,0,.2)},
  unlock(){U('sblocco',1,0,0,1,.4);duck(.35,.9)},select(){I('arma',1)},armor(){I('corazza',1)},pause(on){I(on?'pausaOn':'pausaOff',1)},over(){},record(){U('record',1,0,0,1,1,.9)},
  ax(id,x,z){Z('gelS',.9,x,(z||0)*.5,0,.06)}};
-const TG={};
+const TG={},GAS={v:0,g:0,s:0,t:0,on:false};
 /* testo dell'ingresso di Numen: una lamella ogni poche lettere */
 const ev=(k,f)=>function(){note(k,arguments);if(!ready)return;try{now=cx.currentTime;f.apply(null,arguments)}catch(e){W.__sndErr=k+': '+(e&&e.message)}};
 let last=0;
@@ -173,7 +174,11 @@ const S={
  setPrefs(m,s){prefs.mv=+m||0;prefs.sv=+s||0;try{volumi()}catch(e){}},setEco(on){eco=!!on},suspend(){hid=true;try{cx&&cx.state==='running'&&cx.suspend()}catch(e){}},
  tick(dt){if(!ready)return;now=cx.currentTime;SC.ferve=Math.max(0,SC.ferve-dt*.16);if(now-last>.25){last=now;try{pompa()}catch(e){}}},
  scene(n,c){if(!ready)return;try{now=cx.currentTime;scena(n,c)}catch(e){W.__sndErr='scene: '+(e&&e.message)}},
- engine(v,su,on,lat){if(!ready)return;now=cx.currentTime;const k=cl(Math.abs(v)/16,0,1.5);loop('L_motore',on?(.05+.11*k+.16*(su||0)):0,.72+.42*k+.35*(su||0)+Math.min(.12,Math.abs(lat||0)*.012))},
+ /* motore: ronzio di fondo + spinta. La spinta segue l'accelerazione vera (partenza, ripresa, corsa verso il bivio, dopo la scelta), quindi non servono eventi a parte */
+ engine(v,su,on,lat){if(!ready)return;now=cx.currentTime;const k=cl(Math.abs(v)/16,0,1.5),dt=now-GAS.t;
+  if(dt>.004){const v1=on?Math.abs(v):0,a=dt<.4?(v1-GAS.v)/dt:0;if(on&&!GAS.on)GAS.g=Math.max(GAS.g,.85);else if(a>1.2&&v1>1)GAS.g=Math.max(GAS.g,cl(a/9,0,1));
+   GAS.g*=Math.exp(-dt/(on?.75:.12));GAS.s+=(GAS.g-GAS.s)*(1-Math.exp(-dt/.12));GAS.v=v1;GAS.on=on;GAS.t=now}
+  loop('L_motore',on?(.08+.14*k+.16*(su||0)):0,.72+.42*k+.35*(su||0)+Math.min(.12,Math.abs(lat||0)*.012));loop('L_gas',on&&GAS.s>.03?GAS.s:0,.62+.6*cl(k,0,1.3)+.18*GAS.s)},
  rocket(l,a){if(!ready)return;now=cx.currentTime;loop('L_razzo',cl(l||0,0,1.2)*.6,.8+.35*(l||0))},thruster(l){if(!ready)return;loop('L_nave',cl(l||0,0,1),.85+.4*(l||0))},
  charge(k){if(!ready)return;loop('L_carica',k>0?.25+.75*k:0,.7+.8*(k||0))},spin(k){if(!ready)return;loop('L_canne',k>.05?k:0,.6+.8*(k||0))},flame(on,b){if(!ready)return;loop('L_fiamma',on?1:0,1+.25*(b||0),N.arm)},forge(k){},
  evo:{beat:ev('evo.beat',k=>U('ev_beat',.5+.6*(k||0),0,0,1+.35*(k||0)))},
