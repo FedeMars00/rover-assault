@@ -23,6 +23,7 @@
 
 ## Dettagli da definire per le regole approvate
 
+- [Colpi del rover](armi.md#modelli-e-colpi-del-rover) · confermare la prova Energia a retino su Blaster, Fulmine e Lanciafiamme, morte dei nemici compresa. Poi estenderla a due armi alla volta con i bivi, quindi a Gelo e Ruggine, e controllare tutte le 116 combinazioni. Restano da definire l'aspetto con RIDUCI LAMPI e la misura su telefono.
 - [Ricompense](roguelite.md#ricompense) · quali premi importanti offriranno due oggetti.
 - [Patto oscuro](roguelite.md#patto-oscuro-e-santuario) · costo di ciascun oggetto nella fascia approvata.
 
