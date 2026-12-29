@@ -1,4 +1,4 @@
-/* Rover Assault · audio (8.4.0). Specifica e direzione: docs/audio.md. Musica ed effetti stanno in suoni/*.mp3, generati da tools/audio.
+/* Rover Assault · audio (8.6.0). Specifica e direzione: docs/audio.md. Musica ed effetti stanno in suoni/*.mp3, generati da tools/audio.
    Qui c'e' solo la regia: chi suona, quando, quanto forte. Nessun suono viene calcolato durante la corsa.
    - ogni file e' una fila di piccoli mp3; SU dice dove comincia ognuno. Gli effetti si decodificano in anticipo, la musica un segmento alla volta (la memoria resta costante).
    - la musica ha due gruppi suonati insieme: A sempre, B quando si combatte.
@@ -125,7 +125,8 @@ const MK={huff:'z_sbuffo',show:'z_mostra',cash:'z_cassa',reroll:'z_merce',sold:'
 const ST={dot:'st_brucia',steer:'st_colla',jam:'st_scossa',eye:'st_buio'};
 /* boss: [effetto, volume, quanto si abbassa la musica, per quanto] */
 const AR={column:0,warn:0,bossAlarm:['b_allarme',1,.7,2.2],gxEntry:['gxEntry',1,.4,1],bossPhase:['b_furia',1,.75,1.4],bossCharge:0,bossShot:['b_sparo',1,0,0],bossClear:['b_vinto',1,.6,2],vsDie:['vsDie',1,.9,5],vsLull:['vsLull',1,.5,1.4],vsStars:['vsStars',1,.3,.8],vsClap:['vsClap',1,.3,.5],wfSurge:['surge',1,.3,.8],wfRoar:['b_ruggito0',1,.6,1.2],wfErupt:['erutta',1,.6,1],bhOpen:['bh_apre',1,0,0],bhCharge:['bh_carica',1,0,0],bhLock:['bh_chiude',1,.4,.5]};
-const EVO={start:'ev_start',scan:'ev_scan',lock:'ev_lock',clank:'ev_clank',charge:'ev_charge',boom:'ev_boom',part:'ev_part',ghost:'ev_ghost',pop:'ev_pop',glint:'ev_glint',milestone:'ev_mile',done:'ev_done'};
+/* evoluzione: start (0 s), charge (1,35), boom (2,45), done. part, pop e clank servono a trofei e nuclei */
+const EVO={start:'ev_start',charge:'ev_charge',boom:'ev_boom',milestone:'ev_mile',done:'ev_done',clank:'ev_clank',part:'ev_part',pop:'ev_pop'};
 const E={
  shot(id,x,L,k){if(id==='blaster'){A('blaster',1+.02*Math.min(L||1,10),x,0,0,.05);if(L>=5&&Math.random()<.12)A('blasterK',.45,x);return}if(id==='gatling'){A(k>.85?'gatlingH':'gatling',.8+.3*(k||0),x,0,rnd(.96,1.02)*(1+.12*(k||0)),.04);return}
   if(id==='perfH'){A('perfH',1,x,0,1+.06*Math.min(x||0,0),.05);return}const s=SH[id];if(s)A(s[0],s[1]*(id==='rugF'||id==='rugP'?cl(L||1,.35,1):1),x,0,0,s[2]);if(id==='ventaglio'||id==='sonB'||id==='ricX')duck(.18,.12)},
@@ -181,11 +182,11 @@ const S={
   loop('L_motore',on?(.08+.14*k+.16*(su||0)):0,.72+.42*k+.35*(su||0)+Math.min(.12,Math.abs(lat||0)*.012));loop('L_gas',on&&GAS.s>.03?GAS.s:0,.62+.6*cl(k,0,1.3)+.18*GAS.s)},
  rocket(l,a){if(!ready)return;now=cx.currentTime;loop('L_razzo',cl(l||0,0,1.2)*.6,.8+.35*(l||0))},thruster(l){if(!ready)return;loop('L_nave',cl(l||0,0,1),.85+.4*(l||0))},
  charge(k){if(!ready)return;loop('L_carica',k>0?.25+.75*k:0,.7+.8*(k||0))},spin(k){if(!ready)return;loop('L_canne',k>.05?k:0,.6+.8*(k||0))},flame(on,b){if(!ready)return;loop('L_fiamma',on?1:0,1+.25*(b||0),N.arm)},forge(k){},
- evo:{beat:ev('evo.beat',k=>U('ev_beat',.5+.6*(k||0),0,0,1+.35*(k||0)))},
+ evo:{},
  /* prove: stato della regia */
  get _(){return{MU,SC,FX,PK,N,voci,off,cx,SU,play,suona}}
 };
-for(const k in EVO)S.evo[k]=ev('evo.'+k,k==='part'||k==='pop'||k==='clank'?i=>I(EVO[k],1,1,i|0):k==='boom'?()=>{U('ev_boom',1);duck(.7,1.2)}:()=>U(EVO[k],1,0,0,1,.03));
+for(const k in EVO)S.evo[k]=ev('evo.'+k,k==='part'||k==='pop'||k==='clank'?i=>I(EVO[k],1,1,i|0):k==='boom'?()=>{/* chi salta l'animazione arriva qui prima: la carica si spegne */S.filmStop('evo',.02);U('ev_boom',1,0,0,1);duck(.7,1.2)}:k==='start'||k==='charge'?()=>{if(k==='start')TG.evo=null;(TG.evo=TG.evo||[]).push(U(EVO[k],1,0,0,1,.03))}:()=>U(EVO[k],1,0,0,1,.03));
 for(const k in E)if(!S[k])S[k]=ev(k,E[k]);
 W.SND=S;
 })();

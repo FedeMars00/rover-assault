@@ -871,7 +871,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='8.5.0';
+const VERSION='8.6.0';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -5331,11 +5331,10 @@ function updEvo(dt){
    X.pS.constant=on?-s:-9;X.pB[0].constant=-(s-.05);X.pB[1].constant=s+.05;
    X.mA.color.setHex(col).multiplyScalar(HG*.9);X.mA.opacity=on?1:0;X.mS.color.setHex(0xffffff).multiplyScalar(HG*1.4);X.mS.opacity=on?1:0;
    if(on){evSprite(X.sw,0,s,0,3.4,.16,.75*E.bell(sat((t-.32)/.78)),col,HG*.7);
-    e.scT=(e.scT||0)-dt;if(e.scT<=0){e.scT=.075;SND.evo.scan()}
     if(Math.random()<dt*30){const a=rnd(0,6.283),r=rnd(.35,1);EG.add({x:Math.cos(a)*r,y:s,z:Math.sin(a)*r,vx:Math.cos(a)*.6,vy:rnd(-.1,.3),vz:Math.sin(a)*.6,drag:2,life:.35,s0:.045,s1:0,c:CC(Math.random()<.5?0xffffff:col)})}}}
   else{X.pS.constant=9;X.mS.opacity=0;
    /* aggancio: l'ologramma lampeggia bianco e torna al colore dell'arma */
-   if(!e.lk){e.lk=1;SND.evo.lock();e.lkT=t}
+   if(!e.lk){e.lk=1;e.lkT=t}
    const lu=sat((t-e.lkT)/.3),dr=sat((t-1.95)/.3),fl=t>1.95&&Math.random()<.25?.45:1;
    X.mA.color.setHex(0xffffff).lerp(CC(col),t<1.35?lu:1-dr*.7).multiplyScalar(HG*(t<1.35?1.4-.8*lu:.6+.5*dr));X.mA.opacity=(t<1.35?1:.75)*fl*(1-sat((t-2.2)/.2));
    if(t<1.6)evSprite(X.rings[2],0,0,0,2.2+1.6*lu,2.2+1.6*lu,.55*(1-lu),col,HG*.6);else X.rings[2].visible=false}
@@ -5345,8 +5344,7 @@ function updEvo(dt){
   for(const p of e.aP){const u=E.outC(sat((t-1.35-p.i*.018)/.55)),j=.018*dr;
    p.o.position.copy(p.home).lerp(p.ex,u);if(dr>0)p.o.position.set(p.o.position.x+rnd(-j,j),p.o.position.y+rnd(-j,j),p.o.position.z+rnd(-j,j));
    p.o.rotation.set(p.hr.x+p.rs.x*u,p.hr.y+p.rs.y*u,p.hr.z+p.rs.z*u)}
-  if(!e.chS){e.chS=1;for(let k=0;k<4;k++)setTimeout(()=>SND.evo.clank(k),k*95)}
-  if(t>=1.95&&!e.chG){e.chG=1;SND.evo.charge()}
+  if(!e.chS){e.chS=1;SND.evo.charge()}
   /* energia che scorre dai pezzi al nucleo */
   if(dr>0)for(let i=0;i<Math.ceil(dt*70*dr);i++){const p=e.aP[rint(0,e.aP.length-1)];p.o.getWorldPosition(X.v);const L=rnd(.22,.32);EG.add({x:X.v.x,y:X.v.y,z:X.v.z,vx:-X.v.x/L,vy:-X.v.y/L,vz:-X.v.z/L,life:L,s0:.06,s1:.015,str:2,c:CC(Math.random()<.45?0xffffff:col)})}
   if(Math.random()<dt*(1.5+14*dr)){BV0.copy(runit()).multiplyScalar(rnd(2.2,3));BV1.set(0,0,0);boltSpawn(BV0,BV1,.3,rnd(.09,.14),Math.random()<.5?0xffffff:col,.026)}}
@@ -5361,7 +5359,7 @@ function updEvo(dt){
   X.teth.geometry.setDrawRange(0,n*2);X.teth.material.color.setHex(Math.random()<.2?0xffffff:col).multiplyScalar(HG*(.35+.5*sat((t-1.95)/.3)));X.teth.material.opacity=ta*(Math.random()<.15?.4:1)}
  /* nucleo: cristallo che gira + due bagliori morbidi che battono come un cuore sempre piu' veloce */
  {const ck=sat((t-1.5)/.95);
-  if(t>1.5&&t<BT){const f=lerp(1.6,9,ck*ck);e.hb+=dt*f;if(e.hb>=1){e.hb-=1;e.cp=1;SND.evo.beat(ck)}}
+  if(t>1.5&&t<BT){const f=lerp(1.6,9,ck*ck);e.hb+=dt*f;if(e.hb>=1){e.hb-=1;e.cp=1}}
   e.cp=Math.max(0,e.cp-dt*6);const P=1+.28*e.cp;
   if(t>1.55&&t<BT){core.visible=true;core.scale.setScalar((.05+.3*ck)*P);core.rotation.y+=dt*(3+9*ck);core.rotation.x+=dt*2;
    evSprite(X.cw,0,0,0,(.3+.85*ck)*P,(.3+.85*ck)*P,.9,0xffffff,HG*.8);evSprite(X.cg,0,0,0,(.9+2.6*ck)*P,(.9+2.6*ck)*P,.42*ck,col,HG*.45);
@@ -5378,7 +5376,7 @@ function updEvo(dt){
   evSprite(X.fl,0,0,0,9+tt*10,.5*(1-sat(tt/.7))+.06,1-sat(tt/.7),gc,HG*1.1);
   X.rings.forEach((r,i)=>{if(i===2&&!e.ms){r.visible=false;return}const u=(tt-i*.11)/.8;if(u<0||u>1){r.visible=false;return}const s=.4+E.outC(u)*(4.8-i*.5);evSprite(r,0,0,0,s,s,Math.pow(1-u,1.6),i===2?gc:i?col:0xffffff,HG*(i?.8:1))});
   {const u=sat(tt/1.1);X.fring.visible=u<1;X.fring.scale.setScalar(.6+E.outC(u)*7.5);X.fring.material.opacity=Math.pow(1-u,2.2);X.fring.material.color.setHex(gc).multiplyScalar(HG*.55)}
-  e.bP.forEach(p=>{const u=sat((tt-p.i*.035)/.5),k=E.outB(u),m=E.outC(u);if(u>.75&&!p.snd){p.snd=1;if(p.i<8)SND.evo.part(p.i)}
+  e.bP.forEach(p=>{const u=sat((tt-p.i*.035)/.5),k=E.outB(u),m=E.outC(u);
    if(u>=.97&&!p.wd&&!e.split){p.wd=1;if(p.i<16){p.o.getWorldPosition(X.v);for(let i=0;i<5;i++){const d=runit(),v=rnd(1.2,3);EG.add({x:X.v.x,y:X.v.y,z:X.v.z,vx:d.x*v,vy:d.y*v+1,vz:d.z*v,g:-6,drag:2,life:.3,s0:.045,s1:0,c:CC(i%2?0xffffff:col)})}}}
    p.o.position.lerpVectors(p.start,p.home,e.split?E.outB(sat((tt-.1)/.8)):m);p.o.rotation.set(lerp(p.srot.x,p.hr.x,m),lerp(p.srot.y,p.hr.y,m),lerp(p.srot.z,p.hr.z,m));p.o.scale.copy(p.hs).multiplyScalar(Math.max(.0001,e.split?Math.min(1,u*3):k))});
   if(e.split){const pairs=[];const ch=e.bP.map(p=>p.o);if(ch.length===2)pairs.push([ch[0],ch[1]]);else if(ch.length===4)pairs.push([ch[0],ch[2]],[ch[1],ch[3]]);
@@ -5388,9 +5386,9 @@ function updEvo(dt){
   /* pezzi nuovi: prima il fantasma (ologramma che si accende e sfarfalla), poi il pezzo vero con lampo e anello */
   e.nw.forEach((n,j)=>{const pt=.85+j*.07,u=sat((tt-pt)/.35);
    if(n.gh){const gu=sat((tt-pt+.45)/.45),go=gu*(1-sat((tt-pt)/.22));n.gh.visible=go>.01;
-    if(go>0&&!n.gs){n.gs=1;SND.evo.ghost(j)}n.gf.opacity=go*(.04+.025*Math.sin(tt*40+j));n.gl.opacity=go*(Math.random()<.12?.35:.9);n.gl.color.setHex(0xffffff).lerp(CC(col),.35+gu*.5).multiplyScalar(HG*.75)}
+    if(go>0&&!n.gs)n.gs=1;n.gf.opacity=go*(.04+.025*Math.sin(tt*40+j));n.gl.opacity=go*(Math.random()<.12?.35:.9);n.gl.color.setHex(0xffffff).lerp(CC(col),.35+gu*.5).multiplyScalar(HG*.75)}
    if(u>0&&!n.done){n.done=true;const pp=EVX.pops[j%6];n.o.getWorldPosition(X.v);pp.x=X.v.x;pp.y=X.v.y;pp.z=X.v.z;pp.t=t;
-    for(let i=0;i<10;i++){const d=runit(),v=rnd(2.5,5.5);EG.add({x:X.v.x,y:X.v.y,z:X.v.z,vx:d.x*v,vy:d.y*v,vz:d.z*v,drag:3,life:.4,s0:.06,s1:0,str:2,c:CC(i%4===0?0xffffff:i%2?col:gc)})}SND.evo.pop(j)}
+    for(let i=0;i<10;i++){const d=runit(),v=rnd(2.5,5.5);EG.add({x:X.v.x,y:X.v.y,z:X.v.z,vx:d.x*v,vy:d.y*v,vz:d.z*v,drag:3,life:.4,s0:.06,s1:0,str:2,c:CC(i%4===0?0xffffff:i%2?col:gc)})}}
    n.o.scale.copy(n.hs).multiplyScalar(Math.max(.0001,E.outB(u)))});
   for(const pp of X.pops){if(pp.t<0)continue;const u=(t-pp.t)/.5;if(u>1){pp.t=-1;pp.g.visible=pp.r.visible=false;continue}
    evSprite(pp.g,pp.x,pp.y,pp.z,.25+.5*E.outC(u),.25+.5*E.outC(u),.5*(1-u)*(1-u),col,HG*.35);evSprite(pp.r,pp.x,pp.y,pp.z,.15+1.1*E.outC(u),.15+1.1*E.outC(u),Math.pow(1-u,1.3),gc,HG*.8)}
@@ -5398,7 +5396,7 @@ function updEvo(dt){
   const pulse=tt>1.2?1+.03*Math.sin((tt-1.2)*4):1;e.b.scale.setScalar(pulse);
   /* riflesso: una fascia di spigoli bianchi corre lungo l'arma (alla fine, poi ogni 3,4 s) */
   {const gu=(tt-e.gl)/.62;if(gu>=1){e.gl+=3.4;e.glN=(e.glN||0)+1}
-   if(gu>=0&&gu<1){if(e.glS!==e.gl){e.glS=e.gl;if(!e.glN)SND.evo.glint()}
+   if(gu>=0&&gu<1){if(e.glS!==e.gl)e.glS=e.gl;
     X.v.set(0,0,1).applyQuaternion(pivot.quaternion);X.v.y+=.45;X.v.normalize();const m=lerp(-1.4,1.4,E.ioC(gu)),w=.075;
     X.pG[0].normal.copy(X.v);X.pG[0].constant=-(m-w);X.pG[1].normal.copy(X.v).negate();X.pG[1].constant=m+w;
     X.mG.color.setHex(0xffffff).multiplyScalar(HG*(e.glN?.8:1.15));X.mG.opacity=E.bell(gu)}else X.mG.opacity=0}
@@ -11015,7 +11013,7 @@ const EVT={t:-1e9,s:null};
 function evoTap(){const n=performance.now();if(n-EVT.t<360){EVT.t=-1e9;evoSkip()}else EVT.t=n}
 function evoSkip(){const e=evo;if(!e||e.ready||e.skd)return;const end=2.45+Math.max(.2,e.doneT-.35);if(e.t>=end-.05)return;e.skd=1;e.chS=1;const S0=SND.evo,mute={};for(const k in S0)mute[k]=()=>{};SND.evo=mute;let g=0;
  try{while(e.t<end&&g++<400)updEvo(Math.min(1/40,end-e.t+1e-6))}finally{SND.evo=S0}
- e.trauma=.6;flashScreen('#fff',.7,.35);SND.evo.boom();HAPT.play([18,30,10],1)}
+ e.trauma=.6;flashScreen('#fff',.7,.35);SND.evo.boom();if(e.ms)SND.evo.milestone();HAPT.play([18,30,10],1)}
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 function menuRot(dt){
  /* arma appena montata dall'arsenale: il rover si gira di tre quarti per mostrarla, poi riprende il giro lento */

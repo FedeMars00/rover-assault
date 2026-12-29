@@ -16,6 +16,8 @@ Riferimenti scelti dall'utente per atmosfera, cura e identità: *The Binding of 
 
 **Motore (deciso, 8.4.0).** Ronzio elettrico leggero sempre presente (`L_motore`) e spinta (`L_gas`) che segue l'accelerazione vera: partenza, ripresa, corsa verso il bivio e dopo la scelta. Non servono eventi a parte.
 
+**Evoluzione dell'arma (deciso, 8.6.0): «potenziamento».** Scelta da Federico fra tre. Quattro gesti legati alla scena e nient'altro: gradini che scendono con la lama (0 s), gradini che salgono sempre più fitti (1,35 s), scatto e accordo tagliato a impulsi (2,45 s), due note finali (3,75 s). Ai livelli 5 e 10 una seconda scala sale sopra lo scoppio (`milestone`). Chi salta l'animazione spegne la carica.
+
 **Niente melodia in primo piano (deciso).** I brani vivono di ritmo, basso, disegni ripetuti, armonie e controcanti lenti. Nessuna parte canta un tema, né da sola né raddoppiata, in canone o a frammenti. Fanno eccezione `zarko` e `casino`, che tengono le loro melodie. Non aggiungere melodie agli altri brani.
 
 - Restano gli ostinati che danno il carattere: il morso di Fameterna, gli accordi di Candore, gli impulsi di Persona, il riff di Deriva, gli arpeggi di Augura.
@@ -58,7 +60,7 @@ Nulla viene calcolato durante la corsa. Musica ed effetti si preparano prima in 
 
 | Pacchetto | MB | Quando si scarica |
 |---|---|---|
-| `comune` | 2,26 | primo tocco |
+| `comune` | 2,21 | primo tocco |
 | `base` | 0,98 | primo tocco |
 | `robigo` | 3,63 | strada di Robigo |
 | `manes` | 3,81 | boss di Robigo |
@@ -133,7 +135,7 @@ Misure della 8.4.0 in Chrome su server:
 | Corsa | `intro`, `rev` ripartenza, `count(3..0)`, `wave` ondata, `arena`, `arenaClear`, `walls(su)`, `gate`, `branch`, `lvup`, `thunder`, `ambience(clima)`, `firework` |
 | Boss | `bossPl(pianeta)` nasce, `ar(id,x,…)` tutto ciò che fa, `rage(2)` furia a metà vita |
 | Oggetti | `rg(id)`: `take` preso, `sel` scelta, `pact` patto, `bless` santuario, `door`; gli altri sono gli effetti dei singoli oggetti |
-| Evoluzione dell'arma | `evo.start scan lock clank charge beat boom part ghost pop glint milestone done` |
+| Evoluzione dell'arma | `evo.start charge boom milestone done`. `clank part pop` servono a trofei e nuclei |
 | Volo | `film('fly0'…'fly3')` fasi del viaggio, `film('land')`, `film('corto')`, `filmStop('fly')`, `rocketAt('ign')`, `rocketAt('boost')` |
 | Luoghi | `film(id)` con `santuario`, `armeria`, `patto`, `premio`, `bivio`, `ramo` scelto, `cade` oggetto che cade, `pan1` e `pan0` pannello aperto e chiuso |
 | Zarko | `shipLand`, `shipLift`, `shopBell`, `buy`, `mercHappy`, `mk(id)` gesti, banco e carte |

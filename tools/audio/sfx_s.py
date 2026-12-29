@@ -1,11 +1,12 @@
 """Armi, colpi, rover, corsa e menu disegnati per i sintetizzatori: vengono dopo le ricette comuni e le sostituiscono."""
 from sfx_d import *
 from sfx_a import cicla
-def d(name,n=None,lv=None):
+def d(name,n=None,lv=None,st_=None):
     def w(f):
         G[name]['fn']=f
         if n:G[name]['n']=n
         if lv is not None:G[name]['lv']=lv
+        if st_ is not None:G[name]['st']=st_
         return f
     return w
 def las(a,b,du,g=1.,cu=.45,dec=None,w=.25):
@@ -164,3 +165,33 @@ def _(i):return tut((las(300,900,.06,.8,1.),0,1),(tono(81,.07,.7,.5,dec=.08),.06
 @d('drone')
 def _(i):# piccolo, tondo, a due voci
     k=V8[i];return tut((las(1500*k,820*k,.06,.8,.6),0,1),(las(2250*k,1230*k,.05,.4,.6),.012,1))
+# ================= EVOLUZIONE DELL'ARMA (8.6.0, scelta utente fra tre: "potenziamento"). Quattro gesti legati alla scena, niente rumorini
+def onde(f,g=1.,det=.006):return ((saw(f)+saw(f*(1+det))+saw(f*(1-det*.8)))*.33*g).astype(np.float32)
+def fl(x,a,b,q=1.,cu=1.):n=len(x);return svf(x.astype(np.float32),a*(b/a)**(np.linspace(0,1,n)**cu),q)
+def largo(x,ms=9):x=mono(x);k=L(ms/1000);return np.stack([x,np.concatenate([np.zeros(k,np.float32),x])[:len(x)]*.9],1)
+def grad(ms,ds,g=1.,w=.5,cut=3.2):
+    """gradini: una nota dietro l'altra, a filtro fermo"""
+    o=[]
+    for m,d_ in zip(ms,ds):n=L(d_);f=np.full(n,float(hz(m)));o.append((svf((pulse(f,w)*.55+np.sin(2*np.pi*f*T(n))*.4).astype(np.float32),np.full(n,min(9000,f[0]*cut)),.9)*env(n,[(0,0),(.003,1),(d_*.8,.95),(d_,0)])*g).astype(np.float32))
+    return np.concatenate(o)
+def cancello(ms,du,dec,g=1.):
+    """accordo tagliato a impulsi"""
+    n=L(du);f0=0
+    for m,a in ms:f0=f0+onde(np.full(n,hz(m)))*a
+    ta=lp(np.maximum(np.where((T(n)%.13)<.085,1.,0.),(T(n)<.2)*1.).astype(np.float32),60);return (fl(f0*.6*g,4200,700,1.,.6)*ta*expd(n,dec)).astype(np.float32)
+@d('ev_start',1,-21,True)
+def _(i):# la lama scende: gradini verso il basso, poi l'aggancio (1,13 s)
+    return ecoS(tut((grad([74,71,69,66,62,59,57,54,50,47],[.078]*10,.6),.32,1),(grad([50,62],[.05,.11],.9),1.13,1),(las(200,620,.3,.4,1.2,dec=2.),0,.7)),'stanza',.18,1.6)
+@d('ev_charge',1,-17,True)
+def _(i):# da 1,37 s allo scoppio (2,45): gradini che salgono sempre piu' fitti
+    ms=[];ds=[];t=0;k=0
+    while t<1.03:
+        q=max(.026,.105*(1-t/1.03)**.8+.022);ms.append(45+30*(t/1.03)**1.1+(12 if k%2 else 0));ds.append(q);t+=q;k+=1
+    x=grad(ms,ds,.8,.35)[:L(1.05)];n=len(x);a=fade(aria_(n/SR+.01,400,5000,1.4,[(0,0),(n/SR*.97,1),(n/SR,0)])[:n],0,.005);return ecoS(largo(x*np.linspace(.35,1,n).astype(np.float32)+a*.3,7),'stanza',.12,1.06)
+@d('ev_boom',1,-13,True)
+def _(i):return ecoS(tut((botto(.5,170,45,1.6,.95,.6),0,1),(las(260,2600,.24,.5,.8,dec=.5),0,.8),(cancello(((50,1.),(57,.8),(62,.8),(66,.6)),1.5,2.8),0,.9)),'sala',.25,2.4)
+@d('ev_mile',1,-17,True)
+def _(i):# livelli 5 e 10: sopra lo scoppio sale una seconda scala, con l'accordo un'ottava piu' in alto
+    return ecoS(tut((grad([62,66,69,74,78,81,86,90],[.055]*8,.8),.13,1),(cancello(((74,.9),(78,.7),(81,.8)),1.1,1.6),.57,.8),(las(500,3200,.3,.3,1.1,dec=2.),.13,.5)),'sala',.3,2.4)
+@d('ev_done',1,-19,True)
+def _(i):return ecoS(tut((grad([69,74],[.07,.16],.9),0,1)),'stanza',.25,1.)

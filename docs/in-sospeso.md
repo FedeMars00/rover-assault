@@ -3,7 +3,6 @@
 ## Prove con il giocatore
 
 - **Ascolto.** Giudicare i suoni elettronici della 8.4.0, in cuffia e dall'altoparlante: brani di tutti i pianeti (all'ascolto è stato provato solo Robigo), spari continui, versi dei nemici, suoni che stancano. Le misure coprono solo livelli, tempi e chiarezza dei segnali.
-- **Evoluzione dell'arma.** Il suono attuale è bocciato. Tre proposte da ascoltare: energia, meccanica, potenziamento (`tools/audio/evoprove.py`). Attendere la scelta.
 - **Ingresso di Numen.** Senza frasi i primi dieci secondi sono quasi bui (`VSQ.full`, 19,2 s). Decidere se accorciarli.
 - **Telefono reale.** Provare l'audio su iPhone: primo tocco, telefonata e Siri, blocco schermo, scatti, batteria con e senza suono. Misurare fluidità, calore e caricamento dei bordi. Provare ingresso, arena e morte di Numen. Verificare i colpi a retino della 8.2.0 (leggibilità, dimensione del dardo, fluidità) e il doppio tocco di Boreale con un pollice. Mancano dati confermati per la versione attuale.
 - **Corsa.** Valutare la difficoltà dei pianeti successivi al primo, la protezione di mezzo secondo e la cura completa a ogni cambio di pianeta. I risultati del bot vanno tenuti separati dall'esperienza su telefono.
