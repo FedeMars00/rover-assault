@@ -8,6 +8,6 @@ async def main():
   async with async_playwright() as p:
     b,pg=await page_ctx(p,200,356);er=[];pg.on('pageerror',lambda e:er.append(str(e)[:300]));await pg.wait_for_timeout(700)
     await pg.evaluate("()=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0;window.__god=1;window.__noev=1;window.__nosp=1;__cg.setPl(0);__cg.rgStart();__cg.rgPlayNow();__cg.ptSet([{k:'strada',z:0,n:0},{k:'boss',z:3,n:8}],0);__cg.rgPlayNow();window.__hold=1;__cg.passo(150)}")
-    for w,z,dr in(('perforante',[-10],0),('perforante',[-10,-16,-22],0),('ventaglio',[-5],0),('ventaglio',[-14],0),('blaster',[-10],1)):print(w,z,'drone' if dr else '',await pg.evaluate(JS,[w,z,dr]))
+    for w,z,dr in(('gatling',[-10],0),('aculei',[-10],0),('perforante',[-10],0),('perforante',[-10,-16,-22],0),('ventaglio',[-5],0),('ventaglio',[-14],0),('blaster',[-10],1)):print(w,z,'drone' if dr else '',await pg.evaluate(JS,[w,z,dr]))
     print(er[:2]);await b.close()
 asyncio.run(main())

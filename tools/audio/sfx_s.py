@@ -40,9 +40,10 @@ def _(i):return tut((zap(.26,1+.07*i,6),0,1.),(las(3600,160,.12,.8,.3),0,.8),(bo
 @d('fulmineS')
 def _(i):return zap(.09,1.3+.1*i,3)
 @d('gatling')
-def _(i):k=V8[i];return tut((las(1250*k,300*k,.042,.9,w=.5),0,1),(nb(.02,2000,9000,.014,.6),0,1))
+def _(i):# raffica: colpetti tondi e asciutti, si sentono sedici volte al secondo
+    k=V8[i];return tut((las(980*k,260*k,.04,.85,.5),0,1),(colpo(190*k,80,.035,.6),0,1),(nb(.012,2200,8000,.009,.4),0,1))
 @d('gatlingH')
-def _(i):return tut((las(1700*V8[i],330,.05,.9),0,1),(nb(.03,1500,9000,.02,.7),0,1))
+def _(i):k=V8[i];return tut((las(1250*k,240*k,.05,.9,.45),0,1),(colpo(230*k,75,.045,.8),0,1),(nb(.03,900,6000,.022,.6),0,1))
 @d('perforante')
 def _(i):# scarica di rotaia: schiocco e coda che scappa via
     return tut((nb(.02,3000,13000,.014,.8),0,1),(las(4600+150*i,1500,.09,.9,.3),0,1),(las(1500,260,.2,.6,.3),0,.8),(aria_(.24,5200,1300,1.6,[(0,0),(.01,1),(.24,0)]),.01,.6))
@@ -50,7 +51,8 @@ def _(i):# scarica di rotaia: schiocco e coda che scappa via
 def _(i):# colpo d'aria pieno, una sola botta larga: niente raffica di laser
     k=V8[i];return tut((colpo(230*k,52,.2,1.1),0,1),(botto(.24,190*k,60,1.5,.8,.6),0,.8),(aria_(.26,3200,500,.9,[(0,0),(.004,1),(.26,0)]),0,1.1),(las(900*k,140,.12,.45,.35),0,1))
 @d('aculei')
-def _(i):return tut((las(2900*V8[i],1500,.03,.7,w=.12),0,1),(nb(.022,4000,14000,.014,.5),0,1))
+def _(i):# spina che parte: sottile e asciutta, senza coda
+    return tut((las(2300*V8[i],1150,.03,.7,.7),0,1),(nb(.016,2200,8000,.01,.35),0,1))
 @d('ricerca')
 def _(i):return tut((las(380,1700,.13,.7,1.3),0,1),(nb(.2,900,6000,.12,.5),.02,1))
 @d('sonico')
@@ -195,3 +197,10 @@ def _(i):# livelli 5 e 10: sopra lo scoppio sale una seconda scala, con l'accord
     return ecoS(tut((grad([62,66,69,74,78,81,86,90],[.055]*8,.8),.13,1),(cancello(((74,.9),(78,.7),(81,.8)),1.1,1.6),.57,.8),(las(500,3200,.3,.3,1.1,dec=2.),.13,.5)),'sala',.3,2.4)
 @d('ev_done',1,-19,True)
 def _(i):return ecoS(tut((grad([69,74],[.07,.16],.9),0,1)),'stanza',.25,1.)
+# ---- bivi di Gatling e Aculei (8.7.0)
+@d('gatV')
+def _(i):return tut((botto(.5,150,42,1.7,.9,.8),0,1),(aria_(.75,3600,300,.9,[(0,0),(.015,1),(.75,0)]),0,1.1),(las(700,90,.4,.4,.5),0,1))
+@d('acuB')
+def _(i):return tut((nb(.09,1800,11000,.06,.8),0,1),*[(las(R(1700,3200),R(700,1200),.05,.4,.6),j*.018,1) for j in range(6)],(colpo(210,80,.1,.7),0,1))
+@d('acuR')
+def _(i):return tut((rov(aria_(.28,500,3400,1.6)),0,.8),*[(las(900+260*j,1500+300*j,.045,.4,1.),.035*j,1) for j in range(6)],(colpo(260,90,.09,.7),.25,1))

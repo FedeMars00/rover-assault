@@ -36,7 +36,7 @@ const WGEL={n:['Gelo','Frost'],d:['I colpi raffreddano. Chi si congela non spara
 const GCH={blaster:.24,fulmine:.42,gatling:.11,perforante:.5,ventaglio:.13,aculei:.06,ricerca:.42,sonico:.55};/* il Lanciafiamme no: brucia */
 Object.assign(WHT,{gatling:{k:.35,c:0},perforante:{k:3.2,c:2},ventaglio:{k:.8,c:0},aculei:{k:.15,c:0},ricerca:{k:1.4,c:1},fiamma:{k:0,c:0},sonico:{k:0,c:0}});
 //@@CODE
-const GN={lt:0,t:0,gn:0,vt:0,im:null,n:0,c0:new THREE.Color(0xfff2d0),rc:0};
+const GN={lt:0,t:0,gn:0,vt:0,n:0,rc:0};
 const GNF={
  fulmine(o){flFulmine(o);return o.st.rate},
  /* 35 m; a freddo spara piano, dopo un secondo e mezzo nella stessa corsia e' una tempesta */
@@ -59,12 +59,8 @@ const GNF={
 /* ================= UN EFFETTO PER ARMA (5.5.0, richiesta utente): forma del colpo (AXB), vampa alla bocca (gnMuz), segno sul bersaglio (GIM) ================= */
 Object.assign(AXB,{
  /* 7.1.0 (richiesta utente): niente pallottole ne' pallettoni, tutto sembra energia. */
- gt(g,col){/* ago di plasma */P('oct',SOL(col),.15,.15,1.9,0,0,.1,g);P('oct',SHOT.hot(col),.085,.085,1.2,0,0,-.3,g);P('oct',HALO(col),.3,.3,2.3,0,0,.1,g);SHOT.tail(g,col,.15,1.8,.6,.45)},
- 
- /* ventaglio e perforante li disegna VX (src_shots.js) */
- vp(){},ln(){},
- /* aculei */
- qn(g){/* spina di luce: punta chiara, radice accesa */const t=P('cone',SOL(0xfff2d0),.14,1.15,.14,0,0,-.2,g);t.rotation.x=-Math.PI/2;P('oct',SOL(0xc8f04a),.17,.17,.62,0,0,.4,g);P('oct',HALO(0xc8f04a),.32,.32,1.5,0,0,.1,g);SHOT.tail(g,0xc8f04a,.12,.9,.6,.5)},
+ /* questi li disegna VX (src_shots.js) */
+ vp(){},ln(){},gt(){},qn(){},
  /* ricerca: seme di energia con tre schegge che gli girano attorno */
  ms(g,col){P('oct',SOL(col),.3,.3,.62,0,0,0,g);P('oct',SHOT.hot(col),.17,.17,.4,0,0,-.1,g);P('oct',HALO(col),.56,.56,.95,0,0,0,g);const o=new THREE.Group();g.add(o);for(let i=0;i<3;i++){const a=i*2.094,q=P('oct',SOL(0xeef1f5),.08,.08,.34,Math.cos(a)*.27,Math.sin(a)*.27,.08,o);q.rotation.x=.2}g.userData.rz=o;g.userData.rzs=9;g.userData.fl=SHOT.tail(g,col,.26,1.3,.25,1.1);g.userData.fl0=1},
  /* onda: tre archi verticali in fila, pieni (si leggono anche sulla neve) */
@@ -75,18 +71,18 @@ Object.assign(AXB,{
 /* anello in piedi che si allarga verso chi guarda */
 function gnVr(x,y,z,col,r,life){const m=efxNew('vring',col);m.position.set(x,y,z);efxAdd(m,life,(m,u)=>{m.scale.setScalar(.1+r*E.outC(u));m.material.opacity=Math.pow(1-u,1.3)},true)}
 function gnMuz(id,x,col,k){if(R.tw)x+=SHO.t*R.tw;FLP.set(x,0,R.muzZ).applyMatrix4(R.bar.matrixWorld);const X=FLP.x,Y=FLP.y,Z=FLP.z;R.rc.v+=3.5*k;fovKick=Math.max(fovKick,.35*k);
- if(id==='gatling'){/* tre petali che girano con le canne */AX.mz=(AX.mz||0)+1.05;for(let i=0;i<3;i++){const a=AX.mz+i*2.094;SG.beam(X,Y,Z,X+Math.cos(a)*.42*k,Y+Math.sin(a)*.42*k,Z-.75*k,i?col:0xfff2d0,.11*k,.05,1)}SG.flash(X,Y,Z-.1,0xffe9b0,.34*k,.04)}
+ if(id==='gatling')vxMuzG(X,Y,Z,k,col);
  else if(id==='perforante')vxMuzP(X,Y,Z,k);else if(id==='ventaglio')vxMuzV(X,Y,Z,k*.62);
- else if(id==='aculei'){/* molla: nessun lampo, solo schegge d'osso e uno sbuffo */if(Math.random()<.5)FXD.add({x:X,y:Y,z:Z,vx:rnd(-3,3),vy:rnd(1.5,3.5),vz:rnd(-1,2),g:14,life:.35,s0:.045,s1:0,ease:E.late,vr:rnd(-20,20),c:CC(0xf6ead0),scroll:0,sq:[.5,.5,2]});if(Math.random()<.35)FXS.add({x:X,y:Y,z:Z-.2,vx:rnd(-.6,.6),vy:.4,vz:-3,drag:5,life:.22,s0:.05,s1:.16,ease:E.bell,vr:2,c:CC(0xd8cbb0),scroll:0})}
+ else if(id==='aculei')vxMuzQ(X,Y,Z);
  if(wfkG(id)&&Math.random()<k)FXG.add({x:X+rnd(-.1,.1),y:Y,z:Z-.2,vx:rnd(-1.5,1.5),vy:rnd(-.2,.8),vz:-rnd(3,8),drag:4,life:.3,s0:.09,s1:0,c:CC(0xbfeaff),scroll:0});
  if(wfkR(id)&&Math.random()<k)FXG.add({x:X+rnd(-.1,.1),y:Y,z:Z-.2,vx:rnd(-1.5,1.5),vy:rnd(-.2,1),vz:-rnd(3,8),g:5,drag:4,life:.34,s0:.09,s1:0,c:CC(Math.random()<.5?0xc8642a:0xffa030),scroll:0})}
 /* segno sul bersaglio (da flHit, col tetto di 7 per fotogramma): x,y,z = punto colpito */
 const GIM={
- gatling(e,x,y,z){/* scintille di rimbalzo che schizzano verso di te */for(let i=0;i<2;i++)FXG.add({x,y,z,vx:rnd(-6,6),vy:rnd(1.5,6),vz:rnd(2,8),g:18,life:rnd(.14,.26),s0:.055,s1:0,str:4.5,c:CC(i?0xffa030:0xfff0c0),scroll:1})},
+ gatling(e,x,y,z){vxHitG(e,x,y,z)},
  perforante(){},/* vxPierce */
  ventaglio(e,x,y,z){vxHitV(e,x,y,z)},
  drone(){},/* vxHitD */
- aculei(e,x,y,z){FXD.add({x,y,z,vx:rnd(-3,3),vy:rnd(2,4),vz:rnd(1,4),g:15,life:.4,s0:.05,s1:0,ease:E.late,vr:rnd(-20,20),c:CC(0xf6ead0),scroll:1,sq:[.5,.5,2.4]})},
+ aculei(e,x,y,z){vxHitQ(e,x,y,z)},
  ricerca(){},
  blaster(){},/* lo disegna flBlHit */
  fulmine(){},/* vxStrike */
@@ -97,8 +93,7 @@ const FLC=[0xfff0a0,0xffb52a,0xff6a10,0xd8300a,0xeaf8ff,0x5ab4ff,0x2a62ff].map((
 function gnPuff(x,y,z,vx,vy,vz,life,s,q){FXS.add({x,y,z,vx,vy,vz,drag:vz<-5?2.2:1,life,s0:.06,s1:s,ease:E.bell,vr:rnd(-6,6),c:FLC[q],scroll:1})}
 /* ---- gatling ---- */
 function gnBurn(s,e){if(!e.d.crate)axDot(e,s.dmg*1.5,1.6,0xff6a00,s.wid)}
-function gnVent(x0){const st=wst('gatling'),d=st.dmg*16;SND.shot('gatV',x0,1);shake(.22);fovKick=3;hitstop=Math.max(hitstop,.03);HAPT.play([24],2);flashScreen('#ff8a2a',.16,.2);fx.ring(x0,.06,-2,0xff8a2a,4.5,.4);
- for(let i=0;i<34;i++){const u=Math.random(),a=rnd(-.3,.3),v=rnd(16,34);FXG.add({x:x0+rnd(-.4,.4),y:rnd(.3,1.1),z:-1,vx:Math.sin(a)*v,vy:rnd(0,3),vz:-Math.cos(a)*v,drag:2.2,life:rnd(.3,.6),s0:rnd(.2,.45),s1:0,c:CC(u<.3?0xfff0c0:u<.7?0xff8a2a:0xff4a10),scroll:1})}
+function gnVent(x0){const st=wst('gatling'),d=st.dmg*16;SND.shot('gatV',x0,1);shake(.22);fovKick=3;hitstop=Math.max(hitstop,.03);HAPT.play([24],2);flashScreen('#ff8a2a',.16,.2);vxVent(x0);
  for(const e of enemies){if(!axOk(e)||e.inv||e.z>0||e.z<-17)continue;if(Math.abs(e.x-x0)<1.1+(-e.z)*.12){e.kb=Math.max(e.kb||0,flRm(e)?0:7);if(!e.d.crate)axDot(e,st.dmg*4,2,0xff6a00,'gatling');hitE(e,d,'gatling')}}}
 /* ---- perforante ---- */
 function gnLance(x,y,z,vx,vz,d,life,nosp){const s=addShot('ln',WEAPONS.perforante.col,x,y,z,vx,vz,d,'perforante',{hit:new Set(),pierce:1,life,onHit:gnPierce,n:0,d0:d,ns:nosp});s.m.visible=false;if(z>-3&&vz<0){vxM();s.x0=FLP.x;s.y0=FLP.y;s.z0=FLP.z}else{s.x0=x;s.y0=y;s.z0=z}return s}
@@ -108,7 +103,7 @@ function ndInit(){const nq=NDMX*2*(NDS-1),I=[];for(let k=0;k<nq;k++){const a=k*4
  ND.m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthTest:false,depthWrite:false,fog:false,side:THREE.DoubleSide}));/* fusione normale: additivo spariva sulla neve di Manes */ND.m.frustumCulled=false;ND.m.renderOrder=6;ND.m.visible=false;scene.add(ND.m);}
 const NDU=[0,.06,.8,1],NDW=[.25,1,.8,0];/* lungo l'ago: coda sottile, corpo, spalla, punta */
 /* gli altri colpi del rover (7.2.1, "piu' effetto laser, arma aliena"): lampi di luce, non piu' rombi col bordo nero. Per tipo: lunghezza, larghezza, punta (quota della lunghezza), anima; colore vuoto = quello del colpo */
-const NDK={b:[2.7,.2,.3,.085,0],gt:[3.2,.095,.5,.045,0],qn:[1.7,.12,.75,.055,0xa8f03a],ms:[2.1,.26,.6,.11,0]},NDMX=90;
+const NDK={b:[2.7,.2,.3,.085,0],ms:[2.1,.26,.6,.11,0]},NDMX=90;
 function ndStrip(x0,y0,z0,x1,y1,z1,w,wc,tp,col,al){if(ND.q>=NDMX*6-6)return;const dx=x1-x0,dy=y1-y0,dz=z1-z0,L=Math.hypot(dx,dz)||.01,nx=-dz/L,nz=dx/L;
  for(let h=0;h<2;h++){const W=h?wc:w,b=h?1.6:1.15,a=(h?1:.72)*al;if(h)ND.c.setRGB(1,1,1);else ND.c.setHex(col);
   for(let j=0;j<NDS-1;j++){const o=ND.q++;for(let v=0;v<4;v++){const e=v===1||v===2?j+1:j,sd=v<2?-1:1,u=e===2?tp:NDU[e],W2=W*NDW[e]*sd,c=o*12+v*3,g=o*16+v*4;ND.p[c]=x0+dx*u+nx*W2;ND.p[c+1]=y0+dy*u;ND.p[c+2]=z0+dz*u+nz*W2;ND.k[g]=ND.c.r*b;ND.k[g+1]=ND.c.g*b;ND.k[g+2]=ND.c.b*b;ND.k[g+3]=e===0?a*.12:a}}}}
@@ -129,14 +124,14 @@ function gnBlast(o,main){const id='ventaglio',ch=wfk(id,5,1),n=o.L>=5?9:7,sp=ch?
 function gnNear(s,e){const d=-e.z;if(d<8&&!flRm(e)){const st=wfk('ventaglio',5,0);e.kb=Math.min(st?15:8,Math.max(e.kb||0,st?12:5));if(st){e.stn=Math.max(e.stn||0,.12);vxKick(e)}}}
 /* ---- aculei: fino a dieci per nemico, disegnati in un'unica InstancedMesh ---- */
 function gnStick(s,e){if(e.d.crate||e.dead)return;gnAdd(e,1);const id='aculei',st=wst(id);if(wfk(id,5,0))axDot(e,st.dmg*.42*e.sps,1.4,0xff7ae0,id);
- if(wfk(id,10,1)&&!s.sg&&Math.random()<.6){let b=null,bd=3.4;for(const q of enemies){if(q===e||!axOk(q)||q.inv||q.d.crate)continue;const d=Math.hypot(q.x-e.x,q.z-e.z);if(d<bd){bd=d;b=q}}if(b){SG.beam(e.x,e.y+.5,e.z,b.x,b.y+.5,b.z,0xfff2d0,.05,.12,.9);gnAdd(b,1);hitE(b,s.dmg*.55,id)}}
- if(e.sps>=10&&wfk(id,10,0)&&!e.dead){const n=e.sps;e.sps=0;SG.flash(e.x,e.y+.5,e.z,0xfff2d0,2.2,.18);fx.ring(e.x,.06,e.z,0xfff2d0,2.6,.3);shake(.08);hitE(e,st.dmg*(e.d.boss?9:16),id);if(!e.dead)gnBurst(e,n)}}
+ if(wfk(id,10,1)&&!s.sg&&Math.random()<.6){let b=null,bd=3.4;for(const q of enemies){if(q===e||!axOk(q)||q.inv||q.d.crate)continue;const d=Math.hypot(q.x-e.x,q.z-e.z);if(d<bd){bd=d;b=q}}if(b){vxSplint(e,b);gnAdd(b,1);hitE(b,s.dmg*.55,id)}}
+ if(e.sps>=10&&wfk(id,10,0)&&!e.dead){const n=e.sps;e.sps=0;vxQuill(e.x,e.y+.5,e.z,1.25);shake(.08);hitE(e,st.dmg*(e.d.boss?9:16),id);if(!e.dead)gnBurst(e,n)}}
 function gnAdd(e,n){if(!e.spa)e.spa=new Float32Array(40);const i=(e.spi=(e.spi||0)+1)%10,o=i*4,r=e.d.r||.5;e.spa[o]=rnd(-r,r)*.95;e.spa[o+1]=rnd(.35,Math.max(.8,r*2.3));e.spa[o+2]=r*rnd(1.05,1.35);e.spa[o+3]=rnd(-.5,.5);e.sps=Math.min(10,(e.sps||0)+n)}
 /* chi muore scaglia i suoi aculei sui vicini, che se li ritrovano piantati: la catena si allarga */
 function gnBurst(e,n){const st=wst('aculei'),near=[];for(const q of enemies)if(q!==e&&axOk(q)&&!q.inv&&!q.d.crate&&Math.hypot(q.x-e.x,q.z-e.z)<9)near.push(q);SND.shot('acuB',e.x,n);
  const m=Math.min(8,n,Math.max(0,110-shots.length));for(let i=0;i<m;i++){const a=i/m*6.283+rnd(-.2,.2),tg=near.length?near[i%near.length]:null;const s=addShot('qn',0xfff2d0,e.x,e.y+.5,e.z,Math.sin(a)*13,-Math.cos(a)*13,st.dmg*1.7,'aculei',{life:tg?.75:.3,hom:tg?1:0,tg,skip:e,onHit:gnStick,sg:1})}
- for(let i=0;i<8;i++)FXD.add({x:e.x,y:e.y+.5,z:e.z,vx:rnd(-6,6),vy:rnd(2,6),vz:rnd(-5,5),g:14,life:.5,s0:.07,s1:0,ease:E.late,vr:rnd(-16,16),c:GN.c0,scroll:1,sq:[.4,.4,3]})}
-function gnRecall(){const st=wst('aculei');let n=0;for(const e of enemies){if(!e.sps||e.dead||e.inv||e.z<-36)continue;const k=e.sps;e.sps=0;for(let i=0;i<Math.min(4,k);i++){const t=rnd(.18,.3);FXG.add({x:e.x+rnd(-.3,.3),y:e.y+.5,z:e.z,vx:(R.x-e.x)/t,vy:.4,vz:-e.z/t,life:t,s0:.06,s1:.05,str:5,c:CC(0xfff2d0),scroll:0})}e.kb=0;if(!flRm(e))e.z+=.5;SG.cross(e.x,e.y+.5,e.z+.3,0xfff2d0,.5+k*.08,.1,.1,1);hitE(e,st.dmg*1.5*k,'aculei');n+=k}if(n){GN.rc=.35;SND.shot('acuR',R.x,n);shake(Math.min(.14,.04+n*.006));HAPT.play([10],1)}}
+ if(!e.d.boss)vxQuill(e.x,e.y+.5,e.z,.8)}
+function gnRecall(){const st=wst('aculei');let n=0;for(const e of enemies){if(!e.sps||e.dead||e.inv||e.z<-36)continue;const k=e.sps;e.sps=0;vxRecall(e,k);e.kb=0;if(!flRm(e))e.z+=.5;hitE(e,st.dmg*1.5*k,'aculei');n+=k}if(n){GN.rc=.35;SND.shot('acuR',R.x,n);shake(Math.min(.14,.04+n*.006));HAPT.play([10],1)}}
 /* ---- cambio di corsia (da flTick): parte del gesto di tre armi su quattro ---- */
 function gnLane(x0){const id=SV.sel;GN.lt=0;SO.ca=1.2;if(state!=='play'||AR.cin||dying)return;
  if(id==='gatling'){if(AX.spin>.88&&wfk(id,10,0)&&T-GN.vt>1){GN.vt=T;gnVent(x0)}AX.spin*=wfk(id,5,1)?.9:.35}
@@ -148,13 +143,10 @@ function gnKill(e,wid){if(e.sps&&!e.d.crate){const n=e.sps;e.sps=0;gnBurst(e,n)}
  if(e.bu>0&&!e.d.crate)gnFuse(e)}
 const GNO=new THREE.Object3D();
 function gnTick(dt){ndTick(dt);if(GN.rc>0)GN.rc-=dt;GN.lt+=dt;if(SO.ca>0)SO.ca-=dt;gnLock(dt);gnFlame(dt);gnSo(dt);gnIce(dt);if(SV.sel==='gatling'){if(AX.spinT>0)AX.spin=Math.min(1,AX.spin+dt/1.5);const k=AX.spin;SND.spin(k);
-  if(k>.6&&Math.random()<dt*26*k){FLP.set(rnd(-.12,.12),rnd(-.1,.14),R.muzZ+rnd(0,.5)).applyMatrix4(R.bar.matrixWorld);SG.add({x:FLP.x,y:FLP.y,z:FLP.z,vx:rnd(-.2,.2),vy:rnd(.4,1.2),vz:rnd(.5,1.5),life:rnd(.15,.3),s0:.1*k,s1:0,c:CC(Math.random()<.5?0xff6a00:0xffb347),k:.7,scroll:0})}}else SND.spin(0);
+  if(k>.6&&Math.random()<dt*26*k)vxHeat(k)}else SND.spin(0);
  for(const s of shots)if(s.fo)s.dmg=s.d0*gnFall(-s.z,s.fo===2);
- let n=0;for(const e of enemies)if(e.sps&&!e.dead&&e.m.visible&&e.z<4){n+=e.sps;if(n>150)break}if(!n){if(GN.im)GN.im.visible=false;return}
- if(!GN.im){const g=new THREE.ConeGeometry(.07,.95,5);g.rotateX(Math.PI/2);g.translate(0,0,.34);GN.im=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:0xffe9b8}),160);GN.im.frustumCulled=false;scene.add(GN.im)}
- let i=0;for(const e of enemies){if(!e.sps||e.dead||!e.m.visible||e.z>=4)continue;for(let q=0;q<e.sps&&i<160;q++){const o=((e.spi-q+10)%10)*4,a=e.spa;GNO.position.set(e.x+(e.zx||0)+a[o],e.m.position.y+a[o+1]-.1,e.z+a[o+2]);GNO.rotation.set(-.35+a[o+3]*.5,a[o+3],0);GNO.updateMatrix();GN.im.setMatrixAt(i++,GNO.matrix)}}
- GN.im.count=i;GN.im.visible=i>0;GN.im.instanceMatrix.needsUpdate=true}
-function gnClear(){GN.rc=0;GN.gn=0;RC.n=0;SO.c=0;FI.on=0;FI.bl=0;SND.flame(0);if(RC.im)RC.im.visible=false;if(GI.im)GI.im.visible=false;if(GN.im)GN.im.visible=false}
+ let n=0;for(const e of enemies)if(e.sps&&!e.dead&&e.m.visible&&e.z<4){n+=e.sps;if(n>150)break}vxQn=n}
+function gnClear(){GN.rc=0;GN.gn=0;RC.n=0;SO.c=0;FI.on=0;FI.bl=0;SND.flame(0);if(RC.im)RC.im.visible=false;if(GI.im)GI.im.visible=false;vxQn=0}
 
 /* ================= RICERCA: mirino, salva, missili ================= */
 const RC={n:0,e:[],k:[],t:[],h:[],im:null,sd:1};

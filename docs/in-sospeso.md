@@ -24,7 +24,7 @@
 
 ## Dettagli da definire per le regole approvate
 
-- [Colpi del rover](armi.md#modelli-e-colpi-del-rover) · dopo la 8.5.0 restano da rifare Gatling, Aculei, Ricerca e Onda sonica, due alla volta con i bivi, poi l'aspetto di Gelo e Ruggine sui colpi, quindi controllare le 116 combinazioni. Boss, casse e guardiani muoiono ancora come prima: decidere se estendere il retino.
+- [Colpi del rover](armi.md#modelli-e-colpi-del-rover) · dopo la 8.7.0 restano da rifare Ricerca e Onda sonica con i bivi, poi l'aspetto di Gelo e Ruggine sui colpi, quindi controllare le 116 combinazioni. Boss, casse e guardiani muoiono ancora come prima: decidere se estendere il retino.
 - [Ricompense](roguelite.md#ricompense) · quali premi importanti offriranno due oggetti.
 - [Patto oscuro](roguelite.md#patto-oscuro-e-santuario) · costo di ciascun oggetto nella fascia approvata.
 
