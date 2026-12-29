@@ -1,4 +1,4 @@
-/* Rover Assault · audio (8.1.1). Specifica e direzione: docs/audio.md. Musica ed effetti stanno in suoni/*.mp3, generati da tools/audio.
+/* Rover Assault · audio (8.3.0). Specifica e direzione: docs/audio.md. Musica ed effetti stanno in suoni/*.mp3, generati da tools/audio.
    Qui c'e' solo la regia: chi suona, quando, quanto forte. Nessun suono viene calcolato durante la corsa.
    - ogni file e' una fila di piccoli mp3; SU dice dove comincia ognuno. Gli effetti si decodificano in anticipo, la musica un segmento alla volta (la memoria resta costante).
    - la musica ha due gruppi suonati insieme: A sempre, B quando si combatte.
@@ -136,7 +136,7 @@ const E={
  idle(t,x,z){if(String(t).lastIndexOf('boss',0)===0||String(t).lastIndexOf('mini',0)===0)return;if(Math.random()<.55)Z('v'+pp()+(GR[t]?'_g':'_p'),.9,x,z*.7,0,.35)},warp(x,z){Z('comparsa',1,x,(z||-20)*.5,0,.09)},eshot(x,z){Z('sparoN',1,x,z*.6,0,.07)},shell(x,z){Z('mortaio',1,x,z*.6,0,.07)},
  es(id,x,z){const n=ES[id];if(!n)return;const h=id.charCodeAt(0)===104&&id[1]==='_';(h?U:Z)(n,h?.9:1,x,(z||0)*.55,0,id==='lock'?.3:.06);if(id==='lock')duck(.15,.3,.4)},
  bx(id,x,z){const n=BX[id];if(n)Z(n,1,x,(z||0)*.5,0,.08)},
- danger(x){U('avviso',1,x,0,0,.45);duck(.35,.3,.45)},fall(x){Z('cade',.8,x,-6,0,.12)},whizz(x,b){Z(b?'sibiloG':'sibilo',1,x,0,0,.08)},whoosh(x,t){Z(t==='sciame'?'passaggio':'passaggioG',t==='sciame'?1:.85,x,0,0,.12)},
+ fall(x){Z('cade',.8,x,-6,0,.12)},whizz(x,b){Z(b?'sibiloG':'sibilo',1,x,0,0,.08)},whoosh(x,t){Z(t==='sciame'?'passaggio':'passaggioG',t==='sciame'?1:.85,x,0,0,.12)},
  hurt(f){U(f?'maleF':'male',1);duck(f?.6:.4,f?.6:.35,.6)},heartbeat(){U('cuore',1);duck(.15,.3,.35)},alarm(){U('allarme',.8)},shield(){U('para',1,0,0,0,.06);duck(.25,.2,.4)},shieldUp(){Z('scudoSu',1,0,0,0,.2)},wardUp(){Z('veloSu',1,0,0,0,.2)},feed(){Z('vita',1,0,0,0,.25)},
  lastStand(){U('nonAncora',1);duck(.9,1.6,.8)},die(){U('muori',1);if(ready)nastro()},hop(){Z('salta',1,0,0,0,.1)},land(x,z){Z('atterra',x==null?1:.8,x,(z||0)*.5,0,.08)},tread(){Z('cingoli',.8,0,0,0,.1)},servo(){Z('servo',1,0,0,0,.09)},
  st(m){U(ST[m]||'blocco',1,0,0,0,.3);duck(.3,.35,.3)},
@@ -149,7 +149,6 @@ const E={
   if(id==='bossClear'){SC.hold=1;U('b_vinto',1);return}if(id.lastIndexOf('column',0)===0){Z('cade'+id[6],1,x,0,0,.08);return}
   if(id==='wfGrind'){Z('wfGrind',.25+.9*(v||.5),(x||0)*4,0,.85+.3*(v||.5),.07);return}if(id==='wfThud'){U('wfThud',.5+.6*(v||1),(x||0)*4,0,0,.08);return}
   if(id==='niShard'||id==='vrDrum'||id==='vsEye'){I(id,1,1,v);return}if(id==='vsBeat'){U('vsBeat',.4+.7*(v||.5),0,0,1+.12*(v||0));return}if(id==='dsBeat'){U('dsBeat',.7+.1*(v||0));return}
-  if(id==='vsType'){tipo(v);return}
   const m=AR[id];if(m){U(m[0],m[1],(x||0)*.6,0,0,.08);if(m[2])duck(m[2],m[3],id==='warn'||id==='bossCharge'?.45:0)}else if(FX[id])U(id,1,cl(x||0,-1.3,1.3)*3,0,0,FX[id].z?.6:.05)},
  rg(id,x,z){if(id==='soul'){Z('anima',1,x||0,0,tono(74,true),.045);return}if(id==='note'){Z('rg_note',1,0,0,Math.pow(2,[0,2,4,7,9,12][cl((x||1)-1,0,5)]/12));return}const n='rg_'+id;if(!FX[n])return;const b=id==='take'||id==='bless'||id==='pact'||id==='bell';(b?U:Z)(n,1,typeof x==='number'&&id!=='note'?x:0,(z||0)*.5,0,.07);if(b)duck(.4,.9)},
  film(id,o){const n=id==='cade'?'cade':id==='ramo'?'ramo':'f_'+id;const s=FX[n]&&(id==='cade'?Z(n,(o&&o.v||.8)*.8,o&&o.x,-4,0,.12):U(n,o&&o.v||1,o&&o.x||0,0,0,.1));if(o&&o.tag)(TG[o.tag]=TG[o.tag]||[]).push(s);if(id==='fly1'){if(SU.m.volo&&prefs.mv>0){MU.want='volo';suona('volo',.2,.05)}}},
@@ -161,7 +160,6 @@ const E={
  ax(id,x,z){Z('gelS',.9,x,(z||0)*.5,0,.06)}};
 const TG={};
 /* testo dell'ingresso di Numen: una lamella ogni poche lettere */
-function tipo(o){const d=o&&o.d;if(!d)return;const n=Array.isArray(d)?d.length:0;for(let i=0;i<n;i+=2)play('vsType',1,0,0,1,N.pSu,d[i],0,i>>1)}
 const ev=(k,f)=>function(){note(k,arguments);if(!ready)return;try{now=cx.currentTime;f.apply(null,arguments)}catch(e){W.__sndErr=k+': '+(e&&e.message)}};
 let last=0;
 const S={

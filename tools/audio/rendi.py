@@ -2,7 +2,7 @@
 import sys,importlib,time
 from fx import *
 import fx
-for m in('sfx_a','sfx_b','sfx_c','sfx_d'):
+for m in('sfx_a','sfx_b','sfx_c','sfx_d','sfx_s'):
     if os.path.exists(m+'.py'):importlib.import_module(m)
 os.makedirs('fxout',exist_ok=True)
 def rendi(nm):
@@ -12,7 +12,7 @@ def rendi(nm):
     return o
 def corr(nm,g):
     """i momenti grandi stanno 6-7 dB sopra la musica, non 10"""
-    S={'avviso':2,'b_avviso':2,'male':3,'cuore':5,'para':3,'es_mira':3,'allarme':4,'b_carica':2,'fulmine':-3,'fulmineS':-2.5,'ventaglio':-2,'perforante':-1.5,'sonico':-1,'gelS':-1,'f_fly1':-6,'f_fly2':-4,'f_fly3':-5,'r_ign':-4,'r_boost':-5}
+    S={'b_avviso':-2,'male':0,'maleF':-5,'cuore':5,'para':0,'es_mira':-1,'allarme':4,'b_carica':4.5,'fulmine':-3,'fulmineS':-2.5,'ventaglio':-2,'perforante':-1.5,'sonico':-1,'gelS':-1,'f_fly1':-6,'f_fly2':-4,'f_fly3':-5,'r_ign':-4,'r_boost':-5}
     if nm in S:return S[nm]
     if nm[:3]=='amb' or re.match(r'[ve]\d_',nm):return 0
     if nm[:7]=='b_morte':return -6.5
@@ -28,4 +28,4 @@ if __name__=='__main__':
         try:o=rendi(nm)
         except Exception as e:print('ERR',nm,repr(e)[:160]);continue
         t+=sum(len(x)/SR for x in o);print(f"{nm:12s} x{len(o)} {len(o[0])/SR:.2f}s picco {np.abs(o[0]).max():.2f} liv {livello(o[0]):.0f} {bands(o[0])}")
-    print('totale',round(t,1),'s');json.dump({k:{a:b for a,b in v.items() if a!='fn'} for k,v in G.items()},open('fxout/indice.json','w'));savetune()
+    print('totale',round(t,1),'s');json.dump({k:{a:b for a,b in v.items() if a!='fn'} for k,v in G.items()},open('fxout/indice.json','w'))

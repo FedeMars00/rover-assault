@@ -1,7 +1,6 @@
 """I cinque boss: ingressi, mosse, morte. Ogni boss ha una materia e un modo di dire il richiamo a dieci note."""
 from sfx_c import *
 from fx import _sos_lp
-SB=SI+'Brake Drum/';SY=SI+'Suspended Cymbal 1/susCymb1_'
 def coro(k,ms,d,v=.8,g=1.4,**kw):return sum(mono(ins(k).note(m,d,v,**kw))*g for m in ms)
 def B(p,nome,n,lv,f,st_=False):s(nome,n,p,lv,st_)(f)
 C=lambda *a,**k:B('c',*a,**k)
@@ -41,7 +40,7 @@ B('p0','wfVent',1,-17,lambda i:aria_(.7,1500,400,1,[(0,0),(.04,1),(.7,0)],1))
 B('p0','wfSaw',1,-13,lambda i:tut((schegge(pietra,16,.7,.4,1.,.6,.7),0,.9),(aria_(.8,400,1800,1.2,[(0,0),(.7,1),(.8,0)],1),0,.8),(rit(tuba('a0',5,.8),[(0,.2),(.7,1),(.8,0)]),0,.4)))
 # ================= CANDORE: vetro, organo, luce che acceca. nessun animale
 def canto1(ms,d,k='coroA'):return tut((coro(k,ms,d,.9),0,.9),*[(rit(nota('org',m,d,.8)[:L(d+.2)],[(0,0),(.05,1),(d,1),(d+.2,0)]),0,.35) for m in ms],(nota('cali',ms[-1]+12,d,.8),0,.35))
-B('p1','b_ruggito1',2,-9,lambda i:ecoS(tut((canto1((59,60,64,71+i),1.6),0,1),(camp(SY+'bow_20.wav',0,1.6,-3-i),0,.4),(schegge(vetro,18,.7,.4,1.3),0,.5),(nota('camp',64,1.5,.95),0,.4)),'chiesa',.35,3.4),True)
+B('p1','b_ruggito1',2,-9,lambda i:ecoS(tut((canto1((59,60,64,71+i),1.6),0,1),(stride(540-20*i,660,1.6,.5,2400),0,.4),(schegge(vetro,18,.7,.4,1.3),0,.5),(nota('camp',64,1.5,.95),0,.4)),'chiesa',.35,3.4),True)
 B('p1','b_urlo1',2,-12,lambda i:tut((canto1((64+i,65+i,71+i),.7),0,.9),(schegge(vetro,8,.3,.6,1.4),0,.5)))
 B('p1','b_nasce1',1,-12,lambda i:G['b_ruggito1']['fn'](0).mean(1))
 B('p1','b_colpo1',3,-12,lambda i:tut((schegge(vetro,16,.4,.35,1.2),0,1),(botto(.4,170,55,2,.9,.3),0,.8),(nota('camp',[64,67,71][i],.6,.9),0,.35)))
@@ -74,7 +73,7 @@ B('p2','vrBow',1,-17,lambda i:tut((aria_(.6,900,300,1.2),0,.8),(legno(.5,.3),.2,
 B('p2','vrScream',1,-9,lambda i:ecoS(tut((gola([420,900,1100,700],0,1.2,'a',1.15,.6,(12,.06)),0,.9),(ruggito2(1.3,2),0,.7),(aria_(1.2,1800,500,.9),0,.7)),'grotta',.25,2.4),True)
 # ================= DERIVA: lamiera, vuoto, un grido lontano
 def ruggito3(d,k=0):
-    x=camp(SB+'BrakeDrum1_Bowed_rr2_Mid.wav',.2,None,-14+k)[:L(d)];fl=camp(SIR+'005.wav',0,None,-17+k)[:L(d)];g_=gola([170,250,210,120],0,d,'u',.75,.35,(4,.05),breath=.6);n=min(len(x),len(g_));x=x[:n]
+    x=stride(150*2**(k/12),118*2**(k/12),d);fl=sw(260*2**(k/12),420*2**(k/12),d,1.,'tri');g_=gola([170,250,210,120],0,d,'u',.75,.35,(4,.05),breath=.6);n=min(len(x),len(g_));x=x[:n]
     y=tut((x*env(n,[(0,0),(.1,1),(d*.7,.8),(n/SR,0)]),0,.8),(rit(fl,[(0,0),(.2,1),(d*.7,.7),(d,0)]),0,.45),(g_,0,.9));return drive(y,1.5)
 B('p3','b_ruggito3',2,-9,lambda i:ecoS(tut((ruggito3(1.8,-2*i),0,1),(botto(1.,100,34,2,.9,.6),0,.6),(coro('voce',(53,54),1.5,.9),.1,.8)),'metallo',.5,3.4),True)
 B('p3','b_urlo3',2,-12,lambda i:eco(ruggito3(.9,4+i),'metallo',.35,1.6))
@@ -83,7 +82,7 @@ B('p3','b_colpo3',3,-12,lambda i:tut((botto(.55,130,42,2.2,1,.8),0,1),(ferro(.35
 B('p3','b_morte3',1,-9,lambda i:ecoS(tut((ruggito3(2.6,-5),0,.9),*[(ferro(R(.25,.6),.6),.4+.33*j,.5) for j in range(9)],(rit(coro('voce',(53,60),3.2,.9),[(0,1),(3.6,0)]),.4,1.),(sw(330,55,3.,.8)*env(L(3.),[(0,0),(.2,1),(3.,0)]),.5,.35),*[(nota('pno',m,.8,.7),.4+.36*j,.35) for j,m in enumerate((60,61,60,65,64,60,55,56,58,52))]),'chiesa',.4,6.),True)
 B('p3','dsBeat',4,-13,lambda i:tut((lp(pc('gc',.95,-2+i,.8),300),0,1),(sw(80,40,.3,.6)*expd(L(.3),.3),0,.8),(lp(pc('gc',.7,0+i,.5),300),.2,.6),(bp(pc('tomBm',.7,0,.3),150,600),0,.5)))
 B('p3','dsBoil',1,-15,lambda i:tut((lp(bp(noise(L(2.6),1.8),50,400)*3,500)*env(L(2.6),[(0,0),(1.,1),(2.6,0)]),0,.8),*[(bolla(R(70,260),R(.12,.25),1.5),R(0,2.2),.6) for _ in range(16)],(rit(coro('coroU',(41,42),2.2,.7),[(0,0),(1.5,1),(2.6,0)]),0,.8)))
-B('p3','dsPull',3,-13,lambda i:tut((rov(aria_(1.1,300,1800,1.1,[(0,0),(.9,1),(1.1,0)],.8)),0,1.),(rit(camp(SB+'BrakeDrum2_Bowed_rr1_Mid.wav',.1,None,-16+2*i)[:L(1.3)],[(0,0),(1.1,1),(1.3,0)]),0,.5),(rov(schegge(ferro,8,.9,.4,1.)),0,.4)))
+B('p3','dsPull',3,-13,lambda i:tut((rov(aria_(1.1,300,1800,1.1,[(0,0),(.9,1),(1.1,0)],.8)),0,1.),(rit(stride(120+20*i,210+20*i,1.3),[(0,0),(1.1,1),(1.3,0)]),0,.5),(rov(schegge(ferro,8,.9,.4,1.)),0,.4)))
 B('p3','dsEye',3,-17,lambda i:tut((scarica(.12,1.3,3),0,.5),(nota('vib',65+[0,1,7][i],.3,.8)[:L(.5)],0,.6),(pc('clav',.6,-3,.03),0,.4)))
 B('p3','dsSnap',1,-12,lambda i:tut((ferro(.4,.7),0,.8),(pc('inc2',.9,-7,.5),0,.35),(aria_(.4,600,2600,1.3),0,.6)))
 B('p3','dsScream',1,-8,lambda i:ecoS(tut((ruggito3(1.6,3),0,1),(gola([600,1200,1500,900],0,1.3,'a',1.05,.45,(9,.05),breath=.6),0,.6),(coro('voce',(65,66),1.2,.95),0,.7)),'metallo',.5,3.4),True)
@@ -109,8 +108,6 @@ B('p4','vsEye',12,-19,lambda i:tut((nota('car',[69,70,69,74,73,69,64,65,67,61,64
 B('p4','vsOpen',1,-11,lambda i:ecoS(tut((voceN((57,61,62,66),1.5),0,1),(carne(.6,.35),0,.7),(aria_(.6,300,1500,1),0,.6)),'chiesa',.4,3.4),True)
 B('p4','vsGaze',1,-15,lambda i:tut((rit(nota('vniT',74,1.7,.8),[(0,.1),(1.7,1),(1.9,0)]),0,.6),(rit(nota('vniT',75,1.7,.8),[(0,.1),(1.7,1),(1.9,0)]),0,.6),(rit(nota('vlcT',38,1.7,.8),[(0,.2),(1.7,1),(1.9,0)]),0,.6)))
 B('p4','vsName',1,-9,lambda i:ecoS(tut((nota('timp',50,1.4,1),0,.7),(nota('camp',50,2.,1),0,.6),(nota('org',50,1.6,.9),0,.35),(nota('org',57,1.6,.9),0,.3),(nota('org',62,1.6,.9),0,.3),(coro('coroA',(50,57,62,65,69),1.8,.9),0,1.)),'chiesa',.35,4.),True)
-B('p4','vsType',3,-30,lambda i:tut((nota('car',74+[0,3,7][i],.06,.4)[:L(.12)],0,.5),(pc('legn',.3,-6,.02),0,.3)))
-B('p4','vsNext',1,-20,lambda i:tut((nota('car',69,.3,.6),0,.5),(aria_(.2,800,1800,1.6),0,.4)))
 B('p4','vsLull',1,-14,lambda i:ecoS(tut(*[(nota('car',m,.6,.7),t,.6) for m,t in((81,0),(82,.27),(81,.36),(86,.54),(85,.72))],(coro('coroU',(62,69),1.2,.7),0,.8)),'chiesa',.35,2.8),True)
 B('p4','vsClap',2,-10,lambda i:tut((botto(.6,150,42,2.4,1,.6),0,1),(pietra(.3,.5),0,.8),(nota('camp',50+i,.6,1),0,.4)))
 B('p4','vsStars',1,-12,lambda i:ecoS(tut((scala('glk',(74,77,81,82,86,89,93,98),.05,.4,.85),0,1),(scarica(.4,.9,5),.1,.5),(coro('coroA',(69,70),.7,.8),0,.5)),'chiesa',.3,2.4),True)

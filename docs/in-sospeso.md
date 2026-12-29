@@ -2,7 +2,8 @@
 
 ## Prove con il giocatore
 
-- **Ascolto.** Giudicare i brani senza melodia (8.1.1), in cuffia e dall'altoparlante, e in partita gli spari continui e i suoni che stancano. Le misure coprono solo livelli, tempi e chiarezza dei segnali.
+- **Ascolto.** Giudicare i suoni elettronici della 8.3.0, in cuffia e dall'altoparlante: brani di tutti i pianeti (all'ascolto è stato provato solo Robigo), spari continui, versi dei nemici, suoni che stancano. Le misure coprono solo livelli, tempi e chiarezza dei segnali.
+- **Ingresso di Numen.** Senza frasi i primi dieci secondi sono quasi bui (`VSQ.full`, 19,2 s). Decidere se accorciarli.
 - **Telefono reale.** Provare l'audio su iPhone: primo tocco, telefonata e Siri, blocco schermo, scatti, batteria con e senza suono. Misurare fluidità, calore e caricamento dei bordi. Provare ingresso, arena e morte di Numen. Verificare i colpi a retino della 8.2.0 (leggibilità, dimensione del dardo, fluidità) e il doppio tocco di Boreale con un pollice. Mancano dati confermati per la versione attuale.
 - **Corsa.** Valutare la difficoltà dei pianeti successivi al primo, la protezione di mezzo secondo e la cura completa a ogni cambio di pianeta. I risultati del bot vanno tenuti separati dall'esperienza su telefono.
 - **Base.** Verificare accesso da GIOCA, pesi del completamento e mensole dei trofei.

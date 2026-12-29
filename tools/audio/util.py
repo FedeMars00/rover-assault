@@ -92,7 +92,7 @@ def esci(S,tail=3.,A=None,B=None,lv=-17.,out='/home/claude/aud/out',eq=True):
     for n in R:
         for q in R[n]:sf.write(f'{out}/{S.name}__{n}__{q}.wav',R[n][q],SR,subtype='FLOAT')
     wav(f'{out}/{S.name}_AB.wav',join(R,S));wav(f'{out}/{S.name}_A.wav',join(R,S,('A',)))
-    savetune();return R
+    return R
 def rapporto(S,R):
     x=join(R,S);a=join(R,S,('A',));print(f"{S.name}: {len(x)/SR:.0f}s  A+B {lufs(x):.1f} LUFS picco {np.abs(x).max():.2f}  solo A {lufs(a):.1f}");print('   bande A+B',bands(x));print('   bande A  ',bands(a))
     for n in R:print('   ',n,{q:round(lufs(R[n][q]),1) for q in R[n]})

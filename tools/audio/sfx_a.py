@@ -203,8 +203,6 @@ def _(i):return tut((botto(.6+.05*i,[150,170,135,160,145][i],45,2.,.9,.9),0,1),(
 @s('boomG',4,lv=-10)
 def _(i):return tut((botto(1.4,[130,115,140,122][i],34,2.8,1.1,1.),0,1),(pc('tomBm',1,-4+i,1.),0,.5),(schegge(pietra,14,.9,.5,1.2),.07,.4),(granelli(1.1,110,500,3500,.006),.1,.5))
 # ================= NEMICI (comuni)
-@s('avviso',2,lv=-14)# pericolo vicino: deve bucare la mischia
-def _(i):return tut((nota('vlnS',74,.1,.95),0,.8),(nota('vlnS',75,.1,.95),0,.8),(pc('clav',.9,-3,.05),0,.4),(nota('trbM',62+i,.12,.9)[:L(.16)],0,.5))
 @s('comparsa',4,lv=-23)
 def _(i):return tut((rov(rit(aria_(.28,700+100*i,2600,2.2),[(0,1),(.28,.6)])),0,.8),(pc('dar2',.5,-4+i,.1),.24,.5),(nota('danT',50+i,.2,.5)[:L(.25)],.2,.3))
 @s('cade',2,lv=-19)

@@ -13,7 +13,7 @@ Al nuovo ingresso su un pianeta completato `ptNew` imposta `run.asc`. `impCyc()`
 
 ## Ingressi e attacchi
 
-Ogni boss ha un ingresso cinematografico proprio. Gli ingressi del primo boss della corsa e dei boss ascesi non si possono saltare (`bsNoSkip()`). Nei gestori `wfTap`, `niTap`, `vrTap` e `dsTap` il tocco può abbreviare solo una sequenza breve se `run.boss > 0` e il pianeta non è asceso. `frGo` azzera il contatore al cambio pianeta. Per Numen `vsTap` gestisce le frasi.
+Ogni boss ha un ingresso cinematografico proprio. Gli ingressi del primo boss della corsa e dei boss ascesi non si possono saltare (`bsNoSkip()`). Nei gestori `wfTap`, `niTap`, `vrTap` e `dsTap` il tocco può abbreviare solo una sequenza breve se `run.boss > 0` e il pianeta non è asceso. `frGo` azzera il contatore al cambio pianeta. **Nessun testo narrativo quando compare un boss (deciso, 29 dicembre 2026):** le frasi che raccontavano l'arrivo di Numen («Quasi ti annusa» e simili) e la frase sotto il nome sono state tolte. Restano nome e sottotitolo. L'ingresso di Numen scorre da solo, senza tocchi. I testi del [finale](storia.md#finale) non cambiano.
 
 Le mosse devono essere animate e il danno deve corrispondere a ciò che si vede. `src/src_sign.js` contiene le firme e il tetto morbido al danno. Per gli eventi sonori di ingresso, attacco e morte vedere [Audio](audio.md).
 

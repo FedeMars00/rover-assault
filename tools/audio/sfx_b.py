@@ -1,10 +1,8 @@
 """Nemici, colpi nemici, ambienti dei cinque pianeti."""
 from sfx_a import *
 from fx import _sos_lp
-WT=K+'war-tuba/Samples/';DG=V+'Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_';SIR=V+'Aerophones/Free Aerophones/Siren/Main_SirenWhistle-';FX_=V+'Chordophones/Zithers/Dan Tranh/FX/';SU=SI+'Suspended Cymbal 1/susCymb1_'
-def tuba(n='a0',semi=0,d=1.,k='sus'):
-    f=glob.glob(WT+f'{n}_{k}_dyn.wav')or sorted(glob.glob(WT+f'{n}_{k}_*dyn.wav'));return camp(f[0],0,d*2**(max(0,semi)/12)+.05,semi)[:L(d)]
-def didge(k='Bark1_Main_rr3',semi=0,d=1.):return camp(DG+k+'.wav',0,None,semi)[:L(d)]
+def tuba(n='a0',semi=0,d=1.,k='sus'):return ringhio({'a0':33,'bb0':34}[n]+semi,d,4.)*.8
+def didge(k='Bark1_Main_rr3',semi=0,d=1.):return ringhio(38+semi,d,7. if 'Phrase' in k else 3.5/d)*.8
 # ---- ROBIGO: insetti e pietra. secchi, ticchettanti
 @s('v0_p',4,'p0',-25)
 def _(i):return tut(*[(pc('guiS',.5,4+i*2+R(-1,1),.03),j*.045,.5) for j in range(3+i%2)],(gola(900+80*i,600,.16,'e',1.5,.9,sub=0),0,.12))
@@ -18,11 +16,11 @@ def _(i):return tut((botto(.35,150,55,1.7,.8,.6),0,.8),(schegge(pietra,12,.45,.4
 @s('v1_p',4,'p1',-26)
 def _(i):return tut((nota('glk',[84,87,90,85][i],.12,.4)[:L(.2)],0,.4),(nota('glk',[85,88,91,86][i],.12,.4)[:L(.2)],.05,.35),(granelli(.15,90,3500,11000,.002),0,.3))
 @s('v1_g',3,'p1',-21)
-def _(i):return tut((camp(SU+'bow_%d.wav'%[13,17,7][i],0,.7,-7+3*i),0,.35),(granelli(.5,60,1800,8000,.004),0,.5),(gola([120,150,100],0,.5,'u',.8,.5),0,.3))
+def _(i):return tut((stride([620,700,560][i],[760,540,690][i],.7,.6,2600),0,.35),(granelli(.5,60,1800,8000,.004),0,.5),(gola([120,150,100],0,.5,'u',.8,.5),0,.3))
 @s('e1_p',5,'p1',-19)
 def _(i):return tut((schegge(vetro,7,.18,.6,1.5),0,.8),(pietra(1.6,.08),0,.6),(nota('glk',[86,90,93,88,91][i],.1,.5)[:L(.2)],0,.12))
 @s('e1_g',3,'p1',-15)
-def _(i):return tut((botto(.3,170,65,1.5,.6,.4),0,.7),(schegge(vetro,18,.5,.35,1.2),0,.9),(schegge(pietra,6,.3,.8,1.4),0,.6),(camp(SU+'hit_bell_mf1.wav',0,.5,-9-i),0,.12))
+def _(i):return tut((botto(.3,170,65,1.5,.6,.4),0,.7),(schegge(vetro,18,.5,.35,1.2),0,.9),(schegge(pietra,6,.3,.8,1.4),0,.6),(met(.4,.35,.8,.3),0,.12))
 # ---- PERSONA: legno vuoto, vocine da maschera
 @s('v2_p',5,'p2',-23)
 def _(i):f=[(520,760),(700,480),(430,620),(820,560),(600,900)][i];return tut((gola(f[0],f[1],.14,['a','o','e','u','a'][i],1.35,.25,(18,.04),sub=0),0,.7),(gola(f[1],f[0]*.8,.12,['o','a','a','o','e'][i],1.35,.25,sub=0),.15,.6),(pc('legn',.4,-3+i,.04),0,.4))

@@ -2,20 +2,24 @@
 
 ## Stato
 
-Rifatti da zero nella 8.0.0 (29 dicembre 2026) e **approvati da Federico** all'ascolto. Nella 8.1.0, su sua richiesta, tutti i brani tranne quelli di Zarko hanno perso la melodia principale. Il resto è rimasto com'era. Claude non sente, ha soltanto misurato ([questioni aperte](in-sospeso.md)).
+Dalla 8.3.0 (29 dicembre 2026) musica ed effetti sono tutti **elettronici, da sintetizzatore**. Federico ha scelto questa direzione all'ascolto fra tre (8 bit, sintetizzatori, elettronica dura), su un brano e sui suoni principali. Le partiture sono quelle approvate nella 8.0.0, senza melodia principale dalla 8.1.0. Claude non sente, ha soltanto misurato ([questioni aperte](in-sospeso.md)).
 
-Riferimenti scelti dall'utente: *The Binding of Isaac* e *Hollow Knight*, per atmosfera, cura e identità. Non copiare temi, melodie o campioni. Il vecchio audio (prima della 7.12.0) è stato bocciato: non recuperarlo.
+Riferimenti scelti dall'utente per atmosfera, cura e identità: *The Binding of Isaac* e *Hollow Knight*. Non copiare temi, melodie o campioni. Il vecchio audio (prima della 7.12.0) è stato bocciato: non recuperarlo.
 
 ## Direzione
 
-**Un giocattolo rotto davanti a un'orchestra da camera, con batteria e chitarre quando si combatte.** Strumenti veri registrati: carillon, kalimba, pianoforte verticale, clavicembalo, organo, archi, ottoni, armonica, marimba, tamburi arrugginiti, chitarre distorte e un coro di voci sintetiche.
+**Nessuno strumento vero (deciso).** Niente violini, campane, pianoforte, coro, chitarre o altre registrazioni. Tutto è calcolato: laser pieni, bassi rotondi, impulsi, rumore filtrato, batteria elettronica.
 
-**Niente melodia in primo piano (deciso).** I brani vivono di ritmo, basso, disegni ripetuti, armonie e controcanti lenti. Nessuno strumento canta un tema, né da solo né raddoppiato, in canone o a frammenti. Fanno eccezione `zarko` e `casino`, che tengono le loro melodie. Non aggiungere melodie agli altri brani.
+**Nessun avviso di pericolo (deciso).** Il suono che partiva quando un nemico stava per colpire il rover è stato tolto. Resta l'anello rosso a terra. Danni, cuore a poca vita, parata, mirino e attacchi dei boss conservano il loro suono.
 
-- Restano gli ostinati che danno il carattere: il morso di Fameterna, l'organo di Candore, la marimba di Persona, il riff di Deriva, l'arpa di Augura.
-- La vecchia melodia, «Il Richiamo», era un tema di undici note. Resta scritta nelle partiture ma non entra nel gioco: `Track.m` e `mel=1` segnano le parti escluse. Se ne sentono ancora le note in pochi effetti rimasti invariati, come le undici navicelle dell'inizio.
+**Niente melodia in primo piano (deciso).** I brani vivono di ritmo, basso, disegni ripetuti, armonie e controcanti lenti. Nessuna parte canta un tema, né da sola né raddoppiata, in canone o a frammenti. Fanno eccezione `zarko` e `casino`, che tengono le loro melodie. Non aggiungere melodie agli altri brani.
+
+- Restano gli ostinati che danno il carattere: il morso di Fameterna, gli accordi di Candore, gli impulsi di Persona, il riff di Deriva, gli arpeggi di Augura.
+- La vecchia melodia, «Il Richiamo», era un tema di undici note. Resta scritta nelle partiture ma non entra nel gioco: `Track.m` e `mel=1` segnano le parti escluse. Se ne sentono ancora le note in pochi effetti, come le undici navicelle dell'inizio.
 - Le note che accompagnano le morti dei nemici e le anime raccolte stanno nella scala del brano in corso.
-- La base e il finale partono subito dal pianoforte (deciso, 8.1.1). Le due aperture, quasi vuote senza melodia, restano nelle partiture ma non entrano nel gioco: `salta` in `musica.json`.
+- La base e il finale partono subito dal primo disegno (deciso, 8.1.1). Le due aperture, quasi vuote senza melodia, restano nelle partiture ma non entrano nel gioco: `salta` in `musica.json`.
+- Ogni luogo ha un timbro proprio (`MONDI` in `banco.py`): Robigo ruvido, Manes vitreo, Persona gorgogliante, Favilla scuro e stonato, Augura liquido, Zarko da console da fiera. Il boss prende il timbro del pianeta, un po' più marcato.
+- Le partiture chiamano ancora le parti col vecchio nome (`vni`, `pno`, `car`): `FAM` in `banco.py` dice quale sintetizzatore le suona.
 
 | Brano (`id`) | Dove | Tonalità e passo |
 |---|---|---|
@@ -31,10 +35,10 @@ Riferimenti scelti dall'utente: *The Binding of Isaac* e *Hollow Knight*, per at
 
 ### Musica ed effetti insieme
 
-- Ogni brano ha due gruppi suonati insieme: A sempre, B (batteria, chitarre, controcanti) che entra quando si combatte.
-- I segnali che salvano la vita (`danger`, `hurt`, preavvisi, mirino, cuore, parata) hanno un canale proprio. Abbassano musica e armi per una frazione di secondo.
+- Ogni brano ha due gruppi suonati insieme: A sempre, B (batteria, bassi distorti, controcanti) che entra quando si combatte.
+- I segnali che salvano la vita (`hurt`, preavvisi dei boss, mirino, cuore, parata) hanno un canale proprio. Abbassano musica e armi per una frazione di secondo.
 - In pausa, al bivio, durante l'evoluzione e con poca vita la musica si ovatta. Alla morte rallenta come un nastro che si ferma.
-- Ogni pianeta ha materia propria: pietra, ghiaccio, legno, basalto e carne per colpi, versi e morti. Ogni arma, bivio, boss e oggetto ha il suo suono.
+- Ogni pianeta ha impulsi propri per colpi, versi e morti, diversi per pietra, ghiaccio, legno, basalto e carne. Ogni arma, bivio, boss e oggetto ha il suo suono.
 
 ## Come funziona
 
@@ -50,30 +54,30 @@ Nulla viene calcolato durante la corsa. Musica ed effetti si preparano prima in 
 
 | Pacchetto | MB | Quando si scarica |
 |---|---|---|
-| `comune` | 2,75 | primo tocco |
-| `base` | 0,97 | primo tocco |
-| `robigo` | 3,62 | strada di Robigo |
-| `manes` | 3,77 | boss di Robigo |
-| `persona` | 3,28 | boss di Manes |
-| `favilla` | 4,26 | boss di Persona |
-| `augura` | 3,81 | boss di Favilla |
-| `luoghi` | 1,19 | sei secondi di strada |
+| `comune` | 2,36 | primo tocco |
+| `base` | 1,02 | primo tocco |
+| `robigo` | 4,02 | strada di Robigo |
+| `manes` | 3,94 | boss di Robigo |
+| `persona` | 3,49 | boss di Manes |
+| `favilla` | 4,65 | boss di Persona |
+| `augura` | 3,78 | boss di Favilla |
+| `luoghi` | 1,25 | sei secondi di strada |
 | `zarko` | 1,20 | sei secondi di strada |
-| `storia` | 1,21 | inizio e finale |
-| **totale** | **26,1** | |
+| `storia` | 1,24 | inizio e finale |
+| **totale** | **26,9** | |
 
-La prima partita scarica circa 7,5 MB (comune, base, Robigo), più 2,3 MB di luoghi e Zarko dopo sei secondi di strada. Ogni altro pianeta si scarica durante il boss precedente. Prima della 8.0.0 l'audio non pesava nulla. Sul sito il service worker tiene i suoni in una cache separata ([GitHub Pages](pubblicazione-web.md#cache)): senza rete suona ciò che è già stato scaricato, un pianeta mai visitato resta muto. Nell'app iPhone è tutto a bordo.
+La prima partita scarica circa 7,5 MB (comune, base, Robigo), più 2,5 MB di luoghi e Zarko dopo sei secondi di strada. Ogni altro pianeta si scarica durante il boss precedente. Prima della 8.0.0 l'audio non pesava nulla. Sul sito il service worker tiene i suoni in una cache separata ([GitHub Pages](pubblicazione-web.md#cache)): senza rete suona ciò che è già stato scaricato, un pianeta mai visitato resta muto. Nell'app iPhone è tutto a bordo.
 
 ## Licenze
 
-Composizioni, voci sintetiche ed effetti sono originali. I campioni degli strumenti sono tutti **CC0 1.0** (pubblico dominio, vendita permessa, nessuna citazione dovuta). Prove, indirizzi e versioni esatte in [suoni/LICENZE.txt](../suoni/LICENZE.txt). Non aggiungere campioni senza scriverne lì la licenza.
+Composizioni, sintetizzatori ed effetti sono originali. Nessun campione di terzi: [suoni/LICENZE.txt](../suoni/LICENZE.txt). Non aggiungere registrazioni.
 
 ## Rifare o modificare
 
 I sorgenti sono in `tools/audio/`. **Non modificare a mano `audio.js` né i file in `suoni/`:** la regia sta in `audio.src.js`.
 
-1. `bash tools/audio/prepara.sh` prepara `/home/claude/aud` e scarica i campioni (circa 3 GB) da GitHub alle versioni fissate.
-2. Brani: `m_*.py` (strade e luoghi) e `b_*.py` (boss). Effetti: `sfx_a.py` armi, rover, corsa e menu; `sfx_b.py` nemici e ambienti; `sfx_c.py` oggetti, luoghi, Zarko e storia; `sfx_d.py` boss. Strumenti: `orch.py`. Livelli: `rendi.py` (`corr`) e `volumi.json`.
+1. `bash tools/audio/prepara.sh` prepara `/home/claude/aud`. Non scarica nulla.
+2. Brani: `m_*.py` (strade e luoghi) e `b_*.py` (boss). Effetti: `sfx_a.py` armi, rover, corsa e menu; `sfx_b.py` nemici e ambienti; `sfx_c.py` oggetti, luoghi, Zarko e storia; `sfx_d.py` boss. `sfx_s.py` viene per ultimo e sostituisce le ricette omonime, quasi tutte di armi, colpi e corsa. Sintetizzatori e batteria: `banco.py`. Materie degli effetti: `fx.py`. Livelli: `rendi.py` (`corr`), `volumi.json` e `bilancio.json` (peso delle parti, da `bilancia.py`).
 3. `python3 rendi.py nome` rifà un effetto, `python3 b_numen.py` un brano. `bash rifai.sh` riscrive pacchetti, indice e copia di prova. `bash rifai.sh tutto` ricalcola tutto.
 4. Riportare in `tools/audio/` i file cambiati nel laboratorio.
 
@@ -90,15 +94,16 @@ Eseguire dal laboratorio, dopo `rifai.sh`. Claude può misurare, non giudicare s
 | `registra.py scena pianeta secondi`, poi `riproduci.py log.json out.wav` | gioca il bot e registra l'uscita vera del motore: volume, picchi, bande |
 | `udibile.py log.json` | i segnali importanti bucano la mischia |
 | `invariato.py cartella_v1 brano` | dopo un ricalcolo con `INTERO=cartella`, confronta le parti rimaste con una versione precedente |
+| `bilancia.py vecchia nuova` | con `BIL=1` ogni brano scrive il volume delle parti in `bil/`; il confronto fra due versioni aggiorna `bilancio.json` |
 | `giunture.py` | giunture fra segmenti e resa sull'altoparlante del telefono |
 | `tools/rev/offline.py` | avvio e musica senza rete, aggiornamento |
 
-Misure in Chrome su server. Volumi della 8.1.0, il resto della 8.0.0 (effetti, motore e durate non sono cambiati):
+Misure della 8.3.0 in Chrome su server:
 
-- Volume: base −23 LUFS, Zarko −19, strade tra −19 e −15, boss tra −15 e −13. Picchi sotto il fondo scala.
-- Segnali importanti almeno 5 dB sopra la mischia nelle bande in cui spiccano di più, provati con Fulmine e Gatling su Manes e Favilla.
+- Volume: base −20 LUFS, Zarko −18, strade tra −17 e −16, boss tra −14,5 e −14. Ogni parte tiene il peso che aveva nella versione approvata con strumenti veri, entro 5 dB in salita. Partita vera tra −18 e −15 LUFS, picchi sotto il fondo scala.
+- Segnali importanti provati con Fulmine e Gatling su Manes e Favilla. Danni, parata, mirino e avviso dei boss sono stati poi abbassati di 2–5 dB: con Gatling restano almeno 6,8 dB sopra la mischia.
 - Sull'altoparlante simulato (sotto 450 Hz tagliato) i brani perdono 3–7 dB e restano presenti.
-- Costo nel filo principale: circa 3 ms per secondo di gioco, contro 0,3 da muto. Memoria audio tra 70 e 90 MB.
+- Costo nel filo principale: come nella 8.1.1 (4,5 ms per secondo di gioco contro 4,6, stessa macchina). Memoria audio tra 68 e 83 MB.
 - **Mai provato su un iPhone vero.** Calore, batteria e interruzioni reali sono da verificare.
 
 ## Interfaccia
@@ -118,7 +123,7 @@ Misure in Chrome su server. Volumi della 8.1.0, il resto della 8.0.0 (effetti, m
 |---|---|
 | Armi | `shot(id,…)` sparo, colpo speciale o bivio. `charge` tiro caricato, `drone`, `droneBack` |
 | Colpi e morti | `hit(x,z,grosso,arma)`, `edie(tipo,x,z)` nemico distrutto, `boom(x,z,forza,grande)`, `crate` cassa, `bossPlate` piastra rotta |
-| Nemici | `idle(tipo,x,z)` verso da vicino, `warp` comparsa, `eshot`, `es(id,x,z)` colpo nemico (`h_*` = impatto), `bx(id,x,z)` mosse, `danger` pericolo vicino, `fall` qualcosa cade |
+| Nemici | `idle(tipo,x,z)` verso da vicino, `warp` comparsa, `eshot`, `es(id,x,z)` colpo nemico (`h_*` = impatto), `bx(id,x,z)` mosse, `fall` qualcosa cade |
 | Rover | `hurt(forte)`, `heartbeat` e `alarm` con poca vita, `shield` parato, `shieldUp`, `wardUp`, `feed` vita recuperata, `lastStand` salvato dalla morte, `die`, `hop`, `land`, `tread` cingoli, `servo`, `st(id)` stato subito |
 | Corsa | `intro`, `rev` ripartenza, `count(3..0)`, `wave` ondata, `arena`, `arenaClear`, `walls(su)`, `gate`, `branch`, `lvup`, `thunder`, `ambience(clima)`, `firework` |
 | Boss | `bossPl(pianeta)` nasce, `ar(id,x,…)` tutto ciò che fa, `rage(2)` furia a metà vita |

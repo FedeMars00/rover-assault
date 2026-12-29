@@ -32,12 +32,14 @@ def modi(fs,ds,gs,d,jit=.01):
     n=L(d);t=T(n);y=np.zeros(n)
     for f,e,g in zip(fs,ds,gs):y+=g*np.sin(2*np.pi*f*(1+R(-jit,jit))*t+R(0,.6))*np.exp(-6.9*t/e)
     return y.astype(np.float32)
-def pietra(k=1.,d=.25):return fade(modi(np.array([310,521,790,1240,1980,2900])*k,[.12,.1,.07,.05,.035,.02],[1,.8,.7,.5,.35,.25],d)+buf(d,500*k,5000*k,.05)*.8,.0005,.02)
-def legno(k=1.,d=.25):return fade(modi(np.array([240,410,960,1720])*k,[.14,.1,.05,.03],[1,.7,.4,.25],d)+buf(d,300*k,3000*k,.02)*.7,.0005,.02)
-def vetro(k=1.,d=.5):return fade(modi(np.array([1730,2610,3950,5230,7110])*k,[.4,.3,.2,.14,.08],[1,.7,.55,.4,.3],d)+buf(d,3000,12000,.03)*.6,.0003,.03)
-def ferro(k=1.,d=.5):return fade(modi(np.array([420,1090,1740,2570,3890,5200])*k,[.5,.4,.3,.22,.14,.1],[.7,1,.7,.5,.4,.3],d)+buf(d,1500,8000,.02)*.6,.0003,.03)
-def carne(k=1.,d=.25):
-    n=L(d);return fade(lp(sw(260*k,70*k,d,.5)*expd(n,.14)+buf(d,200,1800*k,.06)*1.2,2600*k),.001,.03)
+def bip(a,b,d,g=1.):
+    """impulso di sintetizzatore che scende: il corpo di tutte le materie"""
+    n=L(d);f=sweep(a,b,n,.6);return fade((svf(saw(f).astype(np.float32),np.clip(f*4,200,12000),1.4)*expd(n,d*.9)*g).astype(np.float32),.0005,.01)
+def pietra(k=1.,d=.25):return som(bip(330*k,140*k,min(d,.09),.7),nb(min(d,.1),500,5000,.06,.6))
+def legno(k=1.,d=.25):return som(bip(520*k,300*k,min(d,.07),.8),nb(.02,800,5000,.015,.4))
+def vetro(k=1.,d=.5):return som(bip(2300*k,1500*k,min(d,.1),.5),bip(3400*k,2500*k,min(d,.07),.35))
+def ferro(k=1.,d=.5):return som(met(min(d,.28),min(d,.22),1.,.4*max(k,.4)),bip(700*k,260*k,min(d,.12),.6))
+def carne(k=1.,d=.25):return som(bip(240*k,70*k,min(d,.14),1.),nb(.05,300,2500,.04,.4))
 def bolla(f=500,d=.09,su=1.8):return fade(sw(f,f*su,d,1.6)*env(L(d),[(0,0),(.004,1),(d*.5,.6),(d,0)]),.001,.01)
 def schegge(fn,n,d,k0=.7,k1=1.6,g=.5,pow_=1.7):
     y=z(d+.3)
@@ -57,7 +59,7 @@ def aria_(d,f0,f1,q=1.2,pts=None,col=.5):
     return x*env(n,pts or[(0,0),(d*.5,1),(d,0)])*2
 def botto(d=.9,f0=120,f1=38,sporco=2.,corpo=.8,cima=.7):
     """esplosione: colpo, corpo, coda. le armoniche del grave la fanno sentire anche dal telefono"""
-    n=L(d);sub=sw(f0,f1,d,.35)*expd(n,d*.7);x=np.tanh(sub*sporco*1.6)*corpo;r=noise(n,1.);r=svf(r,np.geomspace(5200,260,n),.8)*expd(n,d*.8)*2.6;c=buf(min(.08,d),900,9000,.035)
+    f0*=1.3;n=L(d);sub=sw(f0,f1,d,.35)*expd(n,d*.7);x=np.tanh(sub*sporco*1.6)*corpo;r=noise(n,1.);r=svf(r,np.geomspace(5200,260,n),.8)*expd(n,d*.8)*2.6;c=buf(min(.08,d),900,9000,.035)
     y=x+r*cima;y[:len(c)]+=c*1.1;return fade(np.tanh(y*1.5)*.8,.0004,d*.25)
 def tubo(x,fs,q=9,g=1.):
     return sum(reson(x,f,q) for f in fs)*g
@@ -66,18 +68,19 @@ def verso(x,f,voc='a',k=1.,mischia=.25):
     y=np.zeros(len(x),np.float32)
     for F,g in FORM[voc]:y+=reson(x,F*k,F/(80+F*.05))*g
     return y*1.6+x*mischia
+def fm(f,ratio,idx,fb=0.):
+    ph=2*np.pi*np.cumsum(f)/SR;return np.sin(ph+idx*np.sin(ph*ratio+fb*np.sin(ph*ratio)))
 def gola(f0,f1,d,voc='a',k=.8,ruv=.5,vib=(0,0),pts=None,sub=.35,breath=.25):
-    """voce di creatura: sega irregolare + ruvidita' + formanti"""
-    n=L(d);t=T(n);f=np.interp(np.linspace(0,1,n),np.linspace(0,1,2) if np.ndim(f0)==0 else np.linspace(0,1,len(f0)),[f0,f1] if np.ndim(f0)==0 else f0).astype(float)
-    j=sg.sosfilt(_sos_lp(28),rng.standard_normal(n));j=j/(np.abs(j).max()+1e-9);f=f*(1+ruv*.16*j)*(1+vib[1]*np.sin(2*np.pi*vib[0]*t))
-    x=saw(f)+sub*saw(f*.5);am=1-ruv*.6*(.5+.5*np.sin(2*np.pi*np.cumsum(f*.25+18)/SR));x=x*am+noise(n)*breath*3
-    y=verso(lp(x.astype(np.float32),5500),f,voc,k);y=np.tanh(y*1.2);return (y*env(n,pts or[(0,0),(.03,1),(d*.6,.85),(d,0)])).astype(np.float32)
+    """verso di creatura: due oscillatori che si modulano dentro un filtro. nessuna voce"""
+    n=L(d);t=T(n);f=np.interp(np.linspace(0,1,n),np.linspace(0,1,2) if np.ndim(f0)==0 else np.linspace(0,1,len(f0)),[f0,f1] if np.ndim(f0)==0 else f0).astype(float);f=f*(1+vib[1]*np.sin(2*np.pi*vib[0]*t))*(1+.05*ruv*np.sign(np.sin(2*np.pi*31*t)))
+    x=np.tanh(fm(f,.5,2.5*ruv+1)*2);x=svf(x.astype(np.float32),np.clip({'a':1100,'o':700,'u':420,'e':1800,'m':300}[voc]*k*(1+.5*np.sin(2*np.pi*7*t)),100,9000),2.);return (x*env(n,pts or[(0,0),(.03,1),(d*.6,.85),(d,0)])).astype(np.float32)
 def _sos_lp(f):return sg.butter(2,f/(SR/2),'low',output='sos')
-def camp(path,a=0.,d=None,semi=0.,g=1.):
-    x=mono(load(path));x=x[onset(st(x)):];x=x[L(a):] if a else x
-    if semi:x=pitch(x,semi)
-    if d:x=fade(x[:L(d)],.001,min(.25,d*.5))
-    return x*g/(np.abs(x).max()+1e-6)*.8
+def stride(f0,f1,d,ruv=1.,taglio=1400):
+    """lamiera e archetto elettronici: due seghe stonate in un filtro che trema"""
+    n=L(d);t=T(n);f=sweep(f0,f1,n,1.)*(1+.02*ruv*np.sin(2*np.pi*(9+4*t)*t));x=saw(f)+saw(f*1.414)*.6+saw(f*2.03)*.4;return (svf(x.astype(np.float32)*.5,np.clip(taglio*(1+.6*np.sin(2*np.pi*13*t)),150,9000),3.)*env(n,[(0,0),(d*.12,1),(d*.7,.8),(d,0)])).astype(np.float32)
+def ringhio(m,d,ap=3.):
+    """basso che ringhia: sega e sotto-ottava, filtro che si apre e si chiude"""
+    n=L(d);t=T(n);f=hz(m)*(1+.012*np.sin(2*np.pi*5*t));x=saw(f)+saw(f*1.007)+pulse(f*.5,.5)*.8;w=svf(x.astype(np.float32)*.5,np.clip(260+900*(.5+.5*np.sin(2*np.pi*ap*t))*env(n,[(0,.2),(d*.2,1),(d,.15)]),90,6000),2.6);return (np.tanh(w*1.8)*env(n,[(0,0),(.02,1),(d*.7,.8),(d,0)])).astype(np.float32)
 def nota(k,m,d=.4,v=.8,**kw):return mono(ins(k).note(m,d,v,**kw))*3
 def pc(name,v=.9,semi=0,d=None):
     x=mono(perc(name,v))

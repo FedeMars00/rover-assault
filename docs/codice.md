@@ -8,7 +8,7 @@
 | [game.js](../game.js) | Motore, ciclo, rendering, input e sezioni generate |
 | [build.py](../build.py) | Inserimento dei moduli, generazione dello spagnolo e aggiornamento della cache |
 | [audio.js](../audio.js) | Regia di musica ed effetti, `window.SND`. Generato da `tools/audio/audio.src.js` ([audio](audio.md)) |
-| [suoni/](../suoni) | Musica ed effetti in pacchetti mp3, generati da `tools/audio/`, con le licenze dei campioni |
+| [suoni/](../suoni) | Musica ed effetti in pacchetti mp3, generati da `tools/audio/` |
 | [fonts.css](../fonts.css) | Font locali generati da `tools/fonts/mkfonts.py` |
 | [src/es.json](../src/es.json) e [src/es_zarko.js](../src/es_zarko.js) | Sorgenti di `es.js` |
 

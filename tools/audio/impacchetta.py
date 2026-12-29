@@ -31,7 +31,7 @@ for j,b,L,nd in TP.map(enc,J):
     if n.startswith('L_') or n.startswith('amb'):
         if len(e)<3:e.append(round(L,4))
 MC=json.load(open('musica.json'))
-PRONTI={'male','maleF','cuore','avviso','boomG','arena','livello'}
+PRONTI={'male','maleF','cuore','boomG','arena','livello'}
 for n,e in F.items():
     d=max(sf.info(f'fxout/{n}~{i}.wav').duration*sf.info(f'fxout/{n}~{i}.wav').channels for i in range(G[n]['n']))
     if d>1.05 and len(e)<3 and n not in PRONTI:e.extend([0,1])

@@ -7,7 +7,8 @@ def scala(k,ms,dt,d=.3,v=.75,g=.5):return tut(*[(nota(k,m,d,v),j*dt,g) for j,m i
 ogg('anima',3,-27,lambda i:tut((rit(nota('glk',74,.15,.4+.1*i)[:L(.35)],[(0,1),(.1,.5),(.35,0)]),0,.5),(rit(nota('car',74,.1,.5)[:L(.3)],[(0,1),(.3,0)]),0,.4),(aria_(.1,1200,2600,2),0,.2)))
 ogg('rg_wave',2,-16,lambda i:tut((G['sonico']['fn'](i),0,.8),(aria_(.5,400,1800,1.2),0,.8)))
 def anatra(k=1.):
-    d=.2;x=camp(glob.glob(O+'Woodwinds/Oboe/Sus/Oboe_Sus_A#2_v3*.wav')[0],0,.5);x=pitch(x,3*k)[:L(d)];n=len(x);return verso(np.tanh(x*3),0,'e',1.35)*env(n,[(0,0),(.012,1),(.07,1),(.1,.55),(.13,.8),(d,0)])
+    """papera di sintetizzatore: impulso stretto dentro un filtro vocale"""
+    d=.2;n=L(d);f=np.interp(T(n),[0,.03,.1,.13,d],[300,420,360,400,250])*k;x=svf(pulse(f,.12).astype(np.float32),np.interp(T(n),[0,.05,.1,.14,d],[700,1900,900,1700,600]),5.);return np.tanh(x*1.5)*env(n,[(0,0),(.008,1),(.07,1),(.1,.5),(.13,.8),(d,0)])
 ogg('rg_quack',3,-15,lambda i:tut((anatra(1+.4*i),0,1),(bolla(300,.06,1.5),.0,.15)))
 ogg('rg_zap',4,-17,lambda i:tut((scarica(.28,.85+.08*i,5),0,1),(botto(.3,170,60,1.6,.8,.3),0,.6)))
 ogg('rg_ice',4,-20,lambda i:tut((schegge(vetro,6,.2,.6,1.4),0,.8),(nota('glk',86+[0,3,5,7][i],.15,.5)[:L(.3)],0,.25)))
