@@ -819,11 +819,14 @@ const defSave=()=>({rgl:1,coins:0,earned:0,weapons:{blaster:{lvl:1,xp:0,cond:100
 let SV;
 try{const r=localStorage.getItem(KEY);const o=r?JSON.parse(r):null;SV=Object.assign(defSave(),o||{});
  /* ROGUELITE: chi arriva da una versione precedente riparte da zero (scelta dell'utente); restano le opzioni, il vecchio salvataggio va in una chiave a parte */
- if(o&&o.rgl!==1){localStorage.setItem(KEY+'_pre_roguelite',r);const n=defSave();for(const k of['lang','mvol','svol','mus','sfx','musV','fx','eco','vib','armR','steer','dmgN','relax','lowFl','txt','vis','rotHint','tut','tourD','lastVol'])if(o[k]!=null)n[k]=o[k];SV=n;localStorage.setItem(KEY,JSON.stringify(SV))}}catch(e){SV=defSave()}
+ if(o&&o.rgl!==1){localStorage.setItem(KEY+'_pre_roguelite',r);const n=defSave();for(const k of['lang','mvol','svol','mus','sfx','musV','fx','eco','vib','armR','steer','dmgN','relax','lowFl','txt','vis','rotHint','tut','tourD','lastVol','volV'])if(o[k]!=null)n[k]=o[k];SV=n;localStorage.setItem(KEY,JSON.stringify(SV))}}catch(e){SV=defSave()}
 if(SV.musV!==1){SV.mus=true;SV.musV=1}
 if(SV.muted){SV.mus=false;SV.sfx=false;SV.muted=false}
 /* volumi 0..100 (prima erano interruttori): migrazione una volta */
-if(SV.mvol==null){SV.mvol=SV.mus===false?0:80;SV.svol=SV.sfx===false?0:100}if(!(SV.mvol>=0))SV.mvol=80;if(!(SV.svol>=0))SV.svol=100;
+const VOL0=[40,75];/* musica, effetti: valori iniziali (scelta utente, 8.3.1) */
+if(SV.mvol==null){SV.mvol=SV.mus===false?0:VOL0[0];SV.svol=SV.sfx===false?0:VOL0[1]}if(!(SV.mvol>=0))SV.mvol=VOL0[0];if(!(SV.svol>=0))SV.svol=VOL0[1];
+/* chi ha ancora i vecchi valori iniziali 80 e 100 passa ai nuovi, una volta sola; chi li ha cambiati tiene i suoi */
+if(SV.volV!==1){SV.volV=1;if(SV.mvol===80&&SV.svol===100){SV.mvol=VOL0[0];SV.svol=VOL0[1]}const l=SV.lastVol;if(l&&l[0]===80&&l[1]===100)SV.lastVol=VOL0.slice()}
 const volSync=()=>{SV.mus=SV.mvol>0;SV.sfx=SV.svol>0;if(SND.setEco)SND.setEco(!!SV.eco);SND.setPrefs(SV.mvol/100,SV.svol/100)};
 /* 5.5.0: dieci armi tolte dal gioco. Chi ne aveva una in mano (o nella corsa sospesa) riceve la piu' vicina allo stesso livello; i nuclei spesi per sbloccarle tornano indietro */
 if(!SV.w9){SV.w9=1;const MP={mortaio:'ricerca',boomerang:'ricerca',meteora:'ricerca',mine:'aculei',cristallo:'aculei',acido:'fiamma',doppietta:'ventaglio',prisma:'perforante',buconero:'sonico',criogeno:'fulmine'},RF={acido:24,mine:24,doppietta:30,meteora:40,prisma:46,cristallo:46,buconero:56},
@@ -868,7 +871,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='8.3.0';
+const VERSION='8.3.1';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -6310,7 +6313,7 @@ ui('gxPips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');i
  addEventListener('pointercancel',()=>{on=false})}
 addEventListener('keydown',e=>{if(state==='menu'&&GX.on&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();gxStep(e.key==='ArrowLeft'?-1:1)}});
 ui('app').addEventListener('pointerdown',()=>{const W=GX.warp;if(state==='warp'&&W&&!W.nb&&W.t>.6&&W.t<W.T-.6){W.r=W.T-.6;SND.filmStop('fly',.1)}});/* un tocco salta al lampo finale */
-ui('muteB').addEventListener('click',()=>{audio();/* audio rapido: tutto muto / ripristina gli ultimi volumi */if(SV.mvol||SV.svol){SV.lastVol=[SV.mvol,SV.svol];SV.mvol=SV.svol=0}else{const l=SV.lastVol||[80,100];SV.mvol=l[0]||80;SV.svol=l[1]||100}volSync();save();renderMenu();renderOpts();if(SV.svol)SND.home('toggle',1);toast(SV.svol||SV.mvol?$t(`Audio attivo · musica ${SV.mvol} · effetti ${SV.svol}`,`Audio on · music ${SV.mvol} · effects ${SV.svol}`,`Sonido activado · música ${SV.mvol} · efectos ${SV.svol}`):$t('Audio spento','Audio off'))});
+ui('muteB').addEventListener('click',()=>{audio();/* audio rapido: tutto muto / ripristina gli ultimi volumi */if(SV.mvol||SV.svol){SV.lastVol=[SV.mvol,SV.svol];SV.mvol=SV.svol=0}else{const l=SV.lastVol||VOL0;SV.mvol=l[0]||VOL0[0];SV.svol=l[1]||VOL0[1]}volSync();save();renderMenu();renderOpts();if(SV.svol)SND.home('toggle',1);toast(SV.svol||SV.mvol?$t(`Audio attivo · musica ${SV.mvol} · effetti ${SV.svol}`,`Audio on · music ${SV.mvol} · effects ${SV.svol}`,`Sonido activado · música ${SV.mvol} · efectos ${SV.svol}`):$t('Audio spento','Audio off'))});
 ui('goB').addEventListener('click',()=>{if(state!=='menu'||!GX.on)return;gxLaunch()});
 /* ================= HOME A SCHERMATE =================
  title (tocca per iniziare) -> hub (base: rover, statistiche, GIOCA e 4 sezioni) -> pianeti / hangar / arsenale / bestiario / opzioni.
