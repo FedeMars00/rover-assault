@@ -8,7 +8,7 @@ La configurazione di riferimento usa `/home/claude` e Chrome in `/usr/bin/google
 export SRC="$PWD"
 mkdir -p /home/claude/{tools,dev,lab,rev}
 cp -R tools/. /home/claude/tools/
-cp tools/rev/*.py tools/rev/*.sh tools/rev/*.js /home/claude/rev/
+cp tools/rev/*.py tools/rev/*.sh /home/claude/rev/
 (cd /home/claude/tools && npm install)
 python3 -m pip install playwright --break-system-packages
 export REPO=/home/claude/dev
@@ -34,6 +34,7 @@ Gli script seguenti si trovano in `tools/rev/` salvo indicazione diversa. Verifi
 - `impatti.py` = corsie dei primi quattro boss a passi fissi di 1/60 s, atteso `14 su 14`.
 - Misure: `ptperf.py` (draw call e picchi), `chsim.py` (danno negli inseguimenti), `chhit.py` (bordo della collisione), `bosst.py` (un boss).
 - **Video per l'utente:** `video.py id tipo pianeta zona secondi` registra il gioco vero, `montaggio.py uscita.mp4 "clip:durata:inizio:scritta" ...` unisce le clip con l'audio vero (serve `bash tools/audio/prepara.sh`).
+- 8.20.0, schermi: `schermi.py cartella 393x852:59:34,600x800:24:20 [scene]` (telefono a tocco simulato con tacca e indicatore finti, pulsanti fuori posto), `ruota.py` (rotazione e finestra ridimensionata in corsa, stessa inquadratura), `aptica.py` (vibrazione su iPhone, iPad e Android). `MOB=1 VP=393x852 SAFE=59,34` forza le stesse condizioni in tutti gli script che usano `h.py`. Hook `__cg.vista()`, `__cg.HAPT`.
 - 8.19.0, scoppi: `bombe.py out.jpg 0:xff9a2f:1.6,3:lapillo:-6 2,4,7,11,16,24` (esplosioni), `morti.py`, `bivi_colpi.py` (armi), `ogg_colpi.py` (oggetti). Da controllare: nessun contorno, nessuna punta, boss leggibile mentre viene colpito.
 - 8.18.0: `fame.py out.jpg` (Fameterna da vicino e dalla camera di gioco, ogni attacco), `tempesta_vel.py [prove]` (danno e durata della tempesta col bot), `archi.py out.jpg` (archi e gallerie; `L=pianeta:tipo:zona`, `T=passi`).
 - 8.18.0, stella di Numen: `numen_punte.py` misura la grandezza a ogni fotogramma dell'ingresso (completo e breve). Cali attesi solo dopo l'atterraggio (13,9 s e 4,1 s). Hook `__cg.star()`, `__cg.sky()`.

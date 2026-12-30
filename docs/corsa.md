@@ -26,7 +26,7 @@ La barra del percorso e la percentuale sono gestite da `#route` e `ptPct`. La sa
 
 ## Vibrazione (HAPT)
 
-- Vibration API (Android/Chrome; su iPhone Safari non esiste e il pulsante si nasconde; nell'app iOS passa dal motore aptico, [iPhone](ios.md)). Opzione VIBRAZIONE (`SV.vib`, `[data-o=vib]`), all'accensione un impulso di prova.
+- Vibration API (Android/Chrome; su iPhone Safari non esiste e il pulsante si nasconde; nell'app iPhone usa disegni propri sul motore aptico, [iPhone](ios.md#ponte-nativo-gamejs); su iPad il motore non c'è e il pulsante si nasconde). Opzione VIBRAZIONE (`SV.vib`, `[data-o=vib]`), all'accensione un impulso di prova.
 - Disegni: colpito da proiettile = impatto secco + contraccolpo (`[a,24,a*.32]`, a = 13-38 ms secondo il danno sulla vita massima); esplosione o speronamento = botta, rimbalzo e coda; scudo = tocco da 7 ms; Velo che respinge = doppio tic; se il colpo porta sotto il 25% segue un battito (lub-dub); boss: colpo di grazia `bossBlow`, uno scoppio per esplosione della catena (`bossPop(k)`, durata secondo la dimensione), onda d'urto finale `bossFinal`; morte del rover `die`.
 - Priorita' (1 piccoli, 2 colpito, 3 boss, 4 morte): un disegno non viene interrotto da uno di priorità minore finché dura; colpi entro 70 ms non più forti vengono ignorati. Si ferma quando la pagina va in background.
 - Test: sostituire `navigator.vibrate` con un registratore (init script); `__cg.hurtT(d,ex)` infligge danno anche in god mode.

@@ -1,6 +1,10 @@
 import UIKit
 
-// Deliberately empty. SwiftUI owns the window, and a scene delegate that implements
-// scene(_:openURLContexts:) would take URL delivery away from App.swift's .onOpenURL.
-// This exists so per-scene UIKit APIs that SwiftUI does not surface have somewhere to go.
-class SceneDelegate: UIResponder, UIWindowSceneDelegate {}
+// SwiftUI owns the window, and a scene delegate that implements scene(_:openURLContexts:)
+// would take URL delivery away from App.swift's .onOpenURL. Only the minimum window size lives here.
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        // iPad: sotto questa misura i testi del gioco non si leggono
+        (scene as? UIWindowScene)?.sizeRestrictions?.minimumSize = CGSize(width: 375, height: 667)
+    }
+}

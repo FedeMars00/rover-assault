@@ -4,6 +4,7 @@
 
 - **Ascolto.** Giudicare i suoni elettronici della 8.4.0, in cuffia e dall'altoparlante: brani di tutti i pianeti (all'ascolto è stato provato solo Robigo), spari continui, versi dei nemici, suoni che stancano. Le misure coprono solo livelli, tempi e chiarezza dei segnali.
 - **Telefono reale.** Provare l'audio su iPhone: primo tocco, telefonata e Siri, blocco schermo, scatti, batteria con e senza suono. Misurare fluidità, calore e caricamento dei bordi. Provare ingresso, arena e morte di Numen, le tempeste più veloci (2,5 s per schivare) e la fluidità di archi e gallerie (8.18.0). Verificare i colpi a retino della 8.2.0 (leggibilità, dimensione del dardo, fluidità) e il doppio tocco di Boreale con un pollice. Mancano dati confermati per la versione attuale.
+- **Tutto schermo (8.20.0).** Provare su iPhone la distanza dalla tacca, l'altezza di HUD e pulsanti e la fluidità: si disegna circa il 20% di pixel in più. Provare un iPad vero, anche in orizzontale e con la finestra ridotta.
 - **Corsa.** Valutare la difficoltà dei pianeti successivi al primo, la protezione di mezzo secondo e la cura completa a ogni cambio di pianeta. I risultati del bot vanno tenuti separati dall'esperienza su telefono.
 - **Base.** Verificare accesso da GIOCA, pesi del completamento e mensole dei trofei.
 - **Zarko.** Valutare la trattativa, il pacco chiuso, la rimozione di sconto cliente, scanner e scorte, il ritmo delle mani, la leggibilità dei trucchi, i prezzi e la durata del casinò.
@@ -32,4 +33,6 @@
 ## Verifiche tecniche
 
 - [Boss](boss.md) · estendere le misure degli impatti a Numen, raffiche e attacchi unici. `tools/rev/impatti.py` copre le corsie dei primi quattro boss.
+- [Vibrazione su iPhone](ios.md#ponte-nativo-gamejs) · compilare il plugin in Xcode e giudicare al tatto forza e nitidezza dei disegni.
+- [iPhone](ios.md#preparazione-alla-distribuzione) · uscita sull'App Store chiesta il 30 dicembre 2026. Serve un Mac con Xcode 26 o successivo. Decidere come trattare il casinò di Zarko nella fascia d'età (gioco d'azzardo simulato: 13+ se raro, 18+ se frequente, R 18+ in Australia). Nominare iPad in informativa e assistenza. Preparare testi e immagini dello store.
 - [iPhone](ios.md) · al momento di preparare l'app confermare il bundle ID definitivo e l'email di contatto, compilare in Xcode, provare su iPhone e far rivedere lo spagnolo a un madrelingua.

@@ -1,9 +1,14 @@
 # Interfaccia, navigazione e lingue
 
-## Formato 9:16 verticale fisso
+## Formato dello schermo
 
-- `appFit()` (inizio di game.js) calcola il riquadro 9:16 più grande che sta nello schermo: `APP.w/h/x/y` + variabili CSS `--aw --ah --vw --vh`. Tutto il DOM sta in `#app` (centrato, `transform` = containing block). Su desktop pillarbox, su telefoni lunghi letterbox.
-- Nel codice usare sempre `APP.w/APP.h` (mai `innerWidth/innerHeight`) e nel CSS `calc(var(--vh) * N)` al posto di `Nvh`.
+**Tutto schermo su telefono e tablet (deciso, 8.20.0).** Il gioco è sempre verticale. Su computer resta la cornice 9:16 con le bande.
+
+- **Stessa inquadratura per tutti.** Il riferimento è il riquadro 9:16 (`APR`): strada, rover e nemici vi stanno sempre allo stesso posto, quindi la difficoltà non dipende dal dispositivo. Su schermi più stretti si vede di più sopra e sotto, su schermi più larghi ai lati. Prova: `tools/rev/ruota.py`.
+- `appFit()` (inizio di game.js) calcola l'area: `APP.w/h/x/y` + variabili CSS `--aw --ah --vw --vh`. Con `FULL` (app nativa o schermo a tocco) va da 0,42 a 3:4, oltre restano le bande (iPad in orizzontale). Tutto il DOM sta in `#app` (centrato, `transform` = containing block).
+- Le camere che disegnano tutta l'area usano `APP.w/APP.h` come `aspect`. Sotto 9:16 lo zoom (`APP.z`, in `updateProjectionMatrix`) tiene la larghezza inquadrata e allunga in verticale: non correggere a mano il campo visivo. I fondali devono coprire anche la parte in più.
+- Grana del retino, punti a grandezza fissa e sterzo si misurano sul riquadro 9:16.
+- Nel codice usare sempre `APP.w/APP.h` (mai `innerWidth/innerHeight`) e nel CSS `calc(var(--vh) * N)` al posto di `Nvh`. Per tacca e indicatore home usare `--pt` e `--pb`, mai `env()` direttamente.
 
 ## Testi grandi al centro dello schermo (28 dicembre 2026)
 
