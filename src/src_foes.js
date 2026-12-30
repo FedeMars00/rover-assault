@@ -3,7 +3,7 @@
 {const F=[[0x7a3416,0xff6a00],[0x6fa8e0,0x9ff3ff],[0x3c9a2a,0xd8ff3c],[0x2a1a17,0xff6a00],[0x7a3ac8,0xd8fff0]];
 F.forEach(([c,a],i)=>{if(i===1)c=0x7a5cff;if(i===2)c=0xff3cac;ENEMY['caccia'+i]={hp:430,spd:0,r:2.4,y:0,xp:10,coin:[9,13],dmg:16,col:c,acc:a,cus:1,boss:1,mid:1,fo:1,boom:a}});
 ENEMY.lume={hp:12,spd:2.4,r:.5,y:1.2,xp:1,coin:[5,8],dmg:0,col:0xffffff,acc:0x00e5ff,cus:1,fo:1,boom:0x00e5ff}}
-const FON={caccia:[['Armadillo','Armadillo','Rotola lungo la tua corsia, travolge mezza strada o lancia dischi di pietra: colpisce solo dove è rosso.','It rolls down your lane, flattens half the road or throws stone disks: it only hits where it’s red.'],
+const FON={caccia:[['Armadillo','Armadillo','Rimbalza da un bordo all’altro, spacca le corsie una dopo l’altra o lancia spine a ventaglio: colpisce solo dove è rosso.','It bounces from edge to edge, cracks the lanes one by one or fires a fan of spines: it only hits where it’s red.'],
  ['Rosone','Rosette','Rotola in diagonale. Quando si apre a fiore lancia schegge su di te o sulle corsie: non fermarti mai.','It rolls diagonally. When it opens like a flower it fires shards at you or the lanes: never stand still.'],
  ['Scolopendra Madre','Mother Centipede','Quando si stende sulla strada passa sotto l’arco del corpo. Le uova si rompono a colpi.','When it stretches across the road, go under the arch of its body. Shoot the eggs to break them.'],
  ['Salamandra di Magma','Magma Salamander','La fiammata ti segue: spostati sempre dallo stesso lato. Evita le lingue di lava.','Its flame follows you: keep moving the same way. Avoid the tongues of lava.'],
@@ -17,12 +17,22 @@ function foBuild(t,g,b,dk,r,d){const acc=GL(d.acc),i=+(t.replace(/\D+/,'').charA
  if(t==='lume'){r.core=P('oct',GL(PT_RK[SV.planet][2]),.5,.8,.5,0,0,0,g);r.ring=P('tor',ADDM(0xffffff),1,1,1,0,0,0,g);r.ring.rotation.x=1.2;return}
  if(t.startsWith('mini'))return guBuild(t,g,r);const B=new THREE.Group();g.add(B);r.body=B;r.legs=[];r.seg=[];
  const bx=(m,sx,sy,sz,x,y,z,p,rx,ry,rz)=>{const o=P('box',m,sx,sy,sz,x,y,z,p||B);o.rotation.set(rx||0,ry||0,rz||0);return o},gp=(x,y,z,p)=>{const q=new THREE.Group();q.position.set(x,y,z);(p||B).add(q);return q};
- if(t==='caccia0'){/* Armadillo di roccia (7.8.1, approvato dall'utente; prima era la Falciatrice, una ruota dentata). Nove anelli di pietra su un arco: r.cu = 0 cammina, 1 e' una palla (foArma) */
-  feGeo();const fb=feMat(g),C=FED,{S}=fhTools(3);r.wh=gp(0,2,0);r.bn=[];
-  for(let k=0;k<9;k++){const q=gp(0,0,0,r.wh),w=[1.5,1.8,2,2.1,2.15,2.1,1.95,1.7,1.3][k],o=k%2;fePart(r,'c0_b'+k,q,fb,a=>{a('dode',o?C.sd:C.sl,0,.12,0,w*.92,.95,1.3);a('dode',o?C.sl:C.sd,0,.42,0,w*.62,.6,1.05);for(const s of[-1,1]){a('dode',o?C.st:C.sk,s*w*.4,-.3,0,.62,1,1.1);a('cone',C.bn,s*w*.3,.68,0,.3,.6,.34,0,0,-s*.5)}a('dode',C.sk,0,-.35,0,w*.6,.5,1);if(o){a.G=1;for(const s of[-1,1])a('dode',C.am,s*w*.2,.66,.1,.16,.14,.34);a.G=0}});r.bn.push(q)}
-  r.head=gp(0,-.25,.75,r.bn[0]);fePart(r,'c0_hd',r.head,fb,a=>{a('dode',C.sl,0,0,.3,1,.85,1.2);a('dode',C.sd,0,.28,.2,.9,.5,1);a('dode',C.sk,0,-.12,.95,.55,.45,.6);for(const s of[-1,1]){a('cone',C.st,s*.42,.62,-.1,.3,.8,.2,-.3,0,-s*.35);a('dode',C.dk,s*.36,.16,.72,.28,.26,.22);a('cone',C.bn,s*.2,-.32,1.02,.14,.36,.14,Math.PI)}a.G=1;for(const s of[-1,1])a('sp6',C.red,s*.4,.17,.8,.18,.17,.14);a.G=0});
-  r.tl=gp(0,-.2,-.6,r.bn[8]);fePart(r,'c0_tl',r.tl,fb,a=>{for(let k=0;k<4;k++)a('dode',k%2?C.sd:C.st,0,-.06*k,-.35-k*.42,.62-k*.11,.55-k*.1,.56)});
-  for(const s of[-1,1])for(const z of[1.35,-1.35]){const l=gp(s*.8,1.35,z);fePart(r,'c0_l1',l,fb,a=>S(a,C.st,[0,.1,0],[0,-.65,.1],.5,'tb5'));const q=gp(0,-.62,.1,l);fePart(r,'c0_l2',q,fb,a=>{S(a,C.sk,[0,0,0],[0,-.6,-.06],.4,'tb5');a('dode',C.bn,0,-.66,.14,.5,.26,.62)});r.legs.push(l);l.userData.q=q}}
+ if(t==='caccia0'){/* Armadillo (8.13.0, scelta utente: corazza scura, spine chiare, testa a cuneo). Due scudi (r.fs spalle, r.rs groppa) e quattro fasce mobili in mezzo (r.bn); le file di spine (r.sk) si alzano, partono e ricrescono.
+   Appallottolato, il corpo lascia il posto alla palla vera r.bl (foArma): r.cu 0 cammina, 1 e' una palla */
+  feGeo();const fb=feMat(g),C=FED,{S}=fhTools(3),c=0xc99560,l=C.bn,d=0x3a2a20;r.bd=gp(0,0,-1.3);r.bn=[];r.sk=[];const top=gp(0,1.95,1.3,r.bd);
+  const spk=(id,par,n,rx,ry,z)=>{const q=gp(0,0,z,par);fePart(r,id,q,fb,a=>{for(let k=-n;k<=n;k++){const w=k*(n>2?.42:.5);a('cn4',k&1?l:0xe0c89a,Math.sin(w)*rx,Math.cos(w)*ry,0,.36,.74,.3,-.5,0,-w)}});r.sk.push(q);q.userData.o=r.sk.length};
+  r.fs=gp(0,0,.35,top);fePart(r,'c0_fs',r.fs,fb,a=>{a('ico',d,0,-.05,.8,2.7,2.3,1.9);a('ico',C.st,0,.12,.55,2.3,2.1,1.3)});spk('c0_k0',r.fs,3,1.08,.94,1.3);spk('c0_k1',r.fs,3,1.3,1.13,.28);
+  for(let k=0;k<4;k++){const q=gp(0,.06,.5-.38*k,top);fePart(r,'c0_b'+k,q,fb,a=>{a('ico',k%2?d:C.st,0,0,0,2.78,2.45,.68);a('ico',C.sl,0,.05,-.02,2.6,2.42,.2)});r.bn.push(q)}
+  r.rs=gp(0,0,-.65,top);fePart(r,'c0_rs',r.rs,fb,a=>{a('ico',d,0,0,-.7,2.9,2.5,2.3);a('ico',C.st,0,.1,-.5,2.5,2.3,1.6)});spk('c0_k2',r.rs,3,1.36,1.2,-.1);spk('c0_k3',r.rs,3,1.22,1.08,-.85);spk('c0_k4',r.rs,2,.85,.86,-1.5);
+  /* testa a cuneo, orecchie, scudo sulla fronte, occhi rossi */
+  r.head=gp(0,-.45,1.75,r.fs);fePart(r,'c0_hd',r.head,fb,a=>{a('dode',c,0,0,.15,.95,.85,1);a('tb5',c,0,-.12,.75,.62,.7,.5,HPI+.12);a('cn4',c,0,-.22,1.3,.56,.9,.44,HPI+.16);a('sp6',d,0,-.32,1.72,.28,.25,.24);a('dode',d,0,.32,.25,.88,.42,1,.3);a('dode',l,0,.42,.52,.42,.2,.5,.3);
+   for(const q of[-1,1])a('dode',d,q*.42,.06,.55,.26,.24,.28);a.G=1;for(const q of[-1,1])a('sp6',C.red,q*.45,.08,.64,.2,.18,.17);a.G=0});
+  r.ears=[-1,1].map(q=>{const e=gp(q*.42,.45,-.05,r.head);fePart(r,'c0_er',e,fb,a=>{a('cn4',c,0,.42,0,.46,1.05,.26,-.25);a('cn4',d,0,.36,.08,.26,.74,.2,-.25)});e.rotation.z=-q*.35;return e});
+  r.ts=[];let p=gp(0,-.45,-1.75,r.rs);for(let k=0;k<5;k++){const z=.82-.13*k;fePart(r,'c0_t'+k,p,fb,a=>{a('dode',k%2?d:c,0,0,-.2,z,z*.9,.66);if(k%2)a('cn4',l,0,z*.5,-.2,.18,.36,.18,-.4)});r.ts.push(p);if(k<4)p=gp(0,-.1,-.46,p)}
+  for(const[q,z]of[[1,1.25],[-1,1.2],[1,-1.35],[-1,-1.4]]){const h=gp(q*.92,1.35,z+1.3,r.bd);fePart(r,'c0_l1',h,fb,a=>{a('ico',c,0,-.02,0,.8,.95,.9);S(a,c,[0,0,0],[0,-.62,.16],.56,'tb5')});const w=gp(0,-.6,.15,h);fePart(r,'c0_l2',w,fb,a=>{S(a,c,[0,.05,0],[0,-.52,.02],.46,'tb5');a('dode',c,0,-.6,.12,.62,.36,.72);for(const x of[-.2,0,.2])a('cn4',l,x,-.68,.62,.18,.58,.18,HPI)});r.legs.push(h);h.userData.q=w}
+  /* palla: dieci spicchi di corazza e tre giri di spine */
+  r.bl=gp(0,1.9,0);const bq=r.br=gp(0,0,0,r.bl);fePart(r,'c0_bl',bq,fb,a=>{a('ico',d,0,0,0,1.9,3.5,3.5);for(const q of[-1,1]){a('ico',c,q*.82,0,0,.5,1.9,1.9);a('ico',C.st,q*1,0,0,.4,1.1,1.1)}
+   for(let k=0;k<10;k++){const w=k*.6283,y=Math.cos(w),z=Math.sin(w);a('dode',k%2?d:C.st,0,y*1.32,z*1.32,2,1.05,1.12,w);a('box',C.sl,0,Math.cos(w+.31)*1.74,Math.sin(w+.31)*1.74,1.7,.16,.12,w+.31);for(const x of k%2?[-.62,0,.62]:[-.34,.34])a('cn4',l,x,y*2,z*2,.34,.66,.34,w)}});r.bl.visible=false}
  else if(t==='caccia1'){/* Rosone (7.8.0, richiesta utente: solo geometria): ruota di schegge attorno a un nucleo acceso. Rotola in corsa; per attaccare si gira verso il rover e si apre come un fiore */
   crGeo();const fb=feMat(g),C=CRC,{S}=fhTools(3);r.fc=gp(0,2,0);r.wh=gp(0,0,0,r.fc);r.sh=[];
   r.co=fePart(r,'c1_co',r.fc,fb,a=>{a.G=1;a('ico',C.pk,0,0,0,1.15,1.15,1.15);a('ico',0xffffff,0,0,0,.8,1.2,.8);a.G=0});
@@ -75,7 +85,7 @@ function fzBand(ax,az,bx,bz,hw,u,op){const dx=bx-ax,dz=bz-az;fzRect((ax+bx)/2,(a
 function fzDisc(x,z,r,u){if(FZ.nd>=8)return;const n=FZ.nd++;dummy.rotation.set(0,0,0);dummy.position.set(x,.055,z);dummy.scale.set(r,1,r);dummy.updateMatrix();FZ.m[2].setMatrixAt(n,dummy.matrix);FZ.m[3].setMatrixAt(n,dummy.matrix);FZ.u=Math.max(FZ.u,u);for(let i=0;i<5;i++)if(fzOverD(LANES[i],x,z,r))FZ.ln|=1<<i}
 function fzEnd(){const m=FZ.m,u=FZ.u;m[0].count=FZ.nf;m[1].count=FZ.ne;m[2].count=m[3].count=FZ.nd;FZ.vis=0;for(const q of m){const v=q.count>0;q.visible=v;if(v){FZ.vis=1;q.instanceMatrix.needsUpdate=true}}
  FZ.fm.opacity=.5+.12*u+.26*Math.abs(Math.sin(u*u*Math.PI*6));/* piu' coprente degli altri avvisi: su Manes e Persona un rosso tenue diventava rosa o marrone */PT.lanes.length=0;for(let i=0;i<5;i++)if(FZ.ln&(1<<i))PT.lanes.push(LANES[i])}
-function fzHide(){if(!FZ.m)return;for(const q of FZ.m){q.count=0;q.visible=false}FZ.vis=0;for(const h of FSH){h.m.visible=false;AR.objPool[1].push(h.m)}FSH.length=0}
+function fzHide(){if(!FZ.m)return;for(const q of FZ.m){q.count=0;q.visible=false}FZ.vis=0;for(const h of FSH){h.m.visible=false;AR.objPool[1].push(h.m)}FSH.length=0;while(FSP.length)foSpEnd(FSP.length-1);for(const h of FSL)put('fslb',h.m);FSL.length=0}
 /* rettangolo ruotato contro lo scafo con centro in px (assi separatori) */
 function fzOver(px,x,z,hw,hz,ry){const c=Math.cos(ry),s=Math.sin(ry),C=Math.abs(c),Q=Math.abs(s),dx=x-px;return Math.abs(dx)<=RVX+hw*C+hz*Q&&Math.abs(z)<=RVZ+hw*Q+hz*C&&Math.abs(dx*c-z*s)<=hw+RVX*C+RVZ*Q&&Math.abs(dx*s+z*c)<=hz+RVX*Q+RVZ*C}
 function fzOverD(px,x,z,r){const a=Math.max(0,Math.abs(x-px)-RVX),b=Math.max(0,Math.abs(z)-RVZ);return a*a+b*b<=r*r}
@@ -95,19 +105,24 @@ const foSlam=(e,x,z,s)=>{const pl=SV.planet;shake(s||.35);fovKick=2.2;HAPT.play(
 /* attraversa la strada dal fondo verso la camera lungo una retta; ritorna true quando e' passata */
 const foRun=(e,ax,az,bx,bz,T)=>{const u=sat(e.mt/T);e.x=e.bx=lerp(ax,bx,u);e.z=lerp(az,bz,u);return u>=1};
 const FOM=[
-[/* ARMADILLO DI ROCCIA */
- /* rullata: si mette davanti sulla tua corsia e ci rotola sopra */
- (e,dt)=>{const T=foTT();if(e.mp===0){const u=sat(e.mt/T);foAim(e,u,dt,3.2);foAt(e,e.tx,-16,7,dt);e.fv=0;e.tchg=u;fzBand(e.tx,-14,e.tx,4,.85,u);if(e.mt<=dt)SND.ar('bossCharge',e.x,T);if(u>=1){e.hd=0;SND.whoosh(e.x,'corazzato');foPh(e,1)}}
-  else if(e.mp===1){fzBand(e.tx,-14,e.tx,4,.85,1);const d=foRun(e,e.tx,-16,e.tx,9,.62);foRect(e,e.x,e.z,.85,1.6);if(SV.fx&&Math.random()<dt*60)fx.spark(e.x,.1,e.z-1.5,0xffb000,2,6);if(!e.sk1&&e.z>-1){e.sk1=1;foSlam(e,e.x,-.5,.25)}if(d){e.sk1=0;if(e.rep-->0)foPh(e,2);else return 1}}
-  else{const u=sat(e.mt/.7);e.x=e.bx=lerp(e.tx,e.sd*6.4,Math.min(1,u*3));e.z=lerp(9,-16,E.ioC(u));e.fv=Math.PI;if(u>=1)foPh(e,0)}},
- /* travolge: entra di lato appallottolato e copre meta' strada */
- (e,dt)=>{const T=foTT()*1.05,s=e.sd,n=cycle>=3&&e.wide?4:3,xi=s*(4.4-1.6*n),x0=s*4.5;if(e.mt<=dt&&e.mp===0){e.wide=Math.random()<.4;SND.ar('bossCharge',e.x,T)}
-  if(e.mp===0){const u=sat(e.mt/T);foAt(e,s*6.6,-1.4,4,dt);e.fv=-s*Math.PI/2;e.tchg=u;fzRect((x0+xi)/2,-.4,Math.abs(x0-xi)/2,1.1,u);if(u>=1){e.hd=0;SND.whoosh(e.x,'corazzato');foPh(e,1)}}
-  else if(e.mp===1){fzRect((x0+xi)/2,-.4,Math.abs(x0-xi)/2,1.1,1);const u=sat(e.mt/.3);e.x=e.bx=lerp(s*6.6,xi+s*2.45,E.inC(u));e.z=-.4;foRect(e,e.x,-.4,2.45,1.1);if(u>=1){if(!e.sk1){e.sk1=1;foSlam(e,xi+s,-.4,.4)}if(e.mt>.48){e.sk1=0;return 1}}}},
- /* dischi: file di pietre piatte che rotolano verso di te, con un varco che si sposta */
- (e,dt)=>{e.fv=0;foAt(e,0,-17,5,dt);if(e.mp===0){e.tchg=sat(e.mt/.7);if(e.mt>.7){e.q0=0;e.q1=cycle<1?3:4;foPh(e,1)}}
-  else if(e.q0<e.q1){e.tchg=.6;if(e.mt>.62){e.mt=0;e.q0++;ptRow('sega',e.z+1.5,ptSafe(e.st1||(e.st1={l:foNear()}),cycle<2?3:2,0,4),{v:4,d:e.d.dmg*.75,px:1,w:.14,hz:.85});e.pu=1;SND.whoosh(e.x,'corazzato');for(let k=0;k<5;k++)eFlash(LANES[k],.6,e.z+1.5,0xffb000,1.2,.15)}}
-  else{e.tchg=0;if(e.mt>.5)return 1}}],
+[/* ARMADILLO (8.13.0): tre mosse nuove, danno medio come prima */
+ /* rimbalzo: si appallottola e scende sulla strada a zigzag, da un bordo all'altro. Attraversa la riga del rover dove punta il rosso (e.tx) */
+ (e,dt)=>{const T=foTT()*(cycle<1?.95:.78);if(e.mp===0){const u=sat(e.mt/T);foAim(e,u,dt,3);e.fv=Math.atan2(-e.sd,1.28);e.tchg=u;foAt(e,foZig(e,-17),-17,7,dt);foZigZ(e,u);if(e.mt<=dt)SND.ar('bossCharge',e.x,T);if(u>=1){e.hd=0;e.q1=null;SND.whoosh(e.x,'corazzato');foPh(e,1)}}
+  else if(e.mp===1){foZigZ(e,1);const u=sat(e.mt/.92);e.z=lerp(-17,9,u);const x=foZig(e,e.z),v=Math.sign(foZig(e,e.z+.1)-x)||1;e.x=e.bx=x;e.fv=Math.atan2(v,1.28);foRect(e,x,e.z,.85,.8,e.fv,1);
+   if(e.q1!=null&&v!==e.q1){e.bq=1;shake(.2);HAPT.play([16]);SND.ar('bossSlam0',x/4);fx.debris(x-v*.6,.8,e.z,BOSS[0].deb,8,6,.16);vxBurst('sabbia',x-v*.9,.6,e.z,.8)}e.q1=v;
+   if(SV.fx&&Math.random()<dt*50)fx.smoke(x,.15,e.z-1.2,PL.dust,1,.5);if(u>=1){e.sd=v;if(e.rep-->0)foPh(e,2);else return 1}}
+  else{const u=sat(e.mt/.7);e.x=e.bx=e.sd*lerp(6.6,6.2,u);e.z=lerp(9,-17,E.ioC(u));e.fv=Math.PI;if(u>=1)foPh(e,0)}},
+ /* scossa: si impenna e pesta; le corsie si spaccano una dopo l'altra, tranne quella che resta senza rosso */
+ (e,dt)=>{e.fv=0;foAt(e,0,-14.5,6,dt);const T=foTT()*(cycle<1?.9:.72),N=cycle<1?2:3,gap=cycle<1?.26:.22;if(e.mp===0){if(e.mt<=dt){e.q0=0;e.st1={l:foNear()};SND.ar('bossCharge',e.x,.6)}if(e.mt>.35)foPh(e,1)}
+  else{if(e.mt<=dt){e.hd=0;e.q1=0;const g=ptSafe(e.st1,1,0,4)[0];e.ls=[0,1,2,3,4].filter(i=>i!==g);if(Math.random()<.5)e.ls.reverse();e.sm9=0}
+   const u=sat(e.mt/T);e.tchg=e.sm9?0:u;if(u>=1&&!e.sm9){e.sm9=1;foSlam(e,0,e.z+1.6,.4);vxBurst('sabbia',0,.3,e.z+2,1.3)}
+   e.ls.forEach((i,k)=>{const t=T+k*gap,x=LANES[i];if(e.mt<t)fzRect(x,-5,.6,7.5,sat(e.mt/t));else if(e.q1===k){e.q1++;foRect(e,x,-5,.6,7.5,0,1);foCrack(x)}});
+   if(e.q1>=e.ls.length&&e.mt>T+3*gap+.12){if(++e.q0>=N){e.tchg=0;return 1}e.mt=0}}},
+ /* ventaglio: si china, drizza le spine e le lancia a raggiera sulle corsie pari, poi sulle dispari, e cosi' via: a ogni lancio basta spostarsi di una corsia */
+ (e,dt)=>{e.fv=0;foAt(e,0,-15,5,dt);const T=foTT()*(cycle<1?.68:.5),N=cycle<1?3:5;if(e.mp===0){e.tchg=.5*sat(e.mt/.4);if(e.mt<=dt){e.q0=0;e.par=foNear()%2;SND.ar('bossCharge',e.x,.6)}if(e.mt>.4)foPh(e,1)}
+  else{const fly=e.mp===2,u=fly?1:sat(e.mt/T),lin=()=>{for(let k=e.par;k<5;k+=2){const x=LANES[k],m=(x-e.x)/-e.z;fzBand(e.x+m*2.2,e.z+2.2,x+m*2.6,2.6,.27,u)}};
+   if(fly){/* il rosso resta fermo finche' le spine non sono passate: il segno successivo non invita a finirci dentro */lin();e.tchg=0;if(e.mt>.44){e.par^=1;foPh(e,1);if(e.q0>=N)return 1}}
+   else{e.tchg=.5+.5*u;lin();if(u>=1){e.lk=1;e.pu=1;for(let k=e.par;k<5;k+=2)foSpine(e,LANES[k]);SND.whoosh(e.x,'corazzato');shake(.14);vxBurst('sabbia',e.x,1.6,e.z+1,.9,{ring:false});e.q0++;foPh(e,2)}}}}],
 [/* ROSONE (fino alla 7.7.1 era il Cervo di Vetro: mosse, tempi e danni sono gli stessi) */
  /* carica in diagonale da un bordo all'altro */
  (e,dt)=>{const T=foTT(),ax=e.sd*5.6,az=-18;if(e.mp===0){const u=sat(e.mt/T);foAim(e,u,dt,3);foAt(e,ax,az,6,dt);e.tchg=u;const m=(e.tx-ax)/-az;e.ex=ax+m*27;e.fv=Math.atan2(e.ex-ax,27);fzBand(ax+m*2,az+2,e.tx+m*5,5,.8,u);if(e.mt<=dt)SND.ar('bossCharge',e.x,T);if(u>=1){e.hd=0;e.x0=e.x;e.z0=e.z;SND.whoosh(e.x,'corazzato');foPh(e,1)}}
@@ -155,6 +170,25 @@ const FOM=[
   else if(e.mp===1){const T=1.5+.12*cycle,v=4.4+.35*cycle;e.jy=-8;e.inv=true;/* sott'acqua non si colpisce */e.tx+=clamp(R.x-e.tx,-v*dt,v*dt);e.tz=damp(e.tz,0,3.2,dt);e.x=e.bx=e.tx;e.z=e.tz-.5;fzDisc(e.tx,e.tz,1.15,.35*sat(e.mt/T));if(SV.fx&&Math.random()<dt*26)SG.add({x:e.tx+rnd(-1,1),y:.1,z:e.tz+rnd(-1,1),vx:0,vy:rnd(1,2.4),vz:0,life:.5,s0:.12,s1:0,c:CC(0x6ae0c0),k:.9,scroll:1});if(e.mt>T){SND.ar('bossCharge',e.tx,.6);foPh(e,2)}}
   else if(e.mp===2){const T=foTT()*.6,u=sat(e.mt/T);e.jy=-8;fzDisc(e.tx,0,1.15,.4+.6*u);if(u>=1){e.hd=0;foDisc(e,e.tx,0,1.15,1.1);foSlam(e,e.tx,0,.45);for(let k=0;k<9;k++)SG.beam(e.tx+Math.cos(k*.7)*.8,0,Math.sin(k*.7)*.8,e.tx+Math.cos(k*.7)*1.7,3.4,Math.sin(k*.7)*1.7,0x6ae0c0,.5,.4,1);foPh(e,3)}}
   else{const u=sat(e.mt/.7);e.inv=false;e.jy=lerp(-7,7,E.outC(u));e.x=e.bx=e.tx;e.z=lerp(-.5,-5,u);e.fv=0;if(u>=1){if(cycle>=1&&e.rep-->0)foPh(e,0);else return 1}}}]];
+/* zigzag dell'armadillo: bordi a FOX, un bordo ogni FOH metri, passa per e.tx a z 0 andando verso -e.sd. foZigZ lo segna in rosso */
+const FOX=3.75,FOH=9.6;
+function foZig(e,z){const v=-e.sd,p=((e.tx*v+FOX)/(2*FOX)+z/FOH)%2,q=p<0?p+2:p;return v*(q<1?-FOX+2*FOX*q:FOX-2*FOX*(q-1))}
+function foZigZ(e,u){const o=((e.tx*-e.sd+FOX)/(2*FOX))*FOH,L=[-15];for(let k=-3;k<3;k++){const z=k*FOH-o;if(z>-15&&z<5)L.push(z)}L.push(5);for(let i=0;i<L.length-1;i++)if(L[i+1]-L[i]>.05)fzBand(foZig(e,L[i]),L[i],foZig(e,L[i+1]),L[i+1],.85,u)}
+/* corsia che si spacca: lastre che saltano su una dopo l'altra */
+function foCrack(x){shake(.16);SND.ar('bossSlam0',x/4);for(let j=0;j<4;j++){const z=1.2-j*4;fx.debris(x,.2,z,BOSS[0].deb,5,5,.17);if(j%2)vxBurst('sabbia',x,.35,z,.75,{ring:false})}
+ for(let j=0;j<5;j++){const m=get('fslb',foSlMk);m.position.set(x+rnd(-.12,.12),-2,1.3-j*3.1);m.rotation.set(rnd(-.25,.25),rnd(0,6),rnd(-.2,.2));FSL.push({m,t:-j*.035})}}
+const FSL=[];/* lastre: salgono, restano un attimo, ricadono */
+function foSlMk(){feGeo();const g=new THREE.Group(),b=feMat(g),C=FED;fePart({},'c0_sl',g,b,a=>{a('cn4',C.sl,0,.1,0,.95,1.9,.7,.12,.4,.1);a('cn4',C.st,.34,-.1,.2,.7,1.3,.6,.2,0,-.4);a('cn4',C.sd,-.36,-.15,-.1,.65,1.2,.55,-.1,0,.42)});return g}
+/* spine e lastre pronte prima della corsa: nessuno scatto al primo colpo */
+function foWarm(){for(const[k,f,n]of[['spna',foSpMk,3],['fslb',foSlMk,10]]){if(pools[k]&&pools[k].length)continue;const L=[];for(let i=0;i<n;i++)L.push(get(k,f));for(const m of L)put(k,m)}}
+function foSlTick(dt){for(let i=FSL.length-1;i>=0;i--){const h=FSL[i];h.t+=dt;h.m.position.z+=S*dt;const u=h.t/.62;h.m.position.y=u<0?-2:lerp(-1.3,.55,u<.2?E.outC(u/.2):1-E.inC((u-.2)/.8));if(u>=1){put('fslb',h.m);FSL.splice(i,1)}}}
+/* spine lanciate: volano dritte lungo la riga rossa. Colpiscono una volta per ventaglio */
+const FSP=[];
+function foSpMk(){const g=new THREE.Group(),a=new THREE.Group();g.add(a);const m=P('cone',GLE(0xf2e4c8),.34,1.7,.34,0,0,0,a);m.rotation.x=HPI;const b=P('cone',GLE(0xb0763e),.4,.5,.4,0,0,-.7,a);b.rotation.x=HPI;rdHull(a,0xff2a2a,.14);return g}
+function foSpine(e,x){const m=get('spna',foSpMk),z=e.z+2,dx=x-e.x,L=Math.hypot(dx,e.z);m.visible=true;m.position.set(e.x+dx/L*2,1,z);m.rotation.set(0,Math.atan2(dx,-e.z),0);scene.add(m);FSP.push({m,vx:dx/L*34,vz:-e.z/L*34,n:e.q0,x0:e.x,z0:e.z})}
+function foSpEnd(i){const h=FSP[i];put('spna',h.m);FSP.splice(i,1)}
+function foSpTick(e,dt){for(let i=FSP.length-1;i>=0;i--){const h=FSP[i],p=h.m.position,z=p.z;p.x+=h.vx*dt;p.z+=h.vz*dt;p.y=lerp(1,.62,sat((p.z+15)/14));h.m.rotation.z+=dt*14;if(e&&p.z<3&&h.n!==h.hit){if(e.hn!==h.n){const hd=e.hd;e.hd=0;foRect(e,p.x,(z+p.z)/2,.27,.45+(p.z-z)/2,h.m.rotation.y,.75);if(e.hd)e.hn=h.n;e.hd=hd}}
+  if(p.z>3.4){vxPix(8,p.x,.3,p.z,4,4);foSpEnd(i)}}}
 /* serpentina: x del corpo alla distanza z (a z 0 passa sulla mira) */
 const foWave=(e,z)=>e.tx+1.25*Math.sin(z*.34)*sat(1.2-Math.abs(z)/60);
 function foTrail(e,u){for(let k=0;k<9;k++){const a=-15+k*2.1,b=a+2.1;fzBand(foWave(e,a),a,foWave(e,b),b,.68,u,1)}}
@@ -162,21 +196,30 @@ function foTrail(e,u){for(let k=0;k<9;k++){const a=-15+k*2.1,b=a+2.1;fzBand(foWa
 function foShard(x,T){const m=arObj(1);m.position.set(x,40,0);FSH.push({m,x,T,t:0,sd:Math.random()<.5?-1:1})}
 function foShardTick(e,dt){for(let i=FSH.length-1;i>=0;i--){const h=FSH[i];h.t+=dt;const u=sat(h.t/h.T);fzDisc(h.x,0,1,u);/* piu' largo del rover, altrimenti il segno resta nascosto sotto */arFall(h.m,h.x,0,sat((u-.3)/.7),h.sd,dt,1);if(u>=1){e.hd=0;foDisc(e,h.x,0,1,.6);arLand(1,h.x,0);arStick(h.m,1,h.x,0);FSH.splice(i,1)}}}
 function foBag(e){if(!e.bag||!e.bag.length){e.bag=[0,1,2].sort(()=>Math.random()-.5);if(e.bag[2]===e.mvn)e.bag.reverse()}return window.__fom!=null?window.__fom:e.bag.pop()}
-function foChase(e,dt){e.ft+=dt;foHud(e);const X=4.4,pl=+e.type.slice(6);fzBegin();const r=foChase1(e,dt,X,pl);foShardTick(e,dt);fzEnd();return r}
+function foChase(e,dt){e.ft+=dt;foHud(e);const X=4.4,pl=+e.type.slice(6);fzBegin();const r=foChase1(e,dt,X,pl);foShardTick(e,dt);foSpTick(e,dt);foSlTick(dt);fzEnd();return r}
 function foChase1(e,dt,X,pl){
  if(e.z<-6&&!(e.jy<-1)&&SV.fx&&Math.random()<dt*10)fx.smoke(e.x+rnd(-.8,.8),.1,e.z+rnd(0,1.5),pl===4?0x4a3a80:PL.dust,1,.45);
  if(e.fs==='in'){const u=sat(e.ft/FOT),v=sat((u-.4)/.55);e.x=e.bx=lerp(e.sd*6.2,e.sd*X,E.ioC(v));e.z=u<.4?lerp(17,6.5,E.outQ(u/.4)):lerp(6.5,-13,E.ioC(v));if(u>=1){e.fs='run';e.ft=0;e.cd=.7}return 0}
- if(e.fs==='run'){e.fv=null;e.x=e.bx=damp(e.x,e.sd*(X+Math.sin(e.t*1.3)*.4),3,dt);e.z=damp(e.z,-13+Math.sin(e.t*.8)*1.5,2,dt);e.cd-=dt;if(e.cd<=0&&!dying){e.mvn=foBag(e);e.fs='mv';e.ft=0;e.mt=0;e.mp=0;e.hd=0;e.sk1=0;e.st1=null;e.tx=R.x;e.rep=(cycle<1?0:cycle<3?1:2)+(run.asc?1:0)}return 0}
+ if(e.fs==='run'){e.fv=null;e.x=e.bx=damp(e.x,e.sd*(X+Math.sin(e.t*1.3)*.4),3,dt);e.z=damp(e.z,-13+Math.sin(e.t*.8)*1.5,2,dt);e.cd-=dt;if(e.cd<=0&&!dying){e.mvn=foBag(e);e.fs='mv';e.ft=0;e.mt=0;e.mp=0;e.hd=0;e.hn=-1;e.sk1=0;e.st1=null;e.tx=R.x;e.rep=(cycle<1?0:cycle<3?1:2)+(run.asc?1:0)}return 0}
  if(e.fs==='mv'){e.mt+=dt;if(FOM[pl][e.mvn](e,dt)){e.fs='back';e.ft=0;e.x0=e.x;e.z0=e.z;e.jy0=e.jy||0;e.tchg=0;e.bk=0;e.wv=0;e.arc=0}return 0}
  if(e.fs==='back'){const u=sat(e.ft/.85),b=e.z0>2;e.fv=Math.PI;e.x=e.bx=b?(u<.3?lerp(e.x0,e.sd*6.6,u/.3):lerp(e.sd*6.6,e.sd*X,(u-.3)/.7)):lerp(e.x0,e.sd*X,E.ioC(u));e.z=lerp(e.z0,-13,E.ioC(u));e.jy=lerp(e.jy0,0,E.ioC(u));if(u>=1){e.fs='run';e.cd=rnd(.35,.75)-.05*cycle}return 0}
  return 0}
 /* ---------- guardiani ---------- */
 function foVolley(e,n,sp){const base=Math.atan2(R.x-e.x,-e.z);for(let k=0;k<n;k++){const a=base+(k-(n-1)/2)*sp;eShot(e.x+Math.sin(a),e.d.my||2,e.z+1.4,Math.sin(a)*9.5,Math.cos(a)*9.5,e.d.dmg*.5,0,ENEMY['boss'+SV.planet].ek)}eFlash(e.x,e.d.my||2,e.z+1.4,e.d.acc,2,.18);SND.ar('bossShot',e.x);e.pu=1}
-/* armadillo: gli anelli stanno su un arco di curvatura q; appallottolato il centro dell'arco diventa il perno e rotola in avanti */
-function foArma(e,dt,yy,c){const r=e.r,mv=e.fs==='mv',ball=mv&&(e.mvn===1||e.mvn===0&&(e.mp>0||e.tchg>.12))||e.fs==='back'&&e.z0>2&&e.ft<.7||e.fs==='in'&&e.ft<FOT*.45?1:0,q=r.cu=damp(r.cu==null?ball:r.cu,ball,ball?13:8,dt),L=.94,n=9,R0=n*L/6.283,k=lerp(.13,1/R0,q);
- if(q>.5)r.sp=(r.sp||0)+dt*(mv&&e.mp===1?13:mv&&e.mvn===0&&e.mp===0?5+10*c:9)*sat((q-.5)*3);else{const f=6.283;r.sp=(r.sp||0)%f;r.sp=damp(r.sp,r.sp>f/2?f:0,12,dt)}
- r.wh.rotation.x=r.sp;r.wh.position.y=lerp(1.75+Math.abs(Math.sin(e.t*9))*.12,1.62,q);r.bn.forEach((b,i)=>{const s=(i-4)*L,a=s*k;b.position.set(0,R0*q-(1-Math.cos(a))/k,-Math.sin(a)/k);b.rotation.set(-a,0,(1-q)*Math.sin(e.t*9-i*.7)*.05)});
- r.head.scale.setScalar(Math.max(.02,1-q*.95));r.head.rotation.set(-.1+Math.sin(e.t*6)*.06-c*.35*(1-q)+q*1.2,Math.sin(e.t*3)*.12,0);r.tl.scale.setScalar(Math.max(.02,1-q*.95));r.tl.rotation.set(.35,Math.sin(e.t*8)*.3,0);for(const l of r.legs)l.scale.setScalar(Math.max(.02,1-q*1.05));return yy-.35*(1-q)}
+/* armadillo: cammina, si impenna e pesta (scossa), si china e lancia le spine (ventaglio), si chiude: i due scudi si piegano uno verso l'altro e a meta' strada subentra la palla */
+function foArma(e,dt,yy,c){const r=e.r,mv=e.fs==='mv',M=mv?e.mvn:-1,ball=M===0&&(e.mp>0||e.tchg>.1)||e.fs==='back'&&e.z0>2&&e.ft<.7||e.fs==='in'&&e.ft<FOT*.45?1:0,q=r.cu=damp(r.cu==null?ball:r.cu,ball,ball?14:9,dt),w=e.t*12,go=M===1||M===2?0:1;
+ r.go=damp(r.go==null?1:r.go,go,8,dt);r.re=damp(r.re||0,M===1?c:0,M===1&&c>.02?9:22,dt);r.bw=damp(r.bw||0,M===2?.35+.65*c:0,8,dt);e.lk=damp(e.lk||0,0,2.2,dt);e.bq=damp(e.bq||0,0,9,dt);const h=e.fl>0?1:0;r.hh=damp(r.hh||0,h,h?30:8,dt);
+ /* palla */
+ const bv=q>.55;r.bl.visible=bv;r.bd.visible=!bv;r.sp=(r.sp||0)+dt*(M===0&&e.mp===0?7+13*c:M===0?16:11)*sat(q*1.4);r.br.rotation.x=r.sp;const bs=.86+.14*sat((q-.55)/.35);r.bl.scale.set(bs*(1-.28*e.bq),bs*(1+.12*e.bq),bs*(1+.12*e.bq));r.bl.position.y=1.72+(M===0&&e.mp===0?Math.abs(Math.sin(e.t*17))*.14*c:0)+e.bq*.35;
+ /* corpo */
+ const st=Math.abs(Math.sin(w))*.13*r.go,B=r.bd;B.position.y=st-.12*r.bw;B.scale.setScalar(1.12-.3*q);B.rotation.x=-r.re*.62+r.bw*.16+q*.25;B.rotation.z=Math.sin(w)*.045*r.go;
+ r.fs.rotation.x=q*1.15+r.bw*.42+Math.sin(w)*.03*r.go-r.hh*.12;r.rs.rotation.x=-q*1.15+r.bw*.1-Math.sin(w+.8)*.03*r.go;
+ r.bn.forEach((b,i)=>{const s=1+.035*Math.sin(w-i*1.1)*r.go+.05*r.hh+.05*r.bw*Math.sin(e.t*30+i);b.scale.set(s,s,1);b.position.y=.06+q*.12});
+ r.sk.forEach((k,i)=>{const s=Math.max(.02,(.82+.1*Math.sin(w-i)*r.go+.32*(r.bw+r.re)+.25*r.hh)*(1-sat(e.lk*1.25)));k.scale.set(1+(s-1)*.22,1+(s-1)*.22,Math.min(1,s));if(s<.05)k.scale.setScalar(.5)});
+ r.head.rotation.set(-.05+Math.sin(w*.5)*.06+q*1.2-r.re*.25+r.bw*.55,go?Math.sin(e.t*3)*.16:Math.sin(e.t*2)*.05,0);r.ears.forEach((k,i)=>{k.rotation.x=-.1-.5*c-.25*r.hh+Math.sin(e.t*9+i*2)*.08});
+ r.ts.forEach((k,i)=>{k.rotation.y=Math.sin(e.t*5-i*.7)*.2;k.rotation.x=(i?.05:.12)+r.re*.12-q*.5});
+ r.legs.forEach((l,i)=>{const f=i<2;l.rotation.x=l.rotation.x*r.go+(f?-r.re*1.15:r.re*.62)+q*(f?1:-1);l.rotation.z=(1-r.go)*(i%2?-1:1)*.22;const k=l.userData.q;k.rotation.x=k.rotation.x*r.go+(f?r.re*.7:-.1*r.re)-q*.8});
+ return yy-.4}
 function foAnim(e,dt,yy){const r=e.r,t=e.type,m=e.m,B=r.body,c=e.tchg||0;
  if(t==='lume'){r.core.rotation.y+=dt*4;r.ring.rotation.z+=dt*3;return yy+Math.sin(e.t*3)*.25}
  if(t.startsWith('caccia')){const pl=+t.slice(6),w=e.t*(c>.05?8:12);yy+=(pl===4?1.3:.4)+(e.jy||0);/* corre in avanti (-z) di fianco alla strada, con la testa verso il rover; quando attacca si gira */

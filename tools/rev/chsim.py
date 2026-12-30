@@ -13,10 +13,10 @@ async def main():
     await pg.evaluate("()=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0}")
     for pl in PLS:
       for idx in (1,3):
-        A=[];K=0;MV={}
+        A=[];K=0;MV={};TT=0
         for _ in range(N):
-          r=await pg.evaluate(JS,[pl,idx,float(os.environ.get('SK','.8')),int(os.environ['FOM']) if 'FOM' in os.environ else None]);A.append(r[0]);K+=r[1]
+          r=await pg.evaluate(JS,[pl,idx,float(os.environ.get('SK','.8')),int(os.environ['FOM']) if 'FOM' in os.environ else None]);A.append(r[0]);K+=r[1];TT+=r[2]
           for k,v in r[3].items():MV[k]=MV.get(k,0)+v
-        print('PL',pl,'tappa',idx,'danno medio',round(sum(A)/N,1),'max',round(max(A)),'abbattute',K,'/',N,MV,errs[:2]);errs.clear()
+        print('PL',pl,'tappa',idx,'danno medio',round(sum(A)/N,1),'max',round(max(A)),'durata',round(TT/N,1),'abbattute',K,'/',N,MV,errs[:2]);errs.clear()
     await b.close()
 asyncio.run(main())

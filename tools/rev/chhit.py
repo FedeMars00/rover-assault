@@ -6,7 +6,7 @@ JS="""([pl,mv,d,lock])=>{const c=__cg;window.__god=1;window.__fom=mv;c.setPl(pl)
 async def main():
   async with async_playwright() as p:
     b,pg=await page_ctx(p,200,356);await pg.wait_for_timeout(1000);await pg.evaluate("()=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0}")
-    for nm,pl,mv,w in(('rullata',0,0,.85),('balzo',3,0,1.5),('volo radente',4,0,1.7),('trenata',2,0,.68)):
+    for nm,pl,mv,w in(('rimbalzo',0,0,1.27),('balzo',3,0,1.5),('volo radente',4,0,1.7),('trenata',2,0,.68)):
       print(nm,'limite',round(w+.42,2),[(d,await pg.evaluate(JS,[pl,mv,d,0])) for d in (0,w,w+.36,w+.48,w+.8)])
     await b.close()
 asyncio.run(main())
