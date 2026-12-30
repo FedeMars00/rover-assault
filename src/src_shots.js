@@ -398,6 +398,27 @@ function vxCrate(e,rare){const x=e.x,y=e.y+.1,z=e.z,near=z>-2.4,k=near?.6:1,r=ra
 /* chi non passa da vxOk: nucleo, lumino, creature, guardiani, Numen. Il guardiano si disfa alla fine del suo crollo (guCorpseTick) */
 const vxBigId=e=>e.d.nuc?1:e.type==='lume'?7:e.type==='mini2b'?14:e.type==='mini4b'?16:[12,11,14,3,16][SV.planet]||1;
 function vxKillBig(e){const d=e.d;if(!d.nuc&&!d.fo&&!d.mid&&!d.boss)return 0;const id=vxBigId(e),big=d.boss&&!d.mid,s=d.r||.5,y=big?3:s>1?s*.8:e.y+.2;if(!big&&!(d.mid&&e.type.startsWith('mini'))&&e.m.visible)e.m.userData.gh={id,sz:s};vxPop(e.x,y,e.z,big?2.2:.7+s*.6,GHR[id],id);VX.add({k:3,r:GHR[id],x:e.x,y:.07,z:e.z,md:2,w0:1,w1:3+s*3,e:1,life:.42});return 1}
+/* ESPLOSIONI (8.12.0): prende il posto del fuoco a sfere. Ogni bomba scoppia nella sua materia: c nuvole, g bagliore e stella (n punte), b pezzetti, w senza fumo grigio, sm nuvole lente, in anello che si richiude. m puo' essere un colore: la materia la sceglie la rampa.
+   A terra l'anello resta color polvere: arancio e rosso a terra sono solo dei pericoli */
+const VXM={
+ fuoco:{c:[4,4,8],g:4,n:9},lava:{c:[4,4,5],g:4,n:9,b:(x,y,z,i,k)=>({k:i&1?17:18,r:i%3?4:13,p1:4+i%2,w0:rnd(.16,.32)*k,w1:.08,fl:.08})},
+ sabbia:{c:[8,15,13],w:1,g:8,n:12,b:(x,y,z,i,k)=>i%3?{k:11,r:i&1?8:15,w0:rnd(.1,.18),w1:.05,u0:rnd(0,.25)}:{k:17,r:13,w0:rnd(.18,.3)*k,w1:.1,fl:.08}},
+ cenere:{c:[5,5,5,4],g:4,n:5,sm:1,b:(x,y,z,i)=>({k:11,r:i%4?5:4,w0:rnd(.08,.15),w1:.04,g:2,u0:rnd(0,.2)})},
+ acido:{c:[10,10,9],w:1,g:10,n:6,b:(x,y,z,i,k)=>({k:18,r:i%3?10:9,p1:0,w0:rnd(.12,.32)*k,w1:.06,fl:.08})},
+ gelatina:{c:[10,7],w:1,g:10,n:6,b:(x,y,z,i,k)=>({k:18,r:i%3?10:7,p1:0,w0:rnd(.16,.38)*k,w1:.08,fl:.08})},
+ ombra:{c:[3,3],g:3,n:4,sm:1,in:1,b:(x,y,z,i)=>({k:20,r:i&1?3:15,p1:4,p2:.3,w0:rnd(.16,.3),w1:.05,g:3})}};
+function vxBurst(m,x,y,z,k,o){const v=typeof m==='string'?0:voR(m),M=v===4||v===8?VXM.fuoco:v?{c:[v,v],g:v,n:8}:typeof m==='string'?VXM[m]:{c:[0,0],g:0,n:8},g=M.g,F=voF(),a0=rnd(0,6.28),L=!AR.boss&&z>-9?.78:1;/* L: per strada, vicino, le nuvole si diradano prima che il rover ci passi dentro */
+ VX.add({k:5,r:g,x,y:y+.15,z:z+.4,w0:3*k,w1:3.6*k,life:.24,a:.95});VX.add({k:2,r:g,x,y:y+.15,z:z+.6,w0:1.1*k,w1:3*k,e:1,life:.16,p1:M.n,rot:rnd(0,6)});
+ if(y<1.5&&!(o&&o.ring===false)){VX.add({k:3,r:5,x,y:.07,z,md:2,w0:.6*k,w1:4.4*k,e:1,life:.32,a:.9});VX.add({k:8,r:5,x,y:.04,z,md:2,w0:2*k,w1:2.2*k,life:1.5,a:.8,p1:1,af:.6});if(M.in)VX.add({k:3,r:g,x,y:.09,z,md:2,w0:3*k,w1:.4*k,e:1,life:.4})}
+ if(!F){const n=Math.round((SV.fx?4:2)+k*2.6);for(let i=0;i<n;i++){const a=a0+i/n*6.28+rnd(-.25,.25),q=rnd(.7,1.15)*k*2.7,r=M.c[i%M.c.length];VX.add({k:4,r,x:x+Math.cos(a)*.28*k,y:y+rnd(-.05,.25),z:z+Math.sin(a)*.2*k+.1,vx:Math.cos(a)*q,vy:rnd(.6,2.4)*(M.sm?.6:1),vz:Math.sin(a)*q*.7,dr:2.7,w0:.55*k,w1:rnd(1.1,1.7)*k*(M.sm?1.2:1),e:1,rot:rnd(0,6),vr:rnd(-2,2),life:rnd(.34,.54)*(M.sm?1.25:1)*L,p1:r===5?1:r===4?-.12:M.w?-.6:-.25,a:r===5?.7:1})}
+  if(!M.w)VX.add({k:4,r:5,x,y:y+.4,z:z-.1,vy:1.5,dr:1,w0:.6*k,w1:1.6*k,e:1,rot:rnd(0,6),life:.62*L,p1:1,a:.55,dt:.1})}
+ if(!F&&M.b)for(let i=0,n=Math.round((SV.fx?6:3)+k*5);i<n;i++){const a=rnd(0,6.28),q=rnd(2.2,5.2)*Math.sqrt(k);VX.add(Object.assign({x,y,z:z+.2,vx:Math.cos(a)*q,vy:rnd(.6,1.3)*q,vz:Math.sin(a)*q*.7,g:14,dr:.6,rot:rnd(0,6),vr:rnd(-9,9),life:rnd(.4,.75)},M.b(x,y,z,i,Math.min(1.3,k))))}
+ vxPix(g,x,y+.1,z+.3,Math.round(6+k*5),6+k*3);vxLit(x,z,3.4*k,g,.65,.3)}
+/* furia: il boss sprigiona la propria materia, con un'onda che corre a terra. Resta in piedi, per cui niente dissolvenza */
+function vxRage(e){const p=e.bs.pl,id=[13,11,14,15,16][p],r=GHR[id],y=BSAN[p].y*.8,x=e.x,z=e.z+1.4;VX.add({k:5,r,x,y,z,w0:7,w1:9,life:.4,a:.95});VX.add({k:2,r,x,y,z:z+.3,w0:2.5,w1:8.5,e:1,life:.26,p1:12,rot:rnd(0,6)});
+ for(let i=0;i<3;i++)VX.add({k:3,r:i===1?15:r,x,y:.07+i*.01,z:e.z,md:2,w0:1.5,w1:16-i*3,e:1,life:.75,dt:i*.12,sc:0});if(voF())return;
+ for(let i=0;i<(SV.fx?14:7);i++){const a=i/7*3.14+rnd(-.2,.2),q=rnd(5,9);VX.add({k:4,r:p===1?12:p===0?i%3?8:13:r,x:x+Math.cos(a)*1.2,y:y+rnd(-.8,.8),z:z+rnd(-.3,.3),vx:Math.cos(a)*q,vy:rnd(-.4,2.6),vz:Math.sin(a)*q*.4,dr:2.4,w0:1,w1:rnd(2,3.2),e:1,rot:rnd(0,6),vr:rnd(-1.5,1.5),life:rnd(.45,.75),p1:p===3?-.4:-.7,sc:0})}
+ for(let i=0;i<3;i++)vxBits(id,x+(i-1)*1.3,y,z,SV.fx?9:4,10)}
 /* dissolvenza di un boss: modo, avanzamento 0..1, centro e raggio. bsDs(m) rimette tutto a posto */
 function bsDs(m,id,u,x,y,z,s,dt){if(!id||!(u>0)){if(m)m.userData.ds=null;DSU.value.set(0,0,0,0);return}u=.15+.85*Math.min(1,u);const w=id*100+Math.round(s*10)+u*.98,d=m.userData.ds||(m.userData.ds={});d.x=x;d.y=y;d.z=z;d.w=w;DSU.value.set(x,y,z,w);if(dt&&u<.97){m.userData.dn=(m.userData.dn||0)+dt*(SV.fx?70:35);while(m.userData.dn>=1){m.userData.dn--;if(voF())continue;const a=rnd(0,6.28),h=rnd(-.8,1),q=s*Math.sqrt(1-h*h*.6)*rnd(.4,1),X=x+Math.cos(a)*q,Y=Math.max(.15,y+h*s*.7),Z=z+Math.sin(a)*q*(id===13?1:.6)+.3,r=GHR[id];
   if(id===13)VX.add({k:Math.random()<.3?4:11,r:Math.random()<.5?8:13,x:x+rnd(-1.6,1.6),y:Math.max(.2,y+s*(1-1.9*u)+rnd(-.3,.3)),z:z+rnd(-1.5,2.5),vx:rnd(-1.4,1.4),vy:rnd(0,2),vz:rnd(-.6,.6),g:6,w0:rnd(.1,.2),w1:.05,u0:rnd(0,.4),p1:.1,life:rnd(.5,.9),fl:.06});

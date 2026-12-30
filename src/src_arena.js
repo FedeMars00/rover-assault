@@ -75,7 +75,7 @@ function arFall(g,x,z,v,sd,dt,k){const e=v*v,q=1-e,X=x+sd*3.4*q,Y=15*q,Z=z-9*q,I
   if((k===0||k===3)&&Math.random()<dt*20)fx.smoke(X,Y+1.8,Z,k?0x2a1a17:0x3d3f46,1,.4,{scroll:0})}}
 /* impatto: ognuno col materiale del suo pianeta */
 function arLand(k,x,z){const c=BOSS[k].lane;shake(.14);
- if(k===0){explode(x,.4,z,0xff6a00,.8,{debris:BOSS[0].deb});fx.decal(x,z,1,4);SND.boom(x,z,1,true)}
+ if(k===0){explode(x,.4,z,0xff6a00,1,{m:'lava',debris:BOSS[0].deb});fx.decal(x,z,1,4);SND.boom(x,z,1,true)}
  else if(k===1){fx.debris(x,.6,z,BOSS[1].deb,14,6,.18);cnSpike(x,z-.2,1,0,.6);for(let j=0;j<6;j++){const an=j*1.047;cnSpike(x+Math.cos(an)*.85,z+Math.sin(an)*.7,.55,.03+.02*j,.45)}fx.ring(x,.06,z,0xffffff,1.8,.3);SND.ax('shatter',x,z)}
  else{fx.ring(x,.06,z,c[0],2,.35);
   if(k===2){/* terra e petali a corona */fx.debris(x,.3,z,[0x7a4a1a,0xc47a2a,0xff3cac,0xffe23a],16,6,.16);for(let j=0;j<10;j++){const a=j*.628;SG.add({x:x+Math.cos(a)*.3,y:.3,z:z+Math.sin(a)*.3,vx:Math.cos(a)*3.4,vy:rnd(3,5),vz:Math.sin(a)*2.6,g:11,life:.6,s0:.2,s1:.05,c:CC(j&1?0xff3cac:0xffe23a),k:.8,scroll:1})}fx.smoke(x,.3,z,0x5a3a20,4,.7,{vy:1.4})}
@@ -236,7 +236,7 @@ function wfIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u
   else if(u>.35&&once('clk0')){SND.ar('wfClank',0,1);SG.add({x:0,y:.55,z:-14.9,vx:0,vy:.25,vz:0,life:.5,s0:1,s1:.15,c:CC(imp?0x8a0010:0xff2a2a),k:.9,scroll:0})}
   CIN.k=1;CIN.lk=1;CIN.p.set(lerp(3.5,2.5,u),lerp(3.4,2.5,u),lerp(-8.2,-10.4,u));CIN.l.set(0,.3,-16);CIN.f=lerp(44,40,u)}
  else if(t<q.ER){/* 3 ERUZIONE */const u=(t-q.SI)/(q.ER-q.SI),col=imp?0x8a0010:0xff6a00;
-  if(once('er')){b.ivis=1;b.eyN=0;b.isw=1;AR.mk=0;explode(0,.9,-15.2,col,2.2,{debris:WFM});fx.debris(0,.5,-16,WFS,SV.fx?44:22,9,.15,{scroll:0});fx.debris(0,1.2,-16,WFM,10,7,.14,{scroll:0});
+  if(once('er')){b.ivis=1;b.eyN=0;b.isw=1;AR.mk=0;explode(0,.9,-15.2,col,2.6,{m:'sabbia',debris:WFM});fx.debris(0,.5,-16,WFS,SV.fx?44:22,9,.15,{scroll:0});fx.debris(0,1.2,-16,WFM,10,7,.14,{scroll:0});
    for(let i=0;i<16;i++)fx.smoke(rnd(-2.6,2.6),rnd(.3,2.5),-16+rnd(-1.6,1.6),PL.dust,1,1.6,{vy:rnd(1.5,5),life:rnd(1,1.6),scroll:0});
    fx.ring(0,.06,-16,imp?0x8a0010:0xffb000,9,.7);fx.ring(0,.06,-16,0xc47a40,13,1);flashScreen(imp?'#5a0008':'#ffb060',.5,.35);
    shake(1);fovKick=8;trauma=Math.max(trauma,.9);HAPT.play([70,30,90,40,30]);SND.ar('wfErupt',0)}
@@ -623,7 +623,7 @@ function bsBeh(e,dt,vz){const b=e.bs,d=e.d,B=BOSS[b.pl];b.t+=dt;
  if(b.armorBreakT>0)b.armorBreakT=Math.max(0,b.armorBreakT-dt);
  const amp=b.ph>1?2.3:1.5;if(b.dash){e.x=e.bx=damp(e.x,b.dash,7,dt)}else e.x=e.bx=damp(e.x,Math.sin(e.t*.42)*amp,1.4,dt);
  if(b.ph===1&&e.hp<e.hp0*(bsHas(b,'rabbioso')?.65:.5)){b.ph=2;b.st='rec';b.tt=1.2;arWarnHide();e.tchg=0;SND.rage(2);banner($t('Furia!','Rage!'),B.name);SND.ar('bossPhase',e.x);shake(.4);flashScreen(hex(ARACC[b.pl]),.45,.6);ui('bossH').classList.add('p2');
-  fx.ring(e.x,.06,e.z,0xffffff,8,.6);if(b.pl===4)for(let k=0;k<3;k++)fx.fire(e.x+rnd(-1.5,1.5),rnd(1,3),e.z+rnd(-1,1),1.2);bsSummon(e,2)}
+  vxRage(e);bsSummon(e,2)}
  if(b.grind>0){b.grind-=dt;/* risucchio: tira il rover verso la corsia del boss; le pietre partono dalla bocca verso il rover con un po' di dispersione */
   if(!dying&&state==='play'){const dx=e.x-R.x;if(Math.abs(dx)>.12){const p=Math.sign(dx)*(b.ph>1?2.5:1.9)*dt;R.tx=clamp(R.tx+p,-XMAX,XMAX);if(dragId!=null)srx+=p}}
   b.gT-=dt;if(b.gT<=0&&!e.dead){b.gT=b.ph>1?.13:.17;const w=e.r.cut.matrixWorld.elements,a=Math.atan2(R.x-w[12],-w[14])+rnd(-.3,.3);bsShot(d,w[12],w[13]-.3,w[14]+.5-1.45*e.r.wb.position.z/* la testa si sporge, il colpo parte sempre da dove partiva */,Math.sin(a)*11,Math.cos(a)*11,d.dmg*.32,0)}}
@@ -671,7 +671,7 @@ function wormTick(dt){for(let i=WM.length-1;i>=0;i--){const o=WM[i];o.t+=dt;if(o
   if(Math.random()<dt*16){const s=Math.random()<.5?-1:1;fx.smoke(o.x+s*rnd(.9,1.3),.1,o.z-rnd(.5,5),PL.dust,1,.45,{vx:s*rnd(1,2.4),vy:rnd(.3,.9),life:.6,scroll:0})};if(Math.random()<dt*26)FXG.add({x:o.x+rnd(-.3,.3),y:.55,z:o.z+1.1,vx:rnd(-3,3),vy:rnd(2,5),vz:rnd(1,4),g:14,life:.3,s0:.06,s1:0,str:2,c:CC(Math.random()<.5?0xffe0a8:0xe0a866),scroll:0});
   o.gr-=dt;if(o.gr<=0){o.gr=.1;SND.ar('wfGrind',o.x/4,.35+.5*u);trauma=Math.max(trauma,.08+.12*u)}
   if(u>=1){o.ph=1;o.t2=0;put('wmnd',o.m);o.m=null;const ww=AR.warn[o.wi];if(ww)ww.visible=false;o.j=get('wjaw',wjMk);o.j.position.set(o.x,0,WJZ);o.j.scale.setScalar(WJS);o.j.rotation.set(0,rnd(0,6),0);if(o.f)wfuPose(o.f,1,o.t,dt);wfGey(o.x);o.j.userData.n.rotation.y=-o.j.rotation.y;
-   explode(o.x,.6,WJZ,0xff6a00,1.1,{debris:WFM});fx.ring(o.x,.06,WJZ,0xffb000,3.2,.45);for(let k=0;k<(SV.fx?22:10);k++){const a=rnd(0,6.28),v=rnd(1,3.4);FXD.add({x:o.x+Math.cos(a)*.5,y:.3,z:WJZ+Math.sin(a)*.5,vx:Math.cos(a)*v,vy:rnd(6,12),vz:Math.sin(a)*v,g:20,life:rnd(.8,1.3),s0:rnd(.1,.26),s1:0,ease:E.late,vr:rnd(-14,14),c:CC(pick(k%3?WFS:WFM)),scroll:0,bounce:1,floor:.06,sq:[1,rnd(.4,1),rnd(.8,1.5)]})}
+   explode(o.x,.6,WJZ,0xff6a00,1.5,{m:'sabbia',debris:WFM});for(let k=0;k<(SV.fx?22:10);k++){const a=rnd(0,6.28),v=rnd(1,3.4);FXD.add({x:o.x+Math.cos(a)*.5,y:.3,z:WJZ+Math.sin(a)*.5,vx:Math.cos(a)*v,vy:rnd(6,12),vz:Math.sin(a)*v,g:20,life:rnd(.8,1.3),s0:rnd(.1,.26),s1:0,ease:E.late,vr:rnd(-14,14),c:CC(pick(k%3?WFS:WFM)),scroll:0,bounce:1,floor:.06,sq:[1,rnd(.4,1),rnd(.8,1.5)]})}
    for(let k=0;k<9;k++){const a=k*.7;fx.smoke(o.x+Math.cos(a)*.9,.2,WJZ+Math.sin(a)*.9,k%3?0x9a5c34:PL.dust,1,.95,{vx:Math.cos(a)*2.6,vz:Math.sin(a)*2.6,vy:rnd(1,2.4),life:.9,scroll:0})}
    shake(.45);fovKick=3.2;SND.boom(o.x,-1,1.2,true);SND.ar('wfThud',o.x/4,.9);HAPT.play([30,40,20]);
    if(!dying&&Math.abs(R.x-o.x)<BHW){if(hurt(o.d.dmg*1.15,true)>0)esKnock(o.x,1.5)}}}

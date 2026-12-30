@@ -112,7 +112,7 @@ function bxDie(e){const t=e.type,x=e.x,y=e.y,z=e.z;if(e.d.fo)return foDie(e);if(
  else if(t==='carnivora'){fx.debris(x,1,z,[0x2a3a20,0x7a4a1a,0xff3cac],12,4,.16)}
  else if(t==='magmite'){for(let i=0;i<12;i++)FXG.add({x,y:.4,z,vx:rnd(-3,3),vy:rnd(3,7),vz:rnd(-3,3),g:18,life:rnd(.5,.9),s0:.15,s1:0,c:CC(pick([0xff6a00,0xffb000,0xfff07a])),scroll:1})}
  else if(t==='golem'){const R2=3.2,dm=e.hp0*.45;emit(.5,(dt,u)=>{if(Math.random()<dt*30)fx.fire(x+rnd(-1.4,1.4),rnd(.2,1.6),z+rnd(-1.4,1.4),rnd(.5,.9))});
-  setTimeout(()=>{if(state!=='play')return;explode(x,.6,z,0xff6a00,1.7,{debris:[0x4a3530,0x2a1a17,0xff6a00]});fx.ring(x,.06,z,0xffb000,R2*1.3,.5);shake(.25);SND.bx('eruption',x,z);
+  setTimeout(()=>{if(state!=='play')return;explode(x,.6,z,0xff6a00,2,{m:'lava',debris:[0x4a3530,0x2a1a17,0xff6a00]});shake(.25);SND.bx('eruption',x,z);
    for(const o of enemies)if(!o.dead&&o.w>=.5&&!o.inv&&Math.hypot(o.x-x,o.z-z)<R2+o.d.r)hitE(o,dm,null);axZone('lava',x,z,1.6,2.6,e.hp0*.25,0xff6a00,null)},220)}
  else if(t==='fenice'){for(let i=0;i<16;i++)FXG.add({x,y,z,vx:rnd(-5,5),vy:rnd(1,6),vz:rnd(-5,5),g:6,drag:1.5,life:rnd(.4,.9),s0:.18,s1:0,str:1.5,c:CC(pick([0xff6a00,0xffb000,0xfff07a])),scroll:1})}
  else if(t==='spettro'){fx.ring(x,y,z,0xff00d8,2,.35);fx.portal(x,y,z,0xff00d8,.35);for(let i=0;i<12;i++)FXG.add({x,y,z,vx:rnd(-2,2),vy:rnd(1,4),vz:rnd(-2,2),drag:2,life:rnd(.5,1),s0:.12,s1:0,c:CC(Math.random()<.5?0xff00d8:0x5a10b0),scroll:1})}
