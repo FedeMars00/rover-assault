@@ -871,7 +871,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='8.16.0';
+const VERSION='8.16.1';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -6558,7 +6558,7 @@ function awMake(pl){if(AW.pl===pl)return;AW.pl=pl;for(const L of AW.M)for(const 
  const P=pl===4?[umOn2(1.5,8,14,2.3,3),umOn2(1.1,8,14,2.6,4)]:AWN[pl].map(n=>{const g=wmGeo(n),mt=ED.P.wm||ED.P.mat;return[[g,mt],[g.userData.glow,AW.gm[0]]]});
  AW.M=P.map(p=>p.filter(q=>q[0]).map(([g,m])=>{const im=new THREE.InstancedMesh(g,pl===4?AW.gm[1]:m,40);im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.receiveShadow=true;im.count=0;walls.add(im);return im}))}
 /* da z0 in la' le sponde crescono: i primi moduli sono bassi e radi, poi continui */
-function awOn(z0){awMake(SV.planet);AW.it.length=0;AW.go=1;AW.n=0;AW.rg=0;walls.visible=true;wallsT=0;wallsDown=-1;for(let i=0;i<AWM;i++)for(const sd of[-1,1])AW.it.push(awMod({},sd,z0-i*AWS+(sd>0?AWS*.45:0),z0<0?.38+.62*sat((i+rnd(0,.6))/5):1))}
+function awOn(z0){awMake(SV.planet);for(const n of EDPT)for(const L of ED.L.get(n)||[])for(let i=L.it.length-1;i>=0;i--)if(L.it[i].z<z0+4)ptDrop(L,i);AW.it.length=0;AW.go=1;AW.n=0;AW.rg=0;walls.visible=true;wallsT=0;wallsDown=-1;for(let i=0;i<AWM;i++)for(const sd of[-1,1])AW.it.push(awMod({},sd,z0-i*AWS+(sd>0?AWS*.45:0),z0<0?.38+.62*sat((i+rnd(0,.6))/5):1))}
 function awMod(o,sd,z,k){o.sd=sd;o.z=z;o.k=k*rnd(.92,1.1);o.v=rint(0,1);o.fl=Math.random()<.5?-1:1;o.x=AWX[SV.planet]+rnd(0,.45)+(1-k)*.5;o.u=1;o.r=rnd(-.09,.09);return o}
 /* fermi: se le sponde non sono arrivate da lontano (prove, ripartenza) ci sono gia' tutte; l'arco in fondo sale */
 function awShut(){if(!walls.visible||!AW.go||AW.pl!==SV.planet)awOn(12);AW.go=1;wallsT=0;wallsDown=-1;let mn=99;for(const o of AW.it){mn=Math.min(mn,o.z);o.k=Math.max(o.k,.92)}
@@ -10443,7 +10443,9 @@ function edSet(pl,P){ED.P=P;ED.pl=pl;ED.zi=edZone(pl);ED.L.clear();ED.dk.length=
 /* parti di un modello: [geometria, materiale, moto] */
 function edParts(n){const P=ED.P;if(WMD[n]){const g=wmGeo(n),m=g.userData.mov,mt=P.wm||P.mat;return[[g,mt],[g.userData.glow,P.gm],m&&[m,mt,g.userData.mv],m&&[m.userData.glow,P.gm,g.userData.mv]].filter(q=>q&&q[0])}
  const g=fhGeometry(P.pre+n,P.models[n]);return[[g,P.mat],[g.userData.alt,P.om],[g.userData.glow,P.gm]].filter(q=>q[0]&&q[1])}
-function edPut(n,side,z){const m=EDM[n];let L=ED.L.get(n);if(!L){const cap=m[4]===0&&m[5]>.3?56:22;L=edParts(n).map(([g,mt,mv])=>{const q=new THREE.InstancedMesh(g,mt,cap);q.count=0;q.frustumCulled=false;q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.userData.fh=1;scene.add(q);const l={m:q,it:[],st:1,cap,mv};BD.push(l);return l});ED.L.set(n,L)}
+/* attorno alle arene niente forme a colonna o a punta (8.16.1, richiesta utente): pinnacoli, schegge, seracchi, canne di basalto. Il resto del paesaggio resta. AW in src/src_arena.js */
+const EDPT=['r_spire','r_lame','shards','seracs','f_canne','columns','vents'],edPt=n=>EDPT.includes(n);
+function edPut(n,side,z){if(edPt(n)&&walls.visible&&wallsDown<0)return;const m=EDM[n];let L=ED.L.get(n);if(!L){const cap=m[4]===0&&m[5]>.3?56:22;L=edParts(n).map(([g,mt,mv])=>{const q=new THREE.InstancedMesh(g,mt,cap);q.count=0;q.frustumCulled=false;q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.userData.fh=1;scene.add(q);const l={m:q,it:[],st:1,cap,mv};BD.push(l);return l});ED.L.set(n,L)}
  if(L[0].it.length>=L[0].cap)return;const s=rnd(m[2],m[3]),x=rnd(m[0],m[1]),f=m[4]+rnd(-m[5],m[5]),y=m[7]||0,hid=ptHid(z)?1:0;
  const tw=m[9]&&side>0;for(const l of L){l.it.push({side,x:tw?x+m[9]*s:x,z,y,sx:s,sy:s,sz:s,ry:tw?Math.PI+f:side<0?Math.PI-f:f,bob:m[8]||0,hw:m[6],hid});const k=l.it.length;/* 7.2.3: il posto nuovo parte a scala zero: prima teneva la matrice vuota (o quella di un oggetto passato) e per un fotogramma il modello appariva sulla strada */l.m.instanceMatrix.array.fill(0,k*16-16,k*16);l.m.instanceMatrix.needsUpdate=true;l.m.count=k}}
 const EDT=[],EDV=8;/* metri liberi prima di un protagonista: da lontano si deve vedere intero */

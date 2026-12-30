@@ -30,7 +30,7 @@ function awMake(pl){if(AW.pl===pl)return;AW.pl=pl;for(const L of AW.M)for(const 
  const P=pl===4?[umOn2(1.5,8,14,2.3,3),umOn2(1.1,8,14,2.6,4)]:AWN[pl].map(n=>{const g=wmGeo(n),mt=ED.P.wm||ED.P.mat;return[[g,mt],[g.userData.glow,AW.gm[0]]]});
  AW.M=P.map(p=>p.filter(q=>q[0]).map(([g,m])=>{const im=new THREE.InstancedMesh(g,pl===4?AW.gm[1]:m,40);im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.receiveShadow=true;im.count=0;walls.add(im);return im}))}
 /* da z0 in la' le sponde crescono: i primi moduli sono bassi e radi, poi continui */
-function awOn(z0){awMake(SV.planet);AW.it.length=0;AW.go=1;AW.n=0;AW.rg=0;walls.visible=true;wallsT=0;wallsDown=-1;for(let i=0;i<AWM;i++)for(const sd of[-1,1])AW.it.push(awMod({},sd,z0-i*AWS+(sd>0?AWS*.45:0),z0<0?.38+.62*sat((i+rnd(0,.6))/5):1))}
+function awOn(z0){awMake(SV.planet);for(const n of EDPT)for(const L of ED.L.get(n)||[])for(let i=L.it.length-1;i>=0;i--)if(L.it[i].z<z0+4)ptDrop(L,i);AW.it.length=0;AW.go=1;AW.n=0;AW.rg=0;walls.visible=true;wallsT=0;wallsDown=-1;for(let i=0;i<AWM;i++)for(const sd of[-1,1])AW.it.push(awMod({},sd,z0-i*AWS+(sd>0?AWS*.45:0),z0<0?.38+.62*sat((i+rnd(0,.6))/5):1))}
 function awMod(o,sd,z,k){o.sd=sd;o.z=z;o.k=k*rnd(.92,1.1);o.v=rint(0,1);o.fl=Math.random()<.5?-1:1;o.x=AWX[SV.planet]+rnd(0,.45)+(1-k)*.5;o.u=1;o.r=rnd(-.09,.09);return o}
 /* fermi: se le sponde non sono arrivate da lontano (prove, ripartenza) ci sono gia' tutte; l'arco in fondo sale */
 function awShut(){if(!walls.visible||!AW.go||AW.pl!==SV.planet)awOn(12);AW.go=1;wallsT=0;wallsDown=-1;let mn=99;for(const o of AW.it){mn=Math.min(mn,o.z);o.k=Math.max(o.k,.92)}
