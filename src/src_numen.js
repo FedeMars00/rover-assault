@@ -46,7 +46,7 @@ function nmPose(e,r,dt,t){const p=NP,D=(k,v,sp)=>r[k]=damp(r[k]||0,v,sp,dt);D('a
  const s=r.sp*dt;let ne=0;/* occhi scritti: quelli girati di spalle non si disegnano */r.rg.forEach((q,i)=>{q.z+=s*[.32,-.5,.75][i];q.a+=s*[.2,.62,.95][i];q.b+=s*[.13,.17,.4][i];
   if(i===0)NE1.set(.34*Math.sin(q.a*1.3),.62*Math.sin(q.a),0);else if(i===1)NE1.set(.5+.35*Math.sin(q.b),q.a,0);else NE1.set(q.a,.5*Math.sin(q.b),0,'YXZ');
   NQ1.setFromEuler(NE1);NE1.order='XYZ';NE1.set(-.06,0,0);NQ2.setFromEuler(NE1);NQ1.slerp(NQ2,Math.min(1,E.ioC(sat(r.al))));q.q.copy(NQ1);
-  const vb=p.jit?Math.sin(t*46+i*2)*.02*p.jit:0,sc=1+vb;NVP.set(0,NMC,0);NM1.compose(NVP,NQ1,NS1.setScalar(sc));NM2.makeRotationZ(q.z);NM1.multiply(NM2);
+  const vb=p.jit?Math.sin(t*46+i*2)*.02*p.jit:0;q.hs=damp(q.hs==null?1:q.hs,q.out?.001:1,q.out?16:5,dt);const sc=(1+vb)*q.hs;/* out = anello lanciato (Anelli) */NVP.set(0,NMC,0);NM1.compose(NVP,NQ1,NS1.setScalar(sc));NM2.makeRotationZ(q.z);NM1.multiply(NM2);
   for(let k=0;k<4;k++){const f=NM.fall&&NM.fall.r===r?NM.fall.a[i*4+k]:null,out=r.brk*(.34+.16*Math.sin(t*1.5+k*1.7+i))+q.o[k];NM2.makeRotationZ(k*Math.PI/2);NMG[k].copy(NM1).multiply(NM2);const mid=Math.PI/4;NM2.makeTranslation(Math.cos(mid)*out,Math.sin(mid)*out,0);NMG[k].multiply(NM2);
    if(r.brk>.02){NM2.makeRotationFromEuler(NE1.set(r.brk*.14*Math.sin(t*1.1+k*2+i),r.brk*.14*Math.cos(t*.9+k+i),0));NMG[k].multiply(NM2)}
    if(f&&f.on){/* morte: l'arco si stacca e cade nell'oceano */NM2.makeRotationFromEuler(NE1.set(f.t*f.rx,0,f.t*f.rz));NMG[k].premultiply(NM3.makeTranslation(f.x*f.t,2*f.t-9*f.t*f.t,f.z*f.t)).multiply(NM2)}
@@ -92,18 +92,65 @@ function nmAnim(e,dt,yy,c){const r=e.r,b=e.bs,t=e.t;
  else if(at==='stars'&&act){P0.sprd=1;P0.op=1;P0.big=1;P0.sp=1+(tl?c:1)*6;P0.al=.25}
  else if(at==='nova'&&act){P0.al=1;P0.sprd=1;P0.op=1;P0.big=1;P0.sp=4;P0.brk=Math.max(P0.brk,tl?c*1.2:.4)}
  else if((at==='volley'||at==='summon'||at==='file')&&act){P0.op=1;P0.big=1;P0.al=at==='volley'?.75:0;P0.sprd=.6}
+ else if(at==='ecl'&&act){/* eclissi: anelli in fila, ali spalancate, la stella dietro avvampa */P0.al=1;P0.sprd=1;P0.op=1;P0.big=1;P0.sp=2.5}
+ else if(at==='eye'&&act){/* sguardo: tutti gli occhi si chiudono e si riaprono insieme */const o=NA.eye&&NA.eye.op;P0.al=.6;P0.sprd=o?.8:-.3;P0.op=o?1:0;P0.big=o?1:0;P0.sp=o?.15:2.4}
+ else if(at==='ring'&&act){P0.al=1;P0.sprd=.5;P0.op=1;P0.big=1;P0.sp=tl?1+7*c:2}
  else if(at==='hug'&&act){P0.sprd=-.6;P0.big=1;P0.op=1;P0.sp*=.5}
  else if(fm){P0.sprd=.8;P0.up=.35;P0.op=1;P0.big=1;P0.sp=3}
  nmLook(r,R.x,.9,0);r.ceF.rotation.y=damp(r.ceF.rotation.y,clamp(Math.atan2(R.x-e.x,-e.z)*1.25,-.55,.55),4,dt);r.ceF.rotation.x=damp(r.ceF.rotation.x,ent?.1:.2+.03*Math.sin(t*1.7),4,dt);
  nmPose(e,r,dt,t);
  if(r.eo>.85&&!r.eoL){r.eoL=1;SND.ar('vsOpen',e.x);const w=r.ce.matrixWorld.elements;SG.cross(w[12],w[13],w[14]+.3,0xfff4e0,2.6,.12,.45,1)}else if(r.eo<.4)r.eoL=0;
  r.part=damp(r.part||0,p2?1:0,3,dt);r.inner.scale.setScalar(.01+r.part*(1+.12*Math.sin(t*6)));r.inner.rotation.z-=dt*.9;
- const fl=(at==='stars'&&tl?c:0)+(at==='fall'&&tl?c*.5:0)+(p2?.25:0),ist=ent?b.istar||0:0;r.star.rotation.z=Math.sin(t*.3)*.1;r.star.scale.setScalar(1+.05*Math.sin(t*3)+fl*.22+ist*(ent&&b.iy>4?1.3:.5));r.starH.userData.i=.26+.1*Math.sin(t*3)+fl*.28+ist*1.8;
+ const fl=(at==='stars'&&tl?c:0)+(at==='fall'&&tl?c*.5:0)+(p2?.25:0)+(at==='ecl'?(tl?1.6*c:NA.ecl?3:0):0),ist=ent?b.istar||0:0;r.star.rotation.z=Math.sin(t*.3)*.1;r.star.scale.setScalar(1+.05*Math.sin(t*3)+fl*.22+ist*(ent&&b.iy>4?1.3:.5));r.starH.userData.i=.26+.1*Math.sin(t*3)+fl*.28+ist*1.8;
  if(SV.fx&&!ent&&Math.random()<dt*(p2?16:7)){const s=Math.random()<.5?-1:1,w=r.star.matrixWorld.elements;SG.add({x:w[12]+s*rnd(1.5,5),y:w[13]+rnd(-1.5,3.5),z:w[14]+rnd(-.5,.5),vx:s*rnd(.2,1),vy:rnd(.6,2),vz:rnd(-.3,.6),g:0,life:rnd(.5,1),s0:rnd(.09,.18),s1:0,c:CC(Math.random()<.5?0xff8a2a:0xffd24a),k:.9,scroll:0})}
  r.rip.forEach((m,k)=>{const q=(t*.32+k/3)%1,sc=1.6+q*4.4;m.scale.set(sc,sc,1);m.material.opacity=(1-q)*.45;m.position.y=.04-yy/r.g.scale.y});
  return yy}
 /* ---- morte: gli anelli rallentano, si staccano un arco alla volta e cadono nell'oceano, le ali si spengono; il grande occhio guarda ancora una volta il rover, poi si chiude e resta la stella ---- */
-function nmDie(e){const r=e.r;NM.fall={e,r,t:0,x:e.x,z:e.z,y:.35,k:0,a:Array.from({length:12},(_,i)=>({on:0,t:0,x:rnd(-1.6,1.6)+(i%2?1:-1),z:rnd(.2,1.6),rx:rnd(-2.5,2.5),rz:rnd(-2,2),s:0}))}}
+/* ================= MOSSE SOLO SUE (8.15.0, richiesta utente: piu' unico e piu' pericoloso) =================
+   ecl ECLISSI: la stella inonda la strada di luce, l'unico riparo e' un'ombra che cambia corsia. Si segue l'ombra.
+   eye SGUARDO: a palpebre chiuse un filamento cade sul rover e bisogna spostarsi; quando gli occhi si aprono chi cambia corsia viene fulminato. Si sta fermi.
+   ring ANELLI: lancia i suoi tre anelli di pietra e fuoco, si passa dentro. Finche' non tornano l'occhio e' scoperto e prende un quarto di danno in piu' (naExp).
+   NA = stato; naTick ogni passo dell'arena, naClear alla fine. Rosso = dove colpisce, come ovunque */
+const NMT={ecl:.8,eye:.7,ring:.9};
+const NA={ecl:null,eye:null,gt:[],gq:null,exp:0,m:null,n:[0,0,0]};
+const naExp=e=>NA.exp>0&&e.bs&&e.bs.pl===4?1.25:1;
+function naBox(i,x0,x1,z0,z1,y){if(x1-x0<.02||NA.n[i]>=16)return;dummy.position.set((x0+x1)/2,y,(z0+z1)/2);dummy.rotation.set(0,0,0);dummy.scale.set(x1-x0,.02,z1-z0);dummy.updateMatrix();NA.m[i].setMatrixAt(NA.n[i]++,dummy.matrix)}
+function naInit(){if(NA.m)return;NA.m=[[0xff2a2a,.5,0],[0xff2a2a,1,0],[0xffc890,.55,1]].map(([c,o,a])=>{const m=new THREE.InstancedMesh(GEO.box,new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-3,blending:a?THREE.AdditiveBlending:THREE.NormalBlending}),16);m.frustumCulled=false;m.count=0;m.visible=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);return m})}
+const NAX=4.35;/* bordo della strada */
+function naEcl(e,b,d){const p2=b.ph>1,near=foNear(),L=[0,1,2,3,4].filter(i=>i!==near&&Math.abs(i-near)<3),v=(p2?3.1:2.6)+(b.imp?.3:0),P=[[0,LANES[pick(L)]]],W=p2?.9:1.05;let t=W+.45,i=LANES.indexOf(P[0][1]);P.push([t,P[0][1]]);
+ for(let k=0;k<(p2?4:3)+(b.imp?1:0);k++){let j;do j=clamp(i+pick([-2,-1,1,2]),0,4);while(j===i);t+=Math.abs(LANES[j]-LANES[i])/v;P.push([t,LANES[j]]);t+=p2?.22:.34;P.push([t,LANES[j]]);i=j}
+ NA.ecl={e,d,t:0,W,P,T:t+.1,hw:p2?1.02:1.1,tk:0,on:0,x:P[0][1]};b.tt=t+.55;SND.ar('bossCharge',e.x,W)}
+function naEye(e,b,d){const p2=b.ph>1;NA.eye={e,d,t:0,k:0,n:(p2?4:3)+(b.imp?1:0),C:p2?.9:1.02,O:p2?1:1.05,op:0,x:R.x,hit:0};b.tt=NA.eye.n*(NA.eye.C+NA.eye.O)+.35;naBlink();
+ if((SV.nmE||0)<3){SV.nmE=(SV.nmE||0)+1;toast($t('Quando gli occhi si aprono, non cambiare corsia','When the eyes open, don’t change lanes','Cuando los ojos se abran, no cambies de carril'),'warn')}}
+/* occhi chiusi: un filamento cade dove sei, ci si deve spostare prima che si riaprano */
+function naBlink(){const o=NA.eye;o.op=0;o.t=0;VF.push({x:clamp(R.x,-XMAX,XMAX),z:-.1,t:0,W:o.C*.8,dmg:o.d.dmg*.6,sd:Math.random()<.5?-1:1,si:0,hit:0,e:o.e})}
+function naRing(e,b,d){const p2=b.ph>1;NA.gq={e,d,t:0,k:0,n:3,gap:p2?.72:.9,v:p2?13:11.5,i:foNear(),p2};NA.exp=1;dmgNum(e.x,6.6,e.z+1,$t('SCOPERTO','EXPOSED','AL DESCUBIERTO'),0xffc83d,'st');b.tt=3*NA.gq.gap+2.1}
+function naGate(k){const g=new THREE.Group();feGeo();const b=feMat(g);b.emissive=new THREE.Color(0x3a2c26);const K=['arcA','arcB','arcC'][k],s=1.27/NMR[k][0];for(let j=0;j<4;j++){const m=new THREE.Mesh(nmG(K),b);m.rotation.z=j*Math.PI/2;m.scale.set(s,s,s*1.6);g.add(m);const q=new THREE.Mesh(nmG(K,1),FE.gm);q.rotation.z=j*Math.PI/2;q.scale.set(s,s,s*1.6);g.add(q);
+  const a=(j+.5)*Math.PI/2,w=new THREE.Mesh(nmG('iris',1),FE.gm);w.position.set(Math.cos(a)*1.27,Math.sin(a)*1.27,.22);w.scale.setScalar(.15);g.add(w)}return g}
+function naTick(dt){const o=NA.ecl,y=NA.eye,q=NA.gq;if(!o&&!y&&!q&&!NA.gt.length){if(NA.m&&NA.m[0].visible)for(const m of NA.m)m.visible=false;if(NA.exp>0)naHome();return}
+ naInit();NA.n[0]=NA.n[1]=NA.n[2]=0;PT.lanes.length=0;
+ if(o){o.t+=dt;const P=o.P;let i=0;while(i<P.length-2&&P[i+1][0]<=o.t)i++;const u=sat((o.t-P[i][0])/Math.max(.01,P[i+1][0]-P[i][0]));o.x=lerp(P[i][1],P[i+1][1],E.ioC(u));const lit=o.t>=o.W,z0=o.e.z+2.4,a=o.x-o.hw,c=o.x+o.hw;
+  if(lit&&!o.on){o.on=1;flashScreen('#ffe0b0',.35,.35);shake(.3);fovKick=3;PP.ca=Math.max(PP.ca,.5);SND.ar('vsOpen',o.e.x);SND.ar('bossSlam4',0);HAPT.play([30,20,30])}
+  naBox(lit?2:0,-NAX,a,z0,4,.05);naBox(lit?2:0,c,NAX,z0,4,.05);if(lit){naBox(0,-NAX,a,z0,4,.045);naBox(0,c,NAX,z0,4,.045)}naBox(1,a-.05,a+.05,z0,4,.07);naBox(1,c-.05,c+.05,z0,4,.07);
+  const w=sat(o.t/o.W);NA.m[0].material.opacity=lit?.2:.22+.4*Math.abs(Math.sin(w*w*Math.PI*5));NA.m[2].material.opacity=.52;
+  if(lit){lightX(0,3,-5,0xffd8a0,3.5);if(SV.fx||Math.random()<.5)for(let k=0;k<2;k++){let x=rnd(-NAX,NAX);if(Math.abs(x-o.x)<o.hw)x+=x>o.x?o.hw:-o.hw;if(Math.abs(x)<4.6)VX.add({k:12,r:o.e.bs.imp?3:8,x,y:rnd(2.2,4),z:rnd(-11,1),md:3,ax:0,ay:-1,az:0,vy:-15,w0:.06,w1:.03,h0:1.5,h1:1.9,life:.2,sc:0,a:.85})}
+   o.tk-=dt;const out=Math.abs(R.x-o.x)>o.hw-.12;if(out&&!dying&&o.tk<=0&&o.t>o.W+.12){o.tk=.55;hurt(o.d.dmg*.42,false);vxPix(8,R.x,1,0,8,6,{sc:0})}}
+  for(const l of LANES)if(Math.abs(l-o.x)>.85)PT.lanes.push(l);if(o.t>=o.T){NA.ecl=null;fx.ring(o.x,.06,0,0xcbb0ff,3,.4)}}
+ if(y){y.t+=dt;if(!y.op){if(y.t>=y.C){y.op=1;y.t=0;y.x=null;y.hit=0;SND.ar('vsOpen',y.e.x);dmgNum(R.x,2.3,0,$t('FERMO!','FREEZE!','¡QUIETO!'),0xffffff,'st');VX.add({k:3,r:3,x:R.x,y:.08,z:0,md:2,w0:7,w1:2.3,e:1,life:.3,sc:0});HAPT.play([18],1)}}
+  else{if(y.x==null&&y.t>.3)y.x=R.x;/* tempo per frenare */const k=y.t/y.O;VX.add({k:3,r:y.hit?4:3,x:y.x==null?R.x:y.x,y:.07,z:0,md:2,w0:2.5-.5*k,w1:2.5-.5*k,life:.04,a:.95,sc:0});
+   if(y.x!=null&&!y.hit&&!dying&&Math.abs(R.x-y.x)>.55){y.hit=1;const w=y.e.r.ce.matrixWorld.elements;SG.beam(w[12],w[13],w[14],R.x,.9,0,0xffb060,1.5,.4,1);SG.beam(w[12],w[13],w[14],R.x,.9,0,0xffffff,.5,.45,1.2);for(let j=0;j<5;j++){const z=rnd(0,6.28);SG.beam(w[12]+Math.cos(z)*2.2,w[13]+Math.sin(z)*2.2,w[14],R.x,.9,0,0xff9a5a,.18,.3,.9)}vxBurst('fuoco',R.x,.8,-.3,1.1);shake(.4);fovKick=3;SND.ar('vsClap',R.x);HAPT.play([40,20,30]);if(hurt(y.d.dmg*.95,false)>0)stApply('torpore',1.1)}
+   if(y.t>=y.O){if(++y.k>=y.n)NA.eye=null;else naBlink()}}}
+ if(q){q.t-=dt;if(q.t<=0&&q.k<q.n){q.t=q.gap;const e=q.e,j=clamp(q.i+(q.k?pick([-2,-1,1,2]):pick([-1,1])),0,4),i1=j===q.i?(j?j-1:1):j,m=get('nmgate'+q.k,()=>naGate(q.k));m.visible=true;const s=clamp(LANES[i1]+(q.p2?pick([-1.6,1.6]):0),-3.2,3.2);NA.gt.push({m,k:q.k,e,x:s,x0:s,x1:LANES[i1],z:e.z+2,z0:e.z+2,v:q.v,d:q.d,h:0});if(e.r.rg[q.k])e.r.rg[q.k].out=1;q.i=i1;q.k++;SND.whoosh(e.x,'corazzato');SND.ar('bossShot',e.x);shake(.16);e.pu=1;fx.ring(e.x,3.2,e.z+1,0xffb060,4,.35)}if(q.k>=q.n&&!NA.gt.length)NA.gq=null}
+ for(let i=NA.gt.length-1;i>=0;i--){const g=NA.gt[i],z1=g.z;g.z+=g.v*dt;const u=sat((g.z-g.z0)/-g.z0);g.x=lerp(g.x0,g.x1,E.ioC(sat(u*1.35)));g.m.position.set(g.x,1.32,g.z);g.m.rotation.set(0,0,T*2.2*(i%2?1:-1)+g.k);const near=sat(1.3-(-g.z)/g.v);
+  /* cortina di fuoco ai lati e riga rossa dove arriva */if(g.z<1.5)for(let j=0;j<(SV.fx?3:1);j++){let x=rnd(-NAX,NAX);if(Math.abs(x-g.x)>1.25)VX.add({k:4,r:g.e.bs.imp?3:4,x,y:rnd(.25,1.5),z:g.z+.2,vz:g.v*.8,vy:rnd(.4,1.8),w0:.75,w1:1.35,e:1,rot:rnd(0,6),vr:rnd(-2,2),life:.3,p1:-.25,sc:0})}
+  if(g.z<.3){naBox(0,-NAX,g.x1-1.02,-.45,.45,.05);naBox(0,g.x1+1.02,NAX,-.45,.45,.05);naBox(1,g.x1-1.07,g.x1-1,-.45,.45,.07);naBox(1,g.x1+1,g.x1+1.07,-.45,.45,.07);if(!o)NA.m[0].material.opacity=.3+.45*near*Math.abs(Math.sin(T*11));if(near>.15&&PT.lanes.length===0)for(const l of LANES)if(Math.abs(l-g.x1)>.7)PT.lanes.push(l)}
+  if(!g.h&&z1<0&&g.z>=0){g.h=1;if(Math.abs(R.x-g.x1)>.9){if(!dying){shake(.3);if(hurt(g.d.dmg*.62,false)>0)stApply('fuoco',1.6,{dps:g.d.dmg*.05})}}else{fx.ring(R.x,1,0,0xffe0a0,2.4,.3);vxPix(8,R.x,1.2,0,8,6,{sc:0});SND.ar('bossSlam4',0)}}
+  if(g.z>5.5){put('nmgate'+g.k,g.m);NA.gt.splice(i,1)}}
+ NA.m.forEach((m,i)=>{m.count=NA.n[i];m.visible=m.count>0;if(m.count)m.instanceMatrix.needsUpdate=true})}
+/* gli anelli tornano al loro posto */
+function naHome(){NA.exp=0;const e=AR.boss;if(e&&e.r.rg)for(const g of e.r.rg)g.out=0}
+function naClear(){NA.ecl=NA.eye=NA.gq=null;for(const g of NA.gt)put('nmgate'+g.k,g.m);NA.gt.length=0;if(NA.m)for(const m of NA.m){m.count=0;m.visible=false}naHome()}
+function nmDie(e){naClear();if(e.r.rg)for(const g of e.r.rg){g.out=0;g.hs=1}const r=e.r;NM.fall={e,r,t:0,x:e.x,z:e.z,y:.35,k:0,a:Array.from({length:12},(_,i)=>({on:0,t:0,x:rnd(-1.6,1.6)+(i%2?1:-1),z:rnd(.2,1.6),rx:rnd(-2.5,2.5),rz:rnd(-2,2),s:0}))}}
 function nmTick(dt){const F=NM.fall;if(!F)return;const e=F.e,r=F.r,m=e.m,P0=NP;F.t+=dt;e.t+=dt;const t=F.t;if(t>4.6){nmFallEnd();return}
  if(m.parent!==scene)scene.add(m);m.visible=true;m.scale.setScalar(1);m.position.set(F.x,F.y+Math.max(0,t-3.2)*.5,F.z);r.bM.emissive.setRGB(.1,.1,.1);
  P0.al=.6;P0.wr=0;P0.up=0;P0.sprd=.3;P0.jit=t<.7?1.5:0;P0.ey=null;P0.brk=1.3;P0.sp=Math.max(.15,1.6-t);P0.op=t<.9?1.2:t<2.4?.7:0;P0.big=t<3?1:0;P0.wd=Math.max(.001,1-sat((t-1.5)/1.3));
