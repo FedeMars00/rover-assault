@@ -94,7 +94,7 @@ function rgBall(e,n,dmg,split){const o=rgNear(e.x,e.z,e,13);if(!o)return;const d
 function rgWave(s,dt){s.z+=s.vz*dt;s.kt+=dt;const g=Math.min(1,s.kt*7);s.m.scale.set(s.w/1.7*g,.7,.9);
  for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<s.w/2+e.d.r*.6&&Math.abs(e.z-s.z)<.7+e.d.r){s.hit.add(e);if(rgHas('bilancia')){e.slow=Math.max(e.slow||0,1.4);axDot(e,8*rgU(),1.6,0xff6a00,'@fuoco')}hitE(e,s.dmg,s.wid);vo.spark(e.x,e.y+.4,e.z,s.col,4,5)}}
  if(s.z<-34&&!s.bk&&rgHas('bussola')){s.bk=1;s.vz=-s.vz;s.hit.clear();s.life=2;s.m.rotation.y+=Math.PI}return s.z<-44||s.bk&&s.z>1}
-function rgSwerve(){const n=rgHas('cartello')?3:1,u=rgU();for(let i=0;i<n;i++){const o=(i-(n-1)/2)*1.6,x=clamp(R.x+o,-3.6,3.6);if(i&&Math.abs(R.x+o)>4)continue;addShot('w',0x00e5ff,x,.7,-1,0,-26,15*u,'@onda',{fn:rgWave,hit:new Set(),w:1.7,kt:0,life:2})}if(RG.pl)plWave();SND.rg('wave')}
+function rgSwerve(){const n=rgHas('cartello')?3:1,u=rgU();for(let i=0;i<n;i++){const o=(i-(n-1)/2)*1.6,x=clamp(R.x+o,-3.6,3.6);if(i&&Math.abs(R.x+o)>4)continue;addShot('w',rgHas('pattini')?0x7dffe0:0x00e5ff,x,.7,-1,0,-26,(rgHas('pattini')?22.5:15)*u,'@onda',{fn:rgWave,hit:new Set(),w:1.7,kt:0,life:2})}SND.rg('wave')}
 function rgDuckFn(s,dt){s.kt+=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;if(s.x>3.7||s.x<-3.7){s.x=clamp(s.x,-3.7,3.7);s.vx*=-1;vo.spark(s.x,.7,s.z,0xffffff,4,4)}const B=s.big||1;s.y=(.55+Math.abs(Math.sin(s.kt*8/B))*.55)*B;s.m.rotation.y+=dt*7/B;s.m.scale.setScalar(B*Math.min(1.25,.3+s.kt*5));
  for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<.55*B+e.d.r&&Math.abs(e.z-s.z)<.5*B+e.d.r){s.hit.add(e);hitE(e,s.dmg,s.wid);vo.ring(s.x,s.y,s.z,0xffffff,1.2*B,.2)}}return s.z<-42}
 function rgDuck(){addShot('dk',0xffffff,R.x,.7,-1.1,(Math.random()<.5?-1:1)*rnd(6,8),-11,30*rgU(),'@papera',{fn:rgDuckFn,hit:new Set(),kt:0,life:5});SND.rg('quack')}
@@ -115,7 +115,7 @@ function rgKill(e,wid){if(!RG.n)return;if(e.d.crate){if(wid)rxCrate(e);return}if
  if(rgHas('rugiada')&&++RG.kc>=15){RG.kc=0;const m=maxHP(),g=Math.min(m-hp,m*.04);rxOver(m*.04-g);if(g>0){hp+=g;dmgNum(R.x,1.5,0,'+'+Math.round(g)+' '+$t('PV','HP'),0x7dffb0,'st');vo.ring(R.x,.05,0,0x7dffb0,1.8,.4);SND.feed()}}}
 /* scoppio alla morte. Nocciolo: misurato che con raggio 2,1 il 70% degli scoppi non toccava nessuno (distanza media fra nemici 3,4): raggio 3,4 e,
    se il nemico l'ha ucciso il rover e intorno non c'e' nessuno, tre schegge roventi inseguono i piu' vicini. Gli scoppi a catena non lanciano schegge */
-function rgBoom(q){const wide=rgCombo('brace','nocciolo'),r=q.ice?2.4:wide?4.2:3.4,u=rgU(),dm=(q.ice?11:q.ch?12:20)*u;let n=0;
+function rgBoom(q){const wide=rgCombo('brace','nocciolo'),r=q.ice?2.4:wide?4.2:3.4,u=rgU(),dm=(q.ice?11:q.ch?12:20)*u;let n=0;if(!q.ice&&rgHas('scia'))RS.bf=2;
  if(q.ice){vxShat(q.x,q.y,q.z,r,.6);SND.rg('ice',q.x,q.z)}
  else{vo.boom(q.x,q.y,q.z,r);SND.boom(q.x,q.z,.7);if(q.z>-20)shake(.07)}
  if(!q.ice&&rgCombo('rampino','nocciolo')){vo.ring(q.x,.3,q.z,0xffb000,6,.3);for(const e of enemies)if(rxOk(e)&&!e.d.boss&&Math.hypot(e.x-q.x,e.z-q.z)<6.5)rxDrag(e,q.x,q.z,.55)}

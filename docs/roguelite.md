@@ -58,14 +58,18 @@ Per l'estrazione delle armi vedere [Armi](armi.md#arma-e-progressione). Le offer
 
 Preferire oggetti che cambiano il modo di giocare. Sono ammessi comandi nuovi, effetti passivi, automatici o a tempo e, con moderazione, bonus puramente numerici che favoriscano le sinergie. Il gesto non è obbligatorio per i nuovi oggetti. Le attivazioni già presenti restano valide.
 
-- `RGI` descrive gli oggetti, `RGC` le combinazioni, `RGP` i luoghi, `RGM` il tono della tappa. Per i testi usare `rgT`. `rgDrawF` filtra disponibilità, pianeta, oggetti posseduti, arma e incompatibilità. `RSNO` esclude per esempio Scia con Ancora o Lumaca.
+- `RGI` descrive gli oggetti, `RGC` le combinazioni, `RGP` i luoghi, `RGM` il tono della tappa. Per i testi usare `rgT`. `rgDrawF` filtra disponibilità, pianeta, oggetti posseduti, arma e incompatibilità. `RSNO` è la lista delle coppie incompatibili (vuota dalla 8.14.0).
 - `run.it` contiene gli oggetti. L'attivo in `run.ac` usa la carica `a` e il comando `#acB`. Gli oggetti del patto hanno `f:'p'`, peso zero e costo `mh`. Il Drone è un oggetto gestito da `rgPlay`.
 - In `src/src_style.js` consultare `RSI`, `RS` e `GS`. Per gli effetti generali vedere `rgHit`, `rgKill`, `rgLethal` e `rgPlay`.
 - **Modelli (7.9.0, richiesta dell'utente; i singoli disegni sono proposte di Claude):** tutti in `src/src_itemod.js` (blocco `IT`), uno per voce di `ITM`, costruiti con gli attrezzi di `itKit`. Il drone resta in `src_rogue.js`. Ogni oggetto diventa al massimo due mesh, una dipinta sui vertici e una luminosa, con geometria condivisa. Guardano tutti verso +z (la paperella verso -z). Lo stesso modello serve per piedistallo, rover, Zarko, mensole e icona: dopo una modifica rifare le [icone](interfaccia.md#pianeti-e-icone).
 - **Sui piedistalli** gli oggetti dondolano rivolti alla camera invece di girare su se stessi: di taglio quelli piatti non si riconoscevano. Armi e strade girano come prima. Evitare oggetti quasi bianchi, che spariscono sul santuario.
 - **Oggetti addosso:** si vedono solo gli ultimi 7 (`RGV`) e le ultime 2 trasformazioni, senza ombra propria: a 35 oggetti i disegni passavano da 100 a 265, ora circa 180. I poteri valgono tutti.
 - Agganci: `rxPlay` (ogni passo, passivi), `rxActTick` (ogni passo, anche senza oggetti: sfida, attivi a tempo, campana), `rxHit`, `rxKill`, `rxCrate`, `rxHurt`, `rxShield` (annulla un colpo), `rxRate` (cadenza), `rxCharge`, `rxClear` (da `clearWorld`).
-- Movimento: `scatto` (doppio tocco a sinistra o a destra: due corsie, taglia e cancella i colpi; `rsTap` nel pointerdown, ricarica 1 s, invulnerabile .4 s), `scia` (muovendosi parte in avanti una scia che brucia; fermi da 1,2 s arma x.65), `sfioro` (patto, -25%: ogni colpo o nemico evitato di poco carica, al 5o vampata).
+- Movimento: `scatto` (doppio tocco a sinistra o a destra: due corsie, taglia e cancella i colpi; `rsTap` nel pointerdown, ricarica 1 s, invulnerabile .4 s), `sfioro` (patto, -25%: ogni colpo o nemico evitato di poco carica, al 5o vampata).
+- **Niente oggetti che lasciano danno sulla strada dietro o accanto al rover (deciso, 8.14.0).** La strada scorre più veloce: il rover li supera e i nemici non li toccano. Al loro posto tre oggetti di statistica, con gli stessi id per i salvataggi:
+  - `scia` = Marmitta truccata: cadenza +20% (`rxRate`). Con Nocciolo, Ritorno di fiamma: +50% per 2 s dopo ogni esplosione (`RS.bf`).
+  - `magma` = Cingoli di basalto: danno subito -15% (`plArmor`, letto da `defense`). Con Lumaca, Scoglio: -30% tenendo la corsia. Con Ossidiana, Vetro vulcanico: schegge a chi è davanti quando si viene colpiti.
+  - `pattini` = Pattini d'aurora: sterzo +30% e arma +35% per 1,15 s dopo ogni cambio di corsia (`RS.pk`, `plDmg`). Con Sterzata, Pista nera: onde +50%. Con Ghiaccio sottile, Lago di marzo: il ghiaccio cede anche al cambio di corsia.
 - Sparo: `carica` (tenere premuto carica, il rilascio scarica tutto: `rsFire` al posto dello sparo; a 1,7 s è pieno, a 2,6 s parte da solo al 75%; `RSW` corregge arma per arma, misurato circa 1,35 volte lo sparo normale col rilascio giusto), `ancora` (stessa corsia: danno fino a x2 in 4 s, si azzera spostandosi), `sangue` (patto, -25%: danno x1,8, sparare consuma 1,6% di vita al secondo fino al 15%, i nemici distrutti la restituiscono).
 - Dalla 3.16.0 i 17 oggetti elencati sotto si attivano con un gesto. I gesti si leggono in un solo posto, `GS`/`gsTick` in `src/src_style.js` (chiamato da `rgPlay`; `gsKill`, `gsReset`). In prova: `__cg.gs`, `__cg.rcd`; il bot (`rgStep`) alza il dito circa 1 s ogni 5.
   - cambio di corsia: tuono (carica il fulmine, parte al colpo dopo), calamita, semina (pianta dov'eri); due corsie in un colpo: marea (stessa direzione); da bordo a bordo entro 2,5 s: anello; ritorno al centro da un bordo: pressa;
@@ -88,9 +92,9 @@ Preferire oggetti che cambiano il modo di giocare. Sono ammessi comandi nuovi, e
 | Pianeta | Oggetti (id) | Meccanica che prima non c'era |
 |---|---|---|
 | Robigo | ruggine, rottami, trivella, pressa, alveare | debolezza che si accumula, scudi di rottami, colpo dal sottosuolo, ammucchiare i nemici, insetti alleati |
-| Manes | ecogelo, pattini, sottile, carillon, bufera | danno ripetuto dopo 2 s, lastre che fanno scivolare, metà della vita, 6 bersagli diversi di fila, i colpi deviano |
+| Manes | ecogelo, pattini, sottile, carillon, bufera | danno ripetuto dopo 2 s, cambio di corsia più rapido e arma più forte subito dopo, metà della vita, 6 bersagli diversi di fila, i colpi deviano |
 | Persona | contagio, semina, nettare, liana, muta | veleno che passa, torrette, nemici innamorati, due nemici legati, esca |
-| Favilla | caldaia, magma, ossidiana, fenice, zanna | calore da sparo, pozze in corsia, gelo e fuoco insieme, fenice ogni 24 nemici, danno da vicino |
+| Favilla | caldaia, magma, ossidiana, fenice, zanna | calore da sparo, meno danni subiti, gelo e fuoco insieme, fenice ogni 24 nemici, danno da vicino |
 | Augura | marea, debito, buio, rosario, travaso | spinta di lato, danni in ritardo, invisibile e danno doppio, linee tra le stelle, danno in eccesso |
 
 - Stato in `RP`; agganci `plDmg` (in `hitE`), `plHit plKill plShield plHurt plDebt plPlay plClear plReset`. Un bersaglio già a 0 di vita non va ricolpito da `plHit` (danno negativo).

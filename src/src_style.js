@@ -5,7 +5,7 @@
 const RSI={
  scatto:{g:'macchine',f:'r',col:0x37e0ff,w:1.5,p:190,n:['Scatto','Dash'],d:['Doppio tocco a sinistra o a destra: scatti di due corsie e tagli ciò che attraversi.','Double-tap left or right: dash two lanes and slice whatever you cross.'],q:['Freni venduti a parte.','Brakes sold separately.'],h:['doppio tocco a sinistra o a destra per scattare','double-tap left or right to dash'],
   ic:'<path d="M3 7h7M2 12h9M3 17h7"/><path d="M12 5l8 7-8 7M16 5l6 7-6 7"/>'},
- scia:{g:'tempesta',f:'r',col:0xff8a3d,w:1.5,p:190,n:['Scia rovente','Scorching Trail'],d:['Muovendoti lanci in avanti una scia di fuoco. Se resti fermo, la tua arma è più debole.','Moving sends a trail of fire forward. Stand still and your weapon weakens.'],q:['Chi si ferma si raffredda.','Stand still and you go cold.'],h:['continua a muoverti per bruciare la strada','keep moving to burn the road'],
+ scia:{g:'tempesta',f:'r',col:0xff8a3d,w:1.5,p:190,n:['Marmitta truccata','Souped-up Exhaust'],d:['La tua arma spara il 20% più in fretta. Sempre.','Your weapon fires 20% faster. Always.'],q:['Omologata per nessun pianeta.','Street legal on no planet.'],h:['cadenza di tiro +20%','fire rate +20%'],
   ic:'<path d="M3 19c5 0 4-6 9-6s4-7 9-7"/><path d="M7 13c-2-2-1-4 1-6 0 2 3 3 2 5M15 21c-2-2-1-4 1-6 0 2 3 3 2 5"/>'},
  sfioro:{g:'ombra',f:'p',mh:.25,col:0xc78aff,w:0,p:0,n:['Sfioro','Near Miss'],d:['Ogni colpo o nemico che eviti per un pelo ti carica. Al quinto scoppia una vampata.','Every shot or enemy you barely dodge charges you. The fifth sets off a blast.'],q:['Più vicino. Ancora un po’.','Closer. A little closer.'],h:['passa vicino a colpi e nemici senza farti toccare','pass close to shots and enemies without being touched'],
   ic:'<path d="M12 3v18"/><path d="M8 5c-3 4-3 10 0 14M16 5c3 4 3 10 0 14" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="2.500"/>'},
@@ -19,14 +19,14 @@ const RSI={
 Object.assign(RGI,RSI);for(const k in RSI)RGF[RSI[k].g].L.push(k);
 RGC.push(
  {a:'scatto',b:'sterzata',n:['Taglio siderale','Sidereal Slash'],d:['lo scatto lancia un’onda da ogni corsia attraversata','the dash sends a wave from every lane crossed']},
- {a:'scia',b:'nocciolo',n:['Miccia','Fuse'],d:['le braci della scia esplodono quando si spengono','the trail’s embers explode as they die out']},
+ {a:'scia',b:'nocciolo',n:['Ritorno di fiamma','Backfire'],d:['ogni esplosione ti fa sparare ancora più in fretta per 2 secondi','every explosion makes you fire even faster for 2 seconds']},
  {a:'sfioro',b:'specchio',n:['Riflesso','Reflection'],d:['ogni colpo sfiorato torna al mittente','every shot you barely dodge returns to sender']},
  {a:'carica',b:'prisma',n:['Tridente','Trident'],d:['il colpo carico parte in tre direzioni','the charged shot fires in three directions']},
  {a:'ancora',b:'lumaca',n:['Radici','Roots'],d:['l’ancora si carica al doppio della velocità','the anchor builds twice as fast']},
  {a:'sangue',b:'cuorenero',n:['Trasfusione','Transfusion'],d:['a vita piena il sangue in più diventa scudo','at full health the extra blood becomes a shield']},
 );
 /* coppie che si annullano a vicenda: non si propongono insieme */
-const RSNO=[['scia','ancora'],['scia','lumaca']];
+const RSNO=[];/* coppie che non possono stare insieme (8.14.0: nessuna) */
 //@@CODE
 /* ================= GESTI (3.16.0, richiesta utente: niente oggetti che scattano da soli a tempo) =================
  Un solo posto che legge cosa fa il giocatore; gli oggetti lo consultano. Valgono per un passo: tn (cambio di corsia finito; from = corsia lasciata), big (due corsie in un colpo,
@@ -51,7 +51,7 @@ function gsAhead(){let b=null,v=0;for(const e of enemies)if(rxOk(e)&&e.z<-3&&e.z
 /* ================= STILI: effetti =================
  Agganci: rsFire (al posto dello sparo con carica), rsDmg (hitE, solo armi), rsPlay (rxPlay), rsKill (rxKill), rsTap/rsUp (tocchi), rsStage/rsPass/rsPlace (luoghi).
  RG.st = 1 se la corsa ha almeno uno stile: senza, il costo e' un confronto. */
-const RS={dn:-1e9,up:-1e9,ds:0,cd:0,still:0,sx:0,sc:0,gz:0,c:0,q:0,qt:0,cm:1,iv:.25,full:0,an:0,ax:0,af:0,sg:0,kl:0,ps:0,hT:0};
+const RS={dn:-1e9,up:-1e9,ds:0,cd:0,still:0,sx:0,sc:0,gz:0,c:0,q:0,qt:0,cm:1,iv:.25,full:0,an:0,ax:0,af:0,sg:0,kl:0,ps:0,hT:0,pk:0,bf:0};
 const rsHas=k=>rgHas(k)||k==='scatto'&&passive('brina');/* Boreale scatta gia' di suo */
 const rsFit=id=>!(id==='scatto'&&rsHas(id))&&!RSNO.some(([a,b])=>a===id&&rsHas(b)||b===id&&rsHas(a));
 function rsReset(){RS.ds=RS.cd=RS.still=RS.sc=RS.gz=RS.c=RS.q=RS.full=RS.an=RS.af=RS.sg=0;RS.cm=1;RS.sx=RS.ax=R.x}
@@ -75,14 +75,17 @@ function rsShoot(m){const c=Math.min(1.7,RS.c),k=c/1.7,x=R.x,u=rgU();RS.c=0;fire
  if(k<.35)return;const L=rgHas('prisma')?3:1;for(let i=0;i<L;i++){const v=(i-(L-1)/2)*9,s=addShot('p',0xffe23a,x,.75,-1.4,v,-42,34*u*k*k*m,'@carica',{hit:new Set(),pierce:1,life:1.2});s.m.scale.setScalar(1+k*1.7)}
  vo.flash(x,.8,-1.2,0xffffff,1.4+k*1.6,.16);vo.ring(x,.8,-1,0xffe23a,1.4+k*1.6,.28);shake(.08+k*.2);fovKick=1+k*3;R.rc.v+=8*k;SND.rg('lance');if(k>=1)SND.rg('blast');HAPT.play(k>=1?[24,20,30]:[14],1)}
 /* ---------- danno dell'arma ---------- */
-function rsDmg(d,wid){if(!WEAPONS[wid])return d;if(rgHas('carica'))d*=RS.cm;if(rgHas('ancora'))d*=1+RS.an;if(rgHas('scia')&&RS.still>1.2)d*=.65;if(RS.sg>0)d*=1.8;return d}
+function rsDmg(d,wid){if(!WEAPONS[wid])return d;if(rgHas('carica'))d*=RS.cm;if(rgHas('ancora'))d*=1+RS.an;if(RS.sg>0)d*=1.8;return d}
 /* ---------- vampata dello sfioro ---------- */
 function rsBlast(){RS.gz=0;const x=R.x,u=rgU();rxSweep(0xc78aff,30);vo.flash(x,1,-.5,0xc78aff,4.5,.35);vo.ring(x,.06,0,0xc78aff,12,.5);flashScreen('#c78aff',.25,.35);shake(.2);SND.rg('blast');HAPT.play([20,20,26],1);RG.clr=Math.max(RG.clr,7);for(const e of enemies)if(rxOk(e)&&e.z>-28){vo.spark(e.x,e.y+.4,e.z,0xc78aff,6,6);hitE(e,60*u,'@sfioro')}}
 function rsGraze(x,y,z){RS.gz++;vo.spark(x,y,z,0xc78aff,5,5);vo.add({x:R.x,y:1.3,z:0,vx:0,vy:1.4,vz:0,life:.5,s0:.12+RS.gz*.05,s1:0,c:CC(0xc78aff),k:1.1,scroll:0});if(RS.gz>=5)rsBlast();else{dmgNum(R.x,1.9,0,RS.gz+'/5',0xd8b0ff,'st');SND.rg('sel')}}
 /* ---------- ogni passo ---------- */
 function rsPlay(dt,firing,live,u){const x=R.x;if(RS.cd>0)RS.cd-=dt;if(RS.ds>0){RS.ds-=dt;R.x=damp(R.x,R.tx,24,dt);if(SV.fx)vo.add({x:R.x,y:.6,z:.2,vx:0,vy:0,vz:2,life:.22,s0:.5,s1:.1,c:CC(0x37e0ff),k:.7,scroll:0})}
  RS.still=Math.abs(R.vx)<1?RS.still+dt:0;
- if(rgHas('scia')){RS.sc+=Math.abs(x-RS.sx);if(live&&RS.sc>.85){RS.sc=0;axZone('scia',x,-2,1.15,2.3,34*u,0xff5a1a,'@scia')}for(const q of AX.zones)if(q.kind==='scia'){q.z-=8*dt;for(const e of enemies)if(!(e.sct>T)&&rxOk(e)&&e.y<1.8&&Math.hypot(e.x-q.x,e.z-q.z)<q.r+e.d.r*.6){e.sct=T+.6;axDot(e,20*u,2.2,0xff6a00,'@scia');vo.fire(e.x,e.y+.3,e.z,.6)}if(!q.sp&&q.t>q.life-.12&&rgHas('nocciolo')){q.sp=1;rgQueue(q.x,.5,q.z,0,1)}}}RS.sx=x;
+ if(RS.bf>0)RS.bf-=dt;
+ /* marmitta: due fiammelle agli scarichi mentre spara */
+ if(rgHas('scia')&&firing&&live&&SV.fx){RS.sc-=dt;if(RS.sc<=0){RS.sc=RS.bf>0?.05:.1;for(const s of[-1,1])VX.add({k:4,r:RS.bf>0?6:4,x:x+s*.34,y:.62,z:1.05,vy:.5,vz:1.6,w0:.16,w1:RS.bf>0?.52:.36,e:1,rot:rnd(0,6),life:.16,p1:-.3,sc:0})}}
+ RS.sx=x;
  if(rgHas('ancora')){if(Math.abs(x-RS.ax)>.75){if(RS.an>.35)vo.ring(RS.ax,.06,0,0x8ab8ff,1.6,.25);RS.an=0;RS.ax=x;RS.af=0}else if(live&&firing)RS.an=Math.min(1,RS.an+dt*(rgHas('lumaca')?.5:.25));if(RS.an>=1&&!RS.af){RS.af=1;vo.ring(x,.06,0,0x8ab8ff,2.6,.4);dmgNum(x,2,0,$t('ANCORATO','ANCHORED'),0xa8ccff,'st');SND.rg('ward',x)}
   if(SV.fx&&RS.an>.15&&Math.random()<dt*22*RS.an){const s=Math.random()<.5?-1:1;vo.add({x:x+s*.95,y:.1,z:rnd(-.7,.7),vx:0,vy:rnd(1,2.2),vz:0,life:.4,s0:.08+RS.an*.09,s1:0,c:CC(0x8ab8ff),k:.9,scroll:0})}}
  RS.sg=0;if(rgHas('sangue')&&firing&&live&&!dying){const m=maxHP();if(hp>m*.15){RS.sg=1;hp=Math.max(m*.15,hp-m*.016*dt);if(SV.fx&&Math.random()<dt*14)vo.add({x:x+rnd(-.3,.3),y:.9,z:rnd(-1.2,-.4),vx:0,vy:.5,vz:-3,life:.35,s0:.1,s1:0,c:CC(0xff6ec7),k:.9,scroll:0})}}}

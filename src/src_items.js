@@ -139,7 +139,7 @@ const rxAct=()=>run&&run.ac&&RGI[run.ac.id]?run.ac:null;
 function rxReset(){plReset();rsReset();RX.rev=0;RX.still=0;RX.drum=0;RX.kills=0;RX.grow=0;RX.rec=0;RX.bite=0;RX.wave='';RX.yo=0;rxClear()}
 function rxClear(){plClear();for(const c of RX.cl)c.t=0;RX.mg.t=0;RX.mg.a=RX.mg.b=null;RX.ar=0;RX.sling=0;RX.hk=0;if(RX.sw)RX.sw.visible=false;RX.sf=null;RX.slowT=0;RX.rateT=0;RX.beamT=0;if(RX.box)RX.box.visible=false;if(RX.ghost)RX.ghost.visible=false}
 /* cadenza dell'arma */
-function rxRate(){let k=SV.worn==='rottame'?.85:1;if(RG.n){if(rgHas('ingranaggio'))k*=1+.6*Math.min(1,RX.rev/4);if(rgHas('corona'))k*=1.8}if(RX.rateT>0)k*=2;if(ZB.active.over)k*=1.3;return k}
+function rxRate(){let k=SV.worn==='rottame'?.85:1;if(RG.n){if(rgHas('scia'))k*=RS.bf>0?1.5:1.2;if(rgHas('ingranaggio'))k*=1+.6*Math.min(1,RX.rev/4);if(rgHas('corona'))k*=1.8}if(RX.rateT>0)k*=2;if(ZB.active.over)k*=1.3;return k}
 /* giardino pensile: la cura che non serve diventa scudo (al massimo 30) */
 const rxOver=v=>{if(v>0&&rgCombo('seme','rugiada')&&shield<30){shield=Math.min(30,shield+v);SND.shieldUp()}};
 const rxHeal=(k,snd)=>{const m=maxHP(),g=Math.min(m-hp,m*k);if(!dying)rxOver(m*k-g);if(g<=0||dying)return;hp+=g;dmgNum(R.x,1.6,0,'+'+Math.max(1,Math.round(g))+' '+$t('PV','HP'),0x7dffb0,'st');vo.ring(R.x,.05,0,0x7dffb0,1.9,.4);if(snd!==0)SND.feed()};

@@ -35,7 +35,7 @@ function axZone(kind,x,z,r,life,dps,col,wid){let m=AX.zpool.pop();if(!m){m=new T
  AX.zones.push({kind,x,z,r,life,t:0,dps,col,wid,m,acc:0})}
 function axZonesUpd(dt){const sc=phase==='run'||phase==='toArena'?S:0;
  for(let i=AX.zones.length-1;i>=0;i--){const q=AX.zones[i];q.t+=dt;q.z+=sc*dt;q.acc+=dt;const u=q.t/q.life,k=u<.12?E.outB(u/.12):1;
-  if(q.wid==='fiamma'){/* Terra bruciata: fiamme vere (VX), niente disco luminoso */q.m.visible=false;vxBurnt(q,dt,u)}else if(q.wid[0]==='@'){q.m.visible=false;voZone(q,dt,u,k)}else{
+  if(q.wid==='fiamma'){/* Terra bruciata: fiamme vere (VX), niente disco luminoso */q.m.visible=false;vxBurnt(q,dt,u)}else if(!q.wid){/* lava del Bue vulcano (colpisce i nemici). Senza questo controllo bloccava la corsa, 8.10.0-8.13.0 */q.m.visible=false;voLava(q,dt,u,k)}else{
   q.m.position.z=q.z;q.m.children[0].scale.set(q.r*k,1,q.r*k);q.m.children[0].material.opacity=.75*(1-E.inC(u));q.m.children[1].scale.setScalar(q.r*k*(1+.06*Math.sin(q.t*9)));q.m.children[1].material.opacity=.9*(1-u);
   if(Math.random()<dt*q.r*14){const a=rnd(0,6.28),rr=Math.sqrt(Math.random())*q.r;FXG.add({x:q.x+Math.cos(a)*rr,y:.05,z:q.z+Math.sin(a)*rr,vx:0,vy:rnd(.6,1.6),vz:0,life:rnd(.3,.6),s0:rnd(.06,.12),s1:0,c:CC(Math.random()<.3?0xffffff:q.col),scroll:1})}}
   if(q.acc>=.2){q.acc-=.2;for(const e of enemies)if(axOk(e)&&!e.d.crate&&e.y<1.6&&!(e.zcd>0)&&Math.hypot(e.x-q.x,e.z-q.z)<q.r+e.d.r*.5){e.zcd=.19;hitE(e,q.dps*.2,q.wid);if(q.kind==='lava')axDot(e,q.dps*.5,1.2,0xff6a00,q.wid)}}

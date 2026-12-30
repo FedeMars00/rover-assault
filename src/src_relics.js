@@ -17,7 +17,7 @@ const RLI={
  /* MANES: ghiaccio, memoria, silenzio */
  ecogelo:{pl:1,g:'tempesta',f:'c',col:0x9ff3ff,p:200,n:['Eco dei ghiacci','Glacial Echo'],d:['Ciò che colpisci viene colpito di nuovo dopo 2 secondi, tutto in una volta.','Whatever you hit gets hit again 2 seconds later, all at once.'],q:['Il lago ripete tutto. Con calma.','The lake repeats everything. In its own time.'],
   ic:'<path d="M12 3v18M12 8l-3-3M12 8l3-3M12 16l-3 3M12 16l3 3"/><path d="M6.500 7a7 7 0 0 0 0 10M17.500 7a7 7 0 0 1 0 10M3.500 5a11 11 0 0 0 0 14M20.500 5a11 11 0 0 1 0 14"/>'},
- pattini:{pl:1,g:'giochi',f:'b',col:0x7dffe0,p:180,n:['Pattini d’aurora','Aurora Skates'],d:['Cambiando corsia lasci lastre di ghiaccio: chi ci passa scivola fuori strada.','Changing lanes leaves ice sheets: whoever crosses them slides off the road.'],q:['Taglia 42. Su un cingolato.','Size nine. On a tank.'],
+ pattini:{pl:1,g:'giochi',f:'b',col:0x7dffe0,p:180,n:['Pattini d’aurora','Aurora Skates'],d:['Cambi corsia più in fretta. Subito dopo, per poco più di un secondo, la tua arma fa il 35% di danni in più.','You change lanes faster. Right after, for just over a second, your weapon deals 35% more damage.'],q:['Taglia 42. Su un cingolato.','Size nine. On a tank.'],
   ic:'<path d="M5 4h5v7l8 2c1.500.5 2 1.500 2 3H5zM3 20h16c1.500 0 2.500-.8 2.500-2M8 16v4M16 16v4"/>'},
  sottile:{pl:1,g:'natura',f:'r',col:0x6ab8ff,p:190,n:['Ghiaccio sottile','Thin Ice'],d:['Resta in corsia davanti a un nemico: il suolo cede sotto il più robusto, che perde metà della vita.','Stay in line with your enemies: the ground gives way under the toughest, which loses half its health.'],q:['Regge fino a trenta chili. Forse.','Holds up to sixty pounds. Maybe.'],
   ic:'<path d="M2 8h20M12 8l-2 4 3 2-2 6M10 12l-5 1.500M13 14l5 1M6 8l-1-3M18 8l1-3"/>'},
@@ -39,7 +39,7 @@ const RLI={
  /* FAVILLA: calore, magma, cenere */
  caldaia:{pl:3,g:'macchine',f:'r',col:0xff8a3d,p:200,n:['Caldaia a pressione','Pressure Boiler'],d:['Sparando accumuli calore. Al massimo scoppia in una vampata che investe la strada.','Firing builds heat. At the limit it bursts into a blast that sweeps the road.'],q:['La valvola è decorativa.','The valve is decorative.'],
   ic:'<path d="M6 8a6 4 0 0 1 12 0v10a6 3 0 0 1-12 0zM12 4V2M9.500 2h5M6 13h12"/><circle cx="12" cy="10" r="1.500"/><path d="M3 11v4M21 11v4"/>'},
- magma:{pl:3,g:'tempesta',f:'r',col:0xff6a00,p:190,n:['Cingoli di magma','Magma Treads'],d:['Mentre spari, pozze di lava scorrono in avanti lungo la tua corsia.','While you fire, pools of lava flow forward along your lane.'],q:['Garanzia: dodici metri.','Warranty: forty feet.'],
+ magma:{pl:3,g:'tempesta',f:'r',col:0xff6a00,p:190,n:['Cingoli di basalto','Basalt Treads'],d:['Subisci il 15% di danni in meno.','You take 15% less damage.'],q:['Erano lava. Poi ci hanno ripensato.','They used to be lava. Then they thought it over.'],
   ic:'<path d="M5 9h14a4 4 0 0 1 0 8H5a4 4 0 0 1 0-8z"/><circle cx="6" cy="13" r="1.500"/><circle cx="12" cy="13" r="1.500"/><circle cx="18" cy="13" r="1.500"/><path d="M8 20c1-1 2-1 3 0s2 1 3 0 2-1 3 0M9 6l1-3M14 6l1-2.500"/>'},
  ossidiana:{pl:3,g:'tempesta',f:'c',col:0x8a7ad0,p:200,n:['Scheggia di ossidiana','Obsidian Shard'],d:['I tuoi colpi a turno gelano e bruciano. Chi subisce entrambi va in pezzi.','Your hits take turns freezing and burning. Anyone suffering both falls to pieces.'],q:['Nata dal litigio tra lava e mare.','Born from a quarrel between lava and sea.'],
   ic:'<path d="M9 2l7 5 2 8-6 7-6-6 1-8z"/><path d="M9 2l3 9 6 4M12 11l-6 5M12 11v11"/>'},
@@ -72,8 +72,8 @@ RGC.push(
  {a:'alveare',b:'drone',n:['Regina madre','Queen Mother'],d:['il drone cova un insetto ogni 6 secondi','the drone hatches a bug every 6 seconds']},
  {a:'ecogelo',b:'orologio',n:['Déjà vu','Déjà Vu'],d:['ogni cucù fa scoppiare tutti gli echi insieme, al doppio','every cuckoo sets off all echoes at once, at double strength']},
  {a:'ecogelo',b:'carillon',n:['Canone','Canon'],d:['la melodia completa fa scoppiare subito tutti gli echi','completing the tune sets off every echo at once']},
- {a:'pattini',b:'sterzata',n:['Pista nera','Black Run'],d:['le onde partono anche da ogni lastra di ghiaccio','waves also start from every ice sheet']},
- {a:'pattini',b:'sottile',n:['Lago di marzo','March Lake'],d:['le lastre cedono: chi ci passa perde un quarto della vita','the sheets give way: whoever crosses loses a quarter of its health']},
+ {a:'pattini',b:'sterzata',n:['Pista nera','Black Run'],d:['le onde della Sterzata fanno metà danno in più','Swerve waves deal half as much damage again']},
+ {a:'pattini',b:'sottile',n:['Lago di marzo','March Lake'],d:['il ghiaccio cede anche appena cambi corsia','the ice also gives way as soon as you change lanes']},
  {a:'sottile',b:'trombetta',n:['Valanga','Avalanche'],d:['quando il suolo cede affondano anche i vicini','when the ground gives way, neighbors sink too']},
  {a:'carillon',b:'palla',n:['Flipper di cristallo','Crystal Pinball'],d:['anche i rimbalzi della pallina sono note','the ball’s bounces count as notes too']},
  {a:'bufera',b:'scatolone',n:['Igloo','Igloo'],d:['nasconderti nello scatolone scatena la bufera','hiding in the box unleashes the blizzard']},
@@ -87,8 +87,8 @@ RGC.push(
  {a:'muta',b:'eco',n:['Teatro d’ombre','Shadow Theater'],d:['anche le mute sparano','shed skins shoot too']},
  {a:'caldaia',b:'ingranaggio',n:['Fuori giri','Redline'],d:['a pieno regime la caldaia scoppia ogni 2 secondi','at full speed the boiler bursts every 2 seconds']},
  {a:'caldaia',b:'fenice',n:['Cova','Brooding'],d:['ogni vampata scalda l’uovo di 5 nemici','every blast warms the egg by 5 kills']},
- {a:'magma',b:'lumaca',n:['Fiume lento','Slow River'],d:['se tieni la corsia la lava scorre su tre corsie','hold your lane and lava flows down three']},
- {a:'magma',b:'ossidiana',n:['Vetro vulcanico','Volcanic Glass'],d:['raffreddandosi, le pozze esplodono in schegge','the pools burst into shards as they cool']},
+ {a:'magma',b:'lumaca',n:['Scoglio','Bedrock'],d:['se tieni la corsia subisci il 30% di danni in meno','hold your lane and you take 30% less damage']},
+ {a:'magma',b:'ossidiana',n:['Vetro vulcanico','Volcanic Glass'],d:['se ti colpiscono, schegge di vetro feriscono e rallentano chi ti è davanti','when you get hit, glass shards wound and slow whoever is ahead']},
  {a:'ossidiana',b:'bilancia',n:['Tempra','Tempering'],d:['da chi va in pezzi partono tre schegge','three shards fly from anyone who shatters']},
  {a:'fenice',b:'cuore',n:['Dalle ceneri','From the Ashes'],d:['se il cuore ti salva, si alzano tre fenici','if the heart saves you, three phoenixes rise']},
  {a:'zanna',b:'cactus',n:['Abbraccio mortale','Deadly Embrace'],d:['chi si punge viene azzannato e ti ripara','anyone pricked gets bitten, and it repairs you']},
@@ -113,7 +113,7 @@ function plClear(){RP.dr=null;RP.pr=0;RP.ntT=0;RP.bz=0;RP.vn.t=0;RP.vn.a=RP.vn.b
 function plM(k,mk){let m=RP.m[k];if(!m){m=RP.m[k]=new THREE.Group();mk(m);castAll(m);scene.add(m);btReg(m)}return m}
 const plBig=e=>e.d.xp>=3&&!e.d.boss;
 /* prima del danno (da hitE): torna il danno corretto */
-function plDmg(e,d,wid){if(e.d.crate)return d;const wp=!!WEAPONS[wid];
+function plDmg(e,d,wid){if(RS.pk>0&&WEAPONS[wid])d*=1.35;/* pattini: appena cambiata corsia */if(e.d.crate)return d;const wp=!!WEAPONS[wid];
  if(e.rg&&rgHas('ruggine'))d*=1+(e.d.boss?.025:.06)*e.rg;
  if(wp){if(rgHas('zanna')&&!e.d.boss){const k=sat((17+e.z)/14);if(k>0){d*=1+2*k;if(k>.55&&SV.fx&&Math.random()<.25)vo.spark(e.x,e.y+.6,e.z,0xe8c8a0,3,5)}}
   if(RP.bk>0)d*=2;
@@ -138,7 +138,6 @@ function plEchoes(k){for(const e of enemies)if(rxOk(e)&&e.et>0)plEcho(e,k)}
 function plShatter(e,u){e.slow=0;e.dot=null;vo.debris(e.x,e.y+.4,e.z,[0x3a3348,0x8a7ad0,0xff6a00],SV.fx?9:4,6,.15);vo.flash(e.x,e.y+.4,e.z,0xffffff,2.2,.14);vo.ring(e.x,.06,e.z,0x8a7ad0,2.3,.3);SND.rg('ice',e.x,e.z);const x=e.x,z=e.z;hitE(e,46*u,'@ossidiana');for(const o of enemies)if(o!==e&&rxOk(o)&&Math.hypot(o.x-x,o.z-z)<2.4+o.d.r)hitE(o,16*u,'@scheggia');
  if(rgHas('bilancia'))for(let i=0;i<3;i++)rxHoming(rgNear(x+(i-1)*2,z-1,e,16),x,z,(i-1)*7,-8,15*u,0x8a7ad0,'@scheggia')}
 function plZap(){if(!rgCombo('ruggine','tuono'))return;const u=rgU();let n=0;for(const e of enemies){if(!rxOk(e)||!(e.rg>0)||RG.zs.includes(e))continue;vo.bolt(e.x+rnd(-1,1),7,e.z,e.x,e.y+.4,e.z,0xffb000,{w:.09,life:.22,jag:.2,n:10});hitE(e,14*u,'@tuono');if(++n>=8)break}}
-function plWave(){if(!rgCombo('pattini','sterzata'))return;const u=rgU();let n=0;for(const q of AX.zones)if(q.kind==='gelo'&&n++<4)addShot('w',0x7dffe0,q.x,.7,q.z,0,-24,13*u,'@onda',{fn:rgWave,hit:new Set(),w:1.7,kt:0,life:2})}
 function plNode(x,z){let n=RP.nd[0];for(const q of RP.nd)if(q.t<n.t)n=q;n.t=6;n.x=x;n.z=z;n.o=T}
 /* insetto di latta alleato: vola sul nemico piu' vicino, morde, rimbalza via */
 function plBugs(n,x,z){let k=0;for(const s of shots)if(s.fn===plBug)k++;for(let i=0;i<n&&k<9;i++,k++)addShot('bu',0xff9a2f,x+rnd(-.5,.5),1,z,rnd(-5,5),rnd(-3,3),15*rgU(),'@latta',{fn:plBug,life:9,cd:0,ph:rnd(0,6)});SND.rg('buzz',x)}
@@ -160,7 +159,7 @@ function plCharm(){let b=null,bd=1e9;for(const e of enemies)if(rxOk(e)&&!e.d.bos
 function plDark(k){if(k){if(PT.dimT===1){PT.dimT=.3;RP.bkD=1}}else if(RP.bkD){RP.bkD=0;if(PT.dimT===.3)PT.dimT=1}}
 /* cambio di corsia: x0 = corsia lasciata */
 function plTurn(x0,u){const x=R.x;
- if(rgHas('pattini'))for(let i=0;i<3;i++)axZone('gelo',clamp(lerp(x0,x,i/2),-3.4,3.4),-5-i*3.4,1.35,5,4*u,0x1f6a70,'@pattini');
+ if(rgHas('pattini')){RS.pk=1.15;vo.ring(x,.07,0,0x7dffe0,1.9,.3)}
  if(rgHas('muta')){let d=RP.dc[0].t<=RP.dc[1].t?RP.dc[0]:RP.dc[1];if(d.t>0)plShed(d,u);d.t=3;d.x=x0;d.n=0;d.c=.3;if(!d.m){d.m=new THREE.Group();const c=M(0xc8d070);P('box',c,1.3,.3,1.5,0,.35,0,d.m);P('box',c,.9,.4,.8,0,.75,.05,d.m);P('cyl',c,.16,1,.16,0,.8,-.7,d.m).rotation.x=Math.PI/2;for(const s of[-1,1])P('box',c,.34,.4,1.7,s*.75,.25,0,d.m);scene.add(d.m);btReg(d.m)}d.m.visible=true;d.m.position.set(x0,0,0)}}
 function plShed(d,u){d.t=0;d.m.visible=false;vo.ring(d.x,.06,0,0xd8ff3c,2,.3);vo.spark(d.x,.7,0,0xd8ff3c,8,6);for(let i=0;i<9;i++){const a=(i-4)*.26;addShot('b',0xd8ff3c,d.x+Math.sin(a)*.5,.7,-.5,Math.sin(a)*21,-Math.cos(a)*21,11*u,'@muta')}}
 function plKill(e,wid){const u=rgU();
@@ -174,16 +173,19 @@ function plKill(e,wid){const u=rgU();
  if(e.ov>0&&rgHas('travaso')&&RP.tv<7){let k=rgHas('nocciolo')?3:1,d=Math.min(e.ov,70*u);e.ov=0;RP.tv++;let p=e;while(k-->0){const o=rgNear(e.x,e.z,p,15);if(!o||o===p)break;vo.bolt(e.x,e.y+.5,e.z,o.x,o.y+.5,o.z,0xffb08a,{w:.13,life:.3,jag:.08,n:8});vo.cross(o.x,o.y+.6,o.z,0xffd8c0,1.4,.08,.35,.9);p=o;hitE(o,d,'@travaso')}if(d>18*u)SND.rg('ward',e.x)}}
 /* scudo: un rottame para qualunque colpo */
 function plShield(){if(!rgHas('rottami')||RP.stk<=0)return false;RP.stk--;R.inv=.5;const x=R.x;vo.debris(x,1,0,[0x8b93a1,0x5a3420,0xffb000],8,5,.18);vo.ring(x,.6,0,0x9aa6b2,2.2,.3);SND.rg('ward',x);dmgNum(x,2,0,$t('ROTTAME','SCRAP'),0xc8d2dc,'st');if(rgHas('scatola'))rxHurt(10);return true}
-function plHurt(){if(rgHas('fenice'))RP.fe+=6;if(rgHas('bufera')&&hp<maxHP()*.5&&!(RG.cd.buf>0)){RG.cd.buf=24;plStorm()}}
+/* cingoli di basalto: danno subito (lo legge rgBK) */
+const plArmor=()=>rgHas('magma')?rgHas('lumaca')&&RX.still>.5?.7:.85:1;
+function plHurt(){if(rgHas('magma')){fx.debris(R.x,.5,0,[0x3a3036,0x5a4a4a,0xff8a20],5,4,.12);if(rgHas('ossidiana')&&!(RG.cd.vet>0)){RG.cd.vet=1;const u=rgU();vo.ring(R.x,.3,-1,0x8a7ad0,8,.35);vo.petals(R.x,.8,-.6,[0x8a7ad0,0xff8a20],9,11);SND.rg('ice',R.x,0);for(const e of enemies)if(rxOk(e)&&e.z<1&&e.z>-15){e.slow=Math.max(e.slow||0,1.2);hitE(e,32*u,'@scheggia')}}}if(rgHas('fenice'))RP.fe+=6;if(rgHas('bufera')&&hp<maxHP()*.5&&!(RG.cd.buf>0)){RG.cd.buf=24;plStorm()}}
 function plStorm(){RP.bz=5;flashScreen('#ffffff',.5,.5);SND.rg('storm');vo.ring(R.x,.06,0,0xffffff,6,.6)}
 /* cambiale: vero = il danno e' rimandato */
 function plDebt(d){if(RP.byp||!rgHas('debito')||dying)return false;const n=!(RP.db>0);RP.db+=d;if(n){RP.dbT=4;RP.dbK=4}R.inv=.35;vo.ring(R.x,.06,0,0xd8b0ff,2.4,.35);dmgNum(R.x,2,0,$t('RIMANDATO','DEFERRED'),0xd8b0ff,'st');SND.rg('ward',R.x);return true}
 function plPlay(dt,firing,live,u){const x=R.x,cd=RG.cd,m=RP.m;RP.tv=0;
  RP.sw+=Math.abs(x-RP.lx);if(RP.sw<.02&&Math.abs(R.vx)<.4)RP.x0=x;RP.lx=x;if(RP.x0==null)RP.x0=x;if(live&&Math.abs(x-RP.x0)>1.45&&!(cd.trn>0)){cd.trn=.45;plTurn(RP.x0,u);RP.x0=x;RP.sw=0}else if(Math.abs(R.vx)<.4)RP.x0=x;RP.sw=0;
+ if(RS.pk>0){RS.pk-=dt;if(SV.fx&&Math.random()<dt*20){const s=Math.random()<.5?-1:1;VX.add({k:15,r:11,x:x+s*rnd(.7,1.1),y:rnd(.1,.9),z:rnd(-.8,.6),vy:rnd(.5,1.6),w0:.3,w1:.06,rot:rnd(0,6),vr:3,life:.4,sc:0})}}
  /* un solo passaggio sui nemici per gli stati a tempo */
  RP.tk-=dt;const tick=RP.tk<=0;if(tick)RP.tk=.4;
  const eco=rgHas('ecogelo'),con=rgHas('contagio'),net=rgHas('nettare'),gas=con&&rgHas('brace'),pat=rgHas('pattini'),bz=RP.bz>0,dk=RP.bk>0;
- if(eco||con||net||pat||bz||dk)for(let i=0;i<enemies.length;i++){const e=enemies[i];if(!rxOk(e))continue;
+ if(eco||con||net||bz||dk)for(let i=0;i<enemies.length;i++){const e=enemies[i];if(!rxOk(e))continue;
   if(eco&&e.et>0&&(e.et-=dt)<=0)plEcho(e,1);
   if(dk||bz)e.st+=dt*(dk?1.6:.7);
   if(bz&&tick&&rgHas('lacrima')){e.slow=Math.max(e.slow||0,.8);e.st=Math.max(e.st,.8);hitE(e,3*u,'@bufera')}
@@ -193,8 +195,7 @@ function plPlay(dt,firing,live,u){const x=R.x,cd=RG.cd,m=RP.m;RP.tv=0;
     if(!e.dead)hitE(e,1.8*u*(e.d.boss?1.6:1),'@veleno')}}
   if(net&&e.ch2>0&&!e.dead){e.ch2-=dt;e.st=Math.max(e.st,.7);e.chc-=dt;if(Math.random()<dt*7)vo.sign(21,e.x+rnd(-.4,.4),e.y+1,e.z,0xff7ac0,.55);
    if(e.chc<=0){e.chc=.5;const o=rgNear(e.x,e.z,e,15);if(o){vo.bolt(e.x,e.y+.6,e.z,o.x,o.y+.5,o.z,0xff6ec7,{w:.12,life:.25,jag:.1,n:7});vo.spark(o.x,o.y+.5,o.z,0xff3cac,4,5);hitE(o,17*u,'@nettare')}}if(e.ch2<=0)hitE(e,e.hp*.5,'@nettare')}
-  if(pat)for(const q of AX.zones)if(q.kind==='gelo'&&Math.hypot(e.x-q.x,e.z-q.z)<q.r+e.d.r*.4){if(!e.d.boss&&e.type!=='torretta'){const s=e.x===x?1:Math.sign(e.x-x)||1;e.sld=s;e.sldT=.8}if(rgHas('sottile')&&!e.d.boss&&!(e.lak>T)){e.lak=T+3;hitE(e,e.hp*.25,'@lago')}}
-  if(e.sldT>0&&!e.dead){e.sldT-=dt;e.x+=e.sld*7*dt;e.bx+=e.sld*7*dt;if(Math.abs(e.x)>4.3){e.sldT=0;vo.debris(e.x,.3,e.z,[0xdff6ff,0x7dffe0],5,4,.12);hitE(e,95*u,'@pattini');e.bx=e.x=clamp(e.x,-4,4)}}}
+ }
  if(RP.ntT>0&&(RP.ntT-=dt)<=0){RP.nt=0;RP.cn++}
  /* bufera: neve attorno, i colpi piegano di lato */
  if(rgHas('bufera')&&rgHas('scatolone')||RG.ac==='scatolone'&&rgHas('bufera')){if(RX.box&&RX.box.visible&&!(cd.bub>0)){cd.bub=6;plStorm()}}
@@ -212,7 +213,7 @@ function plPlay(dt,firing,live,u){const x=R.x,cd=RG.cd,m=RP.m;RP.tv=0;
   else if(live&&GS.ctr>0&&!(cd.prs>0)){let n=0,z=0,q=0;for(const e of enemies)if(rxOk(e)&&e.z<-5&&e.z>-28){n++;z+=e.z;if(e.d.boss)q=1}if(n>=2||q){cd.prs=5;GS.ctr=0;RP.pr=.55;RP.pz=clamp(z/n,-20,-7);if(!m.wall)m.wall=[-1,1].map(s=>{const g=new THREE.Group(),C=[0x5a3420,0x8b93a1,0x8a3a1a,0x2b2f36];for(let i=0;i<7;i++){const h=1.5+(i*37%5)*.22;P('box',MS(C[i%4]),.7,h,1.65,s*.2,h/2,(i-3)*1.6,g)}for(let i=0;i<3;i++)P('box',MS(0xffe23a),.08,.3,2.2,-s*.18,.55,(i-1)*3.8,g);castAll(g);scene.add(g);btReg(g);g.visible=false;return g});SND.rg('door')}}}
  if(rgHas('alveare')&&rgHas('drone')&&live&&!(cd.reg>0)&&drones[0]&&drones[0].mode==='on'){cd.reg=6;const p=drones[0].m.position;plBugs(1,p.x,p.z)}
  /* ghiaccio sottile */
- if(rgHas('sottile')&&live&&GS.hold>1.1&&!(cd.sot>0)){const e=gsAhead();if(e){cd.sot=4.5;const ex=e.x,ez=e.z;const sink=o=>{vo.ring(o.x,.06,o.z,0x6ab8ff,1.9,.45);vo.debris(o.x,.2,o.z,[0xdff6ff,0x6ab8ff,0x1f4a8a],SV.fx?9:4,5,.16);vo.flash(o.x,.3,o.z,0x9ff3ff,2.2,.2);o.slow=Math.max(o.slow||0,1.6);hitE(o,o.d.boss?42*u:o.hp*.5+12*u,'@lago')};if(rgHas('trombetta'))for(const o of enemies)if(o!==e&&rxOk(o)&&!o.d.boss&&Math.hypot(o.x-ex,o.z-ez)<4.5)sink(o);sink(e);SND.rg('crack',ex);shake(.1)}}
+ if(rgHas('sottile')&&live&&(GS.hold>1.1||RS.pk>.9&&pat)&&!(cd.sot>0)){const e=gsAhead();if(e){cd.sot=4.5;const ex=e.x,ez=e.z;const sink=o=>{vo.ring(o.x,.06,o.z,0x6ab8ff,1.9,.45);vo.debris(o.x,.2,o.z,[0xdff6ff,0x6ab8ff,0x1f4a8a],SV.fx?9:4,5,.16);vo.flash(o.x,.3,o.z,0x9ff3ff,2.2,.2);o.slow=Math.max(o.slow||0,1.6);hitE(o,o.d.boss?42*u:o.hp*.5+12*u,'@lago')};if(rgHas('trombetta'))for(const o of enemies)if(o!==e&&rxOk(o)&&!o.d.boss&&Math.hypot(o.x-ex,o.z-ez)<4.5)sink(o);sink(e);SND.rg('crack',ex);shake(.1)}}
  /* germogli */
  if(rgHas('semina')){if(live&&GS.tn&&!(cd.sem>0)){let s=RP.spr[0];for(const q of RP.spr)if(q.t<s.t)s=q;cd.sem=2;s.t=8;s.x=clamp(GS.from,-3.2,3.2);s.z=rnd(-8,-4);s.c=.4;s.b=.8;if(!s.m){s.m=new THREE.Group();const v=M(0x3c9a2a),l=M(0x7dd85a);P('cyl6',v,.14,.8,.14,0,.4,0,s.m);for(let i=0;i<4;i++){const a=i*1.571,f=P('oct',l,.5,.09,.26,Math.cos(a)*.3,.22+i*.1,Math.sin(a)*.3,s.m);f.rotation.set(0,-a,.35)}const h=s.m.userData.h=new THREE.Group();h.position.y=.95;s.m.add(h);P('sph',M(0xff3cac),.5,.44,.6,0,0,0,h);P('sph',GL(0xd8ff3c),.24,.2,.2,0,0,-.26,h);for(let i=0;i<5;i++){const a=i*1.257;P('cone',l,.13,.3,.13,Math.cos(a)*.28,Math.sin(a)*.26,-.08,h).rotation.z=a-Math.PI/2}castAll(s.m);scene.add(s.m);btReg(s.m)}s.m.visible=true;vo.ring(s.x,.06,s.z,0x7dd85a,1.4,.35);SND.rg('sprout',s.x)}
   for(const s of RP.spr){if(!(s.t>0))continue;s.t-=dt;const a=8-s.t,k=a<.35?E.outB(a/.35):s.t<.3?s.t/.3:1;s.m.position.set(s.x,0,s.z);s.m.scale.setScalar(Math.max(.01,k));s.m.rotation.z=Math.sin(T*3+s.x)*.08;if(s.t<=0){s.m.visible=false;continue}if(!live)continue;s.c-=dt;const e=rgNear(s.x,s.z-4,null,16);if(e){const h=s.m.userData.h;h.rotation.y=damp(h.rotation.y,Math.atan2(s.x-e.x,s.z-e.z),9,dt);if(s.c<=0){s.c=.5;const dx=e.x-s.x,dz=e.z-s.z,l=Math.hypot(dx,dz)||1;addShot('n',0x9ad86a,s.x,.95,s.z,dx/l*24,dz/l*24,10*u,'@germoglio')}
@@ -227,8 +228,6 @@ function plPlay(dt,firing,live,u){const x=R.x,cd=RG.cd,m=RP.m;RP.tv=0;
    if(rgHas('eco')&&(d.c-=dt)<=0){d.c=.34;addShot('b',0xd8ff3c,d.x,.72,-1.05,0,-28,8*u,'@muta')}if(d.t<=0||d.n>=3)plShed(d,u)}
  /* calore */
  if(rgHas('caldaia')){const g=firing&&live;RP.ht=clamp(RP.ht+dt*(g?1:-.8),0,6);if(SV.fx&&RP.ht>2.5&&Math.random()<dt*RP.ht*4)vo.smoke(x+rnd(-.5,.5),1.2,.6,RP.ht>4.8?0xffa060:0xb0a8a0,1,.3,{vy:2,life:.5,scroll:0});if(RP.ht>=6)plPop(u);else if(g&&rgHas('ingranaggio')&&RX.rev>=4&&!(cd.gir2>0)){cd.gir2=2;const o=RP.ht;plPop(u);RP.ht=o}}
- if(rgHas('magma')){if(firing&&live&&!(cd.mag>0)){cd.mag=1.05;const w=rgHas('lumaca')&&RX.still>.5;axZone('magma',x,-2,1,2.5,17*u,0xc04000,'@magma');if(w)for(const s of[-1,1])if(Math.abs(x+s*1.6)<4)axZone('magma',x+s*1.6,-2.6,.9,2.4,14*u,0xc04000,'@magma')}
-  for(const q of AX.zones)if(q.kind==='magma'){q.z-=9.5*dt*(1-.55*q.t/q.life);if(!q.sp&&q.t>q.life-.12&&rgHas('ossidiana')){q.sp=1;vo.debris(q.x,.2,q.z,[0x3a3348,0x8a7ad0],7,6,.17);vo.ring(q.x,.06,q.z,0x8a7ad0,2,.3);SND.rg('ice',q.x,q.z);for(const e of enemies)if(rxOk(e)&&Math.hypot(e.x-q.x,e.z-q.z)<1.9+e.d.r){e.slow=Math.max(e.slow||0,1.2);hitE(e,20*u,'@scheggia')}}}}
  if(rgHas('fenice')&&live&&RP.fe>=24){RP.fe=0;plPhoenix()}
  /* marea */
  if(rgHas('marea')){if(RP.td>0){RP.td-=dt;const rs=rgHas('rampino'),D=RP.tdD;for(const e of enemies){if(!rxOk(e)||e.d.boss||e.z>-1.5||e.z<-32)continue;const g=rs?x:D*3.5,d=clamp(g-e.x,-1,1)*Math.min(1,dt*7);if(e.type!=='torretta'){e.x+=d;e.bx+=d}if(e.tdN!==RP.tdN&&(rs?RP.td<.25:Math.abs(e.x)>3.2)){e.tdN=RP.tdN;e.st=Math.max(e.st,0)+.8;vo.spark(e.x,e.y+.4,e.z,0x6ae0c0,6,6);hitE(e,34*u,'@marea')}}
