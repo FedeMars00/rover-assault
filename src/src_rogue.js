@@ -82,8 +82,8 @@ function rgNewCb(old){let f=null;SV.cbd=SV.cbd||{};for(const c of RG.cb){SV.cbd[
 const rgCbSay=c=>$t(`Combo ${rgT(c.n)}: ${rgT(c.d)}`,`${rgT(c.n)} combo: ${rgT(c.d)}`,`Combo ${rgT(c.n)}: ${rgT(c.d)}`);
 /* combinazioni che nascerebbero prendendo questo oggetto (scheda di scelta e Zarko) */
 const rgWith=id=>RGC.filter(c=>c.a===id&&rgOwn(c.b)||c.b===id&&rgOwn(c.a));
-function rgGive(id,quiet){if(!run||!RGI[id])return;if(RGI[id].a){run.ac={id,c:RGI[id].a};SV.fd=SV.fd||{};SV.fd[id]=1;rxBtn();const old=RG.cb;rgSync();const nc=rgNewCb(old);if(quiet)return;const I=RGI[id];R.hop=1;fx.ring(R.x,.05,0,I.col,2.6,.5);toast(nc?rgCbSay(nc):(SV.acN||0)<3?`${rgT(I.n)}: ${$t('tocca il pulsante sotto le armi per usarlo','tap the button below your weapons to use it')}`:`${rgT(I.n)} · ${rgT(I.d)}`,'good');SV.acN=(SV.acN||0)+1;return}run.it=run.it||[];if(run.it.includes(id))return;run.it.push(id);SV.fd=SV.fd||{};SV.fd[id]=1;const old=RG.cb;rgSync();const nc=rgNewCb(old);
- if(quiet)return;const I=RGI[id];R.hop=1;fx.ring(R.x,.05,0,I.col,2.6,.5);fx.spark(R.x,1,0,I.col,14,5,{scroll:0});
+function rgGive(id,quiet){if(!run||!RGI[id])return;if(RGI[id].a){run.ac={id,c:RGI[id].a};SV.fd=SV.fd||{};SV.fd[id]=1;rxBtn();const old=RG.cb;rgSync();const nc=rgNewCb(old);if(quiet)return;const I=RGI[id];R.hop=1;vo.ring(R.x,.05,0,I.col,2.6,.5);toast(nc?rgCbSay(nc):(SV.acN||0)<3?`${rgT(I.n)}: ${$t('tocca il pulsante sotto le armi per usarlo','tap the button below your weapons to use it')}`:`${rgT(I.n)} · ${rgT(I.d)}`,'good');SV.acN=(SV.acN||0)+1;return}run.it=run.it||[];if(run.it.includes(id))return;run.it.push(id);SV.fd=SV.fd||{};SV.fd[id]=1;const old=RG.cb;rgSync();const nc=rgNewCb(old);
+ if(quiet)return;const I=RGI[id];R.hop=1;vo.ring(R.x,.05,0,I.col,2.6,.5);vo.spark(R.x,1,0,I.col,14,5,{scroll:0});
  toast(nc&&!I.h?rgCbSay(nc):`${rgT(I.n)} · ${rgT(I.h||I.q)}`,'good');if(nc)SND.unlock()}
 
 /* ---------- effetti in gioco ---------- */
@@ -92,16 +92,16 @@ function rgNear(x,z,skip,r){let b=null,bd=r*r;for(const e of enemies){if(e===ski
 function rgBall(e,n,dmg,split){const o=rgNear(e.x,e.z,e,13);if(!o)return;const dx=o.x-e.x,dz=o.z-e.z,l=Math.hypot(dx,dz)||1;
  addShot('rb',0xff6ec7,e.x,.8,e.z,dx/l*17,dz/l*17,dmg,'@palla',{hom:1,tg:o,skip:e,life:1.3,tr:9,onHit:(s,h)=>{if(n>0){rgBall(h,n-1,dmg*.85,0);if(split)rgBall(h,n-1,dmg*.85,0)}}})}
 function rgWave(s,dt){s.z+=s.vz*dt;s.kt+=dt;const g=Math.min(1,s.kt*7);s.m.scale.set(s.w/1.7*g,.7,.9);
- for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<s.w/2+e.d.r*.6&&Math.abs(e.z-s.z)<.7+e.d.r){s.hit.add(e);if(rgHas('bilancia')){e.slow=Math.max(e.slow||0,1.4);axDot(e,8*rgU(),1.6,0xff6a00,'@fuoco')}hitE(e,s.dmg,s.wid);fx.spark(e.x,e.y+.4,e.z,s.col,4,5)}}
+ for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<s.w/2+e.d.r*.6&&Math.abs(e.z-s.z)<.7+e.d.r){s.hit.add(e);if(rgHas('bilancia')){e.slow=Math.max(e.slow||0,1.4);axDot(e,8*rgU(),1.6,0xff6a00,'@fuoco')}hitE(e,s.dmg,s.wid);vo.spark(e.x,e.y+.4,e.z,s.col,4,5)}}
  if(s.z<-34&&!s.bk&&rgHas('bussola')){s.bk=1;s.vz=-s.vz;s.hit.clear();s.life=2;s.m.rotation.y+=Math.PI}return s.z<-44||s.bk&&s.z>1}
 function rgSwerve(){const n=rgHas('cartello')?3:1,u=rgU();for(let i=0;i<n;i++){const o=(i-(n-1)/2)*1.6,x=clamp(R.x+o,-3.6,3.6);if(i&&Math.abs(R.x+o)>4)continue;addShot('w',0x00e5ff,x,.7,-1,0,-26,15*u,'@onda',{fn:rgWave,hit:new Set(),w:1.7,kt:0,life:2})}if(RG.pl)plWave();SND.rg('wave')}
-function rgDuckFn(s,dt){s.kt+=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;if(s.x>3.7||s.x<-3.7){s.x=clamp(s.x,-3.7,3.7);s.vx*=-1;fx.spark(s.x,.7,s.z,0xffffff,4,4)}const B=s.big||1;s.y=(.55+Math.abs(Math.sin(s.kt*8/B))*.55)*B;s.m.rotation.y+=dt*7/B;s.m.scale.setScalar(B*Math.min(1.25,.3+s.kt*5));
- for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<.55*B+e.d.r&&Math.abs(e.z-s.z)<.5*B+e.d.r){s.hit.add(e);hitE(e,s.dmg,s.wid);fx.ring(s.x,s.y,s.z,0xffffff,1.2*B,.2)}}return s.z<-42}
+function rgDuckFn(s,dt){s.kt+=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;if(s.x>3.7||s.x<-3.7){s.x=clamp(s.x,-3.7,3.7);s.vx*=-1;vo.spark(s.x,.7,s.z,0xffffff,4,4)}const B=s.big||1;s.y=(.55+Math.abs(Math.sin(s.kt*8/B))*.55)*B;s.m.rotation.y+=dt*7/B;s.m.scale.setScalar(B*Math.min(1.25,.3+s.kt*5));
+ for(const e of enemies){if(e.dead||e.inv||e.w<.5||s.hit.has(e))continue;if(Math.abs(e.x-s.x)<.55*B+e.d.r&&Math.abs(e.z-s.z)<.5*B+e.d.r){s.hit.add(e);hitE(e,s.dmg,s.wid);vo.ring(s.x,s.y,s.z,0xffffff,1.2*B,.2)}}return s.z<-42}
 function rgDuck(){addShot('dk',0xffffff,R.x,.7,-1.1,(Math.random()<.5?-1:1)*rnd(6,8),-11,30*rgU(),'@papera',{fn:rgDuckFn,hit:new Set(),kt:0,life:5});SND.rg('quack')}
-function rgZap(e){const hits=rgCombo('lacrima','tuono')?5:3,u=rgU();let c=e,px=e.x,pz=e.z,n=0;const sky=(o,x0,y0,z0)=>ZAP.bolt(x0,y0,z0,o.x,o.y+.4,o.z,0xfff07a,{w:.1,life:.24,jag:.22,n:12});
+function rgZap(e){const hits=rgCombo('lacrima','tuono')?5:3,u=rgU();let c=e,px=e.x,pz=e.z,n=0;const sky=(o,x0,y0,z0)=>vo.bolt(x0,y0,z0,o.x,o.y+.4,o.z,0xfff07a,{w:.1,life:.24,jag:.22,n:12});
  const dr=rgCombo('drone','tuono')&&drones[0].mode==='on'?drones[0].m.position:null;RG.zs=RG.zs||[];RG.zs.length=0;
- while(c&&n<hits){RG.zs.push(c);if(n===0){sky(c,c.x+rnd(-1.5,1.5),7,c.z);if(dr)sky(c,dr.x,dr.y,dr.z)}else ZAP.bolt(px,.8,pz,c.x,c.y+.4,c.z,0xfff07a,{w:.07,life:.2,jag:.25,n:9});
-  px=c.x;pz=c.z;fx.spark(c.x,c.y+.4,c.z,0xfff07a,5,5);n++;let b=null,bd=42;for(const o of enemies){if(o.dead||o.inv||o.w<.5||o.d.crate||o.z>1||o.z<-40||RG.zs.includes(o))continue;const d=(o.x-px)**2+(o.z-pz)**2;if(d<bd){bd=d;b=o}}c=b}
+ while(c&&n<hits){RG.zs.push(c);if(n===0){sky(c,c.x+rnd(-1.5,1.5),7,c.z);if(dr)sky(c,dr.x,dr.y,dr.z)}else vo.bolt(px,.8,pz,c.x,c.y+.4,c.z,0xfff07a,{w:.07,life:.2,jag:.25,n:9});
+  px=c.x;pz=c.z;vo.spark(c.x,c.y+.4,c.z,0xfff07a,5,5);n++;let b=null,bd=42;for(const o of enemies){if(o.dead||o.inv||o.w<.5||o.d.crate||o.z>1||o.z<-40||RG.zs.includes(o))continue;const d=(o.x-px)**2+(o.z-pz)**2;if(d<bd){bd=d;b=o}}c=b}
  for(const o of RG.zs)if(!o.dead)hitE(o,(dr?38:27)*u*(hits===5&&o.slow>0?2:1),'@tuono');if(RG.pl)plZap();SND.rg('zap',e.x,e.z)}
 /* chiamata da hitE: wid = arma (effetti completi) oppure '@...' = effetto di un altro oggetto (solo fuoco e gelo: niente catene infinite) */
 function rgHit(e,wid){if(!RG.n||e.d.crate)return;const wp=!!WEAPONS[wid];if(!wp&&(wid==='@fuoco'||wid==='@custodi'))return;
@@ -112,13 +112,13 @@ function rgHit(e,wid){if(!RG.n||e.d.crate)return;const wp=!!WEAPONS[wid];if(!wp&
  if(rgHas('tuono')&&GS.bolt&&!e.dead){GS.bolt=0;rgZap(e)}}
 function rgKill(e,wid){if(!RG.n)return;if(e.d.crate){if(wid)rxCrate(e);return}if(!wid||e.d.nuc)return;rxKill(e,wid);
  if(rgHas('nocciolo')||rgHas('lacrima')&&e.slow>0)rgQueue(e.x,e.y+.3,e.z,rgHas('nocciolo')?0:1,wid==='@scoppio');
- if(rgHas('rugiada')&&++RG.kc>=15){RG.kc=0;const m=maxHP(),g=Math.min(m-hp,m*.04);rxOver(m*.04-g);if(g>0){hp+=g;dmgNum(R.x,1.5,0,'+'+Math.round(g)+' '+$t('PV','HP'),0x7dffb0,'st');fx.ring(R.x,.05,0,0x7dffb0,1.8,.4);SND.feed()}}}
+ if(rgHas('rugiada')&&++RG.kc>=15){RG.kc=0;const m=maxHP(),g=Math.min(m-hp,m*.04);rxOver(m*.04-g);if(g>0){hp+=g;dmgNum(R.x,1.5,0,'+'+Math.round(g)+' '+$t('PV','HP'),0x7dffb0,'st');vo.ring(R.x,.05,0,0x7dffb0,1.8,.4);SND.feed()}}}
 /* scoppio alla morte. Nocciolo: misurato che con raggio 2,1 il 70% degli scoppi non toccava nessuno (distanza media fra nemici 3,4): raggio 3,4 e,
    se il nemico l'ha ucciso il rover e intorno non c'e' nessuno, tre schegge roventi inseguono i piu' vicini. Gli scoppi a catena non lanciano schegge */
 function rgBoom(q){const wide=rgCombo('brace','nocciolo'),r=q.ice?2.4:wide?4.2:3.4,u=rgU(),dm=(q.ice?11:q.ch?12:20)*u;let n=0;
- if(q.ice){fx.debris(q.x,q.y,q.z,[0xdff6ff,0x9ff3ff,0xffffff],SV.fx?9:4,5,.13);fx.ring(q.x,.06,q.z,0x9ff3ff,r,.3);SND.rg('ice',q.x,q.z)}
- else{fx.flash(q.x,q.y,q.z,0xffffff,r*.8,.1);fx.flash(q.x,q.y,q.z,0xff6a00,r*1.25,.28);fx.ring(q.x,.06,q.z,0xffb347,r,.32);fx.ring(q.x,.5,q.z,0xff6a00,r*.7,.24);fx.fire(q.x,q.y,q.z,r*.42);fx.spark(q.x,q.y,q.z,0xff8a3d,SV.fx?14:7,11);SND.boom(q.x,q.z,.7);if(q.z>-20)shake(.07)}
- if(!q.ice&&rgCombo('rampino','nocciolo')){fx.ring(q.x,.3,q.z,0xffb000,6,.3);for(const e of enemies)if(rxOk(e)&&!e.d.boss&&Math.hypot(e.x-q.x,e.z-q.z)<6.5)rxDrag(e,q.x,q.z,.55)}
+ if(q.ice){vxShat(q.x,q.y,q.z,r,.6);SND.rg('ice',q.x,q.z)}
+ else{vo.boom(q.x,q.y,q.z,r);SND.boom(q.x,q.z,.7);if(q.z>-20)shake(.07)}
+ if(!q.ice&&rgCombo('rampino','nocciolo')){vo.ring(q.x,.3,q.z,0xffb000,6,.3);for(const e of enemies)if(rxOk(e)&&!e.d.boss&&Math.hypot(e.x-q.x,e.z-q.z)<6.5)rxDrag(e,q.x,q.z,.55)}
  for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.hypot(e.x-q.x,e.z-q.z)<r+e.d.r){if(!e.d.crate)n++;if(wide&&!e.d.crate)axDot(e,9*u,2,0xff6a00,'@fuoco');hitE(e,dm,'@scoppio')}
  if(!q.ice&&!q.ch&&!n)for(let i=0;i<3;i++){const o=rgNear(q.x,q.z,null,13);if(!o)break;const a=(i-1)*.7,dx=o.x-q.x,dz=o.z-q.z,l=Math.hypot(dx,dz)||1,c=Math.cos(a),s=Math.sin(a);addShot('cs',0xff8a3d,q.x,.8,q.z,(dx*c-dz*s)/l*15,(dx*s+dz*c)/l*15,8*u,'@scoppio',{hom:1,tg:o,life:1.2,tr:9})}}
 function rgCoin(n){if(!RG.n||!rgHas('barattolo'))return;/* n = schegge secondo la taglia del nemico */
@@ -126,37 +126,36 @@ function rgCoin(n){if(!RG.n||!rgHas('barattolo'))return;/* n = schegge secondo l
  if(rgHas('paperella')&&++RG.cc>=8){RG.cc=0;rgDuck()}}
 function rgHurt(d){if(!RG.n||dying)return;rxHurt(d);if(rgHas('cartello'))rgSign()}
 function rgSign(){if(!(RG.cd.cart>0)){RG.cd.cart=1.4;const u=rgU();if(rgCombo('pulsante','cartello'))rxFill(.5);for(let i=0;i<14;i++){const a=i/14*Math.PI*2;addShot('b',0xffb000,R.x+Math.sin(a)*.6,.7,-Math.cos(a)*.6,Math.sin(a)*20,-Math.cos(a)*20,24*u,'@cartello')}
-  RG.clr=Math.max(RG.clr,4);fx.ring(R.x,.06,0,0xffb000,4,.35);dmgNum(R.x,2,0,$t('NON TOCCARE','DO NOT TOUCH'),0xffb000,'st');SND.rg('sign')}}
+  RG.clr=Math.max(RG.clr,4);vo.ring(R.x,.06,0,0xffb000,4,.35);dmgNum(R.x,2,0,$t('NON TOCCARE','DO NOT TOUCH'),0xffb000,'st');SND.rg('sign')}}
 /* cuore di riserva: vero = il colpo mortale e' stato annullato */
 function rgLethal(){if(!rgHas('cuore'))return false;const full=rgHas('rugiada');run.it=run.it.filter(k=>k!=='cuore');run.usH=1;rgSync();hp=Math.max(1,Math.round(maxHP()*(full?1:.5)));R.inv=2.2;
  for(const e of enemies)if(!e.dead&&!e.d.boss&&!e.d.crate&&e.z>-9)hitE(e,e.hp0*.6,null);RG.clr=99;
- SG.cross(R.x,.9,0,0xff7ac0,6,.26,1,1.4);fx.ring(R.x,.06,0,0xff7ac0,5,.6);flashScreen('#ffb3d8',.5,.5);shake(.4);dmgNum(R.x,2.1,0,$t('CUORE DI RISERVA','SPARE HEART'),0xff7ac0,'st');SND.lastStand();HAPT.bossBlow();if(rgHas('fenice'))for(let i=0;i<3;i++)plPhoenix(i);return true}
+ vo.sign(21,R.x,1.3,0,0xff7ac0,4.4,{vx:0,vy:.6,rot:0,vr:0,life:1.1,sc:0});for(let i=0;i<8;i++)vo.sign(21,R.x+rnd(-1.4,1.4),rnd(.4,1.6),rnd(-1,.5),0xff7ac0,rnd(.4,.8),{dt:rnd(0,.3),sc:0});vo.ring(R.x,.06,0,0xff7ac0,5,.6);flashScreen('#ffb3d8',.5,.5);shake(.4);dmgNum(R.x,2.1,0,$t('CUORE DI RISERVA','SPARE HEART'),0xff7ac0,'st');SND.lastStand();HAPT.bossBlow();if(rgHas('fenice'))for(let i=0;i<3;i++)plPhoenix(i);return true}
 function rgOrbs(dt){if(!RG.orb){RG.orb=[0,1,2,3].map(()=>{const m=new THREE.Group();P('oct',GL(0xdff6ff),.26,.34,.26,0,0,0,m);P('oct',ADDM(0x37e0ff),.5,.62,.5,0,0,0,m);scene.add(m);btReg(m);return{m,cd:0}})}
  const vg=rgCombo('custodi','silenzio')&&RG.ch>.1;RG.or=damp(RG.or||1.5,vg?2.4:1.5,6,dt);const N=rgHas('anello')?4:2;RG.oa+=dt*(vg?4.6:3.1);
- RG.orb.forEach((o,i)=>{if(i>=N){o.m.visible=false;return}const a=RG.oa+i*Math.PI*2/N,x=R.x+Math.cos(a)*RG.or,z=Math.sin(a)*RG.or*.9;o.cd=Math.max(0,o.cd-dt);o.m.visible=!dying;o.m.position.set(x,.75+Math.sin(a*2)*.12,z);o.m.rotation.y+=dt*4;o.m.scale.setScalar(o.cd>0?.45:1);
-  if(o.cd<=0)for(let k=eshots.length-1;k>=0;k--){const q=eshots[k];if(Math.abs(q.x-x)<.8&&Math.abs(q.z-z)<.8&&q.y<2.4){o.cd=1.6;if(rgHas('specchio'))rxBack(q.x,q.z);fx.flash(q.x,q.y,q.z,0x37e0ff,1,.15);fx.spark(q.x,q.y,q.z,0xdff6ff,6,4);put(q.k,q.m);eshots.splice(k,1);SND.rg('ward',x,z);break}}
+ RG.orb.forEach((o,i)=>{if(i>=N){o.m.visible=false;return}const a=RG.oa+i*Math.PI*2/N,x=R.x+Math.cos(a)*RG.or,z=Math.sin(a)*RG.or*.9;o.cd=Math.max(0,o.cd-dt);o.m.visible=false;if(!dying)vo.orb(x,.75+Math.sin(a*2)*.12,z,o.cd>0?.45:vg?1.3:1,RG.oa);o.m.position.set(x,.75+Math.sin(a*2)*.12,z);o.m.rotation.y+=dt*4;o.m.scale.setScalar(o.cd>0?.45:1);
+  if(o.cd<=0)for(let k=eshots.length-1;k>=0;k--){const q=eshots[k];if(Math.abs(q.x-x)<.8&&Math.abs(q.z-z)<.8&&q.y<2.4){o.cd=1.6;if(rgHas('specchio'))rxBack(q.x,q.z);vo.flash(q.x,q.y,q.z,0x37e0ff,1,.15);vo.spark(q.x,q.y,q.z,0xdff6ff,6,4);put(q.k,q.m);eshots.splice(k,1);SND.rg('ward',x,z);break}}
   o.tk=(o.tk||0)-dt;if(o.tk<=0){o.tk=.16;for(const e of enemies)if(!e.dead&&!e.inv&&!e.d.crate&&e.z>-4&&Math.hypot(e.x-x,e.z-z)<.85+e.d.r)hitE(e,(vg?34:17)*rgU(),'@custodi')}
-  if(SV.fx&&Math.random()<dt*14)SG.add({x,y:.75,z,vx:0,vy:.2,vz:.6,life:.3,s0:.1,s1:0,c:CC(0x9ff3ff),k:.6,scroll:0})})}
+  if(SV.fx&&Math.random()<dt*14)vo.add({x,y:.75,z,vx:0,vy:.2,vz:.6,life:.3,s0:.1,s1:0,c:CC(0x9ff3ff),k:.6,scroll:0})})}
 /* ogni passo di gioco (da update) */
 function rgPlay(dt,firing){
  /* colpi nemici da togliere: segnati da rgHurt/rgLethal e tolti qui, mai dentro il ciclo che li sta scorrendo */
- if(RG.clr>0){const c=RG.clr;RG.clr=0;for(let i=eshots.length-1;i>=0;i--){const q=eshots[i];if(c>50||Math.hypot(q.x-R.x,q.z)<c){fx.spark(q.x,q.y,q.z,0xffffff,3,3);put(q.k,q.m);eshots.splice(i,1)}}}
+ if(RG.clr>0){const c=RG.clr;RG.clr=0;for(let i=eshots.length-1;i>=0;i--){const q=eshots[i];if(c>50||Math.hypot(q.x-R.x,q.z)<c){vo.spark(q.x,q.y,q.z,0xffffff,3,3);put(q.k,q.m);eshots.splice(i,1)}}}
  for(let i=0;i<RG.Q.length&&RG.qn>0;i++){const q=RG.Q[i];if(!q.on)continue;q.t-=dt;if(q.t<=0){q.on=0;RG.qn--;rgBoom(q)}}
  rxActTick(dt);if(!RG.n)return;const cd=RG.cd,x=R.x,u=rgU();for(const k in cd)if(cd[k]>0)cd[k]-=dt;
  const live=phase==='run'||phase==='toArena'||phase==='arena'&&!(arena&&arena.bd===2);
  if(rgHas('drone')&&live&&!dying&&(droneT<=0||!SV.weapons.drone)){SV.weapons.drone={lvl:Math.min(9,3+cycle),xp:0,cond:100};droneT=1e9;updateDrones()}
  gsTick(dt,live);if(rgHas('custodi'))rgOrbs(dt);
  if(GS.rel&&live&&rgHas('paperella'))for(let i=Math.min(3,GS.rel/1.6|0);i>0;i--)rgDuck();/* una ogni 1,6 s di dito tenuto giu': alzarlo di continuo non conviene */
- if(rgHas('silenzio')&&live&&!AR.cin){if(!firing){const o=RG.ch;RG.ch=Math.min(2,RG.ch+dt*(rgHas('corona')?2:1));if(Math.random()<dt*(8+RG.ch*12))SG.add({x:x+rnd(-.9,.9),y:rnd(.3,1.4),z:rnd(-1.4,.2),vx:0,vy:.5,vz:0,life:.35,s0:.05+RG.ch*.05,s1:0,c:CC(0xc6a8ff),k:.8,scroll:0});if(o<2&&RG.ch>=2){fx.ring(x,.8,-.6,0xc6a8ff,1.4,.3);SND.rg('ready')}}
-  else if(RG.ch>=.45){const k=RG.ch/2;const s=addShot('p',0xc6a8ff,x,.75,-1.5,0,-44,85*u*k,'@silenzio',{hit:new Set(),pierce:1,life:1.3});s.m.scale.setScalar(1.2+k*1.6);s.wide=1;fx.beam(x,.75,-1,-50,0xc6a8ff,.4+k*.7,.3);fx.flash(x,.8,-1.2,0xffffff,1.6+k,.15);shake(.12+k*.14);fovKick=2+k*3;SND.rg('lance');RG.ch=0;for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.abs(e.x-x)<e.d.r+.35+k*.7&&e.z<0&&e.z>-44&&!s.hit.has(e)){s.hit.add(e);hitE(e,85*u*k,'@silenzio')}}else RG.ch=0}
+ if(rgHas('silenzio')&&live&&!AR.cin){if(!firing){const o=RG.ch;RG.ch=Math.min(2,RG.ch+dt*(rgHas('corona')?2:1));if(Math.random()<dt*(8+RG.ch*12))vo.add({x:x+rnd(-.9,.9),y:rnd(.3,1.4),z:rnd(-1.4,.2),vx:0,vy:.5,vz:0,life:.35,s0:.05+RG.ch*.05,s1:0,c:CC(0xc6a8ff),k:.8,scroll:0});if(o<2&&RG.ch>=2){vo.ring(x,.8,-.6,0xc6a8ff,1.4,.3);SND.rg('ready')}}
+  else if(RG.ch>=.45){const k=RG.ch/2;const s=addShot('p',0xc6a8ff,x,.75,-1.5,0,-44,85*u*k,'@silenzio',{hit:new Set(),pierce:1,life:1.3});s.m.scale.setScalar(1.2+k*1.6);s.wide=1;vo.beam(x,.75,-1,-50,0xc6a8ff,.4+k*.7,.3);vo.flash(x,.8,-1.2,0xffffff,1.6+k,.15);shake(.12+k*.14);fovKick=2+k*3;SND.rg('lance');RG.ch=0;for(const e of enemies)if(!e.dead&&!e.inv&&e.w>=.5&&Math.abs(e.x-x)<e.d.r+.35+k*.7&&e.z<0&&e.z>-44&&!s.hit.has(e)){s.hit.add(e);hitE(e,85*u*k,'@silenzio')}}else RG.ch=0}
  if(firing&&live){
   if(rgHas('prisma')&&!(cd.prisma>0)){cd.prisma=.3;for(const s of[-1,1])addShot('b',0x9ff3ff,x+s*.3,.72,-1,s*5.6,-26,8*u,'@prisma')}}
  if(rgHas('sterzata')&&live){RG.sw+=Math.abs(R.x-RG.lx);if(RG.sw>1.5&&!(cd.st>0)){RG.sw=0;cd.st=.38;rgSwerve()}}RG.lx=R.x;rxPlay(dt,firing,live,u)}
 
 /* ---------- modelli: gli stessi pezzi sul rover e sul piedistallo (circa 1 unita') ---------- */
 Object.assign(AXB,{
- rb(g,col){P('sph',GL(col),.34,.34,.34,0,0,0,g);P('tor',GL(0xffffff),.36,.36,.5,0,0,0,g);P('sph',ADDM(col),.6,.6,.6,0,0,0,g)},
- cs(g,col){P('oct',GL(col),.12,.12,.42,0,0,0,g);P('oct',ADDM(col),.26,.26,.66,0,0,0,g);SHOT.tail(g,col,.12,.6,.2)},
+ /* li disegna VX (VOS in src_shots.js) */rb(){},cs(){},
  dk(g){RGD.paperella(g,.8)}});
 /* gli altri modelli stanno in src_itemod.js */
 const RGD={drone(g){const d=buildDrone(1,3);d.scale.setScalar(1.15);g.add(d)}};
@@ -210,8 +209,8 @@ function rgTick(dt){if(state!=='pick'||!RGS.ped.length)return;RGS.t+=dt;const t=
  RGS.ped.forEach((p,i)=>{const on=RG.sel===i;p.u=damp(p.u,on?1:0,9,dt);if(RGS.kind==='premio'){const k=E.outC(sat((t-.1-i*.12)/.5));p.g.position.y=-2.2*(1-k)}
   p.it.position.y=p.hy+Math.sin(t*1.8+i*1.3)*.07+p.u*.12;/* gli oggetti guardano la camera e dondolano: di taglio non si riconoscono */if(p.sw)p.it.rotation.y=Math.sin(t*1.1+i*1.3)*(.55+p.u*.2);else p.it.rotation.y+=dt*(.7+p.u*1.6);p.it.scale.setScalar(Math.max(.001,(RGS.kind==='bivio'?.95:.92)*(1+p.u*.28)*(p.gone?Math.max(.001,1-(p.gone+=dt*3)):1)));
   p.rm.color.setHex(p.col).multiplyScalar(on?1.25+.25*Math.sin(t*7):.6);const lo=p.u*.2;p.li.visible=lo>.01;p.li.material.opacity=lo;
-  if(on&&SV.fx&&Math.random()<dt*16){const a=rnd(0,6.28);SG.add({x:p.g.position.x+Math.cos(a)*.6,y:rnd(.9,1.4),z:p.g.position.z+Math.sin(a)*.6,vx:0,vy:rnd(.7,1.4),vz:0,life:.7,s0:.07,s1:0,c:CC(p.col),k:.7,scroll:0})}});
- if(RGS.kind==='santuario'&&SV.fx&&Math.random()<dt*9)SG.add({x:rnd(-5,5),y:rnd(3,6),z:rnd(-12,-5),vx:rnd(-.2,.2),vy:-.5,vz:0,life:2.6,s0:.09,s1:.02,c:CC(Math.random()<.5?0xffe0a0:0xfff6e6),k:.7,scroll:0})}
+  if(on&&SV.fx&&Math.random()<dt*16){const a=rnd(0,6.28);vo.add({x:p.g.position.x+Math.cos(a)*.6,y:rnd(.9,1.4),z:p.g.position.z+Math.sin(a)*.6,vx:0,vy:rnd(.7,1.4),vz:0,life:.7,s0:.07,s1:0,c:CC(p.col),k:.7,scroll:0})}});
+ if(RGS.kind==='santuario'&&SV.fx&&Math.random()<dt*9)vo.add({x:rnd(-5,5),y:rnd(3,6),z:rnd(-12,-5),vx:rnd(-.2,.2),vy:-.5,vz:0,life:2.6,s0:.09,s1:.02,c:CC(Math.random()<.5?0xffe0a0:0xfff6e6),k:.7,scroll:0})}
 
 /* o: {kind, k (riga piccola), t (titolo), list:[{k:'item'|'weapon'|'route',id,col,...}], ok(i), skip:{t,f}} */
 function rgPick(o){if(run)run.ofr=1;RG.kind=o.kind;RG.list=o.list;RG.sel=o.one?0:-1;RG.ok=o.ok;RG.skip=o.skip||null;RG.busy=0;RG.o=o;state='pick';touching=false;dragId=null;clearTimeout(bannerTO);ui('banner').className='';
@@ -230,11 +229,11 @@ function rgPickDraw(go){const o=RG.o,L=RG.list,s=RG.sel;ui('pkK').textContent=o.
  ui('pkL').innerHTML=L.map(rgCard).join('');ui('pkL').classList.toggle('go',!!go);const b=ui('pkB'),x=L[s];b.disabled=s<0;b.classList.toggle('off',s<0||x.k==='weapon'&&SV.coins<x.pr);
  b.innerHTML=s<0?$t('TOCCA PER SCEGLIERE','TAP TO CHOOSE'):x.k==='weapon'?(SV.coins<x.pr?$t(`MANCANO ${NF(x.pr-SV.coins)} ESSENZE`,`${NF(x.pr-SV.coins)} ESSENCE SHORT`,`FALTAN ${NF(x.pr-SV.coins)} DE ESENCIA`):$t('COMPRA','BUY')+' ▶'):x.k==='item'?(o.kind==='patto'?$t('FIRMA','SIGN'):$t('PRENDI','TAKE IT'))+' ▶':$t('VAI','GO')+' ▶';
  const k=ui('pkX');k.hidden=!RG.skip;if(RG.skip)k.textContent=RG.skip.t}
-ui('pkL').addEventListener('click',e=>{const b=e.target.closest('.pkr');if(!b||state!=='pick'||RG.busy)return;audio();const i=+b.dataset.i;if(RG.sel===i){if(!RG.o.one)rgTake();return}RG.sel=i;SND.rg('sel');HAPT.play([6],1);const p=RGS.ped[i];if(p)fx.flash(p.g.position.x,1.8,p.g.position.z,p.col,1.4,.2);rgPickDraw()});
+ui('pkL').addEventListener('click',e=>{const b=e.target.closest('.pkr');if(!b||state!=='pick'||RG.busy)return;audio();const i=+b.dataset.i;if(RG.sel===i){if(!RG.o.one)rgTake();return}RG.sel=i;SND.rg('sel');HAPT.play([6],1);const p=RGS.ped[i];if(p)vo.flash(p.g.position.x,1.8,p.g.position.z,p.col,1.4,.2);rgPickDraw()});
 ui('pkB').addEventListener('click',()=>{audio();rgTake()});
 ui('pkX').addEventListener('click',()=>{if(state!=='pick'||RG.busy||!RG.skip)return;audio();RG.busy=1;SND.tab();RG.skip.f()});
 function rgTake(){if(state!=='pick'||RG.busy||RG.sel<0)return;const o=RG.list[RG.sel],p=RGS.ped[RG.sel];if(o.k==='weapon'&&SV.coins<o.pr){retrig(ui('pkB'),'no');SND.deny();return}
- RG.busy=1;if(p){p.gone=.01;const x=p.g.position.x,z=p.g.position.z;fx.spark(x,1.8,z,p.col,18,6,{scroll:0});fx.ring(x,1,z,p.col,1.6,.4);fx.flash(x,1.8,z,0xffffff,2,.2)}flashScreen(rgHex(o.col),.3,.35);SND.rg(o.k==='route'?'go':'take');HAPT.play([10,30,14],1);const f=RG.ok;setTimeout(()=>{if(state==='pick')f(o)},o.k==='route'?260:420)}
+ RG.busy=1;if(p){p.gone=.01;const x=p.g.position.x,z=p.g.position.z;vo.spark(x,1.8,z,p.col,18,6,{scroll:0});vo.ring(x,1,z,p.col,1.6,.4);vo.flash(x,1.8,z,0xffffff,2,.2)}flashScreen(rgHex(o.col),.3,.35);SND.rg(o.k==='route'?'go':'take');HAPT.play([10,30,14],1);const f=RG.ok;setTimeout(()=>{if(state==='pick')f(o)},o.k==='route'?260:420)}
 
 /* ---------- estrazioni ---------- */
 const rgWeapon=()=>{const c=wCur();return c==='blaster'?null:c};
@@ -290,7 +289,7 @@ function rgRoad(dt){const P=run.pl;if(!P||TUT.on||PT.k!=='strada'&&!RG.arc.lengt
  if(!RG.said&&RG.arc[0].z>-46){RG.said=1;const n=RG.arc.map(a=>rgT(RGP[a.d.id].n));toast(n.length>1?$t(`${n[0]} o ${n[1]}: scegli un arco`,`${n[0]} or ${n[1]}: pick an arch`,`${n[0]} o ${n[1]}: elige un arco`):$t(`${n[0]}: passa sotto l’arco per entrare`,`${n[0]}: drive under the arch to enter`,`${n[0]}: pasa bajo el arco para entrar`),'good')}
  if(out)rgArcOff()}
 function rgEnter(d){const q=RGP[d.id];SND.rg('go');HAPT.play([10,30,14],1);flashScreen(rgHex(q.col),.35,.4);run.nEv=(run.nEv||0)+1;
- if(d.id==='caduti'){fx.ring(R.x,.06,0,q.col,3.4,.5);rkFallen();return}
+ if(d.id==='caduti'){vo.ring(R.x,.06,0,q.col,3.4,.5);rkFallen();return}
  if(d.id==='mio'){rkMine(d);return}if(d.id==='sfida'){rxChallenge();return}if(d.id==='patto'){rxPact(d);return}rgPlace(d.id,d)}
 /* ritorno sulla strada, nello stesso punto del giro */
 function rgBack(){rgStageOff();R.g.visible=true;R.x=R.tx=0;S=0;spawnT=1;R.inv=Math.max(R.inv||0,1.2);PP.fade=1;camMode='game';camK=30;setTimeout(()=>{if(camMode==='game')camK=8},120);toWait('per ripartire','to restart');rgLook();barDirty=true}

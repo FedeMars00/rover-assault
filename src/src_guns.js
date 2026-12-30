@@ -88,21 +88,8 @@ function gnVent(x0){const st=wst('gatling'),d=st.dmg*16;SND.shot('gatV',x0,1);sh
  for(const e of enemies){if(!axOk(e)||e.inv||e.z>0||e.z<-17)continue;if(Math.abs(e.x-x0)<1.1+(-e.z)*.12){e.kb=Math.max(e.kb||0,flRm(e)?0:7);if(!e.d.crate)axDot(e,st.dmg*4,2,0xff6a00,'gatling');hitE(e,d,'gatling')}}}
 /* ---- perforante ---- */
 function gnLance(x,y,z,vx,vz,d,life,nosp){const s=addShot('ln',WEAPONS.perforante.col,x,y,z,vx,vz,d,'perforante',{hit:new Set(),pierce:1,life,onHit:gnPierce,n:0,d0:d,ns:nosp});s.m.visible=false;if(z>-3&&vz<0){vxM();s.x0=FLP.x;s.y0=FLP.y;s.z0=FLP.z}else{s.x0=x;s.y0=y;s.z0=z}return s}
-const NDS=4,ND={m:null,q:0,c:new THREE.Color()};
-function ndInit(){const nq=NDMX*2*(NDS-1),I=[];for(let k=0;k<nq;k++){const a=k*4;I.push(a,a+1,a+2,a,a+2,a+3)}const g=new THREE.BufferGeometry();ND.p=new Float32Array(nq*12);ND.k=new Float32Array(nq*16);
- g.setAttribute('position',new THREE.BufferAttribute(ND.p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('color',new THREE.BufferAttribute(ND.k,4).setUsage(THREE.DynamicDrawUsage));g.setIndex(I);
- ND.m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthTest:false,depthWrite:false,fog:false,side:THREE.DoubleSide}));/* fusione normale: additivo spariva sulla neve di Manes */ND.m.frustumCulled=false;ND.m.renderOrder=6;ND.m.visible=false;scene.add(ND.m);}
-const NDU=[0,.06,.8,1],NDW=[.25,1,.8,0];/* lungo l'ago: coda sottile, corpo, spalla, punta */
-/* gli altri colpi del rover (7.2.1, "piu' effetto laser, arma aliena"): lampi di luce, non piu' rombi col bordo nero. Per tipo: lunghezza, larghezza, punta (quota della lunghezza), anima; colore vuoto = quello del colpo */
-const NDK={b:[2.7,.2,.3,.085,0]},NDMX=90;
-function ndStrip(x0,y0,z0,x1,y1,z1,w,wc,tp,col,al){if(ND.q>=NDMX*6-6)return;const dx=x1-x0,dy=y1-y0,dz=z1-z0,L=Math.hypot(dx,dz)||.01,nx=-dz/L,nz=dx/L;
- for(let h=0;h<2;h++){const W=h?wc:w,b=h?1.6:1.15,a=(h?1:.72)*al;if(h)ND.c.setRGB(1,1,1);else ND.c.setHex(col);
-  for(let j=0;j<NDS-1;j++){const o=ND.q++;for(let v=0;v<4;v++){const e=v===1||v===2?j+1:j,sd=v<2?-1:1,u=e===2?tp:NDU[e],W2=W*NDW[e]*sd,c=o*12+v*3,g=o*16+v*4;ND.p[c]=x0+dx*u+nx*W2;ND.p[c+1]=y0+dy*u;ND.p[c+2]=z0+dz*u+nz*W2;ND.k[g]=ND.c.r*b;ND.k[g+1]=ND.c.g*b;ND.k[g+2]=ND.c.b*b;ND.k[g+3]=e===0?a*.12:a}}}}
-function ndOff(){if(ND.m)ND.m.visible=false}
-function ndTick(dt){if(!ND.m){if(!shots.length)return;ndInit()}ND.q=0;for(let i=0;i<shots.length;i++){const s=shots[i],K=NDK[s.kk];if(vxIs(s)){vxShotTick(s,dt);continue}
-  if(K){const p=s.m.position,v=Math.hypot(s.vx,s.vz)||1,ux=s.vx/v,uz=s.vz/v,sc=s.m.scale.x;s.bl=Math.min(K[0]*(.6+.4*sc),(s.bl||.35)+v*dt);if(s.m.visible)s.m.visible=false;ndStrip(p.x-ux*(s.bl-.45),p.y-(s.vy||0)/v*(s.bl-.45),p.z-uz*(s.bl-.45),p.x+ux*.45,p.y,p.z+uz*.45,K[1]*sc,K[3]*sc,1-K[2],K[4]||s.col,1);continue}
- }
- const any=ND.q>0;ND.m.visible=any;if(any){const g=ND.m.geometry,P=g.attributes.position,C=g.attributes.color;g.setDrawRange(0,ND.q*6);P.clearUpdateRanges();P.addUpdateRange(0,ND.q*12);C.clearUpdateRanges();C.addUpdateRange(0,ND.q*16);P.needsUpdate=true;C.needsUpdate=true}}
+/* colpi del rover: tutti disegnati da VX (src_shots.js) */
+function ndTick(dt){for(let i=0;i<shots.length;i++)if(vxIs(shots[i]))vxShotTick(shots[i],dt)}
 function gnPierce(s,e){if(e.d.crate)return;const n=++s.n;s.dmg=s.d0*(1+.5*Math.min(n,6));vxPierce(e.x,s.y,e.z,e.d.r||.5,n,s.vz<0?1:-1);SND.shot('perfH',e.x,n);
  if(n>=2){shake(.05+n*.02);hitstop=Math.max(hitstop,.014)}
  if(n===3&&s.vz<0&&wfk('perforante',5,0)){fireT=Math.min(fireT,.04);vxReady(7);HAPT.play([8],1)}
