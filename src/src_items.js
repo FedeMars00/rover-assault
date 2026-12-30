@@ -199,7 +199,7 @@ function rxPlay(dt,firing,live,u){if(run.tf&&run.tf.length)rfPlay(dt,firing,live
   else RX.rev=Math.max(0,RX.rev-dt*4)}
  if(rgHas('eco')){let g=RX.ghost;if(!g){g=RX.ghost=new THREE.Group();const m=ADDM(0x5a78c8);P('box',m,1,.3,1.3,0,.45,0,g);P('box',m,.7,.35,.7,0,.8,.05,g);P('cyl',m,.14,.9,.14,0,.85,-.6,g).rotation.x=Math.PI/2;scene.add(g);btReg(g)}g.visible=live&&!dying;g.position.set(-x,Math.sin(T*5)*.03,0)}else if(RX.ghost)RX.ghost.visible=false;
  /* nubi del fungo */
- if(rgHas('fungo'))for(const c of RX.cl){if(c.t<=0)continue;c.t-=dt;c.z+=S*dt*.35;c.k-=dt;if(Math.random()<dt*(SV.fx?13:7))VX.add({k:4,r:rgHas('brace')?4:3,x:c.x+rnd(-.9,.9),y:rnd(.2,.8),z:c.z+rnd(-.9,.9),vx:rnd(-.2,.2),vy:.4,w0:.6,w1:1.3,e:1,rot:rnd(0,6),vr:rnd(-.6,.6),life:.75,p1:-.4,a:.75});
+ if(rgHas('fungo'))for(const c of RX.cl){if(c.t<=0)continue;c.t-=dt;c.z+=S*dt*.35;c.k-=dt;if(Math.random()<dt*(SV.fx?13:7))VX.add({k:25,r:rgHas('brace')?4:3,x:c.x+rnd(-.9,.9),y:rnd(.2,.8),z:c.z+rnd(-.9,.9),vx:rnd(-.2,.2),vy:.4,w0:.6,w1:1.3,e:1,rot:rnd(0,6),vr:rnd(-.6,.6),life:.75,p1:-.4,a:.75});
   if(c.k<=0){c.k=.3;for(const e of enemies)if(rxOk(e)&&Math.hypot(e.x-c.x,e.z-c.z)<1.5+e.d.r){e.slow=Math.max(e.slow||0,.5);if(rgHas('brace'))axDot(e,7*u,1.6,0xff6a00,'@fuoco');hitE(e,4.5*u,'@spore')}}}
  if(RG.pl)plPlay(dt,firing,live,u);if(RG.st)rsPlay(dt,firing,live,u);if(RG.cz)cxPlay(dt,live);
 }
