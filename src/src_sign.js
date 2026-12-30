@@ -26,7 +26,7 @@ PTOB.vetro=a=>{cndGeo();const Y=-Math.PI/2,O=GEO.cndO,I=GEO.cndI;a(O[0],0x2a5cb8
  a.G=1;a(I[0],0x9ff3ff,0,1.25,0,.3,2.6,1.5,0,Y,.05);a(I[1],0x6ab8f0,-.2,.95,-.32,.26,1.9,1.35,0,Y+.12,-.12);a(I[2],0xdff6ff,.42,.6,.24,.22,1.25,.75,0,Y-.2,.16);a('box',0xff2a2a,0,.05,.66,1.5,.05,.1);a.G=0};
 PTOB.stella=a=>{a('oct',0x050308,0,.8,0,1,1.5,1);for(let i=0;i<4;i++){const n=i*1.571;a('cone',0x050308,Math.cos(n)*.55,.8+Math.sin(n)*.7,0,.3,.7,.3,0,0,n-1.571)}a.G=1;a('tor',0xff2a2a,0,.05,0,1.7,1.7,1,Math.PI/2);a('oct',0xffffff,0,.8,0,.24,.36,.24);a.G=0};
 const SGK=['lama','vetro','rovo','relitto','stella'];/* ostacoli in fila del nuovo attacco della seconda meta' */
-function sgClear(){if(AR.boss)cnRays(AR.boss.bs);if(SGS.cur===4)vsSky(1);SGS.cur=-1;if(SGS.sky)for(const q of SGS.sky.userData.pr)q.visible=false;if(SGS.sky)SGS.sky.visible=false;for(const m of SGS.crk)m.visible=false;PT.lanes.length=0;PT.dimT=PT.k==='passo'&&PT.lim?PT.dimT:1;ptObClear()}
+function sgClear(){if(AR.boss)cnRays(AR.boss.bs);SGS.cur=-1;if(SGS.sky)for(const q of SGS.sky.userData.pr)q.visible=false;if(SGS.sky)SGS.sky.visible=false;for(const m of SGS.crk)m.visible=false;PT.lanes.length=0;PT.dimT=PT.k==='passo'&&PT.lim?PT.dimT:1;ptObClear()}
 function sgEnd(e){const b=e.bs;sgClear();PT.dimT=1;b.st='rec';b.tt=1.1;b.cd=1.2;e.inv=false;b.sdy=0;arWarnHide()}
 /* va fatta adesso? prima a meta' vita, poi (dal secondo boss in avanti) verso il 22% */
 const sgWant=(e,b)=>b.ph>1&&!(b.sgN>0)||b.sgN===1&&e.hp<e.hp0*.22;
@@ -88,10 +88,10 @@ function sgDrago(e,b,d,t,dt){const N=sgN(b,2,1),TT=1.9,L0=1.3+N*TT;
    for(const [i,k] of[[0,.1],[1,.88]])if(v>k&&!(b.brk>>i&1)){b.brk|=1<<i;const X=(i?1:-1)*b.ls*13;fx.ring(X*.7,.08,-12.5,0xd8d2ff,6,.6);SND.ar('dsBurst',X);shake(.35)}}
   if(v>=1){const w=sat((t-L0-2.3)/.9);b.fv=null;b.dv=1;b.dup=w;if(!b.up){b.up=1;PT.dimT=1;fx.ring(e.x,.06,e.z,0xd8d2ff,8,.7);shake(.5);SND.ar('bossRise',0);SND.ar('dsBurst',e.x)}if(w>.4&&!b.wh2){b.wh2=1;SND.ar('cdFlap',e.x,1);cdDust(e.x,e.z+2,SV.fx?12:6,1.8)}if(w>=1){b.dup=0;b.dv=0;b.lp=b.up=b.wh=b.wh2=b.brk=b.fk0=0;cdLand(e.r);sgEnd(e)}}}}
 /* ---------- Numen: tutto diventa sagoma nera contro il cielo; le stelle tornano su e solo le scie di quelle che cadono fanno luce ---------- */
-function sgBuio(e,b,d,t,dt){const N=sgN(b,5,3),gap=cycle<2?1.05:.92,out=t>1.4+N*gap+1.4;PT.dimT=out?1:.06;if(SKYF.h&&!out)vsSky(1.7);
+function sgBuio(e,b,d,t,dt){const N=sgN(b,5,3),gap=cycle<2?1.05:.92,out=t>1.4+N*gap+1.4;PT.dimT=out?1:.06;/* 8.17.0: in cielo la stella non c'e' piu', e' lui: al buio resta accesa la sua croce */
  if(Math.random()<dt*(SV.fx?34:16)&&!out){const x=(Math.random()<.5?-1:1)*rnd(4.6,22),z=rnd(-50,-4);SG.add({x,y:0,z,vx:0,vy:rnd(5,11),vz:0,life:1.6,s0:.16,s1:.03,c:CC(pick([0xd8fff0,0x6ae0c0,0xffffff])),k:1,scroll:0})}
  if(t>1.4&&b.fk<N&&t>1.4+b.fk*gap){b.fk++;const s=ptSafe(b.sf,cycle<2?2:1,0,4);for(let i=0;i<5;i++)if(!s.includes(i))ptOb('stella',LANES[i],-40,{v:15,d:d.dmg*.6,sp:0});SND.ar('vsLull',e.x);fx.ring(e.x,5,e.z+1,0xd8fff0,4,.6)}
  for(const o of PTO)if(o.k==='stella'){SG.add({x:o.x+rnd(-.1,.1),y:.8,z:o.z-.3,vx:0,vy:.4,vz:-3,life:.5,s0:.42,s1:.04,c:CC(0xff7ae0),k:.8,scroll:0});if(Math.random()<.5)SG.add({x:o.x,y:.8,z:o.z,vx:0,vy:0,vz:0,life:.2,s0:.55,s1:.2,c:CC(0xffffff),k:.8,scroll:0})}
- if(out&&t>1.4+N*gap+2.2){if(SKYF.h)vsSky(1);e.r.skyL=-1;sgEnd(e)}}
+ if(out&&t>1.4+N*gap+2.2)sgEnd(e)}
 /* nuovo attacco della seconda meta' (atk 'file'): tre-quattro file di ostacoli propri del boss, che avanzano con corsie libere concatenate */
 function sgRows(e){const b=e.bs,k=SGK[b.pl],n=cycle<2?3:4,st={l:foNear()};for(let i=0;i<n;i++)b.q.push({t:i*.85,f:()=>{if(e.dead)return;ptRow(k,e.z+3,ptSafe(st,i===0||cycle<2?2:1,0,4),{v:9.5,d:e.d.dmg*.55,sp:k==='lama'?11:k==='rock'?6:0,hop:k==='rock',hp:k==='vetro'?4*rgU()*3:0});for(const x of LANES)fx.smoke(x,.3,e.z+3,PL.dust,1,.6,{scroll:0});SND.ar('bossSlam'+b.pl,e.x);if(b.pl===1)for(const o of PTO)if(o.k==='vetro'&&o.t===0){cnSpike(o.x-.5,o.z,.8,0,.4);cnSpike(o.x+.5,o.z+.1,.7,.04,.4);fx.debris(o.x,.3,o.z,BOSS[1].deb,5,4,.16,{scroll:0})}if(b.pl===2)for(const o of PTO)if(o.k==='rovo'&&o.t===0)dlGobs(o.x,.4,o.z,5,4,.28);if(b.pl===0){SND.ar('wfSaw',0);for(const o of PTO)if(o.k==='lama'&&o.t===0){fx.flash(o.x,.4,o.z,0xffb000,1.6,.18);fx.debris(o.x,.2,o.z,WFS,4,4,.16,{scroll:0})}}shake(.12)}});e.pu=1.2;b.tt=n*.85+.4}

@@ -13,7 +13,7 @@ async def main():
     print(await ev("()=>JSON.stringify(__cg.vs)"))
     for t in [float(x) for x in g('T','').split(',') if x]:
       for k in range(1600):
-        r=await ev("t=>{const v=__cg.vst;if(!v||v.t>=t)return 1;if(v.t>9.6)__cg.passo(3);else for(let i=0;i<6;i++)__cg.sim(1/60);if(v.w)window.dispatchEvent(new PointerEvent('pointerdown'));return 0}",t)
+        r=await ev("t=>{const v=__cg.vst;if(!v||v.t>=t)return 1;__cg.passo(3);if(v.w)window.dispatchEvent(new PointerEvent('pointerdown'));return 0}",t)
         if r:break
         await pg.wait_for_timeout(25)
       await ev("()=>__cg.passo(1)");await sh();print(t,await ev("()=>JSON.stringify(__cg.vs)"))

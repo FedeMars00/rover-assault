@@ -7,6 +7,7 @@
    Furia: gli anelli si spezzano in archi sospesi, frammenti in orbita. Tutto istanziato: anelli 3x2, occhi 2, penne 1. */
 const NMC=3.2,NMR=[[2.62,.2,3,.56],[2.0,.17,2,.46],[1.45,.14,2,.34]],NMW=[[.42,.115,4.3,.5,1.5],[1.2,.12,4.7,.1,1.25],[2.02,.12,3.3,-.35,1.05]];/* ali: [angolo della prima penna, passo, lunghezza, quota della radice, larghezza] */
 const NQ1=new THREE.Quaternion(),NQ2=new THREE.Quaternion(),NE1=new THREE.Euler(),NM1=new THREE.Matrix4(),NM2=new THREE.Matrix4(),NM3=new THREE.Matrix4(),NMI=new THREE.Matrix4(),NV1=new THREE.Vector3(),NV2=new THREE.Vector3(),NVX=new THREE.Vector3(),NVY=new THREE.Vector3(),NVZ=new THREE.Vector3(),NVP=new THREE.Vector3(),NS1=new THREE.Vector3(1,1,1),NMG=[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()];
+const NMSS=.62;/* grandezza della stella nel corpo, rispetto a quella del cielo */
 const NM={fall:null},ngeo={};
 const nmG=(k,gl)=>ngeo[k+(gl?1:0)]||(ngeo[k+(gl?1:0)]=wmPart('n_numen',k+(gl?'_g':''),gl));
 function nmBuild(r,G,g){
@@ -26,18 +27,18 @@ function nmBuild(r,G,g){
  r.inner=new THREE.Group();r.inner.position.z=.11;r.ce.add(r.inner);const wh=GL(0xfff4e0);const gt=new THREE.Mesh(nmG('pup',1),new THREE.MeshBasicMaterial({color:0xffffff}));gt.position.set(-.17,.2,.1);gt.scale.set(.7,.36,1);gt.rotation.z=-.7;r.ce.add(gt);/* riflesso fermo sull'iride: fa vivo lo sguardo */P('oct',wh,.1,.5,.02,0,0,0,r.inner);P('oct',wh,.5,.1,.02,0,0,0,r.inner);r.inner.scale.setScalar(.01);
  r.lU=put(r.ceF,'lidU',1);r.lD=put(r.ceF,'lidD',1);
  /* stella dietro l'occhio (la stessa del cielo: da qui partono i filamenti) */
- r.star=new THREE.Group();r.star.position.set(0,NMC,-.55);C.add(r.star);const sr=GLE(0xfff4e0),vg=GLE(0xffc27a);for(const [x,y,l,w,m] of[[0,1,2.3,.2,sr],[1,0,2.3,.2,sr],[.7,.7,1.5,.12,vg],[-.7,.7,1.5,.12,vg]]){const o=P('oct',m,w,l*2,.03,0,0,0,r.star);o.rotation.z=-Math.atan2(x,y)}
- r.starH=esHalo(r.star,0xffd8b0,.55,1.6,1.6,1.6,0,0,0,0);delete r.star.userData.sgl;r.starH.userData.i=.3;SG.ext.push(r.starH);
+ r.star=new THREE.Group();r.star.position.set(0,NMC,-.55);C.add(r.star);/* 8.17.0 (richiesta utente): e' la stessa stella del cielo, stessa forma e stessi colori (skyStarG), grande abbastanza da uscire a croce dietro gli anelli */{const o=new THREE.Mesh(skyStarG(4),SKYE.material);o.scale.setScalar(NMSS);r.star.add(o)}
+ r.starH=esHalo(r.star,0xd8c8ff,.55,1.6,1.6,1.6,0,0,0,0);delete r.star.userData.sgl;r.starH.userData.i=.3;SG.ext.push(r.starH);
  /* sei ali, sei penne l'una */
  r.fe=inst(nmG('fea',1),fi,36);r.fd=[];for(let t=0;t<3;t++)for(const sd of[-1,1])for(let i=0;i<6;i++)r.fd.push({t,sd,i,ph:rnd(0,6.28),l:rnd(.94,1.06)});
  /* frammenti in furia */
  r.sh=inst(nmG('shd'),st,14,1);r.sh.visible=false;r.rip=[0,1,2].map(()=>{const m=P('tor',ADDM(0xffb08a).clone(),2,2,1,0,.06,0,g);m.rotation.x=Math.PI/2;return m});
  /* braccia a lancia piantate nel mare: si alzano e si chiudono nell'artiglio (vsArm) */
  r.hug=[-1,1].map(sd=>{const up=put(G,'armU',1),fo=put(G,'armF',1),hp=put(G,'claw');const qR=new THREE.Quaternion(),qC=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-sd*Math.PI/2)),a={sd,S:new THREE.Vector3(sd*1.7,1.25,-.25),H:new THREE.Vector3(sd*3.9,.75,.6),up,fo,h:hp,qR,qC};vsArm(a,0);return a});
- r.al=1;r.wr=0;r.sprd=0;r.brk=0;r.sp=1;r.wd=1;r.go=0;r.px=0;r.py=NMC;r.pz=20;r.all=1;r.bM=r.bM||st;nmPose({bs:null},r,.5,2);r.all=0}/* gia' in posa: il bestiario misura la sagoma */
+ r.al=1;r.wr=0;r.sprd=0;r.brk=0;r.sp=1;r.wd=1;r.go=0;r.px=0;r.py=NMC;r.pz=20;r.all=1;r.bM=r.bM||st;nmPose({bs:null},r,.5,2);r.all=0;r.star.scale.setScalar(.66)}/* gia' in posa: il bestiario misura la sagoma */
 /* bestiario: gira, guarda in giro e ogni tanto mostra ali alzate, ninna nanna e furia */
 function nmIdle(e,dt){const r=e.r,t=e.t,u=t%16,P0=NP;P0.al=0;P0.wr=0;P0.up=0;P0.sprd=0;P0.jit=0;P0.ey=null;P0.wd=1;P0.brk=0;P0.sp=1;P0.op=.9;P0.big=.75;if(u>4&&u<6)P0.up=1;else if(u>8&&u<10.5){P0.wr=1;P0.al=1;P0.op=0;P0.big=0;P0.jit=1;P0.sp=.3}else if(u>12.5&&u<15){P0.brk=1;P0.sp=3;P0.op=1;P0.big=1}
- r.px=Math.sin(t*.7)*9;r.py=NMC+Math.sin(t*.5)*3;r.pz=12;r.all=1;r.ceF.rotation.y=Math.sin(t*.7)*.4;r.ceF.rotation.x=.05-Math.sin(t*.5)*.15;nmPose(e,r,dt,t);r.inner.scale.setScalar(.01+Math.min(1,r.brk));r.legK=0;return 0}
+ r.px=Math.sin(t*.7)*9;r.py=NMC+Math.sin(t*.5)*3;r.pz=12;r.all=1;r.ceF.rotation.y=Math.sin(t*.7)*.4;r.ceF.rotation.x=.05-Math.sin(t*.5)*.15;nmPose(e,r,dt,t);r.inner.scale.setScalar(.01+Math.min(1,r.brk));r.star.scale.setScalar(.8);r.legK=0;return 0}
 /* p = posa richiesta dall'attacco: al allineamento degli anelli (0 liberi, 1 piatti verso di te), wr ali davanti agli occhi, up ali alzate, sprd ali spalancate, sp velocita', op occhi (0..1), big grande occhio, brk anelli spezzati */
 const NP={al:0,wr:0,up:0,sprd:0,sp:1,op:.85,big:.62,brk:0,wd:1,jit:0};
 function nmPose(e,r,dt,t){const p=NP,D=(k,v,sp)=>r[k]=damp(r[k]||0,v,sp,dt);D('al',p.al,3.2);D('wr',p.wr,3);D('up',p.up,p.up>(r.up||0)?3.4:1.8);D('sprd',p.sprd,4);D('sp',p.sp,3);D('brk',p.brk,2.2);D('wd',p.wd,3);r.nk.value=.2+.22*Math.min(1,r.brk);
@@ -81,12 +82,14 @@ function nmSquint(r){for(let i=0;i<5;i++)r.ey[Math.random()*r.ey.length|0].sq=1.
 function nmAnim(e,dt,yy,c){const r=e.r,b=e.bs,t=e.t;
  const tl=b.st==='tele',rc=b.st==='rec',at=b.atk,p2=b.ph>1,fm=b.st==='firma',ent=b.st==='enter',P0=NP;
  if(ent){yy+=b.iy||0;r.skyK=b.isk==null?1:b.isk;const sc=b.isc||1,sq=Math.sqrt(sc);r.vg.scale.set(.86/sq,.86*sc,.86/sq)}else{r.skyK=damp(r.skyK==null?1:r.skyK,0,1.5,dt);if(r.vg.scale.y!==.86)r.vg.scale.setScalar(.86)}
- if(SKYE.visible)SKYE.visible=false;/* la stella nel cielo E' Numen: quando scende, in cielo non c'e' piu' */if(Math.abs(r.skyK-(r.skyL==null?-1:r.skyL))>.004){r.skyL=r.skyK;vsSky(r.skyK)}
+ const sf=ent&&b.sf;r.vg.visible=!sf;for(const m of r.rip)m.visible=!sf;for(const h of r.hug)h.up.visible=h.fo.visible=h.h.visible=!ent||!!b.ilegs;if(!sf&&SKYE.visible)SKYE.visible=false;/* la stella nel cielo E' Numen: finche' e' solo stella (b.sf) il corpo non si vede; quando si rivela, in cielo non c'e' piu' */if(Math.abs(r.skyK-(r.skyL==null?-1:r.skyL))>.004){r.skyL=r.skyK;vsSky(r.skyK)}
  yy+=.35+Math.sin(t*.9)*.15;r.cen.rotation.z=Math.sin(t*.45)*.035;r.cen.rotation.x=Math.sin(t*.37)*.03;
  if(e.fl>0&&!r.flL)nmSquint(r);r.flL=e.fl>0;
  const act=tl||rc&&b.tt>.3,sing=at==='lull'&&(tl||rc&&b.tt>.4);
  P0.al=0;P0.wr=0;P0.up=0;P0.sprd=0;P0.jit=0;P0.ey=null;P0.wd=1;P0.brk=p2?1:0;P0.sp=p2?1.9:1;P0.op=p2?1:.86;P0.big=p2?.92:.62;
- if(ent){P0.ey=b.ieye||0;P0.big=b.ceO?1:0;P0.up=b.ilift||0;P0.al=b.ceO&&b.ct<b.iq.GZ+.4?1:1-sat((b.ieye||0)*1.1)*.6;/* durante il primo piano nessun anello passa davanti all'occhio */P0.wr=b.iy>2||!b.ieye?0:sat(1-(b.ieye-.35)*2);P0.wd=b.iy>4?.35:1;P0.sp=.6+(b.ilift||0)*3;P0.brk=0}
+ if(ent){P0.ey=b.ieye||0;P0.big=b.ceO?1:0;P0.up=b.ilift||0;P0.al=b.ceO&&b.ct<b.iq.GZ+.4?1:1-sat((b.ieye||0)*1.1)*.6;/* durante il primo piano nessun anello passa davanti all'occhio */P0.wr=0;P0.wd=b.iwd==null?1:b.iwd;P0.sp=.6+(b.ilift||0)*3+(b.irg<3?4:0);P0.brk=0;const ic=b.ice==null?1:b.ice;r.ceF.scale.setScalar(1.12*ic);r.sock.scale.setScalar(ic);r.inS=1}
+ else if(r.inS){r.inS=0;r.ceF.scale.setScalar(1.12);r.sock.scale.setScalar(1)}
+ if(ent);
  else if(sing){/* le ali coprono gli occhi, gli anelli si allineano e vibrano come corde */P0.al=1;P0.wr=1;P0.jit=1;P0.sp=.35;P0.op=0;P0.big=0}
  else if(at==='fall'&&act){P0.up=1;P0.op=1;P0.big=1;P0.sp*=.6}
  else if(at==='stars'&&act){P0.sprd=1;P0.op=1;P0.big=1;P0.sp=1+(tl?c:1)*6;P0.al=.25}
@@ -101,7 +104,7 @@ function nmAnim(e,dt,yy,c){const r=e.r,b=e.bs,t=e.t;
  nmPose(e,r,dt,t);
  if(r.eo>.85&&!r.eoL){r.eoL=1;SND.ar('vsOpen',e.x);const w=r.ce.matrixWorld.elements;SG.cross(w[12],w[13],w[14]+.3,0xfff4e0,2.6,.12,.45,1)}else if(r.eo<.4)r.eoL=0;
  r.part=damp(r.part||0,p2?1:0,3,dt);r.inner.scale.setScalar(.01+r.part*(1+.12*Math.sin(t*6)));r.inner.rotation.z-=dt*.9;
- const fl=(at==='stars'&&tl?c:0)+(at==='fall'&&tl?c*.5:0)+(p2?.25:0)+(at==='ecl'?(tl?1.6*c:NA.ecl?3:0):0),ist=ent?b.istar||0:0;r.star.rotation.z=Math.sin(t*.3)*.1;r.star.scale.setScalar(1+.05*Math.sin(t*3)+fl*.22+ist*(ent&&b.iy>4?1.3:.5));r.starH.userData.i=.26+.1*Math.sin(t*3)+fl*.28+ist*1.8;
+ const fl=(at==='stars'&&tl?c:0)+(at==='fall'&&tl?c*.5:0)+(p2?.25:0)+(at==='ecl'?(tl?1.6*c:NA.ecl?3:0):0),ist=ent?b.istar||0:0;r.star.rotation.z=Math.sin(t*.3)*.1;r.star.scale.setScalar(1+.05*Math.sin(t*3)+fl*.16+ist*.14);r.starH.userData.i=.26+.1*Math.sin(t*3)+fl*.28+ist*1.8;
  if(SV.fx&&!ent&&Math.random()<dt*(p2?16:7)){const s=Math.random()<.5?-1:1,w=r.star.matrixWorld.elements;SG.add({x:w[12]+s*rnd(1.5,5),y:w[13]+rnd(-1.5,3.5),z:w[14]+rnd(-.5,.5),vx:s*rnd(.2,1),vy:rnd(.6,2),vz:rnd(-.3,.6),g:0,life:rnd(.5,1),s0:rnd(.09,.18),s1:0,c:CC(Math.random()<.5?0xff8a2a:0xffd24a),k:.9,scroll:0})}
  r.rip.forEach((m,k)=>{const q=(t*.32+k/3)%1,sc=1.6+q*4.4;m.scale.set(sc,sc,1);m.material.opacity=(1-q)*.45;m.position.y=.04-yy/r.g.scale.y});
  return yy}

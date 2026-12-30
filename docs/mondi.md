@@ -35,7 +35,7 @@ Conservare la lingua di sabbia scura, il mare lilla ai lati e l'orizzonte libero
 - Il pianeta in cielo è SEMPRE il prossimo della corsa: Manes da Robigo, Persona da Manes, Favilla da Persona, Augura da Favilla; da Augura si vede Favilla, da dove si arriva.
 - All'orizzonte ciò che il pianeta faceva: Robigo mesa e pinnacoli; Manes solo creste di ghiaccio; Persona chiome e un albero-volto; Favilla due vulcani con le colate e coni bassi; Augura mare di essenza, una schiena ad archi, isole sospese (nessuna civiltà).
 - In mezzo, dove nascono i nemici, l'orizzonte resta basso (`vl`). Il cielo non è mai più chiaro né più mosso della strada.
-- Numen (`SKYE`) si vede su tutti e cinque i pianeti, sempre più grande; su Augura sta nel punto dei filamenti (ora lilla, al massimo 9) e sparisce quando Numen scende.
+- Numen (`SKYE`) si vede su tutti e cinque i pianeti, sempre più grande; su Augura sta nel punto dei filamenti (ora lilla, al massimo 9) ed è lei che si stacca e scende: vedi [Numen](boss.md#numen--augura).
 - Argini calmati: una tinta in luce e una in ombra, niente macchie né strisce. Neve di Manes più azzurra, così la strada e i nemici chiari si staccano; mai verso il ciano (è del giocatore).
 - Prove: `tools/rev/vedute.py` (30 zone), `cieli.py`, `cieli_boss.py`.
 - **7.2.3, sfondo più calmo della strada (richiesta utente, vale per ogni cosa nuova ai lati):**
