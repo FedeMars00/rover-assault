@@ -1,4 +1,4 @@
-# le punte della stella di Numen non rientrano mai (8.17.1): grandezza a ogni fotogramma dell'ingresso, completo (0) e breve (3). Atteso: cali [] (oltre lo 0,5%)
+# le punte della stella di Numen restano intere fino all'atterraggio, poi rientrano (8.18.0): grandezza a ogni fotogramma dell'ingresso, completo (0) e breve (3). Atteso: cali solo dopo 13,9 s (completo) e 4,1 s (breve)
 import asyncio,sys,os
 sys.path.insert(0,'/home/claude/tools')
 from h import *

@@ -13,6 +13,19 @@ Decisione dell'utente (dicembre 2026): mondi semplici, riconoscibili a colpo d'o
 | Augura | oceano, invariato | |
 
 - Zone di Robigo rinominate nella 7.8.0: Dune rosse, Canyon rosso, Valle delle lame, Tempesta di sabbia, Gola sepolta (ponti di roccia), Ossa del gigante (costole d'osso sopra la strada). Nomi proposti da Claude.
+- **Archi sopra la strada e gallerie rifatti in Blender, come bordi e arene (richiesta dell'utente, 8.18.0; i disegni sono di Claude).** Funzioni in `mondi_scene.py`, x 0 = centro della strada; nel gioco `ptArch` e `ptOver` (`src/src_path.js`).
+
+| Dove | Modello | Cos'è |
+|---|---|---|
+| Robigo, Gola sepolta | `r_ponte` | ponte naturale a fasce di arenaria che sporgono una sull'altra |
+| Robigo, Ossa del gigante | `r_costole` | coppia di costole e cinque vertebre; passo 17 fisso, la spina dorsale è continua |
+| Manes, Grotta dell'aurora | `m_volta` | lastre di banchisa, neve sopra, ghiaccioli sotto |
+| Persona, Radici giganti | `p_radici` | tre radici attorcigliate, muschio, liane in fiore |
+| Persona, Palude luminosa | `p_steli` | due steli con la campanula accesa |
+| Gallerie di Manes e Persona | `m_galleria`, `p_galleria` | moduli da `PTSEG` 10 senza giunta |
+
+- Luce libera: archi |x| 6,3 e niente sotto y 10,8, altrimenti coprono la strada; gallerie |x| 4,45. Le altre zone non hanno archi sopra la strada. Canyon e ponti dei passaggi sono ancora quelli di prima. Prova: `archi.py`.
+- La tavolozza di ogni pianeta in `mondi.py` ha 16 posti (4 bit): per un colore nuovo si riusa un posto libero.
 - Anche ponti, sbarre delle gallerie, bordo delle arene e oggetti che cadono sono di roccia, ghiaccio o basalto.
 - `r_muro` e `f_muro` usano il profilo `CLN`, che non sporge mai: una faccia rivolta in giù verso la strada diventa quasi nera.
 - I modelli con costruzioni e macchine (`r_pump`, `m_city`, `f_lamps` e simili) restano in `mondi_scene.py` e `mondi.json` ma dalla 7.8.1 non vanno nel gioco (elenco `FUORI` in `mondi.py`): 490 KB in meno. Per rimetterne uno toglierlo da lì e rigenerare.

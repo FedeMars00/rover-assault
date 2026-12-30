@@ -5,50 +5,49 @@ const FMC={dk:0x2e1d12,st:0x5e3c20,sl:0x825022,sk:0x472c16,sd:0x9a5c2c,s2:0x7a48
 /* ================= FAMETERNA: MODELLI =================
  Solo forme. Pose, tempi, danni e colpi stanno in src_arena.js (wf*, worm*) e src_sign.js (sgFerro).
  Ogni pezzo e' una geometria a colori per vertice (fhGeometry) piu', dove serve, una luminosa. r.wst = materiale della pietra: riceve il lampo dei colpi da r.bM (wfSkin). */
-/* anello: anima di sabbia compatta, sei lastroni di roccia sfalsati da un anello all'altro, speroni di calcare ai lati e sul dorso */
-const fmRing=i=>fhGeometry('fm_ring'+i,a=>{const C=FMC,{rr}=fhTools(31+i*17),L=.62,N=6,K=[C.st,C.dk,C.sl,C.st,C.sk];a('cyl',C.s2,0,L*.5,0,1.72,L*1.16,1.72);
- for(let j=0;j<N;j++){const n=(j+(i%2)*.5)/N*6.2832,w=1.1+rr()*.16,q=.86+rr()*.05;a('dode',K[(j*3+i)%5],Math.sin(n)*q,L*.45+(rr()-.5)*.06,Math.cos(n)*q,w,.66+rr()*.08,.62,(rr()-.5)*.16,n,(rr()-.5)*.2)}
- if(i===0)for(const s of[-1,1])a('cn4',C.b2,s*1.24,L*.62,-.1,.26,.62,.26,0,0,-s*1.15);
- if(i===1){a('cn4',C.b2,0,L*.7,-1.24,.3,.7,.3,-1.05);for(const s of[-1,1])a('dode',C.sd,s*.8,L*.95,.66,.34,.2,.3,0,s,0)}
- if(i===2)for(const s of[-1,1])a('cn4',C.bn,s*.86,L*.65,-.9,.22,.55,.22,-.8,0,-s*.8)});
-/* testa: collo di sabbia, corona di massi attorno alla bocca, quattro massi con l'occhio */
-const FME=[.6,-.6,Math.PI-.6,Math.PI+.6];
-const fmHead=()=>fhGeometry('fm_head',a=>{const C=FMC,{rr}=fhTools(71),K=[C.st,C.sl,C.dk,C.st,C.sk];a('cyl',C.s2,0,.12,0,1.9,.6,1.9);a('cyl',C.dk,0,.4,0,2.2,.3,2.2);
- for(let j=0;j<8;j++){const n=(j+.5)/8*6.2832;a('dode',K[j%5],Math.sin(n)*1.12,.32,Math.cos(n)*1.12,1.02+rr()*.12,.74+rr()*.12,.56,.2,n,(rr()-.5)*.2)}
- for(let j=0;j<6;j++){const n=j/6*6.2832+.4;a('dode',K[(j+2)%5],Math.sin(n)*.98,-.12,Math.cos(n)*.98,1,.5,.5,-.2,n,0)}
- for(let j=0;j<6;j++){const n=j/6*6.2832;a('cn4',C.b2,Math.sin(n)*1.46,.46,Math.cos(n)*1.46,.34,.8,.34,Math.cos(n)*.85,0,-Math.sin(n)*.85)}
- for(const n of FME){a('dode',C.sk,Math.sin(n)*1.22,.6,Math.cos(n)*1.22,.62,.4,.5,.2,n,0)}a('cyl',C.bk,0,.56,0,1.94,.06,1.94)});
-/* corona di zanne: dodici di calcare, sei piu' piccole in gola */
-const fmTeeth=()=>fhGeometry('fm_teeth',a=>{const C=FMC;for(let k=0;k<10;k++){const n=k*.6283;a('dode',k%2?C.st:C.sk,Math.cos(n)*.98,-.04,Math.sin(n)*.98,.44,.3,.66,0,-n,0)}
- for(let k=0;k<8;k++){const n=k*.7854+.39,h=k%2?.8:1.02;a('cn4',C.bn,Math.cos(n)*.86,.26,Math.sin(n)*.86,.4,h,.4,-Math.sin(n)*.55,0,Math.cos(n)*.55)}
- for(let k=0;k<7;k++){const n=k*.8976+.3;a('cn4',C.b2,Math.cos(n)*.58,.02,Math.sin(n)*.58,.17,.36,.17,-Math.sin(n)*.7,0,Math.cos(n)*.7)}});
-/* zanna mobile: base a x=.5, punta a x=-.5 (wfMaw la accorcia tenendo ferma la base) */
-const fmFang=()=>fhGeometry('fm_fang',a=>{const C=FMC;a('cn4',C.bn,-.06,.02,0,.42,.88,.3,0,.785,Math.PI/2);a('dode',C.sl,.36,.02,0,.3,.3,.42,.4,.3,0)});
-/* molare: mucchio di pietre in fila lungo x, rotola */
-const fmMolar=()=>fhGeometry('fm_molar',a=>{const C=FMC;for(let k=0;k<3;k++)a('dode',[C.sl,C.st,C.b2][k],(k-1)*.24,0,0,.36,.4,.38,k,k*2,0)});
+/* 8.18.0 (richiesta utente): tutto simmetrico su otto spicchi, meno denti ma a frattale, niente pallini rossi (erano i quattro occhi: il verme e' cieco).
+   FMN spicchi; FMQ = quanto si rimpicciolisce ogni corona di denti rispetto a quella prima. Ogni dente porta due figli sui fianchi, e ogni figlio altri due (fmKoch). */
+const FMN=8,FMQ=.62,FMR=Math.PI*2/FMN;
+/* dente a scheggia nel piano xz: base in (x,z), punta verso l'angolo n, schiena rilevata; p, c = vertici e colori */
+function fmKoch(p,c,x,z,n,l,w,y,h,k){const dx=Math.cos(n),dz=Math.sin(n),L=[x-dz*w,y,z+dx*w],R_=[x+dz*w,y,z-dx*w],T_=[x+dx*l,y+h*.3,z+dz*l],M=[x+dx*l*.3,y+h,z+dz*l*.3],A=CC(FMC.bn).clone(),B=CC(FMC.b2).clone();
+ const t=(a,b,d,q)=>{p.push(...a,...b,...d);for(let i=0;i<3;i++)c.push(q.r,q.g,q.b)};t(L,T_,M,A);t(M,T_,R_,B);t(L,M,R_,B);
+ if(k>0)for(const s of[-1,1]){const E_=s<0?L:R_,ex=E_[0]+(T_[0]-E_[0])*.36,ez=E_[2]+(T_[2]-E_[2])*.36;/* il figlio cresce dal fianco, piegato in avanti come il ramo di una felce */fmKoch(p,c,ex,ez,n-s*.92,l*.46,w*.42,y+h*.08,h*.62,k-1)}}
+const fmGeo=(p,c)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();return g};
+/* anello: anima di sabbia, otto lastroni uguali in colonna; sulle giunture gli stessi lastroni a meta' misura, e ancora a un quarto */
+const fmRing=i=>fhGeometry('fm_ring'+i,a=>{const C=FMC,L=.62;if(i<3)a('cyl',C.s2,0,L*.5,0,1.72,L*1.16,1.72);/* 3 = l'ultimo anello, cavo: dentro c'e' la gola */
+ for(let j=0;j<FMN;j++){const n=j*FMR,m=n+FMR/2,P=(col,t,r,y,q)=>a('dode',col,Math.sin(t)*r,y,Math.cos(t)*r,.82*q,.74*q,.62*q,0,t,0);P([C.st,C.sl,C.st,C.sl][i],n,.86,L*.45,1);P([C.sl,C.dk,C.sk,C.dk][i],m,.95,L*.92,.5);for(const s of[-1,1])P(C.dk,m+s*.2,1.0,L*.66,.24)}});
+/* testa: bocca aperta fino in gola, orlo di massi a frattale (otto grandi, otto a meta', sedici a un quarto) */
+const fmHead=()=>fhGeometry('fm_head',a=>{const C=FMC,P=(col,t,r,y,x,h,z,tx)=>a('dode',col,Math.sin(t)*r,y,Math.cos(t)*r,x,h,z,tx||0,t,0);a('cyl',C.s2,0,-.62,0,1.9,.5,1.9);a('cyl',C.bk,0,-.36,0,2,.06,2);
+ for(let j=0;j<FMN;j++){const n=j*FMR,m=n+FMR/2;P(C.st,n,1.2,.24,.96,.86,.5,.16);P(C.sk,m,1.1,-.12,.94,.6,.5,-.16);P(C.sl,m,1.3,.42,.5,.5,.42,.3);for(const s of[-1,1])P(C.dk,m+s*.24,1.34,.58,.24,.26,.24,.3);P(C.dk,n,1.02,-.3,.9,.5,.4)}});
+/* una corona: labbro di pietra e otto denti che puntano tutti al centro. La stessa geometria, sempre piu' piccola, scende fino in fondo alla gola */
+const fmCrown=()=>fhGeometry('fm_crown',a=>{const p=[],c=[];for(let j=0;j<FMN;j++){const n=j*FMR;fmKoch(p,c,Math.cos(n)*1.0,Math.sin(n)*1.0,n+Math.PI,.56,.25,.05,.2,1)}a(fmGeo(p,c),0xffffff,0,0,0,1,1,1);
+ for(let j=0;j<FMN*2;j++){const n=j*FMR/2;a('dode',j%2?FMC.bk:FMC.dk,Math.cos(n)*1.1,0,Math.sin(n)*1.1,.3,.26,.5,0,-n,0)}});
+/* un dente solo, dritto (testa che erutta dal cratere) */
+const fmTooth=()=>fhGeometry('fm_tooth',a=>{const p=[],c=[];fmKoch(p,c,0,0,0,1,.27,0,.24,1);a(fmGeo(p,c),0xffffff,0,0,0,1,1,1,0,0,Math.PI/2);a(fmGeo(p,c),0xffffff,0,0,0,1,1,1,Math.PI,0,Math.PI/2)});
 /* duna da cui esce, coi massi smossi */
-const fmDune=()=>fhGeometry('fm_dune',a=>{const C=FMC,{rr}=fhTools(9);a('sph',C.s2,0,-.05,-.6,3.7,.72,3.3);for(let k=0;k<13;k++){const n=k*.4833+.2,q=1.35+rr()*.6,s=.34+rr()*.4;a('dode',[C.st,C.sl,C.dk,C.sk,C.s2][k%5],Math.cos(n)*q,.1,Math.sin(n)*q*.86-.6,s,s*.7,s*.9,rr(),rr()*3,rr())}});
+const fmDune=()=>fhGeometry('fm_dune',a=>{const C=FMC,{rr}=fhTools(9);a('sph',C.s2,0,-.05,-.6,3.7,.72,3.3);for(let k=0;k<8;k++){const n=-1.5+k*.43,q=1.4+rr()*.5,s=.34+rr()*.4,t=rr()*3;for(const e of[-1,1])a('dode',[C.st,C.sl,C.dk,C.sk,C.s2][k%5],e*Math.cos(n)*q,.1,Math.sin(n)*q*.86-.6,s,s*.7,s*.9,.2,e*t,0)}});
 const fmMat=()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,flatShading:true,roughness:.96,metalness:0});m.userData.vcb=1;return m};
 const fmMesh=(geo,m,p,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);p.add(o);return o};
-/* r.wb radice (si inabissa con r.dv), r.segs anelli a catena (onda), r.head testa, r.cut corona di zanne, r.spk zanne mobili, r.roll molari in gola, r.core brace in fondo, r.eyes occhi */
+/* r.wb radice (si inabissa con r.dv), r.segs anelli a catena (onda), r.head testa, r.cut gruppo delle corone, r.crw le sei corone di denti, r.core brace in fondo, r.eyes vuoto */
 function fmBuild(r,g,acc){feGeo();const m=r.wst=fmMat(),L=.62;fmMesh(fmDune(),m,g);
  r.wb=new THREE.Group();g.add(r.wb);r.dv=0;r.segs=[];let par=r.wb;
- for(let k=0;k<6;k++){const s=new THREE.Group();if(k)s.position.y=L;else s.position.set(0,-.35,-1.25);s.userData.b0=k?.28:-.1;s.rotation.x=s.userData.b0;par.add(s);const o=fmMesh(fmRing(k%3),m,s),q=1.03-k*.012;o.scale.set(q,1,q);if(k>2)o.rotation.y=k%2?.35:-.35;r.segs.push(s);par=s}
+ for(let k=0;k<6;k++){const s=new THREE.Group();if(k)s.position.y=L;else s.position.set(0,-.35,-1.25);s.userData.b0=k?.28:-.1;s.rotation.x=s.userData.b0;par.add(s);const o=fmMesh(fmRing(k===5?3:k%3),m,s),q=1.03-k*.012;o.scale.set(q,1,q);r.segs.push(s);par=s}
  r.head=new THREE.Group();r.head.position.y=L;r.head.rotation.x=.25;par.add(r.head);fmMesh(fmHead(),m,r.head);
- r.eyes=FME.map(n=>P('sph',GL(0xc80a0a),.3,.2,.3,Math.sin(n)*1.28,.72,Math.cos(n)*1.28,r.head));
- r.core=P('sph',acc,.9,.8,.9,0,.42,0,r.head);r.roll=[-1,1].map(s=>fmMesh(fmMolar(),m,r.head,s*.28,.52,0));
- r.cut=new THREE.Group();r.cut.position.y=.62;r.head.add(r.cut);fmMesh(fmTeeth(),m,r.cut);r.mo=0;r.cutP=0;
- r.spk=[];for(let k=0;k<6;k++){const v=new THREE.Group();v.rotation.y=k*Math.PI/3;r.cut.add(v);const o=fmMesh(fmFang(),m,v,.62,.04,0);o.scale.x=.66;r.spk.push(o)}}
-/* le zanne non girano come una trivella: la corona macina avanti e indietro, tanto piu' in fretta quanto cresce r.cutV */
-function fmChew(r,dt){r.cutP=(r.cutP||0)+dt*r.cutV*.5;r.cut.rotation.y=.42*Math.sin(r.cutP);r.roll[0].rotation.x+=dt*r.cutV*.9;r.roll[1].rotation.x-=dt*r.cutV*.9}
+ r.eyes=[];/* cieco */
+ /* la brace sta in fondo alla gola, dietro tutte le corone */const cg=new THREE.Group();cg.position.y=-.33;cg.scale.set(.26,.05,.26);r.head.add(cg);r.core=P('sph',acc,.9,.8,.9,0,0,0,cg);
+ r.cut=new THREE.Group();r.cut.position.y=.5;r.head.add(r.cut);r.crw=[];for(let k=0;k<6;k++)r.crw.push(fmMesh(fmCrown(),m,r.cut));r.mo=0;r.cutP=.3;r.cutS=1;fmChew(r,0)}
+/* la bocca a frattale: sei corone uguali, ognuna FMQ di quella prima e girata di mezzo spicchio. Masticando scorrono tutte verso la gola; quella che sparisce in fondo rispunta da sotto l'orlo:
+   il pozzo di denti non finisce mai. r.cutV velocita', r.cutS verso (-1 = vomita) */
+function fmLay(L,ph){const N=L.length;for(let k=0;k<N;k++){const u=((k+ph)%N+N)%N,o=L[k],e=u<.45?1-u/.45:0,s=1.03*Math.pow(FMQ,u)*(1+e*.34);o.rotation.y=(k%2)*FMR/2;o.scale.set(s,Math.max(.25,s),s);o.position.y=-.86*(1-Math.pow(FMQ,u))-e*.42}}
+function fmChew(r,dt){r.cutP=(r.cutP||0)+dt*r.cutV*.055*(r.cutS==null?1:r.cutS)||0;fmLay(r.crw,r.cutP)}
 /* lampo del colpo e tinta: nell'Ascesa la pietra diventa scura e fredda */
 function fmSkin(r){const m=r.wst;m.emissive.copy(r.bM.emissive);m.emissiveIntensity=r.bM.emissiveIntensity;if(r.xImp.visible)m.color.setRGB(.42,.34,.42);else m.color.setRGB(1,1,1)}
 /* cratere e testa che erutta: massi a raggiera (sl), collo ad anelli (n) che si piega, corona di zanne (c) che si chiude (te) */
 function wjMk(){feGeo();const g=new THREE.Group(),m=FHB.mat||(FHB.mat=fmMat()),C=[MS(0x8a4a24),MS(0x6e3a1e),MS(0xa85a2a)],sl=[];
  for(let k=0;k<11;k++){const a=k*.571,h=new THREE.Group();h.position.set(Math.cos(a)*.98,0,Math.sin(a)*.98);h.rotation.y=-a;g.add(h);P('dode',C[k%3],.8+(k*3%4)*.1,.34,.6+(k%2)*.12,.42,0,0,h);sl.push(h)}
- const n=new THREE.Group();g.add(n);let par=n;const sg=[];for(let k=0;k<4;k++){const h=new THREE.Group();h.position.y=k?.66:-.5;par.add(h);const o=fmMesh(fmRing(k%3),m,h),q=.74-.012*k;o.scale.set(q,1.06,q);sg.push(h);par=h}
- const hd=new THREE.Group();hd.position.y=.68;par.add(hd);fmMesh(fmHead(),m,hd).scale.setScalar(.72);P('sph',GL(0xffb000),.95,.34,.95,0,.42,0,hd);for(const a of FME)P('sph',GL(0xc80a0a),.22,.15,.22,Math.sin(a)*.93,.52,Math.cos(a)*.93,hd);
- const c=new THREE.Group();c.position.y=.46;hd.add(c);const te=[];for(let k=0;k<10;k++){const a=k*.6283,h=new THREE.Group();h.position.set(Math.cos(a)*.74,0,Math.sin(a)*.74);h.rotation.y=-a;c.add(h);P('cn4',MS(k%2?FMC.b2:FMC.bn),.28,k%2?.7:.9,.28,0,.4,0,h);te.push(h)}
+ const n=new THREE.Group();g.add(n);let par=n;const sg=[];for(let k=0;k<4;k++){const h=new THREE.Group();h.position.y=k?.66:-.5;par.add(h);const o=fmMesh(fmRing(k===3?3:k%3),m,h),q=.74-.012*k;o.scale.set(q,1.06,q);sg.push(h);par=h}
+ const hd=new THREE.Group();hd.position.y=.68;par.add(hd);fmMesh(fmHead(),m,hd).scale.setScalar(.72);P('sph',GL(0xffb000),.4,.2,.4,0,-.2,0,hd);{const L=[],q=new THREE.Group();q.position.y=.34;q.scale.setScalar(.72);hd.add(q);for(let k=0;k<4;k++)L.push(fmMesh(fmCrown(),m,q));fmLay(L,1.02)}
+ const c=new THREE.Group();c.position.y=.46;hd.add(c);const te=[];for(let k=0;k<FMN;k++){const a=k*FMR,h=new THREE.Group();h.position.set(Math.cos(a)*.8,0,Math.sin(a)*.8);h.rotation.y=-a;c.add(h);const o=fmMesh(fmTooth(),m,h);o.scale.set(.95,.95,.95);o.rotation.y=Math.PI;te.push(h)}
  g.userData={sl,n,sg,c,te};return g}
 /* marea di pietra: ogni corsia e' un pezzo di cavallone fatto di tre strati, disegnati insieme da obX (src_sign.js).
    onda = piede di sabbia coi massi che spinge (con la riga rossa), ondaR = rullo di massi che rotola in avanti, ondaC = cresta di sabbia che si arriccia */

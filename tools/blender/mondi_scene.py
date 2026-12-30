@@ -770,5 +770,144 @@ def f_prua(k):
     for s in(-1,1):k.tube('glow2',[(s*.3,2.3,-3.9),(s*.74,1.6,-3.3),(s*.88,.7,-2.6),(s*.82,.05,-1.4),(s*.62,.05,.2)],.12,4);k.tube('glow',[(s*.42,2.2,-3.7),(s*.84,1.45,-3.2),(s*.97,.7,-2.5)],.06,4)
     for x,z,r in((.5,1.7,.3),(-.45,1.9,.26),(1,-9.8,.5)):k.rock('bsd',r,x,.08,z)
     return dict(dist=1.8)
-MODELS.update({n:(p,globals()[n]) for p,L in dict(R='r_pipe r_wheel r_cliff r_cliffb r_cliffc r_rope r_grave r_tram r_ladle r_train r_nest r_mesa r_spire r_arco r_lame r_massi r_muro r_orlo r_orlo2 r_prua',M='m_queue m_beacon m_dinner m_bell m_shelf m_boat m_tower m_monte m_arco m_crepa m_orlo m_orlo2 m_prua',
- P='p_totem p_facetree p_bridge p_terrace p_bloom p_lotus p_drum p_orlo p_orlo2 p_prua',F='f_lamps f_canal f_core f_mirror f_suntower f_swing f_stack f_line f_vulcano f_faglia f_canne f_lapilli f_muro f_orlo f_orlo2 f_prua',A='a_basin a_mirror a_islr a_islm a_islp a_islf a_whale a_lid a_coral').items() for n in L.split()})
+# ================================================================ ARCHI SOPRA LA STRADA E GALLERIE (8.18.0, richiesta utente): x 0 = centro della strada, si passa sotto. Luce libera |x| < 6,3 (galleria 4,45), niente sotto y 10,8
+def giro_o(k,R,m,seg=8,nz=.12,ph=0,chiudi=True):
+    """massa che segue un arco: R = [(x,y,z,raggio nel piano dell'arco, raggio lungo la strada)], m(i,a) materiale della faccia. Due anelli alla stessa quota = cornice"""
+    J=[1+k.r(-nz,nz) for _ in range(seg)];n=len(R);V=[]
+    for i,(x,y,z,w,d) in enumerate(R):
+        a=next((R[j] for j in range(i-1,-1,-1) if abs(R[j][0]-x)+abs(R[j][1]-y)>.3),R[i]);b=next((R[j] for j in range(i+1,n) if abs(R[j][0]-x)+abs(R[j][1]-y)>.3),R[i]);t=Vector((b[0]-a[0],b[1]-a[1],0)).normalized();u=Vector((0,0,1));v=t.cross(u)
+        V.append([Vector((x,y,z))+v*C(q*2*pi/seg+ph)*w*J[q]+u*S(q*2*pi/seg+ph)*d*J[(q+3)%seg] for q in range(seg)])
+    G={}
+    for i in range(n-1):
+        c=(Vector(R[i][:3])+Vector(R[i+1][:3]))/2
+        for q in range(seg):e=(q+1)%seg;G.setdefault(m(i,q),[]).append((c,(V[i][q],V[i+1][q],V[i+1][e],V[i][e])))
+    if chiudi:
+        for i,o in((0,1),(n-1,n-2)):G.setdefault(m(min(i,n-2),0),[]).append((Vector(R[o][:3]),V[i]))
+    for mt,F in G.items():
+        bm=bmesh.new();fs=[]
+        for c,p in F:fs.append((bm.faces.new([bm.verts.new(q) for q in p]),c))
+        bm.normal_update();bmesh.ops.reverse_faces(bm,faces=[f for f,c in fs if f.normal.dot(f.calc_center_median()-c)<0]);bmesh.ops.triangulate(bm,faces=bm.faces[:]);k.parts.append((k.cur[0],k.cur[1],mt,bm))
+def gradone_o(k,m,y0,y1,cx,cz,rx,rz,s0=1,s1=.94,n=10,nz=.1):
+    """una fascia di roccia orizzontale, chiusa anche sotto (si vede da sotto): s0/s1 = quanto si stringe alla base e in cima"""
+    P=ovale_o(k,cx,cz,rx,rz,n,nz);bm=bmesh.new();A,B=[[bm.verts.new(((x-cx)*q+cx,y,(z-cz)*q+cz)) for x,z in P] for y,q in((y0,s0),(y1,s1))]
+    for a in range(n):e=(a+1)%n;bm.faces.new((A[a],B[a],B[e],A[e]))
+    bm.faces.new(A);bm.faces.new(B);bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);bmesh.ops.triangulate(bm,faces=bm.faces[:]);k.parts.append((k.cur[0],k.cur[1],m,bm))
+def r_ponte(k):
+    """Gola sepolta: ponte naturale di arenaria. Le stesse fasce orizzontali della mesa e dei bordi, che sporgono una sull'altra fino a toccarsi sopra la strada"""
+    L=[('sandD',-.4,1.2,10,3.2,3.9,1,.9),('sand',1.2,2.9,9.7,2.65,3.2,1,.95),('concD',2.9,3.6,9.6,2.95,3.5,.95,1),('sand',3.6,5.7,9.3,2.25,2.8,1,.93),('sandD',5.7,6.4,9.1,2.6,3.1,.93,1),('sand',6.4,8.1,8.6,2.2,2.6,1,1),('concD',8.1,8.9,8.1,2.75,2.9,.93,1),('sand',8.9,10.2,7.4,2.9,2.5,.95,1),('sandD',10.2,11.1,6.5,3.4,2.8,.92,1)]
+    for q,dy,g in((1,0,1),(-1,.35,1.06)):
+        for m,y0,y1,x,rx,rz,s0,s1 in L:gradone_o(k,m,y0+(dy if y0>2 else 0),y1+(dy if y1>2 else 0),q*x*(1.02 if q<0 else 1),k.r(-.25,.25),rx*g,rz*g,s0,s1)
+    gradone_o(k,'sand',11.1,12.3,0,0,9,2.35,.95,1,14,.07);gradone_o(k,'concD',12.3,12.9,-.5,.1,8,2.65,.96,1,14,.07);gradone_o(k,'sandL',12.9,13.9,-1.5,0,5.6,2,1,.84,12);gradone_o(k,'sandL',13.9,14.7,-2.3,.1,3,1.4,1,.8,9);gradone_o(k,'sandL',12.9,13.6,6.3,0,1.8,1.6,1,.84,9)
+    for x,z,r,m in((6.6,2.8,.7,'sandD'),(-7,3.1,.85,'sand'),(7.3,-3.4,.9,'concD'),(-6.8,-2.8,.55,'sandD'),(-7.6,4.3,.45,'sandL')):k.rock(m,r,x,r*.3,z)
+    for x in(-10,9.8):k.drift('sand',6,9.4,1.5,x,0)
+    k.tube('glowA',[(7.0,1.3,2.2),(6.9,2.2,1.9),(6.6,3.1,2.1),(7.1,4.2,1.7),(7.05,5.4,1.8)],.06,4);k.tube('glowA',[(-6.8,4.2,1.6),(-6.7,5.4,1.9),(-6.3,6.4,1.7)],.06,4);return dict(dist=2)
+def r_costole(k):
+    """Ossa del gigante: una coppia di costole e il suo tratto di spina dorsale (passo 17: le vertebre si seguono da un modulo all'altro)"""
+    k.lathe('sandL',[(.62,-8.5),(.62,8.5)],0,13.1,0,7,axis='z',sub=9)
+    for i in range(5):
+        z=-6.8+i*3.4;g=1.2 if i==2 else 1
+        k.lathe('cloth',[(.7*g,-1.1),(1.2*g,-.85),(.95*g,0),(1.2*g,.85),(.7*g,1.1)],0,13.1,z,8,axis='z',sub=9)
+        k.prism('cloth',[(z-.55,13.8),(z+.6,13.8),(z+1.35,15.6*(1.03 if i==2 else 1)),(z+.75,15.8*(1.03 if i==2 else 1))],.42,0,b=.08,sub=9)
+        for q in(-1,1):k.box('sandL',1.5,.5,.9,q*1.45,12.95,z,.12,0,q*.35,-q*.28,sub=9)
+    for q in(-1,1):
+        P=[(.9,13,0),(2.9,12.75,.15),(5.1,11.7,.4),(7,9.7,.7),(8,7,.95),(8.1,4.2,1),(7.4,1.6,.8),(6.75,-.5,.5)];W=[.95,.72,.62,.6,.56,.52,.48,.42]
+        giro_o(k,[(q*x,y,z*(1 if q>0 else .8),w*.72,w) for (x,y,z),w in zip(P,W)],lambda i,a:'sandL' if a in(3,4) else 'cloth' if i<6 else 'sandL',8,.05)
+        k.drift('sand',3.6,4.6,.9,q*7.1,.5,n=6)
+    # una costola spezzata, appoggiata: la punta e' rimasta a terra
+    giro_o(k,[(9.3,-.2,4,.3,.4),(9.9,1.6,4.6,.32,.44),(11,3.2,5.4,.3,.42),(12.6,4.2,6.2,.2,.3)],lambda i,a:'sandL' if a in(3,4) else 'cloth',7,.05)
+    for x,z,r in((6.9,-2.4,.4),(-7.2,3,.5),(-8.2,-2.6,.75)):k.rock('sandD',r,x,.1,z)
+    return dict(dist=1.8)
+def m_volta(k):
+    """Grotta dell'aurora: lastre di banchisa spinte una contro l'altra fino a chiudersi sopra la strada, neve sopra e ghiaccioli sotto"""
+    P=[(8.9,-.4,0,1.9,2.5),(8.8,2,.1,1.6,2.1),(8.4,4.8,.1,1.4,1.85),(7.5,7.6,0,1.25,1.7),(5.7,10.2,-.1,1.1,1.6),(3,12,0,1,1.5),(0,12.7,.1,.95,1.45)]
+    R=P+[(-x,y+(.25 if 1<y<11 else 0),-z,w*1.05,d) for x,y,z,w,d in P[-2::-1]]
+    giro_o(k,R,lambda i,q:('id','id','im','im','ic','ic')[min(i,11-i)] if q in(2,3,4) else ('id','im','ic','im','ic','il')[min(i,11-i)] if q in(1,5) else ('im','ic','il','sn','sn','sn')[min(i,11-i)],8,.12)
+    # lastre accatastate che spuntano dai fianchi, inclinate come la volta
+    for m,w,h,d,x,y,z,rx,ry,rz in(('ic',3.6,.8,3.9,10,1.3,.5,.05,.08,1.32),('il',3.2,.7,3.4,9.75,4.3,-.5,-.06,-.08,1.42),('im',3.3,.75,3.7,9,7.1,.5,.05,.06,1.12),('ic',3.3,.7,3.4,7.3,10.2,-.4,-.05,-.06,.82),
+        ('il',3.4,.8,3.8,-10,1.6,-.5,.05,-.08,-1.34),('im',3.2,.7,3.4,-9.8,4.9,.5,-.05,.08,-1.4),('ic',3.4,.75,3.6,-8.7,8,-.4,.05,-.06,-1.05),('il',3.2,.7,3.4,-6.7,10.9,.4,.04,.06,-.74)):lastra_o(k,m,w,h,d,x,y,z,rx,ry,rz)
+    for m,w,h,d,x,y,z,ry,rz in(('sn',4.6,.7,2.9,-1.9,13.55,.1,.05,-.09),('snb',3.6,.6,2.7,2.9,13.1,-.1,-.06,.26)):k.box(m,w,h,d,x,y,z,.16,0,ry,rz,sub=9)
+    for x,h,z in((-4.3,1.1,.4),(-3,.8,-.5),(-1.4,1.25,.2),(.5,.85,-.4),(1.9,1.2,.5),(3.5,.9,-.1),(5,1.3,.3)):k.shard('il',.2,h,x,12.05-abs(x)**1.75*.115,z,rx=pi,seg=5)
+    for x,z in((8.2,0),(-8.4,0)):k.drift('sn',6,8.5,1.5,x,z)
+    for x,z,h in((6.9,2.3,1.5),(-6.9,-2.4,1.8),(-7.2,2.7,1.1)):k.shard('ic',.42,h,x,-.1,z,rx=.15,rz=.2 if x<0 else -.2)
+    for x,y,z,h,rz in((-7.0,2.7,1.5,1.5,-.7),(-6.9,2.4,1.9,.9,-1.1),(6.9,4.2,1.2,1.4,.8),(6.75,3.8,1.6,.8,1.2)):k.shard('glow',.27,h,x,y,z,rz=rz,seg=5)
+    k.tube('glow',[(7.0,.6,1.5),(6.95,1.5,1.7),(7.05,2.4,1.5),(6.8,3.6,1.6)],.06,4);return dict(dist=1.8)
+def p_radici(k):
+    """Radici giganti: tre radici che si attorcigliano scavalcando la strada, muschio, foglie e liane in fiore"""
+    N=14
+    def via(ph,sw,rs):
+        Q=[]
+        for i in range(N+1):
+            u=i/N;a=pi*u;x=8.6*C(a)*(1+.06*S(a*2));y=-.5+13*S(a)**.8;t=ph+u*2.4*pi;f=sw*min(1,.55+S(a));Q.append((x+C(a)*C(t)*f*.75,y+S(a)*C(t)*f*.62,S(t)*f+rs*(1-S(a))))
+        return Q
+    for ph,sw,r0,m,rs in((0,1.05,.85,'trd',0),(2.1,1.05,.66,'tr',.9),(4.2,1.05,.46,'trl',-1)):
+        Q=via(ph,sw,rs);n=len(Q);giro_o(k,[(x,y,z,r0*(1.45 if i in(0,n-1) else 1.18 if i in(1,n-2) else 1),r0*(1.45 if i in(0,n-1) else 1.1)) for i,(x,y,z) in enumerate(Q)],lambda i,a,m=m:m,7,.08,chiudi=False)
+    # radici che si allargano al suolo
+    for q in(-1,1):
+        for z,l,m in((2.2,2.6,'tr'),(-2.4,2.9,'trd')):radice_o(k,[(q*8.4,2.2,z*.25),(q*8,1.1,z*.7),(q*7.6,.3,z*1.25),(q*(7.2),-.3,z*1.25+(l-2)*(1 if z>0 else -1))],.5,.22,m)
+        k.rock('mos',1.2,q*9.4,.3,q*1.4,.7);k.rock('mosd',1.5,q*9.6,.3,-q*1.6,.7)
+    for x,y,z,r,m in((-5.9,11.1,.1,1.15,'mos'),(-3.2,13.2,.3,1.35,'mosd'),(.4,13.9,-.2,1.5,'mos'),(4,12.9,.2,1.25,'mosd'),(6.7,10.2,-.2,1,'mos'),(8.3,6.4,.4,.8,'mosd'),(-8.3,6.8,-.3,.85,'mos')):k.rock(m,r,x,y,z,.52)
+    L=[(-6.6,11.2,-.9,.45),(-4.4,12.7,-.6,.8),(-2,13.8,-.3,.95),(.6,14.3,.2,1),(2.9,13.7,.5,.9),(5.2,12.2,.8,.6),(7.3,9.4,.95,.3),(-8.4,8,-.95,.3)]
+    for i,(x,y,dx,dy) in enumerate(L):
+        for j in(-1,1):k.fan3(('lf2','lf3','lf1')[(i+(j>0))%3],(x,y,j*.5),(dx*.6+.25*j,dy*.7+.25,j*.7),2.1,.6)
+    for x,y,z,h in((-4.6,10.9,.5,1.1),(-1.7,11.9,-.4,1.3),(1.6,12,.5,1.2),(4.3,11.2,-.3,1)):
+        k.tube('lf1',[(x,y+.5,z),(x+.1,y-h*.5,z+.06),(x-.05,y-h,z)],.06,4)
+        for q in(-1,1):k.fan3('lf3',(x,y-h*.45,z),(q*.8,-.5,.2),.7,.24)
+        k.ball('pk',.24,.3,.24,x-.05,y-h-.1,z,6,4);k.ball('glow',.11,.12,.11,x-.05,y-h-.34,z,5,3)
+    return dict(dist=1.8)
+def p_steli(k):
+    """Palude luminosa: due steli giganti si piegano sulla strada, in punta la campanula che fa luce"""
+    for q in(-1,1):
+        z=q*1.15;P=[(7.6,-.5,z),(7.95,2.2,z),(7.9,4.9,z*.98),(7.2,7.6,z*.95),(5.9,9.9,z*.9),(4.3,11.5,z*.85),(2.8,12.2,z*.8),(1.75,12,z*.78)];n=len(P)
+        giro_o(k,[(q*x,y,zz,.62-.055*i,.62-.055*i) for i,(x,y,zz) in enumerate(P)],lambda i,a:'lf2' if a in(0,1,6) else 'lf1',7,.05,chiudi=False)
+        for i in(1,3,5):x,y,zz=P[i];k.lathe('mos',[(.0,-.16),(.78-.07*i,-.05),(.72-.07*i,.16),(0,.2)],q*x,y,zz,7,axis='y',sub=9)
+        # campanula: petali svasati, bulbo acceso dentro
+        x,y,zz=P[-1];x=q*(x-.1);k.lathe('lfd',[(.16,.1),(.62,-.12),(.5,-.4)],x,y+.05,zz,8,axis='y',sub=9);k.lathe('pk',[(.42,-.2),(.74,-.62),(.8,-1.0),(1.12,-1.32)],x,y,zz,8,axis='y',sub=9,cap=False)
+        for i in range(6):a=i*pi/3+.3;k.fan3('pk' if i%2 else 'wh',(x+C(a)*.72,y-1.0,zz+S(a)*.72),(C(a)*.8,-.55,S(a)*.8),.85,.3)
+        k.ball('glow',.5,.62,.5,x,y-.86,zz,8,5)
+        # foglie larghe lungo lo stelo e alla base
+        for j,(i,d,L,w,m) in enumerate(((2,(.5,.8,.6),2.6,.75,'lf3'),(3,(.6,.7,-.6),2.7,.8,'lf2'),(4,(.4,.95,.4),2.3,.7,'lf3'),(5,(-.2,1,-.35),2,.6,'lf1'))):x,y,zz=P[i];k.fan3(m,(q*x,y,zz),(q*d[0],d[1],d[2]),L,w)
+        for i in range(6):a=i*pi/3+.4;k.fan3(('lf1','lf2','lf3')[i%3],(q*7.8,.1,z),(C(a)*(.8 if C(a)*q>0 else .35),.62,S(a)*.8),2.3,.62)
+        k.rock('mosd',1.1,q*8.4,.15,z+1.2,.6);k.rock('mos',.8,q*8.7,.15,z-1.1,.6);k.ball('glow',.16,.16,.16,q*7.1,.5,z+.9,5,3);k.ball('glow',.12,.12,.12,q*7.0,.32,z-.9,5,3)
+    return dict(dist=1.8)
+# gallerie: moduli lunghi 10 (z -5..5) che si seguono senza giunta: le due sezioni agli estremi sono uguali
+def galleria_o(k,P,M,amp,nz=5,liscio=0):
+    """parete e volta: P = [(x,y)] da destra a sinistra, M(i,j) materiale; le facce guardano dentro"""
+    n=len(P);O=[[(k.r(-1,1),k.r(-1,1)) for _ in range(n)] for _ in range(nz)];G={}
+    def v(i,j):
+        dx,dy=O[j%nz][i];x,y=P[i];e=0 if i in(0,n-1) else 1;s=1 if x>0 else -1 if x<0 else 0;return Vector((x+s*abs(dx)*amp*e,y+(abs(dy) if y>9 else dy)*amp*e*.8,-5+10*j/nz))
+    for j in range(nz):
+        for i in range(n-1):G.setdefault(M(i,j),[]).append((v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1)))
+    for m,F in G.items():
+        bm=bmesh.new()
+        for p in F:bm.faces.new([bm.verts.new(q) for q in p])
+        bm.normal_update();c=Vector((0,5.5,0));bmesh.ops.reverse_faces(bm,faces=[f for f in bm.faces if f.normal.dot(Vector((0,5.5,f.calc_center_median().z))-f.calc_center_median())<0]);bmesh.ops.triangulate(bm,faces=bm.faces[:]);k.parts.append((k.cur[0],k.cur[1],m,bm))
+def m_galleria(k):
+    """crepaccio coperto: pareti di ghiaccio a faccette, cornici di neve, una costola di ghiaccio chiaro per modulo"""
+    P=[(4.7,-.3),(4.75,1.5),(5.15,3.4),(5.3,5.6),(5.1,8),(4.4,10.2),(2.5,11.9),(0,12.5)];P=P+[(-x,y) for x,y in P[-2::-1]]
+    H=('id','im','id','ik','id','ik','ik');galleria_o(k,P,lambda i,j:H[min(i,13-i)] if (i*2+j*3)%5 else 'im' if min(i,13-i)<5 else 'id',.38)
+    R=[(5.1,-.4,2.6,.5,.75),(5.0,2.4,2.5,.42,.6),(5.3,5.4,2.7,.42,.6),(5.0,8.6,2.6,.46,.65),(3.5,11.3,2.5,.5,.7),(0,12.5,2.6,.5,.7)]
+    giro_o(k,R+[(-x,y,z+.2,w,d) for x,y,z,w,d in R[-2::-1]],lambda i,q:'il' if q in(3,4) else 'ic' if q in(2,5) else 'im',7,.14,chiudi=False)
+    for q in(-1,1):
+        for m,w,h,d,x,y,z,rx,ry,rz in(('ic',1.7,.42,3,4.25,.42,-2.7,.05,.12,.42),('im',1.6,.4,2.6,4.35,.4,.4,-.05,-.18,.5),('il',1.5,.38,2.4,4.2,.36,3.4,.04,.2,.36)):lastra_o(k,m,w,h,d,q*x,y+(.08 if q<0 else 0),q*z,rx,q*ry,q*rz)
+        k.drift('snb',1.7,3.4,.42,q*3.95,q*1.9,n=5);k.drift('sn',1.5,2.6,.36,q*3.9,-q*3.6,n=5)
+        k.box('sn',.8,.28,2.7,q*4.95,3.55,-q*1.6,.1,0,q*.1,q*.12,sub=9);k.box('snb',.7,.24,2.1,q*5.0,6.3,q*.4,.1,0,-q*.12,q*.1,sub=9)
+        for y,z,h in((4.5,.2,1.3),(4.2,.75,.8),(4.9,-.3,.7)):k.shard('glow',.22,h,q*5.05,y,q*z,rz=q*.85,seg=5)
+    for x,h,z in((-2.6,1.1,-2),(-1,.8,.6),(.8,1.15,-3.2),(2.4,.9,-.6),(1.6,.7,4)):k.shard('il',.18,h,x,12.1-abs(x)*.25,z,rx=pi,seg=5)
+    return dict(dist=2)
+def p_galleria(k):
+    """galleria di radici: terra e muschio scuri, radici che fanno da centine e corrono lungo le pareti, funghi accesi in basso"""
+    P=[(4.9,-.3),(5,1.8),(5.4,4),(5.5,6.4),(5.1,8.8),(3.9,11),(2,12.3),(0,12.7)];P=P+[(-x,y) for x,y in P[-2::-1]]
+    galleria_o(k,P,lambda i,j:('mosd','lfd','trd','lfd','mosd','lfd','trd')[(min(i,13-i)+j*2)%7],.35)
+    for z,r,m,dz in((-3.1,.42,'tr',.7),(1.7,.5,'trd',-.8),(2.7,.27,'trl',.9)):
+        R=[(4.95,-.4),(4.95,2.3),(5.15,5),(4.95,7.7),(4.1,10.1),(2.3,11.7),(0,12.3)];R=R+[(-x,y) for x,y in R[-2::-1]];giro_o(k,[(x,y,z+dz*S(i*1.1),r*(1.5 if i in(0,12) else 1),r*(1.5 if i in(0,12) else 1)) for i,(x,y) in enumerate(R)],lambda i,a,m=m:m,6,.08,chiudi=False)
+    for q in(-1,1):
+        # radici lungo la parete: entrano ed escono alla stessa quota, si collegano al modulo vicino
+        radice_o(k,[(q*5.0,3.1,-5),(q*4.95,3.7,-2.6),(q*5.0,2.8,0),(q*4.95,2.4,2.6),(q*5.0,3.1,5)],.3,.3,'tr');radice_o(k,[(q*5.1,7.2,-5),(q*5.05,6.6,-2),(q*5.05,7.6,1.6),(q*5.1,7.2,5)],.2,.2,'trl',5)
+        for x,z,r,m in((4.4,-3.9,.8,'mos'),(4.5,-1.2,.95,'mosd'),(4.35,1.5,.75,'mos'),(4.5,3.9,.9,'mosd')):k.rock(m,r,q*x,.15,q*z,.62)
+        for i,(z,y) in enumerate(((-4.2,.5),(-2.2,.6),(.2,.5),(2.7,.6))):k.fan3(('lf2','lf3')[i%2],(q*4.45,y,q*z),(-q*.35,.85,.45*(1 if i%2 else -1)),1.25,.36)
+        for z,h,r in((-2.8,.62,.34),(-2.3,.4,.24),(2.2,.7,.36),(2.75,.45,.22)):k.cy('wh',.08,h,q*3.95,0,q*z,5,b=0);k.lathe('glow',[(r,-.02),(r*.8,.12),(.02,.26)],q*3.95,h,q*z,7,axis='y',sub=9)
+        for z,y in((0.6,5.2),(-3.9,8.4)):k.ball('glow',.15,.2,.15,q*5.0,y,q*z,5,3)
+    for x,z,h in((-2.2,-1,.9),(1.4,.2,1.1),(-.6,3.6,.8)):k.tube('lf1',[(x,12.2,z),(x+.08,12-h*.5,z),(x,12-h,z)],.06,4);k.ball('pk',.2,.24,.2,x,11.9-h,z,6,4)
+    return dict(dist=2)
+MODELS.update({n:(p,globals()[n]) for p,L in dict(R='r_pipe r_wheel r_cliff r_cliffb r_cliffc r_rope r_grave r_tram r_ladle r_train r_nest r_mesa r_spire r_arco r_lame r_massi r_muro r_orlo r_orlo2 r_prua r_ponte r_costole',M='m_queue m_beacon m_dinner m_bell m_shelf m_boat m_tower m_monte m_arco m_crepa m_orlo m_orlo2 m_prua m_volta m_galleria',
+ P='p_totem p_facetree p_bridge p_terrace p_bloom p_lotus p_drum p_orlo p_orlo2 p_prua p_radici p_steli p_galleria',F='f_lamps f_canal f_core f_mirror f_suntower f_swing f_stack f_line f_vulcano f_faglia f_canne f_lapilli f_muro f_orlo f_orlo2 f_prua',A='a_basin a_mirror a_islr a_islm a_islp a_islf a_whale a_lid a_coral').items() for n in L.split()})

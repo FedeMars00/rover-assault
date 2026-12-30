@@ -138,13 +138,13 @@ function cinCard(e,on){const c=ui('cin');if(!on){c.classList.remove('card');retu
    4 LA DISCESA: la stessa stella si stacca dal cielo, fa un arco, gira su se' stessa una volta e arriva sopra il mare, sempre piu' grande.
    5 SOSPESA: enorme, ferma davanti al rover, col suo occhio lilla. Ancora solo una stella.
    6 SI RIVELA: dal suo centro escono l'occhio, i tre anelli uno alla volta, gli occhi, le ali di fuoco; la stella resta dietro, a croce (r.star, stessa forma), e il corpo scende e tocca il mare.
-   Le quattro punte non rientrano MAI (8.17.1, richiesta utente): b.hst cresce a ogni battito e non torna indietro, nello svelarsi la stella resta della sua misura. Prova: numen_punte.py.
+   Le quattro punte restano intere fino all'atterraggio (b.hst cresce a ogni battito e non torna indietro), poi RIENTRANO nel corpo tutte insieme (b.stk 1 -> 0, 8.18.0, richiesta utente) e l'occhio si apre. Prova: numen_punte.py.
    7 LO SGUARDO DI NUMEN: carrello sul grande occhio.   8 IL NOME.
    Completa la prima volta e nelle Ascese (non si salta), breve negli altri giri. */
 const VSQ={full:{L0:.9,LK:3.2,CL:6.4,HU:7.5,FA:10.3,HO:11.7,TD:13.9,RI:14.8,GZ:16.6,CD:19.4},short:{L0:.25,LK:.8,CL:1.5,HU:1.75,FA:2.85,HO:3.2,TD:4.1,RI:4.5,GZ:5.1,CD:6.6}};
 const VSV=new THREE.Vector3(),VSP=new THREE.Vector3(),VSL=new THREE.Vector3(),VSH=4.6,VSS=[12,22.5,-196];/* VSH quota a cui si ferma, VSS dove sta la stella in cielo */
 function vsIntroStart(e){const b=e.bs,r=e.r,full=!SV.vsN||!!b.imp;
- b.iq=Object.assign({full,s:{}},full?VSQ.full:VSQ.short);b.ct=0;b.hph=0;b.hbk=0;b.hst=0;b.hsT=0;b.eyN=0;b.rgN=0;
+ b.iq=Object.assign({full,s:{}},full?VSQ.full:VSQ.short);b.ct=0;b.hph=0;b.hbk=0;b.hst=0;b.hsT=0;b.stk=1;b.eyN=0;b.rgN=0;
  e.z=-16;b.iy=VSH;b.isk=1;b.istar=1;b.isc=1;b.ilift=0;b.ieye=0;b.ceO=0;b.ilegs=0;b.iwd=.001;b.ice=.001;b.irg=0;b.sf=1;r.legK=0;r.wd=.001;for(const g of r.rg){g.hs=.001;g.out=1}
  ui('bossH').hidden=true;CIN.k=0;CIN.lk=0;cinOn(true);AR.dk=full?.5:.4;timeScale=.2;esClear();R.inv=Math.max(R.inv||0,1);SND.ar('vsHushIn',0)}
 /* la stella del cielo messa dove serve */
@@ -185,6 +185,7 @@ function vsIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u
   if(t>=q.TD&&once('imp')){shake(.8);fovKick=7;flashScreen('#fff4e0',.6,.45);SND.ar('vsImpact',0);HAPT.bossFinal();
    for(let i=0;i<4;i++)setTimeout(()=>{if(AR.boss===e)fx.ring(e.x,.08,e.z,i%2?0xb8a0ff:0xfff4e0,7+i*4.5,.9)},i*110);
    for(let i=0;i<(SV.fx?64:32);i++){const a=rnd(0,6.28),w=rnd(3,11);SG.add({x:e.x+Math.cos(a)*1.4,y:.3,z:e.z+Math.sin(a)*1.4,vx:Math.cos(a)*w,vy:rnd(3,9),vz:Math.sin(a)*w*.6,g:-14,dr:1.2,life:rnd(.7,1.4),s0:rnd(.1,.24),s1:0,c:CC(Math.random()<.6?0x7a58e0:0xff7a2a),k:1,scroll:0})}}
+  /* a terra: le quattro punte rientrano */b.stk=1-E.inC(sat((t-q.TD-.12)/(q.RI-q.TD-.12)));if(b.stk<=0&&once('in')){e.r.ce.getWorldPosition(VSV);SG.cross(VSV.x,VSV.y,VSV.z+1.4,0xf0e8ff,5.5,.3,.2,1.2);SG.flash(VSV.x,VSV.y,VSV.z+1.2,0xb8a0ff,2.6,.25)}
   AR.dk=Math.min(.75,.3+(t-q.HO)*.12);
   const N=e.r.weyes?e.r.weyes.length:0,no=Math.min(N,Math.floor(Math.min(1,b.ieye)*N+.5));if(no>b.eyN){b.eyN=no;SND.ar('vsEye',0,no)}
   if(t<q.RI){/* 6: la camera scende di fianco, come davanti a un idolo */const k2=ss((t-q.HO)/(q.TD-q.HO)*.95);CIN.p.set(lerp(R.x*.1,R.x*.1+2.6,k2),lerp(2.3,1.1,k2),lerp(8.8,6.4,k2));CIN.l.set(e.x,lerp(HY*.86,4.9,k2),-16);CIN.f=lerp(56,58,k2)}
@@ -763,8 +764,8 @@ function bsExec(e){const b=e.bs,d=e.d,B=BOSS[b.pl],my=e.y+(d.my||2),mz=e.z+1.6;b
  else bsSummon(e,(b.ph>1?4:3)+(bsHas(b,'evocatore')?1:0))}
 function bsSummon(e,n){const B=BOSS[e.bs.pl];for(let k=0;k<n;k++){const x=clamp(e.x+(k-(n-1)/2)*1.8,-XMAX,XMAX),z=e.z+2.5,t=B.minion[k%2];if(e.bs.pl===1){/* escono da un blocco di ghiaccio che si spacca */cnSpike(x,z,1.5,0,.3+k*.12);cnSpike(x+.4,z+.2,.9,.05,.3+k*.12);cnSpike(x-.4,z+.1,1,.08,.3+k*.12)}else if(e.bs.pl===2){/* nascono da sacche che scoppiano */const l=.35+k*.12;dlIms();dlSac(x,z,1.7,0,l,1.25,7);dlSac(x+.7,z+.25,.8,.04,l,1,2);dlSac(x-.65,z+.2,.9,.07,l,1,2);dlBub(x+.3,.9,z+.35,.6,.05,l-.05);dlBub(x-.4,.6,z+.45,.45,.08,l-.08)}else if(e.bs.pl===3){/* salgono da pozzi di buio */cdIms();cdWell(x,z,1.05,1+k*.12,k*.05);cdShard(x,.3,z,3,3,.4,{g:-1,l:.8})}else if(e.bs.pl===0)/* rigurgitati: grumi di pietra che si aprono */wfSpit(e,x,z,.35+k*.12);else fx.portal(x,1.1,z,ARACC[e.bs.pl],.6);
   e.bs.q.push({t:.35+k*.12,f:()=>{if(state!=='play')return;const m=spawnE(t,x,z,{w:0});if(m&&bsHas(e.bs,'evocatore')){m.hp*=2.2;m.hp0=m.hp;m.elite=1}fx.flash(x,1,z,e.bs.pl===3?0xd8d2ff:ARACC[e.bs.pl],2,.25)}})}SND.warp(e.x,e.z);e.pu=1.2}
-/* bocca di Fameterna: le zanne mobili rientrano e i molari si scostano */
-function wfMaw(e,r,o){r.mo=o;const k=1-o;for(const s of r.spk){s.scale.x=.66*Math.max(.12,k);s.position.x=.95-.33*Math.max(.12,k)}r.roll[0].position.x=-.28-.52*o;r.roll[1].position.x=.28+.52*o;r.cut.scale.set(1+.1*o,1,1+.1*o);if(o>.04)r.core.scale.y*=1-.45*o}
+/* bocca di Fameterna: si spalanca, le corone di denti si allargano e la gola si fa piu' profonda */
+function wfMaw(e,r,o){r.mo=o;r.cut.scale.set(1+.13*o,1+.35*o,1+.13*o);r.cut.position.y=.5+.06*o}
 /* ---------- Fameterna affamata (4.13.0, richiesta utente: aspirazione, evocazione e morte; idea di Claude) ----------
  aspirazione: vortice di sabbia (cono a strisce, una mesh) e massi che spiraleggiano dai bordi fino in bocca; ogni boccone e' un rigonfiamento che scende negli anelli (wfGulp, r.gu).
  evocazione: il rigonfiamento risale e la bocca rigurgita grumi di pietra, che atterrano e si aprono (stessi tempi di nascita). morte (wfFall): si strozza, si drizza, gli anelli saltano dal basso, crolla sulla strada,
@@ -797,7 +798,7 @@ function wfSpit(e,x,z,T){wfIms();e.r.cut.getWorldPosition(WFP);for(let i=0;i<3;i
 function wfDie(e){wfIms();const r=e.r;WFX.fall={m:e.m,r,t:0,x:e.x,z:e.z,n:0,s:0,cv:r.cutV||8,tm:e.t};r.gu=[];WFX.k=0;WFX.v.visible=false}
 function wfFall(dt){const F=WFX.fall,r=F.r,m=F.m;F.t+=dt;F.tm+=dt;const t=F.t,tm=F.tm;if(t>3.7){wfFallEnd();return}if(m.parent!==scene)scene.add(m);m.visible=true;m.scale.setScalar(1);m.position.set(F.x,0,F.z);
  const jam=1-sat(t/.45),up=E.outB(sat((t-.5)/.45)),fl=E.inC(sat((t-1.4)/.5)),hit=t>=1.9,bn=hit?Math.exp(-(t-1.9)*7)*Math.sin((t-1.9)*26)*.05:0,sk=E.ioC(sat((t-2.85)/.8)),tr=t<1.9?.05*(1-fl):0;
- r.wb.visible=true;r.wb.position.set(0,1.02*fl-1.1*sk,.5*fl);bsDs(m,13,(t-2.2)/1.4,F.x,1.7,F.z+3,2.3,dt);r.wb.rotation.set(1.5*fl-bn,0,0);r.cutV=F.cv*jam;fmChew(r,dt);if(t<.5)r.cut.rotation.y+=rnd(-.09,.09);
+ r.wb.visible=true;r.wb.position.set(0,1.02*fl-1.1*sk,.5*fl);bsDs(m,13,(t-2.2)/1.4,F.x,1.7,F.z+3,2.3,dt);r.wb.rotation.set(1.5*fl-bn,0,0);r.cutV=F.cv*jam;fmChew(r,dt);r.cut.rotation.y=t<.5?rnd(-.09,.09):0;
  r.segs.forEach((s,i)=>{s.rotation.x=lerp(s.userData.b0,i?.01:0,up)-(1-fl)*.05*up*Math.sin(tm*9-i)+(hit?.03*Math.sin(i*2):-.05*Math.sin(3.14*fl)*(i>0));s.rotation.z=Math.sin(tm*38+i*1.9)*tr+(hit?.05*Math.sin(i*1.7):0)});wfBulge(r,dt);
  r.head.rotation.x=lerp(.25,-.35,up)*(1-fl);r.head.rotation.y*=1-Math.min(1,dt*6);r.head.rotation.z=Math.sin(tm*31)*tr;wfMaw({t:tm},r,1);for(const y of r.eyes)y.visible=t<1.3&&Math.sin(tm*27)>-.2;r.core.scale.setScalar(Math.max(.01,.3*jam));
  r.cut.getWorldPosition(WFP);
@@ -834,7 +835,7 @@ function bsAnim(e,dt,yy){const b=e.bs,r=e.r,c=e.chg,ph2=b&&b.ph>1;if(b&&b.sdy)yy
   const rear=dvn?D.rr:st2?lerp(-.2*E.outC(sat(c/.7)),.12,E.inC(sat((c-.82)/.18)))+.02*Math.sin(e.t*34)*c:sr?.09:gt?-.13*c:gr?.035+.03*Math.sin(e.t*8.5):fm?(b.slm||0):tl&&sl?-c*.22:b.st==='rec'&&sl?.12:0,lunge=gr?.02+Math.sin(e.t*30)*.02-.09*(r.chw||0):0;
   r.segs.forEach((sg,i)=>{sg.rotation.x=sg.userData.b0+Math.sin(e.t*1.7-i*.7)*.05+(i>2?rear+lunge:dvn?rear*.4:0)+(i?D.cu:0);sg.rotation.z=Math.sin(e.t*.9-i*.55)*.07});
   r.head.rotation.y=damp(r.head.rotation.y,dvn?0:clamp(Math.atan2(R.x-e.x,-e.z)*.7,-.45,.45),3,dt);
-  const cs=dvn?20:gr?(ph2?18:14):tl&&(b.atk==='grind'||b.atk==='volley')?3+c*12:1.3;r.cutV=damp(r.cutV||1,cs,4,dt);fmChew(r,dt);
+  const cs=dvn?20:gr?(ph2?18:14):tl&&(b.atk==='grind'||b.atk==='volley')?3+c*12:1.3;r.cutV=damp(r.cutV||1,cs,4,dt);r.cutS=damp(r.cutS==null?1:r.cutS,!gr&&(b.atk==='volley'||b.atk==='summon'||b.atk==='rain')&&b.st!=='idle'?-1:1,6,dt);fmChew(r,dt);
   wfMaw(e,r,damp(r.mo,gr&&r.chw>.55?.45:gr||sr||fm||tl&&(b.atk==='grind'||b.atk==='volley'||b.atk==='summon'||b.atk==='nova'||b.atk==='rain')||b.st==='rec'&&b.atk==='volley'?1:0,gr||tl||sr?gr?16:5:3,dt));
   const ey=(Math.sin(e.t*(gr?20:3))>-.3)||tl;r.eyes.forEach(o=>o.visible=ey);
   if(!dvn&&r.dv>.05&&r.dv<.95&&Math.random()<dt*30)fx.smoke(e.x+rnd(-2.5,2.5),.3,e.z+rnd(-1.5,1.5),PL.dust,1,1.2,{scroll:0});

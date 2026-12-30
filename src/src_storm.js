@@ -1,12 +1,14 @@
 //@@DATA
 /* TEMPESTA (5.0.0, scelta dell'utente tra le idee di Claude): tappa quasi senza nemici. Il vento sposta il rover a raffiche annunciate e la vista si accorcia; dalla foschia escono file di ostacoli.
-   Un pianeta, un tempo: c colori (scia, foschia), w forza del vento, n nome, ob ostacolo, far fin dove si vede, sz forma delle particelle, slk presa dello sterzo */
+   Un pianeta, un tempo: c colori (scia, foschia), w forza del vento, n nome, ob ostacolo, far fin dove si vede, sz forma delle particelle, slk presa dello sterzo.
+   8.18.0 (richiesta utente): nella tempesta si va piu' veloci che in strada (TMV 17 contro 15-16; prima 9). La vista si allunga di 12 per lasciare 2,5 s a schivare; le file arrivano con gli stessi secondi di prima */
+const TMV=17;
 const TMP=[
- {n:['Tempesta di sabbia','Sandstorm'],c:[0xe0a060,0x6a3416,0xffd08a],w:3.1,ob:'barr',far:30,sz:[.05,1.5],slk:1},
- {n:['Bufera','Blizzard'],c:[0xffffff,0x3a5a8a,0xdff6ff],w:2.2,ob:'lastra',far:30,sz:[.08,.2],slk:.36},
- {n:['Diluvio di spore','Spore Deluge'],c:[0x8ad62a,0x1c3414,0xd8ff3c],w:2.9,ob:'uovo',far:29,sz:[.15,.22],slk:1},
- {n:['Pioggia di cenere','Ashfall'],c:[0x8a7a72,0x2a1512,0xff8a2a],w:2.4,ob:'rock',far:30,sz:[.1,.24],slk:1},
- {n:['Notte dei fulmini','Night of Lightning'],c:[0xb8a0ff,0x07050f,0xffffff],w:2.5,ob:'stella',far:34,sz:[.04,1.7],slk:1}];
+ {n:['Tempesta di sabbia','Sandstorm'],c:[0xe0a060,0x6a3416,0xffd08a],w:3.1,ob:'barr',far:42,sz:[.05,1.5],slk:1},
+ {n:['Bufera','Blizzard'],c:[0xffffff,0x3a5a8a,0xdff6ff],w:2.2,ob:'lastra',far:42,sz:[.08,.2],slk:.36},
+ {n:['Diluvio di spore','Spore Deluge'],c:[0x8ad62a,0x1c3414,0xd8ff3c],w:2.9,ob:'uovo',far:41,sz:[.15,.22],slk:1},
+ {n:['Pioggia di cenere','Ashfall'],c:[0x8a7a72,0x2a1512,0xff8a2a],w:2.4,ob:'rock',far:42,sz:[.1,.24],slk:1},
+ {n:['Notte dei fulmini','Night of Lightning'],c:[0xb8a0ff,0x07050f,0xffffff],w:2.5,ob:'stella',far:46,sz:[.04,1.7],slk:1}];
 //@@CODE
 /* WS: t orologio, g secondi alla prossima raffica, d verso, u avanzamento della raffica (<0 = annuncio), z prossima fila, st corsie sicure, hz pericoli del pianeta */
 const WS={on:0,k:0,t:0,g:0,d:1,u:9,z:0,st:null,hz:0,im:null,it:[],vx:0,vl:null},WSN=130;
@@ -21,11 +23,11 @@ function tmOff(){PT.slk=1;if(!WS.im||!WS.im.visible&&!WS.on)return;WS.on=0;WS.k=
 const TMC=new THREE.Color();
 /* particelle e foschia, a ogni passo finche' si vedono */
 function tmFx(dt){if(!WS.im||!WS.im.visible)return;const P=TMP[SV.planet],live=WS.on&&!PT.done;WS.k=damp(WS.k,live?1:0,live?1.3:1.9,dt);if(!live&&WS.k<.02){tmOff();return}
- const k=WS.k,F=scene.fog;F.color.copy(WS.fc).lerp(TMC.setHex(P.c[1]),k);F.near=lerp(PT.fN,9,k);PP.olD=lerp(70,P.far+4,k);skyOrb.visible=k<.5;skyRing.visible=k<.5&&WS.rg;F.far=lerp(PT.fF,P.far,k);WS.vl.position.z=-P.far-3;WS.vl.material.opacity=k;
+ const k=WS.k,F=scene.fog;F.color.copy(WS.fc).lerp(TMC.setHex(P.c[1]),k);F.near=lerp(PT.fN,13,k);PP.olD=lerp(70,P.far+4,k);skyOrb.visible=k<.5;skyRing.visible=k<.5&&WS.rg;F.far=lerp(PT.fF,P.far,k);WS.vl.position.z=-P.far-3;WS.vl.material.opacity=k;
  const gu=WS.u<0?.35*(1+WS.u/.95):WS.u<1.7?Math.sin(Math.min(1,WS.u/.35)*1.57)*(WS.u>1.3?(1.7-WS.u)/.4:1):0,goal=WS.d*(3+17*gu);WS.vx=damp(WS.vx,goal,4,dt);
  const vx=WS.vx,rn=SV.planet===4,vy=rn?-26:SV.planet===3?-3.5:-1.2,vz=S+5,L=Math.hypot(vx,vy,vz),n=WS.im.count,ry=Math.atan2(vx,vz),rx=-Math.asin(vy/L);
  for(let i=0;i<n;i++){const o=WS.it[i],q=dt*o.v;o.x+=vx*q;o.y+=vy*q;o.z+=vz*q;if(o.x>11)o.x-=22;else if(o.x<-11)o.x+=22;if(o.y<.1)o.y+=6.6+(rn?3:0);if(o.z>5)o.z-=39;dummy.position.set(o.x,o.y,o.z);dummy.rotation.order='YXZ';dummy.rotation.set(rx,ry,0);const s=P.sz[0]*o.s;dummy.scale.set(s,s,P.sz[1]*o.s*(.6+L/22)*k);dummy.updateMatrix();WS.im.setMatrixAt(i,dummy.matrix)}dummy.rotation.order='XYZ';WS.im.instanceMatrix.needsUpdate=true}
-function tmTick(dt){const P=TMP[SV.planet],pl=SV.planet;tS=9+.25*cycle;WS.t+=dt;const T0=21,end=WS.t>T0;PT.slk=PT.done?1:P.slk;
+function tmTick(dt){const P=TMP[SV.planet],pl=SV.planet;tS=TMV+.25*cycle;WS.t+=dt;const T0=21,end=WS.t>T0;PT.slk=PT.done?1:P.slk;
  if(PT.pz>0){PT.pz-=dt;runLen=phaseT+20;if(PT.pz<=0&&!evoQ.length){PT.pz=0;ptPrize('tempesta',0)}else if(PT.pz<=0)PT.pz=.2;return}
  if(PT.done)return;runLen=phaseT+20;PT.dimT=pl===4?.2:pl===3?.6:.8;
  /* raffica: mezzo secondo abbondante di avviso (le scie si piegano, fischio), poi spinge; il dito resta agganciato (ptHold) */
