@@ -22,7 +22,7 @@ async def main():
     else:await ev("a=>{let n=0;__cg.bossAtk(a);while(n++<900){__tick(1,17);const q=__cg.bsL();if(q&&q.atk===a&&q.st==='tele')break}}",mv)
     t=0
     for q in TS:
-      await ev("([n,x])=>{for(let i=0;i<n;i++){__cg.rx.tx=x;__tick(1,1000/30)}}",[round((q-t)*30),X]);t=q;f=f'/tmp/fm{len(S)}.png';await pg.screenshot(path=f);S.append(f)
+      await ev("([n,x])=>{for(let i=0;i<n;i++){__cg.rx.tx=x;__tick(1,1000/30)}}",[round((q-t)*30),X]);t=q;f=f'/tmp/fm{os.getpid()}_{len(S)}.png';await pg.screenshot(path=f);S.append(f)
     print('errs',er[:4],await ev("()=>JSON.stringify(__cg.bsL())"),str(await ev("()=>JSON.stringify(__cg.perf())"))[:230]);await b.close()
   if CR:
     q=[int(v) for v in CR.split(',')]

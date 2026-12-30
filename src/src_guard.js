@@ -278,8 +278,8 @@ const GUA=[
 /* crollo: il corpo resta in scena mentre il premio si prepara, poi torna nel pool */
 function guCorpse(e){guCorpseEnd();GU.cr={e,t:0,m:e.m,pk:e.pk,T:1.25,bm:0}}
 function guCorpseTick(dt){const c=GU.cr;if(!c)return;const e=c.e,m=c.m;if(!c.on){if(m.visible&&m.parent)return;/* il ciclo dei nemici non l'ha ancora riposto */c.on=1;const a=pools[c.pk],i=a?a.indexOf(m):-1;if(i>=0)a.splice(i,1);m.visible=true;if(!m.parent)scene.add(m)}c.t+=dt;e.t+=dt;e.fl=0;m.userData.b.emissive.setHex(0);e.tchg=0;e.vx=0;e.fs='x';e.jy=damp(e.jy||0,0,8,dt);e.dth=E.ioC(sat(c.t/c.T));const pl=+e.type.charAt(4);m.position.set(e.x,GUA[pl](e,dt,0),e.z+=S*dt*.35);
- if(c.t>c.bm*.2&&c.t<c.T){c.bm++;fx.debris(e.x+rnd(-1.3,1.3),rnd(.6,3.4),e.z+rnd(-.4,1),BOSS[pl].deb,5,5,.18);fx.flash(e.x+rnd(-1.2,1.2),rnd(.8,3.4),e.z+1,e.d.acc,1.6,.2)}
- if(c.t>=c.T){explode(e.x,1.4,e.z,e.d.acc,1.8,{debris:BOSS[pl].deb});fx.ring(e.x,.06,e.z,e.d.acc,4,.5);SND.boom(e.x,e.z,1.2);shake(.3);guCorpseEnd()}}
+ if(c.t>c.bm*.2&&c.t<c.T){c.bm++;const id=vxBigId(e);vxPop(e.x+rnd(-1.2,1.2),rnd(.8,3),e.z+.4,.6,GHR[id],id)}
+ if(c.t>=c.T){const id=vxBigId(e),r=GHR[id];vxPop(e.x,1.5,e.z,1.7,r,id);VX.add({k:3,r,x:e.x,y:.07,z:e.z,md:2,w0:1,w1:8,e:1,life:.5});if(m.visible)m.userData.gh={id,sz:e.d.r};SND.boom(e.x,e.z,1.2);shake(.3);guCorpseEnd()}}
 function guCorpseEnd(){const c=GU.cr;if(!c)return;GU.cr=null;if(c.on){c.e.dth=0;put(c.pk,c.m)}}
 /* le geometrie si creano una volta sola, prima della tappa: nessuno scatto all'entrata */
 function guWarm(pl){const t=['mini'+pl];if(pl===2)t.push('mini2b');if(pl===4)t.push('mini4b');for(const k of t)if(!(pools['e'+k]&&pools['e'+k].length)&&!enemies.some(e=>e.type===k)){const n=k==='mini2b'||k==='mini4b'?2:1,L=[];for(let i=0;i<n;i++)L.push(get('e'+k,()=>buildEnemy(k)));for(const m of L)put('e'+k,m)}}

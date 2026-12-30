@@ -197,6 +197,6 @@ function foDie(e){const t=e.type,x=e.x,z=e.z;arWarnHide();if(t.startsWith('cacci
  if(t==='lume'){SG.flash(x,1.2,z,PT_RK[SV.planet][2],2.4,.25);return}
  if(t==='mini4b'){fx.portal(x,2.4,z,0xff7ae0,.5);if(e.own&&!e.own.dead&&phase==='run')for(let k=0;k<4;k++){const a=(k-1.5)*.35+Math.atan2(R.x-x,-z);eShot(x,2,z+1,Math.sin(a)*8,Math.cos(a)*8,e.d.dmg*.45,0,'ev')}return}
  if(!foAlive()){foHud(null);timeScale=.4;AR.slowT=performance.now()+500;SND.ar('bossDie',x);flashScreen('#ffffff',.6,.5)}
- shake(.45);for(let k=0;k<6;k++)setTimeout(()=>{if(state==='play'||state==='pick'){explode(x+rnd(-1.5,1.5),rnd(.6,3.4),z+rnd(-1,1),e.d.acc,rnd(.7,1.2),{debris:BOSS[SV.planet].deb})}},k*90);
+ shake(.45);for(let k=0;k<6;k++)setTimeout(()=>{if(state==='play'||state==='pick'){const id=vxBigId(e);vxPop(x+rnd(-1.5,1.5),rnd(.6,3.4),z+rnd(-1,1),rnd(.6,1.1),GHR[id],id)}},k*90);
  if(t.startsWith('caccia')){toast($t(`${foName(e).n}: abbattuta!`,`${foName(e).n}: taken down!`,`${foName(e).n}: ¡abatido!`),'good');foPrize(e,1)}}
 function foClear(){if(AR.fc){AR.fc=0;CIN.k=CIN.lk=0;cinOn(false)}arWarnHide();fzHide();guThClear();guCorpseEnd();for(const e of enemies)if(e.d.fo&&(e.ob||e.sp2))guEnd(e);foHud(null);PT.lanes.length=0;for(const e of enemies){if(e.q)e.q.length=0}}
