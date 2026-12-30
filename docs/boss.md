@@ -26,9 +26,13 @@ Le mosse devono essere animate e il danno deve corrispondere a ciò che si vede.
 ## Arene e varianti
 
 - **Scenografie (decisione del 28 dicembre 2026).** Sono ammessi sfondi ambientali discreti dietro ai boss se preservano leggibilità e prestazioni. Dalla camera di gioco devono restare ben visibili il boss, i nemici, i proiettili e i segnali di pericolo, anche durante gli ingressi e gli attacchi. Confrontare le prestazioni prima e dopo nella stessa arena.
+- **Bordo delle arene (richiesta dell'utente, 8.16.0).** Tolte le colonne con pietre e cristalli in cima, le punte, i fili di luce e i pali rossi dell'avvicinamento: si mescolavano male col luogo. L'arena è una conca del posto (`AW` in `src/src_arena.js`): due sponde continue di gradoni di arenaria (Robigo), lastre di banchisa (Manes), radici e foglie (Persona), selciato di basalto con magma (Favilla), onde (Augura). Modelli `*_orlo`, `*_orlo2`, moduli di 6,6 m a passo `AWS`.
+  - `awOn` (da `ptPre`): le sponde crescono lontano e scorrono col mondo. `awShut`: fermi, l'arco in fondo sale a z -52. Riapertura: l'arco riaffonda e le sponde restano indietro ripartendo.
+  - Le vene accese sono calme e in furia pulsano rosse (`AW.gm`). Le sponde stanno oltre |x| 5, mai sopra la strada; l'arco è basso, dietro nemici e boss.
+  - Costo in arena: 121-163 draw call (prima 101-392), triangoli +6-25%. Prove: `arena_bordo.py`, `bivio_costo.py`.
 - Le vecchie scenografie (`arSet`/`ARSET`) coprivano nemici e boss e restano rimosse.
 
-Gli emblemi a terra sono stati eliminati. In furia restano i segnali sulle luci dell'arena. Usare `tools/arshot.py` per verificare le inquadrature.
+Gli emblemi a terra sono stati eliminati. In furia restano i segnali sulle vene accese del bordo. Usare `tools/arshot.py` per verificare le inquadrature.
 
 - Solo il modificatore `blindato`: sostituiti scudi/nuclei a 75% e 35% con una riserva finita pari al 18% degli HP effettivi del boss (dopo l'eventuale x1,7 dell'Ascesa). Il 40% di ogni danno valido viene assorbito finché la riserva dura; il resto colpisce gli HP. Quattro piastre si rompono ai quarti della riserva; nessun blocco, spawn di nuclei, rigenerazione, cambio di attacco o invulnerabilità aggiuntiva. Restano le invulnerabilità originali della specie (es. inabissamento). `bsArmorBuild` aggancia modelli distinti a head/body/mant/tor/cen; `bsArmorInit` ripristina i pool, `bsArmorDamage` smista in `hitE`, `baHUD` mostra quattro segmenti e percentuale, cue `SND.bossPlate`. Bestiario aggiornato IT/EN; ID variante e salvataggi invariati. Eliminato l'extra estetico xPl casuale sui boss non blindati. Cache aggiornata.
 
@@ -99,7 +103,7 @@ Niente drago, demone o corna. Il volto è una parabola con un'unica luce. Conser
 - Colpo unico: crepe fredde coi bordi rossi, una luce corre sotto la strada verso il rover, colonne pallide e schegge (`cdShard`) al posto del fuoco; volo più basso, si vede per intero.
 - **Morti a retino (approvato dall'utente, 8.11.0).** Ogni boss conserva la sua scena e finisce dissolvendosi a retino, nella propria materia: sabbia, ghiaccio, gelatina, veli (Deriva, modo 15, poi una stella), perla (Numen, modo 16). Vale anche per i boss ascesi, aureola compresa. `AR.chain` fa scoppi a retino (`vxPop`) nei colori del boss, senza fuoco. Durata, ricompense e tempi non cambiano. Funzioni in [Grafica](grafica.md#colpi-e-dissolvenza-vx).
 - **Furia a retino (approvato dall'utente, 8.12.0).** `vxRage(e)`: al passaggio di metà vita il boss sprigiona la propria materia (sabbia, ghiaccio, gelatina, veli, perla) con tre onde a terra. Solo aspetto, tempi e danni invariati.
-- Candore, Dilago e Deriva muoiono e vanno in furia senza esplosioni di fuoco (`killE`, `AR.chain`, `bsBeh`). Colonne d'arena di Favilla viola.
+- Candore, Dilago e Deriva muoiono e vanno in furia senza esplosioni di fuoco (`killE`, `AR.chain`, `bsBeh`).
 - Tempi, danni e larghezze invariati: `impatti.py` .72 colpito, .88 libero; `bosst.py` 26 prove, media 68 prima e 64 dopo.
 
 ## Numen · Augura

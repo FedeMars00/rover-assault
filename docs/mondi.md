@@ -13,7 +13,7 @@ Decisione dell'utente (dicembre 2026): mondi semplici, riconoscibili a colpo d'o
 | Augura | oceano, invariato | |
 
 - Zone di Robigo rinominate nella 7.8.0: Dune rosse, Canyon rosso, Valle delle lame, Tempesta di sabbia, Gola sepolta (ponti di roccia), Ossa del gigante (costole d'osso sopra la strada). Nomi proposti da Claude.
-- Anche ponti, sbarre delle gallerie, pilastri dell'arena di Robigo e oggetti che cadono sono di roccia, ghiaccio o basalto.
+- Anche ponti, sbarre delle gallerie, bordo delle arene e oggetti che cadono sono di roccia, ghiaccio o basalto.
 - `r_muro` e `f_muro` usano il profilo `CLN`, che non sporge mai: una faccia rivolta in giù verso la strada diventa quasi nera.
 - I modelli con costruzioni e macchine (`r_pump`, `m_city`, `f_lamps` e simili) restano in `mondi_scene.py` e `mondi.json` ma dalla 7.8.1 non vanno nel gioco (elenco `FUORI` in `mondi.py`): 490 KB in meno. Per rimetterne uno toglierlo da lì e rigenerare.
 
@@ -26,7 +26,7 @@ Conservare la lingua di sabbia scura, il mare lilla ai lati e l'orizzonte libero
 - `UMB` in `game.js` usa `umG` per l’altezza e `umC` per il colore della strada, del terreno e delle piastrelle laterali. Il centro resta piatto. `umL` legge l’intensità della luce per evitare chiazze rosse sul mare.
 - Zone = stati del mare (`WVAR[4]`, `sea` altezza in metri, `tsu` frequenza): Bonaccia, Onda lunga, Creste bianche, Mare aperto, Acqua alta, Pioggia di stelle.
 - Tsunami `umTsu`: una mesh a z -186, dura 18 s, ogni 14-26 s, corre di lato e riaffonda; mai durante un boss. Prova: `__cg.tsuNow(t)`.
-- Passaggi stretti = due pareti d'acqua (`onde`), rilievo del bivio = un'onda (idee di Claude).
+- Passaggi stretti = due pareti d'acqua (`onde`), sperone del bivio e bordo delle arene = onde che si arricciano (`umOnda`, 8.16.0; idee di Claude).
 - Prove: `tools/rev/oceano.py`, `PL=4 aperta.py`, `bivio2.py`.
 
 ## Cieli e orizzonti
@@ -63,7 +63,7 @@ Mai disegnare le corsie. La strada si fonde con il terreno su tutti e cinque i p
 
 - `OPN=[0,1,2,3,4]`: niente righe né bordi luminosi in tutto il gioco. Ogni pianeta ha la sua voce in `OPE` (game.js, sopra `drawGround`): tinta del suolo attorno (`o`, `k`, `m`), solchi (`ru`, `ra`), cordolo (`sh`, `w`), quanto il terreno invade (`n`), segni propri (`mk`) e bordo (`ed`).
 - Prova: `PL=1..4 python3 tools/rev/aperta.py` (strada, inseguimento, tempesta, mini boss, boss, bivio): nessun errore.
-- `ptShift(k)`: i bordi vecchi passano in `BDO`, escono dietro la camera e si buttano; i nuovi nascono oltre la nebbia (z sotto -100). Il terreno affiora in 6 passate (`ptGround`), luci e nebbia sfumano (`ptEnvTick`). Niente dissolvenza nera. Geometrie preparate a inizio corsa (`ptWarm`); picco misurato sotto 8 ms.
+- `ptShift(k)`: i bordi vecchi passano in `BDO`, escono dietro la camera e si buttano; i nuovi nascono oltre la nebbia (z sotto -100). Il suolo nuovo ha un **confine** che scorre col mondo (`ZF`, 8.16.0): più vicino il disegno vecchio, oltre quello nuovo, con un bordo a chiazze; prima affiorava sotto il rover in 2,4 s, luci e nebbia sfumano (`ptEnvTick`). Niente dissolvenza nera. Geometrie preparate a inizio corsa (`ptWarm`); picco misurato sotto 8 ms.
 - Gli archi sopra la strada stanno a y 11-13 con i pilastri oltre |x| 6,4: più in basso coprono la strada.
 
 Per ogni zona nuova aggiornare `WVAR`, `LGEN.WVAR`, `ZK.zone` e le [traduzioni](interfaccia.md#lingue).
@@ -72,11 +72,17 @@ Per ogni zona nuova aggiornare `WVAR`, `LGEN.WVAR`, `ZK.zone` e le [traduzioni](
 
 Il ramo abbandonato non deve rispecchiare quello scelto né ricongiungersi. La fisica resta su una strada dritta. La curva è nello shader `bendW`. Preservare la modifica di `THREE.ShaderChunk.project_vertex`. Per la scelta del percorso vedere [Roguelite](roguelite.md#percorso-per-pianeta).
 
+- **Rifatti nella 8.16.0 (richiesta dell'utente: «migliorare molto le transizioni e i modelli 3D»; le soluzioni sono idee di Claude).** Tolti il monte centrale stirato dallo shader, le frecce a terra e il palo dei cartelli.
+  - **Sperone** `r_prua`, `m_prua`, `p_prua`, `f_prua` (`tools/blender/mondi_scene.py`): la stessa materia del bordo delle arene. Alto al massimo 3,2 m, senno' copre il rover che ci passa accanto. Le due lastre dei cartelli sono il pezzo `mov`: rientrano a 10 m dal rover. Su Augura è un'onda (`umOnda`).
+  - **Spazio in mezzo in metri veri**: ciò che ha x + `BNM` (1600) resta rigido fra le due strade e segue la quota tutto intero (`bO` = origine dell'istanza). Così si usano i modelli del pianeta (`PBS`) e i cumuli del bordo (`ptWm`). Mezza larghezza libera a distanza d: .95 + .47·`bdF(d)` (2,6 m a 20 m, 10,8 m a 42 m).
+  - **Terra di mezzo** (`pbHill`, `pbMidMat`): stesso materiale del suolo, colline basse; su Augura è mare con la schiuma sulle due rive. Sassi, neve o ciuffi lungo le sponde (`pbSponda`): tutto oltre x .97, altrimenti si stira quando la strada si riallarga. Bordo interno mosso nello shader (`e`).
+  - **Ogni strada mostra già dove porta**: suolo della zona di arrivo da 15 m dopo la punta (`zfFork`) e una sua scena sul lato esterno (`pbMouth`). Si prepara un pezzo per fotogramma (`pbJob`) finché il bivio è nella nebbia.
+  - `pbBack`: fondo color nebbia sotto l'orizzonte, prima in salita si vedeva il vuoto nero.
 - `bendW`: prima della scelta metà sinistra e metà destra del mondo seguono ognuna il proprio ramo. Alla scelta (`pbTag`) tutto ciò che sta alle coordinate normali segue, intero, il ramo scelto. Cio' che resta sull'altra strada o in mezzo è spostato di `BNO` 800 m in x: lo shader lo riconosce, toglie lo spostamento e lo piega con la regola di prima. Niente si ripiega e niente si richiude.
-- Altra strada: `PB.al` (suolo, terreno, bordo esterno: 3 mesh con le stesse griglie, accese solo dopo la scelta, un filo più basse), sponda e rilievo fino a `BNL` 88 m, bordi con `o.ob`. I bordi dell'altro lato oltre 88 m (fuori vista) diventano il lato interno della propria strada (`o.gw`: affiorano dal terreno).
+- Altra strada: `PB.al` (suolo, terreno, bordo esterno: 3 mesh con le stesse griglie, accese solo dopo la scelta, un filo più basse), sponda e colline fino a `BNL` 88 m, bordi con `o.ob`. I bordi dell'altro lato oltre 88 m (fuori vista) diventano il lato interno della propria strada (`o.gw`: affiorano dal terreno).
 - Strada propria: bordo interno `e` da .95 a -4.25 tra `BNW0` e `BNW1`. Lo spostano solo strada e guide (riconosciute dalla quota: suolo 0, terreno -.08, guide .04): un oggetto NUOVO largo quanto la strada a quelle quote verrebbe stirato.
 - Curva `bdF`/`bdG`: pendenza che cresce a S fino a `BNK` .47 in `BNC` 42 m (attacco e uscita morbidi). Rollio proporzionale alla curvatura, sguardo in anticipo da `PBZ`, sterzo automatico graduale. `pbOff` a `BNE` 108 m.
-- Costo: 82 draw call a metà curva contro 81 prima del bivio (picco 100 subito dopo la scelta). Prova: `python3 bivio2.py out.jpg pianeta .1|.5|.9 -1|1 z1,z2,...`.
+- Costo a metà curva: 69-106 draw call (8.12: 72-99); passo più lungo quando il bivio nasce 0,5-5 ms (prima 1,6-6,8). Prove: `python3 bivio2.py out.jpg pianeta .1|.5|.9 -1|1 z1,z2,...`, `bivio_costo.py`.
 - Il suolo ha griglie fitte SOLO durante il bivio (`pbGeo`/`pbOn`/`pbOff`). Oggetti a z < -190 (astro, stelle, vulcani) non si piegano. Gli ShaderMaterial propri vanno piegati a mano (`THREE.ShaderChunk.bend_pars` + `bendW(...)` + uniform `uBd:{value:BND}`, come `SG`); raggi lunghi con due soli vertici restano dritti: per questo niente nemici in curva.
 
 ## Meteo

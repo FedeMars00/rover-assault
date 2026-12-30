@@ -17,32 +17,41 @@ const BOSS=[
  {name:'Numen',sub:'La stella che osserva',minion:['spettro','scarabeo'],lane:[0xff9a4a,0xf0e8ff],deb:[0xe8dcd0,0xff9a4a,0xb8a0ff]},
 ];
 const ARACC=[0xff6a00,0x9ff3ff,0xff3cac,0xffb000,0xffb08a];
-const AR={hz:[],stk:[],hzT:4,boss:null,warn:[],chain:null,slowT:0,tip:false,objPool:{},theme:-1};
-/* --- scenografia: piloni a tema per ogni pianeta --- */
-function arPillar(pl,s,i){const g=new THREE.Group(),lm=new THREE.MeshBasicMaterial({color:0xffffff}),inX=-s*.32,o={g,lm,lc:new THREE.Color(ARACC[pl])};
- if(pl===0){/* 7.8.0: pinnacolo di roccia col cappello, crepa accesa sul lato della strada */const r1=MS(0x8e562e),r2=MS(0x6c3e20),r3=MS(0xb07a48);P('dode',r2,1.2,.6,1.15,0,.16,0,g);P('cyl6',r1,.62,1.1,.62,0,.8,0,g).rotation.y=.2;P('cyl6',r2,.5,.5,.5,.03,1.5,0,g);P('cyl6',r1,.42,.6,.42,.02,1.95,0,g).rotation.y=.5;P('dode',r3,.95,.5,.9,0,2.45,0,g);P('dode',r2,.4,.3,.4,s*.45,.12,.5,g);P('box',lm,.07,.9,.07,inX,1,.05,g).rotation.z=.12;P('box',lm,.06,.5,.06,inX*.8,1.7,0,g).rotation.z=-.2}
- else if(pl===1){P('cyl6',MS(0x6a8ab0),.95,.3,.95,0,.15,0,g);P('oct',MS(0xcfe2f0),.7,3,.7,0,1.55,0,g);P('oct',MS(0x9fd0f0),.32,1.3,.32,s*.3,.75,.25,g).rotation.z=-s*.35;P('oct',MS(0xdff6ff),.26,1,.26,-s*.1,.6,-.32,g).rotation.x=.3;
-  P('box',lm,.06,2.2,.06,inX*.7,1.4,0,g);P('oct',lm,.2,.36,.2,0,2.95,0,g)}
- else if(pl===2){const vm=MS(0x2a3a20),br=MS(0x7a4a1a);P('cyl6',br,.9,.3,.9,0,.15,0,g);for(let k=0;k<4;k++){const c=P('cyl',k%2?vm:br,.32-k*.04,.8,.32-k*.04,Math.sin(k*1.7)*.15,.55+k*.65,Math.cos(k*1.7)*.12,g);c.rotation.z=Math.sin(k*2)*.25}
-  for(let k=0;k<3;k++)P('box',MS(0x3c9a2a),.5,.04,.22,s*.25,.9+k*.6,0,g).rotation.z=s*(.4+k*.1);
-  const fl=new THREE.Group();fl.position.y=2.8;g.add(fl);for(let k=0;k<5;k++){const a=k*1.257,p=P('box',MS(0xff3cac),.24,.05,.42,Math.cos(a)*.24,0,Math.sin(a)*.24,fl);p.rotation.y=-a+Math.PI/2;p.rotation.x=-.5}P('sph',lm,.2,.2,.2,0,.04,0,fl);o.spin=fl}
- else if(pl===3){const ob=MS(0x2a1a17);P('box',MS(0x4a3a3a),1,.3,1,0,.15,0,g);P('box',ob,.6,2.5,.6,0,1.5,0,g);P('box',ob,.46,.4,.46,0,2.9,0,g).rotation.y=.785;
-  for(let k=0;k<3;k++)P('box',lm,.05,.7,.05,inX*.95,.8+k*.7,(k-1)*.15,g).rotation.z=(k-1)*.4;P('box',lm,.3,.04,.3,0,3.12,0,g);o.fl=flame(g,0,3.15,0,.24,-.6,0xffb000);o.fl.rotation.x=Math.PI}
- /* Augura: niente, l'arena e' in mezzo al mare (7.3.0) */
- castAll(g);return o}
-/* ===== Arene: scenografia di fondo per pianeta (dietro il boss), emblema a terra per pianeta, furia del boss =====
-   Ogni scenografia e' costruita una volta (pigra), vive nel gruppo walls (visibile solo in arena), sale dal terreno con i pilastri
-   e ha poche parti animate (an: spin/sway/bob/flick). Registrata nel batcher. */
-/* scenografie di fondo dell'arena (arSet/ARSET) tolte su richiesta dell'utente: coprivano nemici e boss */
-function arTheme(pl){if(AR.theme===pl)return;AR.theme=pl;
- for(const w of wallP){if(!w.base){w.base=[...w.p.children];w.th={}}w.base.forEach(c=>c.visible=false);for(const k in w.th)w.th[k].g.visible=false;
-  if(!w.th[pl]){w.th[pl]=arPillar(pl,w.s,w.i);w.p.add(w.th[pl].g)}const t=w.th[pl];t.g.visible=true;w.lm=t.lm;w.lc=t.lc;w.tt=t}
-}
-/* 5.6.0: disegni a terra dell'arena (cerchi, fiocco di neve, rosa) tolti: a terra contano solo i pericoli */
-const ARRAGE=new THREE.Color(0xff2a2a);
-function arWallsAnim(dt){const rage=AR.boss&&AR.boss.bs.ph>1?1:0;AR.rage=damp(AR.rage||0,rage,2,dt);
- for(const w of wallP){const t=w.tt;if(!t)continue;if(t.spin)t.spin.rotation.y+=dt*(t.fl?1:2.2);if(t.float){t.float.position.y=1.75+Math.sin(T*1.6+w.i)*.18;t.float.rotation.y+=dt*.6}if(t.fl)t.fl.scale.y=-(.5+Math.random()*.3);
-  /* furia del boss: le luci dei pilastri pulsano rosse, veloci */if(AR.rage>.02&&w.lm)w.lm.color.lerp(ARRAGE,AR.rage*(.45+.45*Math.sin(T*11-w.i*.7)))}}
+const AR={hz:[],stk:[],hzT:4,boss:null,warn:[],chain:null,slowT:0,tip:false,objPool:{}};
+/* ===== BORDO DELLE ARENE (8.16.0, richiesta utente: via le colonne coi cristalli e le punte, tutto coerente col luogo) =====
+   Non spunta piu' una fila di pali: l'arena e' una conca del posto. Due sponde della stessa roccia (o ghiaccio, radici, basalto, onde) cominciano a crescere lontano, scorrono col mondo
+   e quando ci si ferma sono gia' li'; l'arco in fondo sale dal terreno e chiude (awShut), alla fine riaffonda e le sponde restano indietro mentre si riparte (awOpen).
+   AW.it = moduli: sd lato (0 = arco), z, k grandezza, v variante, u quanto e' salito. Un InstancedMesh per parte di ogni variante. Le vene accese (gm) pulsano rosse in furia. */
+const AWN=[['r_orlo','r_orlo2'],['m_orlo','m_orlo2'],['p_orlo','p_orlo2'],['f_orlo','f_orlo2'],null],AWS=5.9,AWM=14,AWZ=-52,AWX=[5.15,5.1,5.2,5.05,6.2];
+const AW={pl:-1,M:[],it:[],go:0,gm:null,rg:0};
+/* geometrie pronte a inizio corsa, insieme a quelle dei bivi: nessuno scatto */
+function awWarm(pl){if(pl===4){umOnda(1.5,8,14,2.3,3);umOnda(1.1,8,14,2.6,4);umOnda(1.7,17,16,1.15,5);return}for(const n of AWN[pl])wmGeo(n);wmGeo(['r_prua','m_prua','p_prua','f_prua'][pl]);fhGeometry('pt_sponda'+pl,pbSponda(pl));if(ED.P)for(const q of PBS[pl])edParts(q[0])}
+function awMake(pl){if(AW.pl===pl)return;AW.pl=pl;for(const L of AW.M)for(const m of L){walls.remove(m);m.dispose()}if(!AW.gm)AW.gm=[new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true}),new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,opacity:.25,fog:false})];
+ const P=pl===4?[umOn2(1.5,8,14,2.3,3),umOn2(1.1,8,14,2.6,4)]:AWN[pl].map(n=>{const g=wmGeo(n),mt=ED.P.wm||ED.P.mat;return[[g,mt],[g.userData.glow,AW.gm[0]]]});
+ AW.M=P.map(p=>p.filter(q=>q[0]).map(([g,m])=>{const im=new THREE.InstancedMesh(g,pl===4?AW.gm[1]:m,40);im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.receiveShadow=true;im.count=0;walls.add(im);return im}))}
+/* da z0 in la' le sponde crescono: i primi moduli sono bassi e radi, poi continui */
+function awOn(z0){awMake(SV.planet);AW.it.length=0;AW.go=1;AW.n=0;AW.rg=0;walls.visible=true;wallsT=0;wallsDown=-1;for(let i=0;i<AWM;i++)for(const sd of[-1,1])AW.it.push(awMod({},sd,z0-i*AWS+(sd>0?AWS*.45:0),z0<0?.38+.62*sat((i+rnd(0,.6))/5):1))}
+function awMod(o,sd,z,k){o.sd=sd;o.z=z;o.k=k*rnd(.92,1.1);o.v=rint(0,1);o.fl=Math.random()<.5?-1:1;o.x=AWX[SV.planet]+rnd(0,.45)+(1-k)*.5;o.u=1;o.r=rnd(-.09,.09);return o}
+/* fermi: se le sponde non sono arrivate da lontano (prove, ripartenza) ci sono gia' tutte; l'arco in fondo sale */
+function awShut(){if(!walls.visible||!AW.go||AW.pl!==SV.planet)awOn(12);AW.go=1;wallsT=0;wallsDown=-1;let mn=99;for(const o of AW.it){mn=Math.min(mn,o.z);o.k=Math.max(o.k,.92)}
+ /* davanti al rover fino all'arco non restano vuoti */for(const sd of[-1,1]){const L=AW.it.filter(o=>o.sd===sd).sort((a,b)=>b.z-a.z);let z=13;for(const o of L){if(Math.abs(o.z-z)>AWS*.55&&o.z<z){o.z0=o.z;o.z=z;o.u=0;o.d=.05*(13-z)/AWS}z=o.z-AWS}for(const o of L)if(o.z<AWZ-2)o.hid=1}
+ for(let i=0;i<7;i++){const a=(i/6-.5)*Math.PI*.92;const o=awMod({},0,AWZ-Math.cos(a)*3.4,SV.planet===4?1.15:1);o.ax=Math.sin(a)*8.2;o.ry=Math.PI/2-a;o.u=0;o.d=.35+Math.abs(i-3)*.12;AW.it.push(o)}SND.walls&&0}
+function awOff(){AW.go=0;AW.it.length=0;walls.visible=false}
+const ARRAGE=new THREE.Color(0xff2a2a),AWC=new THREE.Color();
+/* scorre col mondo (ptWorldTick): in avvicinamento chi resta dietro torna in fondo, dopo la riapertura si butta */
+function awMove(dz){if(!walls.visible||!dz)return;const open=wallsDown>=0,keep=!open&&(phase==='arena'||phase==='toArena'||PT.step===2);
+ for(let i=AW.it.length-1;i>=0;i--){const o=AW.it[i];o.z+=dz;if(o.z>15){if(keep&&o.sd)awMod(o,o.sd,o.z-AWM*AWS,1);else{AW.it[i]=AW.it[AW.it.length-1];AW.it.length--}}}}
+function awTick(dt){const open=wallsDown>=0,rage=AR.boss&&AR.boss.bs.ph>1?1:0;AW.rg=damp(AW.rg,rage,2,dt);
+ const n=AW.M.map(()=>0);
+ for(let i=AW.it.length-1;i>=0;i--){const o=AW.it[i];
+  /* sale dal terreno o riaffonda */
+  if(o.sd===0&&open){const u=sat((wallsT-wallsDown-o.d*.5)/.7);o.u=1-u*u;if(u>=1)continue}
+  else if(o.u<1){const u=sat((wallsT-o.d)/.6);if(u>.02&&!o.ds){o.ds=1;const x=o.sd?o.sd*(o.x+1):o.ax;fx.smoke(x,.2,o.z+1,SV.planet===4?0xb494ff:PL.dust,4,1.1,{scroll:0})}o.u=u<1?E.outB(u):1}
+  if(o.hid&&!open)continue;const L=AW.M[o.v];if(n[o.v]>=40)continue;
+  const s=o.k,sea=SV.planet===4,bob=sea?Math.sin(T*1.5+o.z*.35)*.14:0;dummy.position.set(o.sd?o.sd*o.x:o.ax,-3.4*(1-o.u)*s+bob,o.z);dummy.rotation.set(0,(o.sd?(o.sd<0?Math.PI:0):o.ry)+o.r+(sea?Math.sin(T*.7+o.z)*.03:0),0);dummy.scale.set(s,s*(o.sd?1:.8),s*o.fl);if(o.fl<0)dummy.scale.z=s;dummy.updateMatrix();for(const m of L)m.setMatrixAt(n[o.v],dummy.matrix);n[o.v]++}
+ AW.M.forEach((L,v)=>{for(const m of L){m.count=n[v];m.instanceMatrix.needsUpdate=true}});
+ /* vene accese: calme di norma, rosse e veloci in furia */const b=.62+.2*Math.sin(T*2.1),c=AWC.setScalar(b);if(AW.rg>.02)c.lerp(ARRAGE,AW.rg*(.55+.45*Math.sin(T*11)));AW.gm[0].color.copy(c).multiplyScalar(1+AW.rg*.5);AW.gm[1].color.setScalar(.88+.1*Math.sin(T*1.6));if(AW.rg>.02)AW.gm[1].color.lerp(ARRAGE,AW.rg*(.25+.25*Math.sin(T*11)));
+ if(!AW.it.length)awOff()}
 /* --- pericoli d'arena: cerchio rosso, poi colpo --- */
 /* lastre di vetro di Candore: servono anche ai pericoli e agli ostacoli di Manes, che possono comparire prima del boss */
 function cndGeo(){if(!MC.cndE)MC.cndE=new THREE.MeshBasicMaterial({color:0x9ff3ff});

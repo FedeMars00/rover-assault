@@ -10,7 +10,7 @@ async def main():
     await ev("([pl,q,sd])=>{for(const k of Object.keys(SND))if(typeof SND[k]==='function')SND[k]=()=>0;__cg.lang('it');__cg.setPl(pl);window.__god=1;window.__fkq=q;window.__fkA=sd;__cg.rgStart();__cg.rgPlayNow();__cg.ptSet([{k:'agguato',z:0,n:0},{k:'agguato',z:4,n:1,alt:{k:'passo',z:5,u:'ponte'}},{k:'strada',z:0,n:2},{k:'boss',z:0,n:3}],0);__cg.rgPlayNow();window.__nosp=1}",[pl,q,sd])
     await ev("()=>{for(let i=0;i<4000&&!__cg.pb.on;i++)__cg.sim(1/60)}");t=0
     for z in Z:
-      t+=await ev("z=>{let n=0;while(__cg.pb.on&&__cg.pb.z<z&&n<900){__cg.sim(1/60);n++}return n/60}",z);await pg.wait_for_timeout(260);f=f'/tmp/b2{len(S)}.png';await pg.screenshot(path=f);S.append(f)
+      t+=await ev("z=>{let n=0;while(__cg.pb.on&&__cg.pb.z<z&&n<900){__cg.sim(1/60);n++}return n/60}",z);await pg.wait_for_timeout(260);f=f'/tmp/b2{pl}_{len(S)}.png';await pg.screenshot(path=f);S.append(f)
     print('t',round(t,1),'errs',er[:3],await ev("()=>JSON.stringify(__cg.perf())")[:200] if False else '');await b.close()
   h=533;o=Image.new('RGB',(300*C,h*((len(S)+C-1)//C)))
   for i,f in enumerate(S):o.paste(Image.open(f).convert('RGB').resize((300,h),1),((i%C)*300,i//C*h))
