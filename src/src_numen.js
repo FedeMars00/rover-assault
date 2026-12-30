@@ -7,7 +7,7 @@
    Furia: gli anelli si spezzano in archi sospesi, frammenti in orbita. Tutto istanziato: anelli 3x2, occhi 2, penne 1. */
 const NMC=3.2,NMR=[[2.62,.2,3,.56],[2.0,.17,2,.46],[1.45,.14,2,.34]],NMW=[[.42,.115,4.3,.5,1.5],[1.2,.12,4.7,.1,1.25],[2.02,.12,3.3,-.35,1.05]];/* ali: [angolo della prima penna, passo, lunghezza, quota della radice, larghezza] */
 const NQ1=new THREE.Quaternion(),NQ2=new THREE.Quaternion(),NE1=new THREE.Euler(),NM1=new THREE.Matrix4(),NM2=new THREE.Matrix4(),NM3=new THREE.Matrix4(),NMI=new THREE.Matrix4(),NV1=new THREE.Vector3(),NV2=new THREE.Vector3(),NVX=new THREE.Vector3(),NVY=new THREE.Vector3(),NVZ=new THREE.Vector3(),NVP=new THREE.Vector3(),NS1=new THREE.Vector3(1,1,1),NMG=[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()];
-const NMSS=.62;/* grandezza della stella nel corpo, rispetto a quella del cielo */
+const NMSS=.71;/* grandezza della stella nel corpo, rispetto a quella del cielo */
 const NM={fall:null},ngeo={};
 const nmG=(k,gl)=>ngeo[k+(gl?1:0)]||(ngeo[k+(gl?1:0)]=wmPart('n_numen',k+(gl?'_g':''),gl));
 function nmBuild(r,G,g){
@@ -35,10 +35,10 @@ function nmBuild(r,G,g){
  r.sh=inst(nmG('shd'),st,14,1);r.sh.visible=false;r.rip=[0,1,2].map(()=>{const m=P('tor',ADDM(0xffb08a).clone(),2,2,1,0,.06,0,g);m.rotation.x=Math.PI/2;return m});
  /* braccia a lancia piantate nel mare: si alzano e si chiudono nell'artiglio (vsArm) */
  r.hug=[-1,1].map(sd=>{const up=put(G,'armU',1),fo=put(G,'armF',1),hp=put(G,'claw');const qR=new THREE.Quaternion(),qC=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-sd*Math.PI/2)),a={sd,S:new THREE.Vector3(sd*1.7,1.25,-.25),H:new THREE.Vector3(sd*3.9,.75,.6),up,fo,h:hp,qR,qC};vsArm(a,0);return a});
- r.al=1;r.wr=0;r.sprd=0;r.brk=0;r.sp=1;r.wd=1;r.go=0;r.px=0;r.py=NMC;r.pz=20;r.all=1;r.bM=r.bM||st;nmPose({bs:null},r,.5,2);r.all=0;r.star.scale.setScalar(.66)}/* gia' in posa: il bestiario misura la sagoma */
+ r.al=1;r.wr=0;r.sprd=0;r.brk=0;r.sp=1;r.wd=1;r.go=0;r.px=0;r.py=NMC;r.pz=20;r.all=1;r.bM=r.bM||st;nmPose({bs:null},r,.5,2);r.all=0;r.star.scale.setScalar(.58)}/* gia' in posa: il bestiario misura la sagoma */
 /* bestiario: gira, guarda in giro e ogni tanto mostra ali alzate, ninna nanna e furia */
 function nmIdle(e,dt){const r=e.r,t=e.t,u=t%16,P0=NP;P0.al=0;P0.wr=0;P0.up=0;P0.sprd=0;P0.jit=0;P0.ey=null;P0.wd=1;P0.brk=0;P0.sp=1;P0.op=.9;P0.big=.75;if(u>4&&u<6)P0.up=1;else if(u>8&&u<10.5){P0.wr=1;P0.al=1;P0.op=0;P0.big=0;P0.jit=1;P0.sp=.3}else if(u>12.5&&u<15){P0.brk=1;P0.sp=3;P0.op=1;P0.big=1}
- r.px=Math.sin(t*.7)*9;r.py=NMC+Math.sin(t*.5)*3;r.pz=12;r.all=1;r.ceF.rotation.y=Math.sin(t*.7)*.4;r.ceF.rotation.x=.05-Math.sin(t*.5)*.15;nmPose(e,r,dt,t);r.inner.scale.setScalar(.01+Math.min(1,r.brk));r.star.scale.setScalar(.8);r.legK=0;return 0}
+ r.px=Math.sin(t*.7)*9;r.py=NMC+Math.sin(t*.5)*3;r.pz=12;r.all=1;r.ceF.rotation.y=Math.sin(t*.7)*.4;r.ceF.rotation.x=.05-Math.sin(t*.5)*.15;nmPose(e,r,dt,t);r.inner.scale.setScalar(.01+Math.min(1,r.brk));r.star.scale.setScalar(.7);r.legK=0;return 0}
 /* p = posa richiesta dall'attacco: al allineamento degli anelli (0 liberi, 1 piatti verso di te), wr ali davanti agli occhi, up ali alzate, sprd ali spalancate, sp velocita', op occhi (0..1), big grande occhio, brk anelli spezzati */
 const NP={al:0,wr:0,up:0,sprd:0,sp:1,op:.85,big:.62,brk:0,wd:1,jit:0};
 function nmPose(e,r,dt,t){const p=NP,D=(k,v,sp)=>r[k]=damp(r[k]||0,v,sp,dt);D('al',p.al,3.2);D('wr',p.wr,3);D('up',p.up,p.up>(r.up||0)?3.4:1.8);D('sprd',p.sprd,4);D('sp',p.sp,3);D('brk',p.brk,2.2);D('wd',p.wd,3);r.nk.value=.2+.22*Math.min(1,r.brk);
@@ -104,7 +104,7 @@ function nmAnim(e,dt,yy,c){const r=e.r,b=e.bs,t=e.t;
  nmPose(e,r,dt,t);
  if(r.eo>.85&&!r.eoL){r.eoL=1;SND.ar('vsOpen',e.x);const w=r.ce.matrixWorld.elements;SG.cross(w[12],w[13],w[14]+.3,0xfff4e0,2.6,.12,.45,1)}else if(r.eo<.4)r.eoL=0;
  r.part=damp(r.part||0,p2?1:0,3,dt);r.inner.scale.setScalar(.01+r.part*(1+.12*Math.sin(t*6)));r.inner.rotation.z-=dt*.9;
- const fl=(at==='stars'&&tl?c:0)+(at==='fall'&&tl?c*.5:0)+(p2?.25:0)+(at==='ecl'?(tl?1.6*c:NA.ecl?3:0):0),ist=ent?b.istar||0:0;r.star.rotation.z=Math.sin(t*.3)*.1;r.star.scale.setScalar(1+.05*Math.sin(t*3)+fl*.16+ist*.14);r.starH.userData.i=.26+.1*Math.sin(t*3)+fl*.28+ist*1.8;
+ const fl=(at==='stars'&&tl?c:0)+(at==='fall'&&tl?c*.5:0)+(p2?.25:0)+(at==='ecl'?(tl?1.6*c:NA.ecl?3:0):0),ist=ent?b.istar||0:0;r.star.rotation.z=Math.sin(t*.3)*.1;r.stp=ent?0:damp(r.stp||0,1,.8,dt);r.star.scale.setScalar(1+r.stp*.025*(1+Math.sin(t*3))+fl*.16);if(ent)r.star.scale.set(.86/r.vg.scale.x,.86/r.vg.scale.y,1);/* l'urto col mare schiaccia il corpo, non la stella */r.starH.userData.i=.26+.1*Math.sin(t*3)+fl*.28+ist*1.8;
  if(SV.fx&&!ent&&Math.random()<dt*(p2?16:7)){const s=Math.random()<.5?-1:1,w=r.star.matrixWorld.elements;SG.add({x:w[12]+s*rnd(1.5,5),y:w[13]+rnd(-1.5,3.5),z:w[14]+rnd(-.5,.5),vx:s*rnd(.2,1),vy:rnd(.6,2),vz:rnd(-.3,.6),g:0,life:rnd(.5,1),s0:rnd(.09,.18),s1:0,c:CC(Math.random()<.5?0xff8a2a:0xffd24a),k:.9,scroll:0})}
  r.rip.forEach((m,k)=>{const q=(t*.32+k/3)%1,sc=1.6+q*4.4;m.scale.set(sc,sc,1);m.material.opacity=(1-q)*.45;m.position.y=.04-yy/r.g.scale.y});
  return yy}

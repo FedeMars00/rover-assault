@@ -138,12 +138,13 @@ function cinCard(e,on){const c=ui('cin');if(!on){c.classList.remove('card');retu
    4 LA DISCESA: la stessa stella si stacca dal cielo, fa un arco, gira su se' stessa una volta e arriva sopra il mare, sempre piu' grande.
    5 SOSPESA: enorme, ferma davanti al rover, col suo occhio lilla. Ancora solo una stella.
    6 SI RIVELA: dal suo centro escono l'occhio, i tre anelli uno alla volta, gli occhi, le ali di fuoco; la stella resta dietro, a croce (r.star, stessa forma), e il corpo scende e tocca il mare.
+   Le quattro punte non rientrano MAI (8.17.1, richiesta utente): b.hst cresce a ogni battito e non torna indietro, nello svelarsi la stella resta della sua misura. Prova: numen_punte.py.
    7 LO SGUARDO DI NUMEN: carrello sul grande occhio.   8 IL NOME.
    Completa la prima volta e nelle Ascese (non si salta), breve negli altri giri. */
 const VSQ={full:{L0:.9,LK:3.2,CL:6.4,HU:7.5,FA:10.3,HO:11.7,TD:13.9,RI:14.8,GZ:16.6,CD:19.4},short:{L0:.25,LK:.8,CL:1.5,HU:1.75,FA:2.85,HO:3.2,TD:4.1,RI:4.5,GZ:5.1,CD:6.6}};
 const VSV=new THREE.Vector3(),VSP=new THREE.Vector3(),VSL=new THREE.Vector3(),VSH=4.6,VSS=[12,22.5,-196];/* VSH quota a cui si ferma, VSS dove sta la stella in cielo */
 function vsIntroStart(e){const b=e.bs,r=e.r,full=!SV.vsN||!!b.imp;
- b.iq=Object.assign({full,s:{}},full?VSQ.full:VSQ.short);b.ct=0;b.hph=0;b.hbk=0;b.eyN=0;b.rgN=0;
+ b.iq=Object.assign({full,s:{}},full?VSQ.full:VSQ.short);b.ct=0;b.hph=0;b.hbk=0;b.hst=0;b.hsT=0;b.eyN=0;b.rgN=0;
  e.z=-16;b.iy=VSH;b.isk=1;b.istar=1;b.isc=1;b.ilift=0;b.ieye=0;b.ceO=0;b.ilegs=0;b.iwd=.001;b.ice=.001;b.irg=0;b.sf=1;r.legK=0;r.wd=.001;for(const g of r.rg){g.hs=.001;g.out=1}
  ui('bossH').hidden=true;CIN.k=0;CIN.lk=0;cinOn(true);AR.dk=full?.5:.4;timeScale=.2;esClear();R.inv=Math.max(R.inv||0,1);SND.ar('vsHushIn',0)}
 /* la stella del cielo messa dove serve */
@@ -151,28 +152,28 @@ function vsStar(x,y,z,s,rz){SKYE.visible=true;SKYE.position.set(x,y,z);SKYE.scal
 function vsIntro(e,dt){const b=e.bs,q=b.iq,s=q.s,once=k=>!s[k]&&(s[k]=1),ss=u=>u<=0?0:u>=1?1:u*u*(3-2*u),[X0,Y0,Z0]=VSS;
  const rd=dt/Math.max(.05,timeScale);b.ct+=rd;const t=b.ct;R.inv=Math.max(R.inv||0,.5);
  /* dove si ferma e quanto e' grande li': gli stessi della stella che sta nel corpo, cosi' il passaggio non si vede */const wm=e.r.star.matrixWorld.elements,HX=wm[12],HY=wm[13],HZ=wm[14],SF=Math.max(.2,Math.hypot(wm[0],wm[1],wm[2])*NMSS);
- const beat=(sp,v)=>{b.hph+=rd*sp;if(b.hph>=1){b.hph-=1;b.hbk=1;SND.ar('vsBeat',0,v);return 1}return 0};b.hbk=Math.max(0,b.hbk-rd*3.6);
+ const beat=(sp,v)=>{b.hph+=rd*sp;if(b.hph>=1){b.hph-=1;b.hbk=1;SND.ar('vsBeat',0,v);return 1}return 0};b.hbk=Math.max(0,b.hbk-rd*3.6);b.hst=damp(b.hst,b.hsT,14,rd);
  if(UMB.ts&&UMB.ts.on)UMB.ts.t=Math.max(UMB.ts.t,13+5.2*Math.min(1,t/1.2));/* lo tsunami all'orizzonte si abbassa subito: passava davanti alla stella */
  if(t<q.L0){/* 0 */const u=ss(t/q.L0);CIN.k=u;CIN.lk=u*.6;vsStar(X0,Y0,Z0,1);
   CIN.p.set(R.x*.3,3.1,6.4);CIN.l.set(lerp(R.x*.2,X0*.2,u),lerp(2.4,5,u),-40);CIN.f=60}
- else if(t<q.LK){/* 1 */const u=ss((t-q.L0)/(q.LK-q.L0));CIN.k=1;CIN.lk=Math.min(1,CIN.lk+rd*.9);vsStar(X0,Y0,Z0,1+.03*Math.sin(t*3));
+ else if(t<q.LK){/* 1 */const u=ss((t-q.L0)/(q.LK-q.L0));CIN.k=1;CIN.lk=Math.min(1,CIN.lk+rd*.9);vsStar(X0,Y0,Z0,1);
   CIN.p.set(R.x*.3,lerp(3.1,3.4,u),lerp(6.4,4.2,u));CIN.l.set(lerp(X0*.2,X0,u),lerp(5,Y0-1,u),lerp(-40,Z0,u));CIN.f=lerp(60,34,u);b.isk=1+u*.4}
  else if(t<q.CL){/* 2 */const u=(t-q.LK)/(q.CL-q.LK),ue=ss(u);CIN.lk=1;if(once('call')){SND.ar('vsCall',0,q.CL-q.LK);AR.dk=q.full?.45:.35;b.hph=.6}
-  if(beat(q.full?.95+u*u*2.6:2.4,.45+u*.75)){SG.flash(X0,Y0,Z0-1,0x9a7cff,7+u*4,.2);if(u>.55)trauma=Math.max(trauma,.1+u*.15)}
+  if(beat(q.full?.95+u*u*2.6:2.4,.45+u*.75)){b.hsT+=.05;SG.flash(X0,Y0,Z0-1,0x9a7cff,7+u*4,.2);if(u>.55)trauma=Math.max(trauma,.1+u*.15)}
   /* i filamenti si accendono col battito e si ritirano */b.isk=(1.4+b.hbk*1.4)*(1-ss((u-.45)/.5));
-  vsStar(X0,Y0,Z0,1+ue*.12+b.hbk*.2-ss((u-.9)/.1)*.75);CIN.p.set(R.x*.3,3.4,4.2);CIN.l.set(X0+Math.sin(t*1.7)*.5*ue,Y0+Math.sin(t*2.3)*.35*ue,Z0);CIN.f=lerp(34,q.full?11:17,ue)}
+  vsStar(X0,Y0,Z0,1+ue*.1+b.hst);CIN.p.set(R.x*.3,3.4,4.2);CIN.l.set(X0+Math.sin(t*1.7)*.5*ue,Y0+Math.sin(t*2.3)*.35*ue,Z0);CIN.f=lerp(34,q.full?11:17,ue)}
  else if(t<q.HU){/* 3 */const u=(t-q.CL)/(q.HU-q.CL);if(once('snap')){b.isk=0;SND.ar('vsSnap',0);AR.dk=0;flashScreen('#d8c8ff',.22,.2);CIN.cut=1}
-  vsStar(X0,Y0,Z0,.3+.1*Math.sin(t*9)*u+ss((u-.7)/.3)*.25);CIN.p.set(R.x*.15,2.2+u*.3,10.4);CIN.l.set(X0*.25,7.5,-60);CIN.f=62}
- else if(t<q.FA){/* 4 */const d=q.FA-q.HU,u=(t-q.HU)/d,k=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,x=lerp(X0,HX,k),y=lerp(Y0,HY,k)+Math.sin(Math.PI*k)*15,z=lerp(Z0,HZ,Math.pow(k,.8)),sc=lerp(.55,SF,k)*(1+.12*Math.sin(Math.PI*k));
+  vsStar(X0,Y0,Z0,1.1+b.hst);CIN.p.set(R.x*.15,2.2+u*.3,10.4);CIN.l.set(X0*.25,7.5,-60);CIN.f=62}
+ else if(t<q.FA){/* 4 */const d=q.FA-q.HU,u=(t-q.HU)/d,k=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,x=lerp(X0,HX,k),y=lerp(Y0,HY,k)+Math.sin(Math.PI*k)*15,z=lerp(Z0,HZ,Math.pow(k,.8)),sc=lerp(1.1+b.hst,SF*.93,k);
   if(once('pl')){SND.ar('vsPlunge',0,d);b.ipx=X0;b.ipy=Y0;b.ipz=Z0;b.itr=0}
   vsStar(x,y,z,sc,-E.ioC(u)*Math.PI*2);
   /* scia: gli stessi filamenti lilla del cielo, tirati dietro */b.itr-=rd;if(b.itr<=0&&u<.97){b.itr=.03;const w=lerp(1.5,.5,k);SG.beam(b.ipx,b.ipy,b.ipz-.3,x,y,z-.3,0x7a4cff,w*2.2,.6,.9);SG.beam(b.ipx,b.ipy,b.ipz-.2,x,y,z-.2,0xd8c8ff,w*.5,.45,1.2);b.ipx=x;b.ipy=y;b.ipz=z}
   for(let i=0;i<(SV.fx?3:1);i++)SG.add({x:x+rnd(-1.4,1.4),y:y+rnd(-1.4,1.4),z:z+rnd(-1,0),vx:rnd(-.8,.8),vy:rnd(-1,2),vz:rnd(-2,0),g:0,life:rnd(.4,.9),s0:rnd(.1,.24),s1:0,c:CC(Math.random()<.5?0xd8c8ff:0x9a7cff),k:1,scroll:0});
   trauma=Math.max(trauma,k*.18);CIN.p.set(R.x*.1,lerp(2.5,2.3,k),lerp(10.4,10,k));CIN.l.set(lerp(X0*.25,HX,ss(u*1.3)),lerp(7.5,Math.min(13,y*.75),ss(u*2))*(1-ss((u-.7)/.3))+HY*.86*ss((u-.7)/.3),lerp(-60,-16,k));CIN.f=lerp(62,60,k)}
  else if(t<q.HO){/* 5 */const u=(t-q.FA)/(q.HO-q.FA);
-  if(once('ar')){shake(.22);fx.ring(HX,.08,HZ,0xb8a0ff,8,.35);SND.ar('vsBeat',0,1.1);b.hbk=1;b.hph=0}
-  if(q.full&&beat(1.25,1))fx.ring(HX,.08,HZ,0xb8a0ff,6.5,.3);
-  vsStar(HX,HY+Math.sin(t*1.6)*.12,HZ,SF*(1+b.hbk*.1),Math.sin(t*1.1)*.02);AR.dk=.3;
+  if(once('ar')){shake(.22);fx.ring(HX,.08,HZ,0xb8a0ff,8,.35);SND.ar('vsBeat',0,1.1);b.hbk=1;b.hph=0;b.hst=0;b.hsT=.035}
+  if(q.full&&beat(1.25,1)){b.hsT=.055;fx.ring(HX,.08,HZ,0xb8a0ff,6.5,.3)}if(t>q.HO-.3)b.hsT=.07;
+  vsStar(HX,HY,HZ,SF*(.93+b.hst),e.r.star.rotation.z*ss(u));AR.dk=.3;
   CIN.p.set(R.x*.1,2.3,lerp(10,8.8,ss(u)));CIN.l.set(HX,HY*.86,-16);CIN.f=lerp(60,56,u)}
  else{/* 6, 7, 8 */
   if(once('rv')){b.sf=0;SKYE.visible=false;b.istar=1;flashScreen('#f0e8ff',.5,.35);SND.ar('vsRing',0);SND.ar('vsOpen',0);HAPT.play([20,30,40]);SG.cross(HX,HY,HZ+1,0xf0e8ff,9,.5,.24,1.3);SG.cross(HX,HY,HZ+1,0x9a7cff,6,.35,.2,1.1)}
