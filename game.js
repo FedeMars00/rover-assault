@@ -815,6 +815,8 @@ const ICON={
  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M7 14h10"/><path d="M7 10h6"/></svg>',
  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v4M20 12v3"/></svg>',
  heal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ /* combinazione: due pezzi agganciati */
+ combo:'<svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><path d="M1 1h6v2H3v2H1zM1 5h2v2H1zM5 3h2v4H1V5h4zM5 5h6v2H7v2H5zM5 9h6v2H5zM9 7h2v2H9z"/></svg>',
 };
 
 /* ================= SALVATAGGIO ================= */
@@ -878,7 +880,7 @@ if(DEV_KIT&&!SV.devBl1){SV.weapons.blaster={...(SV.weapons.blaster||{}),lvl:1,xp
 /* SOLO SVILUPPO: tutte le armature al livello massimo (3) e tutte le armi al Lv.10 con munizioni piene (una tantum per dispositivo). Mettere DEV_MAX=false prima del rilascio. */
 /* SOLO SVILUPPO: su ogni pianeta la corsa parte dal giro DEV_CYC+1 (4 = giro 5, quello del boss dell'Ascesa); DEV_PL sblocca tutti i pianeti. Mettere DEV_CYC=0 e DEV_PL=false prima del rilascio. */
 /* L1: versione visibile in Opzioni > INFO */
-const VERSION='8.20.0';
+const VERSION='8.20.1';
 /* J7: registro degli errori (ultimi 20) in una chiave separata dal salvataggio */
 const ERRK='ra_errlog';
 function errLog(m){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');L.push(new Date().toISOString().slice(0,19)+' '+String(m).slice(0,300));while(L.length>20)L.shift();localStorage.setItem(ERRK,JSON.stringify(L))}catch(e){}}
@@ -3875,7 +3877,7 @@ function renderBar(){const L=run&&run.it||[];ui('armCnt').textContent=ptPct(run)
  /* una sola arma: e' la scheda in alto; sotto, gli oggetti della corsa con quello che fanno e le combinazioni attive */
  ui('bar').hidden=true;
  const Q=run&&run.ac&&RGI[run.ac.id]?[run.ac.id].concat(L):L;ui('rgItN').textContent=Q.length?String(Q.length):'';
- ui('rgIt').innerHTML=Q.length?RG.cb.map(c=>`<div class="ri cb"><span class="ic">${ICON.star}</span><span><b>${rgT(c.n)}</b><small>${rgT(RGI[c.a].n)} + ${rgT(RGI[c.b].n)}: ${rgT(c.d)}</small></span></div>`).join('')+Q.map(k=>{const I=RGI[k];return `<div class="ri" style="--c:${hex(I.col)}"><span class="ic">${rgIcon(I.ic)}</span><span><b>${rgT(I.n)}${I.a?` <em>${$t('ATTIVO','ACTIVE')}</em>`:''}</b><small>${rgT(I.d)}</small></span></div>`}).join(''):`<p class="ri0">${$t('Nessun oggetto: li lasciano boss, guardiani, arene e luoghi lungo la strada.','No items yet: bosses, guardians, arenas and roadside places give them.')}</p>`;
+ ui('rgIt').innerHTML=Q.length?RG.cb.map(c=>`<div class="ri cb"><span class="ic">${ICON.combo}</span><span><b>${rgT(c.n)}</b><small>${rgT(RGI[c.a].n)} + ${rgT(RGI[c.b].n)}: ${rgT(c.d)}</small></span></div>`).join('')+Q.map(k=>{const I=RGI[k];return `<div class="ri" style="--c:${hex(I.col)}"><span class="ic">${rgIcon(I.ic)}</span><span><b>${rgT(I.n)}${I.a?` <em>${$t('ATTIVO','ACTIVE')}</em>`:''}</b><small>${rgT(I.d)}</small></span></div>`}).join(''):`<p class="ri0">${$t('Nessun oggetto: li lasciano boss, guardiani, arene e luoghi lungo la strada.','No items yet: bosses, guardians, arenas and roadside places give them.')}</p>`;
  lvupIds.clear();
 }
 /* caricatore (tendina chiusa): il DOM si tocca solo se un valore cambia */
@@ -8235,7 +8237,7 @@ function rgFound(w){const f=SV.fd||{};if(w>1)return Object.keys(RGI).filter(k=>!
 /* combinazioni scoperte; delle altre si vede il nome del pezzo gia' trovato, come indizio */
 function rgCbCat(f){const d=SV.cbd||{},on=c=>d[c.a+'+'+c.b],nm=k=>f[k]?rgT(RGI[k].n):'???',L=RGC.slice().sort((a,b)=>(on(b)?1:0)-(on(a)?1:0));
  return `<p class="cth">${$t('COMBINAZIONI','COMBOS')} <em>${RGC.filter(on).length}/${RGC.length}</em></p><p class="mhint">${$t('Due oggetti giusti nella stessa corsa danno un effetto in più','The right two items in one run add an extra effect')}</p>`+
- L.map(c=>{const ok=on(c);return `<div class="wr px${ok?'':' lk'}" style="--ic:${rgHex(RGI[ok||f[c.a]||!f[c.b]?c.a:c.b].col)}"><span class="ic">${ok||f[c.a]?rgIcon(RGI[c.a].ic):f[c.b]?rgIcon(RGI[c.b].ic):ICON.star}</span><div><b>${ok?rgT(c.n):'???'}</b><small>${nm(c.a)} + ${nm(c.b)}${ok?': '+rgT(c.d):''}</small></div><span></span></div>`}).join('')}
+ L.map(c=>{const ok=on(c);return `<div class="wr px${ok?'':' lk'}" style="--ic:${rgHex(RGI[ok||f[c.a]||!f[c.b]?c.a:c.b].col)}"><span class="ic">${ok||f[c.a]?rgIcon(RGI[c.a].ic):f[c.b]?rgIcon(RGI[c.b].ic):ICON.combo}</span><div><b>${ok?rgT(c.n):'???'}</b><small>${nm(c.a)} + ${nm(c.b)}${ok?': '+rgT(c.d):''}</small></div><span></span></div>`}).join('')}
 function rgCatalog(){const f=SV.fd||{},row=(ic,c,n,d,ok,tg)=>`<div class="wr px${ok?'':' lk'}" style="--ic:${c}"><span class="ic">${ic}</span><div><b>${ok?n:'???'}</b><small>${ok?d:$t('Da trovare in corsa','To be found in a run')}</small></div><span class="ctg">${ok?tg:''}</span></div>`;
  return (SV.cz&&SV.cz.n?`<p class="mhint"><i class="sd"></i> ${$t(`Polvere di stelle: <b>${NF(SV.ds)}</b>. I premi comprati al Casinò possono uscire in ogni corsa.`,`Stardust: <b>${NF(SV.ds)}</b>. Casino prizes you buy can turn up in any run.`,`Polvo de estrellas: <b>${NF(SV.ds)}</b>. Los premios que compras en el Casino pueden salir en cualquier partida.`)}</p>`:'')+rfCatalog()+rgCbCat(f)+`<p class="cth">${$t('OGGETTI','ITEMS')} <em>${rgFound(0)}/${rgFound(3)}</em></p>`+Object.keys(RGI).map(k=>{const I=RGI[k];if(I.cz&&!SV.cp[k])return `<div class="wr px lk" style="--ic:${rgHex(I.col)}"><span class="ic">${rgIcon(I.ic)}</span><div><b>???</b><small>${$t('Si vince solo al Casinò di Zarko','Only won at Zarko’s Casino','Solo se gana en el Casino de Zarko')}</small></div><span class="ctg"></span></div>`;if(I.cz)return row(rgIcon(I.ic),rgHex(I.col),rgT(I.n),rgT(I.d),1,$t('Può uscire in corsa','Can appear in runs','Puede salir en la partida'));return row(rgIcon(I.ic),rgHex(I.col),rgT(I.n),rgT(I.d),f[k],rfTag(k)+(I.pl==null?'':' · '+PLANETS[I.pl].name))}).join('')+
  `<p class="cth">${$t('ARMI','WEAPONS')} <em>${rgFound(1)}/${WORDER.length-1}</em></p>`+WORDER.filter(k=>k!=='blaster').map(k=>{const W=WEAPONS[k];return row(icW(k),hex(W.col),W.name,W.desc,f['w_'+k],'')}).join('')}
